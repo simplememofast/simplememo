@@ -429,21 +429,35 @@ def build_obsidian(bg, icon, c):
 
 
 def build_ai_tags(bg, icon, c):
-    frames = [(title_scene(bg, icon, 'AIタグ自動追加', ['話すだけで、', 'AIが整える。'],
-                           'Obsidian連携でオンにすれば、AIがタイトル・タグ・種別を\n自動で付けます（既定はオフ）。\n2026年7月の無料アップデートで提供開始。'), 3.2)]
-    memo = '来週の打ち合わせまでに見積もりを作り直す。先方は金額より納期を気にしていた。'
-    after = [('タイトル（20文字以内）', '見積もり作り直し'),
-             ('タグ（1〜3個）', '#打ち合わせ #見積もり'),
-             ('種別', 'todo')]
-    for k in range(1, 4):
-        frames.append((fact_scene(bg, 'AIが付ける項目', memo, after, k), 1.3))
-    frames.append((fact_scene(bg, 'AIが付ける項目', memo, after, 3), 1.8))
-    frames.append((caveat_scene(bg, '処理はiPhoneの中だけ',
-                                ['Apple Foundation Models を使い、',
-                                 'タグ付けのためのネットワーク通信は発生しません。',
-                                 '元のメモ本文は書き換えません。'], tone=GREEN), 4.0))
-    frames.append((outro_scene(bg, icon, '整理は、AIにやらせる。'), 2.4))
-    return frames
+    intro = title_scene(
+        bg, icon, 'AIタグ自動追加',
+        ['Obsidian連携を設定', '「AIタグ自動追加」をオンに'],
+        '初期設定では、どちらもオフです。'
+    )
+
+    memo = '帰りに牛乳を買う'
+    entry = bg.copy()
+    draw = ImageDraw.Draw(entry)
+    text(draw, (86, 80), 'Obsidianへの追記例', 42, True, INK)
+    text(draw, (96, 181), '入力して送るメモ', 30, True, PURPLE)
+    text(draw, (96, 232), memo, 48, True, INK)
+
+    # The default poster is the third scene. Keep both input and saved text visible.
+    result = entry.copy()
+    draw = ImageDraw.Draw(result)
+    card(draw, [86, 350, W - 86, 646], radius=22)
+    text(draw, (126, 380), 'デイリーノートに追記（時刻表示オン・雛形なし）', 30, True, PURPLE)
+    text(draw, (126, 448), f'- 14:21 #買い物 {memo}', 48, True, INK)
+    text(draw, (126, 553), 'タグは最大3個。付かないこともあります。', 32, False, DIM)
+
+    local = caveat_scene(
+        bg, 'タグはiPhone内で選びます',
+        ['使えるときは Apple Foundation Models で、',
+         '使えないときは端末内のルールで選びます。',
+         'タグ付けのために本文を外部へ送りません。'],
+        tone=GREEN
+    )
+    return [(intro, 4.0), (entry, 2.0), (result, 5.0), (local, 4.3)]
 
 
 VIDEOS = {
@@ -456,7 +470,7 @@ VIDEOS = {
     'obsidian-append': (build_obsidian, 'メモがObsidianのノートに追記されるまで',
                         '通常モードでメモをメールに送り、別途Obsidianの保管庫へ追記する流れを示した図解動画です。メール経由で保管庫へ転送する仕組みではありません。メール本文は通常のSMTPで届くため、エンドツーエンド暗号化ではない点も明示します。'),
     'ai-tags': (build_ai_tags, 'AIがメモにタグを自動で付ける',
-                'オンデバイスAIがメモから求めるタイトル（20文字以内）・タグ（最大3個）・種別（todo／idea／log）を示した図解動画です。このうちノートに書き込まれるのはタグだけです。タグ付けは端末内で完結し、外部サーバーへの送信はありません。'),
+                'Obsidian連携を設定し、「AIタグ自動追加」をオンにすると、デイリーノートや指定ノートに追記するメモに、iPhone内で選んだタグが最大3個付きます。初期設定はオフです。元の本文と、タグが付いた場合の追記例を示す図解です。'),
 }
 
 
