@@ -27,6 +27,8 @@
  * 1. SEO Validation（.github/workflows/seo-check.yml）から、PR を止める検査の
  *    コマンドを導出する（scripts/preflight.mjs と同じ導出）。合成行で導出から外れる
  *    `seo-check.js` 本体は名指しで足す（exit 1 は警告のみ・2 以上が失敗、を CI と同じに扱う）。
+ *    run: の行ではなく actions/github-script の中で呼ばれる「PR release ledger completeness」も、
+ *    同じ判定の CLI（`check-pr-release-ledger.mjs --check`）を名指しで足す（2026-11-30）。
  * 2. 時計を horizon_days 先にずらして全部回す（libfaketime。node も python も子プロセスも
  *    同じ時計を見る）。
  * 3. 落ちた検査だけ、**本物の時計でもう一度回す。**いまも落ちるなら日付のせいではない
@@ -72,8 +74,45 @@ const JST = 9 * 3600e3;
 export const SEO_MAIN = Object.freeze({ runner: 'node', script: 'scripts/seo-check.js', args: Object.freeze([]) });
 export const SEO_MAIN_LINE = 'node scripts/seo-check.js || EXIT_CODE=$?';
 
+/**
+ * run: の行ではなく **actions/github-script の中で呼ばれる、日付で落ちる検査**。
+ * seo-check.yml の「PR release ledger completeness」は、github-script の本体で
+ * `checkPublication()` を呼ぶ。extractCommands は run: の行しか読まないので、導出には入らない。
+ * 落とす条件の1つは last_confirmed_complete からの日数（上限 21 日・JST の暦日）で、
+ * **暦が進むだけで全PRと main が落ちる。**2026-11-30 に時計をずらして測り、12-18 00:00 JST の
+ * 期限が先読みに出ないことを確かめた（11-26 にも同じ形で全PRが落ちている）。
+ * CLI の `--check` は同じ `checkPublication()` を publication={} で呼ぶ。PR の経路と同じ判定で、
+ * ネットにも出ない（push の経路だけが api.github.com を読む）。
+ */
+export const PR_LEDGER = Object.freeze({ runner: 'node', script: 'scripts/check-pr-release-ledger.mjs', args: Object.freeze(['--check']) });
+export const PR_LEDGER_STEP = 'PR release ledger completeness';
+
 /** runChecks が付けるラベルと同じ形（照合に使う）。 */
 export const labelOf = (command) => `${command.script} ${command.args.join(' ')}`.trim().replace(/^scripts\//, '');
+
+/**
+ * 名指しで足す台帳の検査が、いまも同じ形でワークフローにあるか（書き方が変わったら気づく）。
+ * 段の名前・github-script・同じスクリプト・checkPublication の呼び出しの4つがそろうこと。
+ */
+export function ledgerStepPresent(workflow) {
+  const rest = workflow.split(`      - name: ${PR_LEDGER_STEP}\n`)[1];
+  if (rest === undefined) return false;
+  const block = rest.split('\n      - name:')[0];
+  return block.includes('uses: actions/github-script@') && block.includes(PR_LEDGER.script)
+    && block.includes('checkPublication(');
+}
+
+/**
+ * 先読みで回すコマンド。導出に、名指しの2本（seo-check.js 本体と台帳の検査）を足す。
+ * いつか run: の行として導出に入ったら、二重には足さない。
+ */
+export function commandsFrom(workflow) {
+  const derived = extractCommands(workflow);
+  const hasMain = workflow.split('\n').some((l) => l.trim() === SEO_MAIN_LINE);
+  const hasLedgerStep = ledgerStepPresent(workflow);
+  const named = [SEO_MAIN, PR_LEDGER].filter((c) => !derived.some((d) => labelOf(d) === labelOf(c)));
+  return { commands: [...derived, ...named], derived: derived.length, hasMain, hasLedgerStep };
+}
 
 const isSeoMain = (args) => args.length === 1 && args[0] === SEO_MAIN.script;
 
@@ -320,17 +359,14 @@ function loadLedger() {
 }
 
 function loadCommands() {
-  const workflow = fs.readFileSync(WORKFLOW, 'utf8');
-  const derived = extractCommands(workflow);
-  // 名指しで足す本体が、いまも同じ形でワークフローにあること（書き方が変わったら気づく）。
-  const hasMain = workflow.split('\n').some((l) => l.trim() === SEO_MAIN_LINE);
-  return { commands: [...derived, SEO_MAIN], derived: derived.length, hasMain };
+  // 名指しで足す2本が、いまも同じ形でワークフローにあること（書き方が変わったら気づく）。
+  return commandsFrom(fs.readFileSync(WORKFLOW, 'utf8'));
 }
 
 function runLookahead({ log = console.error } = {}) {
   const nowMs = Date.now();
   const ledger = loadLedger();
-  const { commands, derived, hasMain } = loadCommands();
+  const { commands, derived, hasMain, hasLedgerStep } = loadCommands();
   const labels = new Map(commands.map((c) => [labelOf(c), c]));
   const horizonDays = ledger.horizon_days;
   const empty = { already_red: [], artifacts: [], cliffs: [] };
@@ -341,6 +377,7 @@ function runLookahead({ log = console.error } = {}) {
   if (ledgerProblems.length) return undetermined(ledgerProblems.map((p) => `台帳: ${p}`));
   if (derived < 100) return undetermined([`SEO Validation から導出できた検査が ${derived} 本しかない — 導出が壊れている可能性`]);
   if (!hasMain) return undetermined([`seo-check.yml に「${SEO_MAIN_LINE}」の行が無い — 本体の呼び方が変わった。SEO_MAIN を合わせる`]);
+  if (!hasLedgerStep) return undetermined([`seo-check.yml の「${PR_LEDGER_STEP}」が、github-script で ${PR_LEDGER.script} の checkPublication を呼ぶ形ではなくなった — PR_LEDGER を合わせる`]);
   const horizon = nowMs + horizonDays * DAY;
   const broken = instrumentProblems(horizon);
   if (broken.length) return undetermined(broken);
@@ -529,6 +566,25 @@ function selftest() {
       assert(hasMain, `seo-check.yml に「${SEO_MAIN_LINE}」が無い — 本体が先読みから漏れる`);
       assert(derived > 100, `導出が ${derived} 本しかない`);
       assert(commands.filter((c) => labelOf(c) === 'seo-check.js').length === 1, '本体が1本だけ入るはず');
+    }],
+    ['**実データ: github-script から呼ぶ台帳の検査（PR release ledger completeness）を名指しで足す**', () => {
+      const { hasLedgerStep, commands } = loadCommands();
+      assert(hasLedgerStep, `seo-check.yml の「${PR_LEDGER_STEP}」が github-script で checkPublication を呼ぶ形ではない — 台帳の期限が先読みから漏れる`);
+      eq(commands.filter((c) => labelOf(c) === 'check-pr-release-ledger.mjs --check').length, 1, '台帳の検査の本数');
+    }],
+    ['台帳の段の形が変わったら気づく（名前・github-script・スクリプト・checkPublication の4つ）', () => {
+      const step = (body) => `    steps:\n      - name: ${PR_LEDGER_STEP}\n${body}\n      - name: next\n        run: echo\n`;
+      const good = '        uses: actions/github-script@abc # v9\n        with:\n          script: |\n'
+        + '            const { checkPublication } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/check-pr-release-ledger.mjs`);\n'
+        + '            const result = checkPublication({});';
+      assert(ledgerStepPresent(step(good)), '正しい形が通らない');
+      assert(!ledgerStepPresent(step(good).replace(PR_LEDGER_STEP, 'PR release ledger')), '段の名前が違っても通った');
+      assert(!ledgerStepPresent(step(good.replace('uses: actions/github-script@abc', 'run: |'))), 'github-script でなくても通った');
+      assert(!ledgerStepPresent(step(good.replace('checkPublication({})', 'audit({})'))), 'checkPublication を呼ばなくても通った');
+      assert(!ledgerStepPresent(step(good.replaceAll('check-pr-release-ledger.mjs', 'other.mjs'))), '別のスクリプトでも通った');
+      // 次の段に同じ文字列があっても、この段の中に無ければ通さない。
+      const split = step('        run: echo') + `        uses: actions/github-script@abc\n          ${PR_LEDGER.script} checkPublication(\n`;
+      assert(!ledgerStepPresent(split), '次の段の中身で通った');
     }],
     ['**実データ: 2026-11-10 に実測した3件の検査が、先読みの対象に入っている**', () => {
       const labels = new Set(loadCommands().commands.map(labelOf));
