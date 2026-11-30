@@ -283,6 +283,28 @@ function homeWithKey(t) {
   t.after(() => { process.env.HOME = previous; fs.rmSync(home, { recursive: true, force: true }); });
 }
 
+test('daily collection retires AppsFlyer with or without analytics and preserves other readers', async t => {
+  for (const analytics of [false, true]) {
+    const root = stateRoot(t), calls = [], handoff = { status: 'verified' };
+    const quiet = name => () => { calls.push(name); return { status: 'verified' }; };
+    const readers = {
+      collectAcquisitionHandoff: () => { calls.push('handoff'); return handoff; },
+      collectNativeResources: quiet('native'), collectDailyGsc: quiet('gsc'),
+      collectBingHandoff: quiet('bing'), collectAsc: quiet('asc'),
+      collectAppsFlyer: () => assert.fail('daily collection must not invoke AppsFlyer'),
+      collectAnalytics: options => {
+        assert.equal(options.actionsHandoff, handoff); calls.push('ga4'); return { status: 'verified' };
+      },
+    };
+    const result = await collectData({ stateRoot: root, now: NOW,
+      operations: collectionOperations({ stateRoot: root, now: NOW, analytics, readers }), makeConnections: () => ({}) });
+    assert.deepEqual(calls, ['handoff', 'native', 'gsc', 'bing', 'asc', ...(analytics ? ['ga4'] : [])]);
+    assert.deepEqual(result.receipts.find(r => r.source === 'appsflyer').receipt,
+      { schema_version: 1, source: 'appsflyer', status: 'retired', new_reads: 0 });
+    assert(!result.failures.some(f => f.source === 'appsflyer'));
+  }
+});
+
 test('collect --analytics ingests first and never dispatches analytics-read for an end-date the Actions owner has', async t => {
   homeWithKey(t);
   const quiet = () => ({ status: 'verified' });
@@ -297,11 +319,11 @@ test('collect --analytics ingests first and never dispatches analytics-read for 
   };
   const ga4Of = result => result.receipts.find(r => r.source === 'ga4-funnel').receipt;
   // (a) admitted by the ingest that ran first: the verified receipt is reused.
-  let root = stateRoot(t), gh = github(scheduled()), seen = null;
-  let result = await collect(root, gh, { collectAppsFlyer: o => { seen = o; return quiet(); } });
+  let root = stateRoot(t), gh = github(scheduled());
+  let result = await collect(root, gh, { collectAppsFlyer: () => assert.fail('retired daily AppsFlyer must not call the local reader') });
   assert.equal(ga4Of(result).reused, true); assert.equal(ga4Of(result).request_tag, 'actions-501-1'); assert.equal(gh.calls.dispatches, 0);
-  // The local AppsFlyer reader is guarded by what the same ingest saw.
-  assert.equal(seen.actionsGuard, true); assert.equal(seen.actionsHandoff, result.receipts[0].receipt);
+  const af = result.receipts.find(r => r.source === 'appsflyer').receipt;
+  assert.deepEqual({status: af.status, new_reads: af.new_reads}, {status: 'retired', new_reads: 0});
   // (b) the artifact exists but could not be admitted: still no dispatch.
   root = stateRoot(t); const broken = scheduled(); broken.envelopes = {}; gh = github(broken);
   result = await collect(root, gh);

@@ -21,7 +21,7 @@ export function ownArtifacts(listing, name) {
     && Number.isSafeInteger(a.workflow_run?.repository_id) && a.workflow_run.repository_id === a.workflow_run.head_repository_id);
 }
 
-export function decide({ stop, mode, event, runId = '0', now = new Date(), ga4Exists = false, appsflyerExists = false }) {
+export function decide({ stop, mode, event, runId = '0', now = new Date(), ga4Exists = false }) {
   if (!['dry-run', 'export'].includes(mode) || (event === 'schedule' && mode !== 'export')) throw new Error('invalid_mode');
   const ga4 = collectionWindow('ga4-funnel', now), af = collectionWindow('appsflyer', now);
   const out = { run: false, mode, ga4: false, ga4_execution: mode, ga4_start: ga4.start, ga4_end: ga4.end,
@@ -35,7 +35,8 @@ export function decide({ stop, mode, event, runId = '0', now = new Date(), ga4Ex
   }
   out.ga4_artifact = ga4ArtifactName(ga4.end);
   out.ga4 = !ga4Exists; if (ga4Exists) out.notes.push(`ga4 already collected end=${ga4.end}`);
-  out.appsflyer = !appsflyerExists; if (appsflyerExists) out.notes.push(`appsflyer already collected end=${af.end}`);
+  // AppsFlyer daily collection is retired. Keep the workflow output schema and old artifacts.
+  out.notes.push('appsflyer daily collection retired');
   return out;
 }
 
@@ -61,8 +62,7 @@ export async function gate({ env = process.env, now = new Date(), fetchImpl = fe
   if (!first.run || mode !== 'export') return first;
   // Read failure is not absence: fail the gate so cron-health sees it, rather than query twice.
   const ga4Exists = (await listArtifacts(first.ga4_artifact, { fetchImpl, env })).length > 0;
-  const appsflyerExists = (await listArtifacts(first.af_artifact, { fetchImpl, env })).length > 0;
-  return decide({ stop, mode, event, runId, now, ga4Exists, appsflyerExists });
+  return decide({ stop, mode, event, runId, now, ga4Exists });
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

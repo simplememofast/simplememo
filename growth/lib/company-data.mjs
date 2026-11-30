@@ -342,19 +342,19 @@ export function connectionView({ stateRoot, now = new Date(), readThread } = {})
     apple_search_ads: appleAdsConnection(optional('apple-ads-configuration.json'), now) };
 }
 
-// Default `collect` order. The Actions handoff runs first, so a verified scheduled
-// result is reused before any local AppsFlyer read or GA4 fallback dispatch is
-// considered, and both guards see what the handoff saw. Readers are injectable for tests.
+// Default `collect` order. Ingest runs first so GA4 can reuse scheduled results
+// before considering its fallback. The retired AppsFlyer row is an explicit non-read.
 export function collectionOperations({ stateRoot, now, analytics = false, readers = {} }) {
   const r = { collectAcquisitionHandoff, collectNativeResources, collectDailyGsc, collectBingHandoff,
-    collectAppsFlyer, collectAsc, collectAnalytics, ...readers };
+    collectAsc, collectAnalytics, ...readers };
   let actionsHandoff = null;
   return [
     ['acquisition_actions_handoff', () => (actionsHandoff = r.collectAcquisitionHandoff({ stateRoot, now }))],
     ['native_resource_usage', () => r.collectNativeResources({ stateRoot, now })],
     ['gsc_daily_handoff', () => r.collectDailyGsc({ stateRoot, now })],
     ['bing_search_api', () => r.collectBingHandoff({ stateRoot, now })],
-    ['appsflyer', () => r.collectAppsFlyer({ stateRoot, now, actionsGuard: true, actionsHandoff })],
+    // Retain historical receipts for reporting, but never start the local daily fallback.
+    ['appsflyer', () => ({ schema_version: 1, source: 'appsflyer', status: 'retired', new_reads: 0 })],
     ['asc', () => r.collectAsc({ stateRoot, now })],
     ...(analytics ? [['ga4-funnel', () => r.collectAnalytics({ stateRoot, now, actionsHandoff })]] : []),
   ];
@@ -389,7 +389,7 @@ export async function collectData({ stateRoot, now, clock = () => new Date(), an
     const receipt = { schema_version: 1, observed_at: observedAt.toISOString(), native_origin:nativeOrigin(), receipts, failures,
       measurements: { cta: ctaMeasurement },
       status: failures.length || receipts.some(r => ['failed', 'stale', 'unavailable', 'alert', 'dispatched', 'dispatch_uncertain', 'deferred_to_actions_owner'].includes(r.receipt.status)) ? 'partial' : 'verified',
-      query_policy: `GSC reuses existing daily/weekly collector. GA4 ga4-funnel and the AppsFlyer aggregate are owned by ${ACQUISITION_WORKFLOW} (scheduled, encrypted artifacts, ingested on demand). Local GA4 dispatch is a guarded fallback (route not stopped, no Actions artifact or receipt for that end-date, no active run, today's scheduled run finished or its grace passed); max one fixed query run per mature end-date, no remote retry. The local AppsFlyer reader runs only without a receipt and, while the Actions environment secret is registered, only after today's scheduled run (or its grace) with no active run or artifact awaiting admission; an Actions failure receipt falls back to it.` };
+      query_policy: `GSC reuses the existing collector. GA4 ga4-funnel is owned by ${ACQUISITION_WORKFLOW}; local GA4 dispatch remains a guarded fallback, with a maximum of one fixed query per mature end-date and no remote retry. AppsFlyer daily collection is retired on Actions and locally; retained historical receipts are unchanged.` };
     atomicJson(path.join(stateRoot, 'data/latest-collection.json'), receipt);
     const events=privateState(path.join(stateRoot,'data/collection-events'));
     atomicJson(path.join(events,crypto.randomUUID()+'.json'),receipt);

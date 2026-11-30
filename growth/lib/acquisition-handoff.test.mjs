@@ -240,8 +240,8 @@ test('gate: modes, stops and one collection per end-date', () => {
   assert.deepEqual([dry.ga4, dry.appsflyer, dry.ga4_execution, dry.ga4_artifact], [true, false, 'dry-run', 'acquisition-ga4-dryrun-77']);
   const full = decide({ stop: go, mode: 'export', event: 'schedule', now });
   assert.deepEqual([full.ga4_start, full.ga4_end, full.af_start, full.af_end], ['2026-10-04', '2026-10-10', '2026-09-17', '2026-10-14']);
-  assert.deepEqual([full.ga4, full.appsflyer, full.ga4_artifact], [true, true, 'acquisition-ga4-funnel-2026-10-10']);
-  const again = decide({ stop: go, mode: 'export', event: 'schedule', now, ga4Exists: true, appsflyerExists: true });
+  assert.deepEqual([full.ga4, full.appsflyer, full.ga4_artifact], [true, false, 'acquisition-ga4-funnel-2026-10-10']);
+  const again = decide({ stop: go, mode: 'export', event: 'schedule', now, ga4Exists: true });
   assert.deepEqual([again.ga4, again.appsflyer], [false, false]);
   assert.throws(() => decide({ stop: go, mode: 'dry-run', event: 'schedule', now }), /invalid_mode/);
   assert.throws(() => decide({ stop: go, mode: 'anything', event: 'workflow_dispatch', now }), /invalid_mode/);
@@ -254,17 +254,21 @@ test('gate: unreadable artifact listings fail instead of querying twice; forks a
   const own = { repository_id: 1, head_repository_id: 1, head_branch: 'main' };
   const artifact = (name, run = own) => ({ name, workflow_run: run });
   const fetchWith = rows => async url => ({ ok: true, json: async () => {
-    const name = decodeURIComponent(/name=([^&]+)/.exec(url)[1]); const hits = rows.filter(r => r.name === name);
+    const name = new URL(url).searchParams.get('name');
+    assert.match(name, /^acquisition-ga4-funnel-/);
+    const hits = rows.filter(r => r.name === name);
     return { total_count: hits.length, artifacts: hits };
   } });
   const fresh = await gate({ env, now, stopDoc, fetchImpl: fetchWith([]) });
-  assert.deepEqual([fresh.ga4, fresh.appsflyer], [true, true]);
+  assert.deepEqual([fresh.ga4, fresh.appsflyer], [true, false]);
+  const manual = await gate({ env: { ...env, GITHUB_EVENT_NAME: 'workflow_dispatch' }, now, stopDoc, fetchImpl: fetchWith([]) });
+  assert.deepEqual([manual.ga4, manual.appsflyer], [true, false]);
   const done = await gate({ env, now, stopDoc, fetchImpl: fetchWith([artifact('acquisition-ga4-funnel-2026-10-10')]) });
-  assert.deepEqual([done.ga4, done.appsflyer], [false, true]);
+  assert.deepEqual([done.ga4, done.appsflyer], [false, false]);
   const foreign = await gate({ env, now, stopDoc, fetchImpl: fetchWith([
     artifact('acquisition-ga4-funnel-2026-10-10', { ...own, head_repository_id: 2 }),
     artifact('acquisition-appsflyer-2026-10-14', { ...own, head_branch: 'feature' })]) });
-  assert.deepEqual([foreign.ga4, foreign.appsflyer], [true, true]);
+  assert.deepEqual([foreign.ga4, foreign.appsflyer], [true, false]);
   await assert.rejects(gate({ env, now, stopDoc, fetchImpl: async () => ({ ok: false }) }), /artifact_listing_unavailable/);
   // A network or body failure is a listing problem, not a stop-ledger problem.
   await assert.rejects(gate({ env, now, stopDoc, fetchImpl: async () => { throw new TypeError('fetch failed'); } }), /artifact_listing_unavailable/);

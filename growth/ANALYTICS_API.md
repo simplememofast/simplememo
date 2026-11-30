@@ -7,6 +7,8 @@ It has no schedule and does not replace the existing SEO Daily workflow.
 The daily `ga4-funnel` collection is a separate scheduled workflow; see
 [Scheduled acquisition collection](#scheduled-acquisition-collection-acquisition-dailyyml).
 
+> 2026-11-30: New AppsFlyer daily reads are retired on both GitHub Actions and the Mac fallback. GA4 and App Store Connect continue on their existing paths. Historical encrypted artifacts and receipts remain readable under the existing verification rules; their retention and the existing credentials are unchanged. The historical AppsFlyer operating details below describe the retained reader and archive path, not an active schedule.
+
 ## Available reports
 
 | report | Result | Window |
