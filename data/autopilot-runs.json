@@ -3566,6 +3566,26 @@
       "detected_at": "2026-12-01T11:05:35.626Z",
       "detected_note": "Actions run 46632167759 を repository_dispatch で照合。監視起動元run 46632167759、自動起動のAPI検証=true。失敗時刻は GitHub step #17「Claude Code（Runbook 1イテレーション実行）」の completed_at。",
       "failure_stage": "cost"
+    },
+    {
+      "run_id": "ap-20261203-actions",
+      "date_jst": "2026-12-03",
+      "route": "actions",
+      "attempted": true,
+      "outcome": "failed",
+      "lane": null,
+      "action": null,
+      "pr": null,
+      "artifact": null,
+      "failure_reason": "Claude Code ステップが 12000ms で失敗し、同じトークンでの単独実行が **HTTP 429（使用量上限）** を返した（ワークフローの切り分けステップ）。**資格情報は失効していない —— トークンを入れ替えても直らないし、入れ替えれば無事な鍵を捨てることになる。**上限がリセットされれば自動で戻る。副系CCRも同じアカウントを使うので**同じ時間帯に同じ形で落ちる**（代走は当てにできない）。恒久的に減らすなら上限を上げるか、1回あたりの入力量を下げること（自動判定）",
+      "external_ref": "46934142976",
+      "interventions": null,
+      "source": "act-reconcile",
+      "failure_class": "usage_limit",
+      "failed_at": "2026-12-02T17:41:43Z",
+      "detected_at": "2026-12-02T19:43:54.115Z",
+      "detected_note": "Actions run 46934142976 を schedule で照合。監視起動元run 46954955372、自動起動のAPI検証=true。失敗時刻は GitHub step #17「Claude Code（Runbook 1イテレーション実行）」の completed_at。",
+      "failure_stage": "cost"
     }
   ],
   "retracted_observations": [
