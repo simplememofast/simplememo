@@ -290,6 +290,12 @@ def translate_document(group, locale, catalog, routes, script_paths=None, dynami
             return False
         same_language = page_url(target['pages'][group['sourceLocale']]) in (original.path, original.path + '/')
         return not same_language and page_url(target['pages'][locale]) == own_url
+    meta_values = {
+        'og:url': target_canonical,
+        'twitter:url': target_canonical,
+        'og:locale': OG_LOCALES[locale],
+        'og:site_name': CONSTANTS['appNameJa' if locale == 'ja' else 'appNameEn'],
+    }
     references = []
     for node in all_nodes(Parser(source).root):
         if node.tag.startswith('#'):
@@ -300,8 +306,7 @@ def translate_document(group, locale, catalog, routes, script_paths=None, dynami
         updated = re.sub(r'\b(href|src|srcset|imagesrcset|action|poster|style)=("|\')(.*?)\2', reference, raw, flags=re.S)
         if node.tag == 'meta':
             property_name = (node.attrs.get('property') or node.attrs.get('name') or '').lower()
-            value = (target_canonical if property_name in ('og:url', 'twitter:url')
-                     else OG_LOCALES[locale] if property_name == 'og:locale' else None)
+            value = meta_values.get(property_name)
             if value is not None:
                 updated = re.sub(r'(\bcontent\s*=\s*)(["\'])(.*?)\2',
                                  lambda m: m[1] + m[2] + html.escape(value, quote=True) + m[2],
@@ -337,11 +342,11 @@ def translate_document(group, locale, catalog, routes, script_paths=None, dynami
     if locale in listed:
         alternates = [(language, SITE + page_url(file)) for language, file in listed.items()]
         block = build_block(locale, target_canonical, alternates,
-                            SITE + page_url(listed.get('ja', group['source'])))
+                            SITE + page_url(listed.get('ja') or next(iter(listed.values()), group['source'])))
     else:
         block = build_block(locale, target_canonical, [], None)
     source = replace_i18n_lines(set_html_lang(source, locale), block)
-    if locale not in listed:
+    if locale in group.get('noindex', ()):  # Otherwise keep the source's robots directives.
         source = noindex_head(source)
     if locale == 'en':
         from inject_locale_seed import transform as seed_english

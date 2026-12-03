@@ -33,7 +33,7 @@ from xml.etree import ElementTree as ET
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
-from localization_registry import published_groups, page_url, indexed
+from localization_registry import published_groups, page_url, indexed, page_noindex
 from sitemap_lastmod import content_lastmods, git  # noqa: E402
 
 from i18n_config import (  # noqa: E402
@@ -57,11 +57,6 @@ MINOR_LOCALES = {"ar", "es", "id", "ko", "pt-BR", "tr", "zh", "zh-Hant"}
 JST = timezone(timedelta(hours=9))
 TODAY = datetime.now(JST).date().isoformat()
 
-NOINDEX_RE = re.compile(
-    r'<meta\s+name="robots"\s+content="[^"]*noindex', re.IGNORECASE
-)
-
-
 # URL -> (locale_for_html_lang, url_path)
 TOP_CLUSTER_PATHS = {absolute_url(p): (loc, p) for loc, p in TOP_CLUSTER}
 TOP_CLUSTER_ALTERNATES = [(loc, absolute_url(p)) for loc, p in TOP_CLUSTER]
@@ -81,7 +76,7 @@ for ja_path, en_path in JA_EN_PAIRS:
 for group, pages in published_groups():
     pages = indexed(group, pages)
     alternates = [(locale, absolute_url(page_url(file))) for locale, file in pages.items()]
-    default = absolute_url(page_url(pages.get('ja', group['source'])))
+    default = absolute_url(page_url(pages.get('ja') or next(iter(pages.values()), group['source'])))
     for file in pages.values():
         PAIR_BY_URL[absolute_url(page_url(file))] = {'alternates': alternates, 'x_default': default}
 
@@ -125,10 +120,10 @@ def collect_urls() -> dict[str, Path]:
         if not u:
             continue
         try:
-            head = f.read_text(encoding="utf-8", errors="replace")[:6000]
+            excluded = page_noindex(f)
         except OSError:
             continue
-        if NOINDEX_RE.search(head):
+        if excluded:
             continue
         urls[u] = f
     return urls
@@ -355,11 +350,17 @@ def run_selftest() -> int:
     t("少数ロケールのトップは sitemap-locales", determine_target(SITE_URL + "/ko/") == "locales")
     t("それ以外は sitemap-ja", determine_target(SITE_URL + "/obsidian/") == "ja")
 
-    # --- noindex ---
-    t("noindex の面を拾う",
-      NOINDEX_RE.search('<meta name="robots" content="noindex, follow">') is not None)
-    t("index の面は拾わない",
-      NOINDEX_RE.search('<meta name="robots" content="index, follow">') is None)
+    # Search directives in the actual document head share the hreflang policy.
+    import tempfile
+    with tempfile.TemporaryDirectory() as directory:
+        hidden = Path(directory) / "hidden.html"
+        hidden.write_text('<head><!-- </head> -->' + ' ' * 9000
+                          + '<meta content="none" name="GOOGLEBOT"></head>')
+        t("Read reordered robots directives beyond the initial buffer", page_noindex(hidden))
+        visible = Path(directory) / "visible.html"
+        visible.write_text('<head><script>let s = \'<meta name="robots" content="noindex">\'</script>'
+                           '</head><body><pre>&lt;meta name="robots" content="noindex"&gt;</pre></body>')
+        t("Ignore quoted noindex in an example", not page_noindex(visible))
 
     # --- 突き合わせ（2026-08-22 の穴そのもの） ---
     t("urls_in は loc を拾う",

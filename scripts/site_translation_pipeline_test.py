@@ -22,6 +22,22 @@ def script_body(output):
 
 
 class TranslationPipelineTests(unittest.TestCase):
+    def test_email_tokens_stop_at_japanese_words_and_preserve_both_domains(self):
+        text = '<p>担当者にnoreply@mail.simplememofast.comを伝え、@me.comや@mac.comの設定を確認します。</p>'
+        unit, = collect(text)
+        self.assertEqual([v['raw'] for v in unit['tokens'].values()],
+                         ['noreply@mail.simplememofast.com', '@me.com', '@mac.com'])
+        self.assertIn('ZXQ0001やZXQ0002', unit['text'])
+
+    def test_copyable_template_keeps_blank_lines_and_checkboxes(self):
+        source = '<div class="template-content">□\n□\n\n会議名：\n日時：</div>'
+        units = collect(source)
+        self.assertEqual([u['text'] for u in units], ['会議名：', '日時：'])
+        for unit, label in reversed(list(zip(units, ['Meeting:', 'Date:']))):
+            start, end = unit['range']
+            source = source[:start] + render(unit, label) + source[end:]
+        self.assertIn('□\n□\n\nMeeting:\nDate:', source)
+
     def test_document_validates_each_unit_once_and_aggregates_errors(self):
         import site_translation_validation as validation
         source = '<p>説明</p><p>別の説明</p>'
@@ -43,7 +59,7 @@ class TranslationPipelineTests(unittest.TestCase):
     def test_json_payload_is_decoded_once_and_isolated_per_document(self):
         import site_translation_validation as validation
         payload = '{"@type":"WebPage","name":"説明","description":"別の説明","url":"https://simplememofast.com/source"}'
-        source = '<html><head><script type="application/ld+json">'+payload+'</script></head><body><details class="site-languages"><summary>JA</summary></details><p>説明</p></body></html>'
+        source = '<html><head><meta content="Obsidian連携シンプルメモ" property="og:site_name"><script type="application/ld+json">'+payload+'</script></head><body><details class="site-languages"><summary>JA</summary></details><p>説明</p></body></html>'
         group = {'source': 'source.html', 'sourceLocale': 'ja', 'pages': {'ja': 'source.html', 'es': 'es/source.html', 'ko': 'ko/source.html'}}
         units = collect(source) + collect_extra(source)
         decode = json.loads
@@ -57,6 +73,7 @@ class TranslationPipelineTests(unittest.TestCase):
                 for u in units:
                     self.assertEqual(sum(call.args == (u['text'], text, locale) for call in check.call_args_list), sum(v['text'] == u['text'] for v in units))
                 data = decode(re.search(r'<script type="application/ld\+json">(.*?)</script>', output, re.S)[1])
+                self.assertIn('content="Simple Memo - for Obsidian" property="og:site_name"', output)
                 self.assertEqual(data['name'], text)
                 self.assertEqual(data['description'], text)
                 self.assertEqual(data['url'], 'https://simplememofast.com/'+locale+'/source')
@@ -618,7 +635,7 @@ class TranslationPipelineTests(unittest.TestCase):
         units = collect(source) + collect_extra(source)
         catalog = {'ja:' + u['id']: {'source': u['text'], 'text': re.sub(r'[\u3040-\u30ff\u3400-\u9fff]+', '설명', u['text'])} for u in units}
         routes = {'/source': group, '/en/source': group, '/ko/source': group}
-        with patch.object(build, 'units_for', return_value=(source, units)), patch('sync_shared_chrome.transform', side_effect=lambda s, f: s), patch('sync_page_design.transform', side_effect=lambda s, f: s):
+        with patch('localization_registry.page_noindex', return_value=False), patch.object(build, 'units_for', return_value=(source, units)), patch('sync_shared_chrome.transform', side_effect=lambda s, f: s), patch('sync_page_design.transform', side_effect=lambda s, f: s):
             output = build.translate_document(group, 'ko', catalog, routes)
         self.assertIn('href="/en/source"', output, 'a link labelled as English keeps pointing at the English page')
         self.assertNotIn('<a href="/ko/source" lang="en"', output)
@@ -647,6 +664,12 @@ class TranslationPipelineTests(unittest.TestCase):
         self.assertEqual(add_machine_translation_note(page, group, 'ja'), page, 'editorial pages carry no note')
         english_source = dict(group, source='en/blog/example.html', sourceLocale='en', existing={'en': 'en/blog/example.html'})
         self.assertIn('hreflang="en">Leer el original en inglés</a>', add_machine_translation_note(page, english_source, 'es'))
+
+    def test_noindex_editorial_results_are_excluded_in_all_inherited_locales(self):
+        from localization_registry import indexed
+        group = next(g for g in build.groups() if g['source'] == 'obsidian/uri-scheme/results/index.html')
+        self.assertEqual(indexed(group, group['pages']), {})
+        self.assertEqual(len(group['pages']), 10)
 
     def test_noindex_locales_leave_search_but_keep_the_language_menu(self):
         from localization_registry import indexed

@@ -17,7 +17,7 @@ BLOCK=set('p h1 h2 h3 h4 h5 h6 li dt dd summary figcaption button a caption th t
 INLINE=set('a abbr b bdi bdo br cite code del em i img kbd mark q ruby rp rt s samp small span strong sub sup time u var wbr'.split())
 BRANDS='シンプルメモ開発者|Memo Inbox|Obsidian連携シンプルメモ|シンプルメモ|SimpleMemo Developer|AI ATAKA|株式会社ユリカ|YURIKA, K.K.|Obsidian Sync|Obsidian Publish|Obsidian|SimpleMemo|Simple Memo|Apple Watch|Apple Notes|Apple Intelligence|Apple Ads|Apple Search Ads|Apple Reminders|Apple|iPhone|iPad|iOS|macOS|iCloud|iTunes|App Store|Google Keep|Google Drive|Google Tasks|Google|Gmail|Outlook|Microsoft|OneNote|Notion|Todoist|Evernote|ChatGPT|OpenAI|Gemini|Captioo|Captio|Drafts|Simplenote|Bear|Logseq|Anytype|Heptabase|Roam Research|Capacities|Craft|Goodnotes|Standard Notes|TickTick|UpNote|Dynalist|Tana|Email Me|Mail to Self|LINE Keep|LINE|Dropbox|Proton Mail|Yahoo Mail|Siri|AirPods|Bluetooth|Wi-Fi|Markdown|Free|Pro|Plus|Vault|SMTP|OAuth|AES-GCM|AES-256|HTTPS|HTTP|TLS|SSL|API|URL|JSON-LD|JSON|CSS|HTML|JavaScript|Python|Swift|Cloudflare|GitHub|WebDAV|IFTTT|Zapier|Readwise|Readwise Reader|DEVONthink|Zettelkasten|GTD|PKM'
 BRANDS += '|Resend|Google Workspace|Microsoft 365|お名前.com|さくらインターネット|Outbox'
-RX=re.compile(r'\{\d+\}|https?://[A-Za-z0-9:/.?&=%_#~+@-]+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<![A-Za-z0-9])[0-9a-fA-F]{16,}(?:…)?(?![A-Za-z0-9])|'+DAILY_LIMIT+'|'+QUANTITY+r'|\d+(?:[.,:/-]\d+)*|'+r'(?<![A-Za-z])(?:'+ '|'.join(re.escape(t) for t in sorted(BRANDS.split('|'),key=len,reverse=True))+r')(?![A-Za-z])')
+RX=re.compile(r'\{\d+\}|https?://[A-Za-z0-9:/.?&=%_#~+@-]+|[A-Za-z0-9_.+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|(?<![A-Za-z0-9])[0-9a-fA-F]{16,}(?:…)?(?![A-Za-z0-9])|'+DAILY_LIMIT+'|'+QUANTITY+r'|\d+(?:[.,:/-]\d+)*|'+r'(?<![A-Za-z])(?:'+ '|'.join(re.escape(t) for t in sorted(BRANDS.split('|'),key=len,reverse=True))+r')(?![A-Za-z])')
 @dataclass
 class Node:
  tag:str; start:int; inner:int; end:int=0; stop:int=0; attrs:dict=field(default_factory=dict); children:list=field(default_factory=list)
@@ -95,6 +95,14 @@ def collect(s,verbatim=()):
  p=Parser(s);result=[]
  def walk(n):
   if skip(n):return
+  # Each line in a copyable template is a separate field. Translate the
+  # labels independently and leave the actual clipboard line breaks in place.
+  if 'template-content' in (n.attrs.get('class') or '').split() and all(c.tag=='#text' for c in n.children):
+   for match in re.finditer(r'[^\r\n]+', s[n.inner:n.end]):
+    start, end = n.inner + match.start(), n.inner + match.end()
+    u = unit(Node('#text', start, start, end, end), s, verbatim)
+    if u:result.append(u)
+   return
   if n.tag=='#text' or (n.tag in BLOCK and inlines(n)):
    u=unit(n,s,verbatim)
    if u:result.append(u)

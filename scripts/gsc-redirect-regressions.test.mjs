@@ -13,7 +13,7 @@ const middleware = await loadEdgeMiddleware(ROOT);
 const edge = (url) => edgeResult(middleware, new URL(url, ORIGIN).href, ORIGIN);
 const { cases } = JSON.parse(readFileSync(path.join(ROOT,
   'docs/seo/gsc-redirect-cases-2026-09-16.json'), 'utf8'));
-const sitemap = ['sitemap-ja.xml', 'sitemap-en.xml']
+const sitemap = ['sitemap-ja.xml', 'sitemap-en.xml', 'sitemap-locales.xml']
   .map(f => readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
 
 function attribute(tag, name) {
@@ -59,6 +59,13 @@ test('the 87 original rows remain distinct and have live canonical destinations'
     else await redirect(u.href, new URL(c.to).pathname);
     verifyDocument(c.to);
   });
+});
+
+test('the truncated Chinese glossary URL resolves to the full Chinese entry', async () => {
+  for (const suffix of ['', '/', '.html?lang=zh', '/index.html?ref=external']) {
+    await redirect('/zh/glossary/outbox-arch' + suffix, '/zh/glossary/outbox-architecture/');
+  }
+  assert.deepEqual(await edge('/zh/glossary/outbox-archived'), { kind: 'pass' });
 });
 
 test('English alias and query/host cleanup are a single redirect', async () => {
