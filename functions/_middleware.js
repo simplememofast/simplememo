@@ -302,6 +302,8 @@ const RETIRED = {
   "/devlog/captio-alternative": "/captio-alternative/",
   "/en/blog/revenue-report-2025": "/en/blog/",
   "/en/blog/why-captio-died": "/en/captio-alternative/",
+  "/zh/glossary/outbox-arch": "/zh/glossary/outbox-architecture/",
+  "/zh/glossary/outbox-arch/": "/zh/glossary/outbox-architecture/",
   "/privacy-policy": "/privacy",
   "/privacy-policy/": "/privacy",
   "/vs/whatsapp": "/vs/",

@@ -119,7 +119,7 @@ def build_plan() -> list[tuple[Path, str, str, list[tuple[str, str]], str | None
     for group, pages in published_groups():
         listed = indexed(group, pages)
         alternates = [(locale, absolute_url(page_url(file))) for locale, file in listed.items()]
-        default = absolute_url(page_url(listed.get('ja', group['source'])))
+        default = absolute_url(page_url(listed.get('ja') or next(iter(listed.values()), group['source'])))
         for locale, file in pages.items():
             path = REPO_ROOT / file
             # A noindex locale keeps its self-canonical but advertises no alternates.

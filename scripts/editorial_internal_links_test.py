@@ -178,7 +178,7 @@ class EditorialTranslationIntegrationTests(unittest.TestCase):
             (root / 'blog').mkdir()
             path = root / FILE
             path.write_text(source)
-            with patch.object(build, 'ROOT', root), patch.object(links, 'load_manifest', return_value=pages):
+            with patch.object(build, 'ROOT', root), patch('localization_registry.ROOT', root), patch.object(links, 'load_manifest', return_value=pages):
                 build.source_units.cache_clear()
                 try:
                     baseline = build.source_units(FILE, 'en')

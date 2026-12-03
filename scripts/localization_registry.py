@@ -1,5 +1,7 @@
 """Canonical topic-to-language routes, shared by HTML, navigation and sitemaps."""
 import json
+import re
+from html.parser import HTMLParser
 from functools import lru_cache
 from pathlib import Path
 
@@ -49,6 +51,41 @@ def published_groups():
             yield group, pages
 
 
+class RobotsMeta(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.in_head = False
+        self.head_done = False
+        self.noindex = False
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'head':
+            self.in_head = True
+        if self.in_head and tag == 'meta':
+            attrs = dict(attrs)
+            if (attrs.get('name') or '').lower() in ('robots', 'googlebot'):
+                directives = re.split(r'[,\s]+', (attrs.get('content') or '').lower())
+                if 'noindex' in directives or 'none' in directives:
+                    self.noindex = True
+
+    def handle_endtag(self, tag):
+        if tag == 'head':
+            self.in_head = False
+            self.head_done = True
+
+
+@lru_cache(maxsize=None)
+def page_noindex(file):
+    parser = RobotsMeta()
+    with file.open(encoding='utf-8') as source:
+        while not parser.head_done and not parser.noindex:
+            chunk = source.read(8192)
+            if not chunk:
+                break
+            parser.feed(chunk)
+    return parser.noindex
+
+
 def indexed(group, pages):
     """Pages that take part in search: hreflang, x-default and sitemaps.
 
@@ -57,6 +94,13 @@ def indexed(group, pages):
     alternate either. Editorial (`existing`) routes are never listed.
     """
     hidden = set(group.get('noindex', ()))
+    # Generated pages inherit the editorial source's robots meta. Independently
+    # authored translations can have their own policy.
+    existing = group.get('existing', {})
+    if existing:
+        for locale in pages:
+            if page_noindex(ROOT / existing.get(locale, group['source'])):
+                hidden.add(locale)
     return {locale: file for locale, file in pages.items() if locale not in hidden}
 
 
