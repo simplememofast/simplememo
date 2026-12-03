@@ -7,7 +7,7 @@
   <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/blog/instant-capture-workflow">
   <script type="text/plain" data-ga4="lang-path-4"></script>
   <title>即時捕獲工作流程 — 想到的瞬間留下筆記的方法</title>
-  <meta name="description" content="解說想到的當場寫下的即時捕獲・工作流程的製作方法。 介紹GTD、Inbox Zero、Second Brain共同的“先抓住”的3原則、難以繼續的2個場景、1日的實踐流程。">
+  <meta name="description" content="想到待辦事項時，先記在平常會查看的地方。以「回家後寄出報價單」為例，看看如何寄信給自己、將期限記入行事曆，並在寄出報價單後封存原來的郵件。">
   <meta name="theme-color" content="#070b14">
 
   <meta property="og:title" content="即時捕獲工作流程 — 想到的瞬間留下筆記的方法">
@@ -271,7 +271,7 @@
 <link rel="stylesheet" href="/assets/css/capture-content.css?v=308eef75be">
 <link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b">
   <!-- faq-schema: managed by scripts/inject_faq_schema.py -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://simplememofast.com/zh-Hant/blog/instant-capture-workflow#faq","inLanguage":"zh-Hant","mainEntity":[{"@type":"Question","name":"即時捕獲和普通備忘錄軟體的區別是什麼？","acceptedAnswer":{"@type":"Answer","text":"即時捕獲不是應用程式的種類，而是在整理之前進行簡短記錄的使用方法。 平時的備忘錄軟體也可以實踐。 SimpleMemo可以作為傳送到自己郵件收件箱的入口，但必要的操作和所需時間會根據設定、文章量、通訊狀態而變化。"}},{"@type":"Question","name":"立即捕獲的備忘錄應該儲存在哪裡？","acceptedAnswer":{"@type":"Answer","text":"郵件的收件箱最合適。 理由是3：（1）是每天必須確認的地方，（2）與GTD和Inbox Zero等主要生產力方法很相配，（3）之後可以整理成Notion和Obsidian等喜歡的工具。 使用SimpleMemo的話，備忘錄會自動傳送到郵件的收件箱。"}},{"@type":"Question","name":"離線環境下也可以立即捕獲嗎？","acceptedAnswer":{"@type":"Answer","text":"SimpleMemo的話，離線也能立即捕捉。 在覆蓋範圍外寫備忘錄並按下傳送按鈕，會儲存在AES-GCM加密的傳送佇列（Outbox）中，通訊恢復後自動傳送（自動重新傳送有次數上限，達到上限的備忘錄會從歷史記錄中重新傳送）。 在地鐵和飛機上也可以寫好並按下傳送按鈕。"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://simplememofast.com/zh-Hant/blog/instant-capture-workflow#faq","inLanguage":"zh-Hant","mainEntity":[{"@type":"Question","name":"即時捕獲和普通備忘錄軟體的區別是什麼？","acceptedAnswer":{"@type":"Answer","text":"即時捕獲不是應用程式的種類，而是在整理之前進行簡短記錄的使用方法。 平時的備忘錄軟體也可以實踐。 SimpleMemo可以作為傳送到自己郵件收件箱的入口，但必要的操作和所需時間會根據設定、文章量、通訊狀態而變化。"}},{"@type":"Question","name":"立即捕獲的備忘錄應該儲存在哪裡？","acceptedAnswer":{"@type":"Answer","text":"選一個平常會去查看的地方。例如，在路上寄信給自己，寫下「回家後寄報價單」。到家後打開郵件，有截止日期就記進行事曆，處理完再將郵件封存。"}},{"@type":"Question","name":"離線環境下也可以立即捕獲嗎？","acceptedAnswer":{"@type":"Answer","text":"SimpleMemo的話，離線也能立即捕捉。 在覆蓋範圍外寫備忘錄並按下傳送按鈕，會儲存在AES-GCM加密的傳送佇列（Outbox）中，通訊恢復後自動傳送（自動重新傳送有次數上限，達到上限的備忘錄會從歷史記錄中重新傳送）。 在地鐵和飛機上也可以寫好並按下傳送按鈕。"}}]}</script>
 <!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
 <link rel="stylesheet" href="/assets/css/site-chrome.css?v=1b96511de3">
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
@@ -515,7 +515,7 @@
 
       <div>
         <div class="faq-item"><details class="faq-details"><summary class="faq-summary">即時捕獲和普通備忘錄軟體的區別是什麼？</summary><div class="faq-answer"><p>即時捕獲不是應用程式的種類，而是在整理之前進行簡短記錄的使用方法。 平時的備忘錄軟體也可以實踐。 SimpleMemo可以作為傳送到自己郵件收件箱的入口，但必要的操作和所需時間會根據設定、文章量、通訊狀態而變化。</p></div></details></div>
-        <div class="faq-item"><details class="faq-details"><summary class="faq-summary">立即捕獲的備忘錄應該儲存在哪裡？</summary><div class="faq-answer"><p>郵件的收件箱最合適。 理由是3：（1）是每天必須確認的地方，（2）與GTD和Inbox Zero等主要生產力方法很相配，（3）之後可以整理成Notion和Obsidian等喜歡的工具。 使用SimpleMemo的話，備忘錄會自動傳送到郵件的收件箱。</p></div></details></div>
+        <div class="faq-item"><details class="faq-details"><summary class="faq-summary">立即捕獲的備忘錄應該儲存在哪裡？</summary><div class="faq-answer"><p>選一個平常會去查看的地方。例如，在路上寄信給自己，寫下「回家後寄報價單」。到家後打開郵件，有截止日期就記進行事曆，處理完再將郵件封存。</p></div></details></div>
         <div class="faq-item"><details class="faq-details"><summary class="faq-summary">離線環境下也可以立即捕獲嗎？</summary><div class="faq-answer"><p>SimpleMemo的話，離線也能立即捕捉。 在覆蓋範圍外寫備忘錄並按下傳送按鈕，會儲存在AES-GCM加密的傳送佇列（Outbox）中，通訊恢復後自動傳送（自動重新傳送有次數上限，達到上限的備忘錄會從歷史記錄中重新傳送）。 在地鐵和飛機上也可以寫好並按下傳送按鈕。</p></div></details></div>
       </div>
 
