@@ -98,6 +98,19 @@ function stripCtaAttrs(html) {
 const PARAM_CT = /(?:[?&]|&amp;)ct=/;
 const PARAM_PT = /(?:[?&]|&amp;)pt=/;
 
+const hrefOf = (anchor) => anchor.tag.match(/\bhref="([^"]*)"/)?.[1];
+const usStore = 'https://apps.apple.com/us/app/id6758438948';
+
+function expectedTranslatedHref(href, japanese) {
+  // Match the translation generator's Japanese download route. The source
+  // still owns the complete query (including pt, ct and optional ppid).
+  if (japanese && href?.startsWith(usStore + '?')
+      && new URL(href.replaceAll('&amp;', '&')).searchParams.getAll('ct').some(Boolean)) {
+    return href.replace('/us/app/', '/jp/app/');
+  }
+  return href;
+}
+
 /** Byte ranges of page chrome, so nav/footer CTAs are not mistaken for content. */
 function chromeZones(html) {
   const zones = [];
@@ -209,10 +222,21 @@ function classify(html) {
  */
 if (SELFTEST) {
   const failures = [];
-  const t = (name, cond) => { if (!cond) failures.push(name); };
+  let total = 0;
+  const t = (name, cond) => {
+    total++;
+    if (!cond) failures.push(name);
+  };
   const own = (extra = '') => `<a href="https://apps.apple.com/jp/app/id6758438948?pt=1&amp;ct=jp__x&amp;mt=8"${extra}>D</a>`;
   const ref = '<a href="https://apps.apple.com/jp/app/id6758438948?mt=8">App Store</a>';
   const rival = '<a href="https://apps.apple.com/jp/app/id999999999?ct=jp__x">Rival</a>';
+  const campaign = '?pt=1&amp;ct=web_other_v1&amp;mt=8&amp;ppid=example';
+  t('日本語の自社ダウンロードは原文と同じパラメータで日本ストアを要求する',
+    expectedTranslatedHref(usStore + campaign, true) === usStore.replace('/us/', '/jp/') + campaign);
+  t('米国掲載の出典・他社へのリンク・他言語では元URLを要求する',
+    expectedTranslatedHref(usStore + '#references', true) === usStore + '#references'
+      && expectedTranslatedHref(usStore.replace('6758438948', '123') + campaign, true) === usStore.replace('6758438948', '123') + campaign
+      && expectedTranslatedHref(usStore + campaign, false) === usStore + campaign);
   const placements = (html) => classify(html).map((a) => a.placement);
 
   // 位置で決まること。**序数ではない** —— 序数で測っていた版は 207 件中 168 件の
@@ -274,7 +298,7 @@ if (SELFTEST) {
       && [CAMPAIGN_OBSIDIAN, CAMPAIGN_OTHER].every((token) => token.length <= CT_MAX));
 
   failures.forEach((f) => console.error(`  ✗ ${f}`));
-  console.log(`自己テスト 19 件中 ${failures.length} 件失敗`);
+  console.log(`自己テスト ${total} 件中 ${failures.length} 件失敗`);
   process.exit(failures.length ? 1 : 0);
 }
 
@@ -309,7 +333,6 @@ for (const file of collectHtmlFiles(ROOT_DIR, { skipDirs: SKIP_DIRS, skipFiles: 
   const anchors = classify(html);
   let sourceAnchors = sourceFile ? classify(baseline) : anchors;
   if (sourceFile) {
-    const hrefOf = (a) => a.tag.match(/\bhref="([^"]*)"/)?.[1];
     const visibleHrefs = new Set(anchors.map(hrefOf));
     // Legacy bilingual utilities have an extra inactive storefront reference.
     // Keep every measured CTA; omit only absent, non-campaign references.
@@ -318,8 +341,9 @@ for (const file of collectHtmlFiles(ROOT_DIR, { skipDirs: SKIP_DIRS, skipFiles: 
     measured = retained.map((i) => measured[i]);
     sourceAnchors = retained.map((i) => sourceAnchors[i]);
   }
+  const japanese = /<html\b[^>]*\slang=["']ja["']/i.test(html);
   if (sourceFile && (anchors.length !== measured.length || anchors.some((a, i) =>
-      a.tag.match(/\bhref="([^"]*)"/)?.[1] !== sourceAnchors[i].tag.match(/\bhref="([^"]*)"/)?.[1]))) {
+      hrefOf(a) !== expectedTranslatedHref(hrefOf(sourceAnchors[i]), japanese)))) {
     problems.push(`${rel}: translated App Store anchors differ from ${sourceFile}`);
     continue;
   }
