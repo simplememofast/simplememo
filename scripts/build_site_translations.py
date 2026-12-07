@@ -14,7 +14,7 @@ import sys
 import subprocess
 from pathlib import Path
 from functools import lru_cache
-from urllib.parse import urljoin, urlsplit, urlunsplit
+from urllib.parse import parse_qs, urljoin, urlsplit, urlunsplit
 from localization_registry import ROOT, groups, page_url, localized_fragment, indexed
 from site_translation_units import collect, collect_extra, prepare_source, source_language, examples_for, Parser, all_nodes
 from site_translation_validation import render
@@ -95,6 +95,11 @@ def map_reference(value, source, locale, routes, document=False, decode=True):
     if not value or value.startswith(('#', 'data:', 'mailto:', 'tel:', 'obsidian:', 'javascript:')):
         return value
     url = urlsplit(urljoin(SITE + '/' + source, value))
+    # Store download buttons carry ct; the same articles cite US listings
+    # as sources. Keep those citations and other apps in their storefront.
+    if (document and locale == 'ja' and url.scheme == 'https' and url.netloc == 'apps.apple.com'
+            and url.path == f"/us/app/id{CONSTANTS['appStoreId']}" and 'ct' in parse_qs(url.query)):
+        return urlunsplit(url._replace(path=url.path.replace('/us/', '/jp/', 1)))
     if (source == 'legal.html' and document and url.netloc == 'support.apple.com'
             and url.path in ('/ja-jp/118428', '/ja-jp/118212', '/ja-jp/118223')):
         support_locale = OG_LOCALES[locale].replace('_', '-').lower()
@@ -268,6 +273,8 @@ def translate_document(group, locale, catalog, routes, script_paths=None, dynami
             mapped = map_reference(value, group['source'], locale, routes, document=key == 'href')
         if key == 'src' and locale != 'ja' and '/assets/img/app-store-badge-ja.' in mapped:
             mapped = mapped.replace('/assets/img/app-store-badge-ja.', '/assets/img/app-store-badge-en.')
+        elif key == 'src' and locale == 'ja' and mapped in ('/assets/img/app-store-badge-en.svg', '/assets/img/app-store-badge-en.png'):
+            mapped = mapped.replace('app-store-badge-en.', 'app-store-badge-ja.')
         if key == 'src' and script_paths and urlsplit(mapped).path.endswith('.js') and urlsplit(mapped).path in script_paths:
             mapped = script_paths[urlsplit(mapped).path]
         return key + '=' + quote + html.escape(mapped, quote=True) + quote

@@ -246,6 +246,17 @@ class TranslationPipelineTests(unittest.TestCase):
         self.assertEqual(build.map_reference(store, 'blog/example.html', 'ar', routes, True), store)
         self.assertEqual(build.map_reference(store.replace('&','&amp;'), 'blog/example.html', 'ar', routes, True), store)
 
+    def test_japanese_download_button_keeps_apple_campaign_and_product_page(self):
+        store = 'https://apps.apple.com/us/app/id6758438948'
+        query = '?pt=128498560&ct=web_other_v1&mt=8&ppid=example'
+        def mapped(url, locale='ja'):
+            return build.map_reference(url, 'en/example.html', locale, {}, document=True)
+        self.assertEqual(mapped(store + query.replace('&', '&amp;')), store.replace('/us/', '/jp/') + query)
+        self.assertEqual(mapped(store + query, 'en'), store + query)
+        self.assertEqual(mapped(store), store)
+        competitor = store.replace('6758438948', '1468716847') + query
+        self.assertEqual(mapped(competitor), competitor)
+
     def test_responsive_images_and_css_keep_asset_locations(self):
         self.assertEqual(build.map_srcset('../img/a.webp 1x, ../img/b.webp 2x', 'blog/example.html', 'es', {}), '/img/a.webp 1x, /img/b.webp 2x')
         self.assertEqual(build.map_css_urls("url('../img/a.webp')", 'blog/example.html', 'es', {}), "url('/img/a.webp')")
