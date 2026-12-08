@@ -6,6 +6,8 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '../..');
 const ORIGIN = 'https://simplememofast.com';
+const {gaLoaderElement} = require('../../functions/lib/ga-loaders.js');
+const {ahrefsLoaderElement} = require('../../functions/lib/ahrefs.js');
 
 function videoBlocks(html) {
   const starts = html.match(/<video\b[^>]*>/g) || [];
@@ -111,7 +113,21 @@ function editorialPageMatches(html, expected) {
 }
 
 function pageMatches(html, expected) {
-  if (editorialProfile(expected) || editorialProfile(html)) return editorialPageMatches(html, expected);
+  if (editorialProfile(expected) || editorialProfile(html)) {
+    // Production rewrites these two existing slots by region. Compare the
+    // full document against exact, repo-owned replacements in the same slots.
+    // Do not strip arbitrary inline scripts or check their names alone.
+    const ga = '<script type="text/plain" data-ga4="lang-home-4"></script>';
+    const metrics = '<script type="text/plain" data-ahrefs="home-idle"></script>';
+    const variants = [expected];
+    const knownSlots = [[ga, gaLoaderElement('lang-home-4')], [metrics, ahrefsLoaderElement('home-idle')]];
+    for (const [marker, loader] of knownSlots) {
+      if (loader && expected.split(marker).length === 2) {
+        variants.push(...variants.map(document => document.replace(marker,loader)));
+      }
+    }
+    return variants.some(document => editorialPageMatches(html, document));
+  }
   const styles = [...expected.matchAll(/<style data-home-perf="(?:base|hero)">([\s\S]*?)<\/style>/g)].map(m => m[1]);
   const sources = expected.match(/<source data-home-perf="image"[^>]*>/g) || [];
   // The stylesheet/asset subset alone cannot distinguish a poster-only release

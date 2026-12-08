@@ -4,8 +4,11 @@
     --compose-rx: 0deg;
     --compose-ry: 0deg;
     --compose-rz: -4deg;
+    --compose-x: 0px;
     --compose-y: 0px;
-    --compose-light-x: 50%;
+    --compose-scale: 1;
+    --compose-light-x: 0px;
+    --compose-field-turn: 0deg;
     --compose-type: 100%;
     --compose-caret: 0;
     display: grid;
@@ -24,7 +27,7 @@
     border-radius: 4px;
     background: #0b0912;
     background:
-      radial-gradient(ellipse at var(--compose-light-x) 46%, #302451 0%, #1a142c 31%, #100d1a 60%, #0b0912 85%);
+      radial-gradient(ellipse at 50% 46%, #302451 0%, #1a142c 31%, #100d1a 60%, #0b0912 85%);
   }
 
   .compose-scene__field {
@@ -36,6 +39,7 @@
       radial-gradient(ellipse at 50% 57%, #9677e626, transparent 56%),
       linear-gradient(90deg, transparent calc(50% - .5px), #d7c5ff1c 50%, transparent calc(50% + .5px));
     mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+    transform: translateX(var(--compose-light-x)) rotate(var(--compose-field-turn));
   }
 
   .compose-scene__field::before,
@@ -64,7 +68,7 @@
     align-self: center;
     position: relative;
     width: 100%;
-    perspective: 900px;
+    perspective: 790px;
     perspective-origin: 50% 44%;
   }
 
@@ -91,7 +95,7 @@
     background: linear-gradient(145deg, #625a72 0%, #302b3b 26%, #14131a 60%, #544663 100%);
     box-shadow: 0 1px 0 #e5d8ff66 inset, 0 -1px 0 #b9a1dd26 inset,
       0 17px 36px -12px #020105, 0 9px 16px -6px #080511a6;
-    transform: translateY(var(--compose-y)) rotateX(var(--compose-rx)) rotateY(var(--compose-ry)) rotateZ(var(--compose-rz));
+    transform: translate3d(var(--compose-x),var(--compose-y),0) rotateX(var(--compose-rx)) rotateY(var(--compose-ry)) rotateZ(var(--compose-rz)) scale(var(--compose-scale));
     transform-origin: 50% 49%;
   }
 
@@ -157,7 +161,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .sm-editorial .compose-scene .compose-scene__device { transform: none; }
-    .compose-scene__platform::before { transform: none; }
+    .compose-scene__platform::before, .compose-scene__field { transform: none; }
     .compose-scene[data-compose-enhanced] .compose-scene__ink { display: none; }
   }
 }
