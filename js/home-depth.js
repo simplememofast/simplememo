@@ -24,7 +24,11 @@
     let settling = false;
     for (const [node, value, ideal, old] of next) {
       active.set(node,value);
-      if (old === null || abs(value-old) >= .00012 || ideal === value) node.style.setProperty('--depth',value.toFixed(4));
+      if (old === null || abs(value-old) >= .00012 || ideal === value) {
+        node.style.setProperty('--depth',value.toFixed(4));
+        const arriving = Math.min(1,Math.max(0,-value * 1.45));
+        node.style.setProperty('--arrival',(arriving * arriving * (3 - 2 * arriving)).toFixed(4));
+      }
       if (abs(value-ideal) >= .001) settling = true;
     }
     if (settling) queue();
@@ -42,7 +46,10 @@
       window.removeEventListener('scroll',queue);
       window.removeEventListener('resize',queue);
       active.clear();
-      for (const scene of scenes) scene.style.removeProperty('--depth');
+      for (const scene of scenes) {
+        scene.style.removeProperty('--depth');
+        scene.style.removeProperty('--arrival');
+      }
       root.removeAttribute('data-home-depth');
       return;
     }

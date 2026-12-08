@@ -102,3 +102,127 @@
     }
   }
 }
+
+/* From the second section onwards: film-like set pieces, not a second hero.
+   Static artwork is already readable. Only the decorative planes travel. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  main[data-home-depth] [data-depth-scene] { --arrival: 0; }
+
+  /* The note moves like a physical sheet landing on an offset violet folder. */
+  main[data-home-depth] [data-depth-scene="note"] {
+    transform: perspective(780px) translate3d(calc(var(--arrival) * -4px),calc(var(--arrival) * 22px),0)
+      rotateX(calc(var(--arrival) * 12deg)) rotateY(calc(var(--arrival) * -7deg));
+    transform-origin: 50% 83%;
+    border-color: #b49af149;
+    box-shadow: 0 16px 28px -19px #9264ef95, 0 3px 0 #312344;
+  }
+  main[data-home-depth] [data-depth-scene="note"]::after {
+    inset: 5px 6px 5px;
+    border-color: #b596ff45;
+    background: linear-gradient(130deg,#9364dc31,transparent 43%,#190e2700 79%,#ad7ef321);
+    transform: translate3d(calc(var(--depth) * 8px),calc(var(--depth) * -5px),0);
+  }
+
+  /* An orbit and its glyph cross at different speeds, with a distinctive
+     vector for each destination. The link and title never leave their grid. */
+  main[data-home-depth] [data-depth-scene="destination"] { --symbol-turn: 16deg; --symbol-x: -10px; }
+  main[data-home-depth] .destination-obsidian { --symbol-turn: -18deg; --symbol-x: 7px; }
+  main[data-home-depth] .destination-notion { --symbol-turn: 13deg; --symbol-x: 12px; }
+  main[data-home-depth] [data-depth-scene="destination"] .destination-symbol {
+    position: relative;
+    isolation: isolate;
+    transform-origin: .48em .66em;
+    transform: translate3d(calc(var(--depth) * var(--symbol-x)),calc(var(--depth) * -32px),0)
+      rotate(calc(var(--arrival) * var(--symbol-turn)))
+      scale(calc(1 + var(--arrival) * .22));
+    text-shadow: 0 0 20px #b482f499;
+  }
+  main[data-home-depth] [data-depth-scene="destination"] .destination-symbol::after {
+    content: "";
+    z-index: -1;
+    position: absolute;
+    inset: 21px auto auto -4px;
+    inline-size: 1.08em;
+    aspect-ratio: 1;
+    border: 1px solid #bfa0ff65;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 35%,#ad76ff38,transparent 74%);
+    transform: rotate(calc(var(--depth) * 46deg)) scaleY(.67)
+      translateX(calc(var(--depth) * -9px));
+  }
+  main[data-home-depth] [data-depth-scene="destination"]::after {
+    inset: 17px auto auto 0;
+    width: 86%;
+    height: 142px;
+    background:
+      radial-gradient(ellipse at 29% 54%,#ae7cfc36,transparent 72%),
+      linear-gradient(119deg,transparent 27%,#d4b4ff35 28%,transparent 29%);
+    transform: translate3d(calc(var(--depth) * 31px),calc(var(--depth) * 18px),0);
+    mask-image: linear-gradient(90deg,#000,transparent 81%);
+  }
+
+  /* Route arrows overshoot their light trails, but not the hit targets. */
+  main[data-home-depth] [data-depth-scene="everyday"] .entry-arrow {
+    transform: translate3d(calc(var(--depth) * 13px),calc(var(--depth) * -21px),0)
+      scale(calc(1 + var(--arrival) * .22));
+    color: #dec7ff;
+    text-shadow: -3px 5px 15px #ab70fb;
+  }
+  main[data-home-depth] [data-depth-scene="everyday"]::after {
+    inset: 13% 4px 9% auto;
+    width: 57%;
+    background:
+      radial-gradient(ellipse at 81% 50%,#a880f438,transparent 70%),
+      linear-gradient(141deg,transparent 57%,#c2a4f34f 58%,transparent 59%);
+    transform: translate3d(calc(var(--depth) * -21px),0,0) scaleX(calc(1 - var(--arrival) * .14));
+    mask-image: linear-gradient(90deg,transparent,#000 79%);
+  }
+
+  /* A sheen traverses the Premium frame and exits; price and link stay planted. */
+  main[data-home-depth] [data-depth-scene="price"]::after {
+    inset: -7% -10% auto 22%;
+    height: 77%;
+    background:
+      linear-gradient(133deg,transparent 41%,#b396f318 50%,#b396f318 53%,transparent 63%),
+      radial-gradient(ellipse at 68% 40%,#a47af248,transparent 67%);
+    transform: translate3d(calc(var(--depth) * -62px),calc(var(--depth) * 33px),0) rotate(calc(var(--depth) * 8deg));
+  }
+  main[data-home-depth] [data-depth-scene="faq"]::after {
+    inset: 16% auto auto 0;
+    width: min(32%,210px);
+    height: min(65%,163px);
+    background: linear-gradient(169deg,#b081ff2b,transparent 68%),radial-gradient(ellipse at 7% 45%,#d0acff35,transparent 70%);
+    transform: translate3d(0,calc(var(--depth) * 29px),0) skewY(calc(var(--depth) * -7deg));
+    mask-image: linear-gradient(90deg,#000,transparent);
+  }
+  main[data-home-depth] [data-depth-scene="start"]::after {
+    inset: 9px 8% auto;
+    height: 22px;
+    background:
+      linear-gradient(90deg,transparent 12%,#bc9bfc97 40%,transparent 76%) 50% 0 / 100% 1px no-repeat,
+      radial-gradient(ellipse at 40% 0,#bc9bfc64,transparent 66%);
+    transform: translate3d(calc(var(--depth) * 33px),0,0);
+  }
+
+  /* Closing shot: the ellipse crosses behind the existing download panel. */
+  main[data-home-depth] [data-depth-scene="final"]::after {
+    inset: -39% -24% -25% 28%;
+    background:
+      radial-gradient(ellipse at 56% 53%,#b888ff51,transparent 62%),
+      radial-gradient(ellipse at 62% 46%,transparent 38%,#c3a4fb50 39%,transparent 41%),
+      radial-gradient(ellipse at 60% 46%,transparent 48%,#a887e35c 49%,transparent 50%);
+    transform: translate3d(calc(var(--depth) * -72px),calc(var(--depth) * 56px),0)
+      rotate(calc(var(--depth) * -19deg));
+  }
+  @media (max-width: 540px) {
+    main[data-home-depth] [data-depth-scene="destination"] .destination-symbol {
+      transform: translate3d(calc(5px + var(--depth) * var(--symbol-x) * .62),calc(var(--depth) * -26px),0)
+        rotate(calc(var(--arrival) * var(--symbol-turn))) scale(calc(1 + var(--arrival) * .15));
+    }
+    main[data-home-depth] [data-depth-scene="destination"] .destination-symbol::after { inset-block-start: 1px; }
+    main[data-home-depth] [data-depth-scene="note"] {
+      transform: perspective(760px) translateY(calc(var(--arrival) * 17px))
+        rotateX(calc(var(--arrival) * 10deg)) rotateY(calc(var(--arrival) * -5deg));
+    }
+  }
+}
