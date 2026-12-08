@@ -284,7 +284,7 @@ for lang in ("ja", "en"):
 {links([(asset('assets/video/obsidian-append.mp4'),'Obsidianの説明動画（MP4）'),(asset('assets/video/siri-airpods.mp4'),'Siriの説明動画（MP4）'),('/assets/img/app-icon-256.png','アプリアイコン（PNG）')])}
 <p>Siriの説明動画は、アプリ内ガイドの画面を使ったスライドショーです。メールの受信や保管庫への保存を記録した映像ではなく、画面内の「メールとObsidianに、同時に届く」「圏外でも消えない」も従来の表現です。メールと保管庫は別の経路です。<a href="/siri/">Siriのページ</a>で確認してください。</p>
 <h2>検証資料がある3つの切り口</h2><ul><li><strong>自分宛メールで残す：</strong><a href="/captio-alternative/">Captioの代替を探す人向けガイド</a>。正式な後継・承継製品ではありません。</li><li><strong>整理する前に、残す手間を減らす：</strong><a href="/obsidian/">Obsidianへの追記手順</a>と、アプリなしでも使える<a href="/resources/obsidian-inbox/">Inbox用Markdownツール</a>があります。</li><li><strong>AI運営は何を出荷できたか：</strong><a href="/autopilot/">運営の実測ページ</a>と<a href="/en/autopilot/">英語レポート</a>に、失敗例、集計条件、CSV、引用用図表を用意しています。</li></ul>
-<h2>素材を使うとき</h2><p>シンプルメモを紹介する記事では、文脈を保ったうえで説明文と独自の説明図をご利用いただけます。説明動画はアニメーションと明記してください。画面内の第三者の商標について権利を付与するものではなく、提携・推奨を意味しません。実測の引用時は期間と分母を併記し、読者が検証できる原本ページを案内してください。</p><p>追加の画面、取材、検証方法に関するご相談は<a href="/contact">お問い合わせフォーム</a>へ。記事の評価やリンクの選択は掲載者に委ねます。</p>"""
+<h2>素材を使うとき</h2><p>シンプルメモを紹介する記事では、文脈を保ったうえで説明文と独自の説明図をご利用いただけます。説明動画はアニメーションと明記してください。画面内の第三者の商標について権利を付与するものではなく、提携・推奨を意味しません。実測の引用時は期間と分母を併記し、読者が検証できる原本ページを案内してください。</p><p>追加の画面、取材、検証方法に関するご相談は、<a href="/contact">お問い合わせページ</a>に記載のメールアドレスへお送りください。記事の評価やリンクの選択は掲載者に委ねます。</p>"""
     put(prefix.lstrip("/") + ("/" if prefix else "") + "press/index.html", page(prefix + "/press/", title, desc, body, "/press/", "/en/press/", lang))
 
 for lang in ("ja", "en"):
