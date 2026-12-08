@@ -177,10 +177,10 @@
     inset: 13% 4px 9% auto;
     width: 57%;
     background:
-      radial-gradient(ellipse at 81% 50%,#a880f438,transparent 70%),
-      linear-gradient(141deg,transparent 57%,#c2a4f34f 58%,transparent 59%);
+      radial-gradient(ellipse at 88% 50%,#a880f42c,transparent 66%),
+      linear-gradient(141deg,transparent 68%,#c2a4f346 69%,transparent 70%);
     transform: translate3d(calc(var(--depth) * -21px),0,0) scaleX(calc(1 - var(--arrival) * .14));
-    mask-image: linear-gradient(90deg,transparent,#000 79%);
+    mask-image: linear-gradient(90deg,transparent 22%,#000 90%);
   }
 
   /* A sheen traverses the Premium frame and exits; price and link stay planted. */
@@ -200,14 +200,8 @@
     transform: translate3d(0,calc(var(--depth) * 29px),0) skewY(calc(var(--depth) * -7deg));
     mask-image: linear-gradient(90deg,#000,transparent);
   }
-  main[data-home-depth] [data-depth-scene="start"]::after {
-    inset: 9px 8% auto;
-    height: 22px;
-    background:
-      linear-gradient(90deg,transparent 12%,#bc9bfc97 40%,transparent 76%) 50% 0 / 100% 1px no-repeat,
-      radial-gradient(ellipse at 40% 0,#bc9bfc64,transparent 66%);
-    transform: translate3d(calc(var(--depth) * 33px),0,0);
-  }
+  /* The moving three-step rail below replaces the previous vague stripe. */
+  main[data-home-depth] [data-depth-scene="start"]::after { content: none; }
 
   /* Closing shot: the ellipse crosses behind the existing download panel. */
   main[data-home-depth] [data-depth-scene="final"]::after {
@@ -239,6 +233,7 @@
   .note-depth-stage { display: flow-root; padding-block: 19px; }
 
   .depth-dispatch {
+    contain: layout paint;
     --mail: 1;
     --vault: 1;
     --page: 1;
@@ -317,4 +312,173 @@
 }
 @media print {
   .depth-dispatch { display: none; }
+}
+
+/* Capture has one continuous gesture: the live waveform draws under
+   the advancing card, then the card straightens into a note. */
+@media screen {
+  .depth-capture {
+    contain: layout paint;
+    --capture-p: 1;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: clamp(120px,28vw,184px);
+    margin: -9px 0 25px;
+    border-block: 1px solid #d9b6fc23;
+    border-radius: 3px;
+    background:
+      radial-gradient(ellipse at 6% 50%,#8d67bc2d,transparent 53%),
+      linear-gradient(100deg,#151120,#110d1a 77%,#180d27);
+  }
+  .depth-capture__signal {
+    position: absolute;
+    inset: 7% -2%;
+    width: 104%;
+    height: 86%;
+    fill: none;
+    stroke-width: 1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .depth-capture__echo { stroke:#caa6ff48; }
+  .depth-capture__beam {
+    stroke: #ddc1fc;
+    stroke-width: 1.7;
+    stroke-dasharray: 100;
+    stroke-dashoffset: calc(100 - var(--capture-p) * 100);
+  }
+  .depth-capture__card {
+    width: clamp(53px,18vw,113px);
+    aspect-ratio: 1.31;
+    position: absolute;
+    left: calc(16% + var(--capture-p) * 67%);
+    top: calc(63% - var(--capture-p) * 17%);
+    border: 1px solid #e8cbff89;
+    border-radius: clamp(5px,1.5vw,11px);
+    box-shadow: 0 7px 15px #08050b90, inset 0 1px #e8cbff37;
+    background: linear-gradient(130deg,#61408a,#251932 81%);
+    transform: translate(-50%,-50%) rotate(calc(-18deg + var(--capture-p) * 23deg));
+  }
+  .depth-capture__card svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: #f2dffc;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  main[data-home-depth] .depth-capture { --capture-p: var(--travel-progress,0); }
+
+  /* Align the setup route to the authored sequence. It tracks three
+     steps without changing their text, any link, or the tab order. */
+  [data-depth-scene="start"] .start-steps {
+    --start-p: 1;
+    position: relative;
+    padding-block-start: 24px;
+  }
+  .depth-start-rail {
+    position: absolute;
+    inset: 7px 14px auto;
+    height: 1px;
+    pointer-events: none;
+    background: #c39cf13a;
+  }
+  .depth-start-rail i, .depth-start-rail b {
+    position: absolute;
+    inset: 50% auto auto 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    transform: translate(-50%,-50%);
+    background: #b692df;
+  }
+  .depth-start-rail i:nth-child(2) { left: 50%; }
+  .depth-start-rail i:nth-child(3) { left: 100%; }
+  .depth-start-rail b {
+    left: calc(var(--start-p) * 100%);
+    width: 9px;
+    height: 9px;
+    background: #f0d7ff;
+    box-shadow: 0 0 15px 4px #b27cf58e;
+  }
+  main[data-home-depth] [data-depth-scene="start"] .start-steps { --start-p: var(--travel-progress,0); }
+  @media (max-width: 820px) {
+    [data-depth-scene="start"] .start-steps { padding-block-start: 0; padding-inline-start: 19px; }
+    .depth-start-rail { inset: 7px auto 8px 4px; width: 1px; height: auto; }
+    .depth-start-rail i, .depth-start-rail b { left: 50%; top: 0; }
+    .depth-start-rail i:nth-child(2) { left: 50%; top: 50%; }
+    .depth-start-rail i:nth-child(3) { left: 50%; top: 100%; }
+    .depth-start-rail b { left: 50%; top: calc(var(--start-p) * 100%); }
+  }
+
+  /* Closing atmosphere has opposite foreground and background drift. */
+  main[data-home-depth] [data-depth-scene="final"]::before {
+    content: "";
+    position: absolute;
+    inset: -36% -19% -20% 47%;
+    border: 1px solid #be9af668;
+    border-radius: 46%;
+    pointer-events: none;
+    z-index: -1;
+    transform: translate3d(calc(var(--depth) * 66px),calc(var(--depth) * -55px),0)
+      rotate(calc(15deg + var(--depth) * 21deg));
+  }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+  main[data-home-depth] .depth-capture { --capture-p: 1; }
+  main[data-home-depth] [data-depth-scene="start"] .start-steps { --start-p: 1; }
+  main[data-home-depth] [data-depth-scene="final"]::before { display: none; }
+}
+@media print {
+  .depth-capture,.depth-start-rail { display: none; }
+}
+
+/* Energy without layout movement: a material sheet takes the Premium stage,
+   and three folded planes cross the heading side of the FAQ. */
+.depth-faq-fold { display: none; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  main[data-home-depth] [data-depth-scene="price"]::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    inset: -33% -12% auto auto;
+    width: 70%;
+    height: 94%;
+    border: 1px solid #dbb9ff46;
+    border-radius: clamp(25px,6vw,94px);
+    background: linear-gradient(142deg,#a977f548,#65409a18 45%,transparent 77%);
+    transform: translate3d(calc(var(--depth) * -113px),calc(var(--depth) * 77px),0)
+      rotate(calc(20deg + var(--depth) * 20deg));
+  }
+  main[data-home-depth] .depth-faq-fold {
+    display: block;
+    position: absolute;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: -1;
+    inset: 0 6% auto auto;
+    width: min(40%,218px);
+    height: min(30%,137px);
+    mask-image: linear-gradient(90deg,transparent 3%,#000 58%,#000 92%,transparent);
+  }
+  main[data-home-depth] .depth-faq-fold i {
+    position: absolute;
+    inset: 18% 6% 15% 10%;
+    border: 1px solid #d2afff71;
+    border-radius: 11px;
+    background: linear-gradient(133deg,#ad7aeb36,transparent 65%);
+    transform: translate3d(calc(var(--depth) * -32px),calc(var(--depth) * 60px),0)
+      rotate(calc(-13deg + var(--arrival) * -12deg));
+  }
+  main[data-home-depth] .depth-faq-fold i:nth-child(2) {
+    transform: translate3d(calc(13px + var(--depth) * -17px),calc(-4px + var(--depth) * 35px),0) rotate(-17deg);
+    opacity: .64;
+  }
+  main[data-home-depth] .depth-faq-fold i:nth-child(3) {
+    transform: translate3d(calc(24px + var(--depth) * -2px),calc(-9px + var(--depth) * 13px),0) rotate(-21deg);
+    opacity: .47;
+  }
 }
