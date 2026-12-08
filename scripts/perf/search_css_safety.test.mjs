@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { hasReviewedSearchSafetyNet } from './search_css_safety.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const manifest = JSON.parse(fs.readFileSync(path.join(root, 'data/search-css-profiles.json'), 'utf8'));
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'scripts/perf/search-css-profiles.json'), 'utf8'));
 
 test('real checked-in output keeps the reviewed overflow safety rules', () => {
   for (const [route, entries] of Object.entries(manifest)) {

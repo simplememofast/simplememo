@@ -8,7 +8,7 @@ const safety = new Set(['assets/css/style.min.css', 'assets/css/safety-net.css']
 
 export function hasReviewedSearchSafetyNet(html, route, root) {
   if (!route || !html.includes('data-search-css=')) return false;
-  const profiles = JSON.parse(fs.readFileSync(path.join(root, 'data/search-css-profiles.json'), 'utf8'));
+  const profiles = JSON.parse(fs.readFileSync(path.join(root, 'scripts/perf/search-css-profiles.json'), 'utf8'));
   // No commented, inert, body-only or script-string lookalikes count.
   const head = html.replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<(script|noscript|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')

@@ -1,7 +1,8 @@
 # Route-specific CSS delivery for high-traffic search pages
 
 The stylesheet source of truth is still `assets/css/`. This separate delivery
-layer applies only to the exact route keys in `data/search-css-profiles.json`.
+layer applies only to the exact route keys in `scripts/perf/search-css-profiles.json`.
+The recipes and inline build inputs live under the existing non-served /scripts namespace.
 Original CSS link tags stay in the recipe so the shared chrome, page design and
 translation generators see canonical HTML. They still execute their full
 ordinary transforms. An optimized locale gets its own profile after generation;

@@ -74,7 +74,7 @@ class _ActiveHead(HTMLParser):
 
 @lru_cache(maxsize=4)
 def _manifest(root):
-    return json.loads((root / 'data/search-css-profiles.json').read_text())
+    return json.loads((root / 'scripts/perf/search-css-profiles.json').read_text())
 
 
 def _verified(root, file, expected, route):
