@@ -156,3 +156,30 @@ test('asset verification fetches the exact versioned stylesheet seen in the resp
   assert.equal(assets[safety.slice(1)].sha256, require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,'assets/css/safety-net.css'))).digest('hex'));
   assert.throws(() => deliveryAssetsFor(manifest, html.replace(/safety-net\.css\?v=[a-f0-9]+/, 'safety-net.css'), root), /versioned stylesheet/);
 });
+
+test('compose animation assets are verified at their actual public cache keys', () => {
+  const root = path.resolve(__dirname, '../..');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets/home-perf/manifest.json'), 'utf8'));
+  const assets = deliveryAssetsFor(manifest, html, root);
+  for (const name of ['assets/css/home-compose-motion.css', 'js/home-compose-motion.js']) {
+    const href = Object.keys(assets).find(key => key.startsWith(name + '?v='));
+    assert(href && !assets[name]);
+    assert.equal(assets[href].sha256, require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex'));
+    assert.throws(() => deliveryAssetsFor(manifest, html.replace(href, name), root), /versioned/);
+  }
+});
+
+test('exact regional analytics replacements are accepted only in their reviewed slots', () => {
+  const {gaLoaderElement} = require('../../functions/lib/ga-loaders.js');
+  const {ahrefsLoaderElement} = require('../../functions/lib/ahrefs.js');
+  const html = fs.readFileSync(path.resolve(__dirname,'../../index.html'),'utf8');
+  const ga = '<script type="text/plain" data-ga4="lang-home-4"></script>';
+  const ahrefs = '<script type="text/plain" data-ahrefs="home-idle"></script>';
+  const script = gaLoaderElement('lang-home-4');
+  const loaded = html.replace(ga, script).replace(ahrefs, ahrefsLoaderElement('home-idle'));
+  assert(loaded !== html && pageMatches(loaded,html));
+  assert.equal(pageMatches(loaded.replace(script,script.replace('</script>','void 0;</script>')),html),false);
+  assert.equal(pageMatches(loaded.replace(script,'').replace('</body>',script+'</body>'),html),false);
+  assert.equal(pageMatches(loaded.replace('</head>',script+'</head>'),html),false);
+});

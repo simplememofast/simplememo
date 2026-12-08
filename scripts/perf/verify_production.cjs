@@ -6,6 +6,8 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '../..');
 const ORIGIN = 'https://simplememofast.com';
+const {gaLoaderElement} = require('../../functions/lib/ga-loaders.js');
+const {ahrefsLoaderElement} = require('../../functions/lib/ahrefs.js');
 
 function videoBlocks(html) {
   const starts = html.match(/<video\b[^>]*>/g) || [];
@@ -111,7 +113,21 @@ function editorialPageMatches(html, expected) {
 }
 
 function pageMatches(html, expected) {
-  if (editorialProfile(expected) || editorialProfile(html)) return editorialPageMatches(html, expected);
+  if (editorialProfile(expected) || editorialProfile(html)) {
+    // Production rewrites these two existing slots by region. Compare the
+    // full document against exact, repo-owned replacements in the same slots.
+    // Do not strip arbitrary inline scripts or check their names alone.
+    const ga = '<script type="text/plain" data-ga4="lang-home-4"></script>';
+    const metrics = '<script type="text/plain" data-ahrefs="home-idle"></script>';
+    const variants = [expected];
+    const knownSlots = [[ga, gaLoaderElement('lang-home-4')], [metrics, ahrefsLoaderElement('home-idle')]];
+    for (const [marker, loader] of knownSlots) {
+      if (loader && expected.split(marker).length === 2) {
+        variants.push(...variants.map(document => document.replace(marker,loader)));
+      }
+    }
+    return variants.some(document => editorialPageMatches(html, document));
+  }
   const styles = [...expected.matchAll(/<style data-home-perf="(?:base|hero)">([\s\S]*?)<\/style>/g)].map(m => m[1]);
   const sources = expected.match(/<source data-home-perf="image"[^>]*>/g) || [];
   // The stylesheet/asset subset alone cannot distinguish a poster-only release
@@ -140,7 +156,9 @@ function deliveryAssetsFor(manifest, html, root = ROOT) {
     const hrefs = (html.match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || [])
       .map(tag => tag.match(/href="([^"]+)"/)?.[1]).filter(Boolean);
     const stylesheets = ['home-editorial.css', 'safety-net.css'];
-    if (Object.hasOwn(manifest.inputs || {}, 'assets/css/home-capture-ja.css')) stylesheets.push('home-capture-ja.css');
+    for (const path of ['home-capture-ja.css','home-compose-motion.css']) {
+      if (Object.hasOwn(manifest.inputs || {}, 'assets/css/' + path)) stylesheets.push(path);
+    }
     for (const stylesheet of stylesheets) {
       const prefix = '/assets/css/' + stylesheet;
       const href = hrefs.find(value => value.startsWith(prefix + '?v=') && /^[a-f0-9]{10}$/.test(value.slice(prefix.length + 3)));
@@ -150,6 +168,13 @@ function deliveryAssetsFor(manifest, html, root = ROOT) {
       const bytes = fs.readFileSync(path.join(root, name));
       // Use the exact public cache key, including the version query.
       assets[name + url.search] = { bytes: bytes.length, sha256: crypto.createHash('sha256').update(bytes).digest('hex') };
+    }
+    const composeScript = 'js/home-compose-motion.js';
+    if (Object.hasOwn(manifest.inputs || {}, composeScript)) {
+      const sources = [...html.matchAll(/<script defer src="(\/js\/home-compose-motion\.js\?v=[a-f0-9]{10})"><\/script>/g)];
+      if (sources.length !== 1) throw new Error('Verified editorial response has no single versioned compose script');
+      const bytes = fs.readFileSync(path.join(root, composeScript));
+      assets[sources[0][1].slice(1)] = {bytes:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')};
     }
   }
   return assets;

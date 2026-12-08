@@ -1,0 +1,170 @@
+/* Japanese homepage, "How it works" only. The device uses the original app capture. */
+@media screen {
+  body.sm-editorial .real-screen.compose-scene {
+    --compose-rx: 0deg;
+    --compose-ry: 0deg;
+    --compose-rz: -4deg;
+    --compose-x: 0px;
+    --compose-y: 0px;
+    --compose-scale: 1;
+    --compose-light-x: 0px;
+    --compose-field-turn: 0deg;
+    --compose-type: 100%;
+    --compose-caret: 0;
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    justify-items: center;
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin: 0;
+    padding: clamp(38px,6vw,64px) 0 17px;
+    border: 1px solid #c1adff22;
+    border-radius: 4px;
+    background: #0b0912;
+    background:
+      radial-gradient(ellipse at 50% 46%, #302451 0%, #1a142c 31%, #100d1a 60%, #0b0912 85%);
+  }
+
+  .compose-scene__field {
+    position: absolute;
+    z-index: -1;
+    inset: 11% 9% 12%;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 57%, #9677e626, transparent 56%),
+      linear-gradient(90deg, transparent calc(50% - .5px), #d7c5ff1c 50%, transparent calc(50% + .5px));
+    mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+    transform: translateX(var(--compose-light-x)) rotate(var(--compose-field-turn));
+  }
+
+  .compose-scene__field::before,
+  .compose-scene__field::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(94%, 408px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid #d2bdff2b;
+    transform: translate(-50%,-51%) rotate(-29deg) scaleY(.69);
+    box-shadow: 0 0 22px #9b7af419;
+  }
+
+  .compose-scene__field::after {
+    width: min(83%, 359px);
+    opacity: .54;
+    transform: translate(-50%,-53%) rotate(-29deg) scaleY(.69);
+  }
+
+  .compose-scene__platform {
+    display: grid;
+    place-items: center;
+    align-self: center;
+    position: relative;
+    width: 100%;
+    perspective: 790px;
+    perspective-origin: 50% 44%;
+  }
+
+  .compose-scene__platform::before {
+    content: "";
+    position: absolute;
+    inset: auto 14% -3% 14%;
+    height: 12%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, #06050ce6, transparent 71%);
+    filter: blur(9px);
+    transform: translateY(calc(var(--compose-y) * -.28));
+    pointer-events: none;
+  }
+
+  .sm-editorial .compose-scene .compose-scene__device {
+    --device-width: clamp(166px,53vw,218px);
+    position: relative;
+    width: var(--device-width);
+    max-width: 76%;
+    padding: clamp(5px,1.3vw,8px);
+    margin-inline: 0;
+    border-radius: clamp(26px,7vw,38px);
+    background: linear-gradient(145deg, #625a72 0%, #302b3b 26%, #14131a 60%, #544663 100%);
+    box-shadow: 0 1px 0 #e5d8ff66 inset, 0 -1px 0 #b9a1dd26 inset,
+      0 17px 36px -12px #020105, 0 9px 16px -6px #080511a6;
+    transform: translate3d(var(--compose-x),var(--compose-y),0) rotateX(var(--compose-rx)) rotateY(var(--compose-ry)) rotateZ(var(--compose-rz)) scale(var(--compose-scale));
+    transform-origin: 50% 49%;
+  }
+
+  .compose-scene__glass {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    border-radius: clamp(21px,5.7vw,31px);
+    background: #fff;
+    container-type: inline-size;
+  }
+
+  .sm-editorial .compose-scene .compose-scene__glass img {
+    width: 100%;
+    height: auto;
+    border-radius: 0;
+  }
+
+  /* Mask only the original note pixels. The genuine iOS keyboard stays untouched. */
+  .compose-scene__ink {
+    display: none;
+    position: absolute;
+    pointer-events: none;
+    inset: 14.55% auto auto 3.55%;
+    width: 77.3%;
+    height: 3.35%;
+  }
+
+  .compose-scene[data-compose-enhanced] .compose-scene__ink { display: block; }
+
+  .compose-scene__ink::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 var(--compose-type);
+    background: #fff;
+  }
+
+  .compose-scene__ink::after {
+    content: "";
+    position: absolute;
+    left: var(--compose-type);
+    top: 14%;
+    width: max(1px,.55cqw);
+    height: 72%;
+    border-radius: 1px;
+    background: #007af1;
+    opacity: var(--compose-caret);
+  }
+
+  .sm-editorial .compose-scene > figcaption {
+    color: #bdb2d1;
+    font-size: 10px;
+    letter-spacing: .105em;
+    margin: 26px 12px 0;
+    text-align: center;
+  }
+
+  @media (min-width: 821px) {
+    .sm-editorial .compose-scene .compose-scene__device {
+      --device-width: clamp(215px,20vw,264px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sm-editorial .compose-scene .compose-scene__device { transform: none; }
+    .compose-scene__platform::before, .compose-scene__field { transform: none; }
+    .compose-scene[data-compose-enhanced] .compose-scene__ink { display: none; }
+  }
+}
+@media print {
+  .compose-scene__field, .compose-scene__ink { display: none; }
+}
