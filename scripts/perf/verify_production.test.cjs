@@ -63,7 +63,8 @@ test('editorial deployment requires the reviewed copy, CSS, metadata and analyti
   for (const altered of [
     expected.replace('sm-editorial', 'legacy-home'),
     expected.replace(/home-editorial\.css\?v=[a-f0-9]+/, 'home-editorial.css?v=0000000000'),
-    expected.replace('思いついたら、', 'Previous release'),
+    expected.replace('声でメモ。', 'Previous release'),
+    expected.replace(/home-capture-ja\.css\?v=[a-f0-9]+/, 'home-capture-ja.css?v=0000000000'),
     expected.replace(/(src="\/js\/app-store-tracking\.js\?v=[a-f0-9]+")/, '$1 data-sitewide-app-routes="true"'),
     expected.replace('<meta name="description"', '<meta name="missing-description"'),
     expected.replace('</head>', '<meta name="robots" content="noindex"></head>'),
@@ -144,6 +145,11 @@ test('asset verification fetches the exact versioned stylesheet seen in the resp
   assert(!assets['assets/css/home-editorial.css'], 'Never verify a different unversioned cache key');
   assert.equal(assets[href.slice(1)].sha256, require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,'assets/css/home-editorial.css'))).digest('hex'));
   assert.throws(() => deliveryAssetsFor(manifest, html.replace(/home-editorial\.css\?v=[a-f0-9]+/, 'home-editorial.css'), root), /versioned stylesheet/);
+  const capture = html.match(/href="(\/assets\/css\/home-capture-ja\.css\?v=[a-f0-9]{10})"/)[1];
+  assert(assets[capture.slice(1)], 'The Japanese-only hero uses its real cache key');
+  assert(!assets['assets/css/home-capture-ja.css']);
+  assert.equal(assets[capture.slice(1)].sha256, require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,'assets/css/home-capture-ja.css'))).digest('hex'));
+  assert.throws(() => deliveryAssetsFor(manifest, html.replace(/home-capture-ja\.css\?v=[a-f0-9]+/, 'home-capture-ja.css'), root), /versioned stylesheet/);
   const safety = html.match(/href="(\/assets\/css\/safety-net\.css\?v=[a-f0-9]{10})"/)[1];
   assert(assets[safety.slice(1)], 'Neutral overflow protection is verified at its real cache key');
   assert(!assets['assets/css/safety-net.css']);
