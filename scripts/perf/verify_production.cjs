@@ -139,7 +139,9 @@ function deliveryAssetsFor(manifest, html, root = ROOT) {
   if (editorialProfile(html)) {
     const hrefs = (html.match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || [])
       .map(tag => tag.match(/href="([^"]+)"/)?.[1]).filter(Boolean);
-    for (const stylesheet of ['home-editorial.css', 'safety-net.css']) {
+    const stylesheets = ['home-editorial.css', 'safety-net.css'];
+    if (Object.hasOwn(manifest.inputs || {}, 'assets/css/home-capture-ja.css')) stylesheets.push('home-capture-ja.css');
+    for (const stylesheet of stylesheets) {
       const prefix = '/assets/css/' + stylesheet;
       const href = hrefs.find(value => value.startsWith(prefix + '?v=') && /^[a-f0-9]{10}$/.test(value.slice(prefix.length + 3)));
       if (!href) throw new Error('Verified editorial response has no versioned stylesheet: ' + stylesheet);

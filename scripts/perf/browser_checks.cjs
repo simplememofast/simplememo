@@ -254,7 +254,16 @@ async function main() {
             assert.equal(await page.locator('.hero__photograph').count(), 0, 'Japanese hero has no photograph');
             assert(await page.locator('.hero .hp-stage').isVisible(), 'Japanese hero shows the memo and the note');
           }
-          assert(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `${label}: horizontal overflow`);
+          const overflow = await page.evaluate(() => {
+            const extra = document.documentElement.scrollWidth - innerWidth;
+            if (extra <= 1) return null;
+            const offenders = [...document.querySelectorAll('header *, main *, footer *')].map(element => {
+              const { left, right, width } = element.getBoundingClientRect();
+              return { tag: element.tagName, class: element.getAttribute('class'), left, right, width };
+            }).filter(({ left, right, width }) => width > 0 && (left < -1 || right > innerWidth + 1));
+            return { extra, offenders: offenders.slice(0, 12) };
+          });
+          assert.equal(overflow, null, `${label}: horizontal overflow ${JSON.stringify(overflow)}`);
           if (editorial) {
             record.portrait = assertPortraitPresentation(await page.evaluate(portraitPresentation));
           }
