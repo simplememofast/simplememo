@@ -140,7 +140,9 @@ function deliveryAssetsFor(manifest, html, root = ROOT) {
     const hrefs = (html.match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || [])
       .map(tag => tag.match(/href="([^"]+)"/)?.[1]).filter(Boolean);
     const stylesheets = ['home-editorial.css', 'safety-net.css'];
-    if (Object.hasOwn(manifest.inputs || {}, 'assets/css/home-capture-ja.css')) stylesheets.push('home-capture-ja.css');
+    for (const path of ['home-capture-ja.css','home-compose-motion.css']) {
+      if (Object.hasOwn(manifest.inputs || {}, 'assets/css/' + path)) stylesheets.push(path);
+    }
     for (const stylesheet of stylesheets) {
       const prefix = '/assets/css/' + stylesheet;
       const href = hrefs.find(value => value.startsWith(prefix + '?v=') && /^[a-f0-9]{10}$/.test(value.slice(prefix.length + 3)));
@@ -150,6 +152,13 @@ function deliveryAssetsFor(manifest, html, root = ROOT) {
       const bytes = fs.readFileSync(path.join(root, name));
       // Use the exact public cache key, including the version query.
       assets[name + url.search] = { bytes: bytes.length, sha256: crypto.createHash('sha256').update(bytes).digest('hex') };
+    }
+    const composeScript = 'js/home-compose-motion.js';
+    if (Object.hasOwn(manifest.inputs || {}, composeScript)) {
+      const sources = [...html.matchAll(/<script defer src="(\/js\/home-compose-motion\.js\?v=[a-f0-9]{10})"><\/script>/g)];
+      if (sources.length !== 1) throw new Error('Verified editorial response has no single versioned compose script');
+      const bytes = fs.readFileSync(path.join(root, composeScript));
+      assets[sources[0][1].slice(1)] = {bytes:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')};
     }
   }
   return assets;

@@ -516,8 +516,10 @@ def build() -> dict[str, bytes]:
             # The 2026-11 editorial layout owns one external stylesheet and one
             # responsive portrait. The English legacy pipeline stays untouched.
             manifest['inputs'][EDITORIAL_CSS] = digest((ROOT / EDITORIAL_CSS).read_bytes())
-            if '/assets/css/home-capture-ja.css?' in html:
-                manifest['inputs']['assets/css/home-capture-ja.css'] = digest((ROOT / 'assets/css/home-capture-ja.css').read_bytes())
+            for path in ('assets/css/home-capture-ja.css', 'assets/css/home-compose-motion.css',
+                         'js/home-compose-motion.js'):
+                if ('/' + path + '?') in html:
+                    manifest['inputs'][path] = digest((ROOT / path).read_bytes())
             html = build_editorial_home(html, hero_srcset)
             needed = characters(html, shared + hero_css)
             result[page] = html.encode()
