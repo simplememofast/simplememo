@@ -19,6 +19,7 @@ from localization_registry import ROOT, groups, page_url, localized_fragment, in
 from site_translation_units import collect, collect_extra, prepare_source, source_language, examples_for, Parser, all_nodes
 from site_translation_validation import render
 from json_script import json_for_script
+from route_delivery_source import normalize_source as normalize_route_delivery
 from site_translation_dynamic import bindings, locale_assets, inline_code, initial_demo_note
 from site_translation_literals import literal_filenames
 from site_translation_dates import source_dates, localize_dates, leftover_dates
@@ -39,7 +40,7 @@ def source_units(file, locale):
     # Page-specific editorial links are not translation units. Restore only
     # their audited wrappers before extraction so catalogs and other locales
     # retain their original prose/markup; each output receives its own plan.
-    source = strip_editorial_links((ROOT / file).read_text(), file)
+    source = strip_editorial_links(normalize_route_delivery((ROOT / file).read_text(), file), file)
     examples = examples_for(file) + literal_filenames(source, file, ROOT)
     prepared = prepare_source(source, locale, file)
     return prepared, collect(prepared, examples) + collect_extra(prepared, examples)
@@ -183,7 +184,7 @@ def selftest():
     import unittest
     suite = unittest.defaultTestLoader.loadTestsFromNames([
         'site_translation_validation_test', 'site_translation_pipeline_test',
-        'editorial_internal_links_test'])
+        'editorial_internal_links_test', 'route_delivery_source_test'])
     return 0 if unittest.TextTestRunner().run(suite).wasSuccessful() else 1
 
 
