@@ -229,6 +229,11 @@ jobs:
 
       - name: Page design preserves content and language (self-test)
         run: python3 scripts/sync_page_design.py --selftest
+
+      - name: Route CSS recipes reject stale or inert assets
+        run: |
+          python3 scripts/search_css_profiles_test.py
+          node --test scripts/perf/search_css_safety.test.mjs
       - name: Public pages use the shared reading design
         run: python3 scripts/sync_page_design.py --check
 

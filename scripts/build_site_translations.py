@@ -12,6 +12,7 @@ import json
 import re
 import sys
 import subprocess
+from search_css_profiles import apply as apply_search_css, normalize as normalize_search_css
 from pathlib import Path
 from functools import lru_cache
 from urllib.parse import parse_qs, urljoin, urlsplit, urlunsplit
@@ -40,7 +41,8 @@ def source_units(file, locale):
     # Page-specific editorial links are not translation units. Restore only
     # their audited wrappers before extraction so catalogs and other locales
     # retain their original prose/markup; each output receives its own plan.
-    source = strip_editorial_links(normalize_route_delivery((ROOT / file).read_text(), file), file)
+    source = normalize_search_css((ROOT / file).read_text(), file)
+    source = strip_editorial_links(normalize_route_delivery(source, file), file)
     examples = examples_for(file) + literal_filenames(source, file, ROOT)
     prepared = prepare_source(source, locale, file)
     return prepared, collect(prepared, examples) + collect_extra(prepared, examples)
@@ -458,7 +460,7 @@ def main():
             output[file] = (ROOT / file).read_text()
     for file, source in list(output.items()):
         if file.endswith('.html'):
-            output[file] = apply_editorial_links(source, file)
+            output[file] = apply_search_css(apply_editorial_links(normalize_search_css(source, file), file), file)
     stale = []
     for file, source in output.items():
         path = ROOT / file
