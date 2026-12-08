@@ -7,6 +7,7 @@ Run --write after adding a page; --check reports missing or outdated design asse
 """
 from html import escape, unescape
 from html.parser import HTMLParser
+from search_css_profiles import apply as apply_search_css, normalize as normalize_search_css
 from pathlib import Path
 from site_locales import UI, unprefixed_file
 import argparse
@@ -253,7 +254,7 @@ def main():
     if args.selftest:return selftest()
     changed=[]
     for rel in subprocess.check_output(['git','ls-files','*.html'],cwd=ROOT,text=True).splitlines():
-        p=ROOT/rel;old=p.read_text();new=transform(old,rel)
+        p=ROOT/rel;old=p.read_text();new=apply_search_css(transform(normalize_search_css(old,rel),rel),rel)
         if old!=new:
             changed.append(rel)
             if args.write:p.write_text(new)
