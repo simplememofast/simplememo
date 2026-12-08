@@ -24,7 +24,7 @@
   }
 
   /* The note settles into its paper sleeve; the actual note does not jump. */
-  main[data-home-depth] [data-depth-scene="note"]::after {
+  main[data-home-depth] [data-depth-scene="note"] .note-example::after {
     inset: 5px 6px;
     border: 1px solid #ba9fff25;
     border-radius: 2px;
@@ -109,14 +109,17 @@
   main[data-home-depth] [data-depth-scene] { --arrival: 0; }
 
   /* The note moves like a physical sheet landing on an offset violet folder. */
-  main[data-home-depth] [data-depth-scene="note"] {
-    transform: perspective(780px) translate3d(calc(var(--arrival) * -4px),calc(var(--arrival) * 22px),0)
-      rotateX(calc(var(--arrival) * 12deg)) rotateY(calc(var(--arrival) * -7deg));
+  main[data-home-depth] [data-depth-scene="note"] .note-example {
+    position: relative;
+    isolation: isolate;
+    transform: perspective(800px) translate3d(calc(var(--depth) * 9px),calc(var(--depth) * -51px),0)
+      rotateX(calc(var(--arrival) * 17deg)) rotateY(calc(var(--arrival) * -10deg))
+      scale(calc(1 - var(--arrival) * .065));
     transform-origin: 50% 83%;
     border-color: #b49af149;
     box-shadow: 0 16px 28px -19px #9264ef95, 0 3px 0 #312344;
   }
-  main[data-home-depth] [data-depth-scene="note"]::after {
+  main[data-home-depth] [data-depth-scene="note"] .note-example::after {
     inset: 5px 6px 5px;
     border-color: #b596ff45;
     background: linear-gradient(130deg,#9364dc31,transparent 43%,#190e2700 79%,#ad7ef321);
@@ -222,9 +225,96 @@
         rotate(calc(var(--arrival) * var(--symbol-turn))) scale(calc(1 + var(--arrival) * .15));
     }
     main[data-home-depth] [data-depth-scene="destination"] .destination-symbol::after { inset-block-start: 1px; }
-    main[data-home-depth] [data-depth-scene="note"] {
-      transform: perspective(760px) translateY(calc(var(--arrival) * 17px))
-        rotateX(calc(var(--arrival) * 10deg)) rotateY(calc(var(--arrival) * -5deg));
+    main[data-home-depth] [data-depth-scene="note"] .note-example {
+      transform: perspective(760px) translate3d(calc(var(--depth) * 4px),calc(var(--depth) * -43px),0)
+        rotateX(calc(var(--arrival) * 15deg)) rotateY(calc(var(--arrival) * -7deg))
+        scale(calc(1 - var(--arrival) * .05));
     }
   }
+}
+
+/* Static, accessible content stays outside the story-window. The SVG is
+   decorative and lightweight; all actual app names and links are below. */
+@media screen {
+  .note-depth-stage { display: flow-root; padding-block: 19px; }
+
+  .depth-dispatch {
+    --mail: 1;
+    --vault: 1;
+    --page: 1;
+    display: block;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: clamp(162px,39vw,238px);
+    margin: -12px 0 clamp(24px,5vw,56px);
+    border-block: 1px solid #d9b6fc29;
+    border-inline: 1px solid #d9b6fc11;
+    border-radius: 3px;
+    background:
+      radial-gradient(ellipse at 16% 50%,#aa79ee29,transparent 36%),
+      radial-gradient(ellipse at 85% 50%,#3924518c,transparent 50%),
+      linear-gradient(107deg,#100d19,#120f20 52%,#191027);
+    color: #eee2ff;
+  }
+  .depth-dispatch__rail {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    fill: none;
+    stroke: #b780ee69;
+    stroke-width: .65;
+  }
+  .depth-dispatch__rail circle { stroke: #dec3fd29; }
+  .depth-dispatch__rail path { stroke-dasharray: 2 3; }
+  .depth-dispatch__origin,
+  .depth-dispatch__token {
+    position: absolute;
+    top: 50%;
+    left: 15.5%;
+    width: clamp(30px,10vw,57px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border: 1px solid #d7bbfc91;
+    border-radius: 26%;
+    box-shadow: 0 8px 18px #05030bc4, inset 0 1px #e5d1ff56;
+    background: linear-gradient(150deg,#3a2759,#201230 74%);
+    transform: translate(-50%,-50%);
+    pointer-events: none;
+  }
+  .depth-dispatch__origin { z-index: 1; width: clamp(39px,13vw,70px); background:linear-gradient(141deg,#7853a7,#332046 76%); }
+  .depth-dispatch__origin svg,
+  .depth-dispatch__token svg {
+    width: 64%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.45;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .depth-dispatch__token {
+    --offset: -30%;
+    --step: var(--mail);
+    --angle: -26deg;
+    left: calc(15.5% + var(--step) * 72%);
+    top: calc(50% + var(--step) * var(--offset));
+    opacity: calc(.24 + var(--step) * .76);
+    transform: translate(-50%,-50%) rotate(calc((1 - var(--step)) * var(--angle))) scale(calc(.60 + var(--step) * .4));
+  }
+  .depth-dispatch__token--vault { --offset: 0%; --step: var(--vault); --angle: 19deg; color: #edcdff; }
+  .depth-dispatch__token--page { --offset: 30%; --step: var(--page); --angle: 32deg; color: #e2d8ff; }
+  main[data-home-depth] .depth-dispatch {
+    --mail: var(--travel-mail,0);
+    --vault: var(--travel-vault,0);
+    --page: var(--travel-page,0);
+  }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+  main[data-home-depth] .depth-dispatch { --mail: 1; --vault: 1; --page: 1; }
+}
+@media print {
+  .depth-dispatch { display: none; }
 }
