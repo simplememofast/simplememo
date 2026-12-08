@@ -1,0 +1,104 @@
+/* One Japanese homepage only. Readable copy and hit targets stay in normal flow. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  main[data-home-depth] [data-depth-scene] { --depth: 0; }
+
+  /* Portrait: slow movement inside the existing full-bleed window, never the copy. */
+  main[data-home-depth] [data-depth-scene="hero"] .hero__photograph img {
+    transform: translate3d(0, calc(var(--depth) * -20px), 0) scale(1.09);
+  }
+
+  main[data-home-depth] :is([data-depth-scene="note"],[data-depth-scene="destination"],
+    [data-depth-scene="everyday"],[data-depth-scene="price"],[data-depth-scene="faq"],
+    [data-depth-scene="start"],[data-depth-scene="final"]) {
+    position: relative;
+    isolation: isolate;
+  }
+
+  main[data-home-depth] :is([data-depth-scene="note"],[data-depth-scene="destination"],
+    [data-depth-scene="everyday"],[data-depth-scene="price"],[data-depth-scene="faq"],
+    [data-depth-scene="start"],[data-depth-scene="final"])::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* The note settles into its paper sleeve; the actual note does not jump. */
+  main[data-home-depth] [data-depth-scene="note"]::after {
+    inset: 5px 6px;
+    border: 1px solid #ba9fff25;
+    border-radius: 2px;
+    transform: translate(calc(var(--depth) * 5px),calc(var(--depth) * 4px));
+  }
+  main[data-home-depth] [data-depth-scene="note"] .note-file [aria-hidden="true"] {
+    transform: translate(calc(var(--depth) * 8px),calc(var(--depth) * -5px));
+    color: #8a66ba;
+  }
+
+  /* Different rhythms for mail, Obsidian and Notion, tied to the same scroll. */
+  main[data-home-depth] [data-depth-scene="destination"] { --symbol-x: -7px; --symbol-turn: 7deg; }
+  main[data-home-depth] .destination-obsidian { --symbol-x: 4px; --symbol-turn: -10deg; }
+  main[data-home-depth] .destination-notion { --symbol-x: 9px; --symbol-turn: 8deg; }
+  main[data-home-depth] [data-depth-scene="destination"] .destination-symbol {
+    transform-origin: 23px 57%;
+    transform: translate3d(calc(var(--depth) * var(--symbol-x)),calc(var(--depth) * -20px),0)
+      rotate(calc(var(--depth) * var(--symbol-turn)));
+  }
+  main[data-home-depth] [data-depth-scene="destination"]::after {
+    inset: 19px auto auto 5%;
+    width: 79%;
+    height: 122px;
+    background: radial-gradient(ellipse at 37% 53%, #ad78ff27, transparent 70%);
+    opacity: .76;
+    transform: translate3d(calc(var(--depth) * 13px),calc(var(--depth) * 14px),0);
+  }
+
+  /* Each route points ahead, without moving the clickable card. */
+  main[data-home-depth] [data-depth-scene="everyday"] .entry-arrow {
+    transform: translate3d(calc(var(--depth) * 8px),calc(var(--depth) * -11px),0);
+  }
+  main[data-home-depth] [data-depth-scene="everyday"]::after {
+    inset: 12% 8px 12% auto;
+    width: 66%;
+    background: radial-gradient(ellipse at 82% 50%, #a880f419, transparent 68%);
+    transform: translate3d(calc(var(--depth) * -12px),0,0);
+  }
+
+  /* Commercial/reading sections use light and guide lines, not moving text. */
+  main[data-home-depth] [data-depth-scene="price"] { overflow: clip; }
+  main[data-home-depth] [data-depth-scene="price"]::after {
+    inset: 0 -14% auto 39%;
+    height: 66%;
+    background: radial-gradient(ellipse at 65% 35%, #ad78ff24, transparent 70%);
+    transform: translate3d(calc(var(--depth) * -31px),calc(var(--depth) * 22px),0);
+  }
+  main[data-home-depth] [data-depth-scene="faq"]::after {
+    inset: 20% 0 auto 0;
+    height: min(60%,90px);
+    background: radial-gradient(ellipse at 9% 51%, #ae8bf519, transparent 70%);
+    transform: translate3d(0,calc(var(--depth) * 16px),0);
+  }
+  main[data-home-depth] [data-depth-scene="start"]::after {
+    inset: 4px 7% auto;
+    height: 2px;
+    background: linear-gradient(90deg,transparent 8%,#b997fd55 43%,transparent 78%);
+    transform: translate3d(calc(var(--depth) * 24px),0,0);
+  }
+
+  /* A last pass of lavender behind the final call, with the button untouched. */
+  main[data-home-depth] [data-depth-scene="final"] { overflow: clip; }
+  main[data-home-depth] [data-depth-scene="final"]::after {
+    inset: -30% -12% -26% 40%;
+    border-radius: 48%;
+    background:
+      radial-gradient(ellipse at 53% 53%,#bd92fc36,transparent 59%),
+      radial-gradient(ellipse at 60% 46%,transparent 39%,#b496ee29 40%,transparent 42%);
+    transform: translate3d(calc(var(--depth) * -32px),calc(var(--depth) * 28px),0)
+      rotate(calc(var(--depth) * -10deg));
+  }
+  @media (max-width: 820px) {
+    main[data-home-depth] [data-depth-scene="hero"] .hero__photograph img {
+      transform: translate3d(0, calc(var(--depth) * -8px), 0) scale(1.075);
+    }
+  }
+}

@@ -38,6 +38,8 @@ const ASSETS = [
   'assets/css/home-capture-ja.css',
   'assets/css/home-compose-motion.css',
   'js/home-compose-motion.js',
+  'assets/css/home-depth.css',
+  'js/home-depth.js',
   'assets/css/article-editorial.css',
   'assets/css/site-chrome.css',
   'js/site-chrome.js',

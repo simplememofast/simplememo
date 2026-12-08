@@ -156,7 +156,7 @@ function deliveryAssetsFor(manifest, html, root = ROOT) {
     const hrefs = (html.match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || [])
       .map(tag => tag.match(/href="([^"]+)"/)?.[1]).filter(Boolean);
     const stylesheets = ['home-editorial.css', 'safety-net.css'];
-    for (const path of ['home-capture-ja.css','home-compose-motion.css']) {
+    for (const path of ['home-capture-ja.css','home-compose-motion.css','home-depth.css']) {
       if (Object.hasOwn(manifest.inputs || {}, 'assets/css/' + path)) stylesheets.push(path);
     }
     for (const stylesheet of stylesheets) {
@@ -169,12 +169,13 @@ function deliveryAssetsFor(manifest, html, root = ROOT) {
       // Use the exact public cache key, including the version query.
       assets[name + url.search] = { bytes: bytes.length, sha256: crypto.createHash('sha256').update(bytes).digest('hex') };
     }
-    const composeScript = 'js/home-compose-motion.js';
-    if (Object.hasOwn(manifest.inputs || {}, composeScript)) {
-      const sources = [...html.matchAll(/<script defer src="(\/js\/home-compose-motion\.js\?v=[a-f0-9]{10})"><\/script>/g)];
-      if (sources.length !== 1) throw new Error('Verified editorial response has no single versioned compose script');
-      const bytes = fs.readFileSync(path.join(root, composeScript));
-      assets[sources[0][1].slice(1)] = {bytes:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')};
+    for (const script of ['js/home-compose-motion.js','js/home-depth.js']) {
+      if (!Object.hasOwn(manifest.inputs || {}, script)) continue;
+      const urls = [...html.matchAll(/<script defer src="(\/js\/(?:home-compose-motion|home-depth)\.js\?v=[a-f0-9]{10})"><\/script>/g)]
+        .map(match => match[1]).filter(url => url.startsWith('/' + script + '?v='));
+      if (urls.length !== 1) throw new Error('Verified editorial response has no single versioned script: ' + script);
+      const bytes = fs.readFileSync(path.join(root, script));
+      assets[urls[0].slice(1)] = {bytes:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')};
     }
   }
   return assets;
