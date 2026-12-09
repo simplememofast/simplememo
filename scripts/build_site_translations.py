@@ -388,6 +388,27 @@ def translate_document(group, locale, catalog, routes, script_paths=None, dynami
     return source
 
 
+
+def compact_reviewed_inline_css(source, file):
+    """Keep the verified CSS-only optimization for this generated page."""
+    if file != 'zh/obsidian/shortcuts-not-working/index.html':
+        return source
+    expected_source = 'df780c330461b405c0169546e60b1d21e9bc1f4bb215f9ea6e54da61beb801e3'
+    expected_compact = '1792bfb3851b7f380ea6f2f0aec21df9adfa34057798b10e60f0c83e0a432429'
+    blocks = [
+        node for node in all_nodes(Parser(source).root)
+        if node.tag == 'style'
+        and hashlib.sha256(source[node.inner:node.end].encode()).hexdigest() == expected_source
+    ]
+    if len(blocks) != 1:
+        raise ValueError(f'{file}: source CSS changed; review the compact stylesheet')
+    compact = (ROOT / 'scripts/perf/shortcuts-zh-inline-1792bfb3851b.css').read_text()
+    if hashlib.sha256(compact.encode()).hexdigest() != expected_compact or '</style' in compact.lower():
+        raise ValueError(f'{file}: compact stylesheet does not match the reviewed content')
+    node = blocks[0]
+    return source[:node.inner] + compact + source[node.end:]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -460,7 +481,8 @@ def main():
             output[file] = (ROOT / file).read_text()
     for file, source in list(output.items()):
         if file.endswith('.html'):
-            output[file] = apply_search_css(apply_editorial_links(normalize_search_css(source, file), file), file)
+            rendered = apply_search_css(apply_editorial_links(normalize_search_css(source, file), file), file)
+            output[file] = compact_reviewed_inline_css(rendered, file)
     stale = []
     for file, source in output.items():
         path = ROOT / file
