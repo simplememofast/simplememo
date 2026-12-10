@@ -42,6 +42,7 @@ def source_units(file, locale):
     # their audited wrappers before extraction so catalogs and other locales
     # retain their original prose/markup; each output receives its own plan.
     source = normalize_search_css((ROOT / file).read_text(), file)
+    source = strip_template_webp(source, file)
     source = strip_editorial_links(normalize_route_delivery(source, file), file)
     examples = examples_for(file) + literal_filenames(source, file, ROOT)
     prepared = prepare_source(source, locale, file)
@@ -187,6 +188,18 @@ def selftest():
     suite = unittest.defaultTestLoader.loadTestsFromNames([
         'site_translation_validation_test', 'site_translation_pipeline_test',
         'editorial_internal_links_test', 'route_delivery_source_test'])
+    class TemplatePictureTests(unittest.TestCase):
+        def test_wrap_only_actual_png_image_on_registered_template_page(self):
+            route = 'en/obsidian/templates/index.html'
+            fallback = f'<img width="1180" src="{TEMPLATE_PNG}" alt="Original">'
+            untouched = f'<img data-src="{TEMPLATE_PNG}" src="/another.png">'
+            source = fallback + untouched
+            wrapped = apply_template_webp(source, route)
+            self.assertEqual(wrapped, TEMPLATE_PICTURE + fallback + '</picture>' + untouched)
+            self.assertEqual(strip_template_webp(wrapped, route), source)
+            self.assertEqual(apply_template_webp(wrapped, route), wrapped)
+            self.assertEqual(apply_template_webp(source, 'blog/example.html'), source)
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(TemplatePictureTests))
     return 0 if unittest.TextTestRunner().run(suite).wasSuccessful() else 1
 
 
@@ -409,6 +422,27 @@ def compact_reviewed_inline_css(source, file):
     return source[:node.inner] + compact + source[node.end:]
 
 
+TEMPLATE_PNG = '/assets/img/obsidian-templates/01-daily-note-reopened.png'
+TEMPLATE_WEBP = '/assets/img/obsidian-templates/01-daily-note-reopened-a9957c3feefc.webp'
+TEMPLATE_PICTURE = f'<picture><source type="image/webp" srcset="{TEMPLATE_WEBP}">'
+TEMPLATE_IMG = re.compile(r'<img\b[^>]*\ssrc="' + re.escape(TEMPLATE_PNG) + r'"[^>]*>')
+TEMPLATE_PAGE = re.compile(r'(?:(?:en|zh|zh-Hant|ko|es|pt-BR|id|ar|tr)/)?obsidian/templates/index\.html')
+
+
+def strip_template_webp(source, file):
+    if not TEMPLATE_PAGE.fullmatch(file):
+        return source
+    wrapper = re.escape(TEMPLATE_PICTURE) + '(' + TEMPLATE_IMG.pattern + r')</picture>'
+    return re.sub(wrapper, r'\1', source)
+
+
+def apply_template_webp(source, file):
+    if not TEMPLATE_PAGE.fullmatch(file):
+        return source
+    source = strip_template_webp(source, file)
+    return TEMPLATE_IMG.sub(lambda match: TEMPLATE_PICTURE + match.group() + '</picture>', source)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -479,10 +513,13 @@ def main():
     for file in load_manifest():
         if file not in output:
             output[file] = (ROOT / file).read_text()
+    for file in files:
+        if TEMPLATE_PAGE.fullmatch(file) and file not in output:
+            output[file] = (ROOT / file).read_text()
     for file, source in list(output.items()):
         if file.endswith('.html'):
             rendered = apply_search_css(apply_editorial_links(normalize_search_css(source, file), file), file)
-            output[file] = compact_reviewed_inline_css(rendered, file)
+            output[file] = apply_template_webp(compact_reviewed_inline_css(rendered, file), file)
     stale = []
     for file, source in output.items():
         path = ROOT / file
