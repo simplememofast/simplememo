@@ -1,0 +1,30 @@
+/* Memo Inbox has its own utility header, not the full marketing navigation. */
+body[data-design-family="utility"] header[data-site-header][data-site-header]>.site-language-utility:has(>.brand[href$="/memo-inbox/"]) {
+  display:grid!important;
+  grid-template-columns:auto minmax(0,1fr) auto!important;
+  grid-template-areas:"brand status languages";
+  gap:0 18px!important;
+  max-width:1160px!important;
+  min-height:0!important;
+  padding-block:9px!important;
+}
+body[data-design-family="utility"] header[data-site-header][data-site-header]>.site-language-utility:has(>.brand[href$="/memo-inbox/"])>.brand {
+  grid-area:brand;justify-self:start;color:var(--sc-ink)!important;font-size:15px!important;
+}
+body[data-design-family="utility"] header[data-site-header][data-site-header]>.site-language-utility:has(>.brand[href$="/memo-inbox/"])>.brand>.mark {
+  width:28px;height:28px;border-radius:8px;color:#23162e;font-size:21px;
+}
+body[data-design-family="utility"] header[data-site-header][data-site-header]>.site-language-utility:has(>.brand[href$="/memo-inbox/"])>.local {
+  grid-area:status;margin:0;min-width:0;justify-self:start;font-size:11px;line-height:1.45;
+}
+body[data-design-family="utility"] header[data-site-header][data-site-header]>.site-language-utility:has(>.brand[href$="/memo-inbox/"])>.site-languages {
+  grid-area:languages;justify-self:end;
+}
+@media(max-width:767px) {
+  body[data-design-family="utility"] header[data-site-header][data-site-header]>.site-language-utility:has(>.brand[href$="/memo-inbox/"]) {
+    grid-template-columns:minmax(0,1fr) auto!important;
+    grid-template-areas:"brand languages" "status languages";
+    gap:0 12px!important;
+    padding:8px 20px 10px!important;
+  }
+}

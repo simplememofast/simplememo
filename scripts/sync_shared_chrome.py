@@ -20,6 +20,8 @@ from i18n_config import TOP_CLUSTER
 ROOT = Path(__file__).resolve().parent.parent
 LEGACY_NAV_HASHES = {'819e1ccab4904eec4087983fd8c627ae6697a5c4d8be7e37e51d2a832d2b5d47', '6964d51af27f64b1c9e550081764a9b45be93aaf11c65c0090452fef09dcbe1b', 'e0b42976d9f50f5556a7e736778a8045cdb4c51e1d23da48f990775143aac214', 'fbee48f90f2ab147491909454cbbf56a7af5ce4b02d05f006f53cb13ada361ed', '1378be4ab4d6fdfd34e55913673b57ff15f255d7b293652df1fb852048d26681'}
 CSS = "assets/css/site-chrome.css"
+MEMO_INBOX_HEADER = "assets/css/memo-inbox-header.css"
+MEMO_INBOX_HEADER_JS = "js/memo-inbox-header.js"
 JS = "js/site-chrome.js"
 
 class Elements(HTMLParser):
@@ -151,6 +153,8 @@ def transform(source, rel):
     if body and has(body, "sm-editorial"):
         return editorial_chrome(source, rel)
     base_rel = unprefixed_file(rel)
+    source = re.sub(r'\s*<link rel="stylesheet" href="/assets/css/memo-inbox-header.css(?:\?v=[a-f0-9]{10})?">', '', source)
+    source = re.sub(r'\s*<script src="/js/memo-inbox-header.js(?:\?v=[a-f0-9]{10})?" defer></script>', '', source)
     utility = base_rel in ("404.html", "compose.html", "verify.html", "memo-inbox/index.html", "memo-inbox/guide.html")
     # Rebuild managed pieces so later design updates have one source of truth.
     source = re.sub(r'<!-- site-chrome:bootstrap -->.*?<!-- /site-chrome:bootstrap -->', '', source, flags=re.S)
@@ -224,10 +228,14 @@ def transform(source, rel):
     for start,end,value in sorted(changes,reverse=True): source=source[:start]+value+source[end:]
     source = sync_languages(source, rel)
     assets=f'<link rel="stylesheet" href="{asset(CSS)}">'
+    if base_rel == "memo-inbox/index.html":
+        assets += f'\n<link rel="stylesheet" href="{asset(MEMO_INBOX_HEADER)}">'
     if header or utility:
         bootstrap="<!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->"
         fallback="document.documentElement.classList.remove('site-chrome-js')"
         assets=bootstrap+"\n"+assets+f'\n<script src="{asset(JS)}" defer onerror="{fallback}"></script>'
+    if base_rel == "memo-inbox/index.html":
+        assets += f'\n<script src="{asset(MEMO_INBOX_HEADER_JS)}" defer></script>'
     source=before_close(source,"head",assets)
     return source
 
@@ -350,6 +358,10 @@ def selftest():
             after=transform(before,"memo-inbox/index.html")
             self.assertIn('<main><input id="note"><button id="save">Save</button></main>',after)
             self.assertIn('Memo Inbox</a>',after)
+            self.assertEqual(after.count(asset(MEMO_INBOX_HEADER)),1)
+            self.assertNotIn(asset(MEMO_INBOX_HEADER),transform(before,"memo-inbox/guide.html"))
+            self.assertEqual(after.count(asset(MEMO_INBOX_HEADER_JS)),1)
+            self.assertNotIn(asset(MEMO_INBOX_HEADER_JS),transform(before,"memo-inbox/guide.html"))
             self.assertEqual(after,transform(after,"memo-inbox/index.html"))
         def test_current_language_does_not_reload_utility(self):
             from site_locales import language_menu
