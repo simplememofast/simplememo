@@ -3814,6 +3814,214 @@
       "notes": [
         "2026-11-28: オーナーの承認（2026-11-28）で登録した。題の「最速」が本文で支えられていないという報告（docs/seo/seo-aio-facts-2026-11-28.md の「題の変更」）への回答。基準値は登録の時点で測ってあり、後から書き換えない。本番反映の前に書いた。本番の時刻と SHA は読み戻してから growth/data/annotations.json に書く。"
       ]
+    },
+    {
+      "id": "intent-2026-12-12-obsidian-pricing",
+      "page": "/obsidian/pricing/",
+      "type": "content_rewrite",
+      "hypothesis": "本体の無料範囲を題の先頭で示し、公式同期の月払いと年払いを区別する。一般の料金検索とSyncを比較する人のどちらも、読む前に目的に合うか判断できればCTRが上がる。",
+      "source": {
+        "pr": null,
+        "commit": null
+      },
+      "started_at": "2026-12-11",
+      "evaluation_at": "2027-01-13",
+      "status": "running",
+      "before": {
+        "title": "Obsidian Syncの料金と本体の無料範囲 | Obsidian連携シンプルメモ"
+      },
+      "baseline": {
+        "clicks": 37,
+        "impressions": 5014,
+        "position": 7.55364978061428,
+        "ctr": 0.007379337854008776,
+        "window": "2026-11-08..2026-12-05",
+        "source": "growth/data/gsc/2026-12-07/pages.json（BigQuery、WEB、当該URL、全端末・全地域）"
+      },
+      "target_metric": "ctr",
+      "decision": null,
+      "evaluated_at": null,
+      "control": {
+        "kind": "pre_post",
+        "note": "同じURLの公開済み28日窓と、公開日の翌日以降で最初に全日が揃う週次28日窓を比較。末日から3日以上待つ。対照群なし。",
+        "confounders": "年末年始、順位・クエリ構成・検索結果の変化、関連記事の同時更新、翻訳の影響を分離できない。料金の基準期間には11月27日の改稿も含む。"
+      },
+      "min_sample": {
+        "metric": "impressions",
+        "threshold": 2500,
+        "rationale": "変更前の約半数を下回る露出では比較しないための下限。統計的検出力の保証ではない。"
+      },
+      "measurement_scope": {
+        "kind": "page",
+        "page": "/obsidian/pricing/"
+      },
+      "decision_rule": "最低表示数を満たし、平均順位の変化が1位以内で、CTRが0.30ポイント以上上がりクリック数も増えれば維持候補。0.30ポイント以上下がりクリック数も減れば再編集候補。その他・欠測・検索意図の大幅な変化は判定保留。単独の因果とはしない。",
+      "guardrails": [
+        "公式資料に合う情報を保つ。ストア宛先と計測を維持し、GA4の遷移は参考に限る。AI引用・インストールの増加とは読まない。"
+      ],
+      "stop_conditions": [
+        "誤案内やリンク切れがあれば即時修正し、当初の比較を中断する。",
+        "同一URLの再改稿・計測定義変更は記録し、交絡を除けなければ判定を保留する。"
+      ],
+      "notes": [
+        "公開依頼による編集。開始日は検索データの日付（太平洋時間）。日本時間の12月12日と区別する。言語を合算しない。"
+      ]
+    },
+    {
+      "id": "intent-2026-12-12-obsidian-install",
+      "page": "/obsidian/getting-started/",
+      "type": "content_rewrite",
+      "hypothesis": "WindowsとMacのインストール先を冒頭で示し、初回作成と既存の保管庫を開く手順を分ける。OS別の導入検索で手順の内容が伝わればCTRが上がる。",
+      "source": {
+        "pr": null,
+        "commit": null
+      },
+      "started_at": "2026-12-11",
+      "evaluation_at": "2027-01-13",
+      "status": "running",
+      "before": {
+        "title": "Obsidianのダウンロード・インストール方法｜Windows・Macと初期設定"
+      },
+      "baseline": {
+        "clicks": 19,
+        "impressions": 2928,
+        "position": 7.872950819672131,
+        "ctr": 0.006489071038251366,
+        "window": "2026-11-08..2026-12-05",
+        "source": "growth/data/gsc/2026-12-07/pages.json（BigQuery、WEB、当該URL、全端末・全地域）"
+      },
+      "target_metric": "ctr",
+      "decision": null,
+      "evaluated_at": null,
+      "control": {
+        "kind": "pre_post",
+        "note": "同じURLの公開済み28日窓と、公開日の翌日以降で最初に全日が揃う週次28日窓を比較。末日から3日以上待つ。対照群なし。",
+        "confounders": "年末年始、順位・クエリ構成・検索結果の変化、関連記事の同時更新、翻訳の影響を分離できない。"
+      },
+      "min_sample": {
+        "metric": "impressions",
+        "threshold": 1500,
+        "rationale": "変更前の約半数を下回る露出では比較しないための下限。統計的検出力の保証ではない。"
+      },
+      "measurement_scope": {
+        "kind": "page",
+        "page": "/obsidian/getting-started/"
+      },
+      "decision_rule": "最低表示数を満たし、平均順位の変化が1位以内で、CTRが0.30ポイント以上上がりクリック数も増えれば維持候補。0.30ポイント以上下がりクリック数も減れば再編集候補。その他・欠測・検索意図の大幅な変化は判定保留。単独の因果とはしない。",
+      "guardrails": [
+        "公式資料に合う情報を保つ。ストア宛先と計測を維持し、GA4の遷移は参考に限る。AI引用・インストールの増加とは読まない。"
+      ],
+      "stop_conditions": [
+        "誤案内やリンク切れがあれば即時修正し、当初の比較を中断する。",
+        "同一URLの再改稿・計測定義変更は記録し、交絡を除けなければ判定を保留する。"
+      ],
+      "notes": [
+        "公開依頼による編集。開始日は検索データの日付（太平洋時間）。日本時間の12月12日と区別する。言語を合算しない。"
+      ]
+    },
+    {
+      "id": "intent-2026-12-12-obsidian-vault",
+      "page": "/obsidian/what-is-vault/",
+      "type": "content_rewrite",
+      "hypothesis": "保管庫の定義に加えて、保存場所と名前の確認方法を題と冒頭で知らせる。既存のノートを見つけたい人にも内容が伝わればCTRが上がる。",
+      "source": {
+        "pr": null,
+        "commit": null
+      },
+      "started_at": "2026-12-11",
+      "evaluation_at": "2027-01-13",
+      "status": "running",
+      "before": {
+        "title": "Obsidianの保管庫（Vault）とは — 実体はただのフォルダ【2026】 | Obsidian連携シンプルメモ"
+      },
+      "baseline": {
+        "clicks": 14,
+        "impressions": 1608,
+        "position": 7.831467661691542,
+        "ctr": 0.008706467661691543,
+        "window": "2026-11-08..2026-12-05",
+        "source": "growth/data/gsc/2026-12-07/pages.json（BigQuery、WEB、当該URL、全端末・全地域）"
+      },
+      "target_metric": "ctr",
+      "decision": null,
+      "evaluated_at": null,
+      "control": {
+        "kind": "pre_post",
+        "note": "同じURLの公開済み28日窓と、公開日の翌日以降で最初に全日が揃う週次28日窓を比較。末日から3日以上待つ。対照群なし。",
+        "confounders": "年末年始、順位・クエリ構成・検索結果の変化、関連記事の同時更新、翻訳の影響を分離できない。"
+      },
+      "min_sample": {
+        "metric": "impressions",
+        "threshold": 800,
+        "rationale": "変更前の約半数を下回る露出では比較しないための下限。統計的検出力の保証ではない。"
+      },
+      "measurement_scope": {
+        "kind": "page",
+        "page": "/obsidian/what-is-vault/"
+      },
+      "decision_rule": "最低表示数を満たし、平均順位の変化が1位以内で、CTRが0.30ポイント以上上がりクリック数も増えれば維持候補。0.30ポイント以上下がりクリック数も減れば再編集候補。その他・欠測・検索意図の大幅な変化は判定保留。単独の因果とはしない。",
+      "guardrails": [
+        "公式資料に合う情報を保つ。ストア宛先と計測を維持し、GA4の遷移は参考に限る。AI引用・インストールの増加とは読まない。"
+      ],
+      "stop_conditions": [
+        "誤案内やリンク切れがあれば即時修正し、当初の比較を中断する。",
+        "同一URLの再改稿・計測定義変更は記録し、交絡を除けなければ判定を保留する。"
+      ],
+      "notes": [
+        "公開依頼による編集。開始日は検索データの日付（太平洋時間）。日本時間の12月12日と区別する。言語を合算しない。"
+      ]
+    },
+    {
+      "id": "intent-2026-12-12-obsidian-vault-es",
+      "page": "/es/obsidian/what-is-vault/",
+      "type": "content_rewrite",
+      "hypothesis": "スペイン語で用いられるbóvedaとVaultを対応させ、英語の混じる見出しと冒頭の訳を修正する。定義と保存場所が検索結果から判別できればCTRが上がる。",
+      "source": {
+        "pr": null,
+        "commit": null
+      },
+      "started_at": "2026-12-11",
+      "evaluation_at": "2027-01-13",
+      "status": "running",
+      "before": {
+        "title": "Vault de Obsidian: una carpeta para tus notas [2026] | SimpleMemo"
+      },
+      "baseline": {
+        "clicks": 0,
+        "impressions": 1175,
+        "position": 7.892765957446809,
+        "ctr": 0,
+        "window": "2026-11-08..2026-12-05",
+        "source": "growth/data/gsc/2026-12-07/pages.json（BigQuery、WEB、当該URL、全端末・全地域）"
+      },
+      "target_metric": "ctr",
+      "decision": null,
+      "evaluated_at": null,
+      "control": {
+        "kind": "pre_post",
+        "note": "同じURLの公開済み28日窓と、公開日の翌日以降で最初に全日が揃う週次28日窓を比較。末日から3日以上待つ。対照群なし。",
+        "confounders": "年末年始、順位・クエリ構成・検索結果の変化、関連記事の同時更新、翻訳の影響を分離できない。"
+      },
+      "min_sample": {
+        "metric": "impressions",
+        "threshold": 600,
+        "rationale": "変更前の約半数を下回る露出では比較しないための下限。統計的検出力の保証ではない。"
+      },
+      "measurement_scope": {
+        "kind": "page",
+        "page": "/es/obsidian/what-is-vault/"
+      },
+      "decision_rule": "最低表示数を満たし、平均順位の変化が1位以内で、CTRが0.30ポイント以上上がりクリック数も増えれば維持候補。0.30ポイント以上下がりクリック数も減れば再編集候補。その他・欠測・検索意図の大幅な変化は判定保留。単独の因果とはしない。",
+      "guardrails": [
+        "公式資料に合う情報を保つ。ストア宛先と計測を維持し、GA4の遷移は参考に限る。AI引用・インストールの増加とは読まない。"
+      ],
+      "stop_conditions": [
+        "誤案内やリンク切れがあれば即時修正し、当初の比較を中断する。",
+        "同一URLの再改稿・計測定義変更は記録し、交絡を除けなければ判定を保留する。"
+      ],
+      "notes": [
+        "公開依頼による編集。開始日は検索データの日付（太平洋時間）。日本時間の12月12日と区別する。言語を合算しない。"
+      ]
     }
   ],
   "measurement_changes": [
