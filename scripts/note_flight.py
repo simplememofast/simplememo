@@ -49,7 +49,7 @@ def apply(source, route, root):
     tags += f'<script defer src="{script}"></script>\n'
     source = source.replace('</head>', tags + '</head>', 1)
     intro = re.search(r'<div class="site-footer-intro" lang="([^"]+)"', source)
-    if not intro or re.search(r'<a\b[^>]*\bdata-cta-placement="(?:hero|mid|bottom)"', source):
+    if not intro or 'data-install-link="next"' in source or re.search(r'<a\b[^>]*\bdata-cta-placement="(?:hero|mid|bottom)"', source):
         return source
     lang = intro[1]
     prefix = {'ja': '', 'zh-Hans': 'zh/'}.get(lang, lang + '/')

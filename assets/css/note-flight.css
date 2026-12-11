@@ -262,11 +262,11 @@
   body.capture-full main .cta-box:has(.app-store-badge)::before { width:min(196px,80%); }
 }
 @media screen and (max-width:767px) {
-  body [data-site-header][data-site-ready] .global-nav__actions { reading-flow:flex-visual; }
-  body [data-site-header][data-site-ready] .global-nav__actions .global-nav__cta { order:-1; }
-  body [data-site-header][data-site-ready] .site-brand { margin-inline-end:auto!important; }
-  body [data-site-header][data-site-ready] .global-nav__inner { gap:8px!important; }
-  body [data-site-header][data-site-ready]:is([data-reading],:has(.global-nav__cta:focus-visible)) .global-nav__cta {
+  :where(head:not(:has(> style[data-install-path="nav"]))) + body [data-site-header][data-site-ready] .global-nav__actions { reading-flow:flex-visual; }
+  :where(head:not(:has(> style[data-install-path="nav"]))) + body [data-site-header][data-site-ready] .global-nav__actions .global-nav__cta { order:-1; }
+  :where(head:not(:has(> style[data-install-path="nav"]))) + body [data-site-header][data-site-ready] .site-brand { margin-inline-end:auto!important; }
+  :where(head:not(:has(> style[data-install-path="nav"]))) + body [data-site-header][data-site-ready] .global-nav__inner { gap:8px!important; }
+  :where(head:not(:has(> style[data-install-path="nav"]))) + body [data-site-header][data-site-ready]:is([data-reading],:has(.global-nav__cta:focus-visible)) .global-nav__cta {
     display:inline-flex!important;
     min-height:44px!important;
     padding:10px 16px!important;
@@ -279,7 +279,7 @@
   }
 }
 @media screen and (max-width:439px) {
-  body [data-site-header][data-site-ready]:is([data-reading],:has(.global-nav__cta:focus-visible)) .site-brand>span {
+  :where(head:not(:has(> style[data-install-path="nav"]))) + body [data-site-header][data-site-ready]:is([data-reading],:has(.global-nav__cta:focus-visible)) .site-brand>span {
     position:absolute!important;
     width:1px!important;
     height:1px!important;
@@ -288,7 +288,7 @@
   }
 }
 @media screen and (max-width:359px) {
-  body [data-site-header][data-site-ready]:is([data-reading],:has(.global-nav__cta:focus-visible)) .global-nav__cta { padding-inline:14px!important; }
+  :where(head:not(:has(> style[data-install-path="nav"]))) + body [data-site-header][data-site-ready]:is([data-reading],:has(.global-nav__cta:focus-visible)) .global-nav__cta { padding-inline:14px!important; }
   .sm-editorial .delivery-preview { padding-inline:17px; }
   .sm-editorial .delivery-install { padding-inline:15px; }
 }
