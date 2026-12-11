@@ -184,7 +184,9 @@ async function main() {
   const canon = {};
   for (const r of routes) {
     if (REFUSED.has(r) || profiles[r]) throw new Error(`${r}: has its own CSS delivery`);
-    const html = normalize(fs.readFileSync(path.join(ROOT, r), 'utf8'));
+    const html = normalize(fs.readFileSync(path.join(ROOT, r), 'utf8'))
+      .replace(/<link data-note-flight="1" [^\n]*<\/noscript>\n(?:<script defer src="\/js\/note-flight\.js\?v=[a-f0-9]{10}"><\/script>\n)?/, '')
+      .replace(/<a class="note-flight-link" href="\/[\w/-]*download\/">[^<]+<span aria-hidden="true">↗<\/span><\/a>/, '');
     if (html.includes('data-critical-css')) throw new Error(`${r}: modified first-paint block`);
     canon[r] = html; overlay.set(r, html);
   }
