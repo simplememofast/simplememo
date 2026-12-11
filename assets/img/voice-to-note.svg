@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 168" fill="none">
+  <style>
+    #mail,#page { display:none }
+    #mail:target,#page:target { display:inline }
+    :target ~ #note { display:none }
+  </style>
+  <defs>
+    <linearGradient id="signal" x1="0" x2="358" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffac97" stop-opacity="0"/>
+      <stop offset=".23" stop-color="#ffae9c"/>
+      <stop offset=".46" stop-color="#ffeaff"/>
+      <stop offset=".7" stop-color="#b599ff"/>
+      <stop offset="1" stop-color="#91c6ff"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="20" x2="102" y1="5" y2="117" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/><stop offset=".6" stop-color="#eeeaff"/><stop offset="1" stop-color="#9a8dd1"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="66" x2="88" y1="87" y2="111" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a89bdb"/><stop offset=".64" stop-color="#fff"/><stop offset="1" stop-color="#cec7eb"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#b3a2ff" stop-opacity=".45"/><stop offset="1" stop-color="#8863ff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+    <path id="wave" d="M0 88C65 88 78 72 108 88S151 140 175 89S210 16 235 86S273 73 294 87S320 90 362 86"/>
+    <path id="spark" d="M0-9Q.8-.8 8 0Q.8.8 0 9Q-.8.8-8 0Q-.8-.8 0-9" fill="#fcf6ff"/>
+  </defs>
+  <ellipse cx="351" cy="84" rx="129" ry="84" fill="url(#halo)"/>
+  <g stroke="url(#signal)" stroke-linecap="round">
+    <use href="#wave" stroke-width="10" opacity=".65" filter="url(#soft)"/>
+    <use href="#wave" stroke-width="2.4"/>
+    <path d="M0 88C40 88 90 104 117 83S157 40 190 85S223 132 257 89S292 91 321 87L357 87" stroke-width="1.8" opacity=".8"/>
+    <path d="M0 88Q76 85 94 90C121 102 139 64 158 89S199 138 222 90S252 34 274 85S311 66 345 91" stroke-width="1.5" opacity=".72"/>
+    <path d="M0 88C92 88 86 66 140 94S215 50 248 89S290 97 326 85" opacity=".5"/>
+  </g>
+  <g id="mail" transform="translate(309 42) rotate(-8 57 45)">
+    <rect x="4" y="5" width="112" height="86" rx="13" fill="#384c8b" stroke="#98ceff"/>
+    <rect x="1" y="1" width="112" height="86" rx="13" fill="url(#paper)" stroke="#fff" stroke-width="2"/>
+    <path d="M5 81L49 43Q57 37 65 43L109 81" stroke="#a49ccd" stroke-width="2"/>
+    <path d="M2 13L48 53Q57 61 66 53L112 13Q112 2 101 2H13Q2 2 2 13" fill="url(#paper)"/>
+    <path d="M2 13L48 53Q57 61 66 53L112 13" stroke="#9187bf" stroke-width="2.5"/>
+    <path d="M4 12L48 50Q57 58 66 50L110 12" stroke="#fff" stroke-width="2"/>
+  </g>
+  <g id="page" transform="translate(313 25) rotate(5 52 57)">
+    <rect x="-4" y="6" width="97" height="118" rx="11" fill="#a099b8" stroke="#fff" transform="rotate(-12 47 65)"/>
+    <rect x="3" y="1" width="97" height="118" rx="11" fill="url(#paper)" stroke="#fff" stroke-width="2"/>
+    <path d="M24 26H56M24 43H78" stroke="#4c4264" stroke-linecap="round" stroke-width="6"/>
+    <path d="M24 66H78M24 80H78M24 94H58" stroke="#918ca5" stroke-linecap="round" stroke-width="2.5"/>
+  </g>
+  <g id="note" transform="translate(312 24) rotate(8 54 58)">
+    <rect x="6" y="5" width="100" height="120" rx="16" fill="#483c77" stroke="#a29bea" stroke-opacity=".48"/>
+    <path d="M1 17Q1 2 16 2H85Q100 2 100 17V81Q100 99 72 117H16Q1 117 1 102Z" fill="url(#paper)" stroke="#fff" stroke-width="1.6"/>
+    <path d="M21 32H78M21 48H78M21 64H55M21 80H43" stroke="#a299c4" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M47 117C80 115 60 87 80 85Q96 83 100 73C100 90 89 107 68 117Z" fill="url(#fold)" stroke="#fcfaff" stroke-width="1.6"/>
+    <path d="M58 111Q67 105 67 94T79 83" stroke="#7364ae" stroke-opacity=".5" stroke-width="2"/>
+  </g>
+  <use href="#spark" transform="translate(439 47) scale(1.3)"/>
+  <use href="#spark" transform="translate(292 47) scale(.65)" opacity=".76"/>
+  <use href="#spark" transform="translate(258 136) scale(.55)" opacity=".6"/>
+  <g fill="#e6ddff"><circle cx="432" cy="72" r="1.6"/><circle cx="167" cy="39" r="1.5"/><circle cx="449" cy="99" r="1.2"/><circle cx="284" cy="119" r="1.3"/></g>
+</svg>
