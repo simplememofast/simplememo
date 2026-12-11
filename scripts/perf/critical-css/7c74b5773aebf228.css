@@ -1,0 +1,18 @@
+.capture-sixth main .cs-phrase { display:inline-block; }
+.capture-sixth main :is(.hub-cards,.use-case-grid) { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:32px 0; }
+.capture-sixth main :is(.hub-card,.use-case-card) { display:flex;flex-direction:column;min-width:0;padding:28px;border:1px solid #ffffff24;border-radius:20px;background:#0d0e14;box-shadow:none;text-decoration:none;transition:border-color .2s,background .2s; }
+.capture-sixth main :is(.hub-card,.use-case-card):hover { transform:none;border-color:#a78bfa;background:#14101e; }
+.capture-sixth main :is(.hub-card__title,.use-case-card__title) { margin:0 0 16px;color:#fff;font-size:21px;font-weight:750;line-height:1.65; }
+.capture-sixth main :is(.hub-card__desc,.use-case-card__desc) { flex:1;margin:0 0 24px;color:#b5b5c7;font-size:15px;line-height:1.95; }
+.capture-sixth main :is(.hub-card__arrow,.use-case-card__cta) { display:inline-flex;align-items:center;min-height:44px;margin:0;padding-top:16px;border-top:1px solid #ffffff24;color:#c4b5fd;font-size:14px;line-height:1.8; }
+.capture-sixth main .use-case-card__icon { width:auto;height:auto;display:block;margin-bottom:24px;background:none;box-shadow:none;border:0;font-size:28px;filter:grayscale(1); }
+@media(max-width:1023px){.capture-sixth main :is(.hub-cards,.use-case-grid) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:767px){.capture-sixth main :is(.hub-cards,.use-case-grid,.tool-grid) { grid-template-columns:minmax(0,1fr);gap:20px; }
+.capture-sixth main :is(.hub-card,.use-case-card,.tool-panel) { padding:24px; }
+}
+@layer capture-print{@media print{.capture-sixth main :is(.hub-cards,.use-case-grid,.tool-grid) { display:block!important; }
+.capture-sixth main :is(.hub-card,.use-case-card,.tool-panel) { margin:16px 0;break-inside:avoid;background:#fff!important;color:#111!important; }
+.capture-sixth main :is(.hub-card__title,.hub-card__desc,.use-case-card__title,.use-case-card__desc,.tip-card__name,.tip-card__desc,.tip-card__example,.tool-panel h2,.tool-panel label,.tool-panel .small,#tool-status,.note) { color:#111!important;background:#fff!important; }
+}
+}

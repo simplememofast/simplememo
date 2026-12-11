@@ -1,0 +1,23 @@
+.capture-fifth main .category-nav { display:flex;flex-wrap:wrap;gap:12px; }
+.capture-fifth main .category-nav a { padding:12px 20px;min-height:48px;border:1px solid #ffffff30;border-radius:10px;color:#e9e9f1;background:#0d0e14;text-decoration:none; }
+.capture-fifth main .category-nav a:hover { border-color:#a78bfa;background:#20182f; }
+.capture-fifth main .template-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px; }
+.capture-fifth main .template-card { display:flex;flex-direction:column;min-width:0;padding:28px;border:1px solid #ffffff24;border-radius:20px;background:#0d0e14;box-shadow:none; }
+.capture-fifth main .template-card__title { margin:0 0 24px;color:#fff;font-size:22px;font-weight:750;line-height:1.6; }
+.capture-fifth main .template-content { flex:1;margin:0 0 28px;padding:20px 0;border:0;border-block:1px solid #ffffff1a;border-radius:0;background:transparent;color:#c7bfd6;font:15px/2 ui-monospace,SFMono-Regular,monospace;white-space:pre-wrap;overflow-wrap:anywhere; }
+.capture-fifth main .template-copy-btn { display:block;min-height:48px;padding:12px 20px;border:1px solid #fff;border-radius:10px;background:#fff;color:#08090d;font-family:inherit;font-size:15px;font-weight:750;line-height:1.5;cursor:pointer; }
+.capture-fifth main .template-copy-btn:hover { background:#e9e0fc;border-color:#e9e0fc;color:#08090d; }
+.capture-fifth main .template-copy-status { margin:12px 0 0;color:#c4b5fd;font-size:14px;line-height:1.75; }
+.capture-fifth main .template-copy-status:empty { display:none; }
+.capture-fifth main :is(pre,pre code,.template-content) { font-family:ui-monospace,SFMono-Regular,Menlo,"Hiragino Kaku Gothic ProN","Hiragino Sans",monospace; }
+@media(max-width:1023px){.capture-fifth main .template-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:767px){.capture-fifth main .template-grid { grid-template-columns:minmax(0,1fr); }
+.capture-fifth main .template-card { padding:24px; }
+}
+@layer capture-print{@media print{.capture-fifth main .template-grid { display:block!important; }
+.capture-fifth main .template-card { break-inside:avoid;margin:16px 0;background:white!important; }
+.capture-fifth main :is(.template-content,.template-card__title,.tip-card__title,.tip-card__desc) { color:#111!important; }
+.capture-fifth main :is(.template-copy-btn,.template-copy-status) { display:none!important; }
+}
+}
