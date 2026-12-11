@@ -613,6 +613,20 @@
       .lpr-phone-stage .lpr-obs-badge{font-size:13px}
       .lpr .lpr-phone-stage{height:clamp(176px,31svh,205px)}
     }
+    /* Preserve the note and the free allowance on short phone screens. */
+    @media (max-width:767px) and (max-height:610px){
+      .lpr .lpr-eyebrow{display:none}
+      .lpr .lpr-hero{padding-top:12px}
+      .lpr .lpr-hero-sub{margin-bottom:10px}
+      .lpr-phone-stage .lpr-app-nav{padding-block:5px}
+      .lpr-phone-stage .lpr-phone-content{padding-top:7px}
+      .lpr .lpr-phone-stage{height:clamp(164px,29svh,176px)}
+      .lpr .lpr-ctas{gap:5px}
+      .lpr-page .lpr-ctas .lpr-btn-primary{min-height:50px;padding-block:12px}
+      #lpr-demo .lpr-section-sub{margin-bottom:10px}
+      #lpr-demo .lpr-demo-content{padding:10px}
+      #lpr-demo [data-example="inbox"] .md-h + .md-line{display:none}
+    }
     @media (min-width:768px){
       .lpr-wave{mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent);top:18%}
       .lpr-ctas .lpr-btn-secondary{grid-column:2;grid-row:1}
@@ -633,6 +647,7 @@
     @keyframes dictate{from{width:0}to{width:11em}}
     @keyframes send{50%{transform:scale(.87);box-shadow:0 0 0 8px #6daeff55}}
     @media (prefers-reduced-motion:reduce){
+      .lpr .lpr-caret{display:none}
       .lpr *, .lpr *::before,.lpr *::after,.lpr-sticky-cta{animation:none!important;transition:none!important}
     }
 
@@ -697,6 +712,44 @@
       .lpr-sticky-cta .meta{margin-top:0;font-size:12px;color:#9c9db0}
     }
 
+    /* Fit the note, its delivery and the primary action together after rotation. */
+    @media (orientation:landscape) and (min-width:540px) and (max-height:500px){
+      body.lpr-page main.page-content > .container{max-width:960px}
+      .lpr{max-width:none}
+      .lpr .lpr-hero{
+        display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+        grid-template-areas:"title phone" "copy phone" "ctas ctas";
+        padding:14px 20px 36px;column-gap:14px;text-align:center;
+      }
+      .lpr .lpr-eyebrow,.lpr-phone-stage .lpr-phone-status{display:none}
+      .lpr .lpr-hero-h{grid-area:title;align-self:end;font-size:clamp(29px,9svh,42px);margin:0 0 8px}
+      .lpr .lpr-hero-sub{grid-area:copy;font-size:clamp(13px,3.6svh,16px);line-height:1.45;margin:0 auto}
+      .lpr .lpr-phone-stage{grid-area:phone;align-self:center;width:95%;max-width:260px;height:clamp(164px,49svh,230px);margin:0 auto}
+      .lpr-phone-stage .lpr-phone{height:500px;mask-image:linear-gradient(#000 0 23%,transparent 44%)}
+      .lpr-phone-stage .lpr-app-nav{padding-block:5px}
+      .lpr-phone-stage .lpr-phone-content{padding-top:7px}
+      .lpr-phone-stage .lpr-obs-badge{bottom:6px;right:-4%;gap:8px;padding:8px 10px;font-size:13px}
+      .lpr .lpr-wave{top:0;mask-image:linear-gradient(90deg,transparent 10%,#000 35%)}
+      .lpr .lpr-ctas{grid-area:ctas;display:grid;grid-template-columns:1.5fr 1fr;gap:6px;max-width:660px;width:100%;margin:10px auto 0}
+      .lpr .lpr-ctas > *{grid-column:1/-1}
+      .lpr-page .lpr-ctas .lpr-btn-primary{grid-column:1;min-height:46px;padding:10px;font-size:14px}
+      .lpr .lpr-ctas .lpr-btn-secondary{grid-area:1/2;padding:8px;font-size:14px}
+    }
+    @media (orientation:landscape) and (min-width:540px) and (max-height:350px){
+      .lpr .lpr-hero{padding-top:8px}
+      .lpr .lpr-hero-h{font-size:27px;margin-bottom:4px}
+      .lpr .lpr-phone-stage{height:150px}
+      .lpr-phone-stage .lpr-obs-badge{padding-block:5px;bottom:1px}
+      .lpr .lpr-ctas{margin-top:7px;gap:3px}
+    }
+    @media (orientation:landscape) and (max-height:500px){
+      #lpr-demo .lpr-demo-stage{scroll-margin-top:88px;padding:8px;margin-top:8px}
+      #lpr-demo .lpr-demo-row{margin-bottom:6px}
+      #lpr-demo .lpr-demo-content{padding:8px;min-height:0;font-size:12px}
+      #lpr-demo .md-h + .md-line:not(.new){display:none}
+      .lpr-page .lpr-sticky-cta{padding-block:5px calc(5px + env(safe-area-inset-bottom))}
+      .lpr-page .lpr-sticky-cta .lpr-btn-primary{min-height:44px;padding-block:8px}
+    }
   </style>
   <script type="text/plain" data-ahrefs="async"></script>
   <!-- app-schema: managed by scripts/inject_app_schema.py -->
@@ -1440,18 +1493,34 @@
       }, {threshold:.12, rootMargin:'0px 0px -40px 0px'});
       document.querySelectorAll('.lpr-flow-card,.lpr-setup-step,.lpr-review,.lpr-price-card').forEach(function(x){ io.observe(x); });
     }
-    // Hide the floating link outside the interval between the two in-page actions.
+    // Hand off when the fixed header leaves less than a tap target.
+    var header = document.querySelector('[data-site-header]');
     var sticky = document.getElementById('lprStickyCta');
     var first = document.querySelector('.lpr-ctas .lpr-btn-primary');
     var last = document.querySelector('.lpr-final .lpr-btn-primary');
     function updateInstallLink(){
       if(!sticky || !first || !last) return;
-      var show = first.getBoundingClientRect().bottom <= 0 &&
-                 last.getBoundingClientRect().top >= window.innerHeight;
+      var top = header ? header.getBoundingClientRect().bottom : 0;
+      var hero = first.getBoundingClientRect();
+      var final = last.getBoundingClientRect();
+      var show = hero.bottom < top + 44 &&
+                 final.bottom > window.innerHeight;
       if(sticky.classList.contains('show') !== show){
         sticky.classList.toggle('show', show);
         sticky.inert = !show;
       }
+    }
+    // In landscape the section title and copy alone can fill a phone screen.
+    var demoLink = document.querySelector('.lpr-ctas a[href="#lpr-demo"]');
+    var demoStage = document.querySelector('#lpr-demo .lpr-demo-stage');
+    if(demoLink && demoStage){
+      demoLink.addEventListener('click', function(event){
+        if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+           !matchMedia('(orientation:landscape) and (max-height:500px)').matches) return;
+        event.preventDefault();
+        demoStage.scrollIntoView({block:'start'});
+        demoStage.querySelector('[aria-selected="true"]').focus({preventScroll:true});
+      });
     }
     // Demo tab switch
     var tabs = document.querySelectorAll('.lpr-demo-tab');
