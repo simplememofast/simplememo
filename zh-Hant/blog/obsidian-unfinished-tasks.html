@@ -133,7 +133,8 @@
     main.task-guide .task-lead {
       margin: 0;
       max-inline-size: 36em;
-      line-height: 1.85;
+      text-wrap: pretty;
+      line-height: 1.72;
       color: #d1cbd9;
     }
     .task-guide .task-jumps {
@@ -178,10 +179,13 @@
       letter-spacing: -.035em;
     }
     .task-guide .lab-hint {
-      font-size: .85rem;
-      line-height: 1.5;
-      color: var(--graphite);
-      padding: 0 1.25rem .75rem;
+      display: grid;
+    }
+    .lab-hint span {
+      grid-area: 1 / 1;
+    }
+    .lab-hint span[aria-hidden="true"] {
+      visibility: hidden;
     }
     .lab-filters {
       border: 0;
@@ -205,12 +209,21 @@
       font-size: .9rem;
       cursor: pointer;
     }
+    .lab-filters:disabled label, .lab-source:has(input:disabled) {
+      cursor: default;
+    }
     .lab-filters input,.lab-source input {
       accent-color: #61449c;
     }
     .task-guide .lab-output {
+      display: grid;
+      grid-template-columns: minmax(0,1fr);
+      grid-template-rows: auto minmax(88px,auto);
       color: #f7f1ff;
-      padding: 1rem 1.25rem;
+      padding: .75rem 1.15rem .5rem;
+    }
+    .lab-results, .lab-empty {
+      grid-area: 2 / 1;
     }
     .lab-readout {
       display: flex;
@@ -226,14 +239,23 @@
     .lab-count {
       display: flex;
       gap: .5em;
-      align-items: baseline;
+      align-items: center;
       font-size: .8rem;
     }
     .lab-count b {
-      font-size: 1.15rem;
+      display: grid;
+      place-items: center;
+      min-inline-size: 1.65rem;
+      block-size: 1.65rem;
+      border-radius: 50%;
+      color: #2b2435;
+      background: #eadbff;
+      font-size: 1rem;
       font-variant-numeric: tabular-nums;
     }
     .task-guide .lab-results {
+      display: grid;
+      grid-auto-rows: 1fr;
       padding: 0;
       list-style: none;
     }
@@ -242,7 +264,8 @@
       font-size: .87rem;
     }
     .lab-results a {
-      display: inline-flex;
+      display: flex;
+      block-size: 100%;
       min-height: 44px;
       align-items: center;
     }
@@ -259,10 +282,14 @@
       font: 650 .78rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
       letter-spacing: .02em;
     }
+    .lab-notes {
+      --check-size: 22px;
+      --check-gap: .55rem;
+    }
     .lab-source {
       display: flex;
       align-items: center;
-      gap: .55rem;
+      gap: var(--check-gap);
       min-block-size: 44px;
       font-size: .96rem;
       line-height: 1.5;
@@ -275,9 +302,9 @@
       margin: 0;
     }
     .task-guide .lab-bullet {
-      padding-inline-start: 1.65rem;
+      padding-inline-start: calc(var(--check-size) + var(--check-gap));
       color: var(--graphite);
-      font-size: .8rem;
+      font-size: .9rem;
       line-height: 1.5;
     }
     .task-reading {
@@ -357,15 +384,50 @@
       gap: .25rem 1.4rem;
     }
     .task-guide .task-jumps a::after {
-      content: "↓";
-      margin-inline-start: .42em;
-      color: #bba5da;
+      content: "";
+      flex: none;
+      width: .45rem;
+      height: .45rem;
+      margin-inline: auto .25rem;
+      border-block-end: 1.5px solid currentColor;
+      border-inline-end: 1.5px solid currentColor;
+      transform: rotate(45deg);
+    }
+    [dir=rtl] .task-jumps a::after {
+      transform: rotate(-45deg);
     }
     .task-guide .lab-heading {
       color: var(--ink);
       margin: 0;
       line-height: 1.35;
-      padding: 1.15rem 1.25rem .22rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0 .5rem;
+      padding: .35rem 1.15rem 0;
+    }
+    .task-guide .lab-reset {
+      border: 0;
+      background: transparent;
+      color: #52356c;
+      font: inherit;
+      font-size: .82rem;
+      font-weight: 650;
+      min-block-size: 44px;
+      padding: 0;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: .18em;
+    }
+    .lab-reset:disabled {
+      cursor: default;
+      color: #645f6c;
+      text-decoration: none;
+    }
+    .task-guide .lab-reset:focus-visible {
+      outline-color: #70459d;
+      outline-offset: 0;
     }
     .task-guide .lab-hint,.task-guide .lab-static {
       line-height: 1.55;
@@ -377,7 +439,7 @@
       padding-block: 0 .4rem;
     }
     main.task-guide .task-intro h1:lang(ja) {
-      font-family: "Hiragino Mincho ProN","Yu Mincho",YuMincho,serif;
+      font-family: "Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif CJK JP",serif;
       font-weight: 700;
       word-break: auto-phrase;
       letter-spacing: -.05em;
@@ -410,15 +472,37 @@
       line-height: 44px;
       color: #49434f;
     }
+    .lab-modes {
+      flex: 1 1 max-content;
+      min-inline-size: min(100%, 8.5rem);
+      max-inline-size: 20rem;
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: .375rem;
+    }
     .lab-filters label {
       position: relative;
       justify-content: center;
-      min-inline-size: 4em;
-      padding: 0 .8em;
+      min-inline-size: 0;
+      padding: .25rem .375rem;
+      text-align: center;
+      overflow-wrap: anywhere;
       border-radius: 2rem;
-      border: 1px solid #b0a8ad;
+      border: 1px solid #837889;
       color: #433c49;
       font-weight: 650;
+    }
+    .lab-filters label::before {
+      content: "";
+      flex: none;
+      inline-size: .5em;
+      block-size: .5em;
+      border-radius: 50%;
+      border: .25em solid currentColor;
+      visibility: hidden;
+    }
+    .lab-filters label:has(input:checked)::before {
+      visibility: visible;
     }
     .lab-filters label:has(input:checked) {
       color: #fff8ff;
@@ -470,8 +554,8 @@
       border-radius: .3rem;
     }
     .lab-source input {
-      inline-size: 22px;
-      block-size: 22px;
+      inline-size: var(--check-size);
+      block-size: var(--check-size);
     }
     .lab-source:has(input:checked) code {
       text-decoration: line-through;
@@ -485,6 +569,9 @@
       outline: 2px solid #70459d;
       outline-offset: 1px;
     }
+    .task-guide .lab-source:has(input:focus-visible) input:focus-visible {
+      outline: 0;
+    }
     .task-guide .lab-output {
       border-block-start: 2px solid #b894dc;
       background: #2b2435;
@@ -492,8 +579,21 @@
     .task-guide .lab-results a {
       gap: .5rem;
       color: #f6ebff;
+      text-decoration: none;
+    }
+    .task-guide .lab-results a code {
       text-decoration: underline;
       text-underline-offset: .2em;
+    }
+    .lab-results li:not([hidden]) + li {
+      box-shadow: inset 0 1px #554961;
+    }
+    .task-guide .lab-results time {
+      margin-inline-start: auto;
+      color: #d4c3eb;
+      font: .8rem/1.5 ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
     .lab-results a::before {
       content: "↗";
@@ -535,13 +635,14 @@
       .task-guide .task-reading section {
         display: grid;
         grid-template-columns: minmax(0,1fr) minmax(0,2.15fr);
+        align-items: start;
         gap: clamp(2rem,5vw,5rem);
       }
       .task-guide .task-reading h2 {
         font-size: clamp(1.45rem,2.2vw,1.9rem);
       }
     }
-    .task-guide .task-file-example {
+    #sample .task-file-example {
       overflow: hidden;
       border: 1px solid #4b4158;
       border-radius: .65rem;
@@ -552,14 +653,16 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      flex-wrap: wrap;
+      gap: 0 1rem;
       min-height: 48px;
       margin: 0;
       padding: 0 .85rem;
       background: #28232f;
       color: #f0e6ff;
     }
-    .task-guide .task-file-caption code {
+    #sample .task-file-caption code {
+      border: 0;
       padding: 0;
       background: none;
       color: inherit;
@@ -592,7 +695,7 @@
       border-radius: 0;
       background: none;
       color: #f4efef;
-      padding: .85rem;
+      padding: .85rem !important;
       line-height: 1.6;
     }
     .task-guide .task-copy-feedback {
@@ -687,9 +790,13 @@
       transform: scaleX(-1);
     }
     .task-guide .lab-source input {
-      scroll-margin-block: 7rem;
+      scroll-margin-block: clamp(7rem,100svh - 26rem,21.5rem) 7rem;
     }
-    .task-guide .lab-source:has(input:target) {
+    .task-lab:has([data-lab-result="lab-task-cover"] a:is(:hover,:focus-visible)) .lab-source:has(#lab-task-cover),
+    .task-lab:has([data-lab-result="lab-task-caption"] a:is(:hover,:focus-visible)) .lab-source:has(#lab-task-caption) {
+      background: #e5dbea;
+    }
+    .task-guide .lab-source:has(input:target:focus) {
       outline: 2px solid #755989;
       outline-offset: 1px;
       background-color: #e5dbea;
@@ -708,6 +815,446 @@
         inline-size: 100%;
         line-height: 1.6;
         padding-block-start: .35rem;
+      }
+    }
+    .task-guide .task-file-example pre code {
+      font-size: .9375rem;
+    }
+    #main-content .task-copy:focus-visible,
+    #main-content .task-file-example pre:focus-visible {
+      outline-offset: -3px;
+    }
+    #sample .task-file-example pre, #sample .task-file-example pre code {
+      white-space: pre-wrap !important;
+      overflow-wrap: anywhere;
+    }
+    .task-copy-feedback [data-copy-success] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    :is(p, .task-query-pair):has(+ .task-copy-feedback [data-copy-success]:not([hidden])) .task-copy::before,
+    .task-file-example:has([data-copy-success]:not([hidden])) .task-copy::before {
+      inline-size: .85em;
+      block-size: .48em;
+      border-width: 0 0 2px 2px;
+      border-radius: 0;
+      box-shadow: none;
+      color: #a9f2d6;
+      transform: translateY(-.1em) rotate(-45deg);
+    }
+    .task-guide .task-file-caption .task-copy {
+      padding-inline: .85rem;
+      background: #443654;
+      border-radius: .45rem;
+    }
+    .task-query-pair {
+      display: inline-flex;
+      vertical-align: middle;
+      align-items: center;
+      max-inline-size: 100%;
+      background: #282130;
+      border-radius: .45rem;
+    }
+    .task-guide .task-query-pair .task-copy {
+      justify-content: center;
+      min-width: 44px;
+      border-radius: .45rem;
+    }
+    .task-guide .task-copy[aria-busy] {
+      cursor: progress;
+    }
+    #main-content .task-query-pair code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      min-inline-size: 0;
+    }
+    .task-guide .task-file-example pre code,
+    .task-guide [data-copy-query] {
+      -webkit-user-select: all;
+      user-select: all;
+    }
+    @media (max-width: 374px) {
+      main.task-guide .task-intro h1:lang(ja) {font-size:clamp(1.625rem,8.35vw,1.95rem)}
+    }
+    @media (max-width: 780px) {
+      #main-content.task-guide {padding-block-start:.375rem}
+    }
+    .task-guide .task-intro .task-lead code[data-copy-query] {
+      color:#eedbff; font-weight:650; user-select:all; -webkit-user-select:all;
+    }
+    .task-guide .task-jumps {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:0 .85rem;
+    }
+    @media (min-width:720px) {
+      .task-guide .task-jumps {grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2rem}
+    }
+    .task-guide .task-jumps a {
+      text-decoration:none;
+      color:#ded2f3;
+      min-height:48px;
+      line-height:1.5;
+      gap:.35em;
+      overflow-wrap:anywhere;
+    }
+    .task-guide .task-jumps a:nth-child(n+3) {border-block-start:1px solid var(--rule)}
+    @media (min-width:720px) {
+      .task-guide .task-jumps a:nth-child(3) {border-block-start:0}
+    }
+    .task-wayfinding {display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+    .task-guide .task-toc {
+      display:inline-flex;
+      align-items:center;
+      gap:.45rem;
+      min-height:44px;
+      color:#d9cde7;
+      font-size:.87rem;
+      text-decoration:none;
+    }
+    .task-toc::before {
+      content:"";
+      width:.9rem;
+      height:.65rem;
+      background:linear-gradient(currentColor 0 13%,transparent 13% 43%,currentColor 43% 56%,transparent 56% 87%,currentColor 87%);
+    }
+    .task-guide .task-jumps {scroll-margin-block-start:6rem}
+    .task-guide .task-reading section:target > h2,
+    .task-guide .task-reading section:focus-visible > h2 {
+      box-shadow: -5px 0 #ceb3f5;
+      padding-inline-start:.65rem;
+    }
+    [dir=rtl] .task-guide .task-reading section:target > h2 {box-shadow:5px 0 #ceb3f5}
+    .task-guide .task-reading section:focus-visible {outline-offset:-3px}
+    @media (min-width:881px) and (min-height:640px) {
+      .task-guide .task-reading section > h2 {
+        position:sticky;
+        top:7rem;
+        align-self:start;
+      }
+    }
+    @media (hover:hover) {
+      .task-guide .task-jumps a:hover {color:white;background:#201a2b}
+      .task-guide .task-wayfinding a:hover {text-decoration:underline;text-underline-offset:.22em}
+    }
+    .task-hero {scroll-margin-block-start:6rem}
+    .task-guide .task-retry {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:.625rem;
+      min-height:52px;
+      margin-block-start:1rem;
+      font-size:.94rem;
+      text-underline-offset:.2em;
+    }
+    .task-retry::before {
+      content:"";
+      inline-size:.55rem;
+      block-size:.55rem;
+      border-top:2px solid;
+      border-left:2px solid;
+      transform:rotate(45deg);
+    }
+    #main-content .task-search-screen {
+      aspect-ratio: 600/410;
+    }
+    #main-content .task-search-screen img {
+      width: 341.333%;
+      margin-inline-start: -14.333%;
+    }
+    #search p:first-child code,
+    #search figure + p code,
+    #finish [data-copy-query] {
+      display: inline-block;
+      max-inline-size: 100%;
+      line-height: 1.45;
+    }
+    .task-guide .task-zoom {
+      display: none;
+    }
+    @supports selector(:has(input:checked)) {
+      .task-guide .task-zoom {
+        display: inline-flex;
+        align-items: center;
+        gap: .4em;
+        cursor: zoom-in;
+      }
+      #main-content .task-evidence-image:has(input:checked) .task-search-screen {
+        aspect-ratio: 360/410;
+      }
+      #main-content .task-evidence-image:has(input:checked) img {
+        width: 568.889%;
+        margin-inline-start: -30%;
+      }
+    }
+    .task-guide .task-zoom {
+      min-height: 44px;
+      padding-inline: .4rem;
+    }
+    .task-zoom input {
+      margin: 0;
+      width: 18px;
+      height: 18px;
+      accent-color: #d1aff3;
+    }
+    .task-guide .task-evidence-image figcaption {
+      padding-block: .2rem;
+    }
+    @media (max-width: 430px) {
+      .task-evidence-image figcaption span {
+        flex-basis: 100%;
+        padding-block-start: .3rem;
+      }
+    }
+    .task-zoom:has(input:checked) {
+      cursor: zoom-out;
+      background-color: #463455;
+      color: #fff;
+      border-radius: .45rem;
+    }
+    #search .task-zoom:has(:focus-visible),
+    #search figcaption a:focus-visible {
+      outline: 2px solid #e3c8ff;
+      outline-offset: -2px;
+      border-radius: .45rem;
+    }
+    #search .task-zoom:has(:focus-visible) input {
+      outline: none;
+    }
+    #search figcaption a {
+      padding-inline: .4rem;
+    }
+    .task-trouble {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: .92rem;
+      text-underline-offset: .2em;
+    }
+    .task-finish-steps li:nth-child(2) code {
+      white-space: pre;
+      font-family: ui-monospace,monospace;
+    }
+    .task-finish-steps {
+      padding-inline-start: 1.45rem;
+    }
+    .task-finish-steps li + li {
+      margin-block-start: .65rem;
+    }
+    .task-finish-steps li::marker {
+      color: #dbb8ff;
+      font-weight: 700;
+    }
+    .task-counts {
+      border-collapse: collapse;
+      table-layout: fixed;
+      width: 100%;
+      margin-block: 1.25rem;
+      font-size: .85rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    .task-counts :is(th, td) {
+      padding: .55rem .25rem;
+      text-align: center;
+      border-block-end: 1px solid var(--rule);
+    }
+    .task-counts caption {
+      text-align: start;
+      margin-block-end: .55rem;
+    }
+    .task-counts td {
+      font-size: 1.1rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .task-counts tr > :last-child {
+      background: #2c2338;
+      color: #ecdcff;
+      font-weight: 700;
+    }
+    #evidence .task-references {
+      border-block: 1px solid var(--rule);
+      margin: 1.2rem 0 .8rem;
+      padding: 0;
+      list-style: none;
+    }
+    #evidence .task-references li {
+      margin: 0;
+      padding: 0;
+    }
+    #evidence .task-references a {
+      padding-inline: .25rem;
+      font-size: .9375rem;
+      justify-content: space-between;
+      gap: .5rem;
+      display: flex;
+      align-items: center;
+      min-block-size: 44px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    #evidence .task-byline {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0 1rem;
+      font-size: .875rem;
+    }
+    #evidence .task-byline a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 44px;
+    }
+    #evidence [role="note"] {
+      border-inline-start: 2px solid #9880b8;
+      padding-inline-start: .9rem;
+      margin-block-start: 1.1rem;
+      line-height: 1.75;
+    }
+    #evidence .task-section-content > p:first-child {
+      color: #e3ddec;
+    }
+    #evidence .task-references li + li {
+      border-block-start: 1px solid var(--rule);
+    }
+    #evidence .task-references a::after {
+      content: "";
+      flex: 0 0 .7rem;
+      height: .7rem;
+      border-block-start: 1.5px solid;
+      border-inline-end: 1.5px solid;
+      background: linear-gradient(135deg, transparent 43%, currentColor 45% 54%, transparent 56%);
+    }
+    [dir="rtl"] #evidence .task-references a::after {
+      background: linear-gradient(45deg, transparent 43%, currentColor 45% 54%, transparent 56%);
+    }
+    #evidence a {
+      scroll-margin-block-start: 7rem;
+    }
+    #evidence .task-references a:focus-visible {
+      outline-offset: -3px;
+    }
+    .task-prefixes {
+      margin: .65rem 0;
+    }
+    .task-prefixes > div {
+      display: grid;
+      grid-template-columns: 3.75rem minmax(0,1fr);
+      gap: .75rem;
+      padding-block: .65rem;
+      line-height: 1.65;
+    }
+    .task-prefixes dd {
+      margin: 0;
+      color: var(--reading-muted);
+      overflow-wrap: anywhere;
+    }
+    .task-prefixes code {
+      white-space: pre;
+    }
+    .task-prefixes dt code {
+      display: block;
+      padding: .15rem .1rem;
+      font: 600 .94rem/1.45 ui-monospace, monospace;
+      text-align: center;
+    }
+    #missing details {
+      border-block: 1px solid var(--rule);
+    }
+    #missing summary {
+      min-block-size: 44px;
+      padding-block: .7rem;
+      font-size: .94rem;
+      font-weight: 640;
+      line-height: 1.55;
+      color: #e6d6ff;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+    #missing .task-fix {
+      margin-block: 0 .75rem;
+      padding: .8rem !important;
+    }
+    .task-fix code {
+      -webkit-user-select: all;
+      user-select: all;
+    }
+    .task-spaces code:first-child {
+      display: inline-block;
+      font-size: 1.2rem;
+      letter-spacing: .12em;
+      white-space: nowrap;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .task-transfer {
+      padding: .8rem .9rem;
+      border-radius: .75rem;
+      border: 1px solid var(--rule);
+      background: #0b0c12;
+    }
+    .task-guide .task-transfer p {
+      margin: 0;
+      font-size: .85rem;
+      color: #d9c1f2;
+    }
+    .task-guide .task-transfer pre {
+      margin: 0;
+      padding: 0 !important;
+      border: 0;
+      border-radius: 0;
+    }
+    .task-transfer pre + p {
+      padding-block-start: .7rem;
+      margin-block-start: .7rem;
+      border-block-start: 1px solid var(--rule);
+    }
+    .task-setup-link {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 44px;
+      font-weight: 600;
+    }
+    #capture .task-store {
+      text-wrap: balance;
+    }
+    .task-guide .task-keys {
+      display:flex;
+      flex-wrap:wrap;
+      align-items:baseline;
+      gap:.4rem 1.25rem;
+      font-size:.875rem;
+      color:#d4cddd;
+    }
+    .task-keys kbd {white-space:nowrap;font:600 .875rem/1.5 ui-monospace,monospace;color:#f1e2fe}
+    .task-keys span {display:inline-flex;align-items:baseline;gap:.45rem;flex-wrap:wrap}
+    #capture p > code {display:inline-block;max-width:100%;overflow-wrap:anywhere}
+    #capture:lang(ja) .capture-steps :is(a,strong) {display:inline-block;max-width:100%;vertical-align:baseline}
+    #search p:lang(ja), #finish p:lang(ja) {text-wrap:pretty}
+    .lab-results:has([hidden]) a {padding-block-end:1.65rem}
+    @media (min-width:720px) and (max-width:780px) and (max-height:480px) {
+      .task-guide .task-hero {grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+      main.task-guide .task-intro h1 {font-size:2.1rem}
+    }
+    #main-content .task-jumps a:focus-visible {outline-offset:-3px}
+    .task-guide .task-reading :is(a,button,summary,input,pre[tabindex]) {scroll-margin-block-start:7rem}
+    @media (forced-colors:active) {
+      .task-guide .task-reading section:target > h2 {border-inline-start:3px solid Highlight}
+      .task-guide :focus-visible {outline-color:Highlight}
+    }
+    @media (max-width: 389px) {
+      .task-guide:lang(tr) .lab-modes {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      }
+      .task-guide:lang(tr) .lab-modes label {
+        padding-inline: .1rem;
+        font-size: .8125rem;
+        letter-spacing: -.02em;
       }
     }
   </style>
@@ -739,36 +1286,44 @@
 </nav>
 <main class="task-guide" id="main-content">
   <article>
-    <header class="task-hero">
+    <header class="task-hero" id="practice" tabindex="-1">
       <div class="task-intro">
-        <a class="task-crumb" href="/zh-Hant/blog/">官方部落格</a>
+        <div class="task-wayfinding">
+          <a class="task-crumb" href="/zh-Hant/blog/">官方部落格</a>
+          <a class="task-toc" href="#steps">目錄</a>
+        </div>
         <h1>在 Obsidian 找出尚未完成的待辦事項</h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">本頁面由日文原文機器翻譯而成。 <a href="/blog/obsidian-unfinished-tasks" hreflang="ja">閱讀日文原文</a></p>
 
-        <p class="task-lead">在儲存庫的搜尋欄輸入 <code>task-todo:校正</code>。把 <code>校正</code> 換成你記得的詞，即使忘了記錄日期，也能找到含有這個詞的未完成任務。</p>
+        <p class="task-lead">在儲存庫的搜尋欄輸入 <code data-copy-query>task-todo:校正</code>。把 <code>校正</code> 換成你記得的詞，即使忘了記錄日期，也能找到含有這個詞的未完成任務。</p>
 
       </div>
-      <figure class="task-lab" data-task-lab>
-        <figcaption class="lab-heading">原筆記與搜尋結果</figcaption>
-        <p class="lab-hint" data-lab-hint hidden>勾選第 1 行，看看搜尋結果有什麼變化。</p>
+      <figure class="task-lab" aria-labelledby="lab-title" data-task-lab>
+        <figcaption class="lab-heading">
+          <span id="lab-title">原筆記與搜尋結果</span>
+          <button class="lab-reset" type="button" disabled hidden>重設</button>
+        </figcaption>
+        <p class="lab-hint" data-lab-hint hidden> <span data-tip="try">勾選原筆記中的那一行，看看搜尋結果如何變化。</span> <span data-tip="review" aria-hidden="true">切換到「完成」，查看剛才勾選的那一行。</span> <span data-tip="undo" aria-hidden="true">取消勾選後，這一行就會回到未完成事項的搜尋結果中。</span> </p>
         <noscript><p class="lab-static">下方範例列出 2 篇筆記及對應的搜尋結果。</p></noscript>
         <div class="lab-notes">
           <div class="lab-note">
-            <p class="lab-file"><code>2026-12-09.md</code></p>
-            <label class="lab-source"><input type="checkbox" id="lab-task-cover" autocomplete="off" disabled> <code lang="ja" dir="ltr">扉の見出しを校正する</code></label>
+            <p class="lab-file" id="lab-file-cover"><code>2026-12-09.md</code></p>
+            <label class="lab-source"><input type="checkbox" id="lab-task-cover" aria-describedby="lab-file-cover" autocomplete="off" disabled> <code lang="ja" dir="ltr">扉の見出しを校正する</code></label>
             <p class="lab-bullet"><code lang="ja" dir="ltr">- 校正の方針は前号と同じ</code></p>
           </div>
           <div class="lab-note">
-            <p class="lab-file"><code>2026-12-10.md</code></p>
-            <label class="lab-source"><input type="checkbox" id="lab-task-caption" autocomplete="off" disabled checked> <code lang="ja" dir="ltr">図版の注釈を校正する</code></label>
+            <p class="lab-file" id="lab-file-caption"><code>2026-12-10.md</code></p>
+            <label class="lab-source"><input type="checkbox" id="lab-task-caption" aria-describedby="lab-file-caption" autocomplete="off" disabled checked> <code lang="ja" dir="ltr">図版の注釈を校正する</code></label>
           </div>
         </div>
         <fieldset class="lab-filters" data-lab-filters disabled>
           <legend>依完成狀態搜尋</legend>
-          <label><input type="radio" name="task-lab-mode" value="todo" checked> 未完成</label>
-          <label><input type="radio" name="task-lab-mode" value="done"> 完成</label>
+          <div class="lab-modes">
+            <label><input type="radio" name="task-lab-mode" value="todo" checked> 未完成</label>
+            <label><input type="radio" name="task-lab-mode" value="done"> 完成</label>
+          </div>
         </fieldset>
-        <div class="lab-output">
+        <div class="lab-output" id="lab-output">
           <div class="lab-readout" role="status" aria-live="polite" aria-atomic="true">
             <div class="lab-query" dir="ltr">
               <code data-lab-query="todo">task-todo:校正</code>
@@ -777,23 +1332,30 @@
             <span class="lab-count"><span>搜尋結果</span> <b data-lab-count>1</b></span>
           </div>
           <ul class="lab-results">
-            <li data-lab-result="lab-task-cover"><a href="#lab-task-cover"><code lang="ja" dir="ltr">扉の見出しを校正する</code></a></li>
-            <li data-lab-result="lab-task-caption" hidden><a href="#lab-task-caption"><code lang="ja" dir="ltr">図版の注釈を校正する</code></a></li>
+            <li data-lab-result="lab-task-cover"><a href="#lab-task-cover"><code lang="ja" dir="ltr">扉の見出しを校正する</code><time dir="ltr" datetime="2026-12-09">12-09</time></a></li>
+            <li data-lab-result="lab-task-caption" hidden><a href="#lab-task-caption"><code lang="ja" dir="ltr">図版の注釈を校正する</code><time dir="ltr" datetime="2026-12-10">12-10</time></a></li>
           </ul>
           <p class="lab-empty" data-lab-empty hidden>找不到符合條件的待辦事項。</p>
         </div>
       </figure>
     </header>
-    <nav class="task-jumps" aria-label="本文導覽">
+    <nav id="steps" tabindex="-1" class="task-jumps" aria-label="本文導覽">
       <a href="#sample">試用範例筆記</a>
+      <a href="#search">查看搜尋畫面</a>
+      <a href="#finish">確認任務已完成</a>
       <a href="#missing">找不到待辦事項時</a>
       <a href="#capture">iPhone 的格式設定</a>
+      <a href="#evidence">測試環境與資料來源</a>
     </nav>
     <div class="task-reading">
-      <section id="sample">
-        <h2>用 2 天的筆記試試看</h2>
+      <section id="sample" tabindex="-1" aria-labelledby="sample-heading">
+        <h2 id="sample-heading">用 2 天的筆記試試看</h2>
         <div class="task-section-content">
           <p>新增 2 篇練習筆記，把下方的兩個範例分別貼進去，就能保留既有筆記的內容。</p>
+          <template id="task-query-tools">
+            <button type="button" class="task-copy" aria-label="複製搜尋式" title="複製搜尋式"></button>
+            <span class="task-copy-feedback" role="status" aria-live="polite" aria-atomic="true"><span data-copy-success hidden>已複製搜尋式。</span><span data-copy-manual hidden>請選取搜尋式，再使用裝置的複製功能。</span></span>
+          </template>
           <figure class="task-file-example">
             <figcaption class="task-file-caption"><code id="file-2026-12-09">2026-12-09.md</code>
               <button class="task-copy" type="button" data-copy hidden aria-labelledby="copy-2026-12-09 file-2026-12-09"><span id="copy-2026-12-09">複製</span></button>
@@ -811,53 +1373,102 @@
           </figure>
         </div>
       </section>
-      <section id="search">
-        <h2>找到還沒勾選的那一行</h2>
+      <section id="search" tabindex="-1" aria-labelledby="search-heading">
+        <h2 id="search-heading">找到還沒勾選的那一行</h2>
         <div class="task-section-content">
-          <p>在 Obsidian 左側邊欄打開放大鏡圖示的搜尋功能，輸入 <code>task-todo:校正</code>。這裡會搜尋整個儲存庫；編輯筆記時使用的頁內尋找只會檢查目前的筆記。</p>
-          <p>這組範例中，只有前一天的 <code>扉の見出しを校正する</code> 這 1 行符合條件。記錄校對原則的項目符號清單和已經勾選的插圖說明雖然都有相同詞彙，但都不會出現在結果中。其他筆記若有符合條件的未完成事項，也會一併顯示。</p>
-          <figure class="task-evidence-image"><div class="task-search-screen"><img src="/assets/img/obsidian-unfinished-tasks-search.png" width="2048" height="1600" loading="lazy" decoding="async" alt=""></div><figcaption><span>Obsidian 1.15.1 · macOS</span><a href="/assets/img/obsidian-unfinished-tasks-search.png">檢視原始大小的圖片</a></figcaption></figure>
+          <p>按一下左側邊欄的<strong>「搜尋」放大鏡圖示</strong>，在整個儲存庫搜尋 <code>task-todo:校正</code>。</p>
+          <p class="task-keys" dir="ltr" translate="no"><span>macOS <kbd dir="ltr">⌘ ⇧ F</kbd></span> <span>Windows / Linux <kbd dir="ltr">Ctrl + Shift + F</kbd></span></p>
+          <figure class="task-evidence-image">
+            <figcaption>
+              <span>Obsidian 1.15.1 · macOS</span>
+              <label class="task-zoom"><input type="checkbox" autocomplete="off"> 放大</label>
+              <a href="/assets/img/obsidian-unfinished-tasks-search.png">檢視原始大小的圖片</a>
+            </figcaption>
+            <div class="task-search-screen"><img src="/assets/img/obsidian-unfinished-tasks-search.png" width="2048" height="1600" loading="lazy" decoding="async" alt="搜尋畫面顯示 12 月 9 日的筆記中有 1 筆未完成事項符合條件"></div>
+          </figure>
+          <p>在這 2 篇筆記中，只有 <code>2026-12-09.md</code> 的 <code>扉の見出しを校正する</code> 這 1 筆符合條件。</p>
+          <p>校對原則是一般清單項目，插圖說明那一行已勾選。其他筆記中若有包含 <code>校正</code> 的未完成事項，也會一併顯示。</p>
+          <a class="task-trouble" href="#missing">找不到待辦事項時</a>
         </div>
       </section>
-      <section id="finish">
-        <h2>回到原筆記勾選待辦事項</h2>
+      <section id="finish" tabindex="-1" aria-labelledby="finish-heading">
+        <h2 id="finish-heading">回到原筆記勾選待辦事項</h2>
         <div class="task-section-content">
-          <p>從搜尋結果開啟 <code>扉の見出しを校正する</code>。勾選原筆記中這一行的核取方塊，或在編輯時將 <code>- [ ]</code> 改為 <code>- [x]</code>。在這組範例裡，搜尋到的未完成事項就會從 1 筆變成 0 筆。</p>
-          <p>這筆紀錄會留在原來日期的筆記裡。把搜尋條件改為 <code>task-done:校正</code>，就能找到 2 筆已完成事項：校對扉頁標題和校對插圖說明。隔天再開啟同一個未完成事項搜尋，就不用重新抄寫前一天的待辦事項。</p>
+          <ol class="task-finish-steps">
+            <li>從搜尋結果開啟 <code>扉の見出しを校正する</code>。</li>
+            <li>勾選原筆記中的核取方塊，或在編輯時將 <code>- [ ]</code> 改為 <code>- [x]</code>。</li>
+          </ol>
+          <p>搜尋已完成的待辦事項，就能確認記錄仍保留在原來的日期。</p>
+          <p><code data-copy-query>task-done:校正</code></p>
+          <table class="task-counts">
+            <caption>從 2 篇筆記中找到的待辦事項筆數</caption>
+            <thead>
+              <tr><th scope="col">搜尋條件</th><th scope="col">勾選前</th><th scope="col">勾選後</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">未完成</th><td>1</td><td>0</td></tr>
+              <tr><th scope="row">完成</th><td>1</td><td>2</td></tr>
+            </tbody>
+          </table>
+          <p>完成的 2 項工作是校對扉頁標題和插圖說明。隔天再開啟未完成事項的搜尋，就能省去抄寫前一天待辦事項的工夫。</p>
         </div>
       </section>
-      <section id="missing">
-        <h2>找不到時，先只搜尋關鍵字</h2>
+      <section id="missing" tabindex="-1" aria-labelledby="missing-heading">
+        <h2 id="missing-heading">找不到待辦事項時</h2>
         <div class="task-section-content">
-          <p>先只搜尋 <code>校正</code>。找到那一行後，回到原筆記檢查行首。若要將一般清單項目改成待辦事項，請依序輸入半形連字號、空格、左方括號、空格、右方括號，再留一個空格後輸入事項內容。</p>
-          <pre><code>- [ ] 扉の見出しを校正する</code></pre>
-          <p>如果只搜尋關鍵字也找不到，請確認這 2 篇筆記位於同一個儲存庫，且所在資料夾沒有被排除在搜尋範圍之外。</p>
+          <p>先只搜尋 <code>校正</code>。找到那一行後，到原筆記確認行首的格式。</p>
+          <details class="task-vault-check">
+            <summary>只搜尋關鍵字也找不到時</summary>
+            <p>如果只搜尋關鍵字也找不到，請確認這 2 篇筆記位於同一個儲存庫，且所在資料夾沒有被排除在搜尋範圍之外。</p>
+            <p>如果只有 Mac 找不到，先在 iPhone 的 Obsidian 中開啟寫入的筆記。確認內容已寫入後，再檢查 Mac 是否開啟相同的儲存庫，以及同步是否已完成。</p>
+          </details>
+          <dl class="task-prefixes">
+            <div><dt><code>- [ ]</code></dt><dd>未完成事項用 <code>task-todo:校正</code></dd></div>
+            <div><dt><code>- [x]</code></dt><dd>已完成事項用 <code>task-done:校正</code></dd></div>
+            <div><dt><code>-</code></dt><dd>這是一般清單項目。若要改為待辦事項，請依下方範例修改行首。</dd></div>
+          </dl>
+          <pre class="task-fix"><code>- [ ] 扉の見出しを校正する</code></pre>
+          <details class="task-spaces">
+            <summary>確認半形空格的位置</summary>
+            <p><code dir="ltr">-␣[␣]␣</code> 中的 <code>␣</code> 代表 1 個半形空格。</p>
+          </details>
         </div>
       </section>
-      <section id="capture">
-        <h2>從iPhone開始補充</h2>
+      <section id="capture" tabindex="-1" aria-labelledby="capture-heading">
+        <h2 id="capture-heading">從iPhone開始補充</h2>
         <div class="task-section-content">
           <p>在外面想到的待辦事項，也可以用 SimpleMemo 以相同格式加進筆記。</p>
+          <p class="task-delivery">使用一般傳送方式時，內容也會寄到電子信箱。只儲存到 Obsidian 的選項適用於 Premium。</p>
+          <a class="task-setup-link" href="/zh-Hant/obsidian/">Obsidian 連動指南</a>
           <ol class="capture-steps">
-            <li>在 SimpleMemo 的 Obsidian 連動設定中選擇儲存位置。要按日期記錄，請選擇每日筆記，點一下「測試寫入 Obsidian」，然後在 Obsidian 中確認內容加進了哪一篇筆記。</li>
-            <li>開啟新增內容的格式設定，找到從 iPhone 傳送時使用的格式。將插入位置設為行首，再選取核取方塊。</li>
+            <li>在 SimpleMemo 的設定中開啟「Obsidian 整合」，並在「檔案夾」選擇儲存庫。若要依日期記錄，請將「目的地」設為「每日筆記」。執行「Obsidian 寫入測試」，接著在 iPhone 的 Obsidian 開啟測試結果顯示的筆記。</li>
+            <li>開啟 SimpleMemo 的「新增格式」，在「從 iPhone 傳送時」下選取<strong>「核取方塊」</strong>。等「位置」選項出現後，將它設為<strong>「開頭」</strong>。</li>
             <li>在預覽中確認方括號位於時間之前。加上時間後的格式如下。</li>
           </ol>
-          <pre><code>- [ ] 09:30 次号の表紙を校正する</code></pre>
-          <p>使用一般傳送方式時，內容也會寄到設定好的電子信箱。只儲存到 Obsidian 的模式是 Premium 功能。儲存位置的選擇步驟請見<a href="/zh-Hant/obsidian/">Obsidian 連動指南</a>。</p>
-          <p>之後只要輸入待辦事項的內容就能傳送。這項設定會持續套用到從 iPhone 傳送的筆記。若要恢復成一般筆記，請將範本設為無。</p>
+          <div class="task-transfer">
+            <p>在 iPhone 輸入的內容</p>
+            <pre><code>次号の表紙を校正する</code></pre>
+            <p>寫入 Obsidian 的範例（含時間）</p>
+            <pre><code>- [ ] 09:30 次号の表紙を校正する</code></pre>
+          </div>
+          <p>傳送後，在相同的儲存庫搜尋 <code>task-todo:校正</code>，確認是否找到校對封面的那一行。</p>
+          <p>這個格式也會套用到下一篇筆記。若要恢復成一般筆記，請將範本設為<strong>「無」</strong>。</p>
           <p><a class="task-store" data-cta-cluster="obsidian" data-cta-placement="bottom" data-cta-variant="v1" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">到 App Store 查看 SimpleMemo 的相容性需求</a></p>
         </div>
       </section>
-      <section id="evidence">
-        <h2>測試環境與資料來源</h2>
+      <section id="evidence" tabindex="-1" aria-labelledby="evidence-heading">
+        <h2 id="evidence-heading">測試環境與資料來源</h2>
         <div class="task-section-content">
           <p>2026 年 12 月 11 日，我們在 macOS 版 Obsidian 1.15.1 的日文介面建立了新的儲存庫，裡面只有上述 2 篇範例筆記。從搜尋結果開啟原筆記並勾選核取方塊後，未完成事項剩下 0 筆，已完成事項為 2 筆。原始檔案也儲存了完成狀態。測試全程使用內建功能，無須安裝社群外掛程式。</p>
-          <p>iPhone 的設定步驟依據已上架 App 的格式設定及產品指南撰寫。本次實際操作驗證的範圍是 Mac 上的搜尋與勾選待辦事項。</p>
-          <p><a href="https://obsidian.md/ja/help/plugins/search">Obsidian 說明文件：搜尋</a> · <a href="https://obsidian.md/ja/help/syntax">Obsidian 說明文件：基本格式語法</a></p>
-          <p><a href="/zh-Hant/about/">SimpleMemo Developer</a> · <time datetime="2026-12-11">2026 年 12 月 11 日</time></p>
+          <p role="note">iPhone 的設定步驟依據已上架 App 的格式設定及產品指南撰寫。本次實際操作驗證的範圍是 Mac 上的搜尋與勾選待辦事項。</p>
+          <ul class="task-references" role="list">
+            <li><a href="https://obsidian.md/ja/help/plugins/search" hreflang="ja" rel="external">Obsidian 說明「搜尋」</a></li>
+            <li><a href="https://obsidian.md/ja/help/syntax" hreflang="ja" rel="external">Obsidian 說明「基本格式語法」</a></li>
+          </ul>
+          <p class="task-byline"><a href="/zh-Hant/about/" rel="author">SimpleMemo Developer</a> <time datetime="2026-12-11">2026 年 12 月 11 日</time></p>
         </div>
       </section>
+      <a class="task-retry" href="#practice">回到開頭的範例</a>
     </div>
   </article>
 </main>
@@ -876,8 +1487,11 @@
   const count = lab.querySelector('[data-lab-count]');
   const empty = lab.querySelector('[data-lab-empty]');
   const hint = lab.querySelector('[data-lab-hint]');
+  const reset = lab.querySelector('.lab-reset');
+  const inputs = [...lab.querySelectorAll('input')];
   if (!filters || !count || !empty || !hint || !results.every(item => item.source)) return;
 
+  const tips = hint.querySelectorAll('[data-tip]');
   function render() {
     const mode = filters.querySelector('input:checked').value;
     let matches = 0;
@@ -889,6 +1503,11 @@
     for (const query of queries) query.hidden = query.dataset.labQuery !== mode;
     count.textContent = matches.toLocaleString(document.documentElement.lang);
     empty.hidden = matches !== 0;
+    let tip = 'try';
+    if (mode === 'todo' && matches === 0) tip = 'review';
+    if (mode === 'done' && matches > 0) tip = 'undo';
+    for (const item of tips) item.setAttribute('aria-hidden', String(item.dataset.tip !== tip));
+    reset.disabled = inputs.every(input => input.checked === input.defaultChecked);
   }
 
   const readout = lab.querySelector('.lab-readout');
@@ -903,6 +1522,16 @@
       {duration:180,easing:'ease-out'}
     );
   });
+  reset.addEventListener('click', () => {
+    for (const input of inputs) input.checked = input.defaultChecked;
+    render();
+    results[0].source.focus({preventScroll:true});
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) render();
+  });
+  reset.hidden = false;
+  for (const input of inputs) input.setAttribute('aria-controls', 'lab-output');
   filters.disabled = false;
   for (const {source} of results) source.disabled = false;
   hint.hidden = false;
@@ -911,34 +1540,62 @@
 // The filename and the copy controls are outside the Markdown selection.
 (() => {
   let latestCopy = 0;
-  for (const figure of document.querySelectorAll('.task-file-example')) {
-    const button = figure.querySelector('[data-copy]');
-    const code = figure.querySelector('pre > code');
-    const success = figure.querySelector('[data-copy-success]');
-    const manual = figure.querySelector('[data-copy-manual]');
-    if (!button || !code || !success || !manual) continue;
+  function clearCopyFeedback() {
+    for (const message of document.querySelectorAll('.task-copy-feedback span:not([hidden])')) {
+      message.hidden = true;
+    }
+  }
+  document.addEventListener('copy', clearCopyFeedback);
+
+  function bindCopy(button, code, feedback) {
+    const success = feedback.querySelector('[data-copy-success]');
+    const manual = feedback.querySelector('[data-copy-manual]');
 
     button.addEventListener('click', async () => {
+      if (button.hasAttribute('aria-busy')) return;
+      button.setAttribute('aria-busy', 'true');
       const request = ++latestCopy;
-      success.hidden = true;
-      manual.hidden = true;
+      const startFocus = document.activeElement;
+      clearCopyFeedback();
       try {
         await navigator.clipboard.writeText(code.textContent);
         if (request === latestCopy) success.hidden = false;
       } catch {
-        if (request !== latestCopy) return;
+        if (request !== latestCopy || document.activeElement !== startFocus) return;
         const selection = window.getSelection();
         if (selection) {
-          code.parentElement.focus({preventScroll: true});
+          const target = code.closest('pre') || code;
+          target.tabIndex = -1;
+          target.focus({preventScroll: true});
           const range = new Range();
           range.selectNodeContents(code);
           selection.removeAllRanges();
           selection.addRange(range);
         }
         manual.hidden = false;
+      } finally {
+        button.removeAttribute('aria-busy');
       }
     });
     button.hidden = false;
+  }
+
+  for (const file of document.querySelectorAll('.task-file-example')) {
+    bindCopy(file.querySelector('[data-copy]'), file.querySelector('pre > code'), file.querySelector('.task-copy-feedback'));
+  }
+
+  const template = document.getElementById('task-query-tools');
+  for (const code of document.querySelectorAll('code[data-copy-query]')) {
+    const tools = template.content.cloneNode(true);
+    const button = tools.querySelector('button');
+    const feedback = tools.querySelector('.task-copy-feedback');
+    button.setAttribute('aria-label', button.title + ' ' + code.textContent);
+    const pair = document.createElement('span');
+    pair.className = 'task-query-pair';
+    code.before(pair);
+    pair.append(code, button);
+    (pair.closest('p') || pair).after(feedback);
+    bindCopy(button, code, feedback);
   }
 })();
 </script>
