@@ -40,7 +40,8 @@ const VIEWS = [
 const REFUSED = new Set(['en/index.html', 'zh/obsidian/shortcuts-not-working/index.html']);
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 const RENDERED = /<style data-critical-css="[A-Za-z0-9._-]+">\n[^<]*\n<\/style>\n<link rel="stylesheet" href="(\/[^"<>\s]+)" media="print" onload="this\.media='all'"><noscript><link rel="stylesheet" href="\1"><\/noscript>/g;
-const normalize = html => html.replace(RENDERED, (_, href) => `<link rel="stylesheet" href="${href}">`);
+// critical_css.py also adds one fragment re-scroll script before </head>; strip it too.
+const normalize = html => html.replace(/<script data-critical-css-fragment>[^<]*<\/script>\n/, '').replace(RENDERED, (_, href) => `<link rel="stylesheet" href="${href}">`);
 
 /** Same token set as critical_css.structure_tokens (tag, class, id names). */
 function tokensDigest(html) {
