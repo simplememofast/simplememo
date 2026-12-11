@@ -288,19 +288,16 @@ body{overflow-x:clip}
     .lpr-section-h .q{font-family:"Didot","Hoefler Text",Georgia,serif;font-style:italic;color:var(--lpr-accent-3)}
     .lpr-section-sub{color:var(--lpr-ink-2);font-size:15px;line-height:1.75;margin-bottom:28px}
 
-    .lpr-hero{padding:40px 20px 48px;min-height:92vh;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(ellipse 90% 60% at 50% 0%, rgba(139,92,246,.3) 0%, transparent 55%),radial-gradient(ellipse 60% 40% at 80% 30%, rgba(96,165,250,.18) 0%, transparent 50%),var(--lpr-bg-0)}
     .lpr-hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.06) 1px,transparent 0);background-size:20px 20px;mask-image:linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent);pointer-events:none}
-    .lpr-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--lpr-accent-3);padding:6px 10px;border:1px solid rgba(139,92,246,.35);border-radius:999px;background:rgba(139,92,246,.08);margin-bottom:20px;width:fit-content;position:relative;z-index:2}
-    .lpr-eyebrow .dot{width:6px;height:6px;background:var(--lpr-accent);border-radius:50%;animation:lprPulse 2s infinite}
-    @keyframes lprPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.25)}}
-    .lpr-hero-h{font-size:52px;line-height:.98;letter-spacing:-.035em;font-weight:900;color:var(--lpr-ink-0);margin-bottom:18px;position:relative;z-index:2;text-shadow:0 2px 24px rgba(139,92,246,.15)}
-    .lpr-hero-h .accent{color:transparent;background:linear-gradient(135deg,#c4b5fd 0%,#8b5cf6 50%,#60a5fa 100%);-webkit-background-clip:text;background-clip:text}
+    .lpr-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.17em;text-transform:uppercase;color:var(--lpr-accent-3);margin-bottom:20px;width:fit-content;position:relative;z-index:2}
+    .lpr-eyebrow .dot{width:6px;height:6px;background:var(--lpr-accent);border-radius:50%;box-shadow:0 0 12px #bf83ff}
+    .lpr-hero-h{font-size:52px;line-height:1.08;letter-spacing:-.045em;font-weight:900;color:var(--lpr-ink-0);margin-bottom:18px;position:relative;z-index:2;text-shadow:0 2px 24px rgba(139,92,246,.15)}
+    .lpr-hero-h .accent{color:transparent;background:linear-gradient(110deg,#e9d6ff,#aa84ff 48%,#7ccaff);-webkit-background-clip:text;background-clip:text}
     .lpr-hero-h .em{font-family:"Didot","Hoefler Text",Georgia,serif;font-style:italic;font-weight:700;color:var(--lpr-accent-3)}
     .lpr-hero-sub{font-size:16px;line-height:1.7;color:var(--lpr-ink-2);margin-bottom:28px;position:relative;z-index:2;max-width:360px}
     .lpr-hero-sub strong{color:var(--lpr-ink-0)}
 
     .lpr-phone-stage{position:relative;margin:0 auto 32px;width:260px;aspect-ratio:1/2;perspective:1200px;z-index:1}
-    .lpr-phone{position:relative;width:100%;height:100%;border-radius:34px;background:linear-gradient(145deg,#1a1b26,#0b0c13);border:1.5px solid rgba(255,255,255,.07);box-shadow:0 40px 80px -20px rgba(139,92,246,.35),0 20px 40px -15px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);padding:14px;transform:rotateX(8deg) rotateY(-8deg) rotateZ(2deg);transition:transform .6s cubic-bezier(.2,.9,.3,1.1)}
     .lpr-phone-screen{width:100%;height:100%;border-radius:22px;background:#fff;color:#111;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}
     .lpr-phone-status{height:32px;flex-shrink:0;padding:10px 16px 0;background:#000;color:#fff;display:flex;justify-content:space-between;font-size:9px;font-weight:600;line-height:1}
     .lpr-phone-status svg{width:36px;height:10px}
@@ -324,10 +321,6 @@ body{overflow-x:clip}
     .lpr-keyboard-foot{display:flex;justify-content:space-between;padding:8px 9px 5px}
     .lpr-keyboard-foot svg{width:17px;height:17px}
     .lpr-home-indicator{height:3px;width:36%;margin:2px auto 0;border-radius:3px;background:#111}
-    .lpr-obs-badge{position:absolute;right:-10px;bottom:-14px;background:#15131f;border:1px solid rgba(139,92,246,.35);padding:10px 12px;border-radius:12px;font-size:11px;color:var(--lpr-accent-3);display:flex;align-items:center;gap:6px;box-shadow:0 10px 24px rgba(0,0,0,.5);animation:lprFloat 2.2s ease-out .6s both}
-    .lpr-obs-mark{width:18px;height:18px;border-radius:4px;background:linear-gradient(135deg,#a78bfa,#5b21b6);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff}
-    @keyframes lprFloat{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-
     .lpr-ctas{display:flex;flex-direction:column;gap:10px;position:relative;z-index:2}
     a.lpr-btn-primary{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#07070b;padding:16px 20px;border-radius:14px;font-weight:700;font-size:16px;box-shadow:0 10px 30px -8px rgba(255,255,255,.25);transition:transform .15s ease;position:relative;overflow:hidden}
     .lpr :is(a,button,summary,[tabindex]):focus-visible{outline:3px solid #c4b5fd;outline-offset:4px}
@@ -351,7 +344,6 @@ body{overflow-x:clip}
 
     .lpr-flow-visual{display:flex;flex-direction:column;gap:16px;margin:28px 0 8px}
     .lpr-flow-card{background:rgba(255,255,255,.03);border:1px solid var(--lpr-line);border-radius:18px;padding:18px;display:flex;align-items:center;gap:14px;position:relative;transition:border-color .4s ease}
-    .lpr-flow-ic{width:46px;height:46px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px;background:linear-gradient(135deg,rgba(139,92,246,.15),rgba(139,92,246,.05));border:1px solid rgba(139,92,246,.2)}
     .lpr-flow-step{font-size:10px;letter-spacing:.3em;color:var(--lpr-ink-3);text-transform:uppercase;margin-bottom:3px;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
     .lpr-flow-t{font-size:15px;font-weight:700;color:var(--lpr-ink-0);line-height:1.3}
     .lpr-flow-s{font-size:12px;color:var(--lpr-ink-2);margin-top:4px;line-height:1.5}
@@ -451,10 +443,120 @@ body{overflow-x:clip}
     /* Film grain overlay (scoped to body when LPR is present) */
     body.lpr-page::before{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;opacity:.04;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.9'/></svg>")}
 
-    .lpr-reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.9,.3,1.1)}
-    .lpr-reveal.in{opacity:1;transform:translateY(0)}
+    /* The same memo travels from the compose screen to the daily note. */
+    .lpr .lpr-hero{
+      display:flex;flex-direction:column;
+      background:radial-gradient(ellipse 86% 280px at 28% 440px,#48219399,transparent),
+                 radial-gradient(ellipse 65% 230px at 100% 520px,#1946b58c,transparent),#08080e;
+    }
+    .lpr-hero::before{opacity:.45}
+    .lpr-wave{pointer-events:none;position:absolute;width:200%;left:-50%;height:260px;top:0;filter:drop-shadow(0 0 7px #9560ff)}
+    .lpr-phone-stage .lpr-phone{
+      position:relative;width:100%;height:100%;border-radius:34px;
+      padding:8px;transform:rotateX(5deg) rotateY(-9deg) rotateZ(-4deg);
+      background:linear-gradient(120deg,#f4eaff,#51496d 18%,#181526 44%,#afa5ca);
+      box-shadow:0 0 0 2px #282637,inset 0 0 0 5px #0a0910,0 24px 52px #02010b99;
+    }
+    .lpr-phone-screen .lpr-memo-input{font-size:15px}
+    .lpr-typed{display:inline-block;vertical-align:bottom;overflow:hidden;white-space:nowrap}
+    .lpr-memo-input{text-align:left}
+    .lpr-obs-badge{
+      position:absolute;right:-22px;bottom:32px;display:flex;align-items:center;gap:12px;
+      padding:14px 16px;border-radius:20px;border:1px solid #d9caff69;text-align:left;
+      background:linear-gradient(115deg,#352750f7,#101328fa);color:white;
+      box-shadow:0 15px 45px #04020db3,inset 0 1px 0 #ffffff20;font-size:14px;line-height:1.55;
+    }
+    .lpr-obs-badge small{display:block;color:#d8c7ff;font-size:11px;margin-bottom:3px}
+    .lpr-free{font-size:13px;color:#d5d2e6;text-align:center;margin:0}
+    .lpr-page a.lpr-btn-primary{border-radius:999px;background:linear-gradient(110deg,#fff,#e2dcff);color:#111023;text-decoration:none;min-height:54px;box-shadow:0 8px 36px #8b5cf63b}
+    .lpr-ctas .lpr-btn-secondary{border:0;background:none;color:#d6c8ff;min-height:44px}
+    .lpr section + section{border-top:1px solid #ffffff14}
+    .lpr .lpr-chapter{padding:0;margin-bottom:20px}
+    .lpr-chap-num{display:flex;align-items:center;gap:12px;color:#c2b0fb}
+    .lpr-chap-num::before{content:"";width:32px;height:1px;background:#a482ff}
+    .lpr .lpr-chap-title{color:#aaa9bd;margin-top:8px}
+    .lpr .lpr-section-h .q{font-style:normal}
+    .lpr .lpr-friction{counter-reset:pain}
+    .lpr .lpr-friction-item .ic{background:none;color:#baa1f6;font:italic 24px Georgia}
+    .lpr-friction-item .ic::before{counter-increment:pain;content:counter(pain,decimal-leading-zero)}
+    .lpr .lpr-friction-item,.lpr .lpr-setup-step,.lpr .lpr-review{
+      border:0;border-top:1px solid #ffffff1f;border-radius:0;background:none;padding:20px 0;
+    }
+    .lpr .lpr-flow-card,.lpr .lpr-demo-stage{background:linear-gradient(140deg,#211933,#10101b);border-color:#cbaaff38}
+    .lpr .lpr-demo-tab{overflow-wrap:anywhere}
+    .lpr .lpr-demo-foot{flex-wrap:wrap;gap:6px}
+    .lpr .lpr-demo-content{overflow-wrap:anywhere}
+    .lpr .lpr-demo-content .new{background:#312351;padding:9px}
+    .lpr section[id]{scroll-margin-top:86px}
+    html:has(.lpr-page){scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+    .lpr-sticky-cta[inert]{pointer-events:none}
+    .lpr-page .lpr-sticky-cta .meta{font-size:12px}
+    .lpr-page .lpr-sticky-cta{background:#0b0a13f5}
+    @media (max-width:767px){
+      .lpr .lpr-hero{min-height:0;justify-content:flex-start;padding:20px 20px 36px;text-align:center}
+      .lpr .lpr-eyebrow{align-self:center;margin:0 0 15px}
+      .lpr .lpr-hero-h{font-size:clamp(38px,min(13.8vw,6.3svh),58px);margin:0 0 14px}
+      .lpr .lpr-hero-sub{font-size:15px;line-height:1.62;color:#c4c2d6;margin:0 auto 22px}
+      .lpr .lpr-phone-stage{width:min(73vw,282px);height:clamp(180px,32svh,295px);margin:0 auto 8px}
+      .lpr-phone-stage .lpr-phone{height:500px;mask-image:linear-gradient(#000 0 24%,transparent 51%)}
+      .lpr-phone-stage .lpr-obs-badge{bottom:17px;right:-7%;gap:9px;padding:12px}
+      .lpr .lpr-ctas{gap:8px}
+      .lpr-page .lpr-ctas .lpr-btn-primary{font-size:clamp(14px,4vw,16px);padding:14px 10px}
+      .lpr section:not(.lpr-hero){padding:48px 20px}
+      .lpr .lpr-section-h{font-size:clamp(26px,8vw,35px);line-height:1.25;text-wrap:balance}
+      .lpr #lpr-demo{background:radial-gradient(ellipse at 90% 30%,#1a1230,transparent 75%)}
+      .lpr .lpr-demo-stage{padding:12px;margin:20px -6px 0}
+      .lpr .lpr-demo-row{display:grid;grid-template-columns:1.8fr 1fr 1fr;gap:5px}
+      .lpr .lpr-demo-tab{padding:6px 2px;font-size:12px}
+      .lpr .lpr-demo-content{padding:12px;min-height:178px;font-size:13px}
+      .lpr .lpr-final p:has(img),.lpr .lpr-final small{display:none}
+      .lpr-page .lpr-sticky-cta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+      .lpr-page .lpr-sticky-cta .lpr-btn-primary{order:1;flex:none;width:auto;min-height:46px;padding:10px 16px;font-size:14px}
+      .lpr-page .lpr-sticky-cta .meta{margin:0;text-align:left;text-wrap:balance}
+    }
+    @media (max-width:767px) and (max-height:740px){
+      .lpr #lpr-demo{padding-top:20px}
+      #lpr-demo .lpr-chapter{margin-bottom:12px}
+      #lpr-demo .lpr-chap-title{display:none}
+      #lpr-demo .lpr-section-sub{margin-bottom:14px;font-size:14px}
+      #lpr-demo .lpr-demo-stage{margin-top:0}
+      .lpr .lpr-hero{padding-top:8px}
+      .lpr .lpr-eyebrow{margin-bottom:8px}
+      .lpr .lpr-hero-h{font-size:clamp(36px,6.3svh,48px);margin-bottom:10px}
+      .lpr .lpr-hero-sub{font-size:14px;line-height:1.45;margin-bottom:12px}
+      .lpr-phone-stage .lpr-obs-badge{bottom:6px;padding:8px 10px}
+      .lpr-phone-stage .lpr-phone{mask-image:linear-gradient(#000 0 23%,transparent 40%)}
+    }
+    @media (max-width:767px) and (max-height:660px){
+      #lpr-demo .lpr-chapter,.lpr-phone-stage .lpr-phone-status{display:none}
+      #lpr-demo .lpr-section-h{margin-bottom:8px}
+      #lpr-demo .lpr-demo-content{font-size:12px;min-height:160px}
+      .lpr-phone-stage .lpr-obs-badge{font-size:13px}
+      .lpr .lpr-phone-stage{height:clamp(176px,31svh,205px)}
+    }
+    @media (min-width:768px){
+      .lpr-wave{mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent);top:18%}
+      .lpr-ctas .lpr-btn-secondary{grid-column:2;grid-row:1}
+    }
+    @media (prefers-reduced-motion:no-preference){
+      .lpr-hero-h{animation:arrive .65s cubic-bezier(.22,1,.36,1) both}
+      .lpr-wave{animation:ripple 2.5s ease-in-out both}
+      .lpr-phone-stage .lpr-phone{animation:lift .85s cubic-bezier(.22,1,.36,1) both}
+      .lpr-typed{animation:dictate 1.05s .6s steps(11) backwards}
+      .lpr-app-send{animation:send .36s 1.74s}
+      .lpr-obs-badge{animation:arrive .62s 1.95s cubic-bezier(.16,1,.3,1) both}
+      .lpr .lpr-caret{animation-iteration-count:2;animation-fill-mode:forwards}
+      .lpr :is(.lpr-flow-card,.lpr-setup-step,.lpr-review,.lpr-price-card).in{animation:arrive .48s ease-out}
+    }
+    @keyframes arrive{from{opacity:0;transform:translateY(16px)}}
+    @keyframes ripple{from{opacity:0;transform:scaleY(.3)}50%{transform:scaleY(1.2) rotate(-5deg)}}
+    @keyframes lift{from{opacity:0;transform:translateY(28px) rotateZ(2deg)}}
+    @keyframes dictate{from{width:0}to{width:11em}}
+    @keyframes send{50%{transform:scale(.87);box-shadow:0 0 0 8px #6daeff55}}
+    @media (prefers-reduced-motion:reduce){
+      .lpr *, .lpr *::before,.lpr *::after,.lpr-sticky-cta{animation:none!important;transition:none!important}
+    }
 
-    @media (prefers-reduced-motion:reduce){.lpr *,.lpr *::before,.lpr *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
     @media (min-width:430px){.lpr-hero-h{font-size:56px}.lpr-section-h{font-size:36px}}
 
     /* Ensure page content takes over container styles cleanly */
@@ -549,6 +651,7 @@ body.site-designed {
 .site-designed *, .site-designed *::before, .site-designed *::after { box-sizing:border-box; }
 .site-designed :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible { outline:3px solid #dccbff;outline-offset:5px; }
 .site-designed main :is(h1,h2,h3,h4) { text-wrap:pretty; }
+.site-designed main :is(img,video) { max-width:100%; }
 .site-designed main [id] { scroll-margin-top:108px; }
 .site-designed main a { text-underline-offset:.24em; }
 @media(prefers-reduced-motion:reduce){.site-designed { scroll-behavior:auto; }
@@ -558,6 +661,7 @@ body.site-designed {
 .site-designed main,.site-designed main * { color:#111!important;-webkit-text-fill-color:currentColor!important;background:transparent!important;box-shadow:none!important; }
 }
 body.site-designed { --bg:#08070c;--panel:#100f17;--muted:#b7adbf; }
+.site-designed main :is(.lpr-demo-tab.on,.lpr-price-tag) { background:#7443d2;color:#fff; }
 body.site-designed main .lpr-reveal { opacity:1;transform:none;transition:none; }
 </style>
 <link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b"></noscript>
@@ -720,7 +824,31 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
 
           <!-- Decorative illustration of the compose screen; not interactive app controls. -->
           <div class="lpr-phone-stage" aria-hidden="true">
-            <div class="lpr-phone" id="lprPhone">
+            <svg class="lpr-wave" viewBox="0 0 500 250" fill="none" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="voice" x2="1" y2=".25">
+                  <stop stop-color="#8251ff"/><stop offset=".22" stop-color="#efcaff"/>
+                  <stop offset=".55" stop-color="#8e56ff"/><stop offset=".86" stop-color="#afecff"/><stop offset="1" stop-color="#588aff"/>
+                </linearGradient>
+                <path id="signal" d="M-40 160 C50 -130 110 322 235 133 S400 296 540 10"/>
+                <g id="strand" stroke="url(#voice)" stroke-width=".85">
+                  <use href="#signal"/><use href="#signal" transform="rotate(1 250 120)"/>
+                  <use href="#signal" transform="rotate(2 250 120)"/><use href="#signal" transform="rotate(3 250 120)"/>
+                </g>
+              </defs>
+              <g opacity=".8">
+                <use href="#strand" transform="rotate(-16 250 120)"/>
+                <use href="#strand" transform="rotate(-12 250 120)"/>
+                <use href="#strand" transform="rotate(-8 250 120)"/>
+                <use href="#strand" transform="rotate(-4 250 120)"/>
+                <use href="#strand" transform="rotate(0 250 120)"/>
+                <use href="#strand" transform="rotate(4 250 120)"/>
+                <use href="#strand" transform="rotate(8 250 120)"/>
+                <use href="#strand" transform="rotate(12 250 120)"/>
+                <use href="#strand" transform="rotate(16 250 120)"/>
+              </g>
+            </svg>
+            <div class="lpr-phone">
               <div class="lpr-phone-screen">
                 <div class="lpr-phone-status">
                   <span>9:41</span>
@@ -733,7 +861,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
                 </div>
                 <div class="lpr-phone-content">
                   <div class="lpr-memo-input">
-                    <span class="lpr-typed" id="lprTyped">買い物: コーヒー豆、牛乳</span><span class="lpr-caret"></span>
+                    <span class="lpr-typed">帰りにコーヒー豆を買う</span><span class="lpr-caret"></span>
                   </div>
                   <span class="lpr-app-mic"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M6 10v3a6 6 0 0 0 12 0v-3M12 19v3m-4 0h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
                 </div>
@@ -753,9 +881,18 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
                 </div>
               </div>
             </div>
-            <div class="lpr-obs-badge" aria-hidden="true">
-              <span class="lpr-obs-mark">◆</span>
-              <span>追記完了</span>
+            <div class="lpr-obs-badge">
+              <svg width="34" height="40" viewBox="0 0 34 40" fill="none">
+                <path fill="#7951e2" d="M2 24 9 9 22 1 32 15 27 32 14 39Z"/>
+                <path fill="#e1d6ff" d="M2 24 9 9 22 1 13 17Z"/>
+                <path fill="#af89ff" d="M13 17 22 1 32 15 23 19Z"/>
+                <path fill="#5024a2" d="M13 17 23 19 27 32 14 39Z"/>
+                <path fill="#966bff" d="M2 24 13 17 14 39Z"/>
+              </svg>
+              <div><small>Obsidian · デイリーノート</small>帰りにコーヒー豆を買う</div>
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#85f3cb" stroke-width="1.7">
+                <circle cx="10" cy="10" r="9"/><path d="m6 10 3 3 5-6"/>
+              </svg>
             </div>
           </div>
 
@@ -764,20 +901,19 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
               <svg class="apple" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
               App Storeで無料ダウンロード
             </a>
-            <a class="lpr-btn-secondary" href="#lpr-demo">30秒デモを見る ↓</a>
+            <p class="lpr-free">1日3通まで無料　·　クレジットカード不要</p>
+            <a class="lpr-btn-secondary" href="#lpr-demo">追記のデモを見る　↓</a>
             <div class="lpr-note">
               <span class="lpr-stars" aria-label="4.2 of 5 stars">★★★★☆</span>
               <span class="dot" aria-hidden="true"></span>
               <span>App Store 4.2 · 30件</span>
               <span class="dot" aria-hidden="true"></span>
-              <span>クレカ不要</span>
-              <span class="dot" aria-hidden="true"></span>
-              <span>いつでも解約</span>
+              <span>iPhone対応</span>
             </div>
             <div class="lpr-trust-row">
-              <span class="lpr-trust-pill">🔒 端末内 AES-GCM 暗号化</span>
-              <span class="lpr-trust-pill">📵 オフライン対応</span>
-              <span class="lpr-trust-pill">⚡ 起動 0.4秒<sup>※</sup></span>
+              <span class="lpr-trust-pill">端末内 AES-GCM 暗号化</span>
+              <span class="lpr-trust-pill">オフライン対応</span>
+              <span class="lpr-trust-pill">起動 0.4秒<sup>※</sup></span>
             </div>
             <p class="lpr-trust-fine">※ iPhone 16e・ウォーム起動の実測中央値（<a href="/blog/benchmark-methodology">計測方法</a>）</p>
             <p style="font-size:10px;color:var(--lpr-ink-3);text-align:center;margin-top:12px;line-height:1.6">本アプリはObsidian公式のアプリ・プラグインではなく、株式会社ユリカが開発する独立アプリです。Obsidianは Dynalist Inc. の商標です。</p>
@@ -787,47 +923,102 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
           </div>
         </section>
 
-        <!-- 01 FRICTION -->
-        <section>
+        <!-- 01 DEMO (interactive tabs) -->
+        <section id="lpr-demo">
           <div class="lpr-chapter">
-            <div class="lpr-chap-num">01 / FRICTION</div>
-            <div class="lpr-chap-title">思いつきの、賞味期限は短い</div>
+            <div class="lpr-chap-num">01 / DEMO</div>
+            <div class="lpr-chap-title">送信した瞬間、ノートが育つ</div>
           </div>
-          <h2 class="lpr-section-h lpr-reveal">
-            <span class="q">「書くの、</span><br>めんどくさい」<br>そう思った瞬間、<br>消える。
-          </h2>
-          <p class="lpr-section-sub lpr-reveal">
-            Obsidianユーザーが毎日ぶつかる3つの摩擦。1つでも心当たりがあれば、きっと手応えがある。
-          </p>
-          <div class="lpr-friction">
-            <div class="lpr-friction-item lpr-reveal">
-              <div class="ic">⛔</div>
-              <div>
-                <div class="t">iPhoneでObsidianを開いても、起動が遅い</div>
-                <div class="s">アプリを開くと、保管庫の読み込みを待っているうちに思いつきが抜ける。iOS 26では公式のQuick Capture（1.14〜）なら待たずに書ける。</div>
-              </div>
+          <h2 class="lpr-section-h lpr-reveal">そのひと言が、<br><span class="q">ノートの一行に。</span></h2>
+          <p class="lpr-section-sub lpr-reveal">「帰りにコーヒー豆を買う」と話して送信。届いた先を切り替えてみましょう。</p>
+          <div class="lpr-demo-stage lpr-reveal">
+            <div class="lpr-demo-row" role="tablist" aria-label="メモの届け先の例">
+              <button class="lpr-demo-tab on" data-tab="daily" id="lpr-tab-daily" role="tab" aria-controls="lprDemoContent" tabindex="0" aria-selected="true">デイリーノート</button>
+              <button class="lpr-demo-tab" data-tab="inbox" id="lpr-tab-inbox" role="tab" aria-controls="lprDemoContent" tabindex="-1" aria-selected="false">Inbox</button>
+              <button class="lpr-demo-tab" data-tab="mail" id="lpr-tab-mail" role="tab" aria-controls="lprDemoContent" tabindex="-1" aria-selected="false">メール</button>
             </div>
-            <div class="lpr-friction-item lpr-reveal">
-              <div class="ic">🎙️</div>
-              <div>
-                <div class="t">音声メモは便利。でも「どこに保存したか」で詰まる</div>
-                <div class="s">録音アプリ → 文字起こし → 貼り付け。工程が多すぎる。</div>
+            <div id="lprDemoContent" role="tabpanel" aria-labelledby="lpr-tab-daily" tabindex="0" aria-live="polite">
+              <div data-example="daily">
+                <div class="lpr-demo-content">
+                  <div class="md-h"># 2026-10-05</div>
+                  <div class="md-line"><span class="t">- 07:12</span><span class="c"><span class="md-dash">—</span>朝の散歩で浮かんだ記事見出し案</span></div>
+                  <div class="md-line"><span class="t">- 09:34</span><span class="c"><span class="md-dash">—</span>週末は湖まで自転車で</span></div>
+                  <div class="md-line new"><span class="t">- 14:21</span><span class="c"><span class="md-dash">—</span>帰りにコーヒー豆を買う</span></div>
+                </div>
+                <div class="lpr-demo-foot">
+                  <span class="lpr-demo-badge">表示例</span>
+                  <span>デイリーノートへの追記</span>
+                </div>
               </div>
-            </div>
-            <div class="lpr-friction-item lpr-reveal">
-              <div class="ic">📵</div>
-              <div>
-                <div class="t">電車の地下、山道、朝のベッド——オフラインが怖い</div>
-                <div class="s">同期待ち、再試行、消えたメモ。信じきれないメモアプリは使い続けられない。</div>
+              <div data-example="inbox" hidden>
+                <div class="lpr-demo-content">
+                  <div class="md-h"># Inbox.md</div>
+                  <div class="md-line"><span class="t">- 10/03 09:12</span><span class="c"><span class="md-dash">—</span>FY26計画のドラフト書き出し</span></div>
+                  <div class="md-line"><span class="t">- 10/04 20:48</span><span class="c"><span class="md-dash">—</span>ジムで思いついた新機能のUI</span></div>
+                  <div class="md-line new"><span class="t">- 10/05 14:21</span><span class="c"><span class="md-dash">—</span>帰りにコーヒー豆を買う</span></div>
+                </div>
+                <div class="lpr-demo-foot">
+                  <span class="lpr-demo-badge">表示例</span>
+                  <span>固定ノートへの追記</span>
+                </div>
+              </div>
+              <div data-example="mail" hidden>
+                <div class="lpr-demo-content">
+                  <div class="md-h">📬 受信箱</div>
+                  <div class="md-line new"><span class="t">14:21</span><span class="c"><span class="md-dash">—</span>件名: 帰りにコーヒー豆を買う</span></div>
+                  <div class="md-line"><span class="c" style="padding-left:10px">本文: 帰りにコーヒー豆を買う</span></div>
+                  <div class="md-line"><span class="t">👤</span><span class="c"><span class="md-dash">—</span>From: noreply@mail.simplememofast.com</span></div>
+                </div>
+                <div class="lpr-demo-foot">
+                  <span class="lpr-demo-badge">表示例</span>
+                  <span>自分宛のメール</span>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- 02 RESOLUTION -->
+        <!-- 02 FRICTION -->
         <section>
           <div class="lpr-chapter">
-            <div class="lpr-chap-num">02 / RESOLUTION</div>
+            <div class="lpr-chap-num">02 / FRICTION</div>
+            <div class="lpr-chap-title">思いつきの、賞味期限は短い</div>
+          </div>
+          <h2 class="lpr-section-h lpr-reveal">
+            <span class="q">「あとで書こう」</span><br>が、消える前に。
+          </h2>
+          <p class="lpr-section-sub lpr-reveal">
+            ノートを探す間に、さっきの言葉が出てこない。そんなときは、先に声で残せます。
+          </p>
+          <div class="lpr-friction">
+            <div class="lpr-friction-item lpr-reveal">
+              <div class="ic" aria-hidden="true"></div>
+              <div>
+                <div class="t">起動を待つ間に、忘れてしまう</div>
+                <div class="s">シンプルメモを開いて、そのまま入力。保管庫を開くのは読み返すときに。</div>
+              </div>
+            </div>
+            <div class="lpr-friction-item lpr-reveal">
+              <div class="ic" aria-hidden="true"></div>
+              <div>
+                <div class="t">録音したまま、聞き返せない</div>
+                <div class="s">録音アプリ → 文字起こし → 貼り付け。工程が多すぎる。</div>
+              </div>
+            </div>
+            <div class="lpr-friction-item lpr-reveal">
+              <div class="ic" aria-hidden="true"></div>
+              <div>
+                <div class="t">地下鉄で、電波が途切れる</div>
+                <div class="s">オフラインのときは送信待ちに。接続が戻ってから送れます。</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 RESOLUTION -->
+        <section>
+          <div class="lpr-chapter">
+            <div class="lpr-chap-num">03 / RESOLUTION</div>
             <div class="lpr-chap-title">話す → 届く、以上。</div>
           </div>
           <h2 class="lpr-section-h lpr-reveal">
@@ -839,16 +1030,14 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
           </p>
           <div class="lpr-flow-visual">
             <div class="lpr-flow-card lpr-reveal">
-              <div class="lpr-flow-ic">🎙️</div>
               <div>
                 <div class="lpr-flow-step">Step 01</div>
-                <div class="lpr-flow-t">話す or 書く</div>
+                <div class="lpr-flow-t">話す、または書く</div>
                 <div class="lpr-flow-s">起動したら即入力。文字起こしは端末内で完結。</div>
               </div>
             </div>
             <div class="lpr-flow-arrow-v" aria-hidden="true"></div>
             <div class="lpr-flow-card lpr-reveal">
-              <div class="lpr-flow-ic">⚡</div>
               <div>
                 <div class="lpr-flow-step">Step 02</div>
                 <div class="lpr-flow-t">ワンタップで送信</div>
@@ -857,40 +1046,11 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
             </div>
             <div class="lpr-flow-arrow-v" aria-hidden="true"></div>
             <div class="lpr-flow-card lpr-reveal">
-              <div class="lpr-flow-ic">📥</div>
               <div>
                 <div class="lpr-flow-step">Step 03</div>
                 <div class="lpr-flow-t">メールとObsidianに追記</div>
                 <div class="lpr-flow-s">デイリーノート or Inboxへ、HH:mm 形式で自動追記。</div>
               </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 03 DEMO (interactive tabs) -->
-        <section id="lpr-demo">
-          <div class="lpr-chapter">
-            <div class="lpr-chap-num">03 / DEMO</div>
-            <div class="lpr-chap-title">送信した瞬間、ノートが育つ</div>
-          </div>
-          <h2 class="lpr-section-h lpr-reveal">30秒で、<br><span class="q">体感してみる。</span></h2>
-          <p class="lpr-section-sub lpr-reveal">タブを切り替えると、送ったメモが保管庫のノートに追記される流れを体感できる。</p>
-          <div class="lpr-demo-stage lpr-reveal">
-            <div class="lpr-demo-row" role="tablist">
-              <button class="lpr-demo-tab on" data-tab="daily" id="lpr-tab-daily" role="tab" aria-controls="lprDemoContent" tabindex="0" aria-selected="true">デイリーノート</button>
-              <button class="lpr-demo-tab" data-tab="inbox" id="lpr-tab-inbox" role="tab" aria-controls="lprDemoContent" tabindex="-1" aria-selected="false">Inbox</button>
-              <button class="lpr-demo-tab" data-tab="mail" id="lpr-tab-mail" role="tab" aria-controls="lprDemoContent" tabindex="-1" aria-selected="false">メール</button>
-            </div>
-            <div class="lpr-demo-content" id="lprDemoContent" role="tabpanel" aria-labelledby="lpr-tab-daily" tabindex="0" aria-live="polite">
-              <div class="md-h"># 2026-10-05</div>
-              <div class="md-line"><span class="t">- 07:12</span><span class="c"><span class="md-dash">—</span>朝の散歩で浮かんだ記事見出し案</span></div>
-              <div class="md-line"><span class="t">- 09:34</span><span class="c"><span class="md-dash">—</span>買い物: コーヒー豆、牛乳</span></div>
-              <div class="md-line"><span class="t">- 12:48</span><span class="c"><span class="md-dash">—</span>ランチで聞いた競合の新機能をあとで調べる</span></div>
-              <div class="md-line new"><span class="t">- 14:21</span><span class="c"><span class="md-dash">—</span>いま声で送ったメモがここに追記される</span></div>
-            </div>
-            <div class="lpr-demo-foot">
-              <span class="lpr-demo-badge">● ローカル書き込み</span>
-              <span>iCloud Drive · yyyy-MM-dd.md</span>
             </div>
           </div>
         </section>
@@ -1097,7 +1257,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
         <!-- Final CTA -->
         <section class="lpr-final">
           <h2 class="lpr-final-h">思いつきを、<br><span class="em">保管庫</span>へ。</h2>
-          <p class="lpr-final-sub">ダウンロードは無料。<br>最初のメモは、きっと3分後。</p>
+          <p class="lpr-final-sub">ダウンロードは無料。<br>まずは今日のひと言を残してみよう。</p>
           <a class="lpr-btn-primary" data-cta-variant="v1" data-cta-cluster="obsidian" data-cta-placement="mid" href="https://apps.apple.com/jp/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8" aria-label="App Storeで無料ダウンロード">
             <svg class="apple" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
             App Storeで無料ダウンロード
@@ -1257,66 +1417,41 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
 
 
   <!-- Sticky bottom CTA (LP redesign) -->
-  <div class="lpr-sticky-cta" id="lprStickyCta" role="complementary" aria-label="固定CTA">
+  <div class="lpr-sticky-cta" id="lprStickyCta" inert role="complementary" aria-label="App Storeから入手">
     <a class="lpr-btn-primary" data-cta-variant="v1" data-cta-cluster="obsidian" data-cta-placement="bottom" href="https://apps.apple.com/jp/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8" aria-label="App Storeで無料ダウンロード">
       <svg class="apple" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
       無料で始める
     </a>
-    <div class="meta">★ 4.2 · 1日3通 無料 · クレカ不要</div>
+    <div class="meta">1日3通まで無料<br>クレカ不要</div>
   </div>
 
   <!-- LP redesign scripts (inline, no external deps) -->
   <script>
   (function(){
-    // Typed hero text
-    var el = document.getElementById('lprTyped');
-    if(el && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      var phrases = ["朝の散歩で思いついた記事タイトル","買い物: コーヒー豆、牛乳","打ち合わせでSarahが言ってた案","読んだ本の一節"];
-      var i=0,j=0,forward=true;
-      function tick(){
-        var p = phrases[i];
-        if(forward){ j++; el.textContent = p.slice(0,j); if(j>=p.length){forward=false;setTimeout(tick,1400);return;} setTimeout(tick, 48 + Math.random()*40); }
-        else { j--; el.textContent = p.slice(0,j); if(j<=0){forward=true; i=(i+1)%phrases.length; setTimeout(tick,400);return;} setTimeout(tick, 22); }
-      }
-      tick();
-    }
     // Scroll reveal
     if('IntersectionObserver' in window){
       var io = new IntersectionObserver(function(entries){
         entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
       }, {threshold:.12, rootMargin:'0px 0px -40px 0px'});
-      document.querySelectorAll('.lpr-reveal').forEach(function(x){ io.observe(x); });
-    } else {
-      document.querySelectorAll('.lpr-reveal').forEach(function(x){ x.classList.add('in'); });
+      document.querySelectorAll('.lpr-flow-card,.lpr-setup-step,.lpr-review,.lpr-price-card').forEach(function(x){ io.observe(x); });
     }
-    // Sticky CTA show after hero
+    // Hide the floating link outside the interval between the two in-page actions.
     var sticky = document.getElementById('lprStickyCta');
-    var hero = document.querySelector('.lpr-hero');
-    if(sticky && hero && 'IntersectionObserver' in window){
-      var io2 = new IntersectionObserver(function(entries){
-        entries.forEach(function(e){ if(e.isIntersecting){ sticky.classList.remove('show'); } else { sticky.classList.add('show'); } });
-      }, {threshold:0.1});
-      io2.observe(hero);
+    var first = document.querySelector('.lpr-ctas .lpr-btn-primary');
+    var last = document.querySelector('.lpr-final .lpr-btn-primary');
+    function updateInstallLink(){
+      if(!sticky || !first || !last) return;
+      var show = first.getBoundingClientRect().bottom <= 0 &&
+                 last.getBoundingClientRect().top >= window.innerHeight;
+      if(sticky.classList.contains('show') !== show){
+        sticky.classList.toggle('show', show);
+        sticky.inert = !show;
+      }
     }
     // Demo tab switch
     var tabs = document.querySelectorAll('.lpr-demo-tab');
-    var content = document.getElementById('lprDemoContent');
-    if(tabs.length && content){
-      var data = {
-        daily: '<div class="md-h"># 2026-10-05</div>' +
-               '<div class="md-line"><span class="t">- 07:12</span><span class="c"><span class="md-dash">—</span>朝の散歩で浮かんだ記事見出し案</span></div>' +
-               '<div class="md-line"><span class="t">- 09:34</span><span class="c"><span class="md-dash">—</span>買い物: コーヒー豆、牛乳</span></div>' +
-               '<div class="md-line"><span class="t">- 12:48</span><span class="c"><span class="md-dash">—</span>ランチで聞いた競合の新機能をあとで調べる</span></div>' +
-               '<div class="md-line new"><span class="t">- 14:21</span><span class="c"><span class="md-dash">—</span>いま声で送ったメモがここに追記される</span></div>',
-        inbox: '<div class="md-h"># Inbox.md</div>' +
-               '<div class="md-line"><span class="t">- 10/03 09:12</span><span class="c"><span class="md-dash">—</span>FY26計画のドラフト書き出し</span></div>' +
-               '<div class="md-line"><span class="t">- 10/04 20:48</span><span class="c"><span class="md-dash">—</span>ジムで思いついた新機能のUI</span></div>' +
-               '<div class="md-line new"><span class="t">- 10/05 14:21</span><span class="c"><span class="md-dash">—</span>固定ノートに全部まとめる派ならInboxが楽</span></div>',
-        mail:  '<div class="md-h">📬 受信箱</div>' +
-               '<div class="md-line"><span class="t">14:21</span><span class="c"><span class="md-dash">—</span>件名: いま声で送ったメモの1行目</span></div>' +
-               '<div class="md-line"><span class="c" style="padding-left:10px">本文: いま声で送ったメモの全文</span></div>' +
-               '<div class="md-line new"><span class="t">👤</span><span class="c"><span class="md-dash">—</span>From: noreply@mail.simplememofast.com</span></div>'
-      };
+    var panel = document.getElementById('lprDemoContent');
+    if(tabs.length && panel){
       tabs.forEach(function(tab, index){
         tab.addEventListener('keydown', function(e){
           var next;
@@ -1330,40 +1465,37 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
           tabs[next].click();
         });
         tab.addEventListener('click', function(){
-          tabs.forEach(function(t){ t.classList.remove('on'); t.setAttribute('aria-selected','false'); t.tabIndex = -1; });
-          tab.classList.add('on');
-          tab.setAttribute('aria-selected','true');
-          tab.tabIndex = 0;
-          content.setAttribute('aria-labelledby', tab.id);
-          var k = tab.getAttribute('data-tab');
-          content.innerHTML = data[k] || '';
-          if('vibrate' in navigator){ try{ navigator.vibrate(8); }catch(e){} }
+          tabs.forEach(function(t){
+            var active = t === tab;
+            t.classList.toggle('on', active);
+            t.setAttribute('aria-selected', String(active));
+            t.tabIndex = active ? 0 : -1;
+          });
+          panel.setAttribute('aria-labelledby', tab.id);
+          panel.querySelectorAll('[data-example]').forEach(function(example){
+            example.hidden = example.dataset.example !== tab.dataset.tab;
+          });
         });
       });
     }
-    // Phone parallax tilt
-    var phone = document.getElementById('lprPhone');
-    if(phone){
-      var raf = null;
-      function updatePhone(){
-        var y = Math.min(window.scrollY, 400);
-        var t = y / 400;
-        phone.style.transform = 'rotateX(' + (8 - t*6) + 'deg) rotateY(' + (-8 + t*8) + 'deg) rotateZ(' + (2 - t*4) + 'deg) scale(' + (1 - t*0.08) + ')';
-        raf = null;
-      }
-      window.addEventListener('scroll', function(){ if(!raf) raf = requestAnimationFrame(updatePhone); }, {passive:true});
-    }
     // Scroll progress bar
     var bar = document.getElementById('lprProgBar');
-    if(bar){
-      var raf2 = null;
+    if(bar || sticky){
+      var frame = null;
       function updateBar(){
         var h = document.documentElement.scrollHeight - window.innerHeight;
         var p = h > 0 ? (window.scrollY / h) * 100 : 0;
-        bar.style.width = Math.min(100, p) + '%';
-        raf2 = null;
+        updateInstallLink();
+        if(bar) bar.style.width = Math.min(100, p) + '%';
+        frame = null;
       }
-      window.addEventListener('scroll', function(){ if(!raf2) raf2 = requestAnimationFrame(updateBar); }, {passive:true});
+      function scheduleUpdate(){
+        if(!frame) frame = requestAnimationFrame(updateBar);
+      }
+      window.addEventListener('scroll', scheduleUpdate, {passive:true});
+      window.addEventListener('resize', scheduleUpdate);
+      window.addEventListener('pageshow', scheduleUpdate);
+      if('ResizeObserver' in window) new ResizeObserver(scheduleUpdate).observe(document.body);
       updateBar();
     }
   })();
