@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script type="text/plain" data-ga4="lang-path-4"></script>
+  <title>如何在 Obsidian 找到不同日期筆記裡尚未完成的待辦事項</title>
+  <meta name="description" content="用 Obsidian 的內建搜尋找出昨天記下的待辦事項。跟著 2 天的範例練習搜尋與勾選，再設定 iPhone，用相同格式新增待辦事項。我們在實際畫面中勾選原筆記裡的那一行，確認它從未完成任務的搜尋結果中消失，並出現在已完成任務的結果中。">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#070b14">
+  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/blog/obsidian-unfinished-tasks">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="如何在 Obsidian 找到不同日期筆記裡尚未完成的待辦事項">
+  <meta property="og:description" content="用 Obsidian 的內建搜尋找出昨天記下的待辦事項。跟著 2 天的範例練習搜尋與勾選，再設定 iPhone，用相同格式新增待辦事項。">
+  <meta property="og:url" content="https://simplememofast.com/zh-Hant/blog/obsidian-unfinished-tasks">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="Simple Memo - for Obsidian">
+  <meta property="og:image" content="https://simplememofast.com/assets/img/og/blog-obsidian-unfinished-tasks.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-11T00:00:00+09:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="如何在 Obsidian 找到不同日期筆記裡尚未完成的待辦事項">
+  <meta name="twitter:description" content="用 Obsidian 的內建搜尋找出昨天記下的待辦事項。跟著 2 天的範例練習搜尋與勾選，再設定 iPhone，用相同格式新增待辦事項。">
+  <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/blog-obsidian-unfinished-tasks.png">
+  <link rel="icon" href="/favicon.ico">
+  <!-- i18n: managed by scripts/normalize_i18n_head.py -->
+  <link rel="canonical" href="https://simplememofast.com/zh-Hant/blog/obsidian-unfinished-tasks">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": "https://simplememofast.com/zh-Hant/blog/obsidian-unfinished-tasks#article",
+  "url": "https://simplememofast.com/zh-Hant/blog/obsidian-unfinished-tasks",
+  "mainEntityOfPage": "https://simplememofast.com/zh-Hant/blog/obsidian-unfinished-tasks",
+  "inLanguage": "zh-Hant",
+  "headline": "如何在 Obsidian 找到不同日期筆記裡尚未完成的待辦事項",
+  "description": "用 Obsidian 的內建搜尋找出昨天記下的待辦事項。跟著 2 天的範例練習搜尋與勾選，再設定 iPhone，用相同格式新增待辦事項。",
+  "datePublished": "2026-12-11",
+  "dateModified": "2026-12-11",
+  "author": {
+    "@type": "Person",
+    "name": "SimpleMemo Developer",
+    "url": "https://simplememofast.com/about/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://simplememofast.com/#organization",
+    "name": "SimpleMemo"
+  },
+  "image": "https://simplememofast.com/assets/img/og/blog-obsidian-unfinished-tasks.png"
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "主頁",
+      "item": "https://simplememofast.com/zh-Hant/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "部落格",
+      "item": "https://simplememofast.com/zh-Hant/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "如何在 Obsidian 找到不同日期筆記裡尚未完成的待辦事項",
+      "item": "https://simplememofast.com/zh-Hant/blog/obsidian-unfinished-tasks"
+    }
+  ]
+}</script>
+  <link rel="stylesheet" href="/assets/css/safety-net.css?v=b380c7e070">
+<link rel="stylesheet" href="/assets/css/capture-editorial.css?v=c5d88c68f2">
+<link rel="stylesheet" href="/assets/css/capture-content.css?v=308eef75be">
+<link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b">
+
+  <style>
+    .task-guide {max-width:52rem;margin:auto;padding:2rem 1.25rem 4rem}
+    main.task-guide > article {max-inline-size:46rem;margin-inline:auto}
+    .task-search-screen {max-inline-size:24rem;aspect-ratio:688/410;overflow:hidden;border-radius:.65rem;margin-block:1.2rem}
+    .task-guide .task-search-screen img {display:block;width:297.675%;max-width:none;height:auto}
+    main.task-guide h1 {text-wrap:balance;font-size:clamp(1.85rem,4.2vw,3.25rem);line-height:1.32;letter-spacing:-.025em}
+    .task-guide h2 {font-size:clamp(1.3rem,2.4vw,1.85rem);line-height:1.45}
+    .task-guide p,.task-guide li {line-height:1.85}
+    .task-guide section {border-block-start:1px solid var(--border,#394355);margin-block-start:2rem;padding-block-start:1.2rem}
+    .task-guide p {margin-block:.75rem}
+    .task-guide pre {border-inline-start:3px solid #45d3c5;background:#111b2c;color:#edf5ff;padding:.85rem 1rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem;line-height:1.7}
+    .task-guide a {color:inherit;text-underline-offset:.2em}
+    .task-guide :focus-visible {outline:3px solid #66dbca;outline-offset:3px}
+    .task-guide section {scroll-margin-top:5rem}
+    .task-jumps {display:flex;flex-wrap:wrap;gap:.45rem;margin-block:1.4rem}
+    .task-jumps a,.task-store {display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px;padding:.45rem .85rem;border:1px solid currentColor;border-radius:.6rem;font-weight:650}
+    .task-guide .task-store {color:#092627;background:#91ecde;text-decoration:none}
+    @media (prefers-reduced-motion:no-preference) {
+      .task-guide .task-jumps a {transition:background-color .16s ease}
+      .task-jumps a:hover {background:rgba(80,190,182,.14)}
+    }
+    .task-guide code {font-family:ui-monospace,monospace;color:inherit}
+    .task-guide pre,.task-guide code {direction:ltr;unicode-bidi:isolate}
+    .task-guide pre {text-align:start}
+  </style>
+<!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
+<link rel="stylesheet" href="/assets/css/site-chrome.css?v=1b96511de3">
+<script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
+</head>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<nav aria-label="主導航" class="global-nav" data-site-header="">
+<div class="global-nav__inner">
+<a class="global-nav__logo site-brand" href="/zh-Hant/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>Obsidian 整合</small><strong>Simple Memo</strong></span></a>
+<!-- site-chrome:quick --><div class="site-quick-links"><a href="/zh-Hant/guides/">使用指南</a><a href="/zh-Hant/use-cases/">使用情境</a><a href="/zh-Hant/vs/">比較</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks">
+<li><a href="/zh-Hant/guides/">使用指南</a></li>
+<li><a href="/zh-Hant/use-cases/">使用情境</a></li>
+<li><a href="/zh-Hant/vs/">比較</a></li>
+<li><a href="/zh-Hant/methods/"><span>方法</span></a></li>
+<li><a href="/zh-Hant/blog/"><span>部落格</span></a></li>
+<li><a href="/zh-Hant/glossary/"><span>術語集</span></a></li>
+<li><a href="/zh-Hant/faq">常見問題</a></li>
+<li><a href="/zh-Hant/about/">關於開發者</a></li>
+<li><a href="/zh-Hant/devlog/">開發日誌</a></li>
+<li class="nav-cta-mobile"><a data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8"><span>下載</span></a></li>
+</ul>
+<div class="global-nav__actions"><details class="site-languages"><summary aria-label="繁體中文 · 選擇語言"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>繁中</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="zh-Hant" dir="ltr"><p class="site-language-title">選擇語言</p><div class="site-language-grid"><a href="/blog/obsidian-unfinished-tasks" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/blog/obsidian-unfinished-tasks" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/blog/obsidian-unfinished-tasks" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="zh-Hant" aria-current="page"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/ko/blog/obsidian-unfinished-tasks" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/blog/obsidian-unfinished-tasks" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/blog/obsidian-unfinished-tasks" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/blog/obsidian-unfinished-tasks" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/blog/obsidian-unfinished-tasks" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/blog/obsidian-unfinished-tasks" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details>
+<a class="global-nav__cta" data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">下載</a>
+<button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="選單"><span>選單</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button>
+</div>
+</div>
+</nav>
+<main class="task-guide" id="main-content">
+  <article>
+    <h1>在 Obsidian 找出尚未完成的待辦事項</h1>
+<p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">本頁面由日文原文機器翻譯而成。 <a href="/blog/obsidian-unfinished-tasks" hreflang="ja">閱讀日文原文</a></p>
+
+    <p>想找昨天記下的待辦事項，可以在 Obsidian 的儲存庫搜尋欄輸入 <code>task-todo:校正</code>。把範例中的 <code>校正</code> 換成你記得的詞，即使忘了日期，也能找出含有這個詞而且還沒完成的事項。</p>
+    <nav class="task-jumps" aria-label="本文導覽">
+      <a href="#sample">試用範例筆記</a>
+      <a href="#missing">找不到待辦事項時</a>
+      <a href="#capture">iPhone 的格式設定</a>
+    </nav>
+    <section id="sample">
+      <h2>用 2 天的筆記試試看</h2>
+      <p>新增 2 篇練習筆記，把下方的兩個範例分別貼進去，就能保留既有筆記的內容。</p>
+      <p><code>2026-12-09.md</code></p>
+      <pre><code>- [ ] 扉の見出しを校正する
+- 校正の方針は前号と同じ</code></pre>
+      <p><code>2026-12-10.md</code></p>
+      <pre><code>- [x] 図版の注釈を校正する</code></pre>
+    </section>
+    <section id="search">
+      <h2>找到還沒勾選的那一行</h2>
+      <p>在 Obsidian 左側邊欄打開放大鏡圖示的搜尋功能，輸入 <code>task-todo:校正</code>。這裡會搜尋整個儲存庫；編輯筆記時使用的頁內尋找只會檢查目前的筆記。</p>
+      <p>這組範例中，只有前一天的 <code>扉の見出しを校正する</code> 這 1 行符合條件。記錄校對原則的項目符號清單和已經勾選的插圖說明雖然都有相同詞彙，但都不會出現在結果中。其他筆記若有符合條件的未完成事項，也會一併顯示。</p>
+      <div class="task-search-screen"><img src="/assets/img/obsidian-unfinished-tasks-search.png" width="2048" height="1600" loading="lazy" decoding="async" alt=""></div>
+    </section>
+    <section id="finish">
+      <h2>回到原筆記勾選待辦事項</h2>
+      <p>從搜尋結果開啟 <code>扉の見出しを校正する</code>。勾選原筆記中這一行的核取方塊，或在編輯時將 <code>- [ ]</code> 改為 <code>- [x]</code>。在這組範例裡，搜尋到的未完成事項就會從 1 筆變成 0 筆。</p>
+      <p>這筆紀錄會留在原來日期的筆記裡。把搜尋條件改為 <code>task-done:校正</code>，就能找到 2 筆已完成事項：校對扉頁標題和校對插圖說明。隔天再開啟同一個未完成事項搜尋，就不用重新抄寫前一天的待辦事項。</p>
+    </section>
+    <section id="missing">
+      <h2>找不到時，先只搜尋關鍵字</h2>
+      <p>先只搜尋 <code>校正</code>。找到那一行後，回到原筆記檢查行首。若要將一般清單項目改成待辦事項，請依序輸入半形連字號、空格、左方括號、空格、右方括號，再留一個空格後輸入事項內容。</p>
+      <pre><code>- [ ] 扉の見出しを校正する</code></pre>
+      <p>如果只搜尋關鍵字也找不到，請確認這 2 篇筆記位於同一個儲存庫，且所在資料夾沒有被排除在搜尋範圍之外。</p>
+    </section>
+    <section id="capture">
+      <h2>從iPhone開始補充</h2>
+      <p>希望外出時記下的待辦事項也能出現在同一組搜尋結果裡，可以在 SimpleMemo 的 Obsidian 連動設定中選擇儲存位置。要按日期記錄，請選擇每日筆記，點一下「測試寫入 Obsidian」，然後在 Obsidian 裡確認內容加進了哪一篇筆記。</p>
+      <p>開啟新增內容的格式設定，找到從 iPhone 傳送時使用的格式。將插入位置設為行首，再選取核取方塊。在預覽中確認方括號位於時間之前。下方是加上時間後的範例。</p>
+      <pre><code>- [ ] 09:30 次号の表紙を校正する</code></pre>
+      <p>使用一般傳送方式時，內容也會寄到設定好的電子信箱。只儲存到 Obsidian 的模式是 Premium 功能。儲存位置的選擇步驟請見<a href="/zh-Hant/obsidian/">Obsidian 連動指南</a>。</p>
+      <p>之後只要輸入待辦事項的內容就能傳送。這項設定會持續套用到從 iPhone 傳送的筆記。若要恢復成一般筆記，請將範本設為無。</p>
+      <p><a class="task-store" data-cta-cluster="obsidian" data-cta-placement="bottom" data-cta-variant="v1" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">到 App Store 查看 SimpleMemo 的相容性需求</a></p>
+    </section>
+    <section id="evidence">
+      <h2>測試環境與資料來源</h2>
+      <p>2026 年 12 月 11 日，我們在 macOS 版 Obsidian 1.15.1 的日文介面建立了新的儲存庫，裡面只有上述 2 篇範例筆記。從搜尋結果開啟原筆記並勾選核取方塊後，未完成事項剩下 0 筆，已完成事項為 2 筆。原始檔案也儲存了完成狀態。測試全程使用內建功能，無須安裝社群外掛程式。</p>
+      <p>iPhone 的設定步驟依據已上架 App 的格式設定及產品指南撰寫。本次實際操作驗證的範圍是 Mac 上的搜尋與勾選待辦事項。</p>
+      <p><a href="https://obsidian.md/ja/help/plugins/search">Obsidian 說明文件：搜尋</a> · <a href="https://obsidian.md/ja/help/syntax">Obsidian 說明文件：基本格式語法</a></p>
+      <p><a href="/zh-Hant/about/">SimpleMemo Developer</a> · <time datetime="2026-12-11">2026 年 12 月 11 日</time></p>
+    </section>
+  </article>
+</main>
+<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="zh-Hant" dir="ltr"><a class="site-brand" href="/zh-Hant/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>Obsidian 整合</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">記下一點想法，邁出下一步。</p><p class="site-footer-description">從 iPhone 將筆記傳送至 Obsidian 和電子郵件。</p></div></div><!-- /site-chrome:intro --><div class="container"><nav aria-label="頁尾導航" class="footer__nav capture-footer-wide">
+<div class="footer__col">
+<p class="footer__col-title">產品</p>
+<a class="footer__link" href="/zh-Hant/download/">下載</a>
+<a class="footer__link" href="/zh-Hant/">首頁</a>
+<a class="footer__link" href="/zh-Hant/use-cases/">使用情境</a>
+<a class="footer__link" href="/zh-Hant/guides/">使用指南</a>
+</div>
+<div class="footer__col">
+<p class="footer__col-title">比較與遷移</p>
+<a class="footer__link" href="/zh-Hant/captio-alternative/"><span>Captio替代</span></a>
+<a class="footer__link" href="/zh-Hant/note-to-email/">將筆記傳送至信箱</a>
+<a class="footer__link" href="/zh-Hant/vs/">比較</a>
+</div>
+<div class="footer__col">
+<p class="footer__col-title">讀物</p>
+<a class="footer__link" href="/zh-Hant/blog/"><span>部落格</span></a>
+</div>
+<div class="footer__col">
+<p class="footer__col-title">支援</p>
+<a class="footer__link" href="/zh-Hant/roadmap/">公開路線圖</a>
+<a class="footer__link" href="/zh-Hant/devlog/">開發日誌</a>
+<a class="footer__link" href="/zh-Hant/about/">關於開發者</a>
+<a class="footer__link" href="/zh-Hant/faq">常見問題</a>
+<a class="footer__link" href="/zh-Hant/privacy">隱私</a>
+<a class="footer__link" href="/zh-Hant/contact">聯絡我們</a>
+</div>
+</nav><p class="footer__copyright"> © 2026 Simple Memo - for Obsidian / 營運：YURIKA, K.K.</p></div></footer>
+  <script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
+</body>
+</html>
