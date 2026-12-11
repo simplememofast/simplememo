@@ -157,12 +157,12 @@ test('asset verification fetches the exact versioned stylesheet seen in the resp
   assert.throws(() => deliveryAssetsFor(manifest, html.replace(/safety-net\.css\?v=[a-f0-9]+/, 'safety-net.css'), root), /versioned stylesheet/);
 });
 
-test('compose animation assets are verified at their actual public cache keys', () => {
+test('homepage animation assets are verified at their actual public cache keys', () => {
   const root = path.resolve(__dirname, '../..');
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets/home-perf/manifest.json'), 'utf8'));
   const assets = deliveryAssetsFor(manifest, html, root);
-  for (const name of ['assets/css/home-compose-motion.css', 'js/home-compose-motion.js', 'assets/css/home-depth.css', 'js/home-depth.js']) {
+  for (const name of ['assets/css/home-compose-motion.css', 'js/home-compose-motion.js', 'assets/css/home-depth.css', 'js/home-depth.js', 'assets/css/voice-ja.css', 'js/voice-ja.js']) {
     const href = Object.keys(assets).find(key => key.startsWith(name + '?v='));
     assert(href && !assets[name]);
     assert.equal(assets[href].sha256, require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex'));

@@ -520,7 +520,8 @@ def build() -> dict[str, bytes]:
             # responsive portrait. The English legacy pipeline stays untouched.
             manifest['inputs'][EDITORIAL_CSS] = digest((ROOT / EDITORIAL_CSS).read_bytes())
             for path in ('assets/css/home-capture-ja.css', 'assets/css/home-compose-motion.css',
-                         'js/home-compose-motion.js', 'assets/css/home-depth.css', 'js/home-depth.js'):
+                         'js/home-compose-motion.js', 'assets/css/home-depth.css', 'js/home-depth.js',
+                         'assets/css/voice-ja.css', 'js/voice-ja.js'):
                 if ('/' + path + '?') in html:
                     manifest['inputs'][path] = digest((ROOT / path).read_bytes())
             html = build_editorial_home(html, hero_srcset)

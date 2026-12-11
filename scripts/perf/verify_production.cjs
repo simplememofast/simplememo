@@ -160,7 +160,7 @@ function deliveryAssetsFor(manifest, html, root = ROOT) {
     const hrefs = (html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '').match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || [])
       .map(tag => tag.match(/href="([^"]+)"/)?.[1]).filter(Boolean);
     const stylesheets = ['home-editorial.css', 'safety-net.css'];
-    for (const path of ['home-capture-ja.css','home-compose-motion.css','home-depth.css']) {
+    for (const path of ['home-capture-ja.css','home-compose-motion.css','home-depth.css','voice-ja.css']) {
       if (Object.hasOwn(manifest.inputs || {}, 'assets/css/' + path)) stylesheets.push(path);
     }
     for (const stylesheet of stylesheets) {
@@ -173,9 +173,9 @@ function deliveryAssetsFor(manifest, html, root = ROOT) {
       // Use the exact public cache key, including the version query.
       assets[name + url.search] = { bytes: bytes.length, sha256: crypto.createHash('sha256').update(bytes).digest('hex') };
     }
-    for (const script of ['js/home-compose-motion.js','js/home-depth.js']) {
+    for (const script of ['js/home-compose-motion.js','js/home-depth.js','js/voice-ja.js']) {
       if (!Object.hasOwn(manifest.inputs || {}, script)) continue;
-      const urls = [...html.matchAll(/<script defer src="(\/js\/(?:home-compose-motion|home-depth)\.js\?v=[a-f0-9]{10})"><\/script>/g)]
+      const urls = [...html.matchAll(/<script defer src="(\/js\/(?:home-compose-motion|home-depth|voice-ja)\.js\?v=[a-f0-9]{10})"><\/script>/g)]
         .map(match => match[1]).filter(url => url.startsWith('/' + script + '?v='));
       if (urls.length !== 1) throw new Error('Verified editorial response has no single versioned script: ' + script);
       const bytes = fs.readFileSync(path.join(root, script));
