@@ -79,29 +79,637 @@
 <link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b">
 
   <style>
-    .task-guide {max-width:52rem;margin:auto;padding:2rem 1.25rem 4rem}
-    main.task-guide > article {max-inline-size:46rem;margin-inline:auto}
-    .task-search-screen {max-inline-size:24rem;aspect-ratio:688/410;overflow:hidden;border-radius:.65rem;margin-block:1.2rem}
-    .task-guide .task-search-screen img {display:block;width:297.675%;max-width:none;height:auto}
-    main.task-guide h1 {text-wrap:balance;font-size:clamp(1.85rem,4.2vw,3.25rem);line-height:1.32;letter-spacing:-.025em}
-    .task-guide h2 {font-size:clamp(1.3rem,2.4vw,1.85rem);line-height:1.45}
-    .task-guide p,.task-guide li {line-height:1.85}
-    .task-guide section {border-block-start:1px solid var(--border,#394355);margin-block-start:2rem;padding-block-start:1.2rem}
-    .task-guide p {margin-block:.75rem}
-    .task-guide pre {border-inline-start:3px solid #45d3c5;background:#111b2c;color:#edf5ff;padding:.85rem 1rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem;line-height:1.7}
-    .task-guide a {color:inherit;text-underline-offset:.2em}
-    .task-guide :focus-visible {outline:3px solid #66dbca;outline-offset:3px}
-    .task-guide section {scroll-margin-top:5rem}
-    .task-jumps {display:flex;flex-wrap:wrap;gap:.45rem;margin-block:1.4rem}
-    .task-jumps a,.task-store {display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px;padding:.45rem .85rem;border:1px solid currentColor;border-radius:.6rem;font-weight:650}
-    .task-guide .task-store {color:#092627;background:#91ecde;text-decoration:none}
-    @media (prefers-reduced-motion:no-preference) {
-      .task-guide .task-jumps a {transition:background-color .16s ease}
-      .task-jumps a:hover {background:rgba(80,190,182,.14)}
+    #main-content.task-guide {
+      --paper: #f3efe7;
+      --ink: #23212c;
+      --graphite: #54505d;
+      --rule: #393541;
+      max-width: 1280px;
+      padding: clamp(1.25rem,4vw,4rem) clamp(1rem,4vw,4.25rem) 4rem;
     }
-    .task-guide code {font-family:ui-monospace,monospace;color:inherit}
-    .task-guide pre,.task-guide code {direction:ltr;unicode-bidi:isolate}
-    .task-guide pre {text-align:start}
+    .task-guide [hidden] {
+      display: none!important;
+    }
+    .task-hero {
+      display: grid;
+      grid-template-columns: minmax(0,.96fr) minmax(0,1.04fr);
+      align-items: center;
+      gap: clamp(2rem,5vw,5.25rem);
+      padding-block: .4rem 2rem;
+    }
+    .task-intro {
+      min-width: 0;
+    }
+    .task-guide .task-crumb {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: .87rem;
+      color: #d9cde7;
+      text-decoration: none;
+    }
+    .task-crumb::before {
+      content: "";
+      width: .45em;
+      height: .45em;
+      border-inline-start: 1.5px solid;
+      border-block-end: 1.5px solid;
+      transform: rotate(45deg);
+      margin-inline-end: .7em;
+    }
+    [dir=rtl] .task-crumb::before {
+      transform: rotate(-45deg);
+    }
+    main.task-guide .task-intro h1 {
+      margin: .35em 0 .4em;
+      max-inline-size: 13em;
+      font-size: clamp(2rem,4.5vw,4.8rem);
+      font-weight: 780;
+      line-height: 1.16;
+      letter-spacing: -.045em;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+    main.task-guide .task-lead {
+      margin: 0;
+      max-inline-size: 36em;
+      line-height: 1.85;
+      color: #d1cbd9;
+    }
+    .task-guide .task-jumps {
+      display: flex;
+      flex-wrap: wrap;
+      border-block: 1px solid var(--rule);
+    }
+    .task-guide .task-jumps a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 44px;
+      font-weight: 640;
+      text-decoration: underline;
+      text-underline-offset: .25em;
+      font-size: .9rem;
+    }
+    .task-guide .task-lab {
+      position: relative;
+      min-width: 0;
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 1.1rem;
+      overflow: hidden;
+    }
+    .task-guide .task-lab :is(code,p,li,legend,label,a) {
+      color: inherit;
+    }
+    .task-guide .task-lab code {
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      overflow-wrap: anywhere;
+    }
+    .task-guide .task-lab :is(p,figure,fieldset,ul) {
+      margin: 0;
+    }
+    .task-guide .lab-heading {
+      font-weight: 780;
+      font-size: 1.25rem;
+      letter-spacing: -.035em;
+    }
+    .task-guide .lab-hint {
+      font-size: .85rem;
+      line-height: 1.5;
+      color: var(--graphite);
+      padding: 0 1.25rem .75rem;
+    }
+    .lab-filters {
+      border: 0;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      padding: .3rem 1.25rem;
+    }
+    .lab-filters legend {
+      float: inline-start;
+      font-size: .8rem;
+      font-weight: 650;
+      padding-inline-end: .55rem;
+    }
+    .lab-filters label {
+      min-block-size: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: .35em;
+      font-size: .9rem;
+      cursor: pointer;
+    }
+    .lab-filters input,.lab-source input {
+      accent-color: #61449c;
+    }
+    .task-guide .lab-output {
+      color: #f7f1ff;
+      padding: 1rem 1.25rem;
+    }
+    .lab-readout {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: .4rem .75rem;
+    }
+    .task-guide .lab-query code {
+      font: 650 1.15rem/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;
+      color: #e6ccff;
+    }
+    .lab-count {
+      display: flex;
+      gap: .5em;
+      align-items: baseline;
+      font-size: .8rem;
+    }
+    .lab-count b {
+      font-size: 1.15rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .task-guide .lab-results {
+      padding: 0;
+      list-style: none;
+    }
+    .task-guide .lab-results li,.task-guide .lab-empty {
+      line-height: 1.6;
+      font-size: .87rem;
+    }
+    .lab-results a {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+    }
+    .lab-notes {
+      padding: .2rem 1.25rem .85rem;
+    }
+    .lab-note {
+      padding: .6rem 0;
+    }
+    .lab-note + .lab-note {
+      border-block-start: 1px solid #cdc6bf;
+    }
+    .task-guide .lab-file {
+      font: 650 .78rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
+      letter-spacing: .02em;
+    }
+    .lab-source {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      min-block-size: 44px;
+      font-size: .96rem;
+      line-height: 1.5;
+      cursor: pointer;
+    }
+    .lab-source input {
+      flex: 0 0 auto;
+      width: 19px;
+      height: 19px;
+      margin: 0;
+    }
+    .task-guide .lab-bullet {
+      padding-inline-start: 1.65rem;
+      color: var(--graphite);
+      font-size: .8rem;
+      line-height: 1.5;
+    }
+    .task-reading {
+      max-inline-size: 67rem;
+      margin: auto;
+    }
+    .task-reading section {
+      padding-block: 2.5rem;
+      border-block-end: 1px solid var(--rule);
+    }
+    .task-reading section h2 {
+      line-height: 1.42;
+      margin: 0 0 .75rem;
+      font-size: clamp(1.4rem,2.5vw,2.05rem);
+    }
+    .task-reading p {
+      margin: .7rem 0;
+    }
+    .task-guide pre code,.task-guide pre,.task-guide code {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .task-guide pre {
+      text-align: start;
+      white-space: pre-wrap;
+    }
+    .task-guide pre code {
+      white-space: pre-wrap;
+    }
+    .task-search-screen {
+      max-inline-size: 24rem;
+      aspect-ratio: 688/410;
+      overflow: hidden;
+      border-radius: .7rem;
+      margin-block: 1.25rem;
+    }
+    .task-guide .task-search-screen img {
+      display: block;
+      width: 297.675%;
+      max-width: none;
+      height: auto;
+    }
+    .task-guide .task-store {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: .65rem 1.2rem;
+      border-radius: .65rem;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .task-guide :focus-visible {
+      outline: 3px solid #ccb8ff;
+      outline-offset: 3px;
+    }
+    .task-lab :is(input,a):focus-visible {
+      outline-color: #653e9e;
+    }
+    .lab-output a:focus-visible {
+      outline-color: #e4cfff;
+    }
+    @media (max-width:780px) {
+      .task-hero {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+        padding-block: 0 1rem;
+      }
+      main.task-guide .task-intro h1 {
+        font-size: clamp(1.95rem,7.3vw,3.1rem);
+      }
+    }
+    .task-guide .task-jumps {
+      margin: 0 auto;
+      max-inline-size: 67rem;
+      padding-block: .35rem;
+      gap: .25rem 1.4rem;
+    }
+    .task-guide .task-jumps a::after {
+      content: "↓";
+      margin-inline-start: .42em;
+      color: #bba5da;
+    }
+    .task-guide .lab-heading {
+      color: var(--ink);
+      margin: 0;
+      line-height: 1.35;
+      padding: 1.15rem 1.25rem .22rem;
+    }
+    .task-guide .lab-hint,.task-guide .lab-static {
+      line-height: 1.55;
+      padding: 0 1.25rem .55rem;
+      color: var(--graphite);
+      font-size: .85rem;
+    }
+    .task-guide .lab-notes {
+      padding-block: 0 .4rem;
+    }
+    main.task-guide .task-intro h1:lang(ja) {
+      font-family: "Hiragino Mincho ProN","Yu Mincho",YuMincho,serif;
+      font-weight: 700;
+      word-break: auto-phrase;
+      letter-spacing: -.05em;
+      line-height: 1.22;
+    }
+    @media (min-width:781px) {
+      main.task-guide .task-intro h1:lang(ja) {
+        max-inline-size: 8em;
+        text-wrap: pretty;
+      }
+      .task-intro::after {
+        content: "";
+        display: block;
+        width: 4.5rem;
+        height: 3px;
+        margin-block-start: 2rem;
+        background: linear-gradient(90deg,#d6c4fa 65%,#65566d 65%);
+      }
+    }
+    .task-guide .lab-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .3rem;
+      padding: .5rem 1.15rem;
+      border-block-start: 1px solid #c8c2ba;
+    }
+    .task-guide .lab-filters legend {
+      float: inline-start;
+      line-height: 44px;
+      color: #49434f;
+    }
+    .lab-filters label {
+      position: relative;
+      justify-content: center;
+      min-inline-size: 4em;
+      padding: 0 .8em;
+      border-radius: 2rem;
+      border: 1px solid #b0a8ad;
+      color: #433c49;
+      font-weight: 650;
+    }
+    .lab-filters label:has(input:checked) {
+      color: #fff8ff;
+      background: #4b395f;
+      border-color: #4b395f;
+    }
+    .lab-filters input {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      opacity: 0;
+    }
+    .lab-filters label:has(input:focus-visible) {
+      outline: 3px solid #70459d;
+      outline-offset: 2px;
+    }
+    @media (forced-colors:active) {
+      .lab-filters label:has(input:checked) {
+        outline: 2px solid SelectedItem;
+      }
+    }
+    .task-guide .task-lab {
+      border: 1px solid #e9dffa;
+      border-block-start: 4px solid #c6a3f2;
+      box-shadow: 0 1rem 3rem #0005;
+    }
+    .task-guide .lab-notes {
+      padding-inline: 1.15rem;
+    }
+    .task-guide .lab-note {
+      margin: 0;
+      padding: .55rem 0;
+    }
+    .task-guide .lab-file {
+      display: flex;
+      align-items: center;
+      gap: .48rem;
+      color: #514958;
+    }
+    .lab-file::before {
+      content: "";
+      width: .62rem;
+      height: .81rem;
+      border: 1.5px solid #766785;
+      border-radius: 1px 3px 1px 1px;
+      background: linear-gradient(225deg,#766785 0 16%,transparent 17%);
+    }
+    .lab-source {
+      border-radius: .3rem;
+    }
+    .lab-source input {
+      inline-size: 22px;
+      block-size: 22px;
+    }
+    .lab-source:has(input:checked) code {
+      text-decoration: line-through;
+      text-decoration-thickness: 1px;
+      text-decoration-color: #73657c;
+    }
+    .task-guide .lab-source:has(input:checked) {
+      color: #5c5068;
+    }
+    .task-guide .lab-source:has(input:focus-visible) {
+      outline: 2px solid #70459d;
+      outline-offset: 1px;
+    }
+    .task-guide .lab-output {
+      border-block-start: 2px solid #b894dc;
+      background: #2b2435;
+    }
+    .task-guide .lab-results a {
+      gap: .5rem;
+      color: #f6ebff;
+      text-decoration: underline;
+      text-underline-offset: .2em;
+    }
+    .lab-results a::before {
+      content: "↗";
+      font-family: system-ui;
+      color: #e0bfff;
+    }
+    .task-guide .lab-empty {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      color: #e8dce9;
+    }
+    @media (prefers-reduced-motion:no-preference) {
+      .lab-source,.lab-filters label {
+        transition: color .14s ease,background-color .14s ease;
+      }
+      .lab-source:active {
+        background: #e5dbea;
+      }
+    }
+    .task-guide .task-reading section {
+      scroll-margin-block-start: 6rem;
+      padding-block: clamp(2rem,4.5vw,4rem);
+    }
+    .task-section-content {
+      min-width: 0;
+    }
+    .task-guide .task-section-content > :first-child {
+      margin-block-start: 0;
+    }
+    .task-guide .task-section-content > :last-child {
+      margin-block-end: 0;
+    }
+    .task-guide .task-reading h2 {
+      text-wrap: pretty;
+      letter-spacing: -.035em;
+    }
+    @media (min-width:881px) {
+      .task-guide .task-reading section {
+        display: grid;
+        grid-template-columns: minmax(0,1fr) minmax(0,2.15fr);
+        gap: clamp(2rem,5vw,5rem);
+      }
+      .task-guide .task-reading h2 {
+        font-size: clamp(1.45rem,2.2vw,1.9rem);
+      }
+    }
+    .task-guide .task-file-example {
+      overflow: hidden;
+      border: 1px solid #4b4158;
+      border-radius: .65rem;
+      background: #18151d;
+      margin: 1.05rem 0;
+    }
+    .task-guide .task-file-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 48px;
+      margin: 0;
+      padding: 0 .85rem;
+      background: #28232f;
+      color: #f0e6ff;
+    }
+    .task-guide .task-file-caption code {
+      padding: 0;
+      background: none;
+      color: inherit;
+      font-size: .87rem;
+    }
+    .task-guide .task-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      min-height: 44px;
+      background: none;
+      border: 0;
+      color: #eadbff;
+      font: inherit;
+      font-size: .87rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .task-copy::before {
+      content: "";
+      inline-size: .65em;
+      block-size: .8em;
+      border: 1.4px solid;
+      border-radius: 1.5px;
+      box-shadow: -2px -2px #28232f,-3px -3px currentColor;
+    }
+    .task-guide .task-file-example pre {
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      color: #f4efef;
+      padding: .85rem;
+      line-height: 1.6;
+    }
+    .task-guide .task-copy-feedback {
+      margin: 0;
+      font-size: .85rem;
+      color: #ead9ff;
+    }
+    .task-copy-feedback span {
+      display: block;
+      padding: 0 .85rem .75rem;
+    }
+    .task-guide .task-evidence-image {
+      max-inline-size: 30rem;
+      margin: 1.25rem 0 0;
+      overflow: hidden;
+      border: 1px solid #51465b;
+      border-radius: .75rem;
+    }
+    .task-guide .task-evidence-image .task-search-screen {
+      margin: 0;
+      max-inline-size: none;
+      border-radius: 0;
+    }
+    .task-guide .task-evidence-image figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0 .85rem;
+      margin: 0;
+      padding: 0 .8rem;
+      color: #d9d2e2;
+      font-size: .81rem;
+    }
+    .task-evidence-image figcaption a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .task-guide .capture-steps {
+      padding-inline-start: 1.7rem;
+      margin-block: 1rem;
+    }
+    .capture-steps li {
+      padding-inline-start: .3rem;
+      margin-block: .65rem;
+      line-height: 1.8;
+    }
+    .capture-steps li::marker {
+      font-weight: 750;
+      color: #dbb8ff;
+    }
+    .task-guide .task-store {
+      gap: .8rem;
+      border: 1px solid #e1d1f3;
+      background: #e5d4f6;
+      color: #251632;
+      font-size: .96rem;
+      line-height: 1.5;
+    }
+    .task-store::after {
+      content: "";
+      width: .48rem;
+      height: .48rem;
+      border-block-start: 2px solid;
+      border-inline-end: 2px solid;
+      transform: rotate(45deg);
+      flex: none;
+    }
+    [dir=rtl] .task-store::after {
+      transform: rotate(-45deg);
+    }
+    #main-content .task-hero > .task-lab {
+      margin: 0;
+    }
+    .task-guide .task-intro .task-lead code {
+      white-space: nowrap;
+    }
+    @media (max-width:780px) {
+      .task-guide .task-hero {
+        gap: 1.25rem;
+      }
+    }
+    .task-guide .lab-results a::before {
+      content: "";
+      width: .7rem;
+      height: .7rem;
+      background: currentColor;
+      clip-path: polygon(0 38%,38% 0,47% 10%,23% 32%,68% 32%,90% 42%,100% 61%,100% 100%,83% 100%,83% 64%,76% 53%,65% 48%,23% 48%,47% 70%,38% 80%);
+    }
+    [dir=rtl] .lab-results a::before {
+      transform: scaleX(-1);
+    }
+    .task-guide .lab-source input {
+      scroll-margin-block: 7rem;
+    }
+    .task-guide .lab-source:has(input:target) {
+      outline: 2px solid #755989;
+      outline-offset: 1px;
+      background-color: #e5dbea;
+    }
+    #main-content .task-search-screen img {
+      width: 297.675%;
+      max-width: none;
+      margin: 0;
+    }
+    .task-guide .task-evidence-image .task-search-screen {
+      direction: ltr;
+    }
+    @media (max-width: 359px) {
+      .task-guide:lang(ar) .lab-filters legend {
+        float: none;
+        inline-size: 100%;
+        line-height: 1.6;
+        padding-block-start: .35rem;
+      }
+    }
   </style>
 <!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
 <link rel="stylesheet" href="/assets/css/site-chrome.css?v=1b96511de3">
@@ -131,59 +739,209 @@
 </nav>
 <main class="task-guide" id="main-content">
   <article>
-    <h1>Obsidian에서 아직 끝내지 않은 할 일 찾기</h1>
+    <header class="task-hero">
+      <div class="task-intro">
+        <a class="task-crumb" href="/ko/blog/">공식 블로그</a>
+        <h1>Obsidian에서 아직 끝내지 않은 할 일 찾기</h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">이 페이지는 일본어 원문을 기계 번역한 것입니다. <a href="/blog/obsidian-unfinished-tasks" hreflang="ja">일본어 원문 보기</a></p>
 
-    <p>어제 적어 둔 할 일을 찾으려면 Obsidian의 보관함 전체 검색에 <code>task-todo:校正</code>을 입력하세요. 예시의 <code>校正</code> 대신 기억나는 단어를 넣으면 날짜를 몰라도 그 단어가 들어간 미완료 작업을 찾을 수 있습니다.</p>
+        <p class="task-lead">보관함의 검색창에 <code>task-todo:校正</code>을 입력하세요. <code>校正</code> 대신 기억나는 단어를 넣으면 언제 적었는지 몰라도 그 단어가 들어간 미완료 작업을 찾을 수 있습니다.</p>
+
+      </div>
+      <figure class="task-lab" data-task-lab>
+        <figcaption class="lab-heading">원래 노트와 검색 결과</figcaption>
+        <p class="lab-hint" data-lab-hint hidden>1번째 줄을 체크하고 검색 결과가 어떻게 바뀌는지 보세요.</p>
+        <noscript><p class="lab-static">아래는 노트 2개와 해당 노트에서 나온 검색 결과의 예시입니다.</p></noscript>
+        <div class="lab-notes">
+          <div class="lab-note">
+            <p class="lab-file"><code>2026-12-09.md</code></p>
+            <label class="lab-source"><input type="checkbox" id="lab-task-cover" autocomplete="off" disabled> <code lang="ja" dir="ltr">扉の見出しを校正する</code></label>
+            <p class="lab-bullet"><code lang="ja" dir="ltr">- 校正の方針は前号と同じ</code></p>
+          </div>
+          <div class="lab-note">
+            <p class="lab-file"><code>2026-12-10.md</code></p>
+            <label class="lab-source"><input type="checkbox" id="lab-task-caption" autocomplete="off" disabled checked> <code lang="ja" dir="ltr">図版の注釈を校正する</code></label>
+          </div>
+        </div>
+        <fieldset class="lab-filters" data-lab-filters disabled>
+          <legend>작업 상태로 검색</legend>
+          <label><input type="radio" name="task-lab-mode" value="todo" checked> 미완료</label>
+          <label><input type="radio" name="task-lab-mode" value="done"> 완료</label>
+        </fieldset>
+        <div class="lab-output">
+          <div class="lab-readout" role="status" aria-live="polite" aria-atomic="true">
+            <div class="lab-query" dir="ltr">
+              <code data-lab-query="todo">task-todo:校正</code>
+              <code data-lab-query="done" hidden>task-done:校正</code>
+            </div>
+            <span class="lab-count"><span>검색 결과</span> <b data-lab-count>1</b></span>
+          </div>
+          <ul class="lab-results">
+            <li data-lab-result="lab-task-cover"><a href="#lab-task-cover"><code lang="ja" dir="ltr">扉の見出しを校正する</code></a></li>
+            <li data-lab-result="lab-task-caption" hidden><a href="#lab-task-caption"><code lang="ja" dir="ltr">図版の注釈を校正する</code></a></li>
+          </ul>
+          <p class="lab-empty" data-lab-empty hidden>조건에 맞는 할 일이 없습니다.</p>
+        </div>
+      </figure>
+    </header>
     <nav class="task-jumps" aria-label="본문 바로가기">
       <a href="#sample">예시 노트로 연습하기</a>
       <a href="#missing">검색 결과에 나오지 않을 때</a>
       <a href="#capture">iPhone에서 입력 형식 설정하기</a>
     </nav>
-    <section id="sample">
-      <h2>2일치 노트로 연습하기</h2>
-      <p>연습용 노트 2개를 만들고 아래 예시를 하나씩 붙여 넣으세요. 기존 노트를 수정할 필요 없이 연습할 수 있습니다.</p>
-      <p><code>2026-12-09.md</code></p>
-      <pre><code>- [ ] 扉の見出しを校正する
+    <div class="task-reading">
+      <section id="sample">
+        <h2>2일치 노트로 연습하기</h2>
+        <div class="task-section-content">
+          <p>연습용 노트 2개를 만들고 아래 예시를 하나씩 붙여 넣으세요. 기존 노트를 수정할 필요 없이 연습할 수 있습니다.</p>
+          <figure class="task-file-example">
+            <figcaption class="task-file-caption"><code id="file-2026-12-09">2026-12-09.md</code>
+              <button class="task-copy" type="button" data-copy hidden aria-labelledby="copy-2026-12-09 file-2026-12-09"><span id="copy-2026-12-09">복사</span></button>
+            </figcaption>
+            <pre tabindex="-1" dir="ltr"><code>- [ ] 扉の見出しを校正する
 - 校正の方針は前号と同じ</code></pre>
-      <p><code>2026-12-10.md</code></p>
-      <pre><code>- [x] 図版の注釈を校正する</code></pre>
-    </section>
-    <section id="search">
-      <h2>아직 체크하지 않은 줄 찾기</h2>
-      <p>Obsidian 왼쪽 사이드바에서 돋보기 모양의 검색을 열고 <code>task-todo:校正</code>을 입력하세요. 여기서는 보관함 전체를 검색합니다. 편집 중인 노트 안에서 찾기를 실행하면 그 노트만 검색합니다.</p>
-      <p>예시에서 검색되는 항목은 전날 노트의 <code>扉の見出しを校正する</code> 한 줄로, 총 1건입니다. 같은 단어가 들어 있어도 방침을 적은 일반 목록 항목과 이미 체크한 삽화 설명 항목은 결과에서 빠집니다. 다른 노트에도 그 단어가 들어간 미완료 작업이 있다면 함께 표시됩니다.</p>
-      <div class="task-search-screen"><img src="/assets/img/obsidian-unfinished-tasks-search.png" width="2048" height="1600" loading="lazy" decoding="async" alt=""></div>
-    </section>
-    <section id="finish">
-      <h2>원래 노트에서 완료 표시하기</h2>
-      <p>검색 결과에서 <code>扉の見出しを校正する</code> 항목을 여세요. 원래 노트에서 해당 줄의 체크 상자를 누르거나 편집 화면에서 <code>- [ ]</code> 표시를 <code>- [x]</code> 표시로 바꾸세요. 이 예시에서 검색되는 미완료 항목은 1개에서 0개로 줄어듭니다.</p>
-      <p>작업 기록은 원래 날짜의 노트에 남습니다. 검색어를 <code>task-done:校正</code>으로 바꾸면 속표지 제목과 삽화 설명을 교정하는 작업 2건이 완료된 것을 확인할 수 있습니다. 다음 날에도 같은 미완료 검색을 열면 전날의 할 일을 다시 옮겨 적을 필요가 없습니다.</p>
-    </section>
-    <section id="missing">
-      <h2>결과가 없으면 단어만 검색하기</h2>
-      <p>먼저 <code>校正</code>만 검색하세요. 해당 줄을 찾았다면 원래 노트를 열어 줄의 시작 부분을 확인하세요. 일반 목록 항목을 할 일로 바꾸려면 반각 하이픈, 공백, 여는 대괄호, 공백, 닫는 대괄호를 차례로 입력한 뒤 한 칸 띄우고 내용을 적으세요.</p>
-      <pre><code>- [ ] 扉の見出しを校正する</code></pre>
-      <p>단어만 입력해도 찾을 수 없다면 노트 2개가 같은 보관함에 있는지, 해당 폴더가 검색 대상에서 제외되어 있는지 확인하세요.</p>
-    </section>
-    <section id="capture">
-      <h2>iPhone에서 추가</h2>
-      <p>외출 중에 적은 할 일도 같은 검색으로 찾으려면 SimpleMemo의 Obsidian 연동 설정에서 저장 위치를 고르세요. 날짜별로 기록하려면 데일리 노트를 선택하세요. Obsidian 쓰기 테스트를 실행한 뒤 Obsidian에서 어느 노트에 추가되었는지 확인하세요.</p>
-      <p>노트에 추가할 내용의 형식 설정을 여세요. iPhone에서 보내는 항목의 삽입 위치를 줄 맨 앞으로 설정하고 체크 상자를 고르세요. 미리보기에서 대괄호가 시각보다 앞에 있는지 확인하세요. 아래는 시각을 함께 넣었을 때의 예시입니다.</p>
-      <pre><code>- [ ] 09:30 次号の表紙を校正する</code></pre>
-      <p>기본 전송 방식에서는 설정한 이메일 주소로도 메모가 발송됩니다. Obsidian에만 저장하는 모드는 Premium 기능입니다. 저장 위치를 고르는 방법은 <a href="/ko/obsidian/">Obsidian 연동 가이드</a>에서 확인하세요.</p>
-      <p>다음부터는 할 일의 내용만 입력해서 보내면 됩니다. 이 설정은 iPhone에서 보내는 메모에 계속 적용됩니다. 일반 메모로 돌아가려면 템플릿을 없음으로 설정하세요.</p>
-      <p><a class="task-store" data-cta-cluster="obsidian" data-cta-placement="bottom" data-cta-variant="v1" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">App Store에서 SimpleMemo 호환성 확인하기</a></p>
-    </section>
-    <section id="evidence">
-      <h2>테스트 환경 및 출처</h2>
-      <p>2026년 12월 11일, macOS용 Obsidian 1.15.1의 일본어 화면에서 새 보관함을 만들고 위 예시 노트 2개만 넣어 확인했습니다. 검색 결과에서 원래 노트를 열어 체크 상자를 누르자 미완료 항목은 0개, 완료 항목은 2개가 되었습니다. 원본 파일에도 완료 상태가 저장된 것을 확인했습니다. 테스트에는 커뮤니티 플러그인을 사용하지 않았습니다.</p>
-      <p>iPhone 설정 단계는 현재 배포 중인 앱의 형식 설정과 제품 가이드를 바탕으로 작성했습니다. 이번에 직접 확인한 동작은 Mac에서 작업을 검색하고 완료로 표시하는 과정입니다.</p>
-      <p><a href="https://obsidian.md/ja/help/plugins/search">Obsidian 도움말 — 검색</a> · <a href="https://obsidian.md/ja/help/syntax">Obsidian 도움말 — 기본 서식 구문</a></p>
-      <p><a href="/ko/about/">SimpleMemo Developer</a> · <time datetime="2026-12-11">2026년 12월 11일</time></p>
-    </section>
+            <p class="task-copy-feedback" role="status" aria-live="polite" aria-atomic="true"><span data-copy-success hidden>노트 본문을 복사했습니다.</span><span data-copy-manual hidden>노트 본문을 선택한 뒤 기기의 복사 기능을 사용하세요.</span></p>
+          </figure>
+          <figure class="task-file-example">
+            <figcaption class="task-file-caption"><code id="file-2026-12-10">2026-12-10.md</code>
+              <button class="task-copy" type="button" data-copy hidden aria-labelledby="copy-2026-12-10 file-2026-12-10"><span id="copy-2026-12-10">복사</span></button>
+            </figcaption>
+            <pre tabindex="-1" dir="ltr"><code>- [x] 図版の注釈を校正する</code></pre>
+            <p class="task-copy-feedback" role="status" aria-live="polite" aria-atomic="true"><span data-copy-success hidden>노트 본문을 복사했습니다.</span><span data-copy-manual hidden>노트 본문을 선택한 뒤 기기의 복사 기능을 사용하세요.</span></p>
+          </figure>
+        </div>
+      </section>
+      <section id="search">
+        <h2>아직 체크하지 않은 줄 찾기</h2>
+        <div class="task-section-content">
+          <p>Obsidian 왼쪽 사이드바에서 돋보기 모양의 검색을 열고 <code>task-todo:校正</code>을 입력하세요. 여기서는 보관함 전체를 검색합니다. 편집 중인 노트 안에서 찾기를 실행하면 그 노트만 검색합니다.</p>
+          <p>예시에서 검색되는 항목은 전날 노트의 <code>扉の見出しを校正する</code> 한 줄로, 총 1건입니다. 같은 단어가 들어 있어도 방침을 적은 일반 목록 항목과 이미 체크한 삽화 설명 항목은 결과에서 빠집니다. 다른 노트에도 그 단어가 들어간 미완료 작업이 있다면 함께 표시됩니다.</p>
+          <figure class="task-evidence-image"><div class="task-search-screen"><img src="/assets/img/obsidian-unfinished-tasks-search.png" width="2048" height="1600" loading="lazy" decoding="async" alt=""></div><figcaption><span>Obsidian 1.15.1 · macOS</span><a href="/assets/img/obsidian-unfinished-tasks-search.png">원본 크기로 보기</a></figcaption></figure>
+        </div>
+      </section>
+      <section id="finish">
+        <h2>원래 노트에서 완료 표시하기</h2>
+        <div class="task-section-content">
+          <p>검색 결과에서 <code>扉の見出しを校正する</code> 항목을 여세요. 원래 노트에서 해당 줄의 체크 상자를 누르거나 편집 화면에서 <code>- [ ]</code> 표시를 <code>- [x]</code> 표시로 바꾸세요. 이 예시에서 검색되는 미완료 항목은 1개에서 0개로 줄어듭니다.</p>
+          <p>작업 기록은 원래 날짜의 노트에 남습니다. 검색어를 <code>task-done:校正</code>으로 바꾸면 속표지 제목과 삽화 설명을 교정하는 작업 2건이 완료된 것을 확인할 수 있습니다. 다음 날에도 같은 미완료 검색을 열면 전날의 할 일을 다시 옮겨 적을 필요가 없습니다.</p>
+        </div>
+      </section>
+      <section id="missing">
+        <h2>결과가 없으면 단어만 검색하기</h2>
+        <div class="task-section-content">
+          <p>먼저 <code>校正</code>만 검색하세요. 해당 줄을 찾았다면 원래 노트를 열어 줄의 시작 부분을 확인하세요. 일반 목록 항목을 할 일로 바꾸려면 반각 하이픈, 공백, 여는 대괄호, 공백, 닫는 대괄호를 차례로 입력한 뒤 한 칸 띄우고 내용을 적으세요.</p>
+          <pre><code>- [ ] 扉の見出しを校正する</code></pre>
+          <p>단어만 입력해도 찾을 수 없다면 노트 2개가 같은 보관함에 있는지, 해당 폴더가 검색 대상에서 제외되어 있는지 확인하세요.</p>
+        </div>
+      </section>
+      <section id="capture">
+        <h2>iPhone에서 추가</h2>
+        <div class="task-section-content">
+          <p>외출 중에 생각난 할 일도 SimpleMemo에서 같은 형식으로 추가할 수 있습니다.</p>
+          <ol class="capture-steps">
+            <li>SimpleMemo의 Obsidian 연동 설정에서 저장 위치를 선택하세요. 날짜별로 기록하려면 데일리 노트를 선택한 뒤 Obsidian 쓰기 테스트를 실행하세요. Obsidian에서 어느 노트에 추가되었는지 확인하세요.</li>
+            <li>노트에 추가할 내용의 형식 설정을 여세요. iPhone에서 보내는 항목의 삽입 위치를 줄 맨 앞으로 설정하고 체크 상자를 고르세요.</li>
+            <li>미리보기에서 대괄호가 시각보다 앞에 있는지 확인하세요. 시각을 함께 넣으면 아래와 같이 표시됩니다.</li>
+          </ol>
+          <pre><code>- [ ] 09:30 次号の表紙を校正する</code></pre>
+          <p>기본 전송 방식에서는 설정한 이메일 주소로도 메모가 발송됩니다. Obsidian에만 저장하는 모드는 Premium 기능입니다. 저장 위치를 고르는 방법은 <a href="/ko/obsidian/">Obsidian 연동 가이드</a>에서 확인하세요.</p>
+          <p>다음부터는 할 일의 내용만 입력해서 보내면 됩니다. 이 설정은 iPhone에서 보내는 메모에 계속 적용됩니다. 일반 메모로 돌아가려면 템플릿을 없음으로 설정하세요.</p>
+          <p><a class="task-store" data-cta-cluster="obsidian" data-cta-placement="bottom" data-cta-variant="v1" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">App Store에서 SimpleMemo 호환성 확인하기</a></p>
+        </div>
+      </section>
+      <section id="evidence">
+        <h2>테스트 환경 및 출처</h2>
+        <div class="task-section-content">
+          <p>2026년 12월 11일, macOS용 Obsidian 1.15.1의 일본어 화면에서 새 보관함을 만들고 위 예시 노트 2개만 넣어 확인했습니다. 검색 결과에서 원래 노트를 열어 체크 상자를 누르자 미완료 항목은 0개, 완료 항목은 2개가 되었습니다. 원본 파일에도 완료 상태가 저장된 것을 확인했습니다. 테스트에는 커뮤니티 플러그인을 사용하지 않았습니다.</p>
+          <p>iPhone 설정 단계는 현재 배포 중인 앱의 형식 설정과 제품 가이드를 바탕으로 작성했습니다. 이번에 직접 확인한 동작은 Mac에서 작업을 검색하고 완료로 표시하는 과정입니다.</p>
+          <p><a href="https://obsidian.md/ja/help/plugins/search">Obsidian 도움말 — 검색</a> · <a href="https://obsidian.md/ja/help/syntax">Obsidian 도움말 — 기본 서식 구문</a></p>
+          <p><a href="/ko/about/">SimpleMemo Developer</a> · <time datetime="2026-12-11">2026년 12월 11일</time></p>
+        </div>
+      </section>
+    </div>
   </article>
 </main>
+<script>
+// Enhance the static two-note example. Each checkbox belongs to its source note.
+(() => {
+  const lab = document.querySelector('[data-task-lab]');
+  if (!lab) return;
+
+  const filters = lab.querySelector('[data-lab-filters]');
+  const results = Array.from(lab.querySelectorAll('[data-lab-result]'), row => ({
+    row,
+    source: document.getElementById(row.dataset.labResult),
+  }));
+  const queries = lab.querySelectorAll('[data-lab-query]');
+  const count = lab.querySelector('[data-lab-count]');
+  const empty = lab.querySelector('[data-lab-empty]');
+  const hint = lab.querySelector('[data-lab-hint]');
+  if (!filters || !count || !empty || !hint || !results.every(item => item.source)) return;
+
+  function render() {
+    const mode = filters.querySelector('input:checked').value;
+    let matches = 0;
+    for (const {row, source} of results) {
+      const visible = source.checked === (mode === 'done');
+      row.hidden = !visible;
+      if (visible) matches += 1;
+    }
+    for (const query of queries) query.hidden = query.dataset.labQuery !== mode;
+    count.textContent = matches.toLocaleString(document.documentElement.lang);
+    empty.hidden = matches !== 0;
+  }
+
+  const readout = lab.querySelector('.lab-readout');
+  const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  let feedback;
+  lab.addEventListener('change', () => {
+    render();
+    if (!readout || !motion.matches || !readout.animate) return;
+    if (feedback) feedback.cancel();
+    feedback = readout.animate(
+      [{transform:'translateY(3px)',opacity:.78}, {transform:'translateY(0)',opacity:1}],
+      {duration:180,easing:'ease-out'}
+    );
+  });
+  filters.disabled = false;
+  for (const {source} of results) source.disabled = false;
+  hint.hidden = false;
+  render();
+})();
+// The filename and the copy controls are outside the Markdown selection.
+(() => {
+  let latestCopy = 0;
+  for (const figure of document.querySelectorAll('.task-file-example')) {
+    const button = figure.querySelector('[data-copy]');
+    const code = figure.querySelector('pre > code');
+    const success = figure.querySelector('[data-copy-success]');
+    const manual = figure.querySelector('[data-copy-manual]');
+    if (!button || !code || !success || !manual) continue;
+
+    button.addEventListener('click', async () => {
+      const request = ++latestCopy;
+      success.hidden = true;
+      manual.hidden = true;
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        if (request === latestCopy) success.hidden = false;
+      } catch {
+        if (request !== latestCopy) return;
+        const selection = window.getSelection();
+        if (selection) {
+          code.parentElement.focus({preventScroll: true});
+          const range = new Range();
+          range.selectNodeContents(code);
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+        manual.hidden = false;
+      }
+    });
+    button.hidden = false;
+  }
+})();
+</script>
 <footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="ko" dir="ltr"><a class="site-brand" href="/ko/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>Obsidian 연동</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">작은 메모, 다음 한 걸음.</p><p class="site-footer-description">iPhone에서 Obsidian과 이메일로 메모를 보내세요.</p></div></div><!-- /site-chrome:intro --><div class="container"><nav aria-label="푸터 탐색 메뉴" class="footer__nav capture-footer-wide">
 <div class="footer__col">
 <p class="footer__col-title">프로덕트</p>
