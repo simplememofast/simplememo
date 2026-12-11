@@ -48,6 +48,20 @@ RENDERED = re.compile(
     r'<noscript><link rel="stylesheet" href="\1"></noscript>'
 )
 
+# Safari has no scroll anchoring: on a cold visit to page#section it scrolls to the
+# target while only the first-paint rules apply, and the target can end up off screen
+# once the full stylesheets apply (seen in WebKit, 2026-12-11). Stylesheets delay the
+# window load event, so at load the layout is final: scroll to the target again unless
+# the reader has already scrolled or the hash has changed. No-op without a hash.
+FRAGMENT = (
+    '<script data-critical-css-fragment>(function(){var h=location.hash,m=0;if(!h)return;'
+    'function u(){m=1}["wheel","touchstart","keydown","mousedown"].forEach(function(e){addEventListener(e,u,{once:true,passive:true})});'
+    'addEventListener("load",function(){var t;try{t=document.getElementById(decodeURIComponent(h.slice(1)))}catch(e){}'
+    'if(t&&!m&&location.hash===h)t.scrollIntoView({behavior:"instant"})})})()</script>\n'
+)
+
+FRAGMENT_ANY = re.compile(r'<script data-critical-css-fragment>[^<]*</script>\n')
+
 
 @lru_cache(maxsize=4)
 def _manifest(root):
@@ -78,6 +92,7 @@ def normalize(source, route=None, root=ROOT):
     """Restore canonical blocking links. Works for any route, listed or not."""
     if ATTR not in source:
         return source
+    source = FRAGMENT_ANY.sub('', source, count=1)
     source = RENDERED.sub(lambda m: f'<link rel="stylesheet" href="{m[1]}">', source)
     if ATTR in source:
         raise ValueError(f'{route}: modified first-paint CSS block; restore it or regenerate')
@@ -115,6 +130,9 @@ def apply(source, route, root=ROOT):
                     f'<link rel="stylesheet" href="{href}" media="print" onload="this.media=\'all\'">'
                     f'<noscript><link rel="stylesheet" href="{href}"></noscript>')
         source = source.replace(tag, rendered, 1)
+    if ATTR in source:
+        head, rest = source.split('</head>', 1)
+        source = head + FRAGMENT + '</head>' + rest
     return source
 
 

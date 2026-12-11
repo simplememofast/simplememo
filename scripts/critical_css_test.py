@@ -49,6 +49,20 @@ class FirstPaintCss(unittest.TestCase):
         self.assertEqual(cc.normalize(out, 'p.html', self.root), self.page)
         self.assertEqual(cc.apply(out, 'p.html', self.root), out)
 
+    def test_fragment_rescroll_is_added_once_and_removed(self):
+        out = cc.apply(self.page, 'p.html', self.root)
+        self.assertEqual(out.count('data-critical-css-fragment'), 1)
+        self.assertIn(cc.FRAGMENT + '</head>', out)
+        self.assertNotIn('data-critical-css-fragment', cc.normalize(out, 'p.html', self.root))
+        fallback = cc.apply(self.page, 'other.html', self.root)
+        self.assertNotIn('data-critical-css-fragment', fallback)
+
+    def test_edited_fragment_script_is_replaced_by_the_reviewed_one(self):
+        out = cc.apply(self.page, 'p.html', self.root)
+        edited = out.replace('scrollIntoView(', 'scrollTo(')
+        self.assertEqual(cc.normalize(edited, 'p.html', self.root), self.page)
+        self.assertEqual(cc.apply(edited, 'p.html', self.root), out)
+
     def test_unlisted_route_is_unchanged(self):
         self.assertEqual(cc.apply(self.page, 'other.html', self.root), self.page)
 
