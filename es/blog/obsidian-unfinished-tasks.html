@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script type="text/plain" data-ga4="lang-path-4"></script>
+  <title>Cómo encontrar tareas pendientes en Obsidian aunque estén en notas de distintos días</title>
+  <meta name="description" content="Encuentra las tareas de la nota de ayer con la búsqueda integrada de Obsidian. Practica con notas de 2 días, marca una tarea como completada y configura el iPhone para añadir otras con el mismo formato. Comprobamos en pantalla que, al marcar la casilla en la línea original, esta desaparecía de la búsqueda de tareas pendientes y aparecía en la de completadas.">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#070b14">
+  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/blog/obsidian-unfinished-tasks">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Cómo encontrar tareas pendientes en Obsidian aunque estén en notas de distintos días">
+  <meta property="og:description" content="Encuentra las tareas de la nota de ayer con la búsqueda integrada de Obsidian. Practica con notas de 2 días, marca una tarea como completada y configura el iPhone para añadir otras con el mismo formato.">
+  <meta property="og:url" content="https://simplememofast.com/es/blog/obsidian-unfinished-tasks">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Simple Memo - for Obsidian">
+  <meta property="og:image" content="https://simplememofast.com/assets/img/og/blog-obsidian-unfinished-tasks.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-11T00:00:00+09:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cómo encontrar tareas pendientes en Obsidian aunque estén en notas de distintos días">
+  <meta name="twitter:description" content="Encuentra las tareas de la nota de ayer con la búsqueda integrada de Obsidian. Practica con notas de 2 días, marca una tarea como completada y configura el iPhone para añadir otras con el mismo formato.">
+  <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/blog-obsidian-unfinished-tasks.png">
+  <link rel="icon" href="/favicon.ico">
+  <!-- i18n: managed by scripts/normalize_i18n_head.py -->
+  <link rel="canonical" href="https://simplememofast.com/es/blog/obsidian-unfinished-tasks">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": "https://simplememofast.com/es/blog/obsidian-unfinished-tasks#article",
+  "url": "https://simplememofast.com/es/blog/obsidian-unfinished-tasks",
+  "mainEntityOfPage": "https://simplememofast.com/es/blog/obsidian-unfinished-tasks",
+  "inLanguage": "es",
+  "headline": "Cómo encontrar tareas pendientes en Obsidian aunque estén en notas de distintos días",
+  "description": "Encuentra las tareas de la nota de ayer con la búsqueda integrada de Obsidian. Practica con notas de 2 días, marca una tarea como completada y configura el iPhone para añadir otras con el mismo formato.",
+  "datePublished": "2026-12-11",
+  "dateModified": "2026-12-11",
+  "author": {
+    "@type": "Person",
+    "name": "SimpleMemo Developer",
+    "url": "https://simplememofast.com/about/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://simplememofast.com/#organization",
+    "name": "SimpleMemo"
+  },
+  "image": "https://simplememofast.com/assets/img/og/blog-obsidian-unfinished-tasks.png"
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Inicio",
+      "item": "https://simplememofast.com/es/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://simplememofast.com/es/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Cómo encontrar tareas pendientes en Obsidian aunque estén en notas de distintos días",
+      "item": "https://simplememofast.com/es/blog/obsidian-unfinished-tasks"
+    }
+  ]
+}</script>
+  <link rel="stylesheet" href="/assets/css/safety-net.css?v=b380c7e070">
+<link rel="stylesheet" href="/assets/css/capture-editorial.css?v=c5d88c68f2">
+<link rel="stylesheet" href="/assets/css/capture-content.css?v=308eef75be">
+<link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b">
+
+  <style>
+    .task-guide {max-width:52rem;margin:auto;padding:2rem 1.25rem 4rem}
+    main.task-guide > article {max-inline-size:46rem;margin-inline:auto}
+    .task-search-screen {max-inline-size:24rem;aspect-ratio:688/410;overflow:hidden;border-radius:.65rem;margin-block:1.2rem}
+    .task-guide .task-search-screen img {display:block;width:297.675%;max-width:none;height:auto}
+    main.task-guide h1 {text-wrap:balance;font-size:clamp(1.85rem,4.2vw,3.25rem);line-height:1.32;letter-spacing:-.025em}
+    .task-guide h2 {font-size:clamp(1.3rem,2.4vw,1.85rem);line-height:1.45}
+    .task-guide p,.task-guide li {line-height:1.85}
+    .task-guide section {border-block-start:1px solid var(--border,#394355);margin-block-start:2rem;padding-block-start:1.2rem}
+    .task-guide p {margin-block:.75rem}
+    .task-guide pre {border-inline-start:3px solid #45d3c5;background:#111b2c;color:#edf5ff;padding:.85rem 1rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem;line-height:1.7}
+    .task-guide a {color:inherit;text-underline-offset:.2em}
+    .task-guide :focus-visible {outline:3px solid #66dbca;outline-offset:3px}
+    .task-guide section {scroll-margin-top:5rem}
+    .task-jumps {display:flex;flex-wrap:wrap;gap:.45rem;margin-block:1.4rem}
+    .task-jumps a,.task-store {display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px;padding:.45rem .85rem;border:1px solid currentColor;border-radius:.6rem;font-weight:650}
+    .task-guide .task-store {color:#092627;background:#91ecde;text-decoration:none}
+    @media (prefers-reduced-motion:no-preference) {
+      .task-guide .task-jumps a {transition:background-color .16s ease}
+      .task-jumps a:hover {background:rgba(80,190,182,.14)}
+    }
+    .task-guide code {font-family:ui-monospace,monospace;color:inherit}
+    .task-guide pre,.task-guide code {direction:ltr;unicode-bidi:isolate}
+    .task-guide pre {text-align:start}
+  </style>
+<!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
+<link rel="stylesheet" href="/assets/css/site-chrome.css?v=1b96511de3">
+<script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
+</head>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<nav aria-label="Navegación principal" class="global-nav" data-site-header="">
+<div class="global-nav__inner">
+<a class="global-nav__logo site-brand" href="/es/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>para Obsidian</small><strong>Simple Memo</strong></span></a>
+<!-- site-chrome:quick --><div class="site-quick-links"><a href="/es/guides/">Guías</a><a href="/es/use-cases/">Casos de uso</a><a href="/es/vs/">Comparar</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks">
+<li><a href="/es/guides/">Guías</a></li>
+<li><a href="/es/use-cases/">Casos de uso</a></li>
+<li><a href="/es/vs/">Comparar</a></li>
+<li><a href="/es/methods/"><span>Método</span></a></li>
+<li><a href="/es/blog/"><span>Blog</span></a></li>
+<li><a href="/es/glossary/"><span>Glosario</span></a></li>
+<li><a href="/es/faq">Preguntas frecuentes</a></li>
+<li><a href="/es/about/">Sobre el desarrollador</a></li>
+<li><a href="/es/devlog/">Registro de desarrollo</a></li>
+<li class="nav-cta-mobile"><a data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8"><span>Descargar</span></a></li>
+</ul>
+<div class="global-nav__actions"><details class="site-languages"><summary aria-label="Español · Elegir idioma"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>ES</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="es" dir="ltr"><p class="site-language-title">Elegir idioma</p><div class="site-language-grid"><a href="/blog/obsidian-unfinished-tasks" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/blog/obsidian-unfinished-tasks" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/blog/obsidian-unfinished-tasks" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh-Hant/blog/obsidian-unfinished-tasks" hreflang="zh-Hant" data-site-locale="zh-Hant"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ko/blog/obsidian-unfinished-tasks" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="es" aria-current="page"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/pt-BR/blog/obsidian-unfinished-tasks" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/blog/obsidian-unfinished-tasks" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/blog/obsidian-unfinished-tasks" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/blog/obsidian-unfinished-tasks" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details>
+<a class="global-nav__cta" data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">Descargar</a>
+<button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="Menú"><span>Menú</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button>
+</div>
+</div>
+</nav>
+<main class="task-guide" id="main-content">
+  <article>
+    <h1>Cómo encontrar tareas pendientes en Obsidian</h1>
+<p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Esta página es una traducción automática del original en japonés. <a href="/blog/obsidian-unfinished-tasks" hreflang="ja">Leer el original en japonés</a></p>
+
+    <p>Para recuperar una tarea que anotaste ayer, escribe <code>task-todo:校正</code> en la búsqueda de toda la bóveda de Obsidian. Sustituye <code>校正</code> por una palabra que recuerdes. Así podrás encontrar las tareas pendientes que la contengan aunque hayas olvidado la fecha.</p>
+    <nav class="task-jumps" aria-label="En este artículo">
+      <a href="#sample">Probar con las notas de ejemplo</a>
+      <a href="#missing">Si no encuentras la tarea</a>
+      <a href="#capture">Configurar el formato en el iPhone</a>
+    </nav>
+    <section id="sample">
+      <h2>Prueba con notas de 2 días</h2>
+      <p>Crea 2 notas de prueba y pega un ejemplo en cada una. Así podrás practicar sin modificar tus notas actuales.</p>
+      <p><code>2026-12-09.md</code></p>
+      <pre><code>- [ ] 扉の見出しを校正する
+- 校正の方針は前号と同じ</code></pre>
+      <p><code>2026-12-10.md</code></p>
+      <pre><code>- [x] 図版の注釈を校正する</code></pre>
+    </section>
+    <section id="search">
+      <h2>Busca las líneas pendientes</h2>
+      <p>En la barra lateral izquierda de Obsidian, pulsa la lupa para abrir la búsqueda y escribe <code>task-todo:校正</code>. Esta búsqueda abarca toda la bóveda. La búsqueda dentro de la nota abierta solo examina esa nota.</p>
+      <p>En este ejemplo aparece 1 línea de la nota del día anterior, <code>扉の見出しを校正する</code>. Aunque contienen la misma palabra, se excluyen la viñeta sobre el criterio de revisión y la línea de la ilustración, que ya está marcada. Si hay tareas pendientes con la misma palabra en otras notas, también aparecerán.</p>
+      <div class="task-search-screen"><img src="/assets/img/obsidian-unfinished-tasks-search.png" width="2048" height="1600" loading="lazy" decoding="async" alt=""></div>
+    </section>
+    <section id="finish">
+      <h2>Marca la casilla en la nota original</h2>
+      <p>Abre <code>扉の見出しを校正する</code> desde los resultados. Marca la casilla en la nota original o cambia <code>- [ ]</code> por <code>- [x]</code> al editarla. En este ejemplo, las líneas que devuelve la búsqueda de tareas pendientes pasan de 1 a 0.</p>
+      <p>La tarea queda registrada en la fecha original. Cambia la búsqueda a <code>task-done:校正</code> y verás 2 resultados, el título de la portadilla y la anotación de la ilustración. Al día siguiente puedes volver a buscar las tareas pendientes sin tener que copiarlas a otra nota.</p>
+    </section>
+    <section id="missing">
+      <h2>Si no encuentras la tarea, busca solo la palabra</h2>
+      <p>Primero busca solo <code>校正</code>. Si encuentras la línea, mira cómo empieza en la nota original. Para convertir una viñeta en tarea, escribe un guion, un espacio, dos corchetes con un espacio dentro y otro espacio antes del texto. Usa los caracteres normales del teclado.</p>
+      <pre><code>- [ ] 扉の見出しを校正する</code></pre>
+      <p>Si tampoco encuentras la palabra, comprueba que las 2 notas estén en la misma bóveda y que sus carpetas no estén excluidas de la búsqueda.</p>
+    </section>
+    <section id="capture">
+      <h2>Añadir desde iPhone</h2>
+      <p>Para que la búsqueda incluya también las tareas que anotes fuera de casa, elige dónde guardarlas en la integración de SimpleMemo con Obsidian. Para guardarlas por fecha, elige la nota diaria, pulsa «Probar escritura en Obsidian» y comprueba en Obsidian dónde se añadió el texto.</p>
+      <p>Abre los ajustes de formato del texto que se añade a la nota. En los ajustes de envío desde el iPhone, selecciona la casilla de verificación y colócala al principio de la línea. Comprueba en la vista previa que los corchetes quedan antes de la hora. El ejemplo incluye la hora.</p>
+      <pre><code>- [ ] 09:30 次号の表紙を校正する</code></pre>
+      <p>Con el envío normal, la nota llega también a la dirección de correo que hayas configurado. El modo que guarda la nota solo en Obsidian requiere Premium. Consulta la <a href="/es/obsidian/">guía de integración con Obsidian</a> para elegir el destino.</p>
+      <p>A partir de entonces basta con escribir la tarea y enviarla. El formato se seguirá aplicando a las notas que envíes desde el iPhone. Para volver a enviar notas normales, selecciona la opción sin plantilla.</p>
+      <p><a class="task-store" data-cta-cluster="obsidian" data-cta-placement="bottom" data-cta-variant="v1" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">Consulta en App Store los requisitos de SimpleMemo</a></p>
+    </section>
+    <section id="evidence">
+      <h2>Entorno de prueba y fuentes</h2>
+      <p>El 11/12/2026 hicimos la prueba en Obsidian 1.15.1 para macOS, con la interfaz en japonés y una bóveda nueva que contenía solo las 2 notas de ejemplo. Abrimos la nota desde los resultados y marcamos la casilla original. Comprobamos que quedaban 0 tareas pendientes y 2 completadas y que la marca se había guardado en el archivo original. La prueba se hizo sin complementos de la comunidad.</p>
+      <p>Los pasos para el iPhone se basan en los ajustes de formato de la aplicación publicada y en la guía del producto. Probamos la búsqueda y el marcado de las tareas en el Mac.</p>
+      <p><a href="https://obsidian.md/ja/help/plugins/search">Ayuda de Obsidian sobre la búsqueda</a> · <a href="https://obsidian.md/ja/help/syntax">Ayuda de Obsidian sobre la sintaxis básica de formato</a></p>
+      <p><a href="/es/about/">SimpleMemo Developer</a> · <time datetime="2026-12-11">11/12/2026</time></p>
+    </section>
+  </article>
+</main>
+<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="es" dir="ltr"><a class="site-brand" href="/es/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>para Obsidian</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">Una pequeña nota. Un paso más.</p><p class="site-footer-description">Envía notas desde tu iPhone a Obsidian y por correo electrónico.</p></div></div><!-- /site-chrome:intro --><div class="container"><nav aria-label="Navegación del pie de página" class="footer__nav capture-footer-wide">
+<div class="footer__col">
+<p class="footer__col-title">Producto</p>
+<a class="footer__link" href="/es/download/">Descargar</a>
+<a class="footer__link" href="/es/">Inicio</a>
+<a class="footer__link" href="/es/use-cases/">Casos de uso</a>
+<a class="footer__link" href="/es/guides/">Guías</a>
+</div>
+<div class="footer__col">
+<p class="footer__col-title">Comparar y cambiar</p>
+<a class="footer__link" href="/es/captio-alternative/"><span>Alternativas a Captio</span></a>
+<a class="footer__link" href="/es/note-to-email/">Notas por correo</a>
+<a class="footer__link" href="/es/vs/">Comparar</a>
+</div>
+<div class="footer__col">
+<p class="footer__col-title">Lecturas</p>
+<a class="footer__link" href="/es/blog/"><span>Blog</span></a>
+</div>
+<div class="footer__col">
+<p class="footer__col-title">Soporte</p>
+<a class="footer__link" href="/es/roadmap/">Hoja de ruta pública</a>
+<a class="footer__link" href="/es/devlog/">Registro de desarrollo</a>
+<a class="footer__link" href="/es/about/">Sobre el desarrollador</a>
+<a class="footer__link" href="/es/faq">Preguntas frecuentes</a>
+<a class="footer__link" href="/es/privacy">Privacidad</a>
+<a class="footer__link" href="/es/contact">Contacto</a>
+</div>
+</nav><p class="footer__copyright"> © 2026 Simple Memo - for Obsidian / Operado por YURIKA, K.K.</p></div></footer>
+  <script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
+</body>
+</html>
