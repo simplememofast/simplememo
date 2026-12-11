@@ -4,8 +4,21 @@
 
   const header = document.querySelector('.global-nav[data-site-header]');
   const title = document.querySelector('main h1');
-  if (header && title && header.querySelector('.global-nav__cta[data-cta-placement="nav"]') &&
-      !document.querySelector('.sticky-cta, .floating-cta')) {
+  const install = header?.querySelector('.global-nav__cta[data-cta-placement="nav"]');
+  if (install && title && !document.querySelector('.sticky-cta, .floating-cta, .lpr-sticky-cta')) {
+    const languages = install.previousElementSibling;
+    if (languages?.matches('.site-languages')) {
+      const compact = matchMedia('(max-width: 767px)');
+      const alignControls = () => {
+        const [first, second] = compact.matches ? [install, languages] : [languages, install];
+        if (first.nextElementSibling === second) return;
+        if (first.matches(':focus-within')) first.after(second);
+        else second.before(first);
+      };
+      alignControls();
+      compact.addEventListener('change', alignControls);
+    }
+
     const reading = new IntersectionObserver(([entry]) => {
       header.toggleAttribute('data-reading', !entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
     });
