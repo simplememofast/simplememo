@@ -53,7 +53,7 @@ test('editorial control preserves all copy and scripts; deferral is explicitly n
  const css=fs.readFileSync(root+'assets/css/home-editorial.css','utf8');
  assert.equal(controlDocument(html,'index.html'),html);
  assert.doesNotThrow(()=>assertEditorialSectionPolicy(css));
- assert.throws(()=>controlDocument(html.replace('sm-editorial','legacy-home'),'index.html'),/exactly one/);
+ assert.throws(()=>controlDocument(html.replace('<body class="sm-editorial"','<body class="legacy-home"'),'index.html'),/exactly one/);
  assert.throws(()=>controlDocument(html.replace('home-editorial.css?v=','missing.css?v='),'index.html'),/reviewed external/);
  assert.throws(()=>controlDocument(html+'/* Progressive enhancement only: native search, focus and print keep full content. */','index.html'),/legacy deferral/);
 });
