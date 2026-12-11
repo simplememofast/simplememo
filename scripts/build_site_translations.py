@@ -19,6 +19,7 @@ from urllib.parse import parse_qs, urljoin, urlsplit, urlunsplit
 from localization_registry import ROOT, groups, page_url, localized_fragment, indexed
 from site_translation_units import collect, collect_extra, prepare_source, source_language, examples_for, Parser, all_nodes
 from site_translation_validation import render
+from editorial_titles import translation_source, localized_title
 from json_script import json_for_script
 from route_delivery_source import normalize_source as normalize_route_delivery
 from site_translation_dynamic import bindings, locale_assets, inline_code, initial_demo_note
@@ -42,7 +43,7 @@ def source_units(file, locale):
     # their audited wrappers before extraction so catalogs and other locales
     # retain their original prose/markup; each output receives its own plan.
     source = normalize_search_css((ROOT / file).read_text(), file)
-    source = strip_template_webp(source, file)
+    source = translation_source(strip_template_webp(source, file), file)
     source = strip_editorial_links(normalize_route_delivery(source, file), file)
     examples = examples_for(file) + literal_filenames(source, file, ROOT)
     prepared = prepare_source(source, locale, file)
@@ -187,7 +188,7 @@ def selftest():
     import unittest
     suite = unittest.defaultTestLoader.loadTestsFromNames([
         'site_translation_validation_test', 'site_translation_pipeline_test',
-        'editorial_internal_links_test', 'route_delivery_source_test'])
+        'editorial_internal_links_test', 'editorial_titles_test', 'route_delivery_source_test'])
     class TemplatePictureTests(unittest.TestCase):
         def test_wrap_only_actual_png_image_on_registered_template_page(self):
             route = 'en/obsidian/templates/index.html'
@@ -413,7 +414,7 @@ def translate_document(group, locale, catalog, routes, script_paths=None, dynami
         CONSTANTS['copyrightLine'] if locale == 'ja' else CONSTANTS['copyrightLineEn'])
     source = re.sub(r'((?:©|&copy;)\s?2026[^<\n]{0,200})(?=</p>|\n|</div>)',
                     lambda match: html.escape(copyright_line, quote=False), source)
-    return source
+    return localized_title(source, file)
 
 
 
