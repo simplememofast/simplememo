@@ -97,6 +97,11 @@ HERO_PRELOAD = frozenset({
     'zh-Hant/obsidian/properties/index.html', 'obsidian/troubleshooting/slow-startup/index.html',
     'obsidian/compare/anytype/index.html', 'obsidian/plugins/quickadd/index.html',
     'obsidian/import/index.html',
+    # Screenshot pages that gained first-paint CSS together with the preload
+    # (cold -180 to -450 ms, warm -80 to -360 ms against blocking stylesheets).
+    'obsidian/templates/index.html', 'ko/obsidian/templates/index.html',
+    'zh-Hant/obsidian/templates/index.html', 'zh-Hant/obsidian/canvas/index.html',
+    'zh-Hant/obsidian/graph-view/index.html', 'zh/obsidian/plugins/quickadd/index.html',
 })
 HERO = re.compile(r'<picture><source type="image/webp" srcset="(/assets/img/[^"\s,<>]+\.webp)">'
                   r'<img\b[^>]*\bfetchpriority="high"')
