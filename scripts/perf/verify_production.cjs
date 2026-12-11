@@ -233,6 +233,11 @@ async function main() {
   const deadline = Date.now() + (required ? 240000 : 0);
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   try {
+    // A manual PageSpeed audit can inspect the live Obsidian page independently
+    // of whether this branch has been released. Keep homepage verification intact.
+    if (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch') {
+      await require('./obsidian_mobile.cjs').auditMobile(browser, ORIGIN, output);
+    }
     while (true) {
       let receipt;
       try { receipt = await observe(browser, output); }
