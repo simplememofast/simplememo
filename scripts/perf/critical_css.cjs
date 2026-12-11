@@ -225,8 +225,9 @@ async function main() {
         if (!k) { bad = `${src}: rules not readable`; break; }
         cssCache[src] ||= parse(css);
         if (JSON.stringify(shape(cssCache[src])) !== JSON.stringify(k.shape)) { bad = `${src}: source and browser rule lists differ`; break; }
-        const crit = select(css, cssCache[src], k.ids).trim();
-        if (!crit || crit.includes('<')) { bad = `${src}: empty or unsafe selection`; break; }
+        let crit = select(css, cssCache[src], k.ids).trim();
+        if (crit.includes('<')) { bad = `${src}: unsafe selection`; break; }
+        if (!crit) crit = '/* no first-screen rules */'; // still deferred; nothing of it shows on the first screen
         const critSha = sha(crit);
         const rel = `${OUT_DIR}/${critSha.slice(0, 16)}.css`;
         fs.mkdirSync(path.join(ROOT, OUT_DIR), { recursive: true });
