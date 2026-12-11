@@ -24,6 +24,54 @@ class CodexProbeTests(unittest.TestCase):
         self.assertGreater(local, slot)
         self.assertEqual(slot.isoformat(), '2026-09-16T06:47:00+09:00')
 
+    def test_proxy_denial_leaves_slot_open_until_first_actual_attempt(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = Path(directory) / 'private'
+            report = Path(directory) / 'missing.json'
+            at = dt.datetime(2026, 9, 17, 6, tzinfo=dt.timezone(dt.timedelta(hours=9)))
+            denied = subprocess.CompletedProcess([], 56, '403')
+            connected = subprocess.CompletedProcess([], 0, '200')
+            with patch.object(probe, 'STATE', state), patch.object(probe, 'REPORT', report), \
+                    patch.dict(probe.os.environ, {'HTTPS_PROXY': 'http://proxy.invalid'}, clear=True), \
+                    patch.object(probe, 'preflight'), \
+                    patch.object(probe.subprocess, 'run', side_effect=[denied, connected]) as curl, \
+                    patch.object(probe, 'collect', side_effect=ValueError('collection failed')) as collect:
+                with self.assertRaisesRegex(ValueError, 'CONNECT.*403'):
+                    probe.scheduled_collect(at)
+                self.assertFalse(report.exists())
+                self.assertEqual(list(state.glob('scheduled-*.json')), [])
+                collect.assert_not_called()
+                args = curl.call_args.args[0]
+                self.assertEqual(args[:2], ['curl', '--disable'])
+                self.assertIn('--head', args)
+                self.assertEqual(args[-2:], ['%{http_connect}', 'https://chatgpt.com/'])
+                with self.assertRaisesRegex(ValueError, 'collection failed'):
+                    probe.scheduled_collect(at)
+                self.assertEqual(probe.scheduled_collect(at)['status'], 'weekly_attempt_reserved')
+                self.assertEqual(curl.call_count, 2)
+                collect.assert_called_once_with()
+
+    def test_proxy_check_respects_local_gates_and_skips_direct_connections(self):
+        with patch.dict(probe.os.environ, {}, clear=True), \
+                patch.object(probe, 'preflight', side_effect=ValueError('stop')) as gate, \
+                patch.object(probe.subprocess, 'run') as curl:
+            probe.check_scheduled_proxy()
+            gate.assert_not_called()
+            probe.os.environ['https_proxy'] = 'http://proxy.invalid'
+            with self.assertRaisesRegex(ValueError, 'stop'):
+                probe.check_scheduled_proxy()
+            curl.assert_not_called()
+
+    def test_inconclusive_proxy_check_preserves_cli_path(self):
+        with patch.dict(probe.os.environ, {'ALL_PROXY': 'http://proxy.invalid'}, clear=True), \
+                patch.object(probe, 'preflight'), \
+                patch.object(probe.subprocess, 'run', side_effect=[
+                    FileNotFoundError(), subprocess.TimeoutExpired('curl', 10),
+                    subprocess.CompletedProcess([], 0, '000')]):
+            for _ in range(3):
+                probe.check_scheduled_proxy()
+
+    @patch.dict(probe.os.environ, {}, clear=True)
     def test_failed_scheduled_attempt_cannot_restart_paid_questions(self):
         with tempfile.TemporaryDirectory() as directory:
             state=Path(directory) / 'private'; report=Path(directory) / 'missing.json'
@@ -48,6 +96,7 @@ class CodexProbeTests(unittest.TestCase):
                 collect.assert_not_called()
                 self.assertEqual(list(state.glob('scheduled-*.json')),[])
 
+    @patch.dict(probe.os.environ, {}, clear=True)
     def test_stale_previous_week_does_not_prevent_one_recovery_attempt(self):
         with tempfile.TemporaryDirectory() as directory:
             state=Path(directory)/'private';file=Path(directory)/'report.json'
