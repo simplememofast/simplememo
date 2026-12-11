@@ -102,12 +102,12 @@ HERO = re.compile(r'<picture><source type="image/webp" srcset="(/assets/img/[^"\
                   r'<img\b[^>]*\bfetchpriority="high"')
 CHARSET = re.compile(r'<meta charset="[^"<>]*"/?>\n?')
 PRELOAD_ANY = re.compile(r'<link rel="preload" as="image" href="[^"<>]*" type="image/webp" '
-                         r'fetchpriority="high" data-critical-css-hero>\n')
+                         r'fetchpriority="high" data-critical-css-hero="">\n')
 
 
 def _preload(href):
     return (f'<link rel="preload" as="image" href="{href}" type="image/webp" '
-            f'fetchpriority="high" data-critical-css-hero>\n')
+            f'fetchpriority="high" data-critical-css-hero="">\n')
 
 
 @lru_cache(maxsize=4)

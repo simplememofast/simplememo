@@ -41,7 +41,7 @@ const REFUSED = new Set(['en/index.html', 'zh/obsidian/shortcuts-not-working/ind
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 const RENDERED = /<style data-critical-css="[A-Za-z0-9._-]+">\n[^<]*\n<\/style>\n<link rel="stylesheet" href="(\/[^"<>\s]+)" media="print" onload="this\.media='all'"><noscript>(<link (?:rel="stylesheet" href="\1"|href="\1" rel="stylesheet")\/?>)<\/noscript>/g;
 // critical_css.py also adds one fragment re-scroll script, the offscreen-chapter block and a hero preload; strip them too.
-const normalize = html => html.replace(/<script data-critical-css-fragment>[^<]*<\/script>\n/, '').replace(/<style data-critical-css-defer>[^<]*<\/style>\n<script data-critical-css-defer>[^<]*<\/script>\n/, '').replace(/<link rel="preload" as="image" href="[^"<>]*" type="image\/webp" fetchpriority="high" data-critical-css-hero>\n/, '').replace(RENDERED, (_, href, tag) => tag);
+const normalize = html => html.replace(/<script data-critical-css-fragment>[^<]*<\/script>\n/, '').replace(/<style data-critical-css-defer>[^<]*<\/style>\n<script data-critical-css-defer>[^<]*<\/script>\n/, '').replace(/<link rel="preload" as="image" href="[^"<>]*" type="image\/webp" fetchpriority="high" data-critical-css-hero="">\n/, '').replace(RENDERED, (_, href, tag) => tag);
 
 /** Same token set as critical_css.structure_tokens (tag, class, id names). */
 function tokensDigest(html) {
