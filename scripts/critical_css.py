@@ -83,6 +83,32 @@ DEFER = (
 
 DEFER_ANY = re.compile(r'<style data-critical-css-defer>[^<]*</style>\n<script data-critical-css-defer>[^<]*</script>\n')
 
+# With first-paint CSS inline, the head is 10-90 KB, so the browser finds a screenshot
+# hero (the <picture> whose <img> has fetchpriority="high") only after most of the head
+# has arrived. Ask for that same WebP right after <meta charset>. Pages that still load
+# blocking stylesheets get nothing: there the image already starts early, and an earlier
+# request would only compete with the CSS (lab: slower). Same file, same pixels.
+# Only routes whose LCP is that image and where the lab showed a gain (CPU x4, 150 ms,
+# 200 kB/s, 3 cold runs, -80 to -510 ms); on pages whose LCP is text, or whose head is
+# short, the extra early request cost 40-90 ms, so they are left out.
+HERO_PRELOAD = frozenset({
+    'obsidian/properties/index.html', 'en/obsidian/properties/index.html',
+    'ko/obsidian/properties/index.html', 'zh/obsidian/properties/index.html',
+    'zh-Hant/obsidian/properties/index.html', 'obsidian/troubleshooting/slow-startup/index.html',
+    'obsidian/compare/anytype/index.html', 'obsidian/plugins/quickadd/index.html',
+    'obsidian/import/index.html',
+})
+HERO = re.compile(r'<picture><source type="image/webp" srcset="(/assets/img/[^"\s,<>]+\.webp)">'
+                  r'<img\b[^>]*\bfetchpriority="high"')
+CHARSET = re.compile(r'<meta charset="[^"<>]*"/?>\n?')
+PRELOAD_ANY = re.compile(r'<link rel="preload" as="image" href="[^"<>]*" type="image/webp" '
+                         r'fetchpriority="high" data-critical-css-hero="">\n')
+
+
+def _preload(href):
+    return (f'<link rel="preload" as="image" href="{href}" type="image/webp" '
+            f'fetchpriority="high" data-critical-css-hero="">\n')
+
 
 @lru_cache(maxsize=4)
 def _manifest(root):
@@ -115,6 +141,7 @@ def normalize(source, route=None, root=ROOT):
         return source
     source = FRAGMENT_ANY.sub('', source, count=1)
     source = DEFER_ANY.sub('', source, count=1)
+    source = PRELOAD_ANY.sub('', source, count=1)
     source = RENDERED.sub(lambda m: m[2], source)
     if ATTR in source:
         raise ValueError(f'{route}: modified first-paint CSS block; restore it or regenerate')
@@ -158,6 +185,10 @@ def apply(source, route, root=ROOT):
         source = source.replace(tag, rendered, 1)
     if ATTR in source:
         head, rest = source.split('</head>', 1)
+        hero = HERO.search(rest)
+        charset = CHARSET.search(head)
+        if hero and charset and route in HERO_PRELOAD:
+            head = head[:charset.end()] + _preload(hero[1]) + head[charset.end():]
         source = head + FRAGMENT + DEFER + '</head>' + rest
     return source
 

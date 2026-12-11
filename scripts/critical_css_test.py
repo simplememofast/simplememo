@@ -88,6 +88,29 @@ class FirstPaintCss(unittest.TestCase):
         self.assertEqual(cc.DEFER.count('<'), 4)
         self.assertNotIn('data-critical-css-defer', cc.apply(self.page, 'other.html', self.root))
 
+    def test_hero_webp_is_preloaded_after_charset_and_removed(self):
+        hero = ('<picture><source type="image/webp" srcset="/assets/img/h-0123456789ab.webp">'
+                '<img alt="" fetchpriority="high" src="/assets/img/h.png"></picture>')
+        page = self.page.replace('<head>', '<head><meta charset="utf-8">\n').replace('<body>', '<body>' + hero)
+        self.manifest['p.html']['tokens_sha256'] = cc.tokens_digest(page)
+        self.write_manifest()
+        self.assertNotIn('data-critical-css-hero', cc.apply(page, 'p.html', self.root))
+        cc.HERO_PRELOAD = cc.HERO_PRELOAD | {'p.html'}
+        self.addCleanup(setattr, cc, 'HERO_PRELOAD', cc.HERO_PRELOAD - {'p.html'})
+        out = cc.apply(page, 'p.html', self.root)
+        link = cc._preload('/assets/img/h-0123456789ab.webp')
+        self.assertEqual(out.count(link), 1)
+        self.assertIn('<meta charset="utf-8">\n' + link, out)
+        self.assertEqual(cc.normalize(out, 'p.html', self.root), page)
+        self.assertEqual(cc.apply(out, 'p.html', self.root), out)
+        lazy = page.replace('fetchpriority="high"', 'loading="lazy"')
+        self.assertNotIn('data-critical-css-hero', cc.apply(lazy, 'p.html', self.root))
+        self.assertNotIn('data-critical-css-hero', cc.apply(self.page, 'p.html', self.root))
+        self.assertEqual(cc.apply(page, 'other.html', self.root), page)
+
+    def test_every_hero_preload_route_is_listed(self):
+        self.assertTrue(cc.HERO_PRELOAD <= set(cc._manifest(cc.ROOT)))
+
     def test_edited_fragment_script_is_replaced_by_the_reviewed_one(self):
         out = cc.apply(self.page, 'p.html', self.root)
         edited = out.replace('scrollIntoView(', 'scrollTo(')
