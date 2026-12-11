@@ -58,6 +58,15 @@ class FirstPaintCss(unittest.TestCase):
         self.assertEqual(cc.normalize(out, 'p.html', self.root), page)
         self.assertEqual(cc.apply(out, 'p.html', self.root), out)
 
+    def test_href_first_link_round_trips_byte_for_byte(self):
+        v = sha(CSS)[:10]
+        page = self.page.replace(f'<link rel="stylesheet" href="/assets/css/a.css?v={v}">',
+                                 f'<link href="/assets/css/a.css?v={v}" rel="stylesheet"/>')
+        out = cc.apply(page, 'p.html', self.root)
+        self.assertIn(f'<noscript><link href="/assets/css/a.css?v={v}" rel="stylesheet"/></noscript>', out)
+        self.assertEqual(cc.normalize(out, 'p.html', self.root), page)
+        self.assertEqual(cc.apply(out, 'p.html', self.root), out)
+
     def test_both_link_forms_on_one_page_fall_back(self):
         tag = f'<link rel="stylesheet" href="/assets/css/a.css?v={sha(CSS)[:10]}">'
         page = self.page.replace(tag, tag + '\n' + tag[:-1] + '/>')
