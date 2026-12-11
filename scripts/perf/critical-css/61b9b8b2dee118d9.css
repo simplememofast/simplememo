@@ -1,0 +1,14 @@
+.capture-fifth main .tip-card { display:grid;grid-template-columns:180px minmax(0,1fr);gap:12px 36px;padding:36px 0;margin:0;border:0;border-bottom:1px solid #ffffff24;border-radius:0;background:transparent;box-shadow:none; }
+.capture-fifth main .tip-card__num { grid-column:1;grid-row:1 / span 2;align-self:start;width:auto;padding:0;margin:4px 0;color:#c4b5fd;background:none;font:600 14px/1.8 ui-monospace,SFMono-Regular,monospace;letter-spacing:.04em; }
+.capture-fifth main .tip-card__title { margin:0;color:#fff;font-size:24px;font-weight:750;line-height:1.6; }
+.capture-fifth main .tip-card__desc { color:#b5b5c7;font-size:17px;line-height:1.95; }
+@media(max-width:1023px){.capture-fifth main .tip-card { grid-template-columns:120px minmax(0,1fr);gap:12px 24px; }
+}
+@media(max-width:767px){.capture-fifth main .tip-card { grid-template-columns:minmax(0,1fr);gap:16px;padding:28px 0; }
+.capture-fifth main .tip-card__num { grid-column:auto;grid-row:auto;margin:0; }
+.capture-fifth main .tip-card__title { font-size:22px; }
+.capture-fifth main .tip-card__desc { font-size:16px; }
+}
+@layer capture-print{@media print{.capture-fifth main :is(.template-content,.template-card__title,.tip-card__title,.tip-card__desc) { color:#111!important; }
+}
+}
