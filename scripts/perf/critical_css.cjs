@@ -39,9 +39,9 @@ const VIEWS = [
 ];
 const REFUSED = new Set(['en/index.html', 'zh/obsidian/shortcuts-not-working/index.html']);
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
-const RENDERED = /<style data-critical-css="[A-Za-z0-9._-]+">\n[^<]*\n<\/style>\n<link rel="stylesheet" href="(\/[^"<>\s]+)" media="print" onload="this\.media='all'"><noscript><link rel="stylesheet" href="\1"><\/noscript>/g;
+const RENDERED = /<style data-critical-css="[A-Za-z0-9._-]+">\n[^<]*\n<\/style>\n<link rel="stylesheet" href="(\/[^"<>\s]+)" media="print" onload="this\.media='all'"><noscript><link rel="stylesheet" href="\1"(\/?)><\/noscript>/g;
 // critical_css.py also adds one fragment re-scroll script before </head>; strip it too.
-const normalize = html => html.replace(/<script data-critical-css-fragment>[^<]*<\/script>\n/, '').replace(RENDERED, (_, href) => `<link rel="stylesheet" href="${href}">`);
+const normalize = html => html.replace(/<script data-critical-css-fragment>[^<]*<\/script>\n/, '').replace(RENDERED, (_, href, slash) => `<link rel="stylesheet" href="${href}"${slash}>`);
 
 /** Same token set as critical_css.structure_tokens (tag, class, id names). */
 function tokensDigest(html) {
@@ -197,7 +197,7 @@ async function main() {
   try {
     for (const r of routes) {
       const head = canon[r].split('</head>')[0];
-      const tags = [...head.matchAll(/<link rel="stylesheet" href="\/(assets\/css\/[A-Za-z0-9._-]+\.css)\?v=([0-9a-f]{10})">/g)];
+      const tags = [...head.matchAll(/<link rel="stylesheet" href="\/(assets\/css\/[A-Za-z0-9._-]+\.css)\?v=([0-9a-f]{10})"\/?>/g)];
       if (!tags.length) { failures.push(`${r}: no canonical shared stylesheet`); continue; }
       const keep = {};
       for (const v of VIEWS) {

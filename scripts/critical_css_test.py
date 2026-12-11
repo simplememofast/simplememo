@@ -49,6 +49,20 @@ class FirstPaintCss(unittest.TestCase):
         self.assertEqual(cc.normalize(out, 'p.html', self.root), self.page)
         self.assertEqual(cc.apply(out, 'p.html', self.root), out)
 
+    def test_self_closing_link_round_trips_byte_for_byte(self):
+        page = self.page.replace(f'v={sha(CSS)[:10]}">', f'v={sha(CSS)[:10]}"/>')
+        out = cc.apply(page, 'p.html', self.root)
+        href = f'/assets/css/a.css?v={sha(CSS)[:10]}'
+        self.assertIn(f'media="print" onload="this.media=\'all\'">'
+                      f'<noscript><link rel="stylesheet" href="{href}"/></noscript>', out)
+        self.assertEqual(cc.normalize(out, 'p.html', self.root), page)
+        self.assertEqual(cc.apply(out, 'p.html', self.root), out)
+
+    def test_both_link_forms_on_one_page_fall_back(self):
+        tag = f'<link rel="stylesheet" href="/assets/css/a.css?v={sha(CSS)[:10]}">'
+        page = self.page.replace(tag, tag + '\n' + tag[:-1] + '/>')
+        self.assertEqual(cc.apply(page, 'p.html', self.root), page)
+
     def test_fragment_rescroll_is_added_once_and_removed(self):
         out = cc.apply(self.page, 'p.html', self.root)
         self.assertEqual(out.count('data-critical-css-fragment'), 1)

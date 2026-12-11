@@ -45,7 +45,7 @@ ATTR = 'data-critical-css'
 RENDERED = re.compile(
     r'<style data-critical-css="[A-Za-z0-9._-]+">\n[^<]*\n</style>\n'
     r'<link rel="stylesheet" href="(/[^"<>\s]+)" media="print" onload="this\.media=\'all\'">'
-    r'<noscript><link rel="stylesheet" href="\1"></noscript>'
+    r'<noscript><link rel="stylesheet" href="\1"(/?)></noscript>'
 )
 
 # Safari has no scroll anchoring: on a cold visit to page#section it scrolls to the
@@ -93,7 +93,7 @@ def normalize(source, route=None, root=ROOT):
     if ATTR not in source:
         return source
     source = FRAGMENT_ANY.sub('', source, count=1)
-    source = RENDERED.sub(lambda m: f'<link rel="stylesheet" href="{m[1]}">', source)
+    source = RENDERED.sub(lambda m: f'<link rel="stylesheet" href="{m[1]}"{m[2]}>', source)
     if ATTR in source:
         raise ValueError(f'{route}: modified first-paint CSS block; restore it or regenerate')
     return source
@@ -114,10 +114,13 @@ def _entries(route, source, root):
         crit = crit_path.read_text(encoding='utf-8')
         if _sha(crit) != sheet['critical_sha256'] or '<' in crit or not crit.strip():
             continue
-        tag = f'<link rel="stylesheet" href="/{sheet["source"]}?v={sheet["source_sha256"][:10]}">'
-        if head.count(tag) != 1 or source.count(tag) != 1:
+        # Some pages write the link self-closing ("/>"); the noscript copy keeps that form,
+        # so normalize() restores the page byte for byte.
+        base = f'<link rel="stylesheet" href="/{sheet["source"]}?v={sheet["source_sha256"][:10]}"'
+        found = [t for t in (base + '>', base + '/>') if head.count(t) == 1 and source.count(t) == 1]
+        if len(found) != 1 or source.count(base) != 1:
             continue
-        yield sheet, tag, crit
+        yield sheet, found[0], crit
 
 
 def apply(source, route, root=ROOT):
@@ -125,10 +128,11 @@ def apply(source, route, root=ROOT):
     source = normalize(source, route, root)
     for sheet, tag, crit in list(_entries(route, source, root)):
         name = Path(sheet['source']).name
-        href = tag[len('<link rel="stylesheet" href="'):-2]
+        close = '/>' if tag.endswith('/>') else '>'
+        href = tag[len('<link rel="stylesheet" href="'):-len(close) - 1]
         rendered = (f'<style {ATTR}="{name}">\n{crit.strip()}\n</style>\n'
                     f'<link rel="stylesheet" href="{href}" media="print" onload="this.media=\'all\'">'
-                    f'<noscript><link rel="stylesheet" href="{href}"></noscript>')
+                    f'<noscript><link rel="stylesheet" href="{href}"{close}</noscript>')
         source = source.replace(tag, rendered, 1)
     if ATTR in source:
         head, rest = source.split('</head>', 1)
