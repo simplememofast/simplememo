@@ -19,6 +19,8 @@ REPORT = ROOT / 'data/ai-visibility-probe.json'
 STATE = Path.home() / '.config/simplememo/ai-visibility'
 MODEL = 'gpt-6-astra'
 SERIES = 'codex-astra-web-v1'
+MAX_AGE = dt.timedelta(days=8)
+WARNING_WINDOW = dt.timedelta(days=2)
 DISABLED = ('shell_tool', 'unified_exec', 'apps', 'plugins', 'skill_search',
             'memories', 'multi_agent', 'multi_agent_v2')
 UUID = re.compile(r'^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$')
@@ -146,8 +148,27 @@ def validate_report(report, healthy=False, at=None):
     legacy.validate_report(report)
     if healthy:
         require(report['status'] == 'ok', 'Latest Codex observation is incomplete')
-        age = ((at or dt.datetime.now(dt.timezone.utc)) - observed).total_seconds()
-        require(0 <= age <= 8 * 86400, 'Codex weekly observation is stale or future')
+        age = (at or dt.datetime.now(dt.timezone.utc)) - observed
+        require(age >= dt.timedelta(0), 'Codex weekly observation is in the future')
+        require(age <= MAX_AGE, f'Codex weekly observation from {observed.isoformat()} '
+                f'is over {MAX_AGE.days} days old')
+
+
+def check_health(report, at=None):
+    """Keep CLI diagnostics separate from the validator used by Growth."""
+    at = at or dt.datetime.now(dt.timezone.utc)
+    try:
+        validate_report(report, healthy=True, at=at)
+    except ValueError:
+        print('::error title=AI Visibility Probe::Check the weekly collector and pending PRs. '
+              'Running this monitor does not collect answers. See docs/codex-ai-visibility.md.')
+        raise
+    observed = dt.datetime.fromisoformat(report['observed_at'])
+    remaining = MAX_AGE - (at - observed)
+    if remaining <= WARNING_WINDOW:
+        print('::warning title=AI Visibility Probe::Weekly observation expires at '
+              f'{(observed + MAX_AGE).isoformat()}. Check publication before resampling. '
+              'See docs/codex-ai-visibility.md.')
 
 
 def preflight():
@@ -318,7 +339,11 @@ if __name__ == '__main__':
     parser.add_argument('--scheduled', action='store_true')
     args = parser.parse_args()
     if args.check_report or args.health:
-        validate_report(json.loads(REPORT.read_text()), healthy=args.health)
+        report = json.loads(REPORT.read_text())
+        if args.health:
+            check_health(report)
+        else:
+            validate_report(report)
         print('Codex observation verified' + (' and current.' if args.health else '.'))
     elif args.scheduled:
         print(json.dumps(scheduled_collect(), ensure_ascii=False))

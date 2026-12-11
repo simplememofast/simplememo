@@ -159,6 +159,33 @@ class CodexProbeTests(unittest.TestCase):
         for at in [stamp - dt.timedelta(seconds=1), stamp + dt.timedelta(days=8, seconds=1)]:
             with self.assertRaises(ValueError): probe.validate_report(report, healthy=True, at=at)
 
+    def test_health_warns_during_last_two_days_including_expiry_without_collecting(self):
+        report = self.report()
+        stamp = dt.datetime.fromisoformat(report['observed_at'])
+        expiry = stamp + dt.timedelta(days=8)
+        with patch.object(probe, 'collect') as collect, patch('builtins.print') as output:
+            probe.check_health(report, at=stamp + dt.timedelta(days=6, microseconds=-1))
+            output.assert_not_called()
+            for age in [6, 7, 8]:
+                output.reset_mock()
+                probe.check_health(report, at=stamp + dt.timedelta(days=age))
+                output.assert_called_once()
+                message = output.call_args.args[0]
+                self.assertTrue(message.startswith('::warning '))
+                self.assertIn(expiry.isoformat(), message)
+            collect.assert_not_called()
+
+    def test_health_reports_invalid_dates_as_errors_and_preserves_history(self):
+        report = self.report()
+        stamp = dt.datetime.fromisoformat(report['observed_at'])
+        for delta, reason in [(dt.timedelta(microseconds=-1), 'future'),
+                              (dt.timedelta(days=8, microseconds=1), 'over 8 days')]:
+            with patch('builtins.print') as output, self.assertRaisesRegex(ValueError, reason):
+                probe.check_health(report, at=stamp + delta)
+            output.assert_called_once()
+            self.assertTrue(output.call_args.args[0].startswith('::error '))
+        probe.validate_report(report)
+
     def test_branded_question_is_excluded(self):
         report = self.report(); report['observations'][-1]['answer'] = 'Simple Memo'
         report = probe.legacy.recalculate_report(report)
