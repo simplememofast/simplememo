@@ -3,6 +3,7 @@ import copy
 import unittest
 from unittest.mock import patch
 
+import critical_css
 from search_css_profiles import MARKER, ROOT, _manifest, apply, normalize, variants
 
 
@@ -16,6 +17,8 @@ class SearchCssProfilesTest(unittest.TestCase):
                 self.assertEqual(apply(canonical, route), delivered)
                 self.assertEqual(apply(delivered, route), delivered)
                 self.assertNotEqual(canonical, delivered)
+                self.assertEqual(delivered.count(critical_css.DEFER), 1)
+                self.assertNotIn('data-critical-css-defer', canonical)
                 # A source route may have multiple locale outputs, but it cannot
                 # accidentally apply its delivery CSS to an unrelated route.
                 self.assertEqual(apply(canonical, 'unlisted/index.html'), canonical)
