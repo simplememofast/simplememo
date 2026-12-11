@@ -1,0 +1,28 @@
+.capture-full {
+  --reading-ink:#e9e9f1; --reading-muted:#b5b5c7; --reading-accent:#c4b5fd;
+  --reading-panel:#0d0e14; --reading-line:rgba(255,255,255,.14);
+}
+.capture-full main { color:var(--reading-ink); }
+.capture-full main :is(button,summary,a,[tabindex]):focus-visible { outline:3px solid #d8caff; outline-offset:5px; }
+.capture-editorial.capture-full .ce-article { max-width:none; }
+.capture-editorial.capture-full main :is(.ce-chapter__body p,.ce-chapter__body li,.ce-lede) { font-size:17px;line-height:1.95;color:var(--reading-muted); }
+.capture-editorial.capture-full main :is(.callout,.tip-box,.tldr,.limitation-box,.disclosure) {
+  padding:28px 32px;border:1px solid var(--reading-line);border-left:3px solid #a78bfa;border-radius:0 20px 20px 0;
+  background:linear-gradient(120deg,rgba(139,92,246,.08),transparent),var(--reading-panel);font-size:16px;line-height:1.95;color:var(--reading-muted);
+}
+.capture-editorial.capture-full main .ce-lede { max-width:900px;margin:0 0 64px;padding:36px 40px;font-size:19px;line-height:2; }
+.capture-full .ce-index { margin:0 0 48px;border-width:1px 0;border-radius:0;background:transparent; }
+.capture-full .ce-index summary { padding:24px 0;font-size:15px; }
+.capture-full .ce-index nav { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;padding:0 0 24px; }
+.capture-full .ce-index a { padding:14px 0;line-height:1.8; }
+@media(max-width:767px){.capture-full .ce-index nav { grid-template-columns:minmax(0,1fr); }
+.capture-editorial.capture-full main .ce-lede { margin-bottom:40px;padding:24px;font-size:17px; }
+.capture-editorial.capture-full main :is(.tip-box,.callout,.tldr,.limitation-box,.disclosure) { padding:24px;font-size:15px; }
+}
+@media(prefers-reduced-motion:reduce){.capture-full main * { scroll-behavior:auto!important; }
+}
+@layer capture-print{@media print{body.capture-full { --reading-ink:#111;--reading-muted:#333;--reading-accent:#333;--reading-panel:#fff;--reading-line:#aaa;background:#fff!important;color:#111!important; }
+body.capture-full::before,body.capture-full::after { display:none!important; }
+.capture-full main,.capture-full main * { color:#111!important;-webkit-text-fill-color:currentColor!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;border-color:#aaa!important; }
+}
+}
