@@ -1,0 +1,16 @@
+body {
+  overflow-x: clip;
+  overflow-wrap: break-word;   /* 折り返せない語（URL・英語の専門語）を箱から出さない */
+}
+.nav-cta-mobile { display: none; }
+@media (max-width: 768px){.global-nav__cta { display: none !important; }
+}
+@media (max-width: 1099px){.global-nav__links:not(.open) { display: none !important; }
+.global-nav__hamburger { display: block !important; }
+}
+.global-nav,
+.global-nav__inner {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.global-nav__logo { min-width: 0; flex-shrink: 1; }
