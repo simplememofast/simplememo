@@ -188,6 +188,7 @@ def ancestors(node):
 def selftest():
     import unittest
     from unittest.mock import patch
+    import install_path
     import note_flight
     class DesignTests(unittest.TestCase):
         def fixture(self, lang='en'):
@@ -262,7 +263,7 @@ def selftest():
             routes = {'zh/example/index.html', 'zh/contact.html', 'ja/memo-inbox/index.html'}
             footer = '<div class="site-footer-intro" lang="zh-Hans"><div>Simple Memo</div></div><!-- /site-chrome:intro -->'
             source = '<html><head></head><body>' + footer + '</body></html>'
-            with patch.object(note_flight, 'pages', return_value=routes):
+            with patch.object(note_flight, 'pages', return_value=routes), patch.object(install_path, 'routes', return_value=set()):
                 route = 'zh/example/index.html'
                 output = apply_search_css(source, route)
                 self.assertIn('href="/zh/download/">下载', output)

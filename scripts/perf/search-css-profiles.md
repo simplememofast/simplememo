@@ -8,6 +8,27 @@ translation generators see canonical HTML. They still execute their full
 ordinary transforms. An optimized locale gets its own profile after generation;
 optimized Japanese source does not change its sibling locales.
 
+`install-paths.txt` is a separate, sorted list of routes, without traffic or
+ranking data. `install_path.py` applies the local, script-free navigation and
+reading prompts after CSS selection. The note-flight layer runs last and
+does not repeat an article's download prompt in the footer. Both layers
+remove their additions in reverse order before every
+authoring pass, so neither the copy nor the link placement leaks into another
+translation. Existing Store URLs, experiment parameters and placement tags
+stay on their original anchors. Tools without a Store link point to the
+localized download guide. Memo Inbox keeps its local-only workspace and uses
+the original content-hashed stylesheet inline only when it is self-contained.
+On selected Arabic pages the bundled font has an optional first-paint alias
+to avoid reflow when it arrives late. The English home selection retains the
+pricing grid so deferred styling cannot switch an active scroll-snap container
+to a grid after the first paint.
+
+To change the route set, edit the list, regenerate the affected first-paint
+selections with `node scripts/perf/critical_css.cjs ROUTE.html` when needed,
+then run `python3 scripts/sync_shared_chrome.py --write`. Test the controls
+at 320, 375, 390 and desktop widths, including RTL and long translated labels.
+Use `python3 scripts/critical_css.py --report` to check any fallback.
+
 Derivatives use the existing `purge_unused` rules, with tokens collected from
 canonical HTML plus local scripts and the explicit dynamic tokens in
 `search_css_profiles.py`. Source with escapes/at-import/closing-style syntax
@@ -20,7 +41,8 @@ URLs; CSS order and font hint behavior are unchanged.
 
 The manifest pins source, selector selection and final derivative SHA-256.
 The delivered CSS filename is content-addressed. Inline recipes use
-checked-in CSS data, inserted at the exact positions of the original links,
+checked-in CSS data (including the reviewed sections for the pricing and
+free-app comparison pages), inserted at the exact positions of the original links,
 without introducing requests. The viewport guard checks an active exact
 variant in the specified route and recomputes the asset and source digests.
 

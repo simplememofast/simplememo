@@ -1,0 +1,118 @@
+"""Add route-scoped, script-free paths to the iPhone app at final delivery."""
+import hashlib
+import re
+from functools import lru_cache
+from html import escape
+
+from site_locales import unprefixed_file
+
+
+COPY = {
+    'ja': ('iPhone版を見る', 'ひらめいたら、声で自分の受信箱へ。', 'iPhoneで話したメモを、メールとObsidianへ。', 'シンプルメモは1日3通まで無料。'),
+    'en': ('Get the iPhone app', 'Speak a thought. Find it in your inbox.', 'Dictate on iPhone. Send the text to your inbox and Obsidian.', 'Simple Memo is free for up to 3 sends a day.'),
+    'ko': ('iPhone 앱 보기', '생각이 떠오를 때 말하고 메일로 받아 보세요.', 'iPhone에서 말한 메모를 메일과 Obsidian으로 보내세요.', 'Simple Memo는 하루 3회까지 무료로 보낼 수 있어요.'),
+    'zh-Hans': ('查看 iPhone 版', '说出灵感，打开邮箱就能找到。', '在 iPhone 上说出想法，发送到邮箱和 Obsidian。', 'Simple Memo 每天可免费发送 3 次。'),
+    'zh-Hant': ('查看 iPhone 版', '說出靈感，打開信箱就能找到。', '在 iPhone 上說出想法，傳到信箱和 Obsidian。', 'Simple Memo 每天可免費傳送 3 次。'),
+    'es': ('Ver la app para iPhone', 'Dicta una idea y recíbela por correo.', 'Envía notas dictadas desde el iPhone a tu correo y a Obsidian.', 'Simple Memo incluye 3 envíos gratis al día.'),
+    'pt-BR': ('Ver app para iPhone', 'Dite uma ideia e receba por e-mail.', 'Envie notas ditadas no iPhone para o e-mail e o Obsidian.', 'O Simple Memo inclui 3 envios grátis por dia.'),
+    'ar': ('عرض تطبيق iPhone', 'قل فكرتك لتجدها في بريدك الوارد.', 'أرسل ملاحظاتك بالإملاء من iPhone إلى بريدك وObsidian.', 'يتيح لك Simple Memo الإرسال مجانًا حتى 3 مرات يوميًا.'),
+    'id': ('Lihat app iPhone', 'Ucapkan ide dan temukan di kotak masuk.', 'Kirim catatan yang didiktekan dari iPhone ke email dan Obsidian.', 'Simple Memo gratis hingga 3 kali kirim per hari.'),
+    'tr': ('iPhone uygulamasına bak', 'Fikrini söyle, gelen kutunda bul.', 'iPhone’a söylediğin notları e-postana ve Obsidian’a gönder.', 'Simple Memo ile günde 3 gönderim ücretsiz.'),
+}
+
+GUIDE_LABEL = {
+    'ja': 'アプリを見る', 'en': 'Get the app', 'ko': '앱 보기', 'zh-Hans': '查看应用',
+    'zh-Hant': '查看 App', 'es': 'Ver app', 'pt-BR': 'Ver app', 'ar': 'عرض التطبيق',
+    'id': 'Lihat app', 'tr': 'Uygulama',
+}
+
+STYLE = re.compile(r'<style data-install-path="[a-z]+">[^<]*</style>\n')
+INBOX_STYLE = re.compile(r'<style data-inbox-source="((?:/memo-inbox/)?style\.[0-9a-f]{12}\.css)">[^<]*</style>')
+INBOX_LINK = re.compile(r'<link rel="stylesheet" href="((?:/memo-inbox/)?style\.([0-9a-f]{12})\.css)">')
+NAV = re.compile(r'<a data-install-link="guide" [^<>]*>[^<>]*</a>')
+NEXT = re.compile(r'<aside data-install-path="next">[^<]*<div><strong>[^<]*</strong><small>[^<]*</small></div><a data-install-link="next" [^<>]*>[^<>]*</a></aside>\n')
+NO_PROMO = {'contact.html', 'legal.html', 'terms.html', 'privacy.html', 'about/index.html', 'download/index.html'}
+ARABIC_FACE = re.compile(r"@font-face\s*\{[^{}<]*'Noto Sans Arabic'[^{}<]*\}")
+
+
+@lru_cache(maxsize=4)
+def routes(root):
+    inventory = root / 'scripts/perf/install-paths.txt'
+    return frozenset(inventory.read_text().splitlines()) if inventory.is_file() else frozenset()
+
+
+@lru_cache(maxsize=16)
+def css(root, name):
+    source = (root / 'scripts/perf' / f'install-{name}.css').read_text()
+    if '<' in source or 'url(' in source:
+        raise ValueError(f'Unsafe install stylesheet: {name}')
+    return ''.join(line.strip() for line in source.splitlines())
+
+
+@lru_cache(maxsize=4)
+def arabic_typography(root):
+    match = ARABIC_FACE.search((root / 'assets/css/site-chrome.css').read_text())
+    if not match or re.findall(r'url\(([^)]+)\)', match[0]) != ['/assets/fonts/NotoSansArabic-Arabic-VF.woff2']:
+        return ''
+    face = match[0].replace('Noto Sans Arabic', 'Arabic Optional').replace('font-display: swap', 'font-display: optional')
+    return (face + 'html[lang=ar] body:is(body,.site-designed),'
+            'html[lang=ar] body :is(.lpr,[data-site-header][data-site-header],[data-site-footer][data-site-footer])'
+            '{font-family:"Arabic Optional",system-ui,-apple-system,Arial,sans-serif!important}')
+
+
+def normalize(source, route):
+    if 'data-install-path=' not in source and 'data-install-link=' not in source:
+        return source
+    source = STYLE.sub('', source, count=1)
+    source = INBOX_STYLE.sub(r'<link rel="stylesheet" href="\1">', source, count=1)
+    source = NAV.sub('', source, count=1)
+    source = NEXT.sub('', source, count=1)
+    if 'data-install-path=' in source or 'data-install-link=' in source or 'data-inbox-source=' in source:
+        raise ValueError(f'{route}: unexpected or duplicate install path')
+    return source
+
+
+def apply(source, route, root):
+    if route not in routes(root):
+        return source
+    head, body = source.split('</head>', 1)
+    header, main = body.split('<main', 1)
+    locale = re.search(r'<html\b[^>]*\blang="([^"]+)"', head)[1]
+    action, inbox, obsidian, limit = map(escape, COPY[locale])
+    base = unprefixed_file(route)
+    prefix = {'ja': '', 'zh-Hans': 'zh/'}.get(locale, locale + '/')
+    destination = '/' + prefix + 'download/'
+    if not (root / prefix / 'download/index.html').is_file():
+        raise ValueError(f'{route}: missing localized download page')
+    if 'class="header-cta"' in header:
+        profile = 'editorial'
+    elif 'id="navLinks"' in header:
+        profile = 'nav'
+        if 'class="global-nav__cta"' not in header:
+            marker = '<button type="button" class="global-nav__hamburger"'
+            if header.count(marker) != 1:
+                raise ValueError(f'{route}: no navigation slot')
+            guide = (f'<a data-install-link="guide" class="global-nav__cta" href="{destination}" '
+                     f'aria-label="{GUIDE_LABEL[locale]} · iPhone">{GUIDE_LABEL[locale]}</a>')
+            header = header.replace(marker, guide + marker)
+    elif base == 'memo-inbox/index.html':
+        profile = 'utility'
+        link = INBOX_LINK.search(head)
+        if link:
+            asset = root / 'memo-inbox' / link[1].split('/')[-1]
+            data = asset.read_bytes()
+            if hashlib.sha256(data).hexdigest()[:12] == link[2] and not re.search(rb'<|url\s*\(|@import', data, re.I):
+                head = head.replace(link[0], f'<style data-inbox-source="{link[1]}">{data.decode()}</style>', 1)
+    else:
+        raise ValueError(f'{route}: unknown header')
+    styles = css(root, profile) if profile != 'utility' else ''
+    if locale == 'ar' and profile != 'utility':
+        styles += arabic_typography(root)
+    content, footer = main.split('</main>', 1)
+    if base not in NO_PROMO and not re.search(r'<a\b[^>]*href="https://apps\.apple\.com/[^"<>]*6758438948', content):
+        message = obsidian if 'obsidian' in base else inbox
+        content += (f'<aside data-install-path="next"><div><strong>{message}</strong><small>{limit}</small></div>'
+                    f'<a data-install-link="next" href="{destination}">{action}</a></aside>\n')
+        styles += css(root, 'next')
+    return (head + f'<style data-install-path="{profile}">{styles}</style>\n</head>' + header +
+            '<main' + content + '</main>' + footer)

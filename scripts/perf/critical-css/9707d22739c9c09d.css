@@ -1,0 +1,18 @@
+body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5fd;--border-highlight:rgba(167,139,250,.5);--text:#e9e9f1;--text-secondary:#b5b5c7;--text-muted:#aaa7bd;--surface:#0d0e14;--border:rgba(255,255,255,.14);background:#07070b;color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;font-feature-settings:"palt" 0}
+.capture-editorial main,.capture-home main{--ce-line:rgba(255,255,255,.14);--ce-panel:#0d0e14;--ce-soft:#aaa7bd;--ce-purple:#c4b5fd;--ce-green:#7be2bd}
+.capture-editorial main *,.capture-home main *{box-sizing:border-box}
+.capture-editorial main{padding:0 0 64px}
+.capture-editorial main>.container{max-width:1160px;padding:0 28px}
+.capture-editorial main a:not(.app-store-badge):not(.ce-route){text-underline-offset:.22em;text-decoration-thickness:1px}
+.capture-editorial main :is(a,summary,button,[tabindex]):focus-visible,.capture-home main :is(a,summary,button,[tabindex]):focus-visible{outline:3px solid #e3d8ff;outline-offset:5px;border-radius:5px}
+.capture-editorial main :is(h2,h3,[id]),.capture-home main [id]{scroll-margin-top:90px}
+.capture-editorial main h2[data-ce-number]::before{content:attr(data-ce-number) " /";display:block;color:#b091dc;font:400 12px/1.5 ui-monospace,SFMono-Regular,monospace;letter-spacing:.18em;margin-bottom:14px}
+.capture-editorial main :is(pre,.file-tree){max-width:100%;overflow:auto;background:#0d0b12;border:1px solid #44334f;border-radius:14px;padding:22px;font-size:13px;line-height:1.8;color:#d6c6e7}
+.capture-editorial main code{overflow-wrap:anywhere;color:#d8c1f7}
+.capture-editorial main pre code{white-space:pre;color:inherit}
+@media(max-width:800px){.capture-editorial main>.container{padding:0 20px}
+}
+@media(prefers-reduced-motion:reduce){.capture-editorial main *,.capture-home main *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+body.capture-editorial::before,body.capture-home::before{background:radial-gradient(ellipse at 75% 5%,rgba(139,92,246,.09),transparent 50%)}
+body.capture-editorial::after,body.capture-home::after{opacity:.45}
