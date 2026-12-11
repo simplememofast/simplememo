@@ -40,6 +40,8 @@ const ASSETS = [
   'js/home-compose-motion.js',
   'assets/css/home-depth.css',
   'js/home-depth.js',
+  'assets/css/voice-ja.css',
+  'js/voice-ja.js',
   'assets/css/article-editorial.css',
   'assets/css/site-chrome.css',
   'js/site-chrome.js',
