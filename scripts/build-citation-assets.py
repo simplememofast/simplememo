@@ -45,6 +45,11 @@ def put(path, text):
         from sync_page_design import transform as design
         from sync_shared_chrome import transform
         text = transform(design(text, path), path)
+        # Search titles may differ from the shared schema and social title.
+        from editorial_titles import replace_title, titles
+        row = titles()["sources"].get(path)
+        if row:
+            text = replace_title(text, path, row["title"], expected=row["catalogTitle"])
     outputs[path] = text.rstrip() + "\n"
 
 
