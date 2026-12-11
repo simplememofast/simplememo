@@ -75,10 +75,18 @@ class FirstPaintCss(unittest.TestCase):
     def test_fragment_rescroll_is_added_once_and_removed(self):
         out = cc.apply(self.page, 'p.html', self.root)
         self.assertEqual(out.count('data-critical-css-fragment'), 1)
-        self.assertIn(cc.FRAGMENT + '</head>', out)
+        self.assertIn(cc.FRAGMENT + cc.DEFER + '</head>', out)
         self.assertNotIn('data-critical-css-fragment', cc.normalize(out, 'p.html', self.root))
         fallback = cc.apply(self.page, 'other.html', self.root)
         self.assertNotIn('data-critical-css-fragment', fallback)
+
+    def test_offscreen_defer_style_is_added_once_and_removed(self):
+        out = cc.apply(self.page, 'p.html', self.root)
+        self.assertEqual(out.count(cc.DEFER), 1)
+        self.assertIn(cc.FRAGMENT + cc.DEFER + '</head>', out)
+        self.assertEqual(cc.normalize(out, 'p.html', self.root), self.page)
+        self.assertEqual(cc.DEFER.count('<'), 4)
+        self.assertNotIn('data-critical-css-defer', cc.apply(self.page, 'other.html', self.root))
 
     def test_edited_fragment_script_is_replaced_by_the_reviewed_one(self):
         out = cc.apply(self.page, 'p.html', self.root)

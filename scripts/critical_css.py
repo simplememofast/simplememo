@@ -62,6 +62,27 @@ FRAGMENT = (
 
 FRAGMENT_ANY = re.compile(r'<script data-critical-css-fragment>[^<]*</script>\n')
 
+# Long articles spend most of the first layout on chapters below the first screen
+# (lab, CJK text: 0.4-0.6 s of a single layout pass at CPU x4). From the third
+# chapter on, let the browser skip rendering until a chapter nears the viewport.
+# Placeholder heights would misplace anything that scrolls by position, so every
+# chapter renders as before (html.cv-off) when the visit opens on #fragment,
+# restores a scroll position (reload, back/forward), or follows an in-page link;
+# the click handler forces layout before the browser computes the link target.
+# Screen only; focused chapters render; browsers without support are unchanged.
+DEFER = (
+    '<style data-critical-css-defer>@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 600px)'
+    '{@media screen{html:not(.cv-off) main .lp-section~.lp-section~.lp-section:not(:focus-within)'
+    '{content-visibility:auto;contain-intrinsic-block-size:auto 600px}}}</style>\n'
+    '<script data-critical-css-defer>(function(){var d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];'
+    'function off(){d.classList.add("cv-off");void d.offsetHeight}'
+    'if(location.hash||(n&&n.type!=="navigate"))d.classList.add("cv-off");'
+    'addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href*=\'#\']");'
+    'if(a&&a.hash&&a.pathname===location.pathname)off()},true);addEventListener("hashchange",off)})()</script>\n'
+)
+
+DEFER_ANY = re.compile(r'<style data-critical-css-defer>[^<]*</style>\n<script data-critical-css-defer>[^<]*</script>\n')
+
 
 @lru_cache(maxsize=4)
 def _manifest(root):
@@ -93,6 +114,7 @@ def normalize(source, route=None, root=ROOT):
     if ATTR not in source:
         return source
     source = FRAGMENT_ANY.sub('', source, count=1)
+    source = DEFER_ANY.sub('', source, count=1)
     source = RENDERED.sub(lambda m: m[2], source)
     if ATTR in source:
         raise ValueError(f'{route}: modified first-paint CSS block; restore it or regenerate')
@@ -136,7 +158,7 @@ def apply(source, route, root=ROOT):
         source = source.replace(tag, rendered, 1)
     if ATTR in source:
         head, rest = source.split('</head>', 1)
-        source = head + FRAGMENT + '</head>' + rest
+        source = head + FRAGMENT + DEFER + '</head>' + rest
     return source
 
 
