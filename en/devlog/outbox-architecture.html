@@ -268,7 +268,7 @@
 <h2 id="reading-01" data-ce-number="01">The Challenge: Instant UI Clear Without Losing Messages</h2>
 <p>In Simple Memo (Captio-style), the UI clears the instant you tap send, letting you immediately start writing your next memo. This is the core of the Captio-style UX.</p>
 <p>But real-world networks have 300ms-2s latency. They fail. They go offline entirely. Most apps wait for a network response before clearing the UI. Safe, but terrible UX. Clear immediately? You risk losing the message.</p>
-<p>The <strong>Outbox pattern</strong> solves both simultaneously. The moment you tap send, the message is persisted to encrypted local storage (the Outbox), the UI clears instantly, and background network delivery begins. On success, the message is removed from the Outbox. On failure, automatic retry kicks in. The result: <strong>unsent messages are kept and retried</strong>, with near-zero perceived latency.</p>
+<p>The <strong><a href="/en/glossary/outbox-architecture/">Outbox pattern</a></strong> solves both simultaneously. The moment you tap send, the message is persisted to encrypted local storage (the Outbox), the UI clears instantly, and background network delivery begins. On success, the message is removed from the Outbox. On failure, automatic retry kicks in. The result: <strong>unsent messages are kept and retried</strong>, with near-zero perceived latency.</p>
 <!-- Section 2 -->
 <h2 id="reading-02" data-ce-number="02">Outbox Pattern Design Flow</h2>
 <p>Here is the complete flow from tapping send to confirmed delivery.</p>
