@@ -112,6 +112,8 @@ def variants(route, root=ROOT):
 def normalize(source, route, root=ROOT):
     """Restore authoring tags without hiding modified or duplicate variants."""
     source = critical_css.normalize(source, route, root)
+    if route in _manifest(root):
+        source = critical_css.DEFER_ANY.sub('', source, count=1)
     if route not in _manifest(root):
         if MARKER in source:
             raise ValueError(f'{route}: unexpected CSS variant on unreviewed route')
@@ -154,4 +156,8 @@ def apply(source, route, root=ROOT):
         if original not in active or source.count(original) != 1:
             raise ValueError(f'{route}: missing or duplicated canonical stylesheet: {original}')
         source = source.replace(original, rendered, 1)
-    return source
+    # Same below-the-fold chapter deferral as first-paint CSS routes (critical_css.DEFER):
+    # these pages are long tables and chapters too, and their stylesheets are already
+    # complete in the head, so only the deferral is added.
+    head, rest = source.split('</head>', 1)
+    return head + critical_css.DEFER + '</head>' + rest
