@@ -19,7 +19,7 @@
  * are always kept. Kept rules are copied verbatim, in source order, from the
  * stylesheet file, inside their original @media/@supports/@layer/@container.
  *
- * Search-CSS profile routes, the homepages and pages without canonical shared
+ * Search-CSS profile routes, the editorial homepage and pages without canonical shared
  * links are refused: they have their own delivery.
  */
 const fs = require('fs');
@@ -37,7 +37,7 @@ const VIEWS = [
   { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
 ];
-const REFUSED = new Set(['en/index.html', 'zh/obsidian/shortcuts-not-working/index.html']);
+const REFUSED = new Set(['index.html', 'zh/obsidian/shortcuts-not-working/index.html']);
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 const RENDERED = /<style data-critical-css="[A-Za-z0-9._-]+">\n[^<]*\n<\/style>\n<link rel="stylesheet" href="(\/[^"<>\s]+)" media="print" onload="this\.media='all'"><noscript>(<link (?:rel="stylesheet" href="\1"|href="\1" rel="stylesheet")\/?>)<\/noscript>/g;
 // critical_css.py also adds one fragment re-scroll script, the offscreen-chapter block and a hero preload; strip them too.
@@ -125,7 +125,7 @@ function shape(nodes) { return nodes.map(n => (n.kind === 'group' ? shape(n.chil
 const COLLECT = (fold) => {
   const DYN = /::?(?:before|after|marker|placeholder|selection|first-line|first-letter|backdrop|file-selector-button|-webkit-[a-z-]+|-moz-[a-z-]+)|:(?:hover|focus-visible|focus-within|focus|active|visited|target|checked|disabled|enabled|placeholder-shown|invalid|valid|link|any-link)(?![\w-])/g;
   const limit = innerHeight * fold;
-  const inFold = el => (el.getBoundingClientRect().top + scrollY) < limit;
+  const inFold = el => (el.getBoundingClientRect().top + scrollY) < limit || el.matches('.capture-home .pricing-cards');
   const res = {};
   const shapeOf = rules => [...rules].map(r => (r.cssRules && !(r instanceof CSSStyleRule) && !(r instanceof CSSKeyframesRule) && !(r instanceof CSSPageRule) ? shapeOf(r.cssRules) : 0));
   for (const sh of document.styleSheets) {
@@ -184,7 +184,11 @@ async function main() {
   const canon = {};
   for (const r of routes) {
     if (REFUSED.has(r) || profiles[r]) throw new Error(`${r}: has its own CSS delivery`);
-    const html = normalize(fs.readFileSync(path.join(ROOT, r), 'utf8'));
+    const source = fs.readFileSync(path.join(ROOT, r), 'utf8');
+    const canonical = source.includes('data-install-path=') ? require('node:child_process').execFileSync('python3', [
+      '-B', '-c', 'import install_path,sys;sys.stdout.write(install_path.normalize(sys.stdin.read(),sys.argv[1]))', r,
+    ], { cwd: path.join(ROOT, 'scripts'), input: source, encoding: 'utf8' }) : source;
+    const html = normalize(canonical);
     if (html.includes('data-critical-css')) throw new Error(`${r}: modified first-paint block`);
     canon[r] = html; overlay.set(r, html);
   }
@@ -202,6 +206,7 @@ async function main() {
       const keep = {};
       for (const v of VIEWS) {
         const ctx = await browser.newContext({ ...v, reducedMotion: 'no-preference' });
+        await ctx.route('**/*', route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
         const page = await ctx.newPage();
         await page.goto(base + urlFor(r), { waitUntil: 'load', timeout: 60000 });
         await page.waitForTimeout(300);

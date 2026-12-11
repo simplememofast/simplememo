@@ -102,6 +102,8 @@ HERO_PRELOAD = frozenset({
     'obsidian/templates/index.html', 'ko/obsidian/templates/index.html',
     'zh-Hant/obsidian/templates/index.html', 'zh-Hant/obsidian/canvas/index.html',
     'zh-Hant/obsidian/graph-view/index.html', 'zh/obsidian/plugins/quickadd/index.html',
+    'obsidian/daily-note-plugins/index.html', 'zh/obsidian/daily-note-plugins/index.html',
+    'zh/obsidian/import/index.html',
 })
 HERO = re.compile(r'<picture><source type="image/webp" srcset="(/assets/img/[^"\s,<>]+\.webp)">'
                   r'<img\b[^>]*\bfetchpriority="high"')

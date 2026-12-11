@@ -1,0 +1,10 @@
+.capture-third main :is(.flow-card,.safety-box,.warn-box,.unverified-note,.trouble-item,.tip-card,.sx,.lv,.scenario-card) { padding:30px 32px;margin:24px 0;border:1px solid #ffffff24;border-radius:20px;background:#0d0e14;box-shadow:none;font-size:16px;line-height:1.95;color:#b5b5c7; }
+.capture-third main .lv { display:grid;grid-template-columns:70px minmax(0,1fr);gap:24px; }
+.capture-third main .lv__n { color:#c4b5fd;background:transparent;border:0;box-shadow:none;font:italic 24px/1.5 Georgia,serif; }
+.capture-third main :is(.lv__t,.sx__q) { color:#fff;font-size:22px;line-height:1.6;margin:0 0 16px; }
+@media(max-width:767px){.capture-third main :is(.flow-card,.safety-box,.warn-box,.unverified-note,.trouble-item,.tip-card,.sx,.lv,.scenario-card,.toc) { padding:24px; }
+.capture-third main .lv { grid-template-columns:minmax(0,1fr);gap:12px; }
+}
+@layer capture-print{@media print{.capture-third main :is(.flow-card,.safety-box,.warn-box,.unverified-note,.trouble-item,.tip-card,.sx,.lv,.scenario-card) { break-inside:avoid; }
+}
+}

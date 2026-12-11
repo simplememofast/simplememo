@@ -14,6 +14,7 @@ from html.parser import HTMLParser
 
 from perf.build_home import page_tokens, purge_unused
 import critical_css
+import install_path
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = 'data-search-css='
@@ -111,6 +112,7 @@ def variants(route, root=ROOT):
 
 def normalize(source, route, root=ROOT):
     """Restore authoring tags without hiding modified or duplicate variants."""
+    source = install_path.normalize(source, route)
     source = critical_css.normalize(source, route, root)
     if route in _manifest(root):
         source = critical_css.DEFER_ANY.sub('', source, count=1)
@@ -143,6 +145,10 @@ def select_rules(css, path, tokens):
 def apply(source, route, root=ROOT):
     """Substitute only exact, uniquely present, reviewed stylesheet links."""
     source = normalize(source, route, root)
+    return install_path.apply(_styles(source, route, root), route, root)
+
+
+def _styles(source, route, root):
     if route not in _manifest(root):
         # First-paint CSS (critical_css.py) never shares a route with a profile here.
         return critical_css.apply(source, route, root)

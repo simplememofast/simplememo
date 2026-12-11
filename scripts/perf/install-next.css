@@ -1,0 +1,19 @@
+@media screen{
+main aside[data-install-path="next"]{
+box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;
+max-width:760px;width:calc(100% - 32px);margin:40px auto;padding:clamp(18px,4vw,30px);text-align:start;
+background:#1b1528;color:#faf6ff;border:1px solid #524163;border-radius:20px;line-height:1.55;
+}
+main aside[data-install-path="next"]>div{flex:1 1 310px;min-width:0}
+main aside[data-install-path="next"] strong{display:block;font-size:17px;font-weight:650;color:#faf6ff;text-wrap:pretty}
+main aside[data-install-path="next"] small{display:block;font-size:14px;margin-top:6px;color:#d2c6e6}
+main aside[data-install-path="next"] a[data-install-link]{
+display:inline-flex;align-items:center;justify-content:center;min-height:48px;box-sizing:border-box;
+padding:10px 19px;gap:10px;background:#deceff;color:#221436!important;border-radius:14px;font-size:14px;font-weight:700;text-decoration:none;
+}
+main aside[data-install-path="next"] a::after{content:"→"}
+html[dir="rtl"] main aside[data-install-path="next"] a::after{content:"←"}
+main aside[data-install-path="next"] a:is(:hover,:focus-visible){background:#f1eaff;outline:2px solid #deceff;outline-offset:4px}
+}
+@media screen and (max-width:540px){main aside[data-install-path="next"] a{width:100%}}
+@media print{aside[data-install-path="next"]{display:none}}
