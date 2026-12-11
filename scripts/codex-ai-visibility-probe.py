@@ -225,6 +225,25 @@ def scheduled_slot(at=None):
     return local, monday + dt.timedelta(days=2)
 
 
+def check_scheduled_proxy():
+    """Detect an explicit tunnel denial before reserving a paid attempt."""
+    if not any(os.environ.get(key) for key in ('https_proxy', 'HTTPS_PROXY', 'all_proxy', 'ALL_PROXY')):
+        return
+    preflight()
+    try:
+        # Only inspect the proxy CONNECT result. A response from the site itself
+        # (including an anonymous 403) says nothing about the logged-in CLI.
+        result = subprocess.run(
+            ['curl', '--disable', '--silent', '--head', '--max-time', '8', '--output', os.devnull,
+             '--write-out', '%{http_connect}', 'https://chatgpt.com/'],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return  # No definite rejection. Keep the existing CLI path.
+    require(result.stdout.strip() != '403',
+            'Proxy denied CONNECT to chatgpt.com (403). No weekly attempt reserved. '
+            'Check network permissions before the next scheduled run.')
+
+
 def scheduled_collect(at=None):
     """Existing daily owner catches the Wednesday slot; one paid attempt/week."""
     local, slot = scheduled_slot(at)
@@ -261,6 +280,8 @@ def scheduled_collect(at=None):
             prior = json.loads(attempt.read_text())
             return {'status': 'weekly_attempt_reserved', 'attempt_state': prior['status'],
                     'model_calls': 0, 'next': 'Inspect the retained run; do not resample automatically.'}
+        check_scheduled_proxy()
+
         def persist(record):
             temporary = attempt.with_suffix('.' + str(uuid.uuid4()) + '.tmp')
             fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
