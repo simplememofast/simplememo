@@ -117,6 +117,14 @@ function finish(t) {
   };
 }
 
+function finishWithShares(t, site) {
+  return {
+    ...finish(t),
+    impressionShare: site.impressions ? t.impressions / site.impressions : null,
+    clickShare: site.clicks ? t.clicks / site.clicks : null,
+  };
+}
+
 /**
  * Roll query rows up by cluster and by side.
  *
@@ -132,9 +140,11 @@ export function summarizeClusters(queryRows) {
   for (const r of queryRows) {
     if (!r.query || !r.impressions) continue;
     const c = clusterOf(r.query);
-    if (!byCluster.has(c.key)) byCluster.set(c.key, { ...c, ...emptyTotals() });
+    if (!byCluster.has(c.key)) byCluster.set(c.key, emptyTotals());
 
-    for (const t of [byCluster.get(c.key), bySide.get(c.side), site]) {
+    const groups = [byCluster.get(c.key), bySide.get(c.side), site];
+    if (isConversational(r.query)) groups.push(conversational);
+    for (const t of groups) {
       t.queries += 1;
       t.clicks += r.clicks || 0;
       t.impressions += r.impressions;
@@ -143,41 +153,23 @@ export function summarizeClusters(queryRows) {
         t.positionImpressions += r.impressions;
       }
     }
-    if (isConversational(r.query)) {
-      conversational.queries += 1;
-      conversational.clicks += r.clicks || 0;
-      conversational.impressions += r.impressions;
-      if (Number.isFinite(r.position) && r.position > 0) {
-        conversational.weightedPosition += r.position * r.impressions;
-        conversational.positionImpressions += r.impressions;
-      }
-    }
   }
 
   const clusters = PRIORITY.concat([UNCLASSIFIED])
     .filter((c) => byCluster.has(c.key))
-    .map((c) => {
-      const t = byCluster.get(c.key);
-      return {
-        key: c.key,
-        label: c.label,
-        side: c.side,
-        ...finish(t),
-        impressionShare: site.impressions ? t.impressions / site.impressions : null,
-        clickShare: site.clicks ? t.clicks / site.clicks : null,
-      };
-    })
+    .map((c) => ({
+      key: c.key,
+      label: c.label,
+      side: c.side,
+      ...finishWithShares(byCluster.get(c.key), site),
+    }))
     .sort((a, b) => b.impressions - a.impressions);
 
   return {
     classificationVersion: QUERY_CLASSIFIER_VERSION,
     aggregation: 'available-queries',
     clusters,
-    sides: Object.fromEntries([...bySide].map(([k, t]) => [k, {
-      ...finish(t),
-      impressionShare: site.impressions ? t.impressions / site.impressions : null,
-      clickShare: site.clicks ? t.clicks / site.clicks : null,
-    }])),
+    sides: Object.fromEntries([...bySide].map(([k, t]) => [k, finishWithShares(t, site)])),
     site: finish(site),
     conversational: finish(conversational),
   };

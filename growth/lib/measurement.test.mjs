@@ -51,6 +51,31 @@ test('query shares are mutually exclusive and unknown positions do not become ze
   assert.ok(Math.abs(result.clusters.reduce((s, r) => s + r.impressionShare, 0) - 1) < 1e-10);
 });
 
+test('conversational and topic totals weight only known positions but count every impression', () => {
+  const result = summarizeClusters([
+    { query: 'meeting', clicks: 1, impressions: 20, position: 4 },
+    { query: 'how to use obsidian?', clicks: 1, impressions: 4, position: 2 },
+    { query: 'obsidian on my phone?', clicks: 1, impressions: 6, position: 7 },
+    { query: 'how to sync obsidian?', clicks: 1, impressions: 10, position: null },
+  ]);
+  const totals = { queries: 3, clicks: 3, impressions: 20, ctr: 3 / 20, position: 5 };
+  assert.deepEqual(result.conversational, totals);
+  assert.deepEqual(result.site, { queries: 4, clicks: 4, impressions: 40, ctr: 4 / 40, position: 130 / 30 });
+  assert.deepEqual(result.sides.win, { ...totals, impressionShare: 0.5, clickShare: 0.75 });
+  // Equal impression counts retain classifier priority, independent of input order.
+  assert.deepEqual(result.clusters.map(c => c.key), ['obsidian', 'meeting']);
+  assert.deepEqual(result.clusters[0], { key: 'obsidian', label: 'Obsidian連携', side: 'win', ...result.sides.win });
+});
+
+test('no clicks means unknown click share, while absent topics have zero impression share', () => {
+  const result = summarizeClusters([{ query: 'how to use obsidian?', impressions: 10, position: 0 }]);
+  assert.equal(result.conversational.position, null);
+  assert.equal(result.clusters[0].clickShare, null);
+  assert.equal(result.sides.win.clickShare, null);
+  assert.equal(result.sides.other.impressionShare, 0);
+  assert.equal(summarizeClusters([]).sides.win.impressionShare, null);
+});
+
 const snapshot = (start, end, extra = {}) => ({ meta: {
   period_start: start, period_end: end, source: 'bigquery', totals: { source: 'dates' }, ...extra,
 } });
