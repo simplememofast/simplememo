@@ -198,7 +198,22 @@ def selftest():
             self.assertEqual(wrapped, TEMPLATE_PICTURE + fallback + '</picture>' + untouched)
             self.assertEqual(strip_template_webp(wrapped, route), source)
             self.assertEqual(apply_template_webp(wrapped, route), wrapped)
-            self.assertEqual(apply_template_webp(source, 'blog/example.html'), source)
+            self.assertEqual(apply_template_webp(untouched, 'blog/example.html'), untouched)
+
+        def test_every_registered_webp_exists_and_is_named_by_its_digest(self):
+            import hashlib
+            for png, webp in LOSSLESS_WEBP.items():
+                self.assertTrue((ROOT / png.lstrip('/')).is_file(), png)
+                data = (ROOT / webp.lstrip('/')).read_bytes()
+                self.assertTrue(webp.endswith('-' + hashlib.sha256(data).hexdigest()[:12] + '.webp'), webp)
+
+        def test_two_registered_images_on_one_page_are_each_wrapped_once(self):
+            (png_a, webp_a), (png_b, webp_b) = list(LOSSLESS_WEBP.items())[:2]
+            source = f'<p><img src="{png_a}" alt=""></p><img loading="lazy" src="{png_b}"/>'
+            wrapped = apply_template_webp(source, 'obsidian/example/index.html')
+            self.assertEqual(wrapped.count('<picture>'), 2)
+            self.assertEqual(strip_template_webp(wrapped, 'x.html'), source)
+            self.assertEqual(apply_template_webp(wrapped, 'x.html'), wrapped)
     suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(TemplatePictureTests))
     return 0 if unittest.TextTestRunner().run(suite).wasSuccessful() else 1
 
@@ -425,22 +440,55 @@ def compact_reviewed_inline_css(source, file):
 TEMPLATE_PNG = '/assets/img/obsidian-templates/01-daily-note-reopened.png'
 TEMPLATE_WEBP = '/assets/img/obsidian-templates/01-daily-note-reopened-a9957c3feefc.webp'
 TEMPLATE_PICTURE = f'<picture><source type="image/webp" srcset="{TEMPLATE_WEBP}">'
-TEMPLATE_IMG = re.compile(r'<img\b[^>]*\ssrc="' + re.escape(TEMPLATE_PNG) + r'"[^>]*>')
-TEMPLATE_PAGE = re.compile(r'(?:(?:en|zh|zh-Hant|ko|es|pt-BR|id|ar|tr)/)?obsidian/templates/index\.html')
+# Screenshots served as a lossless WebP (decoded pixels identical to the PNG,
+# which stays as the fallback <img>). Each name carries the WebP's own digest.
+LOSSLESS_WEBP = {
+    TEMPLATE_PNG: TEMPLATE_WEBP,
+    '/assets/img/app-icon-256.png': '/assets/img/app-icon-256-32e584a7ec2b.webp',
+    '/assets/img/obsidian-backup/restored-original-content.png': '/assets/img/obsidian-backup/restored-original-content-b967a8df33f6.webp',
+    '/assets/img/obsidian-canvas/connected-labeled.png': '/assets/img/obsidian-canvas/connected-labeled-b106e72ab00b.webp',
+    '/assets/img/obsidian-compare-anytype/obsidian-index.png': '/assets/img/obsidian-compare-anytype/obsidian-index-ca311efae58f.webp',
+    '/assets/img/obsidian-daily-note-plugins/daily.png': '/assets/img/obsidian-daily-note-plugins/daily-0ba81318e111.webp',
+    '/assets/img/obsidian-graph-view/global-after.png': '/assets/img/obsidian-graph-view/global-after-c6b414c86457.webp',
+    '/assets/img/obsidian-import/notion-reopen.png': '/assets/img/obsidian-import/notion-reopen-9b991381679c.webp',
+    '/assets/img/obsidian-markdown-catalogue/old-basic-format-code.png': '/assets/img/obsidian-markdown-catalogue/old-basic-format-code-9e35587f40bd.webp',
+    '/assets/img/obsidian-properties/properties-number.png': '/assets/img/obsidian-properties/properties-number-68663ba7d3d0.webp',
+    '/assets/img/obsidian-publish/quartz-home-desktop.png': '/assets/img/obsidian-publish/quartz-home-desktop-fa85337caae9.webp',
+    '/assets/img/obsidian-quickadd/inbox-result.png': '/assets/img/obsidian-quickadd/inbox-result-de24dc5c2476.webp',
+    '/assets/img/obsidian-templater/insert-template.png': '/assets/img/obsidian-templater/insert-template-b6e67a348053.webp',
+    '/assets/img/obsidian-zettelkasten/graph-linked.png': '/assets/img/obsidian-zettelkasten/graph-linked-ea5627cc6932.webp',
+    '/assets/img/obsidian/memos-home.png': '/assets/img/obsidian/memos-home-24981b369958.webp',
+    '/assets/img/obsidian/slow-startup/trial-01-actual-gui.png': '/assets/img/obsidian/slow-startup/trial-01-actual-gui-d87aed5f48a2.webp',
+}
+
+
+def _picture(webp):
+    return f'<picture><source type="image/webp" srcset="{webp}">'
+
+
+def _img(png):
+    return re.compile(r'<img\b[^>]*\ssrc="' + re.escape(png) + r'"[^>]*>')
+
+
+def uses_lossless_webp(source):
+    return any(f'src="{png}"' in source for png in LOSSLESS_WEBP)
 
 
 def strip_template_webp(source, file):
-    if not TEMPLATE_PAGE.fullmatch(file):
+    if not uses_lossless_webp(source):
         return source
-    wrapper = re.escape(TEMPLATE_PICTURE) + '(' + TEMPLATE_IMG.pattern + r')</picture>'
-    return re.sub(wrapper, r'\1', source)
+    for png, webp in LOSSLESS_WEBP.items():
+        source = re.sub(re.escape(_picture(webp)) + '(' + _img(png).pattern + r')</picture>', r'\1', source)
+    return source
 
 
 def apply_template_webp(source, file):
-    if not TEMPLATE_PAGE.fullmatch(file):
+    if not uses_lossless_webp(source):
         return source
     source = strip_template_webp(source, file)
-    return TEMPLATE_IMG.sub(lambda match: TEMPLATE_PICTURE + match.group() + '</picture>', source)
+    for png, webp in LOSSLESS_WEBP.items():
+        source = _img(png).sub(lambda match: _picture(webp) + match.group() + '</picture>', source)
+    return source
 
 
 def main():
@@ -514,11 +562,13 @@ def main():
         if file not in output:
             output[file] = (ROOT / file).read_text()
     for file in files:
-        if TEMPLATE_PAGE.fullmatch(file) and file not in output:
+        if file not in output and file.endswith('.html') and uses_lossless_webp((ROOT / file).read_text()):
             output[file] = (ROOT / file).read_text()
     for file, source in list(output.items()):
         if file.endswith('.html'):
-            rendered = apply_search_css(apply_editorial_links(normalize_search_css(source, file), file), file)
+            # Wrap screenshots first: first-paint CSS is keyed to the page's final tag names.
+            pictured = apply_template_webp(normalize_search_css(source, file), file)
+            rendered = apply_search_css(apply_editorial_links(pictured, file), file)
             output[file] = apply_template_webp(compact_reviewed_inline_css(rendered, file), file)
     stale = []
     for file, source in output.items():
