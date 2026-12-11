@@ -1,0 +1,85 @@
+"""First-paint CSS delivery: round trip and fail-safe fallbacks (no browser)."""
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import critical_css as cc
+
+CSS = 'body{margin:0}.hero{color:red}.far{color:blue}\n'
+CRIT = 'body{margin:0}\n.hero{color:red}'
+PAGE = ('<!DOCTYPE html><html><head><title>t</title>\n'
+        '<link rel="stylesheet" href="/assets/css/a.css?v={v}">\n</head>'
+        '<body><h1 class="hero">x</h1><p class="far">y</p></body></html>\n')
+
+
+def sha(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+class FirstPaintCss(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / 'assets/css').mkdir(parents=True)
+        (self.root / 'scripts/perf/critical-css').mkdir(parents=True)
+        (self.root / 'assets/css/a.css').write_text(CSS)
+        (self.root / 'scripts/perf/critical-css/c.css').write_text(CRIT)
+        self.page = PAGE.replace('{v}', sha(CSS)[:10])
+        self.manifest = {'p.html': {'tokens_sha256': cc.tokens_digest(self.page), 'sheets': [{
+            'source': 'assets/css/a.css', 'source_sha256': sha(CSS),
+            'critical': 'scripts/perf/critical-css/c.css', 'critical_sha256': sha(CRIT)}]}}
+        self.write_manifest()
+
+    def write_manifest(self):
+        (self.root / cc.MANIFEST).write_text(json.dumps(self.manifest))
+        cc._manifest.cache_clear()
+
+    def tearDown(self):
+        cc._manifest.cache_clear()
+        self.tmp.cleanup()
+
+    def test_round_trip_keeps_position_and_url(self):
+        out = cc.apply(self.page, 'p.html', self.root)
+        href = f'/assets/css/a.css?v={sha(CSS)[:10]}'
+        self.assertIn(f'<style data-critical-css="a.css">\n{CRIT}\n</style>\n'
+                      f'<link rel="stylesheet" href="{href}" media="print" onload="this.media=\'all\'">'
+                      f'<noscript><link rel="stylesheet" href="{href}"></noscript>', out)
+        self.assertEqual(cc.normalize(out, 'p.html', self.root), self.page)
+        self.assertEqual(cc.apply(out, 'p.html', self.root), out)
+
+    def test_unlisted_route_is_unchanged(self):
+        self.assertEqual(cc.apply(self.page, 'other.html', self.root), self.page)
+
+    def test_changed_stylesheet_falls_back_to_blocking_link(self):
+        (self.root / 'assets/css/a.css').write_text(CSS + '.new{}')
+        self.assertEqual(cc.apply(self.page, 'p.html', self.root), self.page)
+
+    def test_changed_markup_names_fall_back(self):
+        page = self.page.replace('class="far"', 'class="far new-card"')
+        self.assertEqual(cc.apply(page, 'p.html', self.root), page)
+
+    def test_prose_edit_keeps_delivery(self):
+        page = self.page.replace('>x<', '>changed words<')
+        self.assertIn('data-critical-css', cc.apply(page, 'p.html', self.root))
+
+    def test_tampered_inline_file_falls_back(self):
+        (self.root / 'scripts/perf/critical-css/c.css').write_text(CRIT + '.x{}')
+        self.assertEqual(cc.apply(self.page, 'p.html', self.root), self.page)
+
+    def test_modified_block_is_an_error(self):
+        out = cc.apply(self.page, 'p.html', self.root).replace("this.media='all'", "x")
+        with self.assertRaises(ValueError):
+            cc.normalize(out, 'p.html', self.root)
+
+    def test_link_outside_head_is_not_replaced(self):
+        page = self.page.replace('\n<link rel="stylesheet"', '\n<link rel="preload"', 1)
+        page = page.replace('</p>', f'</p><link rel="stylesheet" href="/assets/css/a.css?v={sha(CSS)[:10]}">')
+        self.manifest['p.html']['tokens_sha256'] = cc.tokens_digest(page)
+        self.write_manifest()
+        self.assertEqual(cc.apply(page, 'p.html', self.root), page)
+
+
+if __name__ == '__main__':
+    unittest.main()

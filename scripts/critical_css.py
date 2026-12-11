@@ -1,0 +1,144 @@
+"""First-paint CSS for high-traffic pages, applied at final delivery.
+
+Why: on a cold mobile visit every article waits for five shared stylesheets
+(about 40 KB compressed) before it paints anything. On the lab profile used for
+the speed work (412x823, CPU x4, 150 ms latency, 200,000 B/s) the stylesheets
+finish about 1.1 s after navigation and the first paint follows at 1.3-1.6 s.
+
+What: for each route listed in scripts/perf/critical-css.json, every shared
+stylesheet link is replaced, at the same cascade position, by
+
+    <style data-critical-css="NAME">  rules that style the first screen  </style>
+    <link rel="stylesheet" href="SAME URL" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="SAME URL"></noscript>
+
+The inline rules are a verbatim, in-order selection of the stylesheet's own
+rules: those that match an element in the top 1.5 screens at 412, 375, 820 and
+1440 px (plus every at-rule that is not a grouping rule). The full stylesheet
+still loads and applies at the same cascade position, so the finished page is
+the stylesheet's own result. The selection is made in a browser by
+scripts/perf/critical_css.cjs; this module only inserts reviewed files.
+
+Fail-safe, not fail-stop: a route falls back to the ordinary blocking link,
+without an error, when
+  - the stylesheet's content changed (its ?v= hash no longer matches), or
+  - the set of tag, class and id names on the page changed, or
+  - the inline file is missing or does not match its recorded digest.
+So a CSS or markup edit never breaks the generators; the page only loses the
+early paint until `node scripts/perf/critical_css.cjs` regenerates it.
+`python3 scripts/critical_css.py --report` lists routes that fell back.
+
+normalize() restores the canonical link tags so every generator keeps seeing
+the authoring HTML. It is called from search_css_profiles.normalize/apply,
+which all HTML generators already run as their final delivery step.
+"""
+import hashlib
+import json
+import re
+import sys
+from functools import lru_cache
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = 'scripts/perf/critical-css.json'
+ATTR = 'data-critical-css'
+RENDERED = re.compile(
+    r'<style data-critical-css="[A-Za-z0-9._-]+">\n[^<]*\n</style>\n'
+    r'<link rel="stylesheet" href="(/[^"<>\s]+)" media="print" onload="this\.media=\'all\'">'
+    r'<noscript><link rel="stylesheet" href="\1"></noscript>'
+)
+
+
+@lru_cache(maxsize=4)
+def _manifest(root):
+    path = root / MANIFEST
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+def _sha(data):
+    return hashlib.sha256(data if isinstance(data, bytes) else data.encode('utf-8')).hexdigest()
+
+
+def structure_tokens(html):
+    """Tag, class and id names on the page (not prose), outside style/script/comments."""
+    text = re.sub(r'<!--.*?-->', '', html, flags=re.S)
+    text = re.sub(r'<(style|script)\b[^>]*>.*?</\1>', '', text, flags=re.S | re.I)
+    tokens = {'tag:' + t.lower() for t in re.findall(r'<([A-Za-z][A-Za-z0-9-]*)', text)}
+    for value in re.findall(r'\sclass="([^"]*)"', text):
+        tokens.update('class:' + c for c in value.split())
+    tokens.update('id:' + v for v in re.findall(r'\sid="([^"]*)"', text))
+    return tokens
+
+
+def tokens_digest(html):
+    return _sha('\n'.join(sorted(structure_tokens(html))))
+
+
+def normalize(source, route=None, root=ROOT):
+    """Restore canonical blocking links. Works for any route, listed or not."""
+    if ATTR not in source:
+        return source
+    source = RENDERED.sub(lambda m: f'<link rel="stylesheet" href="{m[1]}">', source)
+    if ATTR in source:
+        raise ValueError(f'{route}: modified first-paint CSS block; restore it or regenerate')
+    return source
+
+
+def _entries(route, source, root):
+    entry = _manifest(root).get(route)
+    if not entry or entry.get('tokens_sha256') != tokens_digest(source):
+        return
+    head = source.split('</head>', 1)[0]
+    for sheet in entry['sheets']:
+        css_path = root / sheet['source']
+        if not css_path.is_file() or _sha(css_path.read_bytes()) != sheet['source_sha256']:
+            continue
+        crit_path = root / sheet['critical']
+        if not crit_path.is_file():
+            continue
+        crit = crit_path.read_text(encoding='utf-8')
+        if _sha(crit) != sheet['critical_sha256'] or '<' in crit or not crit.strip():
+            continue
+        tag = f'<link rel="stylesheet" href="/{sheet["source"]}?v={sheet["source_sha256"][:10]}">'
+        if head.count(tag) != 1 or source.count(tag) != 1:
+            continue
+        yield sheet, tag, crit
+
+
+def apply(source, route, root=ROOT):
+    """Insert reviewed first-paint CSS where it is still current; otherwise leave canonical."""
+    source = normalize(source, route, root)
+    for sheet, tag, crit in list(_entries(route, source, root)):
+        name = Path(sheet['source']).name
+        href = tag[len('<link rel="stylesheet" href="'):-2]
+        rendered = (f'<style {ATTR}="{name}">\n{crit.strip()}\n</style>\n'
+                    f'<link rel="stylesheet" href="{href}" media="print" onload="this.media=\'all\'">'
+                    f'<noscript><link rel="stylesheet" href="{href}"></noscript>')
+        source = source.replace(tag, rendered, 1)
+    return source
+
+
+def report(root=ROOT):
+    """Routes whose first-paint CSS is listed but not (fully) active on disk."""
+    stale = []
+    for route, entry in sorted(_manifest(root).items()):
+        path = root / route
+        if not path.is_file():
+            stale.append((route, 'missing page'))
+            continue
+        html = path.read_text()
+        active = html.count(f'{ATTR}=')
+        if active != len(entry['sheets']):
+            canonical = normalize(html, route, root)
+            why = 'page structure changed' if entry.get('tokens_sha256') != tokens_digest(canonical) else 'stylesheet changed'
+            stale.append((route, f'{active}/{len(entry["sheets"])} active ({why})'))
+    return stale
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] != ['--report']:
+        raise SystemExit('usage: critical_css.py --report')
+    rows = report()
+    for route, why in rows:
+        print(f'{route}: {why}')
+    print(f'First-paint CSS: {len(_manifest(ROOT))} routes, {len(rows)} not fully active')

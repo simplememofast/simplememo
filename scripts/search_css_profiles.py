@@ -13,6 +13,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 
 from perf.build_home import page_tokens, purge_unused
+import critical_css
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = 'data-search-css='
@@ -110,6 +111,7 @@ def variants(route, root=ROOT):
 
 def normalize(source, route, root=ROOT):
     """Restore authoring tags without hiding modified or duplicate variants."""
+    source = critical_css.normalize(source, route, root)
     if route not in _manifest(root):
         if MARKER in source:
             raise ValueError(f'{route}: unexpected CSS variant on unreviewed route')
@@ -140,7 +142,8 @@ def apply(source, route, root=ROOT):
     """Substitute only exact, uniquely present, reviewed stylesheet links."""
     source = normalize(source, route, root)
     if route not in _manifest(root):
-        return source
+        # First-paint CSS (critical_css.py) never shares a route with a profile here.
+        return critical_css.apply(source, route, root)
     active = _ActiveHead(source).resources
     tokens = page_tokens(source, root) | DYNAMIC
     for entry, original, rendered in variants(route, root):
