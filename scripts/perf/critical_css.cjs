@@ -185,8 +185,8 @@ async function main() {
   for (const r of routes) {
     if (REFUSED.has(r) || profiles[r]) throw new Error(`${r}: has its own CSS delivery`);
     const source = fs.readFileSync(path.join(ROOT, r), 'utf8');
-    const canonical = source.includes('data-install-path=') ? require('node:child_process').execFileSync('python3', [
-      '-B', '-c', 'import install_path,sys;sys.stdout.write(install_path.normalize(sys.stdin.read(),sys.argv[1]))', r,
+    const canonical = /data-(?:install-path|note-flight)=/.test(source) ? require('node:child_process').execFileSync('python3', [
+      '-B', '-c', 'import install_path,note_flight,sys;route=sys.argv[1];sys.stdout.write(install_path.normalize(note_flight.normalize(sys.stdin.read(),route),route))', r,
     ], { cwd: path.join(ROOT, 'scripts'), input: source, encoding: 'utf8' }) : source;
     const html = normalize(canonical);
     if (html.includes('data-critical-css')) throw new Error(`${r}: modified first-paint block`);

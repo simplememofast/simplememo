@@ -14,6 +14,12 @@ Administration pages, internal documentation and test fixtures are outside the p
 
 The citation-assets generator applies the page design before shared chrome, so regenerating its reports, media kit or Markdown tools preserves this design without a second manual pass. Headings that already contain authored step numbers do not receive an additional decorative number.
 
+### Note flight
+
+`scripts/note-flight-pages.txt` is the sorted public file list for the motion treatment. Keep observations and traffic data outside the repository. `scripts/note_flight.py` adds deferred, versioned assets after critical CSS selection and removes them before translation and regeneration. Use the page-design and chrome checks above when changing the list or assets. Update the SVG digest in `assets/css/note-flight.css` when the illustration changes.
+
+Use the original App Store links, not copies. After the heading scrolls away, narrow screens can expose the existing desktop action in the header unless the page already has a floating action. Pages without an in-content install action can link from the shared footer to their own language's download page. Contact, legal, privacy, terms and Memo Inbox get only the CSS treatment. Check the Japanese destination example with all three choices, keyboard and reduced motion; the static links and example must work without the controller.
+
 The separately reviewed noindex URI results HTML is also pinned in `data/full-public-assets-manifest.json`. After changing its final source, refresh only that secondary entry's `sourceBytes` and `sourceSha256` from the file bytes. Preserve the raw evidence entries, title, canonical and noindex policy. Verify with `node --test scripts/full-public-assets-rate-limit.test.mjs` and `node scripts/gsc-crawled-indexing.mjs`.
 
 Keep the home review and FAQ sections fully laid out. Their interactive descendants must remain within resolved section bounds even before scrolling; a short intrinsic placeholder can otherwise overlap downstream controls during accessibility navigation and measurement.

@@ -42,6 +42,8 @@ const ASSETS = [
   'js/home-depth.js',
   'assets/css/voice-ja.css',
   'js/voice-ja.js',
+  'assets/css/note-flight.css',
+  'js/note-flight.js',
   'assets/css/article-editorial.css',
   'assets/css/site-chrome.css',
   'js/site-chrome.js',

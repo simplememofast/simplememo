@@ -10,7 +10,9 @@ optimized Japanese source does not change its sibling locales.
 
 `install-paths.txt` is a separate, sorted list of routes, without traffic or
 ranking data. `install_path.py` applies the local, script-free navigation and
-reading prompts after CSS selection. It removes those additions before every
+reading prompts after CSS selection. The note-flight layer runs last and
+does not repeat an article's download prompt in the footer. Both layers
+remove their additions in reverse order before every
 authoring pass, so neither the copy nor the link placement leaks into another
 translation. Existing Store URLs, experiment parameters and placement tags
 stay on their original anchors. Tools without a Store link point to the

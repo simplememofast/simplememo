@@ -187,6 +187,9 @@ def ancestors(node):
 
 def selftest():
     import unittest
+    from unittest.mock import patch
+    import install_path
+    import note_flight
     class DesignTests(unittest.TestCase):
         def fixture(self, lang='en'):
             return '<html lang="'+lang+'"><head><link rel="alternate" hreflang="ja" href="/ja/"></head><body><main class="page-content"><div class="container"><div class="lp-hero"><h1>Original title</h1><a href="https://apps.apple.com/app?ct=original" data-cta-placement="hero"><img src="badge.svg" width="140"></a></div><section><h2>First section</h2><p>Original answer</p><section><h2>Nested section</h2><p>Still original</p></section></section><section><h2>Second section</h2><table><tr><td>Original cell</td></tr></table></section></div></main><script>const text = "<h2>not markup</h2>";</script></body></html>'
@@ -241,6 +244,47 @@ def selftest():
                 transform(self.fixture().replace('<body>','<body class="sm-editorial">'),'example/index.html')
         def test_private_pages_excluded(self):
             self.assertEqual(self.fixture(),transform(self.fixture(),'admin/index.html'))
+        def test_flight_preserves_authoring_and_tracking(self):
+            route = 'example/index.html'
+            source = self.fixture().replace('<main', '<a data-cta-placement="mid" href="/download/">Open</a><main')
+            self.assertEqual(apply_search_css(source, route), source)
+            with patch.object(note_flight, 'pages', return_value={route}):
+                output = apply_search_css(source, route)
+                self.assertEqual(normalize_search_css(output, route), source)
+                self.assertEqual(apply_search_css(output, route), output)
+                self.assertEqual(output.count('data-note-flight'), 1)
+                self.assertIn('<link data-note-flight="1" rel="stylesheet"', output)
+                self.assertIn('<noscript><link rel="stylesheet" href="/assets/css/note-flight.css?', output)
+                self.assertIn('/js/note-flight.js?', output)
+                self.assertNotIn('note-flight-link', output)
+                with self.assertRaisesRegex(ValueError, 'duplicate'):
+                    normalize_search_css(output + output, route)
+        def test_flight_handoff_is_local_and_optional(self):
+            routes = {'zh/example/index.html', 'zh/contact.html', 'ja/memo-inbox/index.html'}
+            footer = '<div class="site-footer-intro" lang="zh-Hans"><div>Simple Memo</div></div><!-- /site-chrome:intro -->'
+            source = '<html><head></head><body>' + footer + '</body></html>'
+            with patch.object(note_flight, 'pages', return_value=routes), patch.object(install_path, 'routes', return_value=set()):
+                route = 'zh/example/index.html'
+                output = apply_search_css(source, route)
+                self.assertIn('href="/zh/download/">下载', output)
+                self.assertEqual(normalize_search_css(output, route), source)
+                with_action = source.replace('<body>', '<body><a data-cta-placement="hero" href="/">Open</a>')
+                self.assertNotIn('note-flight-link', apply_search_css(with_action, route))
+                for quiet in routes - {route}:
+                    page = apply_search_css(source, quiet)
+                    self.assertIn('data-note-flight', page)
+                    self.assertNotIn('note-flight-link', page)
+                    self.assertNotIn('note-flight.js', page)
+        def test_flight_inventory(self):
+            routes = (ROOT / 'scripts/note-flight-pages.txt').read_text().splitlines()
+            self.assertTrue(routes)
+            self.assertEqual(routes, sorted(set(routes)))
+            for route in routes:
+                self.assertTrue((ROOT / route).is_file() and route.endswith('.html'), route)
+                self.assertNotRegex(route, r'^(admin|docs|fixtures|scripts|tools|growth)/')
+            css = (ROOT / 'assets/css/note-flight.css').read_text()
+            artwork = note_flight.asset(ROOT, 'assets/img/voice-to-note.svg')
+            self.assertEqual(set(re.findall(r'/assets/img/voice-to-note\.svg\?v=[a-f0-9]+', css)), {artwork})
         def test_authored_numbering_is_not_duplicated(self):
             output=transform(self.fixture().replace('First section','4. Existing step'),'example/index.html')
             heading=next(n for n in Document(output).nodes if n.tag=='h2')

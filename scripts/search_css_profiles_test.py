@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 import critical_css
 import install_path
+import note_flight
 from search_css_profiles import MARKER, ROOT, _manifest, apply, normalize, variants
 
 
@@ -16,10 +17,14 @@ class SearchCssProfilesTest(unittest.TestCase):
         for route in sorted(inventory):
             with self.subTest(route=route):
                 delivered = (ROOT / route).read_text()
-                restored = install_path.normalize(delivered, route)
+                unanimated = note_flight.normalize(delivered, route)
+                restored = install_path.normalize(unanimated, route)
                 self.assertEqual(delivered.count('<style data-install-path='), 1)
                 self.assertNotIn('data-install-', restored)
-                self.assertEqual(install_path.apply(restored, route, ROOT), delivered)
+                self.assertEqual(install_path.apply(restored, route, ROOT), unanimated)
+                self.assertEqual(note_flight.apply(unanimated, route, ROOT), delivered)
+                if 'data-install-link="next"' in delivered:
+                    self.assertNotIn('class="note-flight-link"', delivered)
                 store = r'<a\b[^<>]*href="https://apps\.apple\.com/[^"<>]*6758438948[^<>]*>'
                 self.assertEqual(re.findall(store, delivered), re.findall(store, restored))
                 self.assertTrue(re.search(store, delivered) or 'data-install-link=' in delivered)
