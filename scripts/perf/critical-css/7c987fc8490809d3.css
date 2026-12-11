@@ -1,0 +1,55 @@
+@media screen and (prefers-reduced-motion: no-preference){main[data-home-depth] [data-depth-scene] { --depth: 0; }
+main[data-home-depth] [data-depth-scene="hero"] .hero__photograph img {
+    transform: translate3d(0, calc(var(--depth) * -20px), 0) scale(1.09);
+  }
+main[data-home-depth] :is([data-depth-scene="note"],[data-depth-scene="destination"],
+    [data-depth-scene="everyday"],[data-depth-scene="price"],[data-depth-scene="faq"],
+    [data-depth-scene="start"],[data-depth-scene="final"]) {
+    position: relative;
+    isolation: isolate;
+  }
+main[data-home-depth] :is([data-depth-scene="note"],[data-depth-scene="destination"],
+    [data-depth-scene="everyday"],[data-depth-scene="price"],[data-depth-scene="faq"],
+    [data-depth-scene="start"],[data-depth-scene="final"])::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+  }
+main[data-home-depth] [data-depth-scene="note"] .note-example::after {
+    inset: 5px 6px;
+    border: 1px solid #ba9fff25;
+    border-radius: 2px;
+    transform: translate(calc(var(--depth) * 5px),calc(var(--depth) * 4px));
+  }
+@media (max-width: 820px){main[data-home-depth] [data-depth-scene="hero"] .hero__photograph img {
+      transform: translate3d(0, calc(var(--depth) * -8px), 0) scale(1.075);
+    }
+}
+}
+@media screen and (prefers-reduced-motion: no-preference){main[data-home-depth] [data-depth-scene] { --arrival: 0; }
+main[data-home-depth] [data-depth-scene="note"] .note-example {
+    position: relative;
+    isolation: isolate;
+    transform: perspective(800px) translate3d(calc(var(--depth) * 9px),calc(var(--depth) * -51px),0)
+      rotateX(calc(var(--arrival) * 17deg)) rotateY(calc(var(--arrival) * -10deg))
+      scale(calc(1 - var(--arrival) * .065));
+    transform-origin: 50% 83%;
+    border-color: #b49af149;
+    box-shadow: 0 16px 28px -19px #9264ef95, 0 3px 0 #312344;
+  }
+main[data-home-depth] [data-depth-scene="note"] .note-example::after {
+    inset: 5px 6px 5px;
+    border-color: #b596ff45;
+    background: linear-gradient(130deg,#9364dc31,transparent 43%,#190e2700 79%,#ad7ef321);
+    transform: translate3d(calc(var(--depth) * 8px),calc(var(--depth) * -5px),0);
+  }
+@media (max-width: 540px){main[data-home-depth] [data-depth-scene="note"] .note-example {
+      transform: perspective(760px) translate3d(calc(var(--depth) * 4px),calc(var(--depth) * -43px),0)
+        rotateX(calc(var(--arrival) * 15deg)) rotateY(calc(var(--arrival) * -7deg))
+        scale(calc(1 - var(--arrival) * .05));
+    }
+}
+}
+@media screen{.note-depth-stage { display: flow-root; padding-block: 19px; }
+}

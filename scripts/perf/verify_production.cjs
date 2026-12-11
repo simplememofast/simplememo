@@ -95,7 +95,10 @@ function editorialPageMatches(html, expected) {
   if (headers.length !== 1 || expectedHeaders.length !== 1 || headers[0] !== expectedHeaders[0]
       || footers.length !== 1 || expectedFooters.length !== 1 || footers[0] !== expectedFooters[0]) return false;
   const links = wanted.match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || [];
-  const editorialLinks = links.filter(link => /href="\/assets\/css\/home-editorial\.css\?v=[a-f0-9]{10}"/.test(link));
+  // A <noscript> fallback repeats a deferred first-paint link (scripts/critical_css.py); count
+  // the editorial stylesheet outside <noscript>. Every link is still compared in order below.
+  const outsideNoscript = (wanted.replace(/<noscript>[\s\S]*?<\/noscript>/g, '').match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || []);
+  const editorialLinks = outsideNoscript.filter(link => /href="\/assets\/css\/home-editorial\.css\?v=[a-f0-9]{10}"/.test(link));
   const actualLinks = actual.match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || [];
   if (editorialLinks.length !== 1 || actualLinks.length !== links.length || !links.every((link, i) => link === actualLinks[i])) return false;
   if (/<style[^>]*data-home-perf=|href="\/assets\/css\/(?:style\.min|home-hero|site-design)\.css/.test(actual)) return false;
@@ -153,7 +156,8 @@ function heroOrder(html, expected) {
 function deliveryAssetsFor(manifest, html, root = ROOT) {
   const assets = { ...manifest.assets };
   if (editorialProfile(html)) {
-    const hrefs = (html.match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || [])
+    // The <noscript> copy of a deferred first-paint link is not the delivered cache key.
+    const hrefs = (html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '').match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || [])
       .map(tag => tag.match(/href="([^"]+)"/)?.[1]).filter(Boolean);
     const stylesheets = ['home-editorial.css', 'safety-net.css'];
     for (const path of ['home-capture-ja.css','home-compose-motion.css','home-depth.css']) {

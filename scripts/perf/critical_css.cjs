@@ -37,7 +37,7 @@ const VIEWS = [
   { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
 ];
-const REFUSED = new Set(['index.html', 'en/index.html', 'zh/obsidian/shortcuts-not-working/index.html']);
+const REFUSED = new Set(['en/index.html', 'zh/obsidian/shortcuts-not-working/index.html']);
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 const RENDERED = /<style data-critical-css="[A-Za-z0-9._-]+">\n[^<]*\n<\/style>\n<link rel="stylesheet" href="(\/[^"<>\s]+)" media="print" onload="this\.media='all'"><noscript><link rel="stylesheet" href="\1"><\/noscript>/g;
 const normalize = html => html.replace(RENDERED, (_, href) => `<link rel="stylesheet" href="${href}">`);

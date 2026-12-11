@@ -171,8 +171,11 @@ def editorial_contract_errors(html: str) -> list[str]:
     need(canonical == ['https://simplememofast.com/'], 'canonical must remain the public homepage')
     banners = meta('apple-itunes-app')
     need(len(banners) == 1 and re.search(r'(?:^|,\s*)app-id=6758438948(?:,|$)', banners[0]), 'Smart App Banner is required')
+    # A <noscript> fallback repeats a deferred first-paint link (scripts/critical_css.py);
+    # it is the same stylesheet, so only links outside <noscript> are counted.
+    noscripts = tags('noscript')
     styles = [urlsplit(n['attrs'].get('href', '')).path for n in tags('link')
-              if n['attrs'].get('rel') == 'stylesheet']
+              if n['attrs'].get('rel') == 'stylesheet' and not any(_within(n, x) for x in noscripts)]
     need(styles.count('/' + EDITORIAL_CSS) == 1, 'one editorial stylesheet is required')
     need(not any(n['tag'] == 'style' and ('data-home-perf' in n['attrs'] or 'data-perf-source' in n['attrs'])
                  for n in nodes), 'legacy generated inline styles must not leak into this profile')
