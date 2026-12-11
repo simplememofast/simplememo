@@ -51,7 +51,8 @@ test('the editorial homepage uses its source-hashed stylesheet without stale leg
   const css = fs.readFileSync(new URL('../../assets/css/home-editorial.css', import.meta.url));
   const hash = crypto.createHash('sha256').update(css).digest('hex').slice(0, 10);
   assert(/<body[^>]*class="[^"]*\bsm-editorial\b/.test(html), 'Explicit layout profile');
-  const links = [...html.matchAll(/<link\b[^>]*href="(\/assets\/css\/home-editorial\.css[^"]*)"[^>]*>/g)];
+  // A <noscript> fallback repeats a deferred first-paint link (scripts/critical_css.py).
+  const links = [...html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '').matchAll(/<link\b[^>]*href="(\/assets\/css\/home-editorial\.css[^"]*)"[^>]*>/g)];
   assert.equal(links.length, 1, 'Exactly one editorial stylesheet');
   assert.equal(links[0][1], `/assets/css/home-editorial.css?v=${hash}`);
   assert(!/<style[^>]*data-home-perf=/.test(html), 'No dormant legacy styles');

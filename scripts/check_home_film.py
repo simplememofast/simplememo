@@ -160,7 +160,9 @@ def main():
             if not validate(mutant):raise SystemExit(f'Film guard missed mutation {i}')
         print(f'PASS: {len(mutants)} stale film mutations rejected')
         if editorial:
-            for old,new in ((b'sm-editorial',b'sm-editorial-missing'),
+            # Target the body's class attribute: first-paint CSS (scripts/critical_css.py) may
+            # name .sm-editorial in the head before the body.
+            for old,new in ((b'<body class="sm-editorial"',b'<body class="sm-editorial-missing"'),
                             (b'</main>',b'<video></video></main>'),
                             (b'</head>',b'<meta name="robots" content="noindex"></head>')):
                 candidate=editorial.copy()

@@ -50,7 +50,9 @@ def validate(root: Path = ROOT) -> list[str]:
             errors.extend(f'{page}: {error}' for error in editorial_contract_errors(html))
             css_name = 'assets/css/home-editorial.css'
             expected_hash = hashlib.sha256((root / css_name).read_bytes()).hexdigest()[:10]
-            if not re.search(r'<link\b[^>]*href="/' + re.escape(css_name) + r'\?v=' + expected_hash + r'"', html):
+            if not re.search(r'<link\b[^>]*href="/' + re.escape(css_name) + r'\?v=' + expected_hash + r'"',
+                             # the <noscript> copy of a deferred first-paint link is not the delivered link
+                             re.sub(r'<noscript>.*?</noscript>', '', html, flags=re.S)):
                 errors.append(f'Stale editorial CSS link: {page}')
             # Re-apply the same deterministic native hints without Pillow/font
             # dependencies: a changed preload, sizes or source must fail here.
