@@ -130,6 +130,25 @@ class FirstPaintCss(unittest.TestCase):
         lazy = page.replace('fetchpriority="high"', 'loading="lazy"')
         self.assertNotIn('data-critical-css-late', cc.apply(lazy, 'p.html', self.root))
 
+    def test_responsive_hero_is_preloaded_by_srcset_and_round_trips(self):
+        srcset = '/assets/img/h-860-0123456789ab.webp 860w, /assets/img/h-0123456789ab.webp 1720w'
+        sizes = '(max-width: 767px) calc(100vw - 62px), 501px'
+        hero = (f'<picture><source type="image/webp" srcset="{srcset}" sizes="{sizes}">'
+                '<img alt="" fetchpriority="high" src="/assets/img/h.png"></picture>')
+        viewport = '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        page = self.page.replace('<head>', '<head><meta charset="utf-8">\n' + viewport).replace('<body>', '<body>' + hero)
+        self.manifest['p.html']['tokens_sha256'] = cc.tokens_digest(page)
+        self.write_manifest()
+        cc.HERO_PRELOAD = cc.HERO_PRELOAD | {'p.html'}
+        self.addCleanup(setattr, cc, 'HERO_PRELOAD', cc.HERO_PRELOAD - {'p.html'})
+        out = cc.apply(page, 'p.html', self.root)
+        self.assertEqual(out.count('data-critical-css-hero'), 1)
+        self.assertIn(f'<link rel="preload" as="image" imagesrcset="{srcset}" imagesizes="{sizes}" type="image/webp"', out)
+        self.assertNotIn('<link rel="preload" as="image" href=', out)
+        self.assertIn(viewport + '<link rel="preload" as="image" imagesrcset=', out)
+        self.assertEqual(cc.normalize(out, 'p.html', self.root), page)
+        self.assertEqual(cc.apply(out, 'p.html', self.root), out)
+
     def test_every_late_stylesheet_route_is_listed(self):
         self.assertTrue(cc.LATE_CSS <= set(cc._manifest(cc.ROOT)))
 

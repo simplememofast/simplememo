@@ -105,11 +105,14 @@ HERO_PRELOAD = frozenset({
     'obsidian/daily-note-plugins/index.html', 'zh/obsidian/daily-note-plugins/index.html',
     'zh/obsidian/import/index.html',
 })
-HERO = re.compile(r'<picture><source type="image/webp" srcset="(/assets/img/[^"\s,<>]+\.webp)">'
+HERO = re.compile(r'<picture><source type="image/webp" '
+                  r'srcset="(/assets/img/[^"\s,<>]+\.webp(?: \d+w, /assets/img/[^"\s,<>]+\.webp \d+w)*)"'
+                  r'(?: sizes="([^"<>]+)")?>'
                   r'<img\b[^>]*\bfetchpriority="high"')
 CHARSET = re.compile(r'<meta charset="[^"<>]*"/?>\n?')
-PRELOAD_ANY = re.compile(r'<link rel="preload" as="image" href="[^"<>]*" type="image/webp" '
-                         r'fetchpriority="high" data-critical-css-hero="">\n')
+VIEWPORT = re.compile(r'<meta name="viewport" content="[^"<>]*"/?>\n?')
+PRELOAD_ANY = re.compile(r'<link rel="preload" as="image" (?:href="[^"<>]*"|imagesrcset="[^"<>]*" imagesizes="[^"<>]*") '
+                         r'type="image/webp" fetchpriority="high" data-critical-css-hero="">\n')
 
 
 # On those screenshot pages the full stylesheets (60-70 KB compressed, already
@@ -148,8 +151,11 @@ def _late_holder(href):
     return f'<script type="text/plain" data-critical-css-late-href="{href}"></script>'
 
 
-def _preload(href):
-    return (f'<link rel="preload" as="image" href="{href}" type="image/webp" '
+def _preload(srcset, sizes=None):
+    # A responsive hero is preloaded by srcset and sizes, without href, so the
+    # preload asks for the same file the <picture> will pick.
+    where = f'imagesrcset="{srcset}" imagesizes="{sizes}"' if sizes else f'href="{srcset}"'
+    return (f'<link rel="preload" as="image" {where} type="image/webp" '
             f'fetchpriority="high" data-critical-css-hero="">\n')
 
 
@@ -231,9 +237,12 @@ def apply(source, route, root=ROOT):
     if ATTR in source:
         head, rest = source.split('</head>', 1)
         hero = HERO.search(rest)
-        charset = CHARSET.search(head)
-        if hero and charset and route in HERO_PRELOAD:
-            head = head[:charset.end()] + _preload(hero[1]) + head[charset.end():]
+        # imagesizes is evaluated where the preload is parsed, so a responsive hero is
+        # preloaded after the viewport tag; before it a phone still has the 980 px
+        # default layout width and would fetch the wide file as well as the narrow one.
+        anchor = VIEWPORT.search(head) if hero and hero[2] else CHARSET.search(head)
+        if hero and anchor and route in HERO_PRELOAD:
+            head = head[:anchor.end()] + _preload(hero[1], hero[2]) + head[anchor.end():]
         picture_end = rest.find('</picture>', hero.end()) if hero else -1
         if picture_end >= 0 and route in LATE_CSS:
             head = re.sub(r'<link rel="stylesheet" href="(/[^"<>\s]+)" media="print" onload="this\.media=\'all\'">',
