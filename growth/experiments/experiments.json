@@ -4022,6 +4022,64 @@
       "notes": [
         "公開依頼による編集。開始日は検索データの日付（太平洋時間）。日本時間の12月12日と区別する。言語を合算しない。 基準窓の後、今回の公開前に #2563 が検索タイトルを更新した。before.title はその更新後のもの。前後差に両方の変更が含まれるため、個別の効果は判定しない。"
       ]
+    },
+    {
+      "id": "heading-2026-12-11-obsidian-hub-keywords",
+      "page": "/obsidian/",
+      "type": "heading_restore",
+      "hypothesis": "2026-10-05 の作り直し（#1994）で、H1 が「iPhoneのメモを、自動でObsidianへ。」から「話すと、保管庫に届いている。」に変わり、H2 からも iPhone・Obsidian・設定手順・よくある質問の語が消えた。title は 9月から変わっていない。日本語の /obsidian/ の表示は 28日あたり 1,117（〜2026-09-20 の窓）から 99（2026-11-08..12-05）へ落ち、主力の検索語「obsidian iphone」は 119表示・10.1位から 2表示・18.5位になった。デザインと文言を残したまま、H1 に小さな見出し行（iPhoneのメモをObsidianへ自動で追記するアプリ）、設定手順と FAQ の H2 に補足行、比較の節に定義文を足せば、iPhone×Obsidian 系の表示が戻るかを見る。時期の一致は原因の証明ではない（同じ時期に検索の更新や他ページの変更がある）。",
+      "source": {
+        "pr": null,
+        "commit": null
+      },
+      "started_at": "2026-12-11",
+      "evaluation_at": "2027-01-13",
+      "status": "running",
+      "before": {
+        "h1": "話すと、保管庫に届いている。"
+      },
+      "after": {
+        "h1": "iPhoneのメモをObsidianへ自動で追記するアプリ ＋ 話すと、保管庫に届いている。"
+      },
+      "baseline": {
+        "clicks": 5,
+        "impressions": 99,
+        "ctr": 0.0505,
+        "position": 9.9,
+        "window": "2026-11-08..2026-12-05",
+        "source": "growth/data/gsc/2026-12-07 (pages.json) の /obsidian/ の行",
+        "note": "作り直し前の水準の参考: growth/data/gsc/2026-09-21 の /obsidian/ は 1,117表示・29クリック・8.3位。検索語「obsidian iphone」×/obsidian/ は同じスナップショットで 119表示・10.1位、2026-12-07 では 2表示・18.5位。"
+      },
+      "target_metric": "impressions",
+      "decision": null,
+      "evaluated_at": null,
+      "control": {
+        "kind": "pre_post",
+        "note": "日本語の /obsidian/ の変更前28日と変更後28日を比べる。ホールドアウトは無い。",
+        "confounders": "同じ PR で8言語の生成ハブの見出し、5言語（簡体字・繁体字・韓国語・ポルトガル語・アラビア語）のトップの title、/obsidian/templates/ からのリンクも変わる。検索アルゴリズムの更新、/blog/obsidian-iphone-memo など同じ検索語に出る他ページの変化と分離できない。単独では因果を主張しない。また同じ日（2026-12-12 日本時間）に #2563 で /obsidian/ の title が「ObsidianにiPhoneからメモを送る方法 — 自動追記（プラグイン不要）」から「iPhoneからObsidianへ音声入力でメモを追記｜プラグイン不要のシンプルメモ」に変わっており、前後差は title と見出しの合算として読む。"
+      },
+      "min_sample": {
+        "metric": "impressions",
+        "threshold": 30,
+        "rationale": "変更前の窓が99表示なので、変更後28日で30表示に届かなければ前後差を読まない。"
+      },
+      "stop_conditions": [
+        "このページの title・description・H1・本文に、この実験以外の変更が入った → notes に記録し、前後差をこの実験の効果と読まない",
+        "同じページで別の実験が始まった → 先に始まったほうを優先し、後を cancelled にする"
+      ],
+      "measurement_scope": {
+        "kind": "page",
+        "page": "/obsidian/"
+      },
+      "guardrails": [
+        "description・CTA・計測・デザインの構成は変えない。title はこの実験では触らない（#2563 の変更をそのまま残す）。足すのは H1 の小さな見出し行、H2 の補足行2つ、定義文1つだけ。",
+        "英語の /en/obsidian/ は手書きで、2026-11-14 のオーナー判断（英語の書き直しを止める）により変えない。生成8言語は日本語の原文に追従する。"
+      ],
+      "decision_rule": "変更後28日（反映日の翌日以降で最初に揃う窓）の /obsidian/（日本語）の表示を 99 と比べる。300 以上なら keep（見出しを戻した後に表示が戻った、と記述的に読む）。150 未満なら「戻っていない」として、title の見直しと作り直し前の H2 構成への完全な戻しをオーナーに諮る。150〜299 は inconclusive。検索語「obsidian iphone」の行と順位を併記する。",
+      "notes": [
+        "2026-12-11: 登録。基準値は登録の時点で測ってあり、後から書き換えない。",
+        "2026-12-12: オーナーの指示（PR作成・マージ・本番反映）で公開。開始日は他の実験と同じく検索データの日付（太平洋時間）。同日に #2563 の title 変更が入ったため、stop_conditions の1つ目に当たる。前後差はこの見出し変更単独の効果とは読まない。"
+      ]
     }
   ],
   "measurement_changes": [
