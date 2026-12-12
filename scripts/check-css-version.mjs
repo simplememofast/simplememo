@@ -184,12 +184,25 @@ const targets = ASSETS.filter((a) => fs.existsSync(path.join(ROOT, a))).map((ass
 const stale = new Map();
 let fixed = 0;
 
+// One scan per page finds which assets it mentions; pages that carry their CSS
+// inline (scripts/page_css_inline.py) are several times larger, and checking
+// every asset with includes() made this run about three times slower.
+// A substring prefilter is exact only while no asset name contains another.
+for (const a of targets) for (const b of targets) {
+  if (a !== b && b.asset.includes(a.asset)) throw new Error(`asset ${a.asset} is part of ${b.asset}`);
+}
+const mentioned = new RegExp(targets.map((t) => t.asset.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+
 for (const file of files) {
   const html = fs.readFileSync(file, 'utf8');
   let updated = html;
+  const present = new Set(html.match(mentioned));
   for (const t of targets) {
-    if (!updated.includes(t.asset)) continue;
-    const next = updated.replace(t.re, `/${t.asset}?v=${t.hash}`);
+    if (!present.has(t.asset)) continue;
+    const want = `/${t.asset}?v=${t.hash}`;
+    // Copy the page only when a reference is actually out of date.
+    if ([...updated.matchAll(t.re)].every((m) => m[0] === want)) continue;
+    const next = updated.replace(t.re, want);
     if (next !== updated) {
       if (!stale.has(t.asset)) stale.set(t.asset, []);
       stale.get(t.asset).push(toUrlPath(ROOT, file));

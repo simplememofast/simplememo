@@ -1,0 +1,272 @@
+"""Deliver each page's shared stylesheets inline, cut to the rules the page can use.
+
+Why: on a phone the first visit waits for 5-9 render-blocking stylesheets
+(about 180 KB, of which a page uses 15-30 %). Inlining only the rules whose
+class and id names occur in the page's markup or scripts removes those
+requests; in the 2026-12-11 lab runs (Moto G-class throttling, 150 ms RTT)
+LCP on eight sampled pages fell from 0.81-1.33 s to 0.46-0.89 s with no
+pixel difference at 412 and 1440 px.
+
+How it fits the generators: ``normalize`` turns every inline block back into
+the original ``<link>`` tag, the generators work on that canonical HTML, and
+``apply`` inlines again. A page is inlined only when its file on disk is
+already inlined (``--write`` converts pages), so pages written by other tools
+stay valid as ordinary links until converted.
+
+Each block records the stylesheet URL with its ``?v=`` content hash and the
+class/id names it was cut for. The cut is recomputed from the current
+stylesheet with those names plus every name the page uses now, so:
+
+* a stylesheet change (new ``?v=``) or a page gaining a class makes the
+  generator checks report the page as stale until ``--write`` is run;
+* removing markup never fails a check (names are only added).
+
+  python3 scripts/page_css_inline.py --write   # convert or refresh pages
+  python3 scripts/page_css_inline.py --check   # stale inline CSS fails
+  python3 scripts/page_css_inline.py --write --fresh  # drop names no longer used
+"""
+import argparse
+import hashlib
+import json
+import html
+import re
+import subprocess
+import sys
+from functools import lru_cache
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+from perf.build_home import css_blocks, css_selectors, purge_unused, required_names  # noqa: E402
+
+ATTR = 'data-inline-css'
+# Stylesheets shared across article pages. Home page styles are built by
+# scripts/perf/build_home.py and are not handled here.
+SHEETS = frozenset('''
+    style.min.css safety-net.css site-design.css site-chrome.css
+    capture-editorial.css capture-content.css capture-next.css capture-third.css
+    capture-fourth.css capture-fifth.css capture-sixth.css capture-seventh.css
+    capture-eighth.css capture-ninth.css capture-tenth.css capture-eleventh.css
+    editorial-resources.css obsidian-uri-generator.css uri-scheme-reference.css
+'''.split())
+# Pages built or reviewed elsewhere, and files that are not public pages.
+EXCLUDED = re.compile(r'(?:(?:en|zh|zh-Hant|ko|es|pt-BR|id|ar|tr)/)?index\.html'
+                      r'|(?:assets|docs|scripts|tools|growth|memo-inbox|admin|screenshots|node_modules)/.*')
+# Names that site scripts set at run time without spelling them out whole.
+DYNAMIC = frozenset('''
+    open active hidden visible loaded loading menu-open skip-link copied
+    copy-error is-active site-chrome-js site-ready in-view is-visible
+    is-current is-open focused disabled
+'''.split())
+# The three ways pages spell a stylesheet link (byte-exact round trip).
+FORMS = (
+    ('<link rel="stylesheet" href="{href}">', 'a'),
+    ('<link rel="stylesheet" href="{href}"/>', 'b'),
+    ('<link href="{href}" rel="stylesheet"/>', 'c'),
+)
+HREF = r'/assets/css/([a-z0-9.-]+\.css)\?v=([0-9a-f]{10})'
+LINK = re.compile('|'.join(
+    '(?P<%s>%s)' % (code, re.escape(form).replace(re.escape('{href}'), HREF.replace('(', '(?:')))
+    for form, code in FORMS))
+BLOCK = re.compile(r'<style ' + ATTR + r'="(?P<href>' + HREF.replace('(', '(?:') + r')" data-form="(?P<form>[abc])"'
+                   r' data-names="(?P<names>[^"]*)">(?P<css>.*?)</style>', re.S)
+
+
+# Pages whose exact bytes another tool owns stay as links:
+# scripts/build-citation-assets.py writes these from its own templates, and
+# data/full-public-assets-manifest.json pins the bytes of its secondary pages.
+CITATION_PAGES = frozenset({
+    'en/autopilot/index.html', 'press/index.html', 'en/press/index.html',
+    'resources/obsidian-inbox/index.html', 'en/resources/obsidian-inbox/index.html',
+})
+
+
+@lru_cache(maxsize=None)
+def _pinned(root=ROOT):
+    path = Path(root) / 'data/full-public-assets-manifest.json'
+    if not path.is_file():
+        return frozenset()
+    data = json.loads(path.read_text(encoding='utf-8'))
+    return frozenset(item['sourceFile'] for item in data.get('secondaryHtml', []))
+
+
+@lru_cache(maxsize=None)
+def _first_paint(root=ROOT):
+    """Routes with reviewed first-paint CSS (scripts/critical_css.py) keep that instead."""
+    path = Path(root) / 'scripts/perf/critical-css.json'
+    return frozenset(json.loads(path.read_text(encoding='utf-8'))) if path.is_file() else frozenset()
+
+
+def eligible(route, root=ROOT):
+    return (route.endswith('.html') and not EXCLUDED.fullmatch(route)
+            and route not in CITATION_PAGES and route not in _pinned(root)
+            and route not in _first_paint(root))
+
+
+def _sheet_of(href):
+    return re.fullmatch(HREF, href)
+
+
+def _without_text(source):
+    """Markup and script text only: prose edits must not change the cut."""
+    source = re.sub(r'<style\b[^>]*>.*?</style>', '', source, flags=re.S)
+    keep = []
+    for match in re.finditer(r'<(script|template|noscript)\b[^>]*>.*?</\1\s*>|<[^>]*>', source, re.S):
+        keep.append(match.group(0))
+    return '\n'.join(keep)
+
+
+def markup_tokens(source, root=ROOT):
+    text = _without_text(source)
+    for src in re.findall(r'<script\b[^>]*\bsrc="(/[^"?#]+)', text):
+        path = root / src.lstrip('/')
+        if path.is_file():
+            text += '\n' + _script_text(str(path))
+    return set(re.findall(r'[A-Za-z0-9_-]+', html.unescape(text))) | DYNAMIC
+
+
+@lru_cache(maxsize=None)
+def _script_text(path):
+    return Path(path).read_text(encoding='utf-8')
+
+
+@lru_cache(maxsize=None)
+def _sheet(path):
+    css = Path(path).read_text(encoding='utf-8')
+    digest = hashlib.sha256(css.encode('utf-8')).hexdigest()[:10]
+    prunable = not (re.search(r'@import|</style|\\[?#a-zA-Z]', css) or Path(path).name == 'site-chrome.css')
+    names = set()
+    if prunable:
+        def walk(text):
+            for prelude, body in css_blocks(text):
+                head = prelude.strip()
+                if body is None or head.startswith('@font-face') or head.startswith('@keyframes'):
+                    continue
+                if head.startswith('@'):
+                    walk(body)
+                    continue
+                for selector in css_selectors(prelude):
+                    names.update(required_names(selector))
+        walk(css)
+    if re.search(r'url\(\s*(?!["\']?(?:/|data:|#))', css):
+        raise ValueError(f'{path}: relative url() cannot be inlined')
+    return css, digest, prunable, frozenset(names)
+
+
+def _prefixes(tokens, names):
+    """Class names built as 'prefix--' + value at run time keep their rules."""
+    stems = {t for t in tokens if len(t) >= 4 and t[-1] in '-_'}
+    return {n for n in names if any(n.startswith(s) for s in stems)} if stems else set()
+
+
+@lru_cache(maxsize=4096)
+def _cut(path, digest, kept):
+    css, current, prunable, _ = _sheet(path)
+    if current != digest:
+        raise ValueError(f'{path}: changed while generating')
+    selected = purge_unused(css, set(kept)) if prunable else css
+    if '</style' in selected.lower():
+        raise ValueError(f'{path}: cannot inline </style')
+    return selected
+
+
+def _render(name, digest, form, kept, root):
+    css = _cut(str(root / 'assets/css' / name), digest, kept)
+    names = ' '.join(sorted(kept))
+    return (f'<style {ATTR}="/assets/css/{name}?v={digest}" data-form="{form}"'
+            f' data-names="{names}">{css}</style>')
+
+
+def restore(source):
+    """Inline blocks back to their original link tags (exact bytes)."""
+    def back(match):
+        form = dict((code, f) for f, code in FORMS)[match['form']]
+        return form.format(href=match['href'])
+    return BLOCK.sub(back, source)
+
+
+def is_inlined(source):
+    return f'<style {ATTR}=' in source
+
+
+def _recorded(source):
+    out = {}
+    for match in BLOCK.finditer(source):
+        name = _sheet_of(match['href']).group(1)
+        out[name] = set(match['names'].split())
+    return out
+
+
+def inline(source, route, root=ROOT, previous=None, fresh=False):
+    """Replace active head links to shared sheets with their cut inline copies."""
+    from search_css_profiles import _ActiveHead
+    source = restore(source)
+    if '/assets/css/home-' in source:  # built by scripts/perf/build_home.py
+        return source
+    recorded = {} if fresh or previous is None else _recorded(previous)
+    tokens = markup_tokens(source, root)
+    active = _ActiveHead(source).resources
+    for match in list(LINK.finditer(source)):
+        tag = match.group(0)
+        sheet = re.search(HREF, tag)
+        name, version = sheet.group(1), sheet.group(2)
+        if name not in SHEETS or tag not in active or source.count(tag) != 1:
+            continue
+        path = root / 'assets/css' / name
+        css, digest, prunable, names = _sheet(str(path))
+        if version != digest:
+            raise ValueError(f'{route}: {name}?v={version} is not the current version {digest};'
+                             ' run node scripts/check-css-version.mjs --write first')
+        kept = frozenset(((tokens & names) | _prefixes(tokens, names) | (recorded.get(name, set()) & names))
+                         if prunable else ())
+        form = next(code for code in 'abc' if match.group(code))
+        source = source.replace(tag, _render(name, digest, form, kept, root), 1)
+    return source
+
+
+def wanted(route, root=ROOT):
+    """Keep a page in the form it has on disk; --write converts pages."""
+    path = root / route
+    return eligible(route, root) and path.is_file() and is_inlined(path.read_text(encoding='utf-8'))
+
+
+def pages(root=ROOT):
+    files = subprocess.check_output(['git', 'ls-files', '*.html'], cwd=root, text=True).splitlines()
+    return [f for f in files if eligible(f)]
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--write', action='store_true')
+    mode.add_argument('--check', action='store_true')
+    parser.add_argument('--fresh', action='store_true', help='recompute names from the page only')
+    parser.add_argument('routes', nargs='*')
+    args = parser.parse_args(argv)
+    from search_css_profiles import _manifest
+    reviewed = set(_manifest(ROOT))
+    changed, canonical = [], 0
+    for route in args.routes or pages():
+        if route in reviewed or not eligible(route):
+            continue
+        path = ROOT / route
+        old = path.read_text(encoding='utf-8')
+        if args.check and not is_inlined(old):
+            canonical += LINK.search(old) is not None
+            continue
+        new = inline(old, route, previous=old, fresh=args.fresh)
+        if new != old:
+            changed.append(route)
+            if args.write:
+                path.write_text(new, encoding='utf-8')
+    verb = 'updated' if args.write else 'stale'
+    print(f'Inline page CSS: {len(changed)} {verb} pages' + (f'; {canonical} pages still use links' if args.check else ''))
+    if changed and args.check:
+        print('\n'.join(changed[:50]))
+        print('Run: python3 scripts/page_css_inline.py --write')
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

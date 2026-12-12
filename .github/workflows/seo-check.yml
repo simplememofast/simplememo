@@ -234,6 +234,10 @@ jobs:
         run: python3 scripts/sync_page_design.py --selftest
       - name: Public pages use the shared reading design
         run: python3 scripts/sync_page_design.py --check
+      - name: Inline page CSS round trip and stale detection (unit)
+        run: python3 scripts/page_css_inline_test.py
+      - name: Inline page CSS matches the current stylesheets
+        run: python3 scripts/page_css_inline.py --check
 
 
       - name: Cache-busters match asset contents (CSS + JS)
