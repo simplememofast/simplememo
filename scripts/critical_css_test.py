@@ -166,6 +166,21 @@ class FirstPaintCss(unittest.TestCase):
         self.write_manifest()
         self.assertNotIn(cc.LATE, cc.apply(responsive, 'p.html', self.root))
 
+    def test_late_stylesheets_wait_for_the_home_avif_hero(self):
+        hero = ('<picture class="hero__photograph"><source type="image/avif" srcset="/assets/h-1.avif 600w">'
+                '<img alt="" fetchpriority="high" src="/assets/img/h.webp" srcset="/assets/img/h.webp 600w"/></picture>')
+        page = self.page.replace('<head>', '<head><meta charset="utf-8">\n').replace('<body>', '<body>' + hero)
+        self.manifest['p.html']['tokens_sha256'] = cc.tokens_digest(page)
+        self.write_manifest()
+        self.assertNotIn('data-critical-css-late', cc.apply(page, 'p.html', self.root))
+        cc.LATE_CSS = cc.LATE_CSS | {'p.html'}
+        self.addCleanup(setattr, cc, 'LATE_CSS', cc.LATE_CSS - {'p.html'})
+        out = cc.apply(page, 'p.html', self.root)
+        self.assertIn('</picture>' + cc.LATE, out)
+        self.assertEqual(out.count(cc._late_holder(f'/assets/css/a.css?v={sha(CSS)[:10]}')), 1)
+        self.assertEqual(cc.normalize(out, 'p.html', self.root), page)
+        self.assertEqual(cc.apply(out, 'p.html', self.root), out)
+
     def test_every_late_stylesheet_route_is_listed(self):
         self.assertTrue(cc.LATE_CSS <= set(cc._manifest(cc.ROOT)))
 

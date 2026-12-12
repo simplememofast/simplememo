@@ -97,7 +97,7 @@ function editorialPageMatches(html, expected) {
   const links = wanted.match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || [];
   // A <noscript> fallback repeats a deferred first-paint link (scripts/critical_css.py); count
   // the editorial stylesheet outside <noscript>. Every link is still compared in order below.
-  const outsideNoscript = (wanted.replace(/<noscript>[\s\S]*?<\/noscript>/g, '').match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || []);
+  const outsideNoscript = (lateLinks(wanted).replace(/<noscript>[\s\S]*?<\/noscript>/g, '').match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || []);
   const editorialLinks = outsideNoscript.filter(link => /href="\/assets\/css\/home-editorial\.css\?v=[a-f0-9]{10}"/.test(link));
   const actualLinks = actual.match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || [];
   if (editorialLinks.length !== 1 || actualLinks.length !== links.length || !links.every((link, i) => link === actualLinks[i])) return false;
@@ -113,6 +113,14 @@ function editorialPageMatches(html, expected) {
   return metadata.length > 0 && scripts.length > 0 && metadata.length === actualMetadata.length && metadata.every((tag, i) => tag === actualMetadata[i])
     && scripts.length === actualScripts.length && scripts.every((script, i) => script === actualScripts[i]) && !/<meta\b[^>]*content="[^"]*noindex/.test(actual)
     && heroOrder(actual, wanted);
+}
+
+// scripts/critical_css.py can load a stylesheet after the hero image: a text/plain
+// placeholder stands where the async <link> stood and its loader inserts that <link>.
+// For counting delivered stylesheets the placeholder is that link.
+function lateLinks(html) {
+  return html.replace(/<script type="text\/plain" data-critical-css-late-href="(\/[^"<>\s]+)"><\/script>/g,
+    (_, href) => `<link rel="stylesheet" href="${href}" media="print" onload="this.media='all'">`);
 }
 
 function pageMatches(html, expected) {
@@ -157,7 +165,7 @@ function deliveryAssetsFor(manifest, html, root = ROOT) {
   const assets = { ...manifest.assets };
   if (editorialProfile(html)) {
     // The <noscript> copy of a deferred first-paint link is not the delivered cache key.
-    const hrefs = (html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '').match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || [])
+    const hrefs = (lateLinks(html).replace(/<noscript>[\s\S]*?<\/noscript>/g, '').match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || [])
       .map(tag => tag.match(/href="([^"]+)"/)?.[1]).filter(Boolean);
     const stylesheets = ['home-editorial.css', 'safety-net.css'];
     for (const path of ['home-capture-ja.css','home-compose-motion.css','home-depth.css','voice-ja.css']) {

@@ -69,8 +69,10 @@ FRAGMENT_ANY = re.compile(r'<script data-critical-css-fragment>[^<]*</script>\n'
 # (articles built without .lp-section, such as blog/iphone-memo-katsuyou: LCP
 # 588 -> 488 ms; that layout pads every chapter 48 px top and bottom with
 # !important, so no inner margin escapes the chapter and the skipped and rendered
-# heights match; other .ce-chapter layouts let a last paragraph's 20 px margin
-# collapse through, which containment would keep inside) or a section of the
+# heights match; in the sm-article layout a last paragraph's 20 px margin would
+# collapse through the chapter into its 35-55 px bottom margin, which containment
+# keeps inside, so that last margin is set to 0 there: the gap stays the larger
+# chapter margin either way) or a section of the
 # Obsidian hub's .lpr layout (/obsidian/: 988 -> 828 ms). The Arabic edition of
 # that article measured 340 -> 464 ms, but 200 bytes of padding in place of the
 # longer rule gave the same 464 ms: the lab's throttled stream then splits the
@@ -79,13 +81,20 @@ FRAGMENT_ANY = re.compile(r'<script data-critical-css-fragment>[^<]*</script>\n'
 # chapter renders as before (html.cv-off) when the visit opens on #fragment,
 # restores a scroll position (reload, back/forward), or follows an in-page link;
 # the click handler forces layout before the browser computes the link target.
+# An .lpr section that holds a <details> FAQ renders as before: a control hit-tested
+# right after it is scrolled to, before the next frame, would otherwise meet the
+# skipped section (the hub's own browser check does exactly that). Browsers without
+# :has() drop only that line.
 # Screen only; focused chapters render; browsers without support are unchanged.
 DEFER = (
     '<style data-critical-css-defer>@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 600px)'
     '{@media screen{html:not(.cv-off) main .lp-section~.lp-section~.lp-section:not(:focus-within),'
     'html:not(.cv-off) .capture-editorial.capture-full main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),'
+    'html:not(.cv-off) .sm-article main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),'
     'html:not(.cv-off) main .lpr>section~section~section:not(:focus-within)'
-    '{content-visibility:auto;contain-intrinsic-block-size:auto 600px}}}</style>\n'
+    '{content-visibility:auto;contain-intrinsic-block-size:auto 600px}'
+    'html:not(.cv-off) main .lpr>section~section~section:not(:focus-within):has(details){content-visibility:visible}'
+    '.sm-article main .ce-chapter~.ce-chapter~.ce-chapter>.ce-chapter__body>:last-child{margin-bottom:0}}}</style>\n'
     '<script data-critical-css-defer>(function(){var d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];'
     'function off(){d.classList.add("cv-off");void d.offsetHeight}'
     'if(location.hash||(n&&n.type!=="navigate"))d.classList.add("cv-off");'
@@ -169,10 +178,18 @@ LATE_CSS = frozenset({
     'zh-Hant/obsidian/compare/anytype/index.html', 'ko/obsidian/daily-note-plugins/index.html',
     'zh/obsidian/daily-note-plugins/index.html',
     # Templater: its LCP is the hero screenshot (5 cold runs: 568 -> 520 ms).
-    # The home page stays out: verify_home.py requires its editorial stylesheet
-    # link to be delivered in the HTML.
     'obsidian/plugins/templater/index.html',
+    # Home: its AVIF hero (18 KB) shares the line with six async stylesheets
+    # (production lab: requested at 530 ms, done at 1070 ms). Over local HTTP/2
+    # with brotli, 9 cold runs: 788 -> 596 ms; keeping home-editorial.css as a
+    # delivered link gained only 16 ms. The home checks (build_home.py,
+    # verify_home.py, verify_production.cjs, section_control.mjs) count the
+    # placeholder as the delivered stylesheet.
+    'index.html',
 })
+# A late route whose hero is neither HERO nor PLAIN_HERO: the late loader goes
+# right after this <picture>, whose <img> it waits for.
+LATE_PICTURE = re.compile(r'<picture class="hero__photograph">')
 LATE = (
     '<script data-critical-css-late>(function(){var d=document,g=0;function go(){if(g)return;g=1;'
     'd.querySelectorAll("script[data-critical-css-late-href]").forEach(function(s){var l=d.createElement("link");'
@@ -291,6 +308,9 @@ def apply(source, route, root=ROOT):
         # The late loader goes right after the hero's <picture> (or its <img>).
         picture_end = rest.find('</picture>', hero.end()) if hero else -1
         cut = plain.end() if plain else picture_end + len('</picture>') if picture_end >= 0 else -1
+        other = LATE_PICTURE.search(rest) if cut < 0 and route in LATE_CSS else None
+        if other and rest.find('</picture>', other.end()) >= 0:
+            cut = rest.find('</picture>', other.end()) + len('</picture>')
         if cut >= 0 and route in LATE_CSS:
             head = re.sub(r'<link rel="stylesheet" href="(/[^"<>\s]+)" media="print" onload="this\.media=\'all\'">',
                           lambda m: _late_holder(m[1]), head)
