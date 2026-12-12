@@ -748,8 +748,8 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 <script data-critical-css-fragment>(function(){var h=location.hash,m=0;if(!h)return;function u(){m=1}["wheel","touchstart","keydown","mousedown"].forEach(function(e){addEventListener(e,u,{once:true,passive:true})});addEventListener("load",function(){var t;try{t=document.getElementById(decodeURIComponent(h.slice(1)))}catch(e){}if(t&&!m&&location.hash===h)t.scrollIntoView({behavior:"instant"})})})()</script>
 <style data-critical-css-defer>@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 600px){@media screen{html:not(.cv-off) main .lp-section~.lp-section~.lp-section:not(:focus-within){content-visibility:auto;contain-intrinsic-block-size:auto 600px}}}</style>
 <script data-critical-css-defer>(function(){var d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];function off(){d.classList.add("cv-off");void d.offsetHeight}if(location.hash||(n&&n.type!=="navigate"))d.classList.add("cv-off");addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href*='#']");if(a&&a.hash&&a.pathname===location.pathname)off()},true);addEventListener("hashchange",off)})()</script>
-</head>
-<body class="site-designed capture-editorial capture-full site-reading capture-eighth capture-ninth capture-tenth" data-design-family="reading">
+<!-- reader:head --><style>[data-reader-skip]{position:fixed;inset-block-start:8px;inset-inline-start:12px;z-index:2147483647;padding:12px 18px;background:#f4edff;color:#211631!important;border-radius:10px;font:600 16px/1.5 system-ui,sans-serif;outline:3px solid #815ec4!important}[data-reader-skip]:not(:focus){clip-path:inset(50%);pointer-events:none}[data-reader-target]{scroll-margin-top:104px}[data-reader-target]:focus{outline-offset:-3px!important}@media print{[data-reader-skip]{display:none}}.site-reading main .sd-hero h1{text-wrap:pretty}.site-reading main .sd-hero-index a{padding-block:14px;line-height:1.7;scroll-margin-top:108px}</style><noscript><link rel="stylesheet" href="/assets/css/navigation-static.css?v=00f79e9f68"></noscript><!-- /reader:head --></head>
+<body class="site-designed capture-editorial capture-full site-reading capture-eighth capture-ninth capture-tenth" data-design-family="reading"><!-- reader:skip --><a data-reader-skip href="#reader-main">본문으로 건너뛰기</a><!-- /reader:skip -->
   <!-- Global Navigation -->
   <nav aria-label="메인 내비게이션" class="global-nav" data-site-header="">
 <div class="global-nav__inner">
@@ -772,7 +772,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 </div>
 </div>
 </nav>
-<main class="page-content"><div class="container">
+<main class="page-content" data-reader-target="" id="reader-main" tabindex="-1"><div class="container">
 
 <div class="lp-hero sd-hero"><div class="sd-hero-copy">
 <div class="lp-hero__label">자신에게 메일 전송 앱 비교</div>
@@ -812,7 +812,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 <div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="02" id="reading-02">5개의 “내게 메일 보내기” 앱을 비교</h2></div><div class="ce-chapter__body">
 <p style="font-size:.9rem;color:var(--text-secondary);line-height:1.8;margin-bottom:1.5rem;">iPhone에서 “자신에게 메일 전송”을 실현할 수 있는 5의 두 가지 방법을 전송 방법·오프라인 시 처리·단말 내 암호화·요금으로 비교했습니다. 다른 앱의 정보는 2026년 9월 24일에 App Store에 대한 설명과 개발사 사이트에서 확인한 것이며, 확인되지 않은 점은 “여기서는 미확인”이라고 합니다.</p>
 <div aria-label="가로 스크롤할 수 있는 표" class="sd-table ce-table-scroll" role="region" style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1.5rem 0;" tabindex="0">
-<table class="comparison-table" style="display:table;min-width:650px;">
+<table class="comparison-table" style="display:table;min-width:650px;" aria-labelledby="reading-02">
 <thead>
 <tr>
 <th scope="col" style="width:20%">앱</th>

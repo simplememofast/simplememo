@@ -572,8 +572,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 }
 </style>
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
-</head>
-<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<!-- reader:head --><style>[data-reader-skip]{position:fixed;inset-block-start:8px;inset-inline-start:12px;z-index:2147483647;padding:12px 18px;background:#f4edff;color:#211631!important;border-radius:10px;font:600 16px/1.5 system-ui,sans-serif;outline:3px solid #815ec4!important}[data-reader-skip]:not(:focus){clip-path:inset(50%);pointer-events:none}[data-reader-target]{scroll-margin-top:104px}[data-reader-target]:focus{outline-offset:-3px!important}@media print{[data-reader-skip]{display:none}}</style><noscript><link rel="stylesheet" href="/assets/css/navigation-static.css?v=00f79e9f68"></noscript><!-- /reader:head --></head>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading"><!-- reader:skip --><a data-reader-skip href="#reader-main">Pular para o conteúdo</a><!-- /reader:skip -->
 <nav class="global-nav" aria-label="Navegação principal" data-site-header="">
     <div class="global-nav__inner">
       <a class="global-nav__logo site-brand" href="/pt-BR/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>para Obsidian</small><strong>Simple Memo</strong></span></a>
@@ -595,7 +595,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       </div>
     </div>
   </nav>
-<main class="page-content">
+<main class="page-content" data-reader-target="" id="reader-main" tabindex="-1">
     <div class="container">
 
       <h1 class="page-content__title sd-title">iOS 26 SpeechAnalyzer Live Mic: Configuração, Resultados e Solução de Problemas</h1>
@@ -683,7 +683,7 @@ context.contextualStrings[.general] = [&quot;Obsidian&quot;, &quot;Yurica&quot;]
 try await analyzer.setContext(context)</code></pre>
 <p><a href="https://developer.apple.com/documentation/speech/speechanalyzer/setcontext(_:)" rel="noopener"><code>setContext(_:)</code></a> substitui o contexto atual, portanto, preserve ou mescle qualquer contexto de aplicativo existente quando necessário. O ajudante para download rejeita mais do que frases 100 em vez de truncá-las silenciosamente. As dicas de frase são distintas da opção de modelo de idioma personalizada também documentada para o DictationTranscriber, e nenhuma garante o reconhecimento correto de cada nome. Escolha e teste o módulo e o idioma necessários para o seu aplicativo.</p></div></section>
 <section id="speech-debug" class="ce-chapter sd-chapter ce-chapter--wide"><div class="ce-chapter__head"><h2 id="reading-06" data-ce-number="06">Quando a gravação não produzir texto, localize o estágio de falha</h2></div><div class="ce-chapter__body">
-<div class="speech-table-scroll sd-table" tabindex="0" role="region" aria-label="Soluções de problemas de pipeline de fala"><table id="speech-debug-table"><thead><tr><th scope="col">Sintoma</th><th scope="col">Verifique a seguir</th><th scope="col">Evidência útil</th></tr></thead><tbody>
+<div class="speech-table-scroll sd-table" tabindex="0" role="region" aria-label="Soluções de problemas de pipeline de fala"><table id="speech-debug-table" aria-labelledby="reading-06"><thead><tr><th scope="col">Sintoma</th><th scope="col">Verifique a seguir</th><th scope="col">Evidência útil</th></tr></thead><tbody>
 <tr><th scope="row">Falha na preparação</th><td>Suporte ao dispositivo, local normalizado, status do ativo e erros de reserva/download</td><td>SO e dispositivo, local solicitado/selecionado, domínio de erro e código</td></tr>
 <tr><th scope="row">A interface do usuário do microfone está ativa, sem buffers</th><td>Permissão, ativação de sessão de áudio, rota, partida do motor e ciclo de vida da torneira</td><td>Se os retornos de chamada chegam; taxa de amostragem de entrada e contagem de canais</td></tr>
 <tr><th scope="row">Os buffers chegam, sem texto</th><td>Formato Compatível, saída do conversor diferente de zero, entradas de rendimento e tarefa de resultados ativos</td><td>Contagens de quadros de entrada/saída e o primeiro erro real do pipeline</td></tr>

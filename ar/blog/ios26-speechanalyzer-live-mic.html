@@ -572,8 +572,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 }
 </style>
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
-</head>
-<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<!-- reader:head --><style>[data-reader-skip]{position:fixed;inset-block-start:8px;inset-inline-start:12px;z-index:2147483647;padding:12px 18px;background:#f4edff;color:#211631!important;border-radius:10px;font:600 16px/1.5 system-ui,sans-serif;outline:3px solid #815ec4!important}[data-reader-skip]:not(:focus){clip-path:inset(50%);pointer-events:none}[data-reader-target]{scroll-margin-top:104px}[data-reader-target]:focus{outline-offset:-3px!important}@media print{[data-reader-skip]{display:none}}</style><noscript><link rel="stylesheet" href="/assets/css/navigation-static.css?v=00f79e9f68"></noscript><!-- /reader:head --></head>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading"><!-- reader:skip --><a data-reader-skip href="#reader-main">تخطّ إلى المحتوى</a><!-- /reader:skip -->
 <nav class="global-nav" aria-label="الملاحة الرئيسية" data-site-header="">
     <div class="global-nav__inner">
       <a class="global-nav__logo site-brand" href="/ar/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>مع Obsidian</small><strong>Simple Memo</strong></span></a>
@@ -595,7 +595,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       </div>
     </div>
   </nav>
-<main class="page-content">
+<main class="page-content" data-reader-target="" id="reader-main" tabindex="-1">
     <div class="container">
 
       <h1 class="page-content__title sd-title">iOS 26 SpeechAnalyzer Live Mic: الإعداد والنتائج واستكشاف الأخطاء وإصلاحها</h1>
@@ -683,7 +683,7 @@ context.contextualStrings[.general] = [&quot;Obsidian&quot;, &quot;Yurica&quot;]
 try await analyzer.setContext(context)</code></pre>
 <p><a href="https://developer.apple.com/documentation/speech/speechanalyzer/setcontext(_:)" rel="noopener"><code>setContext(_:)</code></a> يحل محل السياق الحالي، لذا احتفظ بأي سياق تطبيق موجود أو دمجه عند الحاجة. يرفض المساعد القابل للتنزيل أكثر من عبارات 100 بدلا من اقتطاعها بصمت. تختلف تلميحات العبارة عن خيار نموذج اللغة المخصص الموثق أيضا ل DictationTranscriber، ولا يضمن أي منهما التعرف الصحيح على كل اسم. اختر الوحدة واللغة التي يحتاجها تطبيقك واختبرها.</p></div></section>
 <section id="speech-debug" class="ce-chapter sd-chapter ce-chapter--wide"><div class="ce-chapter__head"><h2 id="reading-06" data-ce-number="06">عندما لا ينتج التسجيل أي نص، حدد موقع المرحلة الفاشلة</h2></div><div class="ce-chapter__body">
-<div class="speech-table-scroll sd-table" tabindex="0" role="region" aria-label="استكشاف أخطاء خط أنابيب الكلام وإصلاحها"><table id="speech-debug-table"><thead><tr><th scope="col">الأعراض</th><th scope="col">تحقق من التالي</th><th scope="col">أدلة مفيدة</th></tr></thead><tbody>
+<div class="speech-table-scroll sd-table" tabindex="0" role="region" aria-label="استكشاف أخطاء خط أنابيب الكلام وإصلاحها"><table id="speech-debug-table" aria-labelledby="reading-06"><thead><tr><th scope="col">الأعراض</th><th scope="col">تحقق من التالي</th><th scope="col">أدلة مفيدة</th></tr></thead><tbody>
 <tr><th scope="row">فشل الإعداد</th><td>دعم الجهاز، لغة طبيعية، حالة الأصول وأخطاء الحجز/التنزيل</td><td>نظام التشغيل والجهاز، اللغة المطلوبة/المحددة، مجال الخطأ والرمز</td></tr>
 <tr><th scope="row">Mic UI نشطة، لا توجد مخازن</th><td>الإذن، تنشيط الجلسة الصوتية، الطريق، بدء تشغيل المحرك والنقر على دورة الحياة</td><td>ما إذا كانت معاودة الاتصال تصل؛ معدل عينة الإدخال وعدد القنوات</td></tr>
 <tr><th scope="row">المخازن المؤقتة تصل، لا يوجد نص</th><td>تنسيق متوافق، إخراج محول غير صفري، مدخلات أسفرت ومهمة نتائج نشطة</td><td>عدد إطارات الإدخال/الإخراج وأول خطأ فعلي في خط الأنابيب</td></tr>

@@ -515,8 +515,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 }
 </style>
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
-</head>
-<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<!-- reader:head --><style>[data-reader-skip]{position:fixed;inset-block-start:8px;inset-inline-start:12px;z-index:2147483647;padding:12px 18px;background:#f4edff;color:#211631!important;border-radius:10px;font:600 16px/1.5 system-ui,sans-serif;outline:3px solid #815ec4!important}[data-reader-skip]:not(:focus){clip-path:inset(50%);pointer-events:none}[data-reader-target]{scroll-margin-top:104px}[data-reader-target]:focus{outline-offset:-3px!important}@media print{[data-reader-skip]{display:none}}.site-reading main .sd-hero h1{text-wrap:pretty}.site-reading main .sd-hero-index a{padding-block:14px;line-height:1.7;scroll-margin-top:108px}</style><noscript><link rel="stylesheet" href="/assets/css/navigation-static.css?v=00f79e9f68"></noscript><!-- /reader:head --></head>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading"><!-- reader:skip --><a data-reader-skip href="#reader-main">跳至主要內容</a><!-- /reader:skip -->
   <!-- Global Navigation -->
   <nav class="global-nav" aria-label="主導航" data-site-header="">
     <div class="global-nav__inner">
@@ -541,7 +541,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
   </nav>
 
 
-<main class="page-content">
+<main class="page-content" data-reader-target="" id="reader-main" tabindex="-1">
     <div class="container">
 
       <div class="lp-hero sd-hero"><div class="sd-hero-copy">
@@ -573,7 +573,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-02" data-ce-number="02"><span>通訊路加密、儲存時加密、E2E加密的差異</span></h2></div><div class="ce-chapter__body">
         <p class="lp-section__lead"> <span>“正在加密”的說明中有3種，可以保護的範圍完全不同。 HTTPS（TLS）只在終端和伺服器之間，儲存時加密只保護在伺服器的磁碟上，無論哪個服務企業都可以讀取內容。 只有E2E加密才能實現“企業也無法讀取”。 </span> </p>
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以橫向滾動的表格">
-        <table class="compare-table">
+        <table class="compare-table" aria-labelledby="reading-02">
           <thead><tr><th scope="col">觀點</th><th scope="col">通訊路加密（TLS / HTTPS）</th><th scope="col">儲存時加密（at rest）</th><th scope="col">E2E加密</th></tr></thead>
           <tbody>
             <tr><th scope="row">守衛的區間</th><td>終端和伺服器之間的通訊</td><td>伺服器和磁碟上的資料</td><td>從傳送終端到接收終端的全部區間</td></tr>
@@ -593,7 +593,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03" data-ce-number="03"><span>主要服務的E2E加密對應</span></h2></div><div class="ce-chapter__body">
         <p class="lp-section__lead"> <span>即使是同樣的“加密”，也是預設的E2EE，還是隻在設定生效時，或者設計上本來就不是E2EE。 這是基於各公司的公開檔案的2026年9月時的整理。 因為規格會發生變化，所以在做出重要判斷之前，請在官方資訊中再次確認。 </span> </p>
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以橫向滾動的表格">
-        <table class="compare-table">
+        <table class="compare-table" aria-labelledby="reading-03">
           <thead><tr><th scope="col">服務</th><th scope="col">E2E加密</th><th scope="col">補充</th></tr></thead>
           <tbody>
             <tr><th scope="row">訊號</th><td class="yes">預設E2EE</td><td>訊號協議。 資訊、通話、附件全部為物件</td></tr>

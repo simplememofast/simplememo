@@ -572,8 +572,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 }
 </style>
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
-</head>
-<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<!-- reader:head --><style>[data-reader-skip]{position:fixed;inset-block-start:8px;inset-inline-start:12px;z-index:2147483647;padding:12px 18px;background:#f4edff;color:#211631!important;border-radius:10px;font:600 16px/1.5 system-ui,sans-serif;outline:3px solid #815ec4!important}[data-reader-skip]:not(:focus){clip-path:inset(50%);pointer-events:none}[data-reader-target]{scroll-margin-top:104px}[data-reader-target]:focus{outline-offset:-3px!important}@media print{[data-reader-skip]{display:none}}</style><noscript><link rel="stylesheet" href="/assets/css/navigation-static.css?v=00f79e9f68"></noscript><!-- /reader:head --></head>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading"><!-- reader:skip --><a data-reader-skip href="#reader-main">跳至主要內容</a><!-- /reader:skip -->
 <nav class="global-nav" aria-label="主導航" data-site-header="">
     <div class="global-nav__inner">
       <a class="global-nav__logo site-brand" href="/zh-Hant/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>Obsidian 整合</small><strong>Simple Memo</strong></span></a>
@@ -595,7 +595,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       </div>
     </div>
   </nav>
-<main class="page-content">
+<main class="page-content" data-reader-target="" id="reader-main" tabindex="-1">
     <div class="container">
 
       <h1 class="page-content__title sd-title">iOS 26 SpeechAnalyzer Live Mic：設定、結果和故障排除</h1>
@@ -683,7 +683,7 @@ context.contextualStrings[.general] = [&quot;Obsidian&quot;, &quot;Yurica&quot;]
 try await analyzer.setContext(context)</code></pre>
 <p><a href="https://developer.apple.com/documentation/speech/speechanalyzer/setcontext(_:)" rel="noopener"><code>setContext(_:)</code></a>替換了當前上下文，因此在需要時保留或合併任何現有的應用程式上下文。 可下載的助手拒絕超過100的短語，而不是默默地截斷它們。 短語提示與也為DictationTranscriber記錄的自定義語言模型選項不同，兩者都不保證正確識別每個名稱。 選擇並測試您的應用程式所需的模組和語言。</p></div></section>
 <section id="speech-debug" class="ce-chapter sd-chapter ce-chapter--wide"><div class="ce-chapter__head"><h2 id="reading-06" data-ce-number="06">當錄音沒有產生文字時，找到失敗的階段</h2></div><div class="ce-chapter__body">
-<div class="speech-table-scroll sd-table" tabindex="0" role="region" aria-label="語音管道故障排除"><table id="speech-debug-table"><thead><tr><th scope="col">症狀</th><th scope="col">檢查下一步</th><th scope="col">有用的證據</th></tr></thead><tbody>
+<div class="speech-table-scroll sd-table" tabindex="0" role="region" aria-label="語音管道故障排除"><table id="speech-debug-table" aria-labelledby="reading-06"><thead><tr><th scope="col">症狀</th><th scope="col">檢查下一步</th><th scope="col">有用的證據</th></tr></thead><tbody>
 <tr><th scope="row">準備失敗</th><td>裝置支援、規範化區域設定、資產狀態和預約/下載錯誤</td><td>作業系統和裝置、請求/選定的區域設定、錯誤域和程式碼</td></tr>
 <tr><th scope="row">麥克風使用者介面處於活動狀態，沒有緩衝區</th><td>許可權、音訊會話啟用、路由、引擎啟動和抽頭生命週期</td><td>回撥是否到達；輸入取樣率和通道計數</td></tr>
 <tr><th scope="row">緩衝器到達，沒有文字</th><td>相容格式、非零轉換器輸出、輸出輸入和活動結果任務</td><td>輸入/輸出幀計數和第一個實際管道錯誤</td></tr>

@@ -338,6 +338,14 @@
       min-height: 48px;
       cursor: pointer;
     }
+    .site-reading main .inquiry-form { text-align:start; }
+    .inquiry-form__reproduction { margin-block:1.25rem; border-block:1px solid #534765; }
+    .inquiry-form__reproduction > summary { padding:1rem 0; cursor:pointer; font-weight:600; color:#dec9ff; }
+    .inquiry-form__reproduction[open] > summary { margin-bottom:1rem; }
+    .inquiry-form__counter[data-over-limit=true] { color:#ffbaba; font-weight:bold; }
+    .inquiry-form [aria-invalid=true] { border-color:#ffbaba; }
+    .inquiry-form :is(input,textarea,summary) { scroll-margin-block:110px 24px; }
+    @media (scripting:none) { .inquiry-form { display:none; } }
     .inquiry-form__submit:disabled { opacity: 0.55; cursor: default; }
     .inquiry-form__submit:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
     .inquiry-form__status {
@@ -556,8 +564,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 }
 </style>
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
-</head>
-<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<!-- reader:head --><style>[data-reader-skip]{position:fixed;inset-block-start:8px;inset-inline-start:12px;z-index:2147483647;padding:12px 18px;background:#f4edff;color:#211631!important;border-radius:10px;font:600 16px/1.5 system-ui,sans-serif;outline:3px solid #815ec4!important}[data-reader-skip]:not(:focus){clip-path:inset(50%);pointer-events:none}[data-reader-target]{scroll-margin-top:104px}[data-reader-target]:focus{outline-offset:-3px!important}@media print{[data-reader-skip]{display:none}}.site-reading main .sd-title{padding-block:28px 18px}.site-reading main .inquiry-form{margin-block-start:20px;padding:20px}.site-reading main .inquiry-form__reproduction{padding-block:0}.site-reading main .inquiry-form__lead{margin-block-end:16px}.site-reading main .inquiry-form__hint{line-height:1.7}.site-reading main .inquiry-form__submit{width:100%}.site-reading main .contact-info{padding-inline:12px}.site-reading main .contact-info__email{display:inline-block;max-width:100%;padding-block:10px;font:600 clamp(15px,4.6vw,21px)/1.6 system-ui,sans-serif;direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}.site-reading main .inquiry-form__status:empty{min-height:0;margin:0}.site-reading main .inquiry-form__status:not(:empty){display:block;overflow-wrap:anywhere;padding:14px;border-inline-start:3px solid currentColor;background:#ffffff08}</style><noscript><link rel="stylesheet" href="/assets/css/navigation-static.css?v=00f79e9f68"></noscript><!-- /reader:head --></head>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading"><!-- reader:skip --><a data-reader-skip href="#reader-main">Pular para o conteúdo</a><!-- /reader:skip -->
   <!-- Global Navigation -->
   <nav class="global-nav" aria-label="Navegação principal" data-site-header="">
     <div class="global-nav__inner">
@@ -585,7 +593,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
   <!-- Header -->
 <!-- Content -->
-  <main class="page-content">
+  <main class="page-content" data-reader-target="" id="reader-main" tabindex="-1">
     <div class="container">
       <h1 class="page-content__title sd-title"> <span>Contato</span> </h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Esta página é uma tradução automática do original em japonês. <a href="/contact" hreflang="ja">Ler o original em japonês</a></p>
@@ -595,37 +603,37 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="inquiry-form__lead"> <span>Envie-nos um relatório de um problema, perguntas sobre como usá-lo e uma solicitação. </span> </p>
 
         <label class="inquiry-form__label" for="inquiry-body"> <span>Conteúdo da consulta</span> </label>
-        <textarea id="inquiry-body" class="inquiry-form__textarea" rows="8" maxlength="4000" required></textarea>
+        <textarea id="inquiry-body" aria-describedby="inquiry-counter inquiry-status" class="inquiry-form__textarea" rows="5" maxlength="4000" required></textarea>
         <p id="inquiry-counter" class="inquiry-form__counter">0 / 4000</p>
 
         <label class="inquiry-form__label" for="inquiry-email"> <span>Endereço de e-mail (opcional)</span> </label>
-        <input id="inquiry-email" class="inquiry-form__input" type="email" autocomplete="email" inputmode="email">
-        <p class="inquiry-form__hint"> <span>Você pode enviar sem preencher este campo. Este formulário não envia respostas (nem mesmo respostas automáticas). Se precisar de uma resposta, envie um e-mail para support@simplememofast.com.</span> </p>
-
-        <label class="inquiry-form__label" for="inquiry-device"> <span>Seu terminal (somente ao relatar opções e falhas)</span> </label>
-        <input id="inquiry-device" class="inquiry-form__input" type="text" maxlength="64"
-               autocomplete="off" placeholder="iPhone 15 Pro / Apple Watch Série 9">
-
-        <label class="inquiry-form__label" for="inquiry-os"> <span>versão do sistema operacional (opcional)</span> </label>
-        <input id="inquiry-os" class="inquiry-form__input" type="text" maxlength="64"
-               autocomplete="off" placeholder="iOS 26.0">
-        <label class="inquiry-form__label" for="inquiry-version"> <span>versão SimpleMemo (opcional)</span> </label>
-        <input id="inquiry-version" class="inquiry-form__input" type="text" maxlength="64"
-               autocomplete="off" placeholder="5.8.20">
-        <p class="inquiry-form__hint"> <span>Mesmo com a mesma operação, o comportamento pode mudar dependendo do terminal e do sistema operacional. Não importa, desde que você saiba. <strong> Não é recuperado automaticamente do navegador</strong> (porque o terminal que abriu esta tela e o terminal com o problema podem ser diferentes). </span> </p>
+        <input id="inquiry-email" aria-describedby="inquiry-reply-note" class="inquiry-form__input" type="email" autocomplete="email" inputmode="email">
+        <p class="inquiry-form__hint" id="inquiry-reply-note"> <span>Você pode enviar sem preencher este campo. Este formulário não envia respostas (nem mesmo respostas automáticas). Se precisar de uma resposta, envie um e-mail para support@simplememofast.com.</span> </p>
 
         <details class="inquiry-form__reproduction">
           <summary> <span>Adicione o status detalhado do bug (opcional)</span> </summary>
-          <p class="inquiry-form__hint"> <span> Não importa se você só precisa dos itens que entende. Por favor, diga-me o fluxo de operação sem escrever o corpo ou a senha do memorando. Você pode enviar até 4,000 caracteres junto com o conteúdo da sua consulta. </span> </p>
+        <label class="inquiry-form__label" for="inquiry-device"> <span>Seu terminal (somente ao relatar opções e falhas)</span> </label>
+        <input id="inquiry-device" aria-describedby="inquiry-device-note" class="inquiry-form__input" type="text" maxlength="64"
+               autocomplete="off" placeholder="iPhone 15 Pro / Apple Watch Série 9">
+
+        <label class="inquiry-form__label" for="inquiry-os"> <span>versão do sistema operacional (opcional)</span> </label>
+        <input id="inquiry-os" aria-describedby="inquiry-device-note" class="inquiry-form__input" type="text" maxlength="64"
+               autocomplete="off" placeholder="iOS 26.0">
+        <label class="inquiry-form__label" for="inquiry-version"> <span>versão SimpleMemo (opcional)</span> </label>
+        <input id="inquiry-version" aria-describedby="inquiry-device-note" class="inquiry-form__input" type="text" maxlength="64"
+               autocomplete="off" placeholder="5.8.20">
+        <p class="inquiry-form__hint" id="inquiry-device-note"> <span>Mesmo com a mesma operação, o comportamento pode mudar dependendo do terminal e do sistema operacional. Não importa, desde que você saiba. <strong> Não é recuperado automaticamente do navegador</strong> (porque o terminal que abriu esta tela e o terminal com o problema podem ser diferentes). </span> </p>
+
+          <p class="inquiry-form__hint" id="inquiry-details-note"> <span> Não importa se você só precisa dos itens que entende. Por favor, diga-me o fluxo de operação sem escrever o corpo ou a senha do memorando. Você pode enviar até 4,000 caracteres junto com o conteúdo da sua consulta. </span> </p>
           <label class="inquiry-form__label" for="inquiry-steps"> <span>Operações feitas antes da ocorrência do problema</span> </label>
-          <textarea id="inquiry-steps" class="inquiry-form__textarea" rows="3" maxlength="2000"></textarea>
+          <textarea id="inquiry-steps" aria-describedby="inquiry-details-note inquiry-counter" class="inquiry-form__textarea" rows="3" maxlength="2000"></textarea>
           <label class="inquiry-form__label" for="inquiry-expected"> <span>Você pensou no que aconteceria? </span> </label>
-          <textarea id="inquiry-expected" class="inquiry-form__textarea" rows="3" maxlength="1000"></textarea>
+          <textarea id="inquiry-expected" aria-describedby="inquiry-details-note inquiry-counter" class="inquiry-form__textarea" rows="3" maxlength="1000"></textarea>
           <label class="inquiry-form__label" for="inquiry-actual"> <span>O que realmente aconteceu? </span> </label>
-          <textarea id="inquiry-actual" class="inquiry-form__textarea" rows="3" maxlength="1000"></textarea>
+          <textarea id="inquiry-actual" aria-describedby="inquiry-details-note inquiry-counter" class="inquiry-form__textarea" rows="3" maxlength="1000"></textarea>
         </details>
 
-        <button id="inquiry-submit" class="inquiry-form__submit" type="submit"> <span>enviar</span> </button>
+        <button id="inquiry-submit" disabled class="inquiry-form__submit" type="submit"> <span>enviar</span> </button>
         <p id="inquiry-status" class="inquiry-form__status" role="status" aria-live="polite"></p>
 
         <p class="inquiry-form__privacy"> <span>As mensagens ficam guardadas por até 180 dias e depois são excluídas. Seu endereço de e-mail é <strong>armazenado como hash</strong>, nunca na forma original. Por isso, este formulário não envia respostas. Mensagens sobre reembolsos, exclusão de conta ou dados pessoais também são lidas por uma pessoa, mas, se precisar de uma resposta, envie um e-mail para support@simplememofast.com.</span> </p>
@@ -675,6 +683,6 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
 
   <script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
-  <script src="/js/i18n/pt-BR/contact-form.eed54e52052a.js" defer></script>
+  <script src="/js/i18n/pt-BR/contact-form.16b491715c19.js" defer></script>
 </body>
 </html>

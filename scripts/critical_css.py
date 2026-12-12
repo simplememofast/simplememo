@@ -279,8 +279,7 @@ def apply(source, route, root=ROOT):
 
 def report(root=ROOT):
     """Routes whose first-paint CSS is listed but not (fully) active on disk."""
-    import install_path
-    import note_flight
+    import search_css_profiles
     stale = []
     for route, entry in sorted(_manifest(root).items()):
         path = root / route
@@ -290,8 +289,7 @@ def report(root=ROOT):
         html = path.read_text()
         active = html.count(f'{ATTR}=')
         if active != len(entry['sheets']):
-            restored = install_path.normalize(note_flight.normalize(html, route), route)
-            canonical = normalize(restored, route, root)
+            canonical = search_css_profiles.normalize(html, route, root)
             why = 'page structure changed' if entry.get('tokens_sha256') != tokens_digest(canonical) else 'stylesheet changed'
             stale.append((route, f'{active}/{len(entry["sheets"])} active ({why})'))
     return stale

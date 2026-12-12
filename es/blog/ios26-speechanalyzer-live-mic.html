@@ -572,8 +572,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 }
 </style>
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
-</head>
-<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<!-- reader:head --><style>[data-reader-skip]{position:fixed;inset-block-start:8px;inset-inline-start:12px;z-index:2147483647;padding:12px 18px;background:#f4edff;color:#211631!important;border-radius:10px;font:600 16px/1.5 system-ui,sans-serif;outline:3px solid #815ec4!important}[data-reader-skip]:not(:focus){clip-path:inset(50%);pointer-events:none}[data-reader-target]{scroll-margin-top:104px}[data-reader-target]:focus{outline-offset:-3px!important}@media print{[data-reader-skip]{display:none}}</style><noscript><link rel="stylesheet" href="/assets/css/navigation-static.css?v=00f79e9f68"></noscript><!-- /reader:head --></head>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading"><!-- reader:skip --><a data-reader-skip href="#reader-main">Saltar al contenido</a><!-- /reader:skip -->
 <nav class="global-nav" aria-label="Naugación principal" data-site-header="">
     <div class="global-nav__inner">
       <a class="global-nav__logo site-brand" href="/es/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>para Obsidian</small><strong>Simple Memo</strong></span></a>
@@ -595,7 +595,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       </div>
     </div>
   </nav>
-<main class="page-content">
+<main class="page-content" data-reader-target="" id="reader-main" tabindex="-1">
     <div class="container">
 
       <h1 class="page-content__title sd-title">iOS 26 SpeechAnalyzer Live Mic: Configuración, resultados y solución de problemas</h1>
@@ -683,7 +683,7 @@ context.contextualStrings[.general] = [&quot;Obsidian&quot;, &quot;Yurica&quot;]
 try await analyzer.setContext(context)</code></pre>
 <p><a href="https://developer.apple.com/documentation/speech/speechanalyzer/setcontext(_:)" rel="noopener"><code>setContext(_:)</code></a> reemplaza el contexto actual, por lo que conserva o fusiona cualquier contexto de aplicación existente cuando sea necesario. El ayudante descargable rechaza más de frases 100 en lugar de truncarlas silenciosamente. Las sugerencias de frase son distintas de la opción de modelo de idioma personalizada también documentada para DictationTranscriber, y ninguna garantiza el reconocimiento correcto de cada nombre. Elija y pruebe el módulo y el idioma que necesita su aplicación.</p></div></section>
 <section id="speech-debug" class="ce-chapter sd-chapter ce-chapter--wide"><div class="ce-chapter__head"><h2 id="reading-06" data-ce-number="06">Cuando la grabación no produce texto, localice la etapa que falla</h2></div><div class="ce-chapter__body">
-<div class="speech-table-scroll sd-table" tabindex="0" role="region" aria-label="Solución de problemas de tuberías de voz"><table id="speech-debug-table"><thead><tr><th scope="col">Síntoma</th><th scope="col">Comprobar a continuación</th><th scope="col">Evidencia útil</th></tr></thead><tbody>
+<div class="speech-table-scroll sd-table" tabindex="0" role="region" aria-label="Solución de problemas de tuberías de voz"><table id="speech-debug-table" aria-labelledby="reading-06"><thead><tr><th scope="col">Síntoma</th><th scope="col">Comprobar a continuación</th><th scope="col">Evidencia útil</th></tr></thead><tbody>
 <tr><th scope="row">La preparación falla</th><td>Soporte del dispositivo, configuración regional normalizada, estado del activo y errores de reserva/descarga</td><td>SO y dispositivo, configuración regional solicitada/seleccionada, dominio y código de error</td></tr>
 <tr><th scope="row">La interfaz de usuario de Mic está activa, sin búferes</th><td>Permiso, activación de sesiones de audio, ruta, arranque del motor y ciclo de vida del toque</td><td>Si llegan las devoluciones de llamada; tasa de muestreo de entrada y recuento de canales</td></tr>
 <tr><th scope="row">Los búferes llegan, no hay texto</th><td>Formato compatible, salida de convertidor distinta de cero, entradas de salida y tarea de resultados activos</td><td>Recuentos de marcos de entrada/salida y el primer error real de la canalización</td></tr>

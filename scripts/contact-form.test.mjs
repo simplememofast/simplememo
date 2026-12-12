@@ -85,6 +85,44 @@ test('partial details are optional and empty sections are omitted', async () => 
   assert.equal(p.requests[0].payload.body, 'Problem\n\n実際の結果:\nWaiting');
 });
 
+test('HTTP errors cannot masquerade as success or clear a report', async () => {
+  const client = page('en', { status: 500, data: { success: true } });
+  client.elements.body.value = 'Keep this draft';
+  await client.submit();
+  assert.equal(client.elements.body.value, 'Keep this draft');
+  assert.equal(client.elements.status.attributes.role, 'alert');
+  assert.equal(client.elements.submit.disabled, false);
+});
+
+test('in-flight edits survive success and duplicate submissions are ignored', async () => {
+  const client = page();
+  client.elements.body.value = 'Original';
+  const pending = client.submit();
+  client.elements.body.value = 'New draft';
+  await client.submit();
+  await pending;
+  assert.equal(client.requests.length, 1);
+  assert.equal(client.requests[0].payload.body, 'Original');
+  assert.equal(client.elements.body.value, 'New draft');
+  assert.equal(client.elements.counter.textContent, '9 / 4000');
+});
+
+test('invalid optional email blocks sending and a corrected length clears the warning', async () => {
+  const client = page('en');
+  const { body, email, counter, steps } = client.elements;
+  body.value = 'a'.repeat(3998);
+  steps.value = 'b';
+  steps.handlers.input();
+  assert.equal(counter.attributes['data-over-limit'], 'true');
+  steps.value = '';
+  steps.handlers.input();
+  assert.equal(body.attributes['aria-invalid'], 'false');
+  email.value = 'bad';
+  email.reportValidity = () => false;
+  await client.submit();
+  assert.equal(client.requests.length, 0);
+});
+
 for (const response of [{ status: 429, data: {} }, new Error('offline')]) {
   test(`failed delivery retains reproduction details (${response.status || response.message})`, async () => {
     const p = page('en', response);

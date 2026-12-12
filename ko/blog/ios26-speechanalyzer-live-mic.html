@@ -572,8 +572,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 }
 </style>
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
-</head>
-<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<!-- reader:head --><style>[data-reader-skip]{position:fixed;inset-block-start:8px;inset-inline-start:12px;z-index:2147483647;padding:12px 18px;background:#f4edff;color:#211631!important;border-radius:10px;font:600 16px/1.5 system-ui,sans-serif;outline:3px solid #815ec4!important}[data-reader-skip]:not(:focus){clip-path:inset(50%);pointer-events:none}[data-reader-target]{scroll-margin-top:104px}[data-reader-target]:focus{outline-offset:-3px!important}@media print{[data-reader-skip]{display:none}}</style><noscript><link rel="stylesheet" href="/assets/css/navigation-static.css?v=00f79e9f68"></noscript><!-- /reader:head --></head>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading"><!-- reader:skip --><a data-reader-skip href="#reader-main">본문으로 건너뛰기</a><!-- /reader:skip -->
 <nav class="global-nav" aria-label="메인 내비게이션" data-site-header="">
     <div class="global-nav__inner">
       <a class="global-nav__logo site-brand" href="/ko/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>Obsidian 연동</small><strong>Simple Memo</strong></span></a>
@@ -595,7 +595,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       </div>
     </div>
   </nav>
-<main class="page-content">
+<main class="page-content" data-reader-target="" id="reader-main" tabindex="-1">
     <div class="container">
 
       <h1 class="page-content__title sd-title">iOS 26 SpeechAnalyzer 라이브 마이크: 설정, 결과 및 문제 해결</h1>
@@ -683,7 +683,7 @@ context.contextualStrings[.general] = [&quot;Obsidian&quot;, &quot;Yurica&quot;]
 try await analyzer.setContext(context)</code></pre>
 <p><a href="https://developer.apple.com/documentation/speech/speechanalyzer/setcontext(_:)" rel="noopener"><code>setContext(_:)</code></a>은 현재 컨텍스트를 대체하므로 필요할 때 기존 애플리케이션 컨텍스트를 보존하거나 병합하십시오. 다운로드 가능한 도우미는 100 구문을 더 이상 거부하고, 이를 조용히 잘라버리는 대신 거부합니다. 구절 힌트는 DictationTranscriber에 문서화된 맞춤형 언어 모델 옵션과 구별되며, 두 옵션 모두 모든 이름을 올바르게 인식한다는 보장을 하지 않습니다. 앱에 필요한 모듈과 언어를 선택하고 테스트하십시오.</p></div></section>
 <section id="speech-debug" class="ce-chapter sd-chapter ce-chapter--wide"><div class="ce-chapter__head"><h2 id="reading-06" data-ce-number="06">녹음 시 텍스트가 생성되지 않을 경우, 실패한 단계를 찾으십시오.</h2></div><div class="ce-chapter__body">
-<div class="speech-table-scroll sd-table" tabindex="0" role="region" aria-label="스피치 파이프라인 문제 해결"><table id="speech-debug-table"><thead><tr><th scope="col">증상</th><th scope="col">다음을 확인하십시오</th><th scope="col">유용한 증거</th></tr></thead><tbody>
+<div class="speech-table-scroll sd-table" tabindex="0" role="region" aria-label="스피치 파이프라인 문제 해결"><table id="speech-debug-table" aria-labelledby="reading-06"><thead><tr><th scope="col">증상</th><th scope="col">다음을 확인하십시오</th><th scope="col">유용한 증거</th></tr></thead><tbody>
 <tr><th scope="row">준비가 실패했습니다</th><td>장치 지원, 정규화된 로케일, 자산 상태 및 예약/다운로드 오류</td><td>OS 및 장치, 요청/선택된 로케일, 오류 도메인 및 코드</td></tr>
 <tr><th scope="row">Mic UI가 활성화되어 있으며, 버퍼가 없습니다.</th><td>권한, 오디오 세션 활성화, 경로, 엔진 시동 및 탭 수명 주기</td><td>콜백이 도착하는지 여부; 샘플 레이트와 채널 수 입력</td></tr>
 <tr><th scope="row">버퍼가 도착했습니다, 텍스트가 없습니다</th><td>호환 형식, 비영 변환기 출력, 입력 및 활성 결과 작업</td><td>입력/출력 프레임 수와 첫 번째 실제 파이프라인 오류</td></tr>

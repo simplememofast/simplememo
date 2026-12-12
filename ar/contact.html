@@ -132,10 +132,14 @@ body::after{content:'';position:fixed;inset:0;background-image:radial-gradient(r
 .container{width:100%;max-width:480px;margin:0 auto;padding:0 20px}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.6;transform:scale(0.85)}}
 @keyframes ctaHalo{0%,100%{box-shadow:0 0 22px rgba(56,140,255,0.30),0 0 0 0 rgba(56,140,255,0.0)}50%{box-shadow:0 0 40px rgba(56,140,255,0.55),0 0 70px rgba(124,108,255,0.22)}}
+.footer{padding:20px 0;border-top:1px solid var(--border);background:linear-gradient(180deg,transparent 0%,rgba(10,16,32,0.8) 100%)}
 .page-content{padding:45px 0 65px}
 .page-content__title{font-size:clamp(1.5rem,5vw,1.85rem);font-weight:700;margin-bottom:32px;text-align:center}
 .contact-info{text-align:center;padding:45px 24px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);position:relative;overflow:hidden}
 .contact-info::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(77,163,255,0.30),transparent)}
+.contact-info__label{font-size:0.875rem;color:var(--text-muted);margin-bottom:10px}
+.contact-info__email{font-size:1.15rem;color:var(--accent);text-decoration:none;transition:opacity var(--transition)}
+.contact-info__email:hover{opacity:0.8}
 @media (min-width:768px){.container{max-width:700px;padding:0 40px}
 }
 @media (min-width:1024px){.container{max-width:900px}
@@ -161,6 +165,7 @@ body::after{content:'';position:fixed;inset:0;background-image:radial-gradient(r
 ::selection{background:rgba(77,163,255,0.35);color:#fff}
 p,li,dd,dt,td,th,blockquote,figcaption,.hero__subtitle,.entity-definition__text,.step__description,.feature-card__description,.faq-item__answer p,.faq-answer,.faq-answer p,.faq-summary,.page-content__body,.page-content__body p,.page-content__body li,.pricing-notes,.pricing-card__name,.pricing-card__limit,.footer__link,.footer__copyright,.lang-toggle__btn,.contact-info__label,.faq-preview .faq-summary,.faq-preview .faq-answer,.lp-hero__sub,.lp-hero__note,.reason-card__desc,.cta-box__desc,.tldr p,.spec-list,.spec-list dd,.compare-table th,.compare-table td,.lp-section__lead{font-weight:400;text-shadow:none}
 strong,b{font-weight:700;text-shadow:none}
+.entity-definition__text a,.page-content__body a,.faq-answer a,.faq-preview-cta a,.contact-info__email,.lang-dropdown__menu a.active,[style*="color:var(--accent)"],[style*="color:var(--accent)"]{font-weight:700;text-shadow:none}
 @keyframes heroRise{from{transform:translateY(28px)}to{transform:translateY(0)}}
 .nav-cta-mobile{display:none}
 @media (max-width:768px){.global-nav__cta{display:none!important}
@@ -410,6 +415,14 @@ body{overflow-x:clip}
       min-height: 48px;
       cursor: pointer;
     }
+    .site-reading main .inquiry-form { text-align:start; }
+    .inquiry-form__reproduction { margin-block:1.25rem; border-block:1px solid #534765; }
+    .inquiry-form__reproduction > summary { padding:1rem 0; cursor:pointer; font-weight:600; color:#dec9ff; }
+    .inquiry-form__reproduction[open] > summary { margin-bottom:1rem; }
+    .inquiry-form__counter[data-over-limit=true] { color:#ffbaba; font-weight:bold; }
+    .inquiry-form [aria-invalid=true] { border-color:#ffbaba; }
+    .inquiry-form :is(input,textarea,summary) { scroll-margin-block:110px 24px; }
+    @media (scripting:none) { .inquiry-form { display:none; } }
     .inquiry-form__submit:disabled { opacity: 0.55; cursor: default; }
     .inquiry-form__submit:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
     .inquiry-form__status {
@@ -547,6 +560,7 @@ body [data-site-header][data-site-header] .global-nav__links a:hover{background:
 body [data-site-header][data-site-header] .nav-cta-mobile{display:block!important;grid-column:1/-1!important;margin-top:20px!important;background:none!important;border:0!important;padding:0!important}
 body [data-site-header][data-site-header] .nav-cta-mobile a{width:fit-content!important;min-width:200px!important;border:1px solid #847094!important;border-radius:9px!important;padding:12px 18px!important;color:#f3ebff!important;background:#21182c!important}
 body [data-site-header][data-site-header][data-site-ready] .global-nav__links{display:none!important;position:absolute!important;top:calc(100% + 1px)!important;inset-inline:32px!important;width:auto!important;padding:24px 28px 28px!important;background:#121019!important;border:1px solid #574660!important;border-top:0!important;border-radius:0 0 18px 18px!important;max-height:calc(100dvh - 110px)!important;overflow:auto!important;overscroll-behavior:contain!important;box-shadow:0 25px 60px #0007!important}
+body [data-site-footer][data-site-footer]{position:relative!important;margin:64px 0 0!important;padding:64px 32px max(56px,env(safe-area-inset-bottom))!important;background:radial-gradient(ellipse at 10% 0,#37204755,transparent 55%),#0a090e!important;border:0!important;border-top:1px solid #615071!important;overflow:visible!important}
 @media(min-width:1200px){body [data-site-header][data-site-header] .site-quick-links{gap:30px!important}
 }
 @media(max-width:1050px){body [data-site-header][data-site-header] .site-quick-links{display:none!important}
@@ -565,6 +579,7 @@ body [data-site-header][data-site-header] .global-nav__links{grid-template-colum
 body [data-site-header][data-site-header][data-site-ready] .global-nav__links{inset-inline:12px!important;padding:18px 20px 24px!important;max-height:calc(100dvh - 92px)!important}
 body [data-site-header][data-site-header] .global-nav__links a{font-size:13px!important;min-height:54px!important;padding:12px 0!important}
 body [data-site-header][data-site-header] .nav-cta-mobile a{width:100%!important;padding-inline:16px!important}
+body [data-site-footer][data-site-footer]{padding:44px 24px 48px!important;margin-top:40px!important}
 }
 @media(max-width:359px){body [data-site-header][data-site-header]>.global-nav__inner{padding-inline:12px!important;gap:8px!important}
 body [data-site-header][data-site-header] .global-nav__actions{gap:4px!important}
@@ -576,6 +591,7 @@ body [data-site-header][data-site-header] .site-brand{gap:6px!important}
 }
 @media print{body [data-site-header][data-site-header]{position:static!important;background:white!important;color:#111!important}
 body [data-site-header][data-site-header] .global-nav__links,body [data-site-header][data-site-header] .site-quick-links,body [data-site-header][data-site-header] .global-nav__actions{display:none!important}
+body [data-site-footer][data-site-footer]{display:none!important}
 }
 body [data-site-header][data-site-header] .global-nav__links a::after{display:inline-block!important}
 body [data-site-header][data-site-header] .global-nav__links a::after{position:static!important;inset:auto!important;transform:none!important;width:auto!important;height:auto!important;background:none!important;opacity:1!important}
@@ -583,6 +599,7 @@ body [data-site-header][data-site-header] .global-nav__links a::after{position:s
 }
 html.site-chrome-js body [data-site-header][data-site-header] .global-nav__links:not(.open){display:none!important}
 html.site-chrome-js body [data-site-header][data-site-header] .global-nav__hamburger{display:inline-flex!important}
+body [data-site-footer][data-site-footer]{font-size:11px!important}
 body [data-site-header][data-site-header] .site-languages{position:static!important;flex:0 0 auto!important;display:block!important;margin:0!important;padding:0!important;border:0!important;background:none!important;direction:ltr!important}
 body [data-site-header][data-site-header] .site-languages>summary{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-width:76px!important;min-height:44px!important;margin:0!important;padding:10px 9px!important;border:1px solid #ffffff29!important;border-radius:9px!important;background:#ffffff05!important;color:#f3eefb!important;font:600 12px/1.4 system-ui,sans-serif!important;cursor:pointer!important;list-style:none!important;letter-spacing:0!important}
 body [data-site-header][data-site-header] .site-languages>summary::-webkit-details-marker{display:none!important}
@@ -641,8 +658,8 @@ html[lang="ar"] body :is(h1,h2,h3) { line-height:1.45!important; }
   src: url(/assets/fonts/NotoSansArabic-Arabic-VF.woff2) format('woff2');
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
 }html[lang=ar] body:is(body,.site-designed),html[lang=ar] body :is(.lpr,[data-site-header][data-site-header],[data-site-footer][data-site-footer]){font-family:"Arabic Optional",system-ui,-apple-system,Arial,sans-serif!important}</style>
-</head>
-<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<!-- reader:head --><style>[data-reader-skip]{position:fixed;inset-block-start:8px;inset-inline-start:12px;z-index:2147483647;padding:12px 18px;background:#f4edff;color:#211631!important;border-radius:10px;font:600 16px/1.5 system-ui,sans-serif;outline:3px solid #815ec4!important}[data-reader-skip]:not(:focus){clip-path:inset(50%);pointer-events:none}[data-reader-target]{scroll-margin-top:104px}[data-reader-target]:focus{outline-offset:-3px!important}@media print{[data-reader-skip]{display:none}}.site-reading main .sd-title{padding-block:28px 18px}.site-reading main .inquiry-form{margin-block-start:20px;padding:20px}.site-reading main .inquiry-form__reproduction{padding-block:0}.site-reading main .inquiry-form__lead{margin-block-end:16px}.site-reading main .inquiry-form__hint{line-height:1.7}.site-reading main .inquiry-form__submit{width:100%}.site-reading main .contact-info{padding-inline:12px}.site-reading main .contact-info__email{display:inline-block;max-width:100%;padding-block:10px;font:600 clamp(15px,4.6vw,21px)/1.6 system-ui,sans-serif;direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}.site-reading main .inquiry-form__status:empty{min-height:0;margin:0}.site-reading main .inquiry-form__status:not(:empty){display:block;overflow-wrap:anywhere;padding:14px;border-inline-start:3px solid currentColor;background:#ffffff08}</style><noscript><link rel="stylesheet" href="/assets/css/navigation-static.css?v=00f79e9f68"></noscript><!-- /reader:head --></head>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading"><!-- reader:skip --><a data-reader-skip href="#reader-main">تخطّ إلى المحتوى</a><!-- /reader:skip -->
   <!-- Global Navigation -->
   <nav class="global-nav" aria-label="الملاحة الرئيسية" data-site-header="">
     <div class="global-nav__inner">
@@ -670,7 +687,7 @@ html[lang="ar"] body :is(h1,h2,h3) { line-height:1.45!important; }
 
   <!-- Header -->
 <!-- Content -->
-  <main class="page-content">
+  <main class="page-content" data-reader-target="" id="reader-main" tabindex="-1">
     <div class="container">
       <h1 class="page-content__title sd-title"> <span>اتصل بنا</span> </h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">هذه الصفحة مترجمة آليًا من الأصل الياباني. <a href="/contact" hreflang="ja">اقرأ الأصل الياباني</a></p>
@@ -680,37 +697,37 @@ html[lang="ar"] body :is(h1,h2,h3) { line-height:1.45!important; }
         <p class="inquiry-form__lead"> <span>يرجى إرسال تقرير عن عيب، وأسئلة حول كيفية استخدامه، وطلب. </span> </p>
 
         <label class="inquiry-form__label" for="inquiry-body"> <span>محتوى الاستفسار</span> </label>
-        <textarea id="inquiry-body" class="inquiry-form__textarea" rows="8" maxlength="4000" required></textarea>
+        <textarea id="inquiry-body" aria-describedby="inquiry-counter inquiry-status" class="inquiry-form__textarea" rows="5" maxlength="4000" required></textarea>
         <p id="inquiry-counter" class="inquiry-form__counter">0 / 4000</p>
 
         <label class="inquiry-form__label" for="inquiry-email"> <span>عنوان البريد الإلكتروني (اختياري)</span> </label>
-        <input id="inquiry-email" class="inquiry-form__input" type="email" autocomplete="email" inputmode="email">
-        <p class="inquiry-form__hint"> <span>يمكنك الإرسال دون ملء هذا الحقل. لا يُرسَل أي رد من خلال هذا النموذج (ولا حتى رد تلقائي). إذا كنت بحاجة إلى رد، فيُرجى مراسلتنا عبر البريد الإلكتروني على support@simplememofast.com.</span> </p>
-
-        <label class="inquiry-form__label" for="inquiry-device"> <span>الجهاز الطرفي الخاص بك (فقط عند الإبلاغ الاختياري والمعيب)</span> </label>
-        <input id="inquiry-device" class="inquiry-form__input" type="text" maxlength="64"
-               autocomplete="off" placeholder="iPhone 15 Pro / Apple Watch سلسلة 9">
-
-        <label class="inquiry-form__label" for="inquiry-os"> <span>إصدار نظام التشغيل (اختياري)</span> </label>
-        <input id="inquiry-os" class="inquiry-form__input" type="text" maxlength="64"
-               autocomplete="off" placeholder="iOS 26.0">
-        <label class="inquiry-form__label" for="inquiry-version"> <span>إصدار SimpleMemo (اختياري)</span> </label>
-        <input id="inquiry-version" class="inquiry-form__input" type="text" maxlength="64"
-               autocomplete="off" placeholder="5.8.20">
-        <p class="inquiry-form__hint"> <span>حتى مع نفس العملية، قد يتغير السلوك مع الجهاز الطرفي ونظام التشغيل. لا يهم طالما أنك تعرف. <strong> لا يتم استرداده تلقائيا من المتصفح</strong> (لأن المحطة التي فتحت هذه الشاشة والمحطة الطرفية مع المشكلة قد تكون مختلفة). </span> </p>
+        <input id="inquiry-email" aria-describedby="inquiry-reply-note" class="inquiry-form__input" type="email" autocomplete="email" inputmode="email">
+        <p class="inquiry-form__hint" id="inquiry-reply-note"> <span>يمكنك الإرسال دون ملء هذا الحقل. لا يُرسَل أي رد من خلال هذا النموذج (ولا حتى رد تلقائي). إذا كنت بحاجة إلى رد، فيُرجى مراسلتنا عبر البريد الإلكتروني على support@simplememofast.com.</span> </p>
 
         <details class="inquiry-form__reproduction">
           <summary> <span>أضف حالة مفصلة للمشكلة (اختياري)</span> </summary>
-          <p class="inquiry-form__hint"> <span> فقط العناصر التي تعرفها على ما يرام. من فضلك أخبرني بتدفق العملية دون كتابة نص أو كلمة مرور المذكرة. يمكنك إرسال ما يصل إلى 4,000 أحرفا إلى جانب محتويات استفسارك. </span> </p>
+        <label class="inquiry-form__label" for="inquiry-device"> <span>الجهاز الطرفي الخاص بك (فقط عند الإبلاغ الاختياري والمعيب)</span> </label>
+        <input id="inquiry-device" aria-describedby="inquiry-device-note" class="inquiry-form__input" type="text" maxlength="64"
+               autocomplete="off" placeholder="iPhone 15 Pro / Apple Watch سلسلة 9">
+
+        <label class="inquiry-form__label" for="inquiry-os"> <span>إصدار نظام التشغيل (اختياري)</span> </label>
+        <input id="inquiry-os" aria-describedby="inquiry-device-note" class="inquiry-form__input" type="text" maxlength="64"
+               autocomplete="off" placeholder="iOS 26.0">
+        <label class="inquiry-form__label" for="inquiry-version"> <span>إصدار SimpleMemo (اختياري)</span> </label>
+        <input id="inquiry-version" aria-describedby="inquiry-device-note" class="inquiry-form__input" type="text" maxlength="64"
+               autocomplete="off" placeholder="5.8.20">
+        <p class="inquiry-form__hint" id="inquiry-device-note"> <span>حتى مع نفس العملية، قد يتغير السلوك مع الجهاز الطرفي ونظام التشغيل. لا يهم طالما أنك تعرف. <strong> لا يتم استرداده تلقائيا من المتصفح</strong> (لأن المحطة التي فتحت هذه الشاشة والمحطة الطرفية مع المشكلة قد تكون مختلفة). </span> </p>
+
+          <p class="inquiry-form__hint" id="inquiry-details-note"> <span> فقط العناصر التي تعرفها على ما يرام. من فضلك أخبرني بتدفق العملية دون كتابة نص أو كلمة مرور المذكرة. يمكنك إرسال ما يصل إلى 4,000 أحرفا إلى جانب محتويات استفسارك. </span> </p>
           <label class="inquiry-form__label" for="inquiry-steps"> <span>العمليات التي أجريت قبل حدوث المشكلة</span> </label>
-          <textarea id="inquiry-steps" class="inquiry-form__textarea" rows="3" maxlength="2000"></textarea>
+          <textarea id="inquiry-steps" aria-describedby="inquiry-details-note inquiry-counter" class="inquiry-form__textarea" rows="3" maxlength="2000"></textarea>
           <label class="inquiry-form__label" for="inquiry-expected"> <span>ماذا كنت تعتقد أنه سيحدث؟ </span> </label>
-          <textarea id="inquiry-expected" class="inquiry-form__textarea" rows="3" maxlength="1000"></textarea>
+          <textarea id="inquiry-expected" aria-describedby="inquiry-details-note inquiry-counter" class="inquiry-form__textarea" rows="3" maxlength="1000"></textarea>
           <label class="inquiry-form__label" for="inquiry-actual"> <span>ماذا حدث بالفعل؟ </span> </label>
-          <textarea id="inquiry-actual" class="inquiry-form__textarea" rows="3" maxlength="1000"></textarea>
+          <textarea id="inquiry-actual" aria-describedby="inquiry-details-note inquiry-counter" class="inquiry-form__textarea" rows="3" maxlength="1000"></textarea>
         </details>
 
-        <button id="inquiry-submit" class="inquiry-form__submit" type="submit"> <span>إرسال</span> </button>
+        <button id="inquiry-submit" disabled class="inquiry-form__submit" type="submit"> <span>إرسال</span> </button>
         <p id="inquiry-status" class="inquiry-form__status" role="status" aria-live="polite"></p>
 
         <p class="inquiry-form__privacy"> <span>نحتفظ بمحتوى الاستفسار لمدة أقصاها 180 يومًا، ثم نحذفه. يُحفَظ عنوان بريدك الإلكتروني <strong>في صورة قيمة تجزئة</strong>، ولا يُحتفَظ به بصيغته الأصلية. لذلك لا يُرسَل أي رد من خلال هذا النموذج. يطّلع شخص أيضًا على الرسائل المتعلقة باسترداد المبالغ أو حذف الحساب أو البيانات الشخصية، ولكن إذا كنت بحاجة إلى رد، فيُرجى مراسلتنا عبر البريد الإلكتروني على support@simplememofast.com.</span> </p>
@@ -760,6 +777,6 @@ html[lang="ar"] body :is(h1,h2,h3) { line-height:1.45!important; }
 
 
   <script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
-  <script src="/js/i18n/ar/contact-form.eed54e52052a.js" defer></script>
+  <script src="/js/i18n/ar/contact-form.16b491715c19.js" defer></script>
 </body>
 </html>

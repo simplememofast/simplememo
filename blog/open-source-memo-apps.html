@@ -503,8 +503,8 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
 <script data-critical-css-fragment>(function(){var h=location.hash,m=0;if(!h)return;function u(){m=1}["wheel","touchstart","keydown","mousedown"].forEach(function(e){addEventListener(e,u,{once:true,passive:true})});addEventListener("load",function(){var t;try{t=document.getElementById(decodeURIComponent(h.slice(1)))}catch(e){}if(t&&!m&&location.hash===h)t.scrollIntoView({behavior:"instant"})})})()</script>
 <style data-critical-css-defer>@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 600px){@media screen{html:not(.cv-off) main .lp-section~.lp-section~.lp-section:not(:focus-within){content-visibility:auto;contain-intrinsic-block-size:auto 600px}}}</style>
 <script data-critical-css-defer>(function(){var d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];function off(){d.classList.add("cv-off");void d.offsetHeight}if(location.hash||(n&&n.type!=="navigate"))d.classList.add("cv-off");addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href*='#']");if(a&&a.hash&&a.pathname===location.pathname)off()},true);addEventListener("hashchange",off)})()</script>
-</head>
-<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<!-- reader:head --><style>[data-reader-skip]{position:fixed;inset-block-start:8px;inset-inline-start:12px;z-index:2147483647;padding:12px 18px;background:#f4edff;color:#211631!important;border-radius:10px;font:600 16px/1.5 system-ui,sans-serif;outline:3px solid #815ec4!important}[data-reader-skip]:not(:focus){clip-path:inset(50%);pointer-events:none}[data-reader-target]{scroll-margin-top:104px}[data-reader-target]:focus{outline-offset:-3px!important}@media print{[data-reader-skip]{display:none}}</style><noscript><link rel="stylesheet" href="/assets/css/navigation-static.css?v=00f79e9f68"></noscript><!-- /reader:head --></head>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading"><!-- reader:skip --><a data-reader-skip href="#reader-main">本文へスキップ</a><!-- /reader:skip -->
 <nav class="global-nav" aria-label="メインナビゲーション" data-site-header="">
     <div class="global-nav__inner">
       <a class="global-nav__logo site-brand" href="/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>Obsidian連携</small><strong>シンプルメモ</strong></span></a>
@@ -528,7 +528,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
       </div>
     </div>
   </nav>
-<main class="page-content">
+<main class="page-content" data-reader-target="" id="reader-main" tabindex="-1">
     <div class="container">
 
       <h1 class="page-content__title sd-title">オープンソースのメモアプリおすすめ6選【2026】選び方と注意点</h1>
@@ -555,7 +555,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
         <h2 id="reading-02" data-ce-number="02">比較表：主要オープンソースメモアプリ6選</h2>
         <div class="table-scroll">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="横にスクロールできる表">
-          <table>
+          <table aria-labelledby="reading-02">
           <thead><tr><th scope="col">アプリ</th><th scope="col">ライセンス</th><th scope="col">最終リリース</th><th scope="col">対応環境</th><th scope="col">同期</th><th scope="col">特徴</th></tr></thead>
           <tbody>
             <tr><th scope="row"><strong><a href="https://github.com/laurent22/joplin" target="_blank" rel="noopener">Joplin</a></strong></th><td>AGPL-3.0</td><td>v3.6.15（2026年6月）</td><td>iOS / Android / Win / Mac / Linux</td><td>任意（Joplin Cloud・Dropbox等、E2EE対応）</td><td>Evernote系の多機能ノート</td></tr>

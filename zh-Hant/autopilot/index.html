@@ -490,8 +490,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 }
 </style>
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
-</head>
-<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<!-- reader:head --><style>[data-reader-skip]{position:fixed;inset-block-start:8px;inset-inline-start:12px;z-index:2147483647;padding:12px 18px;background:#f4edff;color:#211631!important;border-radius:10px;font:600 16px/1.5 system-ui,sans-serif;outline:3px solid #815ec4!important}[data-reader-skip]:not(:focus){clip-path:inset(50%);pointer-events:none}[data-reader-target]{scroll-margin-top:104px}[data-reader-target]:focus{outline-offset:-3px!important}@media print{[data-reader-skip]{display:none}}</style><noscript><link rel="stylesheet" href="/assets/css/navigation-static.css?v=00f79e9f68"></noscript><!-- /reader:head --></head>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading"><!-- reader:skip --><a data-reader-skip href="#reader-main">跳至主要內容</a><!-- /reader:skip -->
   <!-- Global Navigation -->
   <nav class="global-nav" aria-label="主導航" data-site-header="">
     <div class="global-nav__inner">
@@ -518,7 +518,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
   <!-- Meta Templates for JS -->
   <!-- Meta Templates for JS -->
 
-<main class="page-content">
+<main class="page-content" data-reader-target="" id="reader-main" tabindex="-1">
     <div class="container">
       <h1 class="page-content__title sd-title">自律型應用程式運營 — AI執行到什麼程度，人類從哪裡決定</h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">本頁面由日文原文機器翻譯而成。 <a href="/autopilot/" hreflang="ja">閱讀日文原文</a></p>
@@ -559,7 +559,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> 如果把這個2作為1的“自動部署”來說明的話，聽起來比實際情況更強烈。 分開寫。 </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以橫向滾動的表格">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-03">
           <thead><tr><th>路徑</th><th>物件</th><th>AI能否立即投入生產</th></tr></thead>
           <tbody>
             <tr><td><b>A道</b></td><td>網站・報道・伺服器設定・Feature Flag</td><td>可以出（只有透過CI驗證的）</td></tr>
@@ -572,8 +572,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> 許可權表有19領域，<b>其中15執行中・10是批准制</b>。 可逆操作由AI單獨執行，不可逆操作需要批准。 <b>CI看到的只有“不可逆的領域是否不需要批准”“執行中的領域是否指向依據檔案”“金額移動的領域是否有上限”的3點</b>，機器看不到實際是否人批准。 那裡寫在前面。 </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以橫向滾動的表格">
-          <table class="ap-table">
-          <thead><tr><th>操作</th><th>可逆性</th><th>誰來決定</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-03 table-column-02">
+          <thead><tr><th id="table-column-02">操作</th><th>可逆性</th><th>誰來決定</th></tr></thead>
           <tbody>
             <tr><td>網站內容的新設・更新</td><td>可逆</td><td>AI單獨執行</td></tr>
             <tr><td>階段公開的<b>撤回</b>（檢測到故障後停止）</td><td>可逆</td><td>AI單獨執行</td></tr>
@@ -604,7 +604,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p> <b>人類干預率25.0%原封不動地出。 </b>4次和1次的執行中有人。 但是這個數字是“在執行中，人們是否觸動了1次”的計算，只是將工作流程的設定重新調整1行的日子也會被整個干預。 在那裡按種類劃分干預。 </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以橫向滾動的表格">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-04">
           <thead><tr><th>干預的種類</th><th class="num">執行數</th><th class="num">比例</th></tr></thead>
           <tbody>
             <tr><td><b>對成果物的干預</b>（人寫了報道、重寫了）</td><td class="num"><b>0</b></td><td class="num"><b>0.0%</b></td></tr>
@@ -632,7 +632,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         </figure>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以橫向滾動的表格">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-05">
           <thead><tr><th>月</th><th class="num">綜合自動化率</th><th class="num">那個月轉移到執行方的數量</th><th>測量方法</th></tr></thead>
           <tbody>
             <tr><td>2026-04（釋出）</td><td class="num">8.3%</td><td class="num">0</td><td>重組</td></tr>
@@ -649,8 +649,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> 203任務・13區域按1件逐盤點，根據誰執行來計算。 <b>綜合自動化率85.4%，AI執行率91.1%，AI參與率95.0%，覆蓋率93.8%（2026-09-15）。 </b>公開了包括未著手在內的明細。 9月15日，根據同一期間的首次下載、頁面瀏覽、比較物件、同時措施的實測，將現有的CPP業務反映在AI執行中。 AI執行164/180，綜合164/192。 評價是描述性的，獲得的提高和因果效果尚未確定。 <b>164件中退款檢測、收費恢復、故障通知的3件，按業主指定的“測試運用準備完成+實際執行自動監視”計入。 </b>未觀測到實際的首次退款、收費恢復、故障指南。 9月13日條件變更時點的記錄：<span data-acceptance-before="refund-tested-readiness-20260913">變更前的例項必須標準：159/176=90.34%</span>。 <span data-acceptance-before="billing-recovery-tested-readiness-20260913">收費恢復準備變更前：161/177=90.96%</span>。 收費恢復準備後162/178=91.01%。 <span data-acceptance-before="service-notice-tested-readiness-20260913">故障指南準備變更前：162/178=91.01%</span>。 那時準備完畢163/179=91.06%，約+0.050點。 當時這個3件作為例項必須排除的參考值是160/176=90.91%。 <a href="https://github.com/simplememofast/simplememo/blob/main/docs/refund-tested-readiness-20260913.md">測試範圍、評分條件變更</a>和<a href="/data/refund-readiness-20260913.json">準備退款的證據</a>、<a href="/data/billing-recovery-readiness-20260913.json">恢復收費準備的證據</a>和<a href="https://github.com/simplememofast/simplememo/blob/main/docs/billing-recovery-tested-readiness-20260913.md">驗證範圍</a>、<a href="/data/service-notice-readiness-20260913.json">故障指導準備的證據</a>和<a href="https://github.com/simplememofast/simplememo/blob/main/docs/service-notice-tested-readiness-20260913.md">驗證範圍</a>公開。 並不表示實際的故障指南或對所有使用者的到達、通知義務的滿足。 9月9日，<a href="/data/x-japanese-execution.json">X日語投稿的預約操作和公開結果核對</a>，更新了現有1業務的執行者。 同日，<a href="/data/service-reconciliation-execution.json">公司服務1項合同、請求、服務提供、支付進行核對</a>，追加了記錄預付款繼續和稅種例外的1業務。 9月11日，<a href="/data/physical-device-verification-20260911.json">iPhone和Watch的實機確認6專案完成</a>，反映了實機確認1業務的執行結果。 9月12日，<a href="/data/delegated-review-acceptance-20260912.json">已驗證1342的自主提交確認已被Apple受理</a>，反映了App Review提交1業務。 稽核透過和App Store公開還沒有加分。 同日，<a href="/data/production-stop-exercise-20260912.json">完成了實際Act的停止、恢復訓練</a>，反映了訓練1業務。 並不是說驗證了全停止機制和應用程式Kill。 9月13日，<a href="/data/company-monthly-budget-execution.json">制定全公司的月度預算，適用於支出判斷</a>，讀取了公開設定和實際案件的判定。 反映月度預算1業務，成為AI執行161/177。 並不意味著完成了現有債務的結算和全部結算的自動控制。 2026-08-25在盤點中增加了13件，比率從61.3%下降到58.6%。 之後的實施回到了66.8%（2026-09-02時點・當時的分母）。 <b>不是實施減少，而是隨著應該做的事情的列表變得準確，分母增加</b>（加起來的13件中10件未實施）。 任務的粒度在領域之間不一致，將所有任務等價計算的點作為極限附加。 </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以橫向滾動的表格">
-          <table class="ap-table">
-          <thead><tr><th>領域</th><th class="num">綜合</th><th class="num">AI參與</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-05 table-column-05">
+          <thead><tr><th id="table-column-05">領域</th><th class="num">綜合</th><th class="num">AI參與</th></tr></thead>
           <tbody>
             <tr><td>12 事業連續性</td><td class="num">100.0%</td><td class="num">100.0%</td></tr>
             <tr><td>10 AgentOps・治理</td><td class="num">100.0%</td><td class="num">100.0%</td></tr>
@@ -679,7 +679,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> 計算方法是“反證器（=可以做出判斷的機制）是哪一層”。 將運營決定分為5層，除了實施的驗證外，還連線了合格性的判定、價值合同的結算、成熟後的探索。 <b>區分實施完成和運用實績的實證進行顯示。 </b> </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以橫向滾動的表格">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-06">
           <thead><tr><th>層</th><th>決定什麼層</th><th>反證器</th><th>狀態</th></tr></thead>
           <tbody>
             <tr><td>L0 實施</td><td>被選中的東西，如何製作</td><td>CI 101瓶的自動檢查。 如果失敗的話，那回就不會正式上場了</td><td><b>執行中</b></td></tr>
@@ -694,8 +694,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> <b>自律分數是<span data-score-total>20.6</span>分（100滿分，<span data-decision-date>2026-12-12</span>時間點）。 </b> 已驗證的決定覆蓋率，只有事先固定的合同在公開後的實測結算後才會加分。 <b>90超過點是目標，在實測達到之前不會顯示為達成。 </b> </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以橫向滾動的表格">
-          <table class="ap-table">
-          <thead><tr><th>成分</th><th class="num">得分</th><th class="num">分配點</th><th>現在發生了什麼</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-06 table-column-07">
+          <thead><tr><th id="table-column-07">成分</th><th class="num">得分</th><th class="num">分配點</th><th>現在發生了什麼</th></tr></thead>
           <tbody>
             <tr data-score="vdc"><td>已驗證決定覆蓋率</td><td class="num"><b>0.0</b></td><td class="num">30</td><td>期間內出貨0件中，能夠確認事前宣告和公開後的實測結算的是0件。</td></tr>
             <tr data-score="umr"><td>無檢查合併率</td><td class="num"><b>0.0</b></td><td class="num">25</td><td>在沒有人的干預下，以可逆性加權實際變化的比例。 R0有貢獻上限。</td></tr>
@@ -710,8 +710,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> <b>將停止的回分為“層”。 </b>到目前為止，在執行前睡覺的次數、執行後失敗的次數、名額用完的次數都作為同樣的“失敗”排列著，所以<b>無法回答“是選擇方法錯誤，還是製作方法錯誤”。 </b>沒有回答不是調查方法的問題，而是因為記錄在同一列。 臺賬上記錄的出貨以外的結果，分為以下層。 </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以橫向滾動的表格">
-          <table class="ap-table">
-          <thead><tr><th>層</th><th class="num">件數</th><th>意思</th><th>最接近的例子</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-06 table-column-08">
+          <thead><tr><th id="table-column-08">層</th><th class="num">件數</th><th>意思</th><th>最接近的例子</th></tr></thead>
           <tbody>
             <tr data-stage="eligibility"><td>資格判定（執行前停止）</td><td class="num"><b>101</b></td><td>完成事前判定，但未開始任務</td><td>在沒有秘金鑰匙的日子裡安靜地睡覺（8次）/<b>沒有結構化的判定記錄（6次）</b></td></tr>
             <tr data-stage="execution"><td>執行（開始後失敗）</td><td class="num"><b>21</b></td><td>已開始實作，但在完成前失敗</td><td>拒絕許可權、認證失敗、時間過期</td></tr>
@@ -773,7 +773,7 @@ note        : 台帳に記録が無かった。成果物ゼロで落ちた回は
         <p class="ap-note">這個基礎不是“所有領域自動完成”的狀態。 把程式書和報告中寫的東西原封不動地排列起來。</p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以橫向滾動的表格">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-09">
           <thead><tr><th>領域</th><th>現狀</th></tr></thead>
           <tbody>
             <tr><td>功能開發</td><td>分析和提案是AI。 <b>自動選擇→階段公開→效果測量→持續/撤回為止還沒有透過的實績</b></td></tr>
@@ -799,7 +799,7 @@ note        : 台帳に記録が無かった。成果物ゼロで落ちた回は
         <p class="ap-note"> 根據過去5個新聞稿的實績校對評分式。 <b>n=5的校準，不能成為外插的依據。 </b> </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以橫向滾動的表格">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-10">
           <thead><tr><th class="num">分數</th><th class="num">光伏</th><th class="num">轉載</th><th>標題</th></tr></thead>
           <tbody>
             <tr><td class="num">21</td><td class="num">469</td><td class="num">22</td><td>自動新增AI標籤</td></tr>

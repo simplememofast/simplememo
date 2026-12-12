@@ -27,6 +27,12 @@ class SignatureTests(unittest.TestCase):
             with self.subTest(changed=changed):
                 self.assertNotEqual(content_signature(PAGE), content_signature(changed))
 
+    def test_keyboard_bypass_is_chrome_but_content_links_still_count(self):
+        link = '<!-- reader:skip --><a data-reader-skip href="#reader-main">Skip to content</a><!-- /reader:skip -->'
+        changed = PAGE.replace('<body>', '<body>' + link)
+        self.assertEqual(content_signature(PAGE), content_signature(changed))
+        self.assertNotEqual(content_signature(PAGE), content_signature(changed.replace('#reader-main', '/faq')))
+
     def test_schema_dates_and_formatting_are_ignored_but_facts_are_not(self):
         old = '<script type="application/ld+json">{"dateModified":"2026-01-01","price":3}</script>'
         timestamp = '<script type="application/ld+json">{ "price":3, "dateModified":"2026-09-06" }</script>'
