@@ -673,17 +673,19 @@ bypasses; lab scores are not CrUX field data.
 ## Article pages carry their shared CSS inline
 
 Every public page except the homepages (`index.html`, `<locale>/index.html`),
-`admin/`, `memo-inbox/` and the reviewed routes in
-`scripts/perf/search-css-profiles.json` delivers its shared stylesheets
+`admin/`, `memo-inbox/`, the reviewed routes in
+`scripts/perf/search-css-profiles.json`, the first-paint CSS routes in
+`scripts/perf/critical-css.json`, the pages `scripts/build-citation-assets.py`
+writes and the byte-pinned pages in `data/full-public-assets-manifest.json`
+can deliver its shared stylesheets
 (`style.min.css`, `site-design.css`, `site-chrome.css`, `capture-*.css` and the
 like) as `<style data-inline-css="/assets/css/NAME.css?v=HASH" …>` blocks, cut
 to the rules whose class/id names occur in the page's markup or scripts.
 The files in `assets/css/` stay the source of truth; never edit an inline block.
-On a phone this removes 5–9 render-blocking requests (LCP 0.3–0.6 s faster in
-the 2026-12-11 lab runs).
+On a phone this removes 5–9 render-blocking requests (see the conversion PR for the lab runs).
 
-- After changing a shared stylesheet: `node scripts/check-css-version.mjs --write`,
-  then `python3 scripts/page_css_inline.py --write`.
+- After changing a shared stylesheet: `node scripts/check-css-version.mjs --write`
+  (it re-cuts the inline copies of the pages it touches).
 - After adding markup with a new class to a page: run the generator you already
   use (`sync_page_design.py --write`, `sync_shared_chrome.py --write`,
   `build_site_translations.py --write`) or `page_css_inline.py --write`.

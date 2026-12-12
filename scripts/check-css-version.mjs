@@ -183,6 +183,7 @@ const targets = ASSETS.filter((a) => fs.existsSync(path.join(ROOT, a))).map((ass
 
 const stale = new Map();
 let fixed = 0;
+const inlined = [];
 
 // One scan per page finds which assets it mentions; pages that carry their CSS
 // inline (scripts/page_css_inline.py) are several times larger, and checking
@@ -209,10 +210,18 @@ for (const file of files) {
       updated = next;
     }
   }
-  if (updated !== html && write) { fs.writeFileSync(file, updated); fixed++; }
+  if (updated !== html && write) {
+    fs.writeFileSync(file, updated); fixed++;
+    if (updated.includes('<style data-inline-css=')) inlined.push(path.relative(ROOT, file));
+  }
 }
 
 if (write) {
+  // Pages that carry their shared CSS inline (scripts/page_css_inline.py) now name
+  // the new version; cut the inline copy again so it matches the file.
+  if (inlined.length) {
+    execFileSync('python3', [path.join(ROOT, 'scripts/page_css_inline.py'), '--write', ...inlined], { stdio: 'inherit' });
+  }
   console.log(`updated ${fixed} file(s):`);
   for (const t of targets) console.log(`  ${t.asset} → ?v=${t.hash}`);
   process.exit(0);
