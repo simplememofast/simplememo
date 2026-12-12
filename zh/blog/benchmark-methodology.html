@@ -7,11 +7,11 @@
   <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/blog/benchmark-methodology">
   <script type="text/plain" data-ga4="lang-path-4"></script>
   <title>测量方法的透明度 — SimpleMemo的基准是这样测量的</title>
-  <meta name="description" content="SimpleMemo的0.4秒启动（warm启动）・一键发送是如何测量的？ 测试环境、启动速度和发送速度的测量方法、原始数据、与其他应用程序的比较步骤、限制事项都透明公开的E-E-A-T重视的测量方法论文件。">
+  <meta name="description" content="我们如何测量在 SimpleMemo 5.7.3 中从轻点图标到键盘完全显示且能输入文字的时间？本文介绍 2026年8月的热启动记录，说明哪些应用保留了每次测量的数据、为何撤回原文中的帧数，以及测量发送请求往返时间时遇到的限制。">
   <meta name="theme-color" content="#070b14">
 
   <meta property="og:title" content="测量方法的透明度 — SimpleMemo的基准是这样测量的">
-  <meta property="og:description" content="SimpleMemo的“0.4秒启动”（暖启动）“一键发送”是如何测量的呢？ 透明地公开测试环境、测量方法、限制事项。">
+  <meta property="og:description" content="我们如何测量在 SimpleMemo 5.7.3 中从轻点图标到键盘完全显示且能输入文字的时间？本文介绍 2026年8月的热启动记录，说明哪些应用保留了每次测量的数据、为何撤回原文中的帧数，以及测量发送请求往返时间时遇到的限制。">
   <meta property="og:type" content="article">
   <meta property="article:published_time" content="2026-03-16T00:00:00+09:00">
   <meta property="og:url" content="https://simplememofast.com/zh/blog/benchmark-methodology">
@@ -25,7 +25,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@simplememofast">
   <meta name="twitter:title" content="测量方法的透明度 — SimpleMemo的基准是这样测量的">
-  <meta name="twitter:description" content="SimpleMemo的“0.4秒启动”（暖启动）“一键发送”是如何测量的呢？ 透明地公开测试环境、测量方法、限制事项。">
+  <meta name="twitter:description" content="我们如何测量在 SimpleMemo 5.7.3 中从轻点图标到键盘完全显示且能输入文字的时间？本文介绍 2026年8月的热启动记录，说明哪些应用保留了每次测量的数据、为何撤回原文中的帧数，以及测量发送请求往返时间时遇到的限制。">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/blog-benchmark-methodology.png">
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
   <link rel="canonical" href="https://simplememofast.com/zh/blog/benchmark-methodology">
@@ -53,10 +53,10 @@
   "inLanguage": "zh-Hans",
   "image": "https://simplememofast.com/assets/img/og/blog-benchmark-methodology.png",
   "headline": "测量方法的透明度 — SimpleMemo的基准是这样测量的",
-  "description": "SimpleMemo的“0.4秒启动”（warm启动）“一键发送”是如何测量的呢？ 测试环境、测量方法、限制事项透明公开。",
+  "description": "我们如何测量在 SimpleMemo 5.7.3 中从轻点图标到键盘完全显示且能输入文字的时间？本文介绍 2026年8月的热启动记录，说明哪些应用保留了每次测量的数据、为何撤回原文中的帧数，以及测量发送请求往返时间时遇到的限制。",
   "url": "https://simplememofast.com/zh/blog/benchmark-methodology",
   "datePublished": "2026-03-16",
-  "dateModified": "2026-10-04",
+  "dateModified": "2026-12-12",
   "author": {
     "@type": "Person",
     "@id": "https://simplememofast.com/about/#person",
@@ -308,14 +308,14 @@
       <h1 class="lp-hero__title"><span>测量方法的透明度 —<br>SimpleMemo的基准是这样测量的</span></h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">本页面由日语原文机器翻译而成。 <a href="/blog/benchmark-methodology" hreflang="ja">阅读日语原文</a></p>
 
-      <p class="lp-hero__sub"><span>SimpleMemo公布的“0.4秒启动”“一键发送”的数值是如何测量的呢？ 测试环境、测量程序、限制事项全部透明公开。 我认为没有方法论的性能主张是没有意义的。 </span></p>
+      <p class="lp-hero__sub"><span>从打开应用到可以输入文字，要等多久？到首个字符出现在屏幕上，又要等多久？我们根据2026年8月的记录，分别说明这2段时间。</span></p>
       <p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem;"> <span>作者: <a href="/zh/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a> · 公开日: <time datetime="2026-03-16">2026年03月16日</time></span> </p>
     </div><nav class="sd-hero-index" aria-label="本页内容"><p>本页内容</p><a href="#reading-01"><span aria-hidden="true">01</span><span>为什么要公开测量方法</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>测量环境</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>启动速度的测量方法</span><span aria-hidden="true">↗</span></a></nav></div>
 
     <!-- TL;DR Summary for AI Citation -->
     <div class="tldr" style="background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin-bottom:2rem;font-size:.9rem;line-height:1.8;">
       <div style="font-weight:700;color:var(--accent);font-size:.875rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem;">TL;DR</div>
-      <p style="color:var(--text-secondary);margin:0;">SimpleMemo从点击到可以输入的0.4秒，在iPhone 16e (A18)・iOS 26.5.2画面收录→通过帧解析测量（warm启动，5次中值）。 发送请求的往返时间，以前刊登了Charles Proxy测量的数值，但由于没有留下测量记录（日期、每次的数值），所以停止刊登数值（2026-09-30）。 是单一设备的测量，不是统计上严格的实验室测试。</p>
+      <p style="color:var(--text-secondary);margin:0;">根据2026年8月11日公布的记录，使用SimpleMemo 5.7.3 时，从轻点应用图标到可以输入文字的时间中位数为0.40秒（iPhone 16e，iOS 26.5.2，热启动5次）。每次启动到可以输入文字的具体用时未保存。凭这些记录无法判断当前版本的速度或它在同类应用中的排名。我们曾公布用 Charles Proxy 测得的发送请求往返时间。由于没有留下测量日期、时间及各次测量值，我们已于2026-09-30撤下该数据。测试仅使用一台设备，未达到严格的实验室统计标准。</p>
 
     </div>
 
@@ -333,9 +333,9 @@
         <div class="app-card">
           <div class="app-card__header"><span class="app-card__name">对透明度的承诺</span><span class="app-card__rank">电子-A-T</span></div>
           <div class="app-card__desc">
-            <p>主张应用程序的性能很简单。“ 只要写启动0.4秒”“一键发送”谁都可以。 但是，不明确说明测量方法的性能主张本质上是没有意义的。</p>
-            <p style="margin-top:.75rem">我们认为，用户应该能够理解数字背后的测量过程。 在哪个设备上，在什么条件下，测试了几次，采用了哪个统计值。 在没有这些信息的情况下声称“最快”是不真诚的。</p>
-            <p style="margin-top:.75rem">在这篇文章中，将透明地公开SimpleMemo的所有基准数值是如何引导的。 因为是用可以再现的方法测量的，所以也可以在相同的条件下进行验证。</p>
+            <p>同样是测量“启动时间”，以光标开始闪烁为终点，还是等到键盘完全显示，结果可能会不同。</p>
+            <p style="margin-top:.75rem">比较时，除了设备和应用版本，还要看打开输入界面需要轻点多少次，以及测量在哪一刻结束。</p>
+            <p style="margin-top:.75rem">下文会区分当时公布的数值和可以根据现有记录重新计算的数值。</p>
           </div>
         </div>
       </div>
@@ -370,16 +370,18 @@
 
       <div>
         <div class="app-card">
-          <div class="app-card__header"><span class="app-card__name">0.4秒的依据</span><span class="app-card__rank">启动速度</span></div>
+          <div class="app-card__header"><span class="app-card__name">版本5.7.3的测量记录</span><span class="app-card__rank">启动速度</span></div>
           <div class="app-card__desc">
             <ul style="padding-left:1.2rem;line-height:2.2;">
-              <li><strong>测量方法：</strong>进行60fps的画面录制，以帧为单位解析</li>
-              <li><strong>测量区间：</strong>从点击应用程序图标的瞬间（手指离开的帧）开始，直到光标在文本字段中闪烁</li>
-              <li><strong>启动条件：</strong>从应用程序切换器强制关闭，5秒以上等待后启动。 但是在iOS 26.5.2中，即使遵循这个步骤，实际上也会<strong>在warm中启动</strong>（通过录像目视确认所有启动）。 刊登的值是warm启动的值</li>
-              <li><strong>尝试次数：</strong> 5次测量，采用中值</li>
-              <li><strong>结果:</strong> 0.4秒（60fps的18帧）</li>
+              <li><strong>测量方法</strong> 根据当时的记录，我们通过屏幕录像测量用时。目前无法根据原始录像复核每次测量的时间点或帧数。</li>
+              <li><strong>测量区间</strong> 从轻点应用图标到键盘完全显示且可以输入文字为止，包括期间所需的其他轻点操作。</li>
+              <li><strong>启动条件</strong> 在应用切换器中强制退出应用，至少等待5秒后重新打开。当时的记录将其归为热启动。</li>
+              <li><strong>测试次数</strong> 共5次。每次启动到可以输入文字的具体用时未保存。</li>
+              <li><strong>公布值</strong> 中位数为0.40秒，范围为0.37–0.43秒（<a href="/data/benchmark-2026.csv">查看当时的汇总数据（CSV）</a>）</li>
             </ul>
-            <p style="margin-top:.75rem"><strong>更正（2026-08-11）：</strong>这里以前写过“虽然暖启动更快，但公布了更保守的冷启动值”。 <strong>那是错误的。 </strong>虽然每次都会强制终止和5秒以上的等待，但iOS 26.5.2实际上是以warm启动的，刊登值是warm启动的值。 因为所有应用程序的条件都相同，所以作为比较是成立的，但不是“保守的数值”。</p>
+            <p style="margin-top:.75rem"><strong>帧数更正（2026-12-12）</strong> 此处原文为“<del>0.4秒（每秒60帧，共18帧）</del>”。这一帧数沿用了3月文章中的说法，无法从8月的记录中得到证实，因此我们撤回该帧数。假设每秒60帧且帧间隔相等，18个帧间隔的时长为18 ÷ 60 = 0.30秒。0.30秒仅为计算结果。已公布的中位数保持不变。</p>
+            <p style="margin-top:.75rem">此前我们将测量终点描述为“文本框中的光标开始闪烁”。8月的记录采用的终点是键盘完全显示且可以输入文字的时刻。</p>
+            <p style="margin-top:.75rem"><strong>更正（2026-08-11）</strong> 此处曾写道：“热启动更快，但我们公布的是更保守的冷启动数值。”<strong>这一说法有误。</strong>当时的记录将这些启动归为热启动。</p>
           </div>
         </div>
       </div>
@@ -388,10 +390,10 @@
 
     <!-- Section 3.5: Raw Data Table -->
     <section class="lp-section ce-chapter sd-chapter ce-chapter--wide">
-      <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04" data-ce-number="04"><span>输入开始前的原始数据</span></h2></div><div class="ce-chapter__body">
+      <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04" data-ce-number="04"><span>从启动到可以输入文字的公布值与各次测量记录</span></h2></div><div class="ce-chapter__body">
 
       <div>
-        <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem">iPhone 16e (A18)・iOS 26.5.2的实测（2026年8月11日，warm启动（从应用程序切换器强制终止5秒以上等待后启动，iOS 26.5.2实际上通过目视确认是warm启动）。 数值是秒。 <strong>“直到输入开始”</strong>是点击图标后，直到键盘全部出现并能实际输入为止，包括中途需要的点击。</p>
+        <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem">2026年8月11日的记录（iPhone 16e，iOS 26.5.2，热启动）。下表以秒为单位，列出从轻点图标到键盘完全显示且可以输入文字的用时，包括期间的轻点操作。<strong>“公布值”一栏列出了7款应用的中位数。只有Drafts采用了5次测试中的最短用时0.90秒。</strong>同一组5次测试的中位数为1.45秒。</p>
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以横向滚动的表格">
           <table class="comparison-table">
             <thead>
@@ -409,9 +411,9 @@
             </tbody>
           </table>
         </div>
-        <p style="font-size:.8rem;color:var(--text-muted);line-height:1.7;margin:.75rem 0 1.5rem">Bear 和 Drafts 在第 1 次测量中波动较大，因此统一条件重新测量，并保留了各次数据。其他 6 个应用仅保存了中位数和范围，表中也如实显示。<strong>我们不会用没有记录的数字填表。</strong></p>
+        <p style="font-size:.8rem;color:var(--text-muted);line-height:1.7;margin:.75rem 0 1.5rem">只有重新测试过的Bear和Drafts保留了每次启动到可以输入文字的用时。其余6款应用列出中位数和范围。表中用时以秒为单位，保留小数点后2位。</p>
 
-        <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem">参考：<strong>直到第一个文字出现在屏幕上</strong>（在上面的“直到输入开始”中加了打键1次）。 这里所有应用程序都留下了每次的数值。 按键部分在应用程序之间分散了0.2~0.5秒——因为那是手的时间，不是应用程序的时间，所以没有采用公开值。</p>
+        <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem"><strong>首个字符出现在屏幕上所需的时间</strong>还包括按键1次的时间。所有应用都保留了这项指标的各次测量记录，表中均列出中位数。SimpleMemo的0.60秒也是这项指标的数值。</p>
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以横向滚动的表格">
           <table class="comparison-table">
             <thead>
@@ -430,7 +432,8 @@
           </table>
         </div>
         <div class="video-note">
-          <strong>关于测量视频：</strong> 画面收录的视频文件，现在不公开。 </div>
+          <strong>关于测量视频：</strong> 画面收录的视频文件，现在不公开。 <p>如果想自行测试，请参照<a href="/zh/resources/obsidian-inbox/">测量步骤并使用记录表</a>，分别记录可以输入文字的时刻和笔记出现在保存位置的时刻。记录表为空白表格，不含当时的测量结果。</p>
+        </div>
       </div>
 
     </div></section>
@@ -463,14 +466,14 @@
 
       <div>
         <div class="app-card">
-          <div class="app-card__header"><span class="app-card__name">为了公平的比较</span><span class="app-card__rank">比较方法</span></div>
+          <div class="app-card__header"><span class="app-card__name">如何阅读表格</span><span class="app-card__rank">比较方法</span></div>
           <div class="app-card__desc">
             <ul style="padding-left:1.2rem;line-height:2.2;">
               <li><strong>同一设备：</strong>所有应用程序在同一iPhone 16e (A18)上测试</li>
-              <li><strong>相同条件:</strong>同一天，在同一网络环境下测量</li>
+              <li><strong>操作步骤</strong> 不同应用进入输入界面的步骤有所不同。例如，Bear的5次测试都是回到之前打开的笔记。</li>
               <li><strong>最新版本:</strong> 更新到测试日可用的最新版本</li>
-              <li><strong>满足启动条件：</strong>每次测量前强制关闭应用程序，5秒以上等待（实际上会启动温暖）</li>
-              <li><strong>尝试次数：</strong>每个应用程序测量5次，采用中值（Apple Notes 10次，Google Keep 4次）</li>
+              <li><strong>启动条件</strong> 强制退出应用，至少等待5秒后重新打开。当时的记录将所有应用的启动都归为热启动。</li>
+              <li><strong>测试次数</strong> 每款应用各测5次（Apple Notes测10次，Google Keep测4次）。从启动到可以输入文字的公布值中，只有Drafts采用最短用时，其他应用均采用中位数。</li>
               <li><strong>实际安装：</strong>只报告自己实际安装并测试的应用程序</li>
             </ul>
           </div>
@@ -492,7 +495,7 @@
               <li>只在1台设备上进行测试，不是统计上严格的实验室测试</li>
               <li>竞争应用程序的性能可能会通过更新得到改善</li>
               <li>表的数值是2026年8月11日的测量。 之后的iOS和应用程序的更新，结果可能会发生变化</li>
-              <li><strong>最后更新日期：2026-10-03</strong></li>
+              <li><strong>最后更新日期：2026-12-12</strong></li>
             </ul>
           </div>
         </div>
@@ -508,8 +511,8 @@
 
     <!-- CTA Box -->
     <div class="cta-box">
-      <div class="cta-box__title"><span>0.4秒开始写</span></div>
-      <div class="cta-box__desc"><span>在公开测量方法的8应用程序的比较中，输入时间最短的备忘录应用程序（warm启动）。 下载免费。</span></div>
+      <div class="cta-box__title"><span>试用SimpleMemo</span></div>
+      <div class="cta-box__desc"><span>在你的iPhone上试着写一条笔记吧。可免费下载。</span></div>
       <a data-cta-variant="v1" data-cta-cluster="blog" data-cta-placement="mid" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="app-store-badge" aria-label="从App Store下载"><img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="从App Store下载" loading="lazy"></a>
 
     </div>

@@ -7,11 +7,11 @@
   <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/blog/benchmark-methodology">
   <script type="text/plain" data-ga4="lang-path-4"></script>
   <title>Cómo medimos el rendimiento de SimpleMemo: metodología</title>
-  <meta name="description" content="¿Cómo se mide el segundo inicio de 0.4 (arranque en caliente) y la transmisión con un solo toque de SimpleMemo? Es un documento de metodología de medición E-E-A-T que revela de forma transparente el entorno de prueba, cómo medir la velocidad de inicio y la velocidad de transmisión, los datos sin procesar, los procedimientos de comparación con otras aplicaciones y las restricciones.">
+  <meta name="description" content="Cómo medimos el tiempo hasta poder escribir en SimpleMemo 5.7.3. Inicios en caliente de agosto de 2026, datos y corrección del recuento de fotogramas.">
   <meta name="theme-color" content="#070b14">
 
   <meta property="og:title" content="Cómo medimos el rendimiento de SimpleMemo: metodología">
-  <meta property="og:description" content="¿Cómo se mide la &quot;segundo inicio&quot; de 0.4 (inicio en caliente) &quot;transmisión con un solo toque&quot; de SimpleMemo? El entorno de prueba, el método de medición y las restricciones se divulgan de forma transparente.">
+  <meta property="og:description" content="Cómo medimos el tiempo hasta poder escribir en SimpleMemo 5.7.3. Inicios en caliente de agosto de 2026, datos y corrección del recuento de fotogramas.">
   <meta property="og:type" content="article">
   <meta property="article:published_time" content="2026-03-16T00:00:00+09:00">
   <meta property="og:url" content="https://simplememofast.com/es/blog/benchmark-methodology">
@@ -25,7 +25,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@simplememofast">
   <meta name="twitter:title" content="Cómo medimos el rendimiento de SimpleMemo: metodología">
-  <meta name="twitter:description" content="¿Cómo se mide la &quot;segundo inicio&quot; de 0.4 (inicio en caliente) &quot;transmisión con un solo toque&quot; de SimpleMemo? El entorno de prueba, el método de medición y las restricciones se divulgan de forma transparente.">
+  <meta name="twitter:description" content="Cómo medimos el tiempo hasta poder escribir en SimpleMemo 5.7.3. Inicios en caliente de agosto de 2026, datos y corrección del recuento de fotogramas.">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/blog-benchmark-methodology.png">
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
   <link rel="canonical" href="https://simplememofast.com/es/blog/benchmark-methodology">
@@ -53,10 +53,10 @@
   "inLanguage": "es",
   "image": "https://simplememofast.com/assets/img/og/blog-benchmark-methodology.png",
   "headline": "Cómo medimos el rendimiento de SimpleMemo: metodología",
-  "description": "¿Cómo se mide la \"0.4 segundo inicio\" (inicio caliente) \"transmisión con un solo toque\" de SimpleMemo? El entorno de prueba, el método de medición y las restricciones se divulgan de forma transparente.",
+  "description": "Cómo medimos el tiempo hasta poder escribir en SimpleMemo 5.7.3. Inicios en caliente de agosto de 2026, datos y corrección del recuento de fotogramas.",
   "url": "https://simplememofast.com/es/blog/benchmark-methodology",
   "datePublished": "2026-03-16",
-  "dateModified": "2026-10-04",
+  "dateModified": "2026-12-12",
   "author": {
     "@type": "Person",
     "@id": "https://simplememofast.com/about/#person",
@@ -308,14 +308,14 @@
       <h1 class="lp-hero__title"><span>Transparencia de los métodos de medición - El punto de referencia de <br>SimpleMemo se mide de la siguiente manera</span></h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Esta página es una traducción automática del original en japonés. <a href="/blog/benchmark-methodology" hreflang="ja">Leer el original en japonés</a></p>
 
-      <p class="lp-hero__sub"><span>¿Cómo se midieron los números de "0.4 segundo inicio" y "transmisión con un solo toque" publicados por SimpleMemo? Todo el entorno de prueba, los procedimientos de medición y las restricciones se divulgarán de forma transparente. Creo que las afirmaciones de rendimiento sin metodología no tienen sentido. </span></p>
+      <p class="lp-hero__sub"><span>¿Cuánto tarda la aplicación en aceptar la escritura y cuándo aparece el primer carácter? Los registros de agosto de 2026 distinguen esos 2 tiempos.</span></p>
       <p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem;"> <span>Autor: <a href="/es/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a> · Fecha de publicación: <time datetime="2026-03-16">16 de marzo de 2026</time></span> </p>
     </div><nav class="sd-hero-index" aria-label="Contenido de esta página"><p>Contenido de esta página</p><a href="#reading-01"><span aria-hidden="true">01</span><span>¿Por qué publicas el método de medición?</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>Entorno de medición</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>Cómo medir la velocidad de inicio</span><span aria-hidden="true">↗</span></a></nav></div>
 
     <!-- TL;DR Summary for AI Citation -->
     <div class="tldr" style="background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin-bottom:2rem;font-size:.9rem;line-height:1.8;">
       <div style="font-weight:700;color:var(--accent);font-size:.875rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem;">TL;DR</div>
-      <p style="color:var(--text-secondary);margin:0;">0.4 segundos hasta que se pueda ingresar SimpleMemo desde el toque se mide mediante grabación de pantalla con iPhone 16e (A18) y iOS 26.5.2 → análisis de fotogramas (inicio en caliente, 5 veces el valor medio). El tiempo de ida y vuelta de la solicitud de transmisión era anteriormente un valor medido en Charles Proxy, pero como no hay registro de la medición (fecha y hora y el valor de cada vez), el número se ha detenido (2026-09-30). Es una medición en un solo dispositivo y no es una prueba de laboratorio estadísticamente rigurosa.</p>
+      <p style="color:var(--text-secondary);margin:0;">Según el registro publicado el 11 de agosto de 2026, en SimpleMemo 5.7.3 la mediana del tiempo desde que se tocó el icono hasta que se pudo escribir fue de 0.40 segundos (iPhone 16e con iOS 26.5.2, 5 inicios en caliente). No se conservaron los tiempos individuales de esta medición. Estos datos no permiten determinar la velocidad de la versión actual ni su posición frente a otras aplicaciones. Antes publicábamos el tiempo de ida y vuelta de la solicitud de envío medido con Charles Proxy. Retiramos la cifra el 2026-09-30 porque no se conservaron la fecha ni los valores de cada intento. La prueba se hizo en un solo dispositivo, sin el rigor estadístico de un estudio de laboratorio.</p>
 
     </div>
 
@@ -333,9 +333,9 @@
         <div class="app-card">
           <div class="app-card__header"><span class="app-card__name">Compromiso con la transparencia</span><span class="app-card__rank">E-E-A-T</span></div>
           <div class="app-card__desc">
-            <p>Es fácil afirmar el rendimiento de la aplicación. Cualquiera puede hacerlo si solo escribe "iniciar 0.4 segundos" y "transmisión con un solo toque". Sin embargo, las reclamaciones de rendimiento que no especifican el método de medición no tienen sentido inherentemente.</p>
-            <p style="margin-top:.75rem">Creemos que los usuarios deberían ser capaces de entender el proceso de medición detrás de los números. En qué dispositivo, bajo qué condiciones, cuántas veces se probaron y qué estadísticas se adoptaron. No es sincero afirmar ser "el más rápido" sin esta información.</p>
-            <p style="margin-top:.75rem">En este artículo, revelaremos de forma transparente cómo se derivaron todos los números de referencia del SimpleMemo. Dado que se mide en un método reproducible, es posible verificarlo en las mismas condiciones.</p>
+            <p>El tiempo de inicio puede variar según se mida hasta que el cursor parpadea o hasta que el teclado aparece por completo.</p>
+            <p style="margin-top:.75rem">Para comparar los resultados, hay que tener en cuenta el dispositivo, la versión de la aplicación, los toques necesarios para abrir el editor y el momento en que termina la medición.</p>
+            <p style="margin-top:.75rem">Distinguimos los valores publicados en su día de los que se pueden volver a calcular con los registros disponibles.</p>
           </div>
         </div>
       </div>
@@ -370,16 +370,18 @@
 
       <div>
         <div class="app-card">
-          <div class="app-card__header"><span class="app-card__name">La base de 0.4 segundos</span><span class="app-card__rank">Velocidad de inicio</span></div>
+          <div class="app-card__header"><span class="app-card__name">Resultados de la versión 5.7.3</span><span class="app-card__rank">Velocidad de inicio</span></div>
           <div class="app-card__desc">
             <ul style="padding-left:1.2rem;line-height:2.2;">
-              <li><strong>Método de medición:</strong> La grabación de pantalla de 60fps se realiza y se analiza por fotograma</li>
-              <li><strong>Intervalo de medición:</strong> Desde el momento en que tocas el icono de la aplicación (el marco donde se separa el dedo) hasta que el cursor parpadea en el campo de texto</li>
-              <li><strong>Condiciones de inicio:</strong> Fuerza la salida del conmutador de aplicaciones y espere más de 5 segundos antes de iniciar. Sin embargo, en iOS 26.5.2, incluso si sigues este procedimiento, en realidad se <strong>st con un cálido</strong> (confirmación visual de todas las startups mediante grabación). El valor publicado es el valor de la startup cálida</li>
-              <li><strong>Número de intentos:</strong> 5 veces medido y se adopta el valor medio</li>
-              <li><strong>Resultado:</strong> 0.4 segundos (18 fotogramas a 60fps)</li>
+              <li><strong>Método.</strong> Según los registros, se midieron los tiempos mediante grabaciones de pantalla. No hemos podido verificar los tiempos de cada intento ni el número de fotogramas en los vídeos originales.</li>
+              <li><strong>Intervalo.</strong> Desde que se toca el icono hasta que el teclado aparece por completo y permite escribir. Se incluyen los toques intermedios.</li>
+              <li><strong>Condiciones de inicio.</strong> Se forzó el cierre desde el selector de aplicaciones y se esperó al menos 5 segundos antes de volver a abrir la aplicación. El registro clasifica estos inicios como inicios en caliente.</li>
+              <li><strong>Intentos.</strong> Se hicieron 5 intentos. No se conservaron los tiempos individuales hasta poder escribir.</li>
+              <li><strong>Valor publicado.</strong> Mediana de 0.40 segundos, con un intervalo de 0.37 a 0.43 segundos (<a href="/data/benchmark-2026.csv">ver el resumen histórico en CSV</a>).</li>
             </ul>
-            <p style="margin-top:.75rem"><strong>Corrección (2026-08-11):</strong> Anteriormente se escribió aquí que "el inicio en caliente es aún más rápido, pero se publican valores de inicio en frío más conservadores". <strong>Eso fue un error. </strong> La terminación forzada y la espera de más de un segundo de 5 se llevan a cabo cada vez, pero iOS 26.5.2 en realidad comienza con un cálido, y el valor publicado es el valor del inicio caliente. Todas las aplicaciones tienen las mismas condiciones, por lo que se puede usar como comparación, pero no es un "valor conservador".</p>
+            <p style="margin-top:.75rem"><strong>Corrección del número de fotogramas (2026-12-12).</strong> Antes indicábamos «<del>0.4 segundos (18 fotogramas a 60 fps)</del>». Retiramos ese número de fotogramas porque procedía del artículo de marzo y los registros de agosto no lo corroboran. A una frecuencia constante de 60 fotogramas por segundo, 18 intervalos iguales duran 18 ÷ 60 = 0.30 segundos. Los 0.30 segundos son solo el resultado de ese cálculo. La mediana publicada se mantiene.</p>
+            <p style="margin-top:.75rem">Antes situábamos el final de la medición en el momento en que el cursor empezaba a parpadear en el campo de texto. En los registros de agosto se tomó como referencia el momento en que el teclado aparecía por completo y permitía escribir.</p>
+            <p style="margin-top:.75rem"><strong>Corrección (2026-08-11).</strong> Antes afirmábamos que «los inicios en caliente son aún más rápidos, pero publicamos la cifra más conservadora del inicio en frío». <strong>Era un error.</strong> Los registros de entonces clasifican estos inicios como inicios en caliente.</p>
           </div>
         </div>
       </div>
@@ -388,10 +390,10 @@
 
     <!-- Section 3.5: Raw Data Table -->
     <section class="lp-section ce-chapter sd-chapter ce-chapter--wide">
-      <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04" data-ce-number="04"><span>Datos de Rad hasta el inicio de la entrada</span></h2></div><div class="ce-chapter__body">
+      <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04" data-ce-number="04"><span>Tiempo hasta poder escribir y registros de cada intento</span></h2></div><div class="ce-chapter__body">
 
       <div>
-        <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem">Medición real en iPhone 16e (A18) y iOS 26.5.2 (11 de agosto de 2026, inicio caliente (se apaga a la fuerza desde el conmutador de aplicaciones y espera más de 5 segundos antes de comenzar, pero iOS 26.5.2 confirma visualmente que realmente se levanta con un calor)). El número es de segundos. <strong>"Hasta el inicio de la entrada"</strong> es desde tocar el icono hasta que salga el teclado y pueda escribir, incluidos los toques necesarios en el medio.</p>
+        <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem">Datos del 11 de agosto de 2026 (iPhone 16e con iOS 26.5.2, inicio en caliente). Se muestra el tiempo en segundos desde que se toca el icono hasta que el teclado aparece por completo y permite escribir, incluidos los toques intermedios. <strong>Para 7 aplicaciones publicamos la mediana. Solo para Drafts publicamos el menor tiempo de los 5 intentos, 0.90 segundos.</strong> La mediana de esos mismos 5 intentos fue de 1.45 segundos.</p>
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabla que se puede desplazar horizontalmente">
           <table class="comparison-table">
             <thead>
@@ -409,9 +411,9 @@
             </tbody>
           </table>
         </div>
-        <p style="font-size:.8rem;color:var(--text-muted);line-height:1.7;margin:.75rem 0 1.5rem">Bear y Drafts se remedieron de acuerdo con las condiciones porque hubo una gran variación en la medición 1nd, y el valor de cada vez permanece. Otras aplicaciones 6 solo guardan la mediana y el rango, por lo que se muestran de esa manera. <strong>No rellenes la tabla con números que no tengas. </strong></p>
+        <p style="font-size:.8rem;color:var(--text-muted);line-height:1.7;margin:.75rem 0 1.5rem">Solo para Bear y Drafts, que volvimos a medir, conservamos los tiempos individuales hasta poder escribir. Para las otras 6 aplicaciones mostramos la mediana y el intervalo. Los tiempos se expresan en segundos con 2 decimales.</p>
 
-        <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem">Referencia: <strong>hasta que aparezca el primer carácter en la pantalla</strong> (agregando la tecla 1 veces al "hasta el inicio de la entrada" anterior). Aquí, el valor de cada episodio permanece en todas las aplicaciones. Las pulsaciones de teclas variaron entre las aplicaciones de 0.2 a 0.5 segundos - era tiempo de la mano, no tiempo de aplicación, por lo que no se adoptó para el valor público.</p>
+        <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem">El <strong>tiempo hasta que aparece el primer carácter en pantalla</strong> incluye el tiempo necesario para pulsar 1 tecla. Para esta medición conservamos los datos de cada intento y mostramos la mediana de cada aplicación. En SimpleMemo fue de 0.60 segundos.</p>
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabla que se puede desplazar horizontalmente">
           <table class="comparison-table">
             <thead>
@@ -430,7 +432,8 @@
           </table>
         </div>
         <div class="video-note">
-          <strong>Acerca del vídeo de medición:</strong> El archivo de vídeo en la pantalla no está disponible actualmente. </div>
+          <strong>Acerca del vídeo de medición:</strong> El archivo de vídeo en la pantalla no está disponible actualmente. <p>Para hacer tu propia prueba, usa las <a href="/es/resources/obsidian-inbox/">instrucciones y la hoja de registro</a>. Anota por separado cuándo puedes escribir y cuándo aparece la nota en su destino. La hoja está en blanco y no incluye los resultados anteriores.</p>
+        </div>
       </div>
 
     </div></section>
@@ -463,14 +466,14 @@
 
       <div>
         <div class="app-card">
-          <div class="app-card__header"><span class="app-card__name">Para una comparación justa</span><span class="app-card__rank">Método de comparación</span></div>
+          <div class="app-card__header"><span class="app-card__name">Cómo leer las tablas</span><span class="app-card__rank">Método de comparación</span></div>
           <div class="app-card__desc">
             <ul style="padding-left:1.2rem;line-height:2.2;">
               <li><strong>Mismo dispositivo:</strong> Prueba todas las aplicaciones en el mismo iPhone 16e (A18)</li>
-              <li><strong>Mismas condiciones:</strong> Medido el mismo día y en el mismo entorno de red</li>
+              <li><strong>Pasos para abrir el editor.</strong> Varían según la aplicación. Por ejemplo, en los 5 intentos con Bear se volvió a una nota que ya estaba abierta.</li>
               <li><strong>Última versión:</strong>Actualizado a la última versión disponible a partir de la fecha de prueba</li>
-              <li><strong>Cumplido con las condiciones de activación:</strong> Fuerza la aplicación a cerrar antes de cada medición y espera más de 5 segundos (en realidad será un comienzo cálido)</li>
-              <li><strong>Número de intentos:</strong> Se mide 5 veces por aplicación y se adopta el valor medio (Apple Notes 10 veces, Google Keep 4 veces)</li>
+              <li><strong>Condiciones de inicio.</strong> Se forzó el cierre y se esperó al menos 5 segundos antes de volver a abrir cada aplicación. El registro clasifica todos los inicios como inicios en caliente.</li>
+              <li><strong>Intentos.</strong> 5 por aplicación, salvo Apple Notes (10) y Google Keep (4). Para el tiempo hasta poder escribir, solo en Drafts se publicó el valor más rápido. En las demás aplicaciones se publicó la mediana.</li>
               <li><strong>Instalación real:</strong> Reporte solo las aplicaciones que realmente ha instalado y probado usted mismo</li>
             </ul>
           </div>
@@ -492,7 +495,7 @@
               <li>Probado solo en dispositivos 1 y no es una prueba de laboratorio estadísticamente estricta</li>
               <li>Las actualizaciones pueden mejorar el rendimiento de las aplicaciones de la competencia</li>
               <li>El número en la tabla es la medida de 11 de agosto de 2026. Las actualizaciones posteriores de iOS y de la aplicación pueden cambiar los resultados</li>
-              <li><strong>Última actualización: 2026-10-03</strong></li>
+              <li><strong>Última actualización: 2026-12-12</strong></li>
             </ul>
           </div>
         </div>
@@ -508,8 +511,8 @@
 
     <!-- CTA Box -->
     <div class="cta-box">
-      <div class="cta-box__title"><span>Empieza a escribir en 0.4 segundos</span></div>
-      <div class="cta-box__desc"><span>En la comparación de la aplicación 8 que publicó el método de medición, la aplicación de notas que tuvo el tiempo más corto para entrar (inicio caliente). La descarga es gratuita.</span></div>
+      <div class="cta-box__title"><span>Prueba SimpleMemo</span></div>
+      <div class="cta-box__desc"><span>Escribe una nota en tu iPhone. La descarga es gratuita.</span></div>
       <a data-cta-variant="v1" data-cta-cluster="blog" data-cta-placement="mid" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="app-store-badge" aria-label="Descargar de App Store"><img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="Descargar de App Store" loading="lazy"></a>
 
     </div>
