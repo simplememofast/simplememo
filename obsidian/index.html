@@ -552,8 +552,14 @@ body{overflow-x:clip}
       .lpr-wave{mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent);top:18%}
       .lpr-ctas .lpr-btn-secondary{grid-column:2;grid-row:1}
     }
+    @media (max-width:767px) and (max-height:740px), (orientation:landscape) and (max-height:500px){
+      .lpr-hero-h:lang(ja){font-size:min(10.5vw,clamp(32px,6.3svh,48px))}
+      .lpr-hero-h:lang(ja) br:first-of-type{display:none}
+    }
+    @media (orientation:landscape) and (min-width:540px) and (max-height:375px){
+      .lpr-hero-h:lang(ja)>span:first-child{line-height:1.25!important;margin-bottom:3px!important}
+    }
     @media (prefers-reduced-motion:no-preference){
-      .lpr-hero-h{animation:arrive .65s cubic-bezier(.22,1,.36,1) both}
       .lpr-wave{animation:ripple 2.5s ease-in-out both}
       .lpr-phone-stage .lpr-phone{animation:lift .85s cubic-bezier(.22,1,.36,1) both}
       .lpr-typed{animation:dictate 1.05s .6s steps(11) backwards}
