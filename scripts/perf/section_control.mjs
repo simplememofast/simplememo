@@ -28,7 +28,7 @@ export function assertEditorialSectionPolicy(css){
 }
 export function controlDocument(html,name){
  if(name==='index.html'&&editorialProfile(html)){
-  if(html.includes(MARKER)||!/<link\b[^>]*href="\/assets\/css\/home-editorial\.css\?v=[a-f0-9]{10}"/.test(html.replace(/<noscript>[\s\S]*?<\/noscript>/g,'')))throw Error('Editorial control must use the reviewed external stylesheet without the legacy deferral rule');
+  if(html.includes(MARKER)||!/<(?:link\b[^>]*href|script type="text\/plain" data-critical-css-late-href)="\/assets\/css\/home-editorial\.css\?v=[a-f0-9]{10}"/.test(html.replace(/<noscript>[\s\S]*?<\/noscript>/g,'')))throw Error('Editorial control must use the reviewed external stylesheet without the legacy deferral rule');
   return html;
  }
  return removeSectionRule(html);

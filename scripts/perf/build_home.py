@@ -176,6 +176,10 @@ def editorial_contract_errors(html: str) -> list[str]:
     noscripts = tags('noscript')
     styles = [urlsplit(n['attrs'].get('href', '')).path for n in tags('link')
               if n['attrs'].get('rel') == 'stylesheet' and not any(_within(n, x) for x in noscripts)]
+    # A stylesheet that scripts/critical_css.py loads after the hero image stands as a
+    # text/plain placeholder that the page's loader turns into the same <link>.
+    styles += [urlsplit(n['attrs'].get('data-critical-css-late-href', '')).path for n in tags('script')
+               if n['attrs'].get('type') == 'text/plain' and n['attrs'].get('data-critical-css-late-href')]
     need(styles.count('/' + EDITORIAL_CSS) == 1, 'one editorial stylesheet is required')
     need(not any(n['tag'] == 'style' and ('data-home-perf' in n['attrs'] or 'data-perf-source' in n['attrs'])
                  for n in nodes), 'legacy generated inline styles must not leak into this profile')
