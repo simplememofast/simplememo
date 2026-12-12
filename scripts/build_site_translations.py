@@ -215,6 +215,23 @@ def selftest():
             self.assertEqual(wrapped.count('<picture>'), 2)
             self.assertEqual(strip_template_webp(wrapped, 'x.html'), source)
             self.assertEqual(apply_template_webp(wrapped, 'x.html'), wrapped)
+
+        def test_responsive_screenshot_lists_both_sizes_and_unwraps_either_form(self):
+            import hashlib
+            for webp, (srcset, sizes) in RESPONSIVE_WEBP.items():
+                png = next(p for p, w in LOSSLESS_WEBP.items() if w == webp)
+                files = [part.split(' ')[0] for part in srcset.split(', ')]
+                self.assertIn(webp, files)
+                for file in files:
+                    data = (ROOT / file.lstrip('/')).read_bytes()
+                    self.assertTrue(file.endswith('-' + hashlib.sha256(data).hexdigest()[:12] + '.webp'), file)
+                source = f'<img fetchpriority="high" src="{png}">'
+                wrapped = apply_template_webp(source, 'obsidian/example/index.html')
+                self.assertIn(f'srcset="{srcset}" sizes="{sizes}"', wrapped)
+                self.assertEqual(strip_template_webp(wrapped, 'x.html'), source)
+                self.assertEqual(apply_template_webp(wrapped, 'x.html'), wrapped)
+                plain = f'<picture><source type="image/webp" srcset="{webp}">' + source + '</picture>'
+                self.assertEqual(apply_template_webp(plain, 'x.html'), wrapped)
     suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(TemplatePictureTests))
     return 0 if unittest.TextTestRunner().run(suite).wasSuccessful() else 1
 
@@ -463,8 +480,29 @@ LOSSLESS_WEBP = {
 }
 
 
+# Wide screenshots that phones show at about a third of their width also get a
+# half-size lossless WebP (a 2x2 box reduction of the PNG). With srcset and sizes the
+# browser takes the half-size copy only where it still covers the displayed width at
+# the screen's density, so the image looks the same and a phone downloads half the
+# bytes. sizes is the hero's measured width: 100vw - 62px up to 767px, at most 501px.
+RESPONSIVE_WEBP = {
+    '/assets/img/obsidian-import/notion-reopen-9b991381679c.webp': (
+        '/assets/img/obsidian-import/notion-reopen-860-71768a6502e5.webp 860w, '
+        '/assets/img/obsidian-import/notion-reopen-9b991381679c.webp 1720w',
+        '(max-width: 767px) calc(100vw - 62px), 501px',
+    ),
+}
+
+
 def _picture(webp):
+    if webp in RESPONSIVE_WEBP:
+        srcset, sizes = RESPONSIVE_WEBP[webp]
+        return f'<picture><source type="image/webp" srcset="{srcset}" sizes="{sizes}">'
     return f'<picture><source type="image/webp" srcset="{webp}">'
+
+
+def _any_picture(webp):
+    return '(?:' + re.escape(_picture(webp)) + '|' + re.escape(f'<picture><source type="image/webp" srcset="{webp}">') + ')'
 
 
 def _img(png):
@@ -479,7 +517,7 @@ def strip_template_webp(source, file):
     if not uses_lossless_webp(source):
         return source
     for png, webp in LOSSLESS_WEBP.items():
-        source = re.sub(re.escape(_picture(webp)) + '(' + _img(png).pattern + r')</picture>', r'\1', source)
+        source = re.sub(_any_picture(webp) + '(' + _img(png).pattern + r')</picture>', r'\1', source)
     return source
 
 
