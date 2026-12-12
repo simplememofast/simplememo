@@ -14,6 +14,7 @@ from html.parser import HTMLParser
 
 from perf.build_home import page_tokens, purge_unused
 import critical_css
+import page_css_inline
 import install_path
 import note_flight
 
@@ -113,6 +114,7 @@ def variants(route, root=ROOT):
 
 def normalize(source, route, root=ROOT):
     """Restore authoring tags without hiding modified or duplicate variants."""
+    source = page_css_inline.restore(source)
     source = note_flight.normalize(source, route)
     source = install_path.normalize(source, route)
     source = critical_css.normalize(source, route, root)
@@ -148,7 +150,11 @@ def apply(source, route, root=ROOT):
     """Substitute only exact, uniquely present, reviewed stylesheet links."""
     source = normalize(source, route, root)
     source = install_path.apply(_styles(source, route, root), route, root)
-    return note_flight.apply(source, route, root)
+    source = note_flight.apply(source, route, root)
+    # Last, so the cut sees every class the steps above add (page_css_inline.py).
+    if route not in _manifest(root) and page_css_inline.wanted(route, root):
+        source = page_css_inline.inline(source, route, root, previous=(root / route).read_text(encoding='utf-8'))
+    return source
 
 
 def _styles(source, route, root):

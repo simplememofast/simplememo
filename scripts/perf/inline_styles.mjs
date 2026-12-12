@@ -21,6 +21,24 @@ export function hasCurrentInlineSharedCss(html, sharedCss) {
   return copy === source || isPurgedCopy(copy, source);
 }
 
+/** A page's own inline copy of a shared stylesheet (scripts/page_css_inline.py).
+ * Accepted only in the active head, once, at the stylesheet's current version, and only
+ * when it is the source or an ordered selection of its rules that keeps every rule which
+ * requires no class or id. verify: the generator checks recompute the exact selection.
+ */
+export function hasCurrentPageInlineCss(html, asset, sourceCss, version) {
+  if (typeof html !== 'string' || typeof sourceCss !== 'string' || !sourceCss.trim()) return false;
+  const active = html.replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<(script|noscript|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
+  const head = active.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1] || '';
+  const escaped = asset.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`<style data-inline-css="/${escaped}\\?v=([0-9a-f]{10})" data-form="[abc]" data-names="[^"]*">([\\s\\S]*?)</style>`, 'g');
+  const matches = [...head.matchAll(re)];
+  if (matches.length !== 1 || matches[0][1] !== version) return false;
+  const copy = matches[0][2];
+  return copy === sourceCss || isPurgedCopy(copy, sourceCss);
+}
+
 const GROUPING = /^@(?:media|supports|layer|container)\b/;
 const NAME_NEUTRAL = /:(?:not|is|where|has|matches|-webkit-any|-moz-any|nth-child|nth-last-child|lang|dir|host|host-context|slotted)\(/;
 

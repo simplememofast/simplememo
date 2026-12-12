@@ -669,3 +669,30 @@ together. The existing SEO CSS check rejects stale inline CSS, missing/corrupt
 assets and an outdated glyph inventory. Do not remove analytics or gate content
 on user-agent strings to improve scores. PageSpeed Audit measures without such
 bypasses; lab scores are not CrUX field data.
+
+## Article pages carry their shared CSS inline
+
+Every public page except the homepages (`index.html`, `<locale>/index.html`),
+`admin/`, `memo-inbox/`, the reviewed routes in
+`scripts/perf/search-css-profiles.json`, the first-paint CSS routes in
+`scripts/perf/critical-css.json`, the pages `scripts/build-citation-assets.py`
+writes and the byte-pinned pages in `data/full-public-assets-manifest.json`
+can deliver its shared stylesheets
+(`style.min.css`, `site-design.css`, `site-chrome.css`, `capture-*.css` and the
+like) as `<style data-inline-css="/assets/css/NAME.css?v=HASH" …>` blocks, cut
+to the rules whose class/id names occur in the page's markup or scripts.
+The files in `assets/css/` stay the source of truth; never edit an inline block.
+On a phone this removes 5–9 render-blocking requests (see the conversion PR for the lab runs).
+
+- After changing a shared stylesheet: `node scripts/check-css-version.mjs --write`
+  (it re-cuts the inline copies of the pages it touches).
+- After adding markup with a new class to a page: run the generator you already
+  use (`sync_page_design.py --write`, `sync_shared_chrome.py --write`,
+  `build_site_translations.py --write`) or `page_css_inline.py --write`.
+- Forgetting either makes `sync_page_design.py --check` (and the other generator
+  checks) list the page as stale; `page_css_inline.py --check` says the same.
+- New pages written by other tools keep ordinary `<link>` tags and stay valid;
+  `page_css_inline.py --write` converts them.
+- A class built at run time from a prefix (`'status--' + kind`) is kept when the
+  prefix appears in the page or its scripts. Any other run-time name needs to be
+  spelled out in the script or added to `DYNAMIC` in `scripts/page_css_inline.py`.

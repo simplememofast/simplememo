@@ -54,7 +54,8 @@ import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { measureWebKit, findWebKitDriver } from './lib/webkit-driver.mjs';
 import { MARKER, measurementGroup } from './lib/viewport-health.mjs';
-import { hasCurrentInlineSharedCss } from './perf/inline_styles.mjs';
+import { createHash } from 'node:crypto';
+import { hasCurrentInlineSharedCss, hasCurrentPageInlineCss } from './perf/inline_styles.mjs';
 import { hasReviewedSearchSafetyNet } from './perf/search_css_safety.mjs';
 import { measureViewportJobs } from './lib/viewport-pool.mjs';
 
@@ -230,7 +231,12 @@ export const SAFETY_NET_CSS = 'assets/css/safety-net.css';
 export function hasSafetyNet(html, file) {
   return linksStylesheet(html, SHARED_CSS) || linksStylesheet(html, SAFETY_NET_CSS)
     || hasCurrentInlineSharedCss(html, fs.readFileSync(path.join(ROOT, SHARED_CSS), 'utf8'))
-    || hasReviewedSearchSafetyNet(html, file, ROOT);
+    || hasReviewedSearchSafetyNet(html, file, ROOT)
+    || [SHARED_CSS, SAFETY_NET_CSS].some((asset) => {
+      const css = fs.readFileSync(path.join(ROOT, asset), 'utf8');
+      const version = createHash('sha256').update(css).digest('hex').slice(0, 10);
+      return hasCurrentPageInlineCss(html, asset, css, version);
+    });
 }
 
 /**
