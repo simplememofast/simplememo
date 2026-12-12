@@ -120,8 +120,9 @@ PRELOAD_ANY = re.compile(r'<link rel="preload" as="image" href="[^"<>]*" type="i
 # the async <link> stood and the script puts the same <link> right before it.
 # The first screen is styled by the inline first-paint rules as before, and the
 # finished page is the same. Without JavaScript the <noscript> copy applies.
-# Lab (CPU x4, 150 ms, 200 kB/s, 5 cold runs): LCP -30 to -260 ms on these 11
-# routes. Ten more screenshot pages measured within +-30 ms and are left out.
+# Lab (CPU x4, 150 ms, 200 kB/s, 5 cold runs): LCP -30 to -260 ms on the first 11
+# routes and -240 to -300 ms on the three Memos comparisons. Ten more screenshot
+# pages measured within +-30 ms and are left out.
 LATE_CSS = frozenset({
     'obsidian/import/index.html', 'obsidian/properties/index.html',
     'ko/obsidian/properties/index.html', 'zh/obsidian/properties/index.html',
@@ -129,6 +130,8 @@ LATE_CSS = frozenset({
     'obsidian/compare/anytype/index.html', 'obsidian/daily-note-plugins/index.html',
     'zh-Hant/obsidian/canvas/index.html', 'zh-Hant/obsidian/graph-view/index.html',
     'zh/obsidian/plugins/quickadd/index.html',
+    'obsidian/compare/memos/index.html', 'zh/obsidian/compare/memos/index.html',
+    'zh-Hant/obsidian/compare/memos/index.html',
 })
 LATE = (
     '<script data-critical-css-late>(function(){var d=document,g=0;function go(){if(g)return;g=1;'
