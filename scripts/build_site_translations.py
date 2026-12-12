@@ -233,7 +233,76 @@ def selftest():
                 plain = f'<picture><source type="image/webp" srcset="{webp}">' + source + '</picture>'
                 self.assertEqual(apply_template_webp(plain, 'x.html'), wrapped)
     suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(TemplatePictureTests))
+    class RuntimeDeferTests(unittest.TestCase):
+        def test_handler_only_users_allow_defer_in_any_locale(self):
+            body = ("document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',async function(){"
+                    "var e=document.querySelector('[data-code=\"'+b.getAttribute('data-copy')+'\"]');try{await navigator.clipboard.writeText(e.textContent);"
+                    "b.textContent=globalThis.SimpleMemoI18n.text(\"X\");setTimeout(function(){b.textContent=globalThis.SimpleMemoI18n.text(\"Y\")},1600)}"
+                    "catch(err){b.textContent=globalThis.SimpleMemoI18n.text(\"Z\")}})});")
+            self.assertIn(runtime_user_digest(body), HANDLER_ONLY_RUNTIME_USERS)
+            self.assertEqual(runtime_user_digest(body), runtime_user_digest(body.replace('"X"', '"other words"')))
+            self.assertTrue(runtime_can_defer('<html><head></head><body><script>' + body + '</script></body></html>'))
+
+        def test_unknown_inline_user_or_classic_external_keeps_runtime_synchronous(self):
+            top = '<script>var T = globalThis.SimpleMemoI18n.text("a");</script>'
+            self.assertFalse(runtime_can_defer('<html><body>' + top + '</body></html>'))
+            js = '/js/x.123.js'
+            for tag, ok in ((f'<script defer src="{js}"></script>', True),
+                            (f'<script type="module" src="{js}"></script>', True),
+                            (f'<script src="{js}"></script>', False),
+                            (f'<script async src="{js}"></script>', False),
+                            ('<script src="/js/unrelated.js"></script>', True)):
+                self.assertEqual(runtime_can_defer('<html><body>' + tag + '</body></html>', [js]), ok, tag)
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(RuntimeDeferTests))
     return 0 if unittest.TextTestRunner().run(suite).wasSuccessful() else 1
+
+
+# The message runtime only defines globalThis.SimpleMemoI18n, but as the first
+# classic script in <head> it held back the first paint of every translated
+# page until its 8-9 KB arrived (mobile lab: FCP about 600 ms -> about 310 ms
+# with defer on ko/obsidian/use-cases, ko/obsidian/travel-planning and
+# zh-Hant/obsidian/templates). Deferring is only safe when nothing reads the
+# runtime before DOMContentLoaded. These digests are the reviewed inline
+# scripts that use it only inside event handlers (copy buttons, a click
+# delegate); string literals are blanked so every locale shares one digest.
+# Any other inline user, such as top-level text tables on tiktok, roadmap,
+# ai-tags and the benchmark article, or an edited script, keeps the runtime
+# synchronous.
+HANDLER_ONLY_RUNTIME_USERS = frozenset({
+    'c2ded02582703349',  # obsidian/use-cases copy buttons
+    '4b72ba3fe90f88aa',  # obsidian/markdown-guide click delegate
+    'baef289fc2019fd4',  # obsidian/templates copy-template
+    'c46698b68758bb69',  # obsidian/compare/anytype copy buttons
+    '811f7cd1d1ae03f9',  # obsidian/import copy buttons
+    'c9cf3163069a4815',  # obsidian/daily-note-plugins copy buttons
+    '8c77048f50ddc884',  # templates copy buttons
+})
+_SCRIPT_LITERAL = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|`[^`]*`')
+
+
+def runtime_user_digest(body):
+    return hashlib.sha256(_SCRIPT_LITERAL.sub('""', body.strip()).encode()).hexdigest()[:16]
+
+
+def runtime_can_defer(source, localized_scripts=()):
+    localized = set(localized_scripts)
+    for node in all_nodes(Parser(source).root):
+        if node.tag != 'script':
+            continue
+        src = node.attrs.get('src')
+        if src is not None:
+            # A localized external script that runs before DOMContentLoaded
+            # without waiting for deferred scripts could miss the runtime.
+            if src in localized and 'async' not in node.attrs and (
+                    'defer' in node.attrs or (node.attrs.get('type') or '') == 'module'):
+                continue
+            if src in localized:
+                return False
+            continue
+        body = source[node.inner:node.end]
+        if 'SimpleMemoI18n' in body and runtime_user_digest(body) not in HANDLER_ONLY_RUNTIME_USERS:
+            return False
+    return True
 
 
 def translate_document(group, locale, catalog, routes, script_paths=None, dynamic_rows=None):
@@ -426,7 +495,8 @@ def translate_document(group, locale, catalog, routes, script_paths=None, dynami
     if uses_runtime:
         runtime = script_paths['runtime']
         head = next(node for node in all_nodes(Parser(source).root) if node.tag == 'head')
-        source = source[:head.inner] + '\n<script src="' + runtime + '"></script>' + source[head.inner:]
+        defer = ' defer' if runtime_can_defer(source, (script_paths or {}).values()) else ''
+        source = source[:head.inner] + '\n<script' + defer + ' src="' + runtime + '"></script>' + source[head.inner:]
     copyright_line = CONSTANTS.get('copyrightLines', {}).get(locale,
         CONSTANTS['copyrightLine'] if locale == 'ja' else CONSTANTS['copyrightLineEn'])
     source = re.sub(r'((?:©|&copy;)\s?2026[^<\n]{0,200})(?=</p>|\n|</div>)',

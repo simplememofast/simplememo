@@ -104,6 +104,8 @@ HERO_PRELOAD = frozenset({
     'zh-Hant/obsidian/graph-view/index.html', 'zh/obsidian/plugins/quickadd/index.html',
     'obsidian/daily-note-plugins/index.html', 'zh/obsidian/daily-note-plugins/index.html',
     'zh/obsidian/import/index.html',
+    'en/obsidian/compare/anytype/index.html', 'ko/obsidian/compare/anytype/index.html',
+    'zh-Hant/obsidian/compare/anytype/index.html', 'ko/obsidian/daily-note-plugins/index.html',
 })
 HERO = re.compile(r'<picture><source type="image/webp" '
                   r'srcset="(/assets/img/[^"\s,<>]+\.webp(?: \d+w, /assets/img/[^"\s,<>]+\.webp \d+w)*)"'
@@ -131,6 +133,10 @@ PRELOAD_ANY = re.compile(r'<link rel="preload" as="image" (?:href="[^"<>]*"|imag
 # pages measured within +-30 ms and are left out. A hero may also be a plain <img>
 # (no srcset): blog/obsidian-iphone-memo 900 -> 624 ms, first paint unchanged; a
 # preload there gained another 60 ms but delayed the first paint by 110 ms.
+# Seven translated screenshot pages (ko and zh-Hant templates, en, ko and
+# zh-Hant anytype, ko and zh daily notes) joined once their message runtime became
+# deferred: the earlier parse otherwise let the stylesheets crowd out the hero
+# (+30 to +330 ms). With both, LCP -16 to -68 ms and first paint about -260 ms.
 LATE_CSS = frozenset({
     'obsidian/import/index.html', 'obsidian/properties/index.html',
     'ko/obsidian/properties/index.html', 'zh/obsidian/properties/index.html',
@@ -140,6 +146,10 @@ LATE_CSS = frozenset({
     'zh/obsidian/plugins/quickadd/index.html',
     'obsidian/compare/memos/index.html', 'zh/obsidian/compare/memos/index.html',
     'zh-Hant/obsidian/compare/memos/index.html', 'blog/obsidian-iphone-memo.html',
+    'ko/obsidian/templates/index.html', 'zh-Hant/obsidian/templates/index.html',
+    'en/obsidian/compare/anytype/index.html', 'ko/obsidian/compare/anytype/index.html',
+    'zh-Hant/obsidian/compare/anytype/index.html', 'ko/obsidian/daily-note-plugins/index.html',
+    'zh/obsidian/daily-note-plugins/index.html',
 })
 LATE = (
     '<script data-critical-css-late>(function(){var d=document,g=0;function go(){if(g)return;g=1;'
