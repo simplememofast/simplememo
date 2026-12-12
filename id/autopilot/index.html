@@ -490,8 +490,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 }
 </style>
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
-</head>
-<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<!-- reader:head --><style>[data-reader-skip]{position:fixed;inset-block-start:8px;inset-inline-start:12px;z-index:2147483647;padding:12px 18px;background:#f4edff;color:#211631!important;border-radius:10px;font:600 16px/1.5 system-ui,sans-serif;outline:3px solid #815ec4!important}[data-reader-skip]:not(:focus){clip-path:inset(50%);pointer-events:none}[data-reader-target]{scroll-margin-top:104px}[data-reader-target]:focus{outline-offset:-3px!important}@media print{[data-reader-skip]{display:none}}</style><noscript><link rel="stylesheet" href="/assets/css/navigation-static.css?v=00f79e9f68"></noscript><!-- /reader:head --></head>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading"><!-- reader:skip --><a data-reader-skip href="#reader-main">Lewati ke konten utama</a><!-- /reader:skip -->
   <!-- Global Navigation -->
   <nav class="global-nav" aria-label="Navigasi utama" data-site-header="">
     <div class="global-nav__inner">
@@ -518,7 +518,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
   <!-- Meta Templates for JS -->
   <!-- Meta Templates for JS -->
 
-<main class="page-content">
+<main class="page-content" data-reader-target="" id="reader-main" tabindex="-1">
     <div class="container">
       <h1 class="page-content__title sd-title">Operasi aplikasi otonom - Seberapa jauh AI berjalan dan di mana manusia memutuskan</h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Halaman ini diterjemahkan secara otomatis dari bahasa Jepang. <a href="/autopilot/" hreflang="ja">Baca versi asli berbahasa Jepang</a></p>
@@ -559,7 +559,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> Jika Anda menjelaskan 2 ini sebagai "penyebaran otomatis" dari 1, itu terdengar lebih kuat daripada situasi yang sebenarnya. Saya akan menulis secara terpisah. </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabel yang dapat digulir secara horizontal">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-03">
           <thead><tr><th>Jalur</th><th>Target</th><th>Bisakah AI segera dimasukkan ke dalam produksi</th></tr></thead>
           <tbody>
             <tr><td><b>Jalur A</b></td><td>Situs, artikel, pengaturan server, dan feature flag</td><td>Dapat dirilis (hanya yang telah lulus verifikasi CI)</td></tr>
@@ -572,8 +572,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> Tabel otoritas memiliki area 19, <b> di mana 15 sedang beroperasi dan 10 adalah sistem persetujuan</b>. Operasi yang dapat dibalik dilakukan oleh AI saja, dan operasi yang tidak dapat diubah disetujui. <b>CI hanya melihat titik 3 "Apakah area yang tidak dapat dibalik tidak diperlukan untuk persetujuan", "Apakah area dalam operasi menunjuk ke file dasar" dan "Apakah area di mana jumlah bergerak memiliki batas atas"</b>, dan mesin tidak dapat melihat apakah orang tersebut telah benar-benar menyetujuinya atau tidak. Itu tertulis di sisi depan. </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabel yang dapat digulir secara horizontal">
-          <table class="ap-table">
-          <thead><tr><th>Operasi</th><th>Kembalikan</th><th>Siapa yang akan memutuskan</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-03 table-column-02">
+          <thead><tr><th id="table-column-02">Operasi</th><th>Kembalikan</th><th>Siapa yang akan memutuskan</th></tr></thead>
           <tbody>
             <tr><td>Konten situs baru dan yang diperbarui</td><td>dapat dibalik</td><td>AI berjalan sendiri</td></tr>
             <tr><td><b>penarikan pelepasan bertahap</b>(mendeteksi dan menghentikan masalah)</td><td>dapat dibalik</td><td>AI berjalan sendiri</td></tr>
@@ -604,7 +604,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p> <b>Tingkat intervensi manusia 25.0% dirilis sebagaimana adanya. </b>Ada orang-orang dalam eksekusi 4 kali dan 1 kali. Namun, angka ini adalah hitungan "apakah seseorang menyentuh 1 kali untuk eksekusi", dan sepanjang hari ketika pengaturan alur kerja hanya re-1 akan diintervensi. Jadi intervensi dibagi berdasarkan jenis. </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabel yang dapat digulir secara horizontal">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-04">
           <thead><tr><th>Jenis intervensi</th><th class="num">Jumlah eksekusi</th><th class="num">Proporsi</th></tr></thead>
           <tbody>
             <tr><td><b>Intervensi dalam kiriman</b>(artikel ditulis dan ditulis ulang)</td><td class="num"><b>0</b></td><td class="num"><b>0.0%</b></td></tr>
@@ -632,7 +632,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         </figure>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabel yang dapat digulir secara horizontal">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-05">
           <thead><tr><th>Bulan</th><th class="num">Tingkat otomatisasi komprehensif</th><th class="num">Nomor ditransfer ke sisi eksekusi di bulan itu</th><th>Cara mengukur</th></tr></thead>
           <tbody>
             <tr><td>2026-04 (peluncuran)</td><td class="num">8.3%</td><td class="num">0</td><td>Konfigurasi ulang</td></tr>
@@ -649,8 +649,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> Ini adalah hasil inventarisasi 203 tugas di 13 bidang, diperiksa per 1 item dan dihitung berdasarkan pihak yang menjalankannya. <b>Tingkat otomatisasi keseluruhan 85.4%, pelaksanaan oleh AI 91.1%, keterlibatan AI 95.0%, dan cakupan 93.8% (2026-09-15).</b> Rincian termasuk pekerjaan yang belum dimulai dipublikasikan. Pada tanggal 15 bulan 9, pekerjaan CPP yang sudah ada dicatat sebagai pelaksanaan oleh AI berdasarkan pengukuran unduhan pertama, kunjungan halaman, pembanding, dan tindakan bersamaan pada periode yang sama. Pelaksanaan AI menjadi 164/180 dan keseluruhan 164/192. Penilaian ini bersifat deskriptif; peningkatan akuisisi dan efek kausal belum dipastikan. <b>Dari 164 pekerjaan, 3 pekerjaan berupa deteksi pengembalian dana, pemulihan penagihan, dan pemberitahuan gangguan dihitung berdasarkan kriteria pemilik: kesiapan operasional melalui pengujian ditambah pemantauan otomatis di produksi.</b> Pengembalian dana, pemulihan penagihan, dan pemberitahuan gangguan pertama di produksi belum diamati. Catatan saat perubahan kriteria pada tanggal 13 bulan 9: <span data-acceptance-before="refund-tested-readiness-20260913">kriteria sebelumnya yang mewajibkan contoh nyata: 159/176＝90.34%</span>. <span data-acceptance-before="billing-recovery-tested-readiness-20260913">Tepat sebelum perubahan kesiapan pemulihan penagihan: 161/177＝90.96%</span>. Setelah kesiapan pemulihan penagihan: 162/178＝91.01%. <span data-acceptance-before="service-notice-tested-readiness-20260913">Tepat sebelum perubahan kesiapan pemberitahuan gangguan: 162/178＝91.01%</span>. Kesiapan saat itu menghasilkan 163/179＝91.06%, naik sekitar 0.050 poin. Nilai pembanding saat itu jika 3 pekerjaan ini dikeluarkan karena wajib memiliki contoh nyata adalah 160/176＝90.91%. Kami memublikasikan <a href="https://github.com/simplememofast/simplememo/blob/main/docs/refund-tested-readiness-20260913.md">cakupan pengujian dan perubahan kriteria penilaian</a>, <a href="/data/refund-readiness-20260913.json">bukti kesiapan pengembalian dana</a>, <a href="/data/billing-recovery-readiness-20260913.json">bukti kesiapan pemulihan penagihan</a> dan <a href="https://github.com/simplememofast/simplememo/blob/main/docs/billing-recovery-tested-readiness-20260913.md">cakupan verifikasinya</a>, serta <a href="/data/service-notice-readiness-20260913.json">bukti kesiapan pemberitahuan gangguan</a> dan <a href="https://github.com/simplememofast/simplememo/blob/main/docs/service-notice-tested-readiness-20260913.md">cakupan verifikasinya</a>. Ini tidak membuktikan pemberitahuan gangguan nyata, jangkauan ke seluruh pengguna, atau pemenuhan kewajiban pemberitahuan. Pada tanggal 9 September, kami <a href="/data/x-japanese-execution.json">mencocokkan penjadwalan unggahan X berbahasa Jepang dengan hasil publikasinya</a> dan memperbarui pelaksana 1 pekerjaan yang sudah ada. Pada hari yang sama, kami <a href="/data/service-reconciliation-execution.json">mencocokkan kontrak, tagihan, penyediaan layanan, dan pembayaran untuk 1 layanan perusahaan</a>, lalu menambahkan 1 pekerjaan yang mencatat pengecualian mengenai kelanjutan pembayaran di muka dan kategori pajak. Pada tanggal 11 bulan 9, kami <a href="/data/physical-device-verification-20260911.json">menyelesaikan 6 item pemeriksaan pada perangkat fisik iPhone dan Watch</a> serta mencatat hasil 1 pekerjaan pemeriksaan perangkat. Pada tanggal 12 bulan 9, kami <a href="/data/delegated-review-acceptance-20260912.json">memastikan pengajuan mandiri 1342 yang telah diverifikasi diterima oleh Apple</a> dan mencatat 1 pekerjaan pengajuan App Review. Kelulusan peninjauan dan publikasi App Store belum menambah skor. Pada hari yang sama, kami <a href="/data/production-stop-exercise-20260912.json">menyelesaikan latihan penghentian dan pemulihan Act di produksi</a> serta mencatat 1 pekerjaan latihan. Ini tidak berarti seluruh mekanisme penghentian atau Kill aplikasi telah dibuktikan. Pada tanggal 13 bulan 9, kami <a href="/data/company-monthly-budget-execution.json">menetapkan anggaran bulanan seluruh perusahaan dan menerapkannya pada keputusan pengeluaran</a>, lalu membaca kembali pengaturan publik dan keputusan kasus nyata. 1 pekerjaan anggaran bulanan dicatat sehingga pelaksanaan AI menjadi 161/177. Ini tidak berarti penyelesaian kewajiban yang ada atau kendali otomatis seluruh pembayaran telah selesai. Penambahan 13 item ke inventaris pada 2026-08-25 menurunkan persentase dari 61.3% menjadi 58.6%. Implementasi berikutnya mengembalikannya ke 66.8% (per 2026-09-02, menggunakan penyebut saat itu). <b>Implementasinya tidak berkurang; penyebut bertambah karena daftar pekerjaan yang harus dilakukan menjadi lebih akurat</b> (10 dari 13 item tambahan belum diimplementasikan). Sebagai keterbatasan, tingkat perincian tugas berbeda antarbidang dan semua tugas dihitung dengan bobot yang sama. </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabel yang dapat digulir secara horizontal">
-          <table class="ap-table">
-          <thead><tr><th>area</th><th class="num">Umum</th><th class="num">Keterlibatan AI</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-05 table-column-05">
+          <thead><tr><th id="table-column-05">area</th><th class="num">Umum</th><th class="num">Keterlibatan AI</th></tr></thead>
           <tbody>
             <tr><td>12 Kelangsungan bisnis</td><td class="num">100.0%</td><td class="num">100.0%</td></tr>
             <tr><td>10 AgenOps・Tata Kelola</td><td class="num">100.0%</td><td class="num">100.0%</td></tr>
@@ -679,7 +679,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> Metode penghitungannya adalah "berapa banyak lapisan yang ada (= mekanisme yang dapat menjatuhkan penilaian)". Keputusan manajemen dibagi menjadi lapisan 5, dan selain verifikasi implementasi, kami menghubungkan penentuan kelayakan, penyelesaian kontrak nilai, dan pencarian setelah jatuh tempo. <b> Menampilkan perbedaan antara penyelesaian implementasi dan demonstrasi berdasarkan kinerja operasional. </b> </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabel yang dapat digulir secara horizontal">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-06">
           <thead><tr><th>lapisan</th><th>Apa lapisan yang harus diputuskan</th><th>Perangkat anti-bukti</th><th>Status</th></tr></thead>
           <tbody>
             <tr><td>L0 Implementasi</td><td>Cara membuat apa yang Anda pilih</td><td>Pemeriksaan otomatis CI 101. Jika kamu jatuh, kamu tidak akan berada dalam produksi episode itu</td><td><b>Beroperasi</b></td></tr>
@@ -694,8 +694,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> <b>Skor otonom adalah <span data-score-total>20.6</span> poin (100 skor penuh, <span data-decision-date>2026-12-12</span> poin). </b> Tingkat cakupan keputusan terverifikasi hanya ditambahkan ketika kontrak yang telah ditetapkan sebelumnya diselesaikan dalam pengukuran aktual setelah rilis. <b>90 melebihi titik adalah tujuannya, dan itu tidak akan ditampilkan sebagai pencapaian sampai tercapai dengan pengukuran yang sebenarnya. </b> </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabel yang dapat digulir secara horizontal">
-          <table class="ap-table">
-          <thead><tr><th>Bahan</th><th class="num">Skor</th><th class="num">Menunjuk</th><th>Apa yang terjadi sekarang</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-06 table-column-07">
+          <thead><tr><th id="table-column-07">Bahan</th><th class="num">Skor</th><th class="num">Menunjuk</th><th>Apa yang terjadi sekarang</th></tr></thead>
           <tbody>
             <tr data-score="vdc"><td>Tingkat cakupan keputusan terverifikasi</td><td class="num"><b>0.0</b></td><td class="num">30</td><td>Di antara pengiriman 0 selama periode tersebut, 0 dapat mengkonfirmasi pra-deklarasi dan penyelesaian aktual setelah pengungkapan.</td></tr>
             <tr data-score="umr"><td>Tingkat penggabungan yang belum teruji</td><td class="num"><b>0.0</b></td><td class="num">25</td><td>Timbang persentase perubahan yang telah dikirim ke produksi tanpa campur tangan manusia dengan reversibilitas. R0 memiliki batas atas kontribusi.</td></tr>
@@ -710,8 +710,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> <b>Waktu berhenti dibagi dengan "lapisan". </b>Sampai sekarang, saat-saat saya tertidur sebelum eksekusi, saat-saat saya gagal mengeksekusi, dan saat-saat ketika bingkai habis semuanya berbaris sebagai "kegagalan" yang sama, jadi saya tidak bisa menjawab <b> "Apakah saya memilih cara yang salah atau bagaimana membuatnya salah?" </b> Saya tidak bisa menjawab karena itu bukan masalah dengan metode pencarian, tetapi karena catatannya berada di baris yang sama. Hasil selain pengiriman yang tercatat dalam buku besar dibagi menjadi beberapa lapisan berikut. </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabel yang dapat digulir secara horizontal">
-          <table class="ap-table">
-          <thead><tr><th>lapisan</th><th class="num">Jumlah kasus</th><th>Arti</th><th>Contoh terdekat</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-06 table-column-08">
+          <thead><tr><th id="table-column-08">lapisan</th><th class="num">Jumlah kasus</th><th>Arti</th><th>Contoh terdekat</th></tr></thead>
           <tbody>
             <tr data-stage="eligibility"><td>Kelayakan (dihentikan sebelum tugas dimulai)</td><td class="num"><b>101</b></td><td>Penilaian awal dilakukan, tetapi tugas tidak dimulai</td><td>Saya tidur dengan tenang pada hari ketika tidak ada kunci pribadi (8 kali) / <b> Tidak ada catatan penilaian terstruktur (6 kali)</b></td></tr>
             <tr data-stage="execution"><td>Pelaksanaan (dimulai, lalu gagal)</td><td class="num"><b>21</b></td><td>Implementasi dimulai, tetapi gagal sebelum selesai</td><td>Penolakan otorisasi, kegagalan otentikasi, batas waktu</td></tr>
@@ -773,7 +773,7 @@ note        : 台帳に記録が無かった。成果物ゼロで落ちた回は
         <p class="ap-note">Foundation ini tidak dalam keadaan "semua area selesai secara otomatis". Atur apa yang tertulis dalam prosedur dan laporkan apa adanya.</p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabel yang dapat digulir secara horizontal">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-09">
           <thead><tr><th>area</th><th>Situasi saat ini</th></tr></thead>
           <tbody>
             <tr><td>Pengembangan fungsi</td><td>Analisis dan proposal adalah AI. <b>Pemilihan otomatis → Pelepasan tahap → Pengukuran efek → Belum ada rekam jejak kelanjutan/penarikan</b></td></tr>
@@ -799,7 +799,7 @@ note        : 台帳に記録が無かった。成果物ゼロで落ちた回は
         <p class="ap-note"> Rumus penilaian dikalibrasi berdasarkan hasil siaran pers 5 sebelumnya. Ini adalah kalibrasi dari <b>n=5 dan bukan dasar untuk ekstrapolasi. </b> </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabel yang dapat digulir secara horizontal">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-10">
           <thead><tr><th class="num">Skor</th><th class="num">PV</th><th class="num">Cetak ulang</th><th>Subjek</th></tr></thead>
           <tbody>
             <tr><td class="num">21</td><td class="num">469</td><td class="num">22</td><td>Penambahan tag AI secara otomatis</td></tr>

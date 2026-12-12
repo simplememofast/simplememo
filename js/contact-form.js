@@ -68,7 +68,11 @@
   }
 
   function updateCounter() {
-    if (counterEl) counterEl.textContent = messageBody().length + ' / ' + MAX_BODY;
+    if (!counterEl) return;
+    var length = messageBody().length;
+    counterEl.textContent = length + ' / ' + MAX_BODY;
+    counterEl.setAttribute('data-over-limit', String(length > MAX_BODY));
+    bodyEl.setAttribute('aria-invalid', String(length > MAX_BODY));
   }
 
   /** 表示言語。lang.js が <html lang> を切り替えるので、送信時点の値を読む。 */
@@ -106,10 +110,10 @@
 
   function say(kind, key) {
     var m = MESSAGES[currentLocale()][key];
+    statusEl.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+    statusEl.setAttribute('aria-live', kind === 'error' ? 'assertive' : 'polite');
     statusEl.textContent = m;
     statusEl.className = 'inquiry-form__status inquiry-form__status--' + kind;
-    // 送信結果は読み上げにも届ける（送信ボタンの下に静かに出るだけでは気づけない）。
-    statusEl.setAttribute('role', kind === 'error' ? 'alert' : 'status');
   }
 
   if (counterEl && bodyEl) {
@@ -117,17 +121,31 @@
     reproduction.forEach(function (field) {
       if (field.el) field.el.addEventListener('input', updateCounter);
     });
-    document.addEventListener('click', updateCounter);
+    updateCounter();
   }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (submitEl.disabled) return;
 
-    if (!(bodyEl.value || '').trim()) { say('error', 'empty'); bodyEl.focus(); return; }
+    if (!(bodyEl.value || '').trim()) {
+      bodyEl.setAttribute('aria-invalid', 'true');
+      say('error', 'empty');
+      bodyEl.focus();
+      return;
+    }
+    if (emailEl.value && emailEl.reportValidity && !emailEl.reportValidity()) return;
     var body = messageBody();
-    if (body.length > MAX_BODY) { say('error', 'tooLong'); return; }
+    if (body.length > MAX_BODY) {
+      updateCounter();
+      say('error', 'tooLong');
+      bodyEl.focus();
+      return;
+    }
 
     submitEl.disabled = true;
+    var fields = [bodyEl, emailEl, deviceEl, osEl, versionEl].concat(reproduction.map(function (field) { return field.el; })).filter(Boolean);
+    var submitted = fields.map(function (field) { return field.value; });
     say('pending', 'sending');
 
     fetch(ENDPOINT, {
@@ -147,16 +165,17 @@
       });
     }).then(function (r) {
       if (r.status === 429) { say('error', 'rateLimited'); return; }
-      if (!r.data || r.data.success !== true) { say('error', 'failed'); return; }
+      if (r.status < 200 || r.status >= 300 || !r.data || r.data.success !== true) { say('error', 'failed'); return; }
       // **自動返信が出たかどうかで文言を変える。**「返信しました」と書いておいて
       // 何も届かないのが、この経路でいちばん信用を失う壊れ方。
       say('ok', r.data.auto_replied ? 'okReplied' : 'ok');
-      form.reset();
-      if (counterEl) counterEl.textContent = '0 / ' + MAX_BODY;
+      if (fields.every(function (field, index) { return field.value === submitted[index]; })) form.reset();
+      updateCounter();
     }).catch(function () {
       say('error', 'failed');
     }).then(function () {
       submitEl.disabled = false;
     });
   });
+  submitEl.disabled = false;
 })();

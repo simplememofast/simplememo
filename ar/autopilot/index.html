@@ -490,8 +490,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 }
 </style>
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
-</head>
-<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<!-- reader:head --><style>[data-reader-skip]{position:fixed;inset-block-start:8px;inset-inline-start:12px;z-index:2147483647;padding:12px 18px;background:#f4edff;color:#211631!important;border-radius:10px;font:600 16px/1.5 system-ui,sans-serif;outline:3px solid #815ec4!important}[data-reader-skip]:not(:focus){clip-path:inset(50%);pointer-events:none}[data-reader-target]{scroll-margin-top:104px}[data-reader-target]:focus{outline-offset:-3px!important}@media print{[data-reader-skip]{display:none}}</style><noscript><link rel="stylesheet" href="/assets/css/navigation-static.css?v=00f79e9f68"></noscript><!-- /reader:head --></head>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading"><!-- reader:skip --><a data-reader-skip href="#reader-main">تخطّ إلى المحتوى</a><!-- /reader:skip -->
   <!-- Global Navigation -->
   <nav class="global-nav" aria-label="الملاحة الرئيسية" data-site-header="">
     <div class="global-nav__inner">
@@ -518,7 +518,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
   <!-- Meta Templates for JS -->
   <!-- Meta Templates for JS -->
 
-<main class="page-content">
+<main class="page-content" data-reader-target="" id="reader-main" tabindex="-1">
     <div class="container">
       <h1 class="page-content__title sd-title">إدارة التطبيقات المستقلة - إلى أي مدى يعمل الذكاء الاصطناعي وأين يقرر البشر</h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">هذه الصفحة مترجمة آليًا من الأصل الياباني. <a href="/autopilot/" hreflang="ja">اقرأ الأصل الياباني</a></p>
@@ -559,7 +559,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> إذا شرحت هذا 2 على أنه "نشر تلقائي" ل 1، فإنه يبدو أقوى من الوضع الفعلي. سأكتب بشكل منفصل. </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="الجدول الذي يمكن تمريره أفقيا">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-03">
           <thead><tr><th>المسار</th><th>الهدف</th><th>هل يمكن وضع الذكاء الاصطناعي في الإنتاج على الفور</th></tr></thead>
           <tbody>
             <tr><td><b>الممر A</b></td><td>الموقع، المقالة، إعدادات الخادم، علامة الميزة</td><td>يمكن إصداره (فقط أولئك الذين اجتازوا التحقق من CI)</td></tr>
@@ -572,8 +572,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> يحتوي جدول السلطة على منطقة 19، <b> منها 15 قيد التشغيل و10 هو نظام الموافقة</b>. يتم تنفيذ العمليات القابلة للعكس بواسطة الذكاء الاصطناعي وحده، وتتم الموافقة على العمليات التي لا رجعة فيها. <b>تنظر CI فقط إلى نقاط 3 "هل المنطقة التي لا رجعة فيها غير مطلوبة للموافقة"، "هل تشير المنطقة قيد التشغيل إلى الملف الأساسي" و "ما إذا كانت المنطقة التي يتحرك فيها المبلغ لها حد أعلى"</b>، ولا يمكن للآلة معرفة ما إذا كان الشخص قد وافق عليها بالفعل أم لا. إنه مكتوب على الجانب الأمامي. </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="الجدول الذي يمكن تمريره أفقيا">
-          <table class="ap-table">
-          <thead><tr><th>العملية</th><th>الانعكاسية</th><th>من سيقرر</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-03 table-column-02">
+          <thead><tr><th id="table-column-02">العملية</th><th>الانعكاسية</th><th>من سيقرر</th></tr></thead>
           <tbody>
             <tr><td>محتوى الموقع الجديد والمحدث</td><td>قابل للعكس</td><td>يعمل الذكاء الاصطناعي بمفرده</td></tr>
             <tr><td><b>سحب الإصدار التدريجي</b>(يكتشف المشكلة ويوقفها)</td><td>قابل للعكس</td><td>يعمل الذكاء الاصطناعي بمفرده</td></tr>
@@ -604,7 +604,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p> <b>يتم إطلاق معدل التدخل البشري 25.0% كما هو. </b>هناك أشخاص في تنفيذ 4 مرات و1 مرات. ومع ذلك، فإن هذا الرقم هو عدد "ما إذا كان الشخص قد لمس 1 مرات للتنفيذ"، وسيتم التدخل في اليوم بأكمله عندما يكون إعداد سير العمل مجرد إعادة 1. لذلك يتم تقسيم التدخل حسب النوع. </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="الجدول الذي يمكن تمريره أفقيا">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-04">
           <thead><tr><th>نوع التدخل</th><th class="num">عدد المهام المنفذة</th><th class="num">النسبة</th></tr></thead>
           <tbody>
             <tr><td><b>التدخل في التسليم</b> (تم كتابة المقال وإعادة كتابته من قبل شخص ما)</td><td class="num"><b>0</b></td><td class="num"><b>0.0%</b></td></tr>
@@ -632,7 +632,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         </figure>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="الجدول الذي يمكن تمريره أفقيا">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-05">
           <thead><tr><th>الشهر</th><th class="num">معدل التشغيل الآلي الشامل</th><th class="num">الرقم المحول إلى جانب التنفيذ في ذلك الشهر</th><th>كيفية القياس</th></tr></thead>
           <tbody>
             <tr><td>2026-04 (إطلاق)</td><td class="num">8.3%</td><td class="num">0</td><td>إعادة التكوين</td></tr>
@@ -649,8 +649,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> هذا عدّ لـ 203 مهام عبر 13 مجالات، جرى جردها بمقدار 1 في كل مرة وتصنيفها حسب من ينفذها. <b>معدل الأتمتة الإجمالي 85.4%، والتنفيذ بالذكاء الاصطناعي 91.1%، ومشاركته 95.0%، والتغطية 93.8%، عند 2026-09-15.</b> ننشر التفصيل بما فيه ما لم يبدأ. في 15/9 أضفنا نشاط CPP القائم إلى التنفيذ بالذكاء الاصطناعي بناءً على القياسات للفترة نفسها: التنزيل الأول ومشاهدة الصفحات والمقارنة والأنشطة المتزامنة. صار التنفيذ 164/180 والإجمالي 164/192. التقييم وصفي؛ ولم يثبت تحسن الاكتساب أو الأثر السببي. <b>من أصل 164، تُحتسب 3 مهام لكشف الاسترداد واستعادة الفوترة وإرشاد الأعطال بمعيار المالك: اكتمال الجاهزية التشغيلية في الاختبار مع مراقبة تلقائية للإنتاج.</b> لم تُرصد أول واقعة إنتاجية للاسترداد أو استعادة الفوترة أو إرشاد الأعطال. السجل عند تغيير الشروط في 13/9: <span data-acceptance-before="refund-tested-readiness-20260913">معيار اشتراط الواقعة الفعلية قبل التغيير: 159/176 = 90.34%</span>. <span data-acceptance-before="billing-recovery-tested-readiness-20260913">قبل تغيير جاهزية استعادة الفوترة مباشرةً: 161/177 = 90.96%</span>، وبعدها 162/178 = 91.01%. <span data-acceptance-before="service-notice-tested-readiness-20260913">قبل تغيير جاهزية إرشاد الأعطال مباشرةً: 162/178 = 91.01%</span>، وباكتمال الجاهزية حينها 163/179 = 91.06%، بزيادة نحو 0.050 نقاط. كانت القيمة المرجعية عند استبعاد المهام 3 لاشتراط الوقائع الفعلية 160/176 = 90.91%. ننشر <a href="https://github.com/simplememofast/simplememo/blob/main/docs/refund-tested-readiness-20260913.md">تغييرات نطاق الاختبار وشروط التقييم</a>، و<a href="/data/refund-readiness-20260913.json">دليل جاهزية الاسترداد</a>، و<a href="/data/billing-recovery-readiness-20260913.json">دليل جاهزية استعادة الفوترة</a> و<a href="https://github.com/simplememofast/simplememo/blob/main/docs/billing-recovery-tested-readiness-20260913.md">نطاق تحققها</a>، و<a href="/data/service-notice-readiness-20260913.json">دليل جاهزية إرشاد الأعطال</a> و<a href="https://github.com/simplememofast/simplememo/blob/main/docs/service-notice-tested-readiness-20260913.md">نطاق تحققه</a>. لا يثبت ذلك إرشاد عطل فعلي أو الوصول لكل المستخدمين أو الوفاء بالتزامات الإشعار. في 9/9، <a href="/data/x-japanese-execution.json">طابقنا جدولة المنشورات اليابانية على X مع نتائج النشر</a> وحدّثنا منفذ 1 أعمال قائمة. وفي اليوم نفسه، <a href="/data/service-reconciliation-execution.json">طابقنا العقود والفواتير وتقديم الخدمة والمدفوعات لـ 1 خدمات للشركة</a>، وأضفنا 1 أعمال تسجل استمرار الدفعات المقدمة واستثناءات التصنيف الضريبي. في 11/9، <a href="/data/physical-device-verification-20260911.json">أكملنا 6 بنود فحص فعلي لـ iPhone وWatch</a> وعكسنا نتائج 1 أعمال فحص. في 12/9، <a href="/data/delegated-review-acceptance-20260912.json">تأكدنا من قبول Apple للتقديم المستقل للإصدار المتحقق منه 1342</a>، وعكسنا 1 أعمال تقديم إلى App Review. لم نضف نقاط اجتياز المراجعة أو نشر App Store بعد. وفي اليوم نفسه، <a href="/data/production-stop-exercise-20260912.json">أكملنا تدريب إيقاف Act الإنتاجي واستعادته</a>، وعكسنا 1 أعمال تدريب. لا يعني ذلك إثبات جميع آليات الإيقاف أو قتل التطبيق. في 13/9، <a href="/data/company-monthly-budget-execution.json">أعددنا الميزانية الشهرية للشركة وطبقناها على قرارات الإنفاق</a>، وأعدنا قراءة الإعدادات المنشورة وقرارات الحالات الفعلية. عكسنا 1 أعمال ميزانية، ليصبح التنفيذ بالذكاء الاصطناعي 161/177. لا يعني ذلك إكمال تسوية الالتزامات القائمة أو التحكم الآلي في جميع المدفوعات. عند إضافة 13 أعمال للجرد في 2026-08-25، هبطت النسبة من 61.3% إلى 58.6%، ثم عادت بالتنفيذ إلى 66.8% عند 2026-09-02 وبالمقام المستخدم آنذاك. <b>لم ينخفض التنفيذ؛ بل زاد المقام لأن قائمة المطلوب أصبحت أدق</b>، إذ كان 10 من الأعمال 13 المضافة غير منفذ. ومن حدود هذا القياس اختلاف حجم المهام بين المجالات واحتساب جميع المهام بوزن متساوٍ. </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="الجدول الذي يمكن تمريره أفقيا">
-          <table class="ap-table">
-          <thead><tr><th>المنطقة</th><th class="num">عام</th><th class="num">مشاركة الذكاء الاصطناعي</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-05 table-column-05">
+          <thead><tr><th id="table-column-05">المنطقة</th><th class="num">عام</th><th class="num">مشاركة الذكاء الاصطناعي</th></tr></thead>
           <tbody>
             <tr><td>12 استمرارية الأعمال</td><td class="num">100.0%</td><td class="num">100.0%</td></tr>
             <tr><td>⑩ AgentOps والحوكمة</td><td class="num">100.0%</td><td class="num">100.0%</td></tr>
@@ -679,7 +679,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> طريقة العد هي "أي طبقة من جهاز التحقق المضاد (= الآلية التي يمكن أن تسقط الحكم) تصل إلى". تم تقسيم قرار الإدارة إلى طبقة 5، وبالإضافة إلى التحقق من التنفيذ، ربطنا تحديد الأهلية، وتسوية عقد القيمة، والبحث بعد الاستحقاق. <b> يعرض تمييزا بين إكمال التنفيذ والعرض التوضيحي بناء على الأداء التشغيلي. </b> </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="الجدول الذي يمكن تمريره أفقيا">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-06">
           <thead><tr><th>طبقة</th><th>ما هي الطبقة التي يجب أن تقرر</th><th>جهاز مضاد للإثبات</th><th>الحالة</th></tr></thead>
           <tbody>
             <tr><td>تنفيذ L0</td><td>كيفية صنع المختار</td><td>الفحص التلقائي ل CI 101. إذا سقطت، فلن تكون في إنتاج تلك الحلقة</td><td><b>في العملية</b></td></tr>
@@ -694,8 +694,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> <b>النتيجة المستقلة هي <span data-score-total>20.6</span> نقطة (النتيجة الكاملة 100، اعتبارا من <span data-decision-date>2026-12-12</span>). </b> لا تتم إضافة معدل تغطية القرار الذي تم التحقق منه إلا عندما يتم تسوية العقد الثابت مسبقا في القياس الفعلي بعد الإصدار. <b>90 تجاوز النقطة هو الهدف، ولن يتم عرضه كإنجاز حتى يتم الوصول إليه عن طريق القياس الفعلي. </b> </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="الجدول الذي يمكن تمريره أفقيا">
-          <table class="ap-table">
-          <thead><tr><th>المكونات</th><th class="num">النتيجة</th><th class="num">توزيع النقاط</th><th>ماذا يحدث الآن</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-06 table-column-07">
+          <thead><tr><th id="table-column-07">المكونات</th><th class="num">النتيجة</th><th class="num">توزيع النقاط</th><th>ماذا يحدث الآن</th></tr></thead>
           <tbody>
             <tr data-score="vdc"><td>معدل تغطية القرار الذي تم التحقق منه</td><td class="num"><b>0.0</b></td><td class="num">30</td><td>من بين شحنات 0 خلال الفترة، تمكنت حالات 0 من تأكيد الإعلان المسبق والتسوية الفعلية بعد الإفصاح.</td></tr>
             <tr data-score="umr"><td>معدل الدمج غير المختبر</td><td class="num"><b>0.0</b></td><td class="num">25</td><td>وزن النسبة المئوية للتغييرات التي تم إجراؤها على الإنتاج دون تدخل بشري مع قابلية الانعكاس. R0 لديه حد أعلى للمساهمة.</td></tr>
@@ -710,8 +710,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> <b>تم تقسيم الأوقات المتوقفة إلى "طبقات". </b>حتى الآن، الأوقات التي نمت فيها قبل التنفيذ، والأوقات التي فشلت فيها في التنفيذ، والأوقات التي نفد فيها الإطار كانت كلها مصطفة على أنها نفس "الفشل"، لذلك لم أستطع الإجابة <b> "هل اخترت الطريقة الخاطئة أو كيف أجعلها خاطئة؟" </b> لم أستطع الإجابة لأنها لم تكن مشكلة في طريقة البحث، ولكن لأن السجل كان في نفس الصف. تنقسم النتائج بخلاف الشحنات المسجلة في دفتر الأستاذ إلى الطبقات التالية. </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="الجدول الذي يمكن تمريره أفقيا">
-          <table class="ap-table">
-          <thead><tr><th>طبقة</th><th class="num">عدد الحالات</th><th>المعنى</th><th>أقرب مثال</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-06 table-column-08">
+          <thead><tr><th id="table-column-08">طبقة</th><th class="num">عدد الحالات</th><th>المعنى</th><th>أقرب مثال</th></tr></thead>
           <tbody>
             <tr data-stage="eligibility"><td>الأهلية (توقف قبل بدء التشغيل)</td><td class="num"><b>101</b></td><td>أُجري التقييم المسبق، ولم يبدأ العمل</td><td>نمت بهدوء في يوم بدون مفتاح خاص (8 مرات) / <b> لا يوجد سجل حكم منظم (6 مرات)</b></td></tr>
             <tr data-stage="execution"><td>التشغيل (بدأ ثم فشل)</td><td class="num"><b>21</b></td><td>بدأ التنفيذ، لكنه فشل قبل الاكتمال</td><td>رفض التفويض، فشل المصادقة، مهلة</td></tr>
@@ -773,7 +773,7 @@ note        : 台帳に記録が無かった。成果物ゼロで落ちた回は
         <p class="ap-note">هذه المنصة ليست في حالة "تكتمل جميع المناطق تلقائيا". رتب ما هو مكتوب في الإجراء وقم بالإبلاغ كما هو.</p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="الجدول الذي يمكن تمريره أفقيا">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-09">
           <thead><tr><th>المنطقة</th><th>الوضع الحالي</th></tr></thead>
           <tbody>
             <tr><td>تطوير الوظائف</td><td>التحليل والاقتراح هما الذكاء الاصطناعي. <b>الاختيار التلقائي → إصدار المرحلة → قياس التأثير → لا يوجد سجل حافل بالاستمرار / الانسحاب حتى الآن</b></td></tr>
@@ -799,7 +799,7 @@ note        : 台帳に記録が無かった。成果物ゼロで落ちた回は
         <p class="ap-note"> نحن نقوم بمعايرة صيغة التسجيل مع نتائج البيانات الصحفية السابقة ل 5. إنها معايرة <b>n=5 وليست أساسا للاستقراء. </b> </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="الجدول الذي يمكن تمريره أفقيا">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-10">
           <thead><tr><th class="num">النتيجة</th><th class="num">PV</th><th class="num">أعيد طبعه</th><th>الموضوع</th></tr></thead>
           <tbody>
             <tr><td class="num">21</td><td class="num">469</td><td class="num">22</td><td>إضافة تلقائية لعلامات الذكاء الاصطناعي</td></tr>

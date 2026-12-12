@@ -572,8 +572,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 }
 </style>
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
-</head>
-<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<!-- reader:head --><style>[data-reader-skip]{position:fixed;inset-block-start:8px;inset-inline-start:12px;z-index:2147483647;padding:12px 18px;background:#f4edff;color:#211631!important;border-radius:10px;font:600 16px/1.5 system-ui,sans-serif;outline:3px solid #815ec4!important}[data-reader-skip]:not(:focus){clip-path:inset(50%);pointer-events:none}[data-reader-target]{scroll-margin-top:104px}[data-reader-target]:focus{outline-offset:-3px!important}@media print{[data-reader-skip]{display:none}}</style><noscript><link rel="stylesheet" href="/assets/css/navigation-static.css?v=00f79e9f68"></noscript><!-- /reader:head --></head>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading"><!-- reader:skip --><a data-reader-skip href="#reader-main">Lewati ke konten utama</a><!-- /reader:skip -->
 <nav class="global-nav" aria-label="Navigasi utama" data-site-header="">
     <div class="global-nav__inner">
       <a class="global-nav__logo site-brand" href="/id/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>untuk Obsidian</small><strong>Simple Memo</strong></span></a>
@@ -595,7 +595,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       </div>
     </div>
   </nav>
-<main class="page-content">
+<main class="page-content" data-reader-target="" id="reader-main" tabindex="-1">
     <div class="container">
 
       <h1 class="page-content__title sd-title">iOS 26 SpeechAnalyzer Live Mic: Pengaturan, Hasil, dan Penyelesaian Masalah</h1>
@@ -683,7 +683,7 @@ context.contextualStrings[.general] = [&quot;Obsidian&quot;, &quot;Yurica&quot;]
 try await analyzer.setContext(context)</code></pre>
 <p><a href="https://developer.apple.com/documentation/speech/speechanalyzer/setcontext(_:)" rel="noopener"><code>setContext(_:)</code></a> menggantikan konteks saat ini, jadi pertahankan atau gabungkan konteks aplikasi yang ada saat dibutuhkan. Pembantu yang dapat diunduh menolak lebih dari frasa 100 alih-alih memotongnya secara diam-diam. Petunjuk frasa berbeda dari opsi model bahasa yang disesuaikan juga didokumentasikan untuk DictationTranscriber, dan tidak ada jaminan pengenalan yang benar dari setiap nama. Pilih dan uji modul dan bahasa yang dibutuhkan oleh aplikasi Anda.</p></div></section>
 <section id="speech-debug" class="ce-chapter sd-chapter ce-chapter--wide"><div class="ce-chapter__head"><h2 id="reading-06" data-ce-number="06">Saat merekam tidak menghasilkan teks, cari tahap yang gagal</h2></div><div class="ce-chapter__body">
-<div class="speech-table-scroll sd-table" tabindex="0" role="region" aria-label="Pemecahan masalah saluran ucapan"><table id="speech-debug-table"><thead><tr><th scope="col">Gejala</th><th scope="col">Periksa selanjutnya</th><th scope="col">Bukti yang berguna</th></tr></thead><tbody>
+<div class="speech-table-scroll sd-table" tabindex="0" role="region" aria-label="Pemecahan masalah saluran ucapan"><table id="speech-debug-table" aria-labelledby="reading-06"><thead><tr><th scope="col">Gejala</th><th scope="col">Periksa selanjutnya</th><th scope="col">Bukti yang berguna</th></tr></thead><tbody>
 <tr><th scope="row">Persiapan gagal</th><td>Dukungan perangkat, lokal yang dinormalisasi, status aset, dan kesalahan reservasi/unduh</td><td>OS dan perangkat, lokal yang diminta/dipilih, domain dan kode kesalahan</td></tr>
 <tr><th scope="row">Mic UI aktif, tidak ada buffer</th><td>Izin, aktivasi sesi audio, rute, memulai mesin, dan siklus hidup ketukan</td><td>Apakah panggilan balik tiba; laju sampel input dan jumlah saluran</td></tr>
 <tr><th scope="row">Penyangga tiba, tidak ada teks</th><td>Format yang kompatibel, output konverter bukan nol, input yang dihasilkan dan tugas hasil aktif</td><td>Jumlah bingkai input/output dan kesalahan pipa aktual pertama</td></tr>

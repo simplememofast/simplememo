@@ -17,6 +17,7 @@ import critical_css
 import page_css_inline
 import install_path
 import note_flight
+import reader_paths
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = 'data-search-css='
@@ -114,6 +115,7 @@ def variants(route, root=ROOT):
 
 def normalize(source, route, root=ROOT):
     """Restore authoring tags without hiding modified or duplicate variants."""
+    source = reader_paths.normalize(source, route)
     source = page_css_inline.restore(source)
     source = note_flight.normalize(source, route)
     source = install_path.normalize(source, route)
@@ -147,6 +149,10 @@ def select_rules(css, path, tokens):
 
 
 def apply(source, route, root=ROOT):
+    return reader_paths.apply(_delivery(source, route, root), route, root)
+
+
+def _delivery(source, route, root):
     """Substitute only exact, uniquely present, reviewed stylesheet links."""
     source = normalize(source, route, root)
     source = install_path.apply(_styles(source, route, root), route, root)

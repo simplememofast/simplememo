@@ -39,9 +39,6 @@ const VIEWS = [
 ];
 const REFUSED = new Set(['index.html', 'zh/obsidian/shortcuts-not-working/index.html']);
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
-const RENDERED = /<style data-critical-css="[A-Za-z0-9._-]+">\n[^<]*\n<\/style>\n<link rel="stylesheet" href="(\/[^"<>\s]+)" media="print" onload="this\.media='all'"><noscript>(<link (?:rel="stylesheet" href="\1"|href="\1" rel="stylesheet")\/?>)<\/noscript>/g;
-// critical_css.py also adds one fragment re-scroll script, the offscreen-chapter block, a hero preload and the late-stylesheet loader; strip them too.
-const normalize = html => html.replace(/<script data-critical-css-fragment>[^<]*<\/script>\n/, '').replace(/<style data-critical-css-defer>[^<]*<\/style>\n<script data-critical-css-defer>[^<]*<\/script>\n/, '').replace(/<link rel="preload" as="image" (?:href="[^"<>]*"|imagesrcset="[^"<>]*" imagesizes="[^"<>]*") type="image\/webp" fetchpriority="high" data-critical-css-hero="">\n/, '').replace(/<script data-critical-css-late>[^<]*<\/script>/, '').replace(/<script type="text\/plain" data-critical-css-late-href="(\/[^"<>\s]+)"><\/script>/g, (_, href) => `<link rel="stylesheet" href="${href}" media="print" onload="this.media='all'">`).replace(RENDERED, (_, href, tag) => tag);
 
 /** Same token set as critical_css.structure_tokens (tag, class, id names). */
 function tokensDigest(html) {
@@ -185,10 +182,9 @@ async function main() {
   for (const r of routes) {
     if (REFUSED.has(r) || profiles[r]) throw new Error(`${r}: has its own CSS delivery`);
     const source = fs.readFileSync(path.join(ROOT, r), 'utf8');
-    const canonical = /data-(?:install-path|note-flight)=/.test(source) ? require('node:child_process').execFileSync('python3', [
-      '-B', '-c', 'import install_path,note_flight,sys;route=sys.argv[1];sys.stdout.write(install_path.normalize(note_flight.normalize(sys.stdin.read(),route),route))', r,
-    ], { cwd: path.join(ROOT, 'scripts'), input: source, encoding: 'utf8' }) : source;
-    const html = normalize(canonical);
+    const html = require('node:child_process').execFileSync('python3', [
+      '-B', '-c', 'import sys,search_css_profiles;sys.stdout.write(search_css_profiles.normalize(sys.stdin.read(),sys.argv[1]))', r,
+    ], { cwd: path.join(ROOT, 'scripts'), input: source, encoding: 'utf8' });
     if (html.includes('data-critical-css')) throw new Error(`${r}: modified first-paint block`);
     canon[r] = html; overlay.set(r, html);
   }

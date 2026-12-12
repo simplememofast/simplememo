@@ -490,8 +490,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 }
 </style>
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
-</head>
-<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<!-- reader:head --><style>[data-reader-skip]{position:fixed;inset-block-start:8px;inset-inline-start:12px;z-index:2147483647;padding:12px 18px;background:#f4edff;color:#211631!important;border-radius:10px;font:600 16px/1.5 system-ui,sans-serif;outline:3px solid #815ec4!important}[data-reader-skip]:not(:focus){clip-path:inset(50%);pointer-events:none}[data-reader-target]{scroll-margin-top:104px}[data-reader-target]:focus{outline-offset:-3px!important}@media print{[data-reader-skip]{display:none}}</style><noscript><link rel="stylesheet" href="/assets/css/navigation-static.css?v=00f79e9f68"></noscript><!-- /reader:head --></head>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading"><!-- reader:skip --><a data-reader-skip href="#reader-main">Pular para o conteúdo</a><!-- /reader:skip -->
   <!-- Global Navigation -->
   <nav class="global-nav" aria-label="Navegação principal" data-site-header="">
     <div class="global-nav__inner">
@@ -518,7 +518,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
   <!-- Meta Templates for JS -->
   <!-- Meta Templates for JS -->
 
-<main class="page-content">
+<main class="page-content" data-reader-target="" id="reader-main" tabindex="-1">
     <div class="container">
       <h1 class="page-content__title sd-title">Gerenciamento autônomo de aplicativos - Até onde a IA vai e onde os humanos decidem</h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Esta página é uma tradução automática do original em japonês. <a href="/autopilot/" hreflang="ja">Ler o original em japonês</a></p>
@@ -559,7 +559,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> Se você explicar este 2 como uma "implantação automática" do 1, ele soa mais forte do que a situação real. Vou escrever separadamente. </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-03">
           <thead><tr><th>Caminho</th><th>Alvo</th><th>A IA pode ser colocada em produção imediatamente</th></tr></thead>
           <tbody>
             <tr><td><b>Pista A</b></td><td>Site, Artigo, Configurações do Servidor, Sinalizador de Recurso</td><td>Pode ser emitido (apenas aqueles que passaram na verificação de CI)</td></tr>
@@ -572,8 +572,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> A tabela de autoridade tem a área 19, <b> da qual 15 está em operação e 10 é o sistema de aprovação</b>. Operações reversíveis são realizadas apenas pela IA, e operações irreversíveis são aprovadas. <b>CI está olhando apenas para os pontos 3 de "A área irreversível não é necessária para aprovação", "A área em operação está apontando para o arquivo base" e "Se a área onde a quantidade se move tem um limite superior"</b>, e a máquina não pode ver se a pessoa realmente aprovou ou não. Está escrito na frente. </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal">
-          <table class="ap-table">
-          <thead><tr><th>Ação</th><th>Reversibilidade</th><th>Quem vai decidir</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-03 table-column-02">
+          <thead><tr><th id="table-column-02">Ação</th><th>Reversibilidade</th><th>Quem vai decidir</th></tr></thead>
           <tbody>
             <tr><td>Conteúdo do site novo e atualizado</td><td>reversível</td><td>AI funciona sozinha</td></tr>
             <tr><td><b>retirada da liberação em fases</b>(detecta e interrompe o problema)</td><td>reversível</td><td>AI funciona sozinha</td></tr>
@@ -604,7 +604,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p> <b>Taxa de intervenção humana 25.0% é liberada como está. </b>Há pessoas na execução de 4 vezes e 1 vezes. No entanto, esse número é a contagem de "se uma pessoa tocou 1 vezes para a execução", e o dia inteiro em que a configuração do fluxo de trabalho é apenas re-1 será intervencionado. Portanto, a intervenção é dividida por tipo. </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-04">
           <thead><tr><th>Tipo de intervenção</th><th class="num">Número de execuções</th><th class="num">Proporção</th></tr></thead>
           <tbody>
             <tr><td><b>Intervenção na entrega</b> (o artigo foi escrito e reescrito por alguém)</td><td class="num"><b>0</b></td><td class="num"><b>0.0%</b></td></tr>
@@ -632,7 +632,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         </figure>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-05">
           <thead><tr><th>Mês</th><th class="num">Taxa abrangente de automação</th><th class="num">O número transferido para o lado da execução naquele mês</th><th>Como medir</th></tr></thead>
           <tbody>
             <tr><td>2026-04 (lançamento)</td><td class="num">8.3%</td><td class="num">0</td><td>Reconfigurar</td></tr>
@@ -649,8 +649,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> Inventariamos 203 tarefas em 13 áreas, 1 por vez, e contamos quem as executa. <b>Automação total: 85.4%; execução por IA: 91.1%; participação de IA: 95.0%; cobertura: 93.8%, em 2026-09-15.</b> Publicamos a divisão incluindo o que ainda não foi iniciado. Em 15/9, a atividade de CPP existente passou a contar como execução por IA, com base em medições do mesmo período de primeiros downloads, visualizações da página, comparadores e iniciativas simultâneas. A execução por IA ficou em 164/180 e o total em 164/192. A avaliação é descritiva; melhorias de aquisição e efeitos causais continuam não confirmados. <b>Entre as 164 tarefas, 3 de detecção de reembolso, recuperação de cobrança e aviso de incidentes são contabilizadas pelo critério definido pelo proprietário: preparação operacional concluída em testes e monitoramento automático em produção.</b> O primeiro reembolso, a primeira recuperação de cobrança e o primeiro aviso de incidente em produção ainda não foram observados. Registro da mudança de critério em 13/9: <span data-acceptance-before="refund-tested-readiness-20260913">critério anterior, que exigia um caso real: 159/176 = 90.34%</span>; <span data-acceptance-before="billing-recovery-tested-readiness-20260913">antes da mudança para preparação da recuperação de cobrança: 161/177 = 90.96%</span>. Depois dessa preparação: 162/178 = 91.01%. <span data-acceptance-before="service-notice-tested-readiness-20260913">Antes da mudança para preparação do aviso de incidentes: 162/178 = 91.01%</span>. Com a preparação concluída naquele momento: 163/179 = 91.06%, cerca de mais 0.050 pontos. O valor de referência que excluía essas 3 tarefas por ainda exigir casos reais era 160/176 = 90.91%. Publicamos a <a href="https://github.com/simplememofast/simplememo/blob/main/docs/refund-tested-readiness-20260913.md">mudança do escopo de teste e dos critérios de pontuação</a>, as <a href="/data/refund-readiness-20260913.json">evidências da preparação para reembolsos</a>, as <a href="/data/billing-recovery-readiness-20260913.json">evidências da preparação para recuperação de cobrança</a> e seu <a href="https://github.com/simplememofast/simplememo/blob/main/docs/billing-recovery-tested-readiness-20260913.md">escopo de validação</a>, além das <a href="/data/service-notice-readiness-20260913.json">evidências da preparação para avisos de incidentes</a> e seu <a href="https://github.com/simplememofast/simplememo/blob/main/docs/service-notice-tested-readiness-20260913.md">escopo de validação</a>. Isso não demonstra um aviso real de incidente, alcance de todos os usuários ou cumprimento de obrigações de notificação. Em 9/9, <a href="/data/x-japanese-execution.json">comparamos o agendamento de publicações em japonês no X com os resultados publicados</a> e atualizamos o executor de 1 atividades existentes. No mesmo dia, <a href="/data/service-reconciliation-execution.json">conferimos contratos, cobranças, prestação e pagamento de 1 serviços da empresa</a> e acrescentamos 1 atividade que registra exceções de pagamento antecipado recorrente e classificação tributária. Em 11/9, <a href="/data/physical-device-verification-20260911.json">concluímos 6 verificações em dispositivos iPhone e Watch</a> e refletimos o resultado em 1 atividade de verificação. Em 12/9, <a href="/data/delegated-review-acceptance-20260912.json">confirmamos que a submissão autônoma de 1342, já validada, foi recebida por Apple</a>, refletindo 1 atividade de submissão ao App Review. A aprovação e a publicação no App Store ainda não receberam pontos. No mesmo dia, <a href="/data/production-stop-exercise-20260912.json">concluímos o exercício de interrupção e restauração do Act em produção</a>, refletindo 1 atividade de treinamento. Isso não demonstra todos os mecanismos de parada nem o encerramento do aplicativo. Em 13/9, <a href="/data/company-monthly-budget-execution.json">definimos o orçamento mensal da empresa e o aplicamos às decisões de gasto</a>, relendo a configuração pública e decisões de casos reais. A atividade de orçamento mensal 1 foi refletida, levando a execução por IA a 161/177. Isso não significa que quitamos obrigações existentes ou concluímos o controle automático de todos os pagamentos. Ao acrescentar 13 tarefas ao inventário em 2026-08-25, a taxa caiu de 61.3% para 58.6%. Implementações posteriores a elevaram a 66.8%, em 2026-09-02, com o denominador da época. <b>A implementação não diminuiu: o denominador aumentou porque a lista do trabalho necessário ficou mais precisa</b>. Das 13 tarefas acrescentadas, 10 ainda não estavam implementadas. Como limitação, as tarefas têm granularidade diferente entre áreas, mas todas recebem o mesmo peso. </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal">
-          <table class="ap-table">
-          <thead><tr><th>área</th><th class="num">Geral</th><th class="num">Envolvimento da IA</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-05 table-column-05">
+          <thead><tr><th id="table-column-05">área</th><th class="num">Geral</th><th class="num">Envolvimento da IA</th></tr></thead>
           <tbody>
             <tr><td>12 Continuidade de negócios</td><td class="num">100.0%</td><td class="num">100.0%</td></tr>
             <tr><td>10 AgentOps・Governança</td><td class="num">100.0%</td><td class="num">100.0%</td></tr>
@@ -679,7 +679,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> O método de contagem é "qual camada do dispositivo de contra-verificação (= o mecanismo que pode abandonar o julgamento) é até". A decisão de gerenciamento foi dividida na camada 5 e, além da verificação da implementação, conectamos a determinação da elegibilidade, a liquidação do contrato de valor e a pesquisa após o vencimento. <b> Exibe uma distinção entre a conclusão da implementação e a demonstração com base no desempenho operacional. </b> </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-06">
           <thead><tr><th>camada</th><th>Qual é a camada para decidir</th><th>Dispositivo anti-prova</th><th>Status</th></tr></thead>
           <tbody>
             <tr><td>implementação do L0</td><td>Como fazer o escolhido</td><td>Verificação automática de CI 101. Se você cair, não estará na produção naquele episódio</td><td><b>Em operação</b></td></tr>
@@ -694,8 +694,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> <b>A pontuação autônoma é <span data-score-total>20.6</span> pontos (pontuação completa 100, a partir de <span data-decision-date>2026-12-12</span>). </b> A taxa de cobertura de decisão verificada só é adicionada quando o contrato pré-fixo é liquidado na medição real após a liberação. <b>90 exceder o ponto é o objetivo, e não será exibido como conquista até que seja alcançado por medição real. </b> </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal">
-          <table class="ap-table">
-          <thead><tr><th>Ingredientes</th><th class="num">Pontuação</th><th class="num">Distribuição de pontos</th><th>O que está acontecendo agora</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-06 table-column-07">
+          <thead><tr><th id="table-column-07">Ingredientes</th><th class="num">Pontuação</th><th class="num">Distribuição de pontos</th><th>O que está acontecendo agora</th></tr></thead>
           <tbody>
             <tr data-score="vdc"><td>Taxa de cobertura de decisão verificada</td><td class="num"><b>0.0</b></td><td class="num">30</td><td>Entre as remessas 0 dentro do período, os casos 0 foram capazes de confirmar a pré-declaração e a liquidação real após a divulgação.</td></tr>
             <tr data-score="umr"><td>Taxa de mesclagem não testada</td><td class="num"><b>0.0</b></td><td class="num">25</td><td>Pondere a porcentagem de mudanças que foram feitas na produção sem intervenção humana com reversibilidade. R0 tem um limite superior de contribuição.</td></tr>
@@ -710,8 +710,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> <b>Os tempos interrompidos foram divididos em "camadas". </b>Até agora, as vezes que adormeci antes da execução, as vezes que falhei em executar e as vezes em que o quadro acabou estavam todos alinhados como a mesma "falha", então eu não pude responder <b> "Eu escolhi o caminho errado ou como fazê-lo errado?" </b> Não pude responder porque não era um problema com o método de pesquisa, mas porque o registro estava na mesma linha. Os resultados que não sejam remessas registrados no livro-razão são divididos nas seguintes camadas. </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal">
-          <table class="ap-table">
-          <thead><tr><th>camada</th><th class="num">Número de casos</th><th>Mentido</th><th>O exemplo mais próximo</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-06 table-column-08">
+          <thead><tr><th id="table-column-08">camada</th><th class="num">Número de casos</th><th>Mentido</th><th>O exemplo mais próximo</th></tr></thead>
           <tbody>
             <tr data-stage="eligibility"><td>Elegibilidade (interrompida antes de iniciar a tarefa)</td><td class="num"><b>101</b></td><td>A avaliação prévia foi feita, mas a tarefa não foi iniciada</td><td>Eu dormi tranquilamente em um dia sem uma chave privada (8 vezes) / <b> Não há registro de julgamento estruturado (6 vezes)</b></td></tr>
             <tr data-stage="execution"><td>Execução (iniciada, mas com falha)</td><td class="num"><b>21</b></td><td>A implementação começou, mas falhou antes de ser concluída</td><td>Rejeição de autorização, falha de autenticação, tempo limite</td></tr>
@@ -773,7 +773,7 @@ note        : 台帳に記録が無かった。成果物ゼロで落ちた回は
         <p class="ap-note">Esta plataforma não está em um estado de "todas as áreas são concluídas automaticamente". Organize o que está escrito no procedimento e relate como está.</p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-09">
           <thead><tr><th>área</th><th>Situação atual</th></tr></thead>
           <tbody>
             <tr><td>Desenvolvimento de função</td><td>Análise e proposta são IA. <b>Seleção automática → Lançamento de estágio → Medição de efeito → Nenhum histórico de continuação/retirada ainda</b></td></tr>
@@ -799,7 +799,7 @@ note        : 台帳に記録が無かった。成果物ゼロで落ちた回は
         <p class="ap-note"> Estamos calibrando a fórmula de pontuação com os resultados de comunicados de imprensa anteriores do 5. É uma calibração de <b>n=5 e não é uma base para extrapolação. </b> </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-10">
           <thead><tr><th class="num">Pontuação</th><th class="num">PV</th><th class="num">Reimpresso</th><th>Assunto</th></tr></thead>
           <tbody>
             <tr><td class="num">21</td><td class="num">469</td><td class="num">22</td><td>Adição automática de tags AI</td></tr>

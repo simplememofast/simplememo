@@ -111,7 +111,7 @@ class ContentParser(HTMLParser):
 
 def content_signature(html: str) -> str:
     parser = ContentParser()
-    parser.feed(html)
+    parser.feed(re.sub(r'<!-- reader:skip --><a data-reader-skip href="#(?:reader-main|main-content)">[^<>]+</a><!-- /reader:skip -->', '', html))
     raw = json.dumps(parser.content(), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(raw.encode()).hexdigest()
 

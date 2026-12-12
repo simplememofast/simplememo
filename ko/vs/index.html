@@ -1017,8 +1017,8 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 <script data-critical-css-fragment>(function(){var h=location.hash,m=0;if(!h)return;function u(){m=1}["wheel","touchstart","keydown","mousedown"].forEach(function(e){addEventListener(e,u,{once:true,passive:true})});addEventListener("load",function(){var t;try{t=document.getElementById(decodeURIComponent(h.slice(1)))}catch(e){}if(t&&!m&&location.hash===h)t.scrollIntoView({behavior:"instant"})})})()</script>
 <style data-critical-css-defer>@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 600px){@media screen{html:not(.cv-off) main .lp-section~.lp-section~.lp-section:not(:focus-within){content-visibility:auto;contain-intrinsic-block-size:auto 600px}}}</style>
 <script data-critical-css-defer>(function(){var d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];function off(){d.classList.add("cv-off");void d.offsetHeight}if(location.hash||(n&&n.type!=="navigate"))d.classList.add("cv-off");addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href*='#']");if(a&&a.hash&&a.pathname===location.pathname)off()},true);addEventListener("hashchange",off)})()</script>
-</head>
-<body class="site-designed capture-editorial capture-full site-reading capture-eighth capture-ninth capture-tenth" data-design-family="reading">
+<!-- reader:head --><style>[data-reader-skip]{position:fixed;inset-block-start:8px;inset-inline-start:12px;z-index:2147483647;padding:12px 18px;background:#f4edff;color:#211631!important;border-radius:10px;font:600 16px/1.5 system-ui,sans-serif;outline:3px solid #815ec4!important}[data-reader-skip]:not(:focus){clip-path:inset(50%);pointer-events:none}[data-reader-target]{scroll-margin-top:104px}[data-reader-target]:focus{outline-offset:-3px!important}@media print{[data-reader-skip]{display:none}}.site-reading main .sd-hero h1{text-wrap:pretty}.site-reading main .sd-hero-index a{padding-block:14px;line-height:1.7;scroll-margin-top:108px}</style><noscript><link rel="stylesheet" href="/assets/css/navigation-static.css?v=00f79e9f68"></noscript><!-- /reader:head --></head>
+<body class="site-designed capture-editorial capture-full site-reading capture-eighth capture-ninth capture-tenth" data-design-family="reading"><!-- reader:skip --><a data-reader-skip href="#reader-main">본문으로 건너뛰기</a><!-- /reader:skip -->
   <!-- Global Navigation -->
   <nav aria-label="메인 내비게이션" class="global-nav" data-site-header="">
 <div class="global-nav__inner">
@@ -1044,7 +1044,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 
   <!-- Meta Templates for JS -->
 
-<main class="page-content">
+<main class="page-content" data-reader-target="" id="reader-main" tabindex="-1">
 <div class="container">
 <!-- Hero -->
 <div class="lp-hero sd-hero"><div class="sd-hero-copy">
@@ -1070,7 +1070,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 <section class="lp-section ce-chapter sd-chapter ce-chapter--wide">
 <div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="02" id="reading-02"> <span>전체 앱 비교 매트릭스</span> </h2></div><div class="ce-chapter__body">
 <div aria-label="가로 스크롤할 수 있는 표" class="sd-table ce-table-scroll" role="region" style="overflow-x:auto" tabindex="0">
-<table class="compare-table">
+<table class="compare-table" aria-labelledby="reading-02">
 <thead>
 <tr>
 <th scope="col">앱</th>

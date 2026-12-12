@@ -490,8 +490,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 }
 </style>
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
-</head>
-<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<!-- reader:head --><style>[data-reader-skip]{position:fixed;inset-block-start:8px;inset-inline-start:12px;z-index:2147483647;padding:12px 18px;background:#f4edff;color:#211631!important;border-radius:10px;font:600 16px/1.5 system-ui,sans-serif;outline:3px solid #815ec4!important}[data-reader-skip]:not(:focus){clip-path:inset(50%);pointer-events:none}[data-reader-target]{scroll-margin-top:104px}[data-reader-target]:focus{outline-offset:-3px!important}@media print{[data-reader-skip]{display:none}}</style><noscript><link rel="stylesheet" href="/assets/css/navigation-static.css?v=00f79e9f68"></noscript><!-- /reader:head --></head>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading"><!-- reader:skip --><a data-reader-skip href="#reader-main">跳到正文</a><!-- /reader:skip -->
   <!-- Global Navigation -->
   <nav class="global-nav" aria-label="主导航" data-site-header="">
     <div class="global-nav__inner">
@@ -518,7 +518,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
   <!-- Meta Templates for JS -->
   <!-- Meta Templates for JS -->
 
-<main class="page-content">
+<main class="page-content" data-reader-target="" id="reader-main" tabindex="-1">
     <div class="container">
       <h1 class="page-content__title sd-title">自律型应用程序运营 — AI执行到什么程度，人类从哪里决定</h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">本页面由日语原文机器翻译而成。 <a href="/autopilot/" hreflang="ja">阅读日语原文</a></p>
@@ -559,7 +559,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> 如果把这个2作为1的“自动部署”来说明的话，听起来比实际情况更强烈。 分开写。 </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以横向滚动的表格">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-03">
           <thead><tr><th>路径</th><th>对象</th><th>AI能否立即投入生产</th></tr></thead>
           <tbody>
             <tr><td><b>A道</b></td><td>网站・报道・服务器设置・Feature Flag</td><td>可以出（只有通过CI验证的）</td></tr>
@@ -572,8 +572,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> 权限表有19领域，<b>其中15运行中・10是批准制</b>。 可逆操作由AI单独执行，不可逆操作需要批准。 <b>CI看到的只有“不可逆的领域是否不需要批准”“运行中的领域是否指向依据文件”“金额移动的领域是否有上限”的3点</b>，机器看不到实际是否人批准。 那里写在前面。 </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以横向滚动的表格">
-          <table class="ap-table">
-          <thead><tr><th>操作</th><th>可逆性</th><th>谁来决定</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-03 table-column-02">
+          <thead><tr><th id="table-column-02">操作</th><th>可逆性</th><th>谁来决定</th></tr></thead>
           <tbody>
             <tr><td>网站内容的新设・更新</td><td>可逆</td><td>AI单独执行</td></tr>
             <tr><td>阶段公开的<b>撤回</b>（检测到故障后停止）</td><td>可逆</td><td>AI单独执行</td></tr>
@@ -604,7 +604,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p> <b>人类干预率25.0%原封不动地出。 </b>4次和1次的执行中有人。 但是这个数字是“在执行中，人们是否触动了1次”的计算，只是将工作流程的设置重新调整1行的日子也会被整个干预。 在那里按种类划分干预。 </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以横向滚动的表格">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-04">
           <thead><tr><th>干预的种类</th><th class="num">执行数</th><th class="num">比例</th></tr></thead>
           <tbody>
             <tr><td><b>对成果物的干预</b>（人写了报道、重写了）</td><td class="num"><b>0</b></td><td class="num"><b>0.0%</b></td></tr>
@@ -632,7 +632,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         </figure>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以横向滚动的表格">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-05">
           <thead><tr><th>月</th><th class="num">综合自动化率</th><th class="num">那个月转移到执行方的数量</th><th>测量方法</th></tr></thead>
           <tbody>
             <tr><td>2026-04（发布）</td><td class="num">8.3%</td><td class="num">0</td><td>重组</td></tr>
@@ -649,8 +649,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> 203任务・13区域按1件逐盘点，根据谁执行来计算。 <b>综合自动化率85.4%，AI执行率91.1%，AI参与率95.0%，覆盖率93.8%（2026-09-15）。 </b>公开了包括未着手在内的明细。 9月15日，根据同一期间的首次下载、页面浏览、比较对象、同时措施的实测，将现有的CPP业务反映在AI执行中。 AI执行164/180，综合164/192。 评价是描述性的，获得的提高和因果效果尚未确定。 <b>164件中退款检测、收费恢复、故障通知的3件，按业主指定的“测试运用准备完成+实际运行自动监视”计入。 </b>未观测到实际的首次退款、收费恢复、故障指南。 9月13日条件变更时点的记录：<span data-acceptance-before="refund-tested-readiness-20260913">变更前的实例必须标准：159/176=90.34%</span>。 <span data-acceptance-before="billing-recovery-tested-readiness-20260913">收费恢复准备变更前：161/177=90.96%</span>。 收费恢复准备后162/178=91.01%。 <span data-acceptance-before="service-notice-tested-readiness-20260913">故障指南准备变更前：162/178=91.01%</span>。 那时准备完毕163/179=91.06%，约+0.050点。 当时这个3件作为实例必须排除的参考值是160/176=90.91%。 <a href="https://github.com/simplememofast/simplememo/blob/main/docs/refund-tested-readiness-20260913.md">测试范围、评分条件变更</a>和<a href="/data/refund-readiness-20260913.json">准备退款的证据</a>、<a href="/data/billing-recovery-readiness-20260913.json">恢复收费准备的证据</a>和<a href="https://github.com/simplememofast/simplememo/blob/main/docs/billing-recovery-tested-readiness-20260913.md">验证范围</a>、<a href="/data/service-notice-readiness-20260913.json">故障指导准备的证据</a>和<a href="https://github.com/simplememofast/simplememo/blob/main/docs/service-notice-tested-readiness-20260913.md">验证范围</a>公开。 并不表示实际的故障指南或对所有用户的到达、通知义务的满足。 9月9日，<a href="/data/x-japanese-execution.json">X日语投稿的预约操作和公开结果核对</a>，更新了现有1业务的执行者。 同日，<a href="/data/service-reconciliation-execution.json">公司服务1项合同、请求、服务提供、支付进行核对</a>，追加了记录预付款继续和税种例外的1业务。 9月11日，<a href="/data/physical-device-verification-20260911.json">iPhone和Watch的实机确认6项目完成</a>，反映了实机确认1业务的执行结果。 9月12日，<a href="/data/delegated-review-acceptance-20260912.json">已验证1342的自主提交确认已被Apple受理</a>，反映了App Review提交1业务。 审核通过和App Store公开还没有加分。 同日，<a href="/data/production-stop-exercise-20260912.json">完成了实际Act的停止、恢复训练</a>，反映了训练1业务。 并不是说验证了全停止机制和应用程序Kill。 9月13日，<a href="/data/company-monthly-budget-execution.json">制定全公司的月度预算，适用于支出判断</a>，读取了公开设置和实际案件的判定。 反映月度预算1业务，成为AI执行161/177。 并不意味着完成了现有债务的结算和全部结算的自动控制。 2026-08-25在盘点中增加了13件，比率从61.3%下降到58.6%。 之后的实施回到了66.8%（2026-09-02时点・当时的分母）。 <b>不是实施减少，而是随着应该做的事情的列表变得准确，分母增加</b>（加起来的13件中10件未实施）。 任务的粒度在领域之间不一致，将所有任务等价计算的点作为极限附加。 </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以横向滚动的表格">
-          <table class="ap-table">
-          <thead><tr><th>领域</th><th class="num">综合</th><th class="num">AI参与</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-05 table-column-05">
+          <thead><tr><th id="table-column-05">领域</th><th class="num">综合</th><th class="num">AI参与</th></tr></thead>
           <tbody>
             <tr><td>12 事业连续性</td><td class="num">100.0%</td><td class="num">100.0%</td></tr>
             <tr><td>10 AgentOps・治理</td><td class="num">100.0%</td><td class="num">100.0%</td></tr>
@@ -679,7 +679,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> 计算方法是“反证器（=可以做出判断的机制）是哪一层”。 将运营决定分为5层，除了实施的验证外，还连接了合格性的判定、价值合同的结算、成熟后的探索。 <b>区分实施完成和运用实绩的实证进行显示。 </b> </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以横向滚动的表格">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-06">
           <thead><tr><th>层</th><th>决定什么层</th><th>反证器</th><th>状态</th></tr></thead>
           <tbody>
             <tr><td>L0 实施</td><td>被选中的东西，如何制作</td><td>CI 101瓶的自动检查。 如果失败的话，那回就不会正式上场了</td><td><b>运行中</b></td></tr>
@@ -694,8 +694,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> <b>自律分数是<span data-score-total>20.6</span>分（100满分，<span data-decision-date>2026-12-12</span>时间点）。 </b> 已验证的决定覆盖率，只有事先固定的合同在公开后的实测结算后才会加分。 <b>90超过点是目标，在实测达到之前不会显示为达成。 </b> </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以横向滚动的表格">
-          <table class="ap-table">
-          <thead><tr><th>成分</th><th class="num">得分</th><th class="num">分配点</th><th>现在发生了什么</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-06 table-column-07">
+          <thead><tr><th id="table-column-07">成分</th><th class="num">得分</th><th class="num">分配点</th><th>现在发生了什么</th></tr></thead>
           <tbody>
             <tr data-score="vdc"><td>已验证决定覆盖率</td><td class="num"><b>0.0</b></td><td class="num">30</td><td>期间内出货0件中，能够确认事前声明和公开后的实测结算的是0件。</td></tr>
             <tr data-score="umr"><td>无检查合并率</td><td class="num"><b>0.0</b></td><td class="num">25</td><td>在没有人的干预下，以可逆性加权实际变化的比例。 R0有贡献上限。</td></tr>
@@ -710,8 +710,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="ap-note"> <b>将停止的回分为“层”。 </b>到目前为止，在执行前睡觉的次数、执行后失败的次数、名额用完的次数都作为同样的“失败”排列着，所以<b>无法回答“是选择方法错误，还是制作方法错误”。 </b>没有回答不是调查方法的问题，而是因为记录在同一列。 台账上记录的出货以外的结果，分为以下层。 </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以横向滚动的表格">
-          <table class="ap-table">
-          <thead><tr><th>层</th><th class="num">件数</th><th>意思</th><th>最接近的例子</th></tr></thead>
+          <table class="ap-table" aria-labelledby="reading-06 table-column-08">
+          <thead><tr><th id="table-column-08">层</th><th class="num">件数</th><th>意思</th><th>最接近的例子</th></tr></thead>
           <tbody>
             <tr data-stage="eligibility"><td>资格判定（执行前停止）</td><td class="num"><b>101</b></td><td>完成预先判定，但未开始任务</td><td>在没有秘密钥匙的日子里安静地睡觉（8次）/<b>没有结构化的判定记录（6次）</b></td></tr>
             <tr data-stage="execution"><td>执行（开始后失败）</td><td class="num"><b>21</b></td><td>已开始实施，但在完成前失败</td><td>拒绝权限、认证失败、时间过期</td></tr>
@@ -773,7 +773,7 @@ note        : 台帳に記録が無かった。成果物ゼロで落ちた回は
         <p class="ap-note">这个基础不是“所有领域自动完成”的状态。 把程序书和报告中写的东西原封不动地排列起来。</p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以横向滚动的表格">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-09">
           <thead><tr><th>领域</th><th>现状</th></tr></thead>
           <tbody>
             <tr><td>功能开发</td><td>分析和提案是AI。 <b>自动选择→阶段公开→效果测量→持续/撤回为止还没有通过的实绩</b></td></tr>
@@ -799,7 +799,7 @@ note        : 台帳に記録が無かった。成果物ゼロで落ちた回は
         <p class="ap-note"> 根据过去5个新闻稿的实绩校对评分式。 <b>n=5的校准，不能成为外插的依据。 </b> </p>
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="可以横向滚动的表格">
-          <table class="ap-table">
+          <table class="ap-table" aria-labelledby="reading-10">
           <thead><tr><th class="num">分数</th><th class="num">光伏</th><th class="num">转载</th><th>标题</th></tr></thead>
           <tbody>
             <tr><td class="num">21</td><td class="num">469</td><td class="num">22</td><td>自动添加AI标签</td></tr>

@@ -572,8 +572,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 }
 </style>
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
-</head>
-<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<!-- reader:head --><style>[data-reader-skip]{position:fixed;inset-block-start:8px;inset-inline-start:12px;z-index:2147483647;padding:12px 18px;background:#f4edff;color:#211631!important;border-radius:10px;font:600 16px/1.5 system-ui,sans-serif;outline:3px solid #815ec4!important}[data-reader-skip]:not(:focus){clip-path:inset(50%);pointer-events:none}[data-reader-target]{scroll-margin-top:104px}[data-reader-target]:focus{outline-offset:-3px!important}@media print{[data-reader-skip]{display:none}}</style><noscript><link rel="stylesheet" href="/assets/css/navigation-static.css?v=00f79e9f68"></noscript><!-- /reader:head --></head>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading"><!-- reader:skip --><a data-reader-skip href="#reader-main">本文へスキップ</a><!-- /reader:skip -->
 <nav class="global-nav" aria-label="メインナビゲーション" data-site-header="">
     <div class="global-nav__inner">
       <a class="global-nav__logo site-brand" href="/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>Obsidian連携</small><strong>シンプルメモ</strong></span></a>
@@ -595,7 +595,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       </div>
     </div>
   </nav>
-<main class="page-content">
+<main class="page-content" data-reader-target="" id="reader-main" tabindex="-1">
     <div class="container">
 
       <h1 class="page-content__title sd-title">iOS 26 SpeechAnalyzerのマイク入力：準備・結果処理・問題の切り分け</h1>
@@ -683,7 +683,7 @@ context.contextualStrings[.general] = [&quot;Obsidian&quot;, &quot;Yurica&quot;]
 try await analyzer.setContext(context)</code></pre>
 <p><a href="https://developer.apple.com/documentation/speech/speechanalyzer/setcontext(_:)" rel="noopener"><code>setContext(_:)</code></a>は現在のコンテキストを置き換えるため、既存の内容を必要に応じて保持・統合します。ダウンロードできるヘルパーは、100件を超えるフレーズを黙って切り捨てず、エラーにします。フレーズのヒントと、DictationTranscriberに記載されているカスタム言語モデルは別の機能で、どちらもすべての名前の正確な認識を保証しません。用途に合うモジュールと言語を選んで試してください。</p></div></section>
 <section id="speech-debug" class="ce-chapter sd-chapter ce-chapter--wide"><div class="ce-chapter__head"><h2 id="reading-06" data-ce-number="06">録音でテキストが生成されない場合は、失敗しているステージを特定してください</h2></div><div class="ce-chapter__body">
-<div class="speech-table-scroll sd-table" tabindex="0" role="region" aria-label="音声パイプラインのトラブルシューティング"><table id="speech-debug-table"><thead><tr><th scope="col">症状</th><th scope="col">次をご確認ください</th><th scope="col">有用な証拠</th></tr></thead><tbody>
+<div class="speech-table-scroll sd-table" tabindex="0" role="region" aria-label="音声パイプラインのトラブルシューティング"><table id="speech-debug-table" aria-labelledby="reading-06"><thead><tr><th scope="col">症状</th><th scope="col">次をご確認ください</th><th scope="col">有用な証拠</th></tr></thead><tbody>
 <tr><th scope="row">準備に失敗しました</th><td>デバイスサポート、正規化されたロケール、アセットステータス、予約/ダウンロードエラー</td><td>OS とデバイス、要求された/選択されたロケール、エラードメインとコード</td></tr>
 <tr><th scope="row">マイクUIがアクティブで、バッファがありません</th><td>許可、オーディオセッションの有効化、ルート、エンジン始動およびタップのライフサイクル</td><td>コールバックが届くか、入力のサンプルレートとチャンネル数</td></tr>
 <tr><th scope="row">バッファが到着しました、テキストはありません</th><td>互換フォーマット、非ゼロコンバータ出力、生成された入力およびアクティブ結果タスク</td><td>入力/出力フレーム数と最初の実際のパイプラインエラー</td></tr>

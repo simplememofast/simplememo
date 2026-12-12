@@ -70,7 +70,7 @@ def transform(source,rel):
     main=next((n for n in nodes if n.tag=='main'),None)
     refined=editorial or any(body.has(x) for x in ['capture-full','capture-home','capture-editorial'])
     home=rel in ['index.html','en/index.html','ar/index.html','es/index.html','id/index.html','ko/index.html','pt-BR/index.html','tr/index.html','zh-Hant/index.html','zh/index.html']
-    utility=not main or unprefixed_file(rel).startswith('memo-inbox/')
+    utility=not main or body.attrs.get('data-design-family')=='utility' or unprefixed_file(rel).startswith('memo-inbox/')
     family='editorial' if editorial else body.attrs.get('data-design-family') or ('refined' if refined else ('home' if home else 'utility' if utility else 'reading'))
     attr(body,'data-design-family',family)
     locale=next((n.attrs.get('lang') for n in nodes if n.tag=='html'),'ja')
@@ -138,7 +138,35 @@ def transform(source,rel):
                 for n in nodes:
                     if (n.tag=='pre' or n.has('arch-diagram')) and n.within(main) and 'tabindex' not in n.attrs:attr(n,'tabindex','0')
     if main:
+        used_ids = {attrs.get(node.start, (node, {}))[1].get('id', node.attrs.get('id')) for node in nodes}
+        def table_label(node, prefix):
+            label = attrs.get(node.start, (node, {}))[1].get('id', node.attrs.get('id'))
+            if not label:
+                label = f'table-{prefix}-{table_number:02d}'
+                while label in used_ids:
+                    label += '-'
+                used_ids.add(label)
+                attr(node, 'id', label)
+            return label
+        def section(node):
+            return next((parent for parent in ancestors(node) if parent.tag in ('section', 'article', 'details', 'main')), None)
+        headings = {}
+        table_number = 0
+        named_sections = set()
         for n in nodes:
+            if n.within(main) and n.tag in ('h1', 'h2', 'h3', 'h4', 'summary'):
+                headings[section(n)] = n
+            if n.within(main) and n.tag == 'table':
+                table_number += 1
+                heading = headings.get(section(n))
+                if heading and not any(key in n.attrs for key in ('aria-labelledby', 'aria-label', 'role')) and not any(child.tag == 'caption' for child in n.children):
+                    label = table_label(heading, 'title')
+                    if heading in named_sections:
+                        column = next((cell for cell in nodes if cell.tag == 'th' and cell.within(n) and text(source, cell)), None)
+                        if column:
+                            label += ' ' + table_label(column, 'column')
+                    attr(n, 'aria-labelledby', label)
+                named_sections.add(heading)
             if n.within(main) and (n.has('arch-diagram') or n.has('shot-strip')) and 'tabindex' not in n.attrs:
                 attr(n,'tabindex','0')
             # Existing ordered instructions already supply their own numbering.
