@@ -262,8 +262,7 @@
   body.capture-full main .cta-box:has(.app-store-badge)::before { width:min(196px,80%); }
 }
 @media screen and (max-width:767px) {
-  :where(head:not(:has(> style[data-install-path="nav"]))) + body [data-site-header][data-site-ready] .global-nav__actions { reading-flow:flex-visual; }
-  :where(head:not(:has(> style[data-install-path="nav"]))) + body [data-site-header][data-site-ready] .global-nav__actions .global-nav__cta { order:-1; }
+  body:has(.lpr-sticky-cta.show:not([inert])) nav[data-site-header] .global-nav__cta:not(:focus-within) { visibility:hidden; }
   :where(head:not(:has(> style[data-install-path="nav"]))) + body [data-site-header][data-site-ready] .site-brand { margin-inline-end:auto!important; }
   :where(head:not(:has(> style[data-install-path="nav"]))) + body [data-site-header][data-site-ready] .global-nav__inner { gap:8px!important; }
   :where(head:not(:has(> style[data-install-path="nav"]))) + body [data-site-header][data-site-ready]:is([data-reading],:has(.global-nav__cta:focus-visible)) .global-nav__cta {
