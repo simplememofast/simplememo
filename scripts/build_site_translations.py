@@ -545,19 +545,23 @@ LOSSLESS_WEBP = {
     '/assets/img/obsidian-quickadd/inbox-result.png': '/assets/img/obsidian-quickadd/inbox-result-de24dc5c2476.webp',
     '/assets/img/obsidian-templater/insert-template.png': '/assets/img/obsidian-templater/insert-template-b6e67a348053.webp',
     '/assets/img/obsidian-zettelkasten/graph-linked.png': '/assets/img/obsidian-zettelkasten/graph-linked-ea5627cc6932.webp',
-    '/assets/img/obsidian/memos-home.png': '/assets/img/obsidian/memos-home-24981b369958.webp',
+    # Lossy quality 92 from the PNG (48.8 -> 20.6 KB; PSNR 52 dB at the phone's
+    # displayed size): this screenshot is the page's LCP on phones.
+    '/assets/img/obsidian/memos-home.png': '/assets/img/obsidian/memos-home-q-ca7f9c8ae999.webp',
     '/assets/img/obsidian/slow-startup/trial-01-actual-gui.png': '/assets/img/obsidian/slow-startup/trial-01-actual-gui-d87aed5f48a2.webp',
 }
 
 
 # Wide screenshots that phones show at about a third of their width also get a
-# half-size lossless WebP (a 2x2 box reduction of the PNG). With srcset and sizes the
+# half-size WebP (a 2x2 box reduction of the PNG, encoded lossy at quality 92:
+# 67 -> 30 KB; at the phone's displayed size it differs from the lossless copy by
+# PSNR 51 dB, max 12/255, no visible change). With srcset and sizes the
 # browser takes the half-size copy only where it still covers the displayed width at
 # the screen's density, so the image looks the same and a phone downloads half the
 # bytes. sizes is the hero's measured width: 100vw - 62px up to 767px, at most 501px.
 RESPONSIVE_WEBP = {
     '/assets/img/obsidian-import/notion-reopen-9b991381679c.webp': (
-        '/assets/img/obsidian-import/notion-reopen-860-71768a6502e5.webp 860w, '
+        '/assets/img/obsidian-import/notion-reopen-860q-160bc996660e.webp 860w, '
         '/assets/img/obsidian-import/notion-reopen-9b991381679c.webp 1720w',
         '(max-width: 767px) calc(100vw - 62px), 501px',
     ),
