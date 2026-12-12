@@ -112,6 +112,39 @@ PRELOAD_ANY = re.compile(r'<link rel="preload" as="image" href="[^"<>]*" type="i
                          r'fetchpriority="high" data-critical-css-hero="">\n')
 
 
+# On those screenshot pages the full stylesheets (60-70 KB compressed, already
+# non-blocking) download in the same seconds as the hero WebP and share the line
+# with it, so the image that is the LCP arrives late. On the routes below the
+# stylesheets are asked for once that image has loaded (or failed, or after
+# 2.5 s), each at its own cascade position: a text/plain placeholder stands where
+# the async <link> stood and the script puts the same <link> right before it.
+# The first screen is styled by the inline first-paint rules as before, and the
+# finished page is the same. Without JavaScript the <noscript> copy applies.
+# Lab (CPU x4, 150 ms, 200 kB/s, 5 cold runs): LCP -30 to -260 ms on these 11
+# routes. Ten more screenshot pages measured within +-30 ms and are left out.
+LATE_CSS = frozenset({
+    'obsidian/import/index.html', 'obsidian/properties/index.html',
+    'ko/obsidian/properties/index.html', 'zh/obsidian/properties/index.html',
+    'zh-Hant/obsidian/properties/index.html', 'obsidian/templates/index.html',
+    'obsidian/compare/anytype/index.html', 'obsidian/daily-note-plugins/index.html',
+    'zh-Hant/obsidian/canvas/index.html', 'zh-Hant/obsidian/graph-view/index.html',
+    'zh/obsidian/plugins/quickadd/index.html',
+})
+LATE = (
+    '<script data-critical-css-late>(function(){var d=document,g=0;function go(){if(g)return;g=1;'
+    'd.querySelectorAll("script[data-critical-css-late-href]").forEach(function(s){var l=d.createElement("link");'
+    'l.rel="stylesheet";l.media="print";l.onload=function(){l.media="all"};l.href=s.getAttribute("data-critical-css-late-href");'
+    's.parentNode.insertBefore(l,s)})}var p=d.currentScript&&d.currentScript.previousElementSibling,i=p&&p.querySelector("img");'
+    'if(i&&!i.complete){i.addEventListener("load",go);i.addEventListener("error",go);setTimeout(go,2500)}else go()})()</script>'
+)
+LATE_ANY = re.compile(r'<script data-critical-css-late>[^<]*</script>')
+LATE_HOLDER = re.compile(r'<script type="text/plain" data-critical-css-late-href="(/[^"<>\s]+)"></script>')
+
+
+def _late_holder(href):
+    return f'<script type="text/plain" data-critical-css-late-href="{href}"></script>'
+
+
 def _preload(href):
     return (f'<link rel="preload" as="image" href="{href}" type="image/webp" '
             f'fetchpriority="high" data-critical-css-hero="">\n')
@@ -149,6 +182,8 @@ def normalize(source, route=None, root=ROOT):
     source = FRAGMENT_ANY.sub('', source, count=1)
     source = DEFER_ANY.sub('', source, count=1)
     source = PRELOAD_ANY.sub('', source, count=1)
+    source = LATE_ANY.sub('', source, count=1)
+    source = LATE_HOLDER.sub(lambda m: f'<link rel="stylesheet" href="{m[1]}" media="print" onload="this.media=\'all\'">', source)
     source = RENDERED.sub(lambda m: m[2], source)
     if ATTR in source:
         raise ValueError(f'{route}: modified first-paint CSS block; restore it or regenerate')
@@ -196,6 +231,12 @@ def apply(source, route, root=ROOT):
         charset = CHARSET.search(head)
         if hero and charset and route in HERO_PRELOAD:
             head = head[:charset.end()] + _preload(hero[1]) + head[charset.end():]
+        picture_end = rest.find('</picture>', hero.end()) if hero else -1
+        if picture_end >= 0 and route in LATE_CSS:
+            head = re.sub(r'<link rel="stylesheet" href="(/[^"<>\s]+)" media="print" onload="this\.media=\'all\'">',
+                          lambda m: _late_holder(m[1]), head)
+            cut = picture_end + len('</picture>')
+            rest = rest[:cut] + LATE + rest[cut:]
         source = head + FRAGMENT + DEFER + '</head>' + rest
     return source
 

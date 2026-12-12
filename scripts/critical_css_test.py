@@ -108,6 +108,31 @@ class FirstPaintCss(unittest.TestCase):
         self.assertNotIn('data-critical-css-hero', cc.apply(self.page, 'p.html', self.root))
         self.assertEqual(cc.apply(page, 'other.html', self.root), page)
 
+    def test_late_stylesheets_wait_for_the_hero_and_round_trip(self):
+        hero = ('<picture><source type="image/webp" srcset="/assets/img/h-0123456789ab.webp">'
+                '<img alt="" fetchpriority="high" src="/assets/img/h.png"></picture>')
+        page = self.page.replace('<head>', '<head><meta charset="utf-8">\n').replace('<body>', '<body>' + hero)
+        self.manifest['p.html']['tokens_sha256'] = cc.tokens_digest(page)
+        self.write_manifest()
+        self.assertNotIn('data-critical-css-late', cc.apply(page, 'p.html', self.root))
+        cc.LATE_CSS = cc.LATE_CSS | {'p.html'}
+        self.addCleanup(setattr, cc, 'LATE_CSS', cc.LATE_CSS - {'p.html'})
+        out = cc.apply(page, 'p.html', self.root)
+        holder = cc._late_holder(f'/assets/css/a.css?v={sha(CSS)[:10]}')
+        self.assertEqual(out.count(holder), 1)
+        self.assertNotIn('media="print" onload', out)
+        self.assertIn('<noscript><link rel="stylesheet" href="/assets/css/a.css?v=' + sha(CSS)[:10] + '"', out)
+        self.assertEqual(out.count(cc.LATE), 1)
+        self.assertIn('</picture>' + cc.LATE, out)
+        self.assertNotIn('<', cc.LATE[len('<script data-critical-css-late>'):-len('</script>')])
+        self.assertEqual(cc.normalize(out, 'p.html', self.root), page)
+        self.assertEqual(cc.apply(out, 'p.html', self.root), out)
+        lazy = page.replace('fetchpriority="high"', 'loading="lazy"')
+        self.assertNotIn('data-critical-css-late', cc.apply(lazy, 'p.html', self.root))
+
+    def test_every_late_stylesheet_route_is_listed(self):
+        self.assertTrue(cc.LATE_CSS <= set(cc._manifest(cc.ROOT)))
+
     def test_every_hero_preload_route_is_listed(self):
         self.assertTrue(cc.HERO_PRELOAD <= set(cc._manifest(cc.ROOT)))
 
