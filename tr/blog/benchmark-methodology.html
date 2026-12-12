@@ -7,11 +7,11 @@
   <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/blog/benchmark-methodology">
   <script type="text/plain" data-ga4="lang-path-4"></script>
   <title>SimpleMemo kıyaslaması: şeffaf ölçüm yöntemleri</title>
-  <meta name="description" content="0.4 saniye başlatma (sıcak başlatma) ve SimpleMemo&#x27;in tek dokunuşla iletimini nasıl ölçersiniz? Test ortamını, başlangıç hızının ve iletim hızının nasıl ölçüleceğini, ham verileri, diğer uygulamalarla karşılaştırma prosedürlerini ve kısıtlamaları şeffaf bir şekilde açıklayan bir E-E-A-T ölçüm metodolojisi belgesidir.">
+  <meta name="description" content="SimpleMemo 5.7.3 ile yazmaya başlayana kadar geçen süreyi nasıl ölçtük? Ağustos 2026 sıcak başlatma verileri, kare sayısı düzeltmesi ve testin sınırları.">
   <meta name="theme-color" content="#070b14">
 
   <meta property="og:title" content="SimpleMemo kıyaslaması: şeffaf ölçüm yöntemleri">
-  <meta property="og:description" content="SimpleMemo uygulamasının “0.4 saniyede açılış” (sıcak başlatma) ve “tek dokunuşla gönderim” özelliklerini nasıl ölçüyoruz? Test ortamını, yöntemi ve sınırlamaları açıkça yayımlıyoruz.">
+  <meta property="og:description" content="SimpleMemo 5.7.3 ile yazmaya başlayana kadar geçen süreyi nasıl ölçtük? Ağustos 2026 sıcak başlatma verileri, kare sayısı düzeltmesi ve testin sınırları.">
   <meta property="og:type" content="article">
   <meta property="article:published_time" content="2026-03-16T00:00:00+09:00">
   <meta property="og:url" content="https://simplememofast.com/tr/blog/benchmark-methodology">
@@ -25,7 +25,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@simplememofast">
   <meta name="twitter:title" content="SimpleMemo kıyaslaması: şeffaf ölçüm yöntemleri">
-  <meta name="twitter:description" content="SimpleMemo uygulamasının “0.4 saniyede açılış” (sıcak başlatma) ve “tek dokunuşla gönderim” özelliklerini nasıl ölçüyoruz? Test ortamını, yöntemi ve sınırlamaları açıkça yayımlıyoruz.">
+  <meta name="twitter:description" content="SimpleMemo 5.7.3 ile yazmaya başlayana kadar geçen süreyi nasıl ölçtük? Ağustos 2026 sıcak başlatma verileri, kare sayısı düzeltmesi ve testin sınırları.">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/blog-benchmark-methodology.png">
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
   <link rel="canonical" href="https://simplememofast.com/tr/blog/benchmark-methodology">
@@ -53,10 +53,10 @@
   "inLanguage": "tr",
   "image": "https://simplememofast.com/assets/img/og/blog-benchmark-methodology.png",
   "headline": "SimpleMemo kıyaslaması: şeffaf ölçüm yöntemleri",
-  "description": "SimpleMemo uygulamasının “0.4 saniyede açılış” (sıcak başlatma) ve “tek dokunuşla gönderim” özelliklerini nasıl ölçüyoruz? Test ortamını, yöntemi ve sınırlamaları açıkça yayımlıyoruz.",
+  "description": "SimpleMemo 5.7.3 ile yazmaya başlayana kadar geçen süreyi nasıl ölçtük? Ağustos 2026 sıcak başlatma verileri, kare sayısı düzeltmesi ve testin sınırları.",
   "url": "https://simplememofast.com/tr/blog/benchmark-methodology",
   "datePublished": "2026-03-16",
-  "dateModified": "2026-10-04",
+  "dateModified": "2026-12-12",
   "author": {
     "@type": "Person",
     "@id": "https://simplememofast.com/about/#person",
@@ -308,14 +308,14 @@
       <h1 class="lp-hero__title"><span>Ölçüm yöntemlerinin şeffaflığı —<br>SimpleMemo kıyaslamaları aşağıdaki gibi ölçülür</span></h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Bu sayfa Japonca aslından makine çevirisiyle hazırlanmıştır. <a href="/blog/benchmark-methodology" hreflang="ja">Japonca aslını okuyun</a></p>
 
-      <p class="lp-hero__sub"><span>SimpleMemo tarafından yayınlanan "0.4 ikinci başlangıç" ve "tek dokunuşlu iletim" sayıları nasıl ölçüldü? Tüm test ortamı, ölçüm prosedürleri ve kısıtlamalar şeffaf bir şekilde açıklanacaktır. Metodoloji olmadan performans iddialarının anlamsız olduğunu düşünüyorum. </span></p>
+      <p class="lp-hero__sub"><span>Uygulamayı açtıktan ne kadar sonra yazmaya başlayabilirsiniz? İlk karakter ekranda ne zaman görünür? Ağustos 2026 kayıtlarına dayanarak bu 2 süreyi ayrı ayrı açıklıyoruz.</span></p>
       <p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem;"> <span>Yazar: <a href="/tr/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a> · Yayınlanma Tarihi: <time datetime="2026-03-16">16 Mart 2026</time></span> </p>
     </div><nav class="sd-hero-index" aria-label="Bu sayfanın içeriği"><p>Bu sayfanın içeriği</p><a href="#reading-01"><span aria-hidden="true">01</span><span>Ölçüm yöntemini neden açıklamalısın</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>Ölçüm ortamı</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>Başlatma hızı nasıl ölçülür</span><span aria-hidden="true">↗</span></a></nav></div>
 
     <!-- TL;DR Summary for AI Citation -->
     <div class="tldr" style="background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin-bottom:2rem;font-size:.9rem;line-height:1.8;">
       <div style="font-weight:700;color:var(--accent);font-size:.875rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem;">TL;DR</div>
-      <p style="color:var(--text-secondary);margin:0;">SimpleMemo uygulamasının dokunuştan yazmaya hazır olmaya kadar geçen 0.4 saniyelik süresi, iPhone 16e (A18), iOS 26.5.2 üzerinde ekran kaydının kare analiziyle ölçüldü (sıcak başlatma, 5 denemenin medyanı). Önceden gönderim isteğinin gidiş-dönüş süresini Charles Proxy ile ölçüp yayımlıyorduk. Ancak tarih ve tek tek ölçüm kayıtları kalmadığından bu sayıları yayımlamayı bıraktık (2026-09-30). Bu, tek cihazlı bir ölçümdür; istatistiksel açıdan kapsamlı bir laboratuvar testi değildir.</p>
+      <p style="color:var(--text-secondary);margin:0;">11 Ağustos 2026 tarihli kayda göre SimpleMemo uygulamasının 5.7.3 sürümünde simgeye dokunma ile yazmaya başlayabilme arasındaki sürenin medyanı 0.40 saniyeydi (iOS 26.5.2 yüklü bir iPhone 16e üzerinde 5 sıcak başlatma denemesi). Her denemede yazmaya hazır olana kadar geçen süreyi ayrı ayrı saklamadık. Bu kayıtlardan güncel sürümün hızını veya diğer uygulamalar arasındaki sırasını belirleyemeyiz. Daha önce gönderim isteğinin Charles Proxy ile ölçülen gidiş dönüş süresini yayımlamıştık. Ölçüm tarihi ve tek tek denemelerin sonuçları elimizde kalmadığı için bu değeri 2026-09-30 tarihinde kaldırdık. Test tek bir cihazda yapıldı ve istatistiksel açıdan sıkı bir laboratuvar çalışmasının koşullarını karşılamıyor.</p>
 
     </div>
 
@@ -333,9 +333,9 @@
         <div class="app-card">
           <div class="app-card__header"><span class="app-card__name">şeffaflığa bağlılık</span><span class="app-card__rank">E-A-T</span></div>
           <div class="app-card__desc">
-            <p>Uygulamanın performansını talep etmek kolaydır. Sadece "0.4 saniye başlat" ve "tek dokunuşla iletim" yazarsa herkes bunu yapabilir. Bununla birlikte, ölçüm yöntemini belirtmeyen performans iddiaları doğası gereği anlamsızdır.</p>
-            <p style="margin-top:.75rem">Kullanıcıların sayıların arkasındaki ölçüm sürecini anlayabilmeleri gerektiğine inanıyoruz. Hangi cihazda, hangi koşullar altında kaç kez test edildi ve hangi istatistikler kabul edildi. Bu bilgi olmadan "en hızlı" olduğunu iddia etmek samimi değildir.</p>
-            <p style="margin-top:.75rem">Bu makalede, SimpleMemo'in tüm kıyaslama numaralarının nasıl türetildiğini şeffaf bir şekilde açıklayacağız. Tekrarlanabilir bir yöntemle ölçüldüğü için aynı koşullar altında doğrulamak mümkündür.</p>
+            <p>“Başlatma süresi” ölçümü, imleç yanıp sönmeye başladığında veya klavye tamamen göründüğünde sonlandırılmasına göre farklı sonuçlar verebilir.</p>
+            <p style="margin-top:.75rem">Karşılaştırma yaparken cihaz ve uygulama sürümünün yanı sıra yazma ekranına ulaşmak için kaç kez dokunmak gerektiğini ve ölçümün hangi anda sona erdiğini de dikkate almak gerekir.</p>
+            <p style="margin-top:.75rem">Burada o dönemde yayımlanan değerleri, eldeki kayıtlardan yeniden hesaplanabilen değerlerden ayırıyoruz.</p>
           </div>
         </div>
       </div>
@@ -370,16 +370,18 @@
 
       <div>
         <div class="app-card">
-          <div class="app-card__header"><span class="app-card__name">0.4 saniyenin temeli</span><span class="app-card__rank">Başlangıç hızı</span></div>
+          <div class="app-card__header"><span class="app-card__name">5.7.3 sürümüne ait kayıtlar</span><span class="app-card__rank">Başlangıç hızı</span></div>
           <div class="app-card__desc">
             <ul style="padding-left:1.2rem;line-height:2.2;">
-              <li><strong>Ölçüm yöntemi:</strong> 60fps ekran kaydı ve kare analizi</li>
-              <li><strong>Ölçme aralığı:</strong> Uygulama simgesine (parmağınızın ayrıldığı çerçeve) dokunduğunuz andan itibaren imleç metin alanında yanıp sönene kadar</li>
-              <li><strong>Başlangıç koşulları:</strong> Uygulama değiştiriciden çıkmaya zorlayın ve başlamadan önce 5 saniyeden fazla bekleyin. Bununla birlikte, iOS 26.5.2'de, bu prosedürü izleseniz bile, aslında <strong>sıcak</strong> ile yükselecektir (kayıtla tüm başlangıçların görsel onayı). Yayınlanan değer, sıcak girişimin değeridir</li>
-              <li><strong>Deneme sayısı:</strong> 5 kez ölçüldü ve medyan değer kabul edildi</li>
-              <li><strong>Sonuç:</strong> 0.4 saniye (60fps'de 18 kare)</li>
+              <li><strong>Ölçüm yöntemi.</strong> O döneme ait kayıtlara göre süreyi ekran kaydı üzerinden ölçtük. Her denemenin zaman damgalarını ve kare sayısını özgün videodan yeniden doğrulayamadık.</li>
+              <li><strong>Ölçüm aralığı.</strong> Uygulama simgesine dokunulduğu anda başlar, klavye tamamen görünüp yazı girişini kabul ettiğinde sona erer. Arada gerekli olan dokunuşlar da süreye dahildir.</li>
+              <li><strong>Başlatma koşulu.</strong> Uygulama değiştiriciden uygulamayı zorla kapattık ve en az 5 saniye bekledikten sonra yeniden açtık. Bu denemeler kayıtlarda sıcak başlatma olarak sınıflandırıldı.</li>
+              <li><strong>Deneme sayısı.</strong> 5 deneme yaptık. Yazmaya hazır olana kadar geçen süreleri her deneme için ayrı ayrı saklamadık.</li>
+              <li><strong>Yayımlanan değer.</strong> Medyan 0.40 saniye, aralık 0.37–0.43 saniye (<a href="/data/benchmark-2026.csv">o dönemin sonuç özetini CSV biçiminde görüntüleyin</a>).</li>
             </ul>
-            <p style="margin-top:.75rem"><strong>Düzeltme (2026-08-11):</strong> Önceden burada “Sıcak başlatma daha hızlıdır; daha ihtiyatlı olan soğuk başlatma değerlerini yayımlıyoruz” yazıyordu. <strong>Bu yanlıştı.</strong> Her denemede zorla kapatıp en az 5 saniye beklesek de iOS 26.5.2 üzerinde açılış gerçekte sıcak başlatmaydı. Yayımlanan değerler sıcak başlatmaya aittir. Tüm uygulamalar aynı koşullarda ölçüldüğünden karşılaştırma yapılabilir, ancak bunlar “ihtiyatlı değerler” değildir.</p>
+            <p style="margin-top:.75rem"><strong>Kare sayısı düzeltmesi (2026-12-12).</strong> Daha önce “<del>0.4 saniye (saniyede 60 kare hızında 18 kare)</del>” yazmıştık. Mart ayındaki yazıdan kalan bu kare sayısını Ağustos kayıtlarında doğrulayamadığımız için geri çekiyoruz. Saniyede sabit 60 kare hızında 18 eşit kare aralığının süresi 18 ÷ 60 = 0.30 saniyedir. 0.30 saniye yalnızca bu hesabın sonucudur. Yayımlanan medyan değişmedi.</p>
+            <p style="margin-top:.75rem">Ölçümün bitişini daha önce “metin alanında imlecin yanıp sönmeye başladığı an” olarak tanımlamıştık. Ağustos kayıtlarında klavyenin tamamen görünüp yazı girişini kabul ettiği an esas alındı.</p>
+            <p style="margin-top:.75rem"><strong>Düzeltme (2026-08-11).</strong> Daha önce “Sıcak başlatma daha hızlıdır, ancak daha temkinli bir tahmin sunmak için soğuk başlatma değerini yayımlıyoruz” demiştik. <strong>Bu yanlıştı.</strong> O dönemin kayıtlarında bu denemeler sıcak başlatma olarak sınıflandırıldı.</p>
           </div>
         </div>
       </div>
@@ -388,10 +390,10 @@
 
     <!-- Section 3.5: Raw Data Table -->
     <section class="lp-section ce-chapter sd-chapter ce-chapter--wide">
-      <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04" data-ce-number="04"><span>Giriş başlangıcına kadar sıçan verileri</span></h2></div><div class="ce-chapter__body">
+      <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04" data-ce-number="04"><span>Yazmaya hazır olma süreleri ve deneme kayıtları</span></h2></div><div class="ce-chapter__body">
 
       <div>
-        <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem">iPhone 16e (A18), iOS 26.5.2 üzerinde ölçülmüştür (11/8/2026; sıcak başlatma). Uygulama değiştiriciden zorla kapatıp en az 5 saniye bekledik, ancak iOS 26.5.2 üzerinde gerçekte sıcak başlatıldığını gözlemledik. Değerler saniyedir. <strong>“Yazmaya hazır olma”</strong>, simgeye dokunulmasından klavyenin tamamen görünüp yazılabilir olmasına kadar geçen süredir; aradaki gerekli dokunuşlar dâhildir.</p>
+        <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem">11 Ağustos 2026 tarihli kayıtlar (iOS 26.5.2 yüklü iPhone 16e, sıcak başlatma). Simgeye dokunulduğu andan klavyenin tamamen görünüp yazı girişini kabul ettiği ana kadar geçen süre saniye cinsinden gösterilir. Arada yapılan dokunuşlar da süreye dahildir. <strong>“Yayımlanan değer” sütununda 7 uygulama için medyanı gösteriyoruz. Yalnızca Drafts için 5 denemenin en hızlı sonucunu, yani 0.90 saniyeyi yayımladık.</strong> Aynı 5 denemenin medyanı 1.45 saniyeydi.</p>
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Yatay olarak kaydırılabilen tablo">
           <table class="comparison-table">
             <thead>
@@ -409,9 +411,9 @@
             </tbody>
           </table>
         </div>
-        <p style="font-size:.8rem;color:var(--text-muted);line-height:1.7;margin:.75rem 0 1.5rem">Bear ve Drafts, 1. ölçümünde büyük bir varyasyon olduğu ve her zamanın değeri kaldığı için koşullara göre yeniden ölçüldü. Diğer 6 uygulamaları yalnızca medyanı ve aralığı kaydeder, böylece bu şekilde görüntülenirler. <strong>Tabloyu sahip olmadığınız rakamlarla doldurmayın. </strong></p>
+        <p style="font-size:.8rem;color:var(--text-muted);line-height:1.7;margin:.75rem 0 1.5rem">Yazmaya hazır olma sürelerinin tek tek denemelere ait kayıtları yalnızca yeniden ölçtüğümüz Bear ve Drafts için mevcut. Diğer 6 uygulamanın medyanını ve değer aralığını gösteriyoruz. Tablodaki süreler saniye cinsinden, ondalık ayırıcıdan sonra 2 basamakla gösteriliyor.</p>
 
-        <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem">Referans: <strong>Ekranda ilk karakter görünene kadar</strong> (yukarıdaki "girişin başlangıcına kadar"a 1 kez ekleme). Burada, her bölümün değeri tüm uygulamalarda kalır. Tuş vuruşları 0.2'den 0.5 saniyeye kadar uygulamalar arasında değişti - uygulama zamanı değil, el zamanıydı, bu yüzden kamu değeri için kabul edilmedi.</p>
+        <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem"><strong>İlk karakterin ekranda görünmesine kadar geçen süreye</strong> bir tuşa 1 kez basmak için geçen süre de dahildir. Bu ölçümde tüm uygulamaların her denemesine ait kayıtlar mevcut. Tabloda her uygulama için medyanı gösteriyoruz. SimpleMemo için verilen 0.60 saniye de bu ölçüme aittir.</p>
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Yatay olarak kaydırılabilen tablo">
           <table class="comparison-table">
             <thead>
@@ -430,7 +432,8 @@
           </table>
         </div>
         <div class="video-note">
-          <strong>Ölçüm videosu hakkında:</strong> Ekrana kaydedilen video dosyası şu anda mevcut değil. </div>
+          <strong>Ölçüm videosu hakkında:</strong> Ekrana kaydedilen video dosyası şu anda mevcut değil. <p>Kendi denemelerinizde <a href="/tr/resources/obsidian-inbox/">ölçüm talimatlarını ve kayıt formunu</a> kullanın. Yazmaya başlayabildiğiniz anı ve notun hedefte göründüğü anı ayrı ayrı kaydedin. Form boştur ve önceki ölçümlerin sonuçlarını içermez.</p>
+        </div>
       </div>
 
     </div></section>
@@ -463,14 +466,14 @@
 
       <div>
         <div class="app-card">
-          <div class="app-card__header"><span class="app-card__name">Adil karşılaştırma için</span><span class="app-card__rank">Karşılaştırma yöntemi</span></div>
+          <div class="app-card__header"><span class="app-card__name">Tablolar nasıl okunur?</span><span class="app-card__rank">Karşılaştırma yöntemi</span></div>
           <div class="app-card__desc">
             <ul style="padding-left:1.2rem;line-height:2.2;">
               <li><strong>Aynı aygıt:</strong> Aynı iPhone 16e (A18) üzerinde tüm uygulamaları test edin</li>
-              <li><strong>Aynı durum:</strong> Aynı gün, aynı ağ ortamında ölçüldü</li>
+              <li><strong>İzlenen adımlar.</strong> Yazma ekranına ulaşmak için gereken adımlar uygulamaya göre değişir. Örneğin, Bear için yaptığımız 5 denemenin tamamında daha önce açık olan nota döndük.</li>
               <li><strong>En son sürüm:</strong> Test tarihi itibariyle mevcut olan en son sürüme güncellendi</li>
-              <li><strong>Başlangıç koşullarını karşıladı:</strong> Her ölçümden önce uygulamayı kapanmaya zorlayın ve 5'i bir saniyeden fazla bekleyin (aslında sıcak bir başlangıç olacak)</li>
-              <li><strong>Deneme sayısı:</strong> Uygulama başına 5 kez ölçün ve medyan değeri benimseyin (Apple Notes 10 kez, Google Keep 4 kez)</li>
+              <li><strong>Başlatma koşulu.</strong> Her uygulamayı zorla kapattık ve en az 5 saniye bekledikten sonra yeniden açtık. O dönemin kayıtlarında tüm uygulamalar için sıcak başlatma sınıflandırması kullanıldı.</li>
+              <li><strong>Deneme sayısı.</strong> Her uygulama için 5 deneme yaptık. İstisnalar Apple Notes (10 deneme) ve Google Keep (4 deneme) oldu. Yazmaya hazır olma süresi için yalnızca Drafts uygulamasında en hızlı sonucu, diğerlerinde medyanı yayımladık.</li>
               <li><strong>Gerçek kurulum:</strong> Yalnızca gerçekten yüklediğiniz ve kendiniz test ettiğiniz uygulamaları bildirin</li>
             </ul>
           </div>
@@ -492,7 +495,7 @@
               <li>Yalnızca 1 cihazlarında test edilir ve istatistiksel olarak katı bir laboratuvar testi değildir</li>
               <li>Güncellemeler rakip uygulamaların performansını artırabilir</li>
               <li>Tablodaki sayı 11 Ağustos 2026 ölçüsüdür. Sonraki iOS ve uygulama güncellemeleri sonuçları değiştirebilir</li>
-              <li><strong>Son güncelleme: 2026-10-03</strong></li>
+              <li><strong>Son güncelleme: 2026-12-12</strong></li>
             </ul>
           </div>
         </div>
@@ -508,8 +511,8 @@
 
     <!-- CTA Box -->
     <div class="cta-box">
-      <div class="cta-box__title"><span>0.4 saniyede yazmaya başlayın</span></div>
-      <div class="cta-box__desc"><span>Yöntemi yayımlanan 8 uygulamalık karşılaştırmada, yazmaya hazır olma süresi en kısa olan not uygulaması (sıcak başlatma). İndirmesi ücretsizdir.</span></div>
+      <div class="cta-box__title"><span>SimpleMemo uygulamasını deneyin</span></div>
+      <div class="cta-box__desc"><span>iPhone cihazınızda bir not yazmayı deneyin. Uygulamayı ücretsiz indirebilirsiniz.</span></div>
       <a data-cta-variant="v1" data-cta-cluster="blog" data-cta-placement="mid" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="app-store-badge" aria-label="App Store üzerinden indirin"><img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="App Store üzerinden indirin" loading="lazy"></a>
 
     </div>
