@@ -65,6 +65,16 @@ FRAGMENT_ANY = re.compile(r'<script data-critical-css-fragment>[^<]*</script>\n'
 # Long articles spend most of the first layout on chapters below the first screen
 # (lab, CJK text: 0.4-0.6 s of a single layout pass at CPU x4). From the third
 # chapter on, let the browser skip rendering until a chapter nears the viewport.
+# A chapter is an .lp-section, a .ce-chapter of the capture-editorial layout
+# (articles built without .lp-section, such as blog/iphone-memo-katsuyou: LCP
+# 588 -> 488 ms; that layout pads every chapter 48 px top and bottom with
+# !important, so no inner margin escapes the chapter and the skipped and rendered
+# heights match; other .ce-chapter layouts let a last paragraph's 20 px margin
+# collapse through, which containment would keep inside) or a section of the
+# Obsidian hub's .lpr layout (/obsidian/: 988 -> 828 ms). The Arabic edition of
+# that article measured 340 -> 464 ms, but 200 bytes of padding in place of the
+# longer rule gave the same 464 ms: the lab's throttled stream then splits the
+# head differently and the heading paints a frame later. Not a cost of the rule.
 # Placeholder heights would misplace anything that scrolls by position, so every
 # chapter renders as before (html.cv-off) when the visit opens on #fragment,
 # restores a scroll position (reload, back/forward), or follows an in-page link;
@@ -72,7 +82,9 @@ FRAGMENT_ANY = re.compile(r'<script data-critical-css-fragment>[^<]*</script>\n'
 # Screen only; focused chapters render; browsers without support are unchanged.
 DEFER = (
     '<style data-critical-css-defer>@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 600px)'
-    '{@media screen{html:not(.cv-off) main .lp-section~.lp-section~.lp-section:not(:focus-within)'
+    '{@media screen{html:not(.cv-off) main .lp-section~.lp-section~.lp-section:not(:focus-within),'
+    'html:not(.cv-off) .capture-editorial.capture-full main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),'
+    'html:not(.cv-off) main .lpr>section~section~section:not(:focus-within)'
     '{content-visibility:auto;contain-intrinsic-block-size:auto 600px}}}</style>\n'
     '<script data-critical-css-defer>(function(){var d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];'
     'function off(){d.classList.add("cv-off");void d.offsetHeight}'
@@ -106,6 +118,12 @@ HERO_PRELOAD = frozenset({
     'zh/obsidian/import/index.html',
     'en/obsidian/compare/anytype/index.html', 'ko/obsidian/compare/anytype/index.html',
     'zh-Hant/obsidian/compare/anytype/index.html', 'ko/obsidian/daily-note-plugins/index.html',
+    # The three Memos comparisons (lossless 49 KB hero; 756 -> 660, 764 -> 700 and
+    # 764 -> 696 ms) and the voice-memo article, whose plain <img> hero now comes
+    # after a deferred message runtime (624 -> 548 ms, first paint +8 ms). All four
+    # also wait for their stylesheets (LATE_CSS), so the preload no longer competes.
+    'obsidian/compare/memos/index.html', 'zh/obsidian/compare/memos/index.html',
+    'zh-Hant/obsidian/compare/memos/index.html', 'blog/obsidian-iphone-memo.html',
 })
 HERO = re.compile(r'<picture><source type="image/webp" '
                   r'srcset="(/assets/img/[^"\s,<>]+\.webp(?: \d+w, /assets/img/[^"\s,<>]+\.webp \d+w)*)"'
@@ -131,8 +149,8 @@ PRELOAD_ANY = re.compile(r'<link rel="preload" as="image" (?:href="[^"<>]*"|imag
 # Lab (CPU x4, 150 ms, 200 kB/s, 5 cold runs): LCP -30 to -260 ms on the first 11
 # routes and -240 to -300 ms on the three Memos comparisons. Ten more screenshot
 # pages measured within +-30 ms and are left out. A hero may also be a plain <img>
-# (no srcset): blog/obsidian-iphone-memo 900 -> 624 ms, first paint unchanged; a
-# preload there gained another 60 ms but delayed the first paint by 110 ms.
+# (no srcset): blog/obsidian-iphone-memo 900 -> 624 ms, first paint unchanged; with
+# the hero preload added later it reached 548 ms (first paint +8 ms).
 # Seven translated screenshot pages (ko and zh-Hant templates, en, ko and
 # zh-Hant anytype, ko and zh daily notes) joined once their message runtime became
 # deferred: the earlier parse otherwise let the stylesheets crowd out the hero
@@ -150,6 +168,10 @@ LATE_CSS = frozenset({
     'en/obsidian/compare/anytype/index.html', 'ko/obsidian/compare/anytype/index.html',
     'zh-Hant/obsidian/compare/anytype/index.html', 'ko/obsidian/daily-note-plugins/index.html',
     'zh/obsidian/daily-note-plugins/index.html',
+    # Templater: its LCP is the hero screenshot (5 cold runs: 568 -> 520 ms).
+    # The home page stays out: verify_home.py requires its editorial stylesheet
+    # link to be delivered in the HTML.
+    'obsidian/plugins/templater/index.html',
 })
 LATE = (
     '<script data-critical-css-late>(function(){var d=document,g=0;function go(){if(g)return;g=1;'
