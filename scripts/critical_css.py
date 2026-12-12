@@ -109,6 +109,9 @@ HERO = re.compile(r'<picture><source type="image/webp" '
                   r'srcset="(/assets/img/[^"\s,<>]+\.webp(?: \d+w, /assets/img/[^"\s,<>]+\.webp \d+w)*)"'
                   r'(?: sizes="([^"<>]+)")?>'
                   r'<img\b[^>]*\bfetchpriority="high"')
+# A hero that is a plain <img> (no <picture>, no srcset) on a listed route.
+PLAIN_HERO = re.compile(r'<img\b(?![^>]*\bsrcset=)(?=[^>]*\bfetchpriority="high")[^>]*'
+                        r'\bsrc="(/assets/[^"\s,<>]+\.webp)"[^>]*>')
 CHARSET = re.compile(r'<meta charset="[^"<>]*"/?>\n?')
 VIEWPORT = re.compile(r'<meta name="viewport" content="[^"<>]*"/?>\n?')
 PRELOAD_ANY = re.compile(r'<link rel="preload" as="image" (?:href="[^"<>]*"|imagesrcset="[^"<>]*" imagesizes="[^"<>]*") '
@@ -125,7 +128,9 @@ PRELOAD_ANY = re.compile(r'<link rel="preload" as="image" (?:href="[^"<>]*"|imag
 # finished page is the same. Without JavaScript the <noscript> copy applies.
 # Lab (CPU x4, 150 ms, 200 kB/s, 5 cold runs): LCP -30 to -260 ms on the first 11
 # routes and -240 to -300 ms on the three Memos comparisons. Ten more screenshot
-# pages measured within +-30 ms and are left out.
+# pages measured within +-30 ms and are left out. A hero may also be a plain <img>
+# (no srcset): blog/obsidian-iphone-memo 900 -> 624 ms, first paint unchanged; a
+# preload there gained another 60 ms but delayed the first paint by 110 ms.
 LATE_CSS = frozenset({
     'obsidian/import/index.html', 'obsidian/properties/index.html',
     'ko/obsidian/properties/index.html', 'zh/obsidian/properties/index.html',
@@ -134,13 +139,13 @@ LATE_CSS = frozenset({
     'zh-Hant/obsidian/canvas/index.html', 'zh-Hant/obsidian/graph-view/index.html',
     'zh/obsidian/plugins/quickadd/index.html',
     'obsidian/compare/memos/index.html', 'zh/obsidian/compare/memos/index.html',
-    'zh-Hant/obsidian/compare/memos/index.html',
+    'zh-Hant/obsidian/compare/memos/index.html', 'blog/obsidian-iphone-memo.html',
 })
 LATE = (
     '<script data-critical-css-late>(function(){var d=document,g=0;function go(){if(g)return;g=1;'
     'd.querySelectorAll("script[data-critical-css-late-href]").forEach(function(s){var l=d.createElement("link");'
     'l.rel="stylesheet";l.media="print";l.onload=function(){l.media="all"};l.href=s.getAttribute("data-critical-css-late-href");'
-    's.parentNode.insertBefore(l,s)})}var p=d.currentScript&&d.currentScript.previousElementSibling,i=p&&p.querySelector("img");'
+    's.parentNode.insertBefore(l,s)})}var p=d.currentScript&&d.currentScript.previousElementSibling,i=p&&(p.tagName=="IMG"?p:p.querySelector("img"));'
     'if(i&&!i.complete){i.addEventListener("load",go);i.addEventListener("error",go);setTimeout(go,2500)}else go()})()</script>'
 )
 LATE_ANY = re.compile(r'<script data-critical-css-late>[^<]*</script>')
@@ -237,17 +242,26 @@ def apply(source, route, root=ROOT):
     if ATTR in source:
         head, rest = source.split('</head>', 1)
         hero = HERO.search(rest)
+        plain = PLAIN_HERO.search(rest)
+        if plain and (not hero or plain.start() < hero.start()):
+            hero = None
+        else:
+            plain = None
         # imagesizes is evaluated where the preload is parsed, so a responsive hero is
         # preloaded after the viewport tag; before it a phone still has the 980 px
         # default layout width and would fetch the wide file as well as the narrow one.
         anchor = VIEWPORT.search(head) if hero and hero[2] else CHARSET.search(head)
         if hero and anchor and route in HERO_PRELOAD:
             head = head[:anchor.end()] + _preload(hero[1], hero[2]) + head[anchor.end():]
+        charset = CHARSET.search(head)
+        if plain and charset and route in HERO_PRELOAD:
+            head = head[:charset.end()] + _preload(plain[1]) + head[charset.end():]
+        # The late loader goes right after the hero's <picture> (or its <img>).
         picture_end = rest.find('</picture>', hero.end()) if hero else -1
-        if picture_end >= 0 and route in LATE_CSS:
+        cut = plain.end() if plain else picture_end + len('</picture>') if picture_end >= 0 else -1
+        if cut >= 0 and route in LATE_CSS:
             head = re.sub(r'<link rel="stylesheet" href="(/[^"<>\s]+)" media="print" onload="this\.media=\'all\'">',
                           lambda m: _late_holder(m[1]), head)
-            cut = picture_end + len('</picture>')
             rest = rest[:cut] + LATE + rest[cut:]
         source = head + FRAGMENT + DEFER + '</head>' + rest
     return source

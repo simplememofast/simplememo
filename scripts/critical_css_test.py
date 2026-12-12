@@ -149,6 +149,23 @@ class FirstPaintCss(unittest.TestCase):
         self.assertEqual(cc.normalize(out, 'p.html', self.root), page)
         self.assertEqual(cc.apply(out, 'p.html', self.root), out)
 
+    def test_late_stylesheets_also_wait_for_a_plain_img_hero(self):
+        hero = '<div><img alt="" fetchpriority="high" src="/assets/img/h-0123456789ab.webp" width="640"/></div>'
+        page = self.page.replace('<head>', '<head><meta charset="utf-8">\n').replace('<body>', '<body>' + hero)
+        self.manifest['p.html']['tokens_sha256'] = cc.tokens_digest(page)
+        self.write_manifest()
+        cc.LATE_CSS = cc.LATE_CSS | {'p.html'}
+        self.addCleanup(setattr, cc, 'LATE_CSS', cc.LATE_CSS - {'p.html'})
+        out = cc.apply(page, 'p.html', self.root)
+        self.assertIn('width="640"/>' + cc.LATE + '</div>', out)
+        self.assertIn('p.tagName=="IMG"', cc.LATE)
+        self.assertEqual(cc.normalize(out, 'p.html', self.root), page)
+        self.assertEqual(cc.apply(out, 'p.html', self.root), out)
+        responsive = page.replace('src="/assets', 'srcset="/x.webp 1x" src="/assets')
+        self.manifest['p.html']['tokens_sha256'] = cc.tokens_digest(responsive)
+        self.write_manifest()
+        self.assertNotIn(cc.LATE, cc.apply(responsive, 'p.html', self.root))
+
     def test_every_late_stylesheet_route_is_listed(self):
         self.assertTrue(cc.LATE_CSS <= set(cc._manifest(cc.ROOT)))
 
