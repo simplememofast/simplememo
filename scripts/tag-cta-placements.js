@@ -111,6 +111,19 @@ function expectedTranslatedHref(href, japanese) {
   return href;
 }
 
+// Only this generated page replaces the two Japanese nav links with jumps
+// to its hero. Verify every regional destination against the source query.
+function regionalDownloadHrefs(source, html) {
+  const hero = source[2];
+  const href = hero && hrefOf(hero);
+  const navJumps = [...html.matchAll(/<a\b[^>]*>/gi)].filter(([tag]) =>
+    /\bdata-cta-placement="nav"/.test(tag) && hrefOf({ tag }) === '#app-store-regions');
+  if (source.length !== 3 || navJumps.length !== 2 ||
+      source.some((a, i) => !a.isCta || a.placement !== (i < 2 ? 'nav' : 'hero') || hrefOf(a) !== href) ||
+      !href.startsWith('https://apps.apple.com/jp/app/id6758438948?')) return [];
+  return ['tw', 'hk', 'jp', 'us'].map((region) => href.replace('/jp/app/', `/${region}/app/`));
+}
+
 /** Byte ranges of page chrome, so nav/footer CTAs are not mistaken for content. */
 function chromeZones(html) {
   const zones = [];
@@ -237,6 +250,15 @@ if (SELFTEST) {
     expectedTranslatedHref(usStore + '#references', true) === usStore + '#references'
       && expectedTranslatedHref(usStore.replace('6758438948', '123') + campaign, true) === usStore.replace('6758438948', '123') + campaign
       && expectedTranslatedHref(usStore + campaign, false) === usStore + campaign);
+  const jp = usStore.replace('/us/', '/jp/') + campaign;
+  const jump = '<a data-cta-placement="nav" href="#app-store-regions">下載</a>';
+  const original = classify(`<nav><a href="${jp}"></a><a href="${jp}"></a></nav><main><a data-cta-position="hero" href="${jp}"></a></main>`);
+  t('繁中下載的四個商店保留完整參數與順序',
+    regionalDownloadHrefs(original, jump.repeat(2)).join('|') ===
+      ['tw', 'hk', 'jp', 'us'].map((r) => `https://apps.apple.com/${r}/app/id6758438948${campaign}`).join('|'));
+  t('繁中下載不可缺少導覽連結或混用不同的來源活動',
+    regionalDownloadHrefs(original, jump).length === 0 &&
+      regionalDownloadHrefs([classify(`<nav>${own()}</nav>`)[0], ...original.slice(1)], jump.repeat(2)).length === 0);
   const placements = (html) => classify(html).map((a) => a.placement);
 
   // 位置で決まること。**序数ではない** —— 序数で測っていた版は 207 件中 168 件の
@@ -342,8 +364,11 @@ for (const file of collectHtmlFiles(ROOT_DIR, { skipDirs: SKIP_DIRS, skipFiles: 
     sourceAnchors = retained.map((i) => sourceAnchors[i]);
   }
   const japanese = /<html\b[^>]*\slang=["']ja["']/i.test(html);
+  const regional = urlPath === '/zh-Hant/download/' && sourceFile === 'download/index.html';
+  const expected = regional ? regionalDownloadHrefs(sourceAnchors, html) : null;
+  if (regional && expected.length) measured = expected.map(() => measured[2]);
   if (sourceFile && (anchors.length !== measured.length || anchors.some((a, i) =>
-      hrefOf(a) !== expectedTranslatedHref(hrefOf(sourceAnchors[i]), japanese)))) {
+      hrefOf(a) !== (regional ? expected[i] : expectedTranslatedHref(hrefOf(sourceAnchors[i]), japanese))))) {
     problems.push(`${rel}: translated App Store anchors differ from ${sourceFile}`);
     continue;
   }
