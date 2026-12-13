@@ -22,6 +22,36 @@ def script_body(output):
 
 
 class TranslationPipelineTests(unittest.TestCase):
+    def test_zh_hant_storefronts_keep_the_campaign_and_localize_prices(self):
+        from zh_hant_storefronts import picker, STYLE, PICKER_URL, PRICE_NOTE
+        campaign = '?pt=128498560&ct=web_other_v1&mt=8'
+        link = 'https://apps.apple.com/jp/app/id6758438948' + campaign
+        for invalid in (link.split('?')[0], link.replace('6758438948', '123'),
+                        link.replace('apps.apple.com', 'example.com')):
+            with self.assertRaises(ValueError):
+                picker(invalid)
+        for route, cluster, slots in [('zh-Hant/index.html', 'home', ('hero', 'bottom')),
+                                      ('zh-Hant/download/index.html', 'other', ('hero',))]:
+            with self.subTest(route=route):
+                source = (build.ROOT / route).read_text()
+                self.assertEqual(source.count('id="app-store-regions"'), 1)
+                self.assertEqual(source.count('href="#app-store-regions"'), len(slots) + 1)
+                self.assertIn(PRICE_NOTE, source)
+                self.assertIn(STYLE, source)
+                for slot in slots:
+                    self.assertIn(' '.join(picker(link, cluster, slot).split()), ' '.join(source.split()))
+                payloads = [json.loads(source[n.inner:n.end]) for n in build.all_nodes(build.Parser(source).root)
+                            if n.tag == 'script' and n.attrs.get('type') == 'application/ld+json']
+                app, = [p for p in payloads if isinstance(p, dict) and p.get('@type') == 'SoftwareApplication']
+                self.assertEqual(app['downloadUrl'], PICKER_URL)
+                self.assertEqual([o['price'] for o in app['offers']], ['0'])
+                self.assertNotRegex(source, r'¥[0-9]|￥[0-9]')
+                if cluster == 'other':
+                    self.assertIn('日本 App Store 的 QR Code', source)
+                    self.assertIn('日本 <span>App Store', source)
+                else:
+                    self.assertIn('日本 App Store', source)
+
     def test_email_tokens_stop_at_japanese_words_and_preserve_both_domains(self):
         text = '<p>担当者にnoreply@mail.simplememofast.comを伝え、@me.comや@mac.comの設定を確認します。</p>'
         unit, = collect(text)

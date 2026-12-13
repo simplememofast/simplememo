@@ -362,6 +362,10 @@ def translate_document(group, locale, catalog, routes, script_paths=None, dynami
                     return SITE + map_reference(value, group['source'], locale, routes, document=True)
         return value
     for (start, end), payload in payloads.items():
+        if (group['pages'][locale] == 'zh-Hant/download/index.html' and isinstance(payload, dict)
+                and payload.get('@type') == 'SoftwareApplication'):
+            from zh_hant_storefronts import localize_app
+            localize_app(payload)
         changes.append((start, end, json_for_script(localized_schema(payload), ensure_ascii=False, indent=2)))
     # Inline attributes remain in preserved start tags. Merge their translated
     # values into the outer block replacement rather than losing either edit.
@@ -501,6 +505,9 @@ def translate_document(group, locale, catalog, routes, script_paths=None, dynami
         CONSTANTS['copyrightLine'] if locale == 'ja' else CONSTANTS['copyrightLineEn'])
     source = re.sub(r'((?:©|&copy;)\s?2026[^<\n]{0,200})(?=</p>|\n|</div>)',
                     lambda match: html.escape(copyright_line, quote=False), source)
+    if file == 'zh-Hant/download/index.html':
+        from zh_hant_storefronts import localize_download
+        source = localize_download(source)
     return localized_title(source, file)
 
 

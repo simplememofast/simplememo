@@ -11,6 +11,14 @@
   <title>iPhone 筆記自動存入 Obsidian 和郵件 | Simple Memo - for Obsidian</title>
   <meta name="description" content="iPhone 的自寄郵件備忘錄應用。0.4秒啟動（熱啟動，iPhone 16e 實測），一鍵將筆記寄送到自己的信箱，裝置端 AES-GCM 加密，離線時保留在裝置上並自動重寄。支援 Obsidian 同步與裝置端語音輸入（iOS 26 以上、支援的語言），可作為 Captio 的替代選擇。 新增 AI 自動加上標籤：設定 Obsidian 並開啟「AI Auto-Tagging」後，裝置端 AI 會在附加到 Obsidian 前補上最多 3 個標籤。">
   <meta name="theme-color" content="#070b14">
+<style>
+  [data-store-regions] {scroll-margin-top:7rem;text-align:center;max-width:100%;color:#eee8ff;font-size:1rem;line-height:1.6}
+  [data-store-regions] > div {display:grid;grid-template-columns:repeat(4,minmax(0,4.5rem));justify-content:center;gap:8px;margin-top:10px}
+  @media(max-width:400px) {[data-store-regions] > div {grid-template-columns:repeat(2,minmax(0,6.5rem))}}
+  body main [data-store-regions] a {display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:56px;padding:6px 12px;border-radius:12px;border:1px solid #ac93ef;background:#302249;color:#fff;font-size:1rem;font-weight:700;text-decoration:none}
+  body main [data-store-regions] a:hover {background:#543987}
+  [data-store-regions] a:focus-visible {outline:3px solid #f0ddff;outline-offset:3px}
+</style>
 
   <!-- OGP -->
   <meta property="og:title" content="iPhone 筆記自動存入 Obsidian 和郵件 | Simple Memo - for Obsidian">
@@ -82,7 +90,6 @@ body::after{content:'';position:fixed;inset:0;background-image:radial-gradient(r
 .reveal{opacity:0;transform:translateY(28px);transition:opacity 0.7s cubic-bezier(0.4,0,0.2,1),transform 0.7s cubic-bezier(0.4,0,0.2,1)}
 @media (scripting:none){.reveal{opacity:1;transform:none}
 }
-.reveal-delay-1{transition-delay:0.1s}
 .container{width:100%;max-width:480px;margin:0 auto;padding:0 20px}
 .hero{text-align:center;padding:72px 0 56px;position:relative;overflow:hidden}
 .hero::before{content:'';position:absolute;width:min(760px,120vw);height:min(520px,80vw);top:-10%;left:50%;transform:translateX(-50%);background:radial-gradient(ellipse 50% 45% at 30% 30%,rgba(40,120,255,0.20) 0%,transparent 60%),radial-gradient(ellipse 45% 40% at 70% 40%,rgba(124,108,255,0.14) 0%,transparent 60%),radial-gradient(ellipse 40% 35% at 50% 80%,rgba(34,211,238,0.10) 0%,transparent 60%);pointer-events:none;z-index:0;filter:blur(8px)}
@@ -93,27 +100,16 @@ body::after{content:'';position:fixed;inset:0;background-image:radial-gradient(r
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.6;transform:scale(0.85)}}
 .hero__title{font-size:var(--text-display);font-weight:800;line-height:1.05;margin-bottom:22px;letter-spacing:-0.035em;background:linear-gradient(180deg,#ffffff 0%,#e3ecff 60%,#aac6f5 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:heroRise 0.8s both;text-wrap:balance}
 .hero__subtitle{font-size:clamp(1rem,2.8vw,1.125rem);color:var(--text-secondary);margin-bottom:36px;line-height:1.65;letter-spacing:-0.005em;max-width:520px;margin-left:auto;margin-right:auto;animation:fadeInUp 0.8s 0.3s both;text-wrap:pretty}
-.hero .app-store-badge{border-radius:12px;animation:fadeInUp 0.8s 0.45s both,ctaHalo 3.2s ease-in-out 1.6s infinite}
 @keyframes ctaHalo{0%,100%{box-shadow:0 0 22px rgba(56,140,255,0.30),0 0 0 0 rgba(56,140,255,0.0)}50%{box-shadow:0 0 40px rgba(56,140,255,0.55),0 0 70px rgba(124,108,255,0.22)}}
 .app-store-badge{display:inline-flex;align-items:center;justify-content:center;transition:transform var(--transition),opacity var(--transition);border-radius:var(--radius-sm);min-height:48px}
 .app-store-badge:hover{opacity:0.85;transform:translateY(-2px)}
 .app-store-badge:active{transform:translateY(0)}
 .app-store-badge img{height:48px;width:auto;display:block;border:1px solid rgba(255,255,255,0.28);border-radius:10px;background:#000}
-.hero .app-store-badge img,.footer-cta .app-store-badge img{opacity:1;filter:none}
 section{padding:64px 0}
 .section-title{font-size:var(--text-display-sm);font-weight:800;text-align:center;margin-bottom:44px;letter-spacing:-0.028em;line-height:1.1;color:var(--text);position:relative;text-wrap:balance}
 .section-label{display:flex;justify-content:center;align-items:center;gap:8px;font-size:0.72rem;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
 .section-label::before{content:'';width:18px;height:1px;background:var(--accent);opacity:0.5}
 .features{padding:55px 0}
-.feature-cards{display:grid;grid-template-columns:1fr;gap:14px}
-.feature-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px 24px;display:flex;flex-direction:column;gap:16px;transition:transform var(--transition),border-color var(--transition),box-shadow var(--transition),background var(--transition);position:relative;overflow:hidden;backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur));isolation:isolate}
-.feature-card::before{content:'';position:absolute;inset:0;border-radius:var(--radius-lg);padding:1px;background:var(--grad-border);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity var(--transition);pointer-events:none}
-.feature-card::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 20% 0%,rgba(56,140,255,0.14) 0%,transparent 60%);opacity:0;transition:opacity var(--transition-slow);pointer-events:none;z-index:-1}
-.feature-card:hover{transform:translateY(-4px);border-color:transparent;background:var(--surface-elevated);box-shadow:var(--shadow-lift)}
-.feature-card:hover::before{opacity:1}
-.feature-card:hover::after{opacity:1}
-.feature-card--highlight{background:radial-gradient(ellipse 80% 70% at 0% 0%,rgba(56,140,255,0.16) 0%,transparent 60%),radial-gradient(ellipse 80% 70% at 100% 100%,rgba(124,108,255,0.14) 0%,transparent 60%),var(--surface-elevated);border-color:var(--border-highlight)}
-.feature-card--highlight::before{opacity:0.7}
 .sticky-cta{display:none}
 @media (max-width:767px){.sticky-cta{display:block;position:fixed;bottom:0;left:0;right:0;z-index:999;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));background:rgba(7,11,20,0.92);border-top:1px solid rgba(148,178,230,0.14);box-shadow:0 -10px 40px rgba(0,0,0,0.5);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);transform:translateY(100%);transition:transform 0.4s cubic-bezier(0.4,0,0.2,1)}
 .sticky-cta__inner{display:flex;align-items:center;justify-content:center;gap:12px}
@@ -124,9 +120,6 @@ body.has-sticky-cta{padding-bottom:72px}
 .hero{padding:100px 0 80px}
 .hero__icon{width:140px;height:140px;margin-bottom:28px}
 section{padding:70px 0}
-.feature-cards{grid-template-columns:repeat(2,1fr);gap:16px}
-.feature-card--highlight{grid-column:1 / -1;flex-direction:row;align-items:center;gap:24px;padding:32px 28px}
-.feature-card{padding:26px}
 }
 @media (min-width:1024px){.container{max-width:900px}
 .hero{padding:120px 0 100px}
@@ -135,20 +128,12 @@ section{padding:70px 0}
 .hero__subtitle{margin-bottom:48px}
 section{padding:90px 0}
 .section-title{margin-bottom:52px}
-.feature-cards{gap:20px}
-.feature-card{padding:32px;border-radius:var(--radius-xl)}
-.feature-card--highlight{padding:40px 36px}
 }
 @media (min-width:1280px){.container{max-width:1000px}
 }
 .hero{padding:56px 0 40px}
 .hero__title{font-size:clamp(2.75rem,9vw,5.25rem);letter-spacing:-0.045em;line-height:1.02;background:linear-gradient(180deg,#ffffff 0%,#e3ecff 60%,#aac6f5 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:18px}
 .hero__subtitle{font-size:clamp(0.95rem,2.6vw,1.125rem);color:var(--text-secondary);margin-bottom:32px}
-@media (min-width:640px){.feature-cards{grid-template-columns:repeat(2,1fr)}
-}
-@media (min-width:960px){.feature-cards{grid-template-columns:repeat(3,1fr)}
-.feature-card--highlight{grid-column:auto;flex-direction:column;align-items:stretch;padding:28px 24px}
-}
 @media (min-width:1024px){.hero{padding:90px 0 70px}
 .hero__icon{width:132px;height:132px}
 .hero__title{margin-bottom:20px}
@@ -332,7 +317,7 @@ body{overflow-x:clip}
   {"@context":"https://schema.org","@type":"WebPage","name":"iPhone 筆記自動存入 Obsidian 和郵件 | Simple Memo - for Obsidian","url":"https://simplememofast.com/zh-Hant/","inLanguage":"zh-Hant","isPartOf":{"@id":"https://simplememofast.com/#website"},"dateModified":"2026-10-04","description":"Simple Memo - for Obsidian 是一款一鍵把備忘錄寄到自己信箱的 iOS App，這是其繁體中文官方頁面。"}
   </script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://simplememofast.com/#organization","name":"Simple Memo - for Obsidian","legalName":"株式会社ユリカ","alternateName":["Captio式シンプルメモ","シンプルメモ","SimpleMemoFast","Simple Memo","Obsidian連携シンプルメモ"],"url":"https://simplememofast.com/","logo":{"@type":"ImageObject","url":"https://simplememofast.com/assets/img/app-icon-256.png","width":256,"height":256},"sameAs":["https://apps.apple.com/jp/app/id6758438948","https://x.com/simplememofast","https://note.com/simplememo","https://zenn.dev/simplememo","https://github.com/simplememofast","https://www.indiehackers.com/post/i-built-simplememofast-a-captio-style-app-to-email-yourself-notes-instantly-e6225127d8"]}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "@id": "https://simplememofast.com/#app", "name": "Obsidian連携シンプルメモ", "alternateName": ["Simple Memo - for Obsidian", "Simple Memo", "シンプルメモ", "Captio式シンプルメモ", "SimpleMemoFast", "シンプルメモ - Obsidian連携・高速音声入力"], "operatingSystem": "iOS 16.0+", "applicationCategory": "UtilitiesApplication", "url": "https://simplememofast.com/", "mainEntityOfPage": "https://simplememofast.com/zh-Hant/", "inLanguage": "zh-Hant", "isAccessibleForFree": true, "publisher": {"@id": "https://simplememofast.com/#organization"}, "image": "https://simplememofast.com/assets/img/app-icon-256.png", "softwareVersion": "5.9.39", "offers": [{"@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free", "description": "Up to 3 sends per day (no time limit)", "availability": "https://schema.org/InStock"}, {"@type": "Offer", "name": "Premium Monthly", "description": "$2.99/month, unlimited sends", "price": "2.99", "priceCurrency": "USD", "availability": "https://schema.org/InStock"}, {"@type": "Offer", "name": "Premium Yearly", "description": "$29.99/year, unlimited sends", "price": "29.99", "priceCurrency": "USD", "availability": "https://schema.org/InStock"}], "downloadUrl": "https://apps.apple.com/us/app/id6758438948", "datePublished": "2026-02-12", "aggregateRating": {"@type": "AggregateRating", "ratingValue": "4.2", "ratingCount": "31", "bestRating": "5", "worstRating": "1"}, "sameAs": ["https://x.com/simplememofast", "https://note.com/simplememo", "https://zenn.dev/simplememo", "https://github.com/simplememofast", "https://alternativeto.net/software/simple-memo--captio-style/", "https://apps.apple.com/jp/app/id6758438948", "https://prtimes.jp/main/html/rd/p/000000001.000182412.html", "https://prtimes.jp/main/html/rd/p/000000003.000182412.html", "https://www.indiehackers.com/post/i-built-simplememofast-a-captio-style-app-to-email-yourself-notes-instantly-e6225127d8"], "featureList": ["AI 自動加上標籤（裝置端 AI 產生最多 3 個標籤）"]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "@id": "https://simplememofast.com/#app", "name": "Obsidian連携シンプルメモ", "alternateName": ["Simple Memo - for Obsidian", "Simple Memo", "シンプルメモ", "Captio式シンプルメモ", "SimpleMemoFast", "シンプルメモ - Obsidian連携・高速音声入力"], "operatingSystem": "iOS 16.0+", "applicationCategory": "UtilitiesApplication", "url": "https://simplememofast.com/", "mainEntityOfPage": "https://simplememofast.com/zh-Hant/", "inLanguage": "zh-Hant", "isAccessibleForFree": true, "publisher": {"@id": "https://simplememofast.com/#organization"}, "image": "https://simplememofast.com/assets/img/app-icon-256.png", "softwareVersion": "5.9.39", "offers": [{"@type": "Offer", "price": "0", "name": "Free", "description": "每日傳送次數有限，使用期限不限。", "availability": "https://schema.org/InStock"}], "downloadUrl": "https://simplememofast.com/zh-Hant/download/#app-store-regions", "datePublished": "2026-02-12", "aggregateRating": {"@type": "AggregateRating", "ratingValue": "4.2", "ratingCount": "31", "bestRating": "5", "worstRating": "1"}, "sameAs": ["https://x.com/simplememofast", "https://note.com/simplememo", "https://zenn.dev/simplememo", "https://github.com/simplememofast", "https://alternativeto.net/software/simple-memo--captio-style/", "https://apps.apple.com/jp/app/id6758438948", "https://prtimes.jp/main/html/rd/p/000000001.000182412.html", "https://prtimes.jp/main/html/rd/p/000000003.000182412.html", "https://www.indiehackers.com/post/i-built-simplememofast-a-captio-style-app-to-email-yourself-notes-instantly-e6225127d8"], "featureList": ["AI 自動加上標籤（裝置端 AI 產生最多 3 個標籤）"]}</script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"zh-Hant","mainEntity":[
     {"@type":"Question","name":"Simple Memo 是什麼？","acceptedAnswer":{"@type":"Answer","text":"Simple Memo 是一款快速的 iOS 備忘錄 App，讓你只要輕觸一下，就能把筆記寄送到自己的電子信箱。輕觸圖示 0.4 秒後即可輸入（熱啟動，iPhone 16e 實測），從打開到寄出都快速流暢，特別適合隨手記下臨時想到的點子、待辦事項或重要資訊。"}},
@@ -357,7 +342,6 @@ body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5f
 .capture-home main .section-title{font-size:clamp(28px,3vw,42px);line-height:1.5;letter-spacing:-.035em;color:#f8f3ff}
 .capture-home main .section-label{color:#c5a6ef;font-size:11px;letter-spacing:.18em;margin-bottom:14px}
 .capture-home main :is(.concept-section,.how-to-use,.features,.pricing,.faq-preview){padding-top:72px;padding-bottom:72px;background:transparent;border-top:1px solid #c4b5fd17}
-.capture-home main :is(.feature-card,.pricing-card,.plan-summary__plan){border-radius:20px;border-color:#463251;background:linear-gradient(150deg,#1b1324,#100d17);box-shadow:none}
 @media(max-width:800px){.capture-home main :is(.concept-section,.how-to-use,.features,.pricing,.faq-preview){padding-top:48px;padding-bottom:48px}
 }
 @media(prefers-reduced-motion:reduce){.capture-editorial main *,.capture-home main *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -381,19 +365,10 @@ body.capture-editorial::after,body.capture-home::after{opacity:.45}
 .capture-home.capture-full main .section-label { display:block;font-size:12px;font-weight:600;line-height:1.6;letter-spacing:.12em;color:var(--reading-accent);margin-bottom:18px; }
 .capture-home.capture-full main .ce-home-section p { font-size:17px;line-height:1.9;color:var(--reading-muted); }
 .capture-home.capture-full main .ce-home-section strong { color:#f2f2f8; }
-.capture-home.capture-full main .feature-cards { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px; }
-.capture-home.capture-full main .feature-card { border:1px solid var(--reading-line);border-radius:20px;background:var(--reading-panel);box-shadow:none;padding:30px; }
-.capture-home.capture-full main .feature-card--highlight { grid-column:span 2;display:flex;align-items:center;gap:32px;background:radial-gradient(ellipse at 10% 0,rgba(139,92,246,.13),transparent 70%),#0d0e14; }
-@media(max-width:1099px){.capture-home.capture-full main :is(.feature-cards,.ce-use-grid) { grid-template-columns:repeat(2,minmax(0,1fr)); }
-}
 @media(max-width:767px){.capture-home.capture-full main .ce-home-section { padding:48px 0!important; }
 .capture-home.capture-full main .ce-home-section>.container { padding:0 20px; }
 .capture-home.capture-full main .ce-home-section .section-title { font-size:32px;line-height:1.4;margin-bottom:30px; }
 .capture-home.capture-full main .ce-home-section p { font-size:16px; }
-.capture-home.capture-full main :is(.steps,.feature-cards,.ce-spotlight-panel,.ce-trust-grid,.ce-use-grid,.dev-story>.container,.pricing-cards,.ce-explore-grid) { grid-template-columns:minmax(0,1fr);gap:20px; }
-.capture-home.capture-full main .feature-card--highlight,.capture-home.capture-full main .ce-use-grid>.feature-card:last-child { grid-column:auto; }
-.capture-home.capture-full main .feature-card--highlight { display:block; }
-.capture-home.capture-full main .feature-card { padding:26px; }
 }
 @media(prefers-reduced-motion:reduce){.capture-full main * { scroll-behavior:auto!important; }
 }
@@ -426,7 +401,6 @@ body.site-designed {
 .site-designed.capture-home:not(.home-photo) main .hero__subtitle { color:var(--reading-muted);font-size:18px;line-height:1.9; }
 .site-designed.capture-home main .ce-home-section { background:transparent; }
 .site-designed.capture-home main .ce-home-section>.container { max-width:1200px; }
-.site-designed.capture-home main .ce-home-section :is(.feature-card,.step,.pricing-card) { background:var(--reading-panel);border-color:var(--reading-line);box-shadow:none; }
 .site-designed.capture-home main .ce-home-section .section-title { color:#f5efff; }
 @media(max-width:767px){.site-designed.capture-home:not(.home-photo) main .hero { padding:44px 0; }
 }
@@ -575,11 +549,11 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 <li><a href="/zh-Hant/faq">常見問題</a></li>
 <li><a href="/zh-Hant/about/">關於開發者</a></li>
 <li><a href="/zh-Hant/devlog/">開發日誌</a></li>
-<li class="nav-cta-mobile"><a data-cta-cluster="home" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8"><span>下載</span></a></li>
+<li class="nav-cta-mobile"><a data-cta-cluster="home" data-cta-placement="nav" data-cta-variant="v1" href="#app-store-regions"><span>下載</span></a></li>
 </ul>
       <div class="global-nav__actions">
         <details class="site-languages"><summary aria-label="繁體中文 · 選擇語言"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>繁中</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="zh-Hant" dir="ltr"><p class="site-language-title">選擇語言</p><div class="site-language-grid"><a href="/" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="zh-Hant" aria-current="page"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/ko/" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details>
-        <a data-cta-variant="v1" data-cta-cluster="home" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="global-nav__cta">下載</a>
+        <a data-cta-variant="v1" data-cta-cluster="home" data-cta-placement="nav" href="#app-store-regions" class="global-nav__cta">下載</a>
 <button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="選單"><span>選單</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button>
       </div>
     </div>
@@ -598,9 +572,15 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
       <p class="hero__subtitle">
         一鍵將備忘錄寄到你的信箱。
       </p>
-      <a data-cta-variant="v1" data-cta-cluster="home" data-cta-placement="hero" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="app-store-badge" aria-label="Download on the App Store">
-        <img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="120" height="40" alt="Download on the App Store" loading="eager">
-      </a>
+      <div data-store-regions="" id="app-store-regions" tabindex="-1" role="group" aria-label="選擇 App Store 地區">
+        <strong>選擇 App Store 地區</strong>
+        <div>
+          <a data-cta-variant="v1" data-cta-cluster="home" data-cta-placement="hero" data-cta-position="hero" href="https://apps.apple.com/tw/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" aria-label="台灣 App Store">台灣</a>
+          <a data-cta-variant="v1" data-cta-cluster="home" data-cta-placement="hero" data-cta-position="hero" href="https://apps.apple.com/hk/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" aria-label="香港 App Store">香港</a>
+          <a data-cta-variant="v1" data-cta-cluster="home" data-cta-placement="hero" data-cta-position="hero" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" aria-label="日本 App Store">日本</a>
+          <a data-cta-variant="v1" data-cta-cluster="home" data-cta-placement="hero" data-cta-position="hero" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" aria-label="美國 App Store">美國</a>
+        </div>
+      </div>
         <p style="font-size:.8rem;color:var(--text-muted);margin-top:.5rem;"><a data-cta-variant="v1" data-cta-cluster="home" data-cta-placement="reference" href="https://apps.apple.com/jp/app/id6758438948" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">★ 4.2 · 日本 App Store 31 則評分</a></p>
     </div>
   </section>
@@ -802,9 +782,16 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
         立即下載
       </h2>
       <p style="font-size:1rem;color:var(--text-secondary);margin-bottom:1.5rem;">每天最多 3 則，免費且不限使用期限。無限寄送可升級 Premium。</p>
-      <a data-cta-variant="v1" data-cta-cluster="home" data-cta-placement="bottom" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="app-store-badge" aria-label="Download on the App Store">
-        <img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="120" height="40" alt="Download on the App Store" loading="lazy">
-      </a>
+      <div data-store-regions="" role="group" aria-label="選擇 App Store 地區">
+        <strong>選擇 App Store 地區</strong>
+        <div>
+          <a data-cta-variant="v1" data-cta-cluster="home" data-cta-placement="bottom" data-cta-position="bottom" href="https://apps.apple.com/tw/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" aria-label="台灣 App Store">台灣</a>
+          <a data-cta-variant="v1" data-cta-cluster="home" data-cta-placement="bottom" data-cta-position="bottom" href="https://apps.apple.com/hk/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" aria-label="香港 App Store">香港</a>
+          <a data-cta-variant="v1" data-cta-cluster="home" data-cta-placement="bottom" data-cta-position="bottom" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" aria-label="日本 App Store">日本</a>
+          <a data-cta-variant="v1" data-cta-cluster="home" data-cta-placement="bottom" data-cta-position="bottom" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" aria-label="美國 App Store">美國</a>
+        </div>
+      </div>
+      <p style="font-size:.9rem;margin-top:1rem;">實際價格與訂閱條件請以你所在地區的 App Store 顯示為準。</p>
     </div>
   </section>
 
@@ -854,8 +841,8 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
   <!-- Sticky Mobile CTA -->
   <div class="sticky-cta" id="stickyCta">
     <div class="sticky-cta__inner">
-      <a data-cta-variant="v1" data-cta-cluster="home" data-cta-placement="bottom" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="app-store-badge" aria-label="Download on the App Store">
-        <img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="120" height="40" alt="Download on the App Store" loading="eager">
+      <a data-cta-variant="v1" data-cta-cluster="home" data-cta-placement="bottom" href="#app-store-regions" class="app-store-badge" aria-label="選擇 App Store 地區">
+        <img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="120" height="40" alt="選擇 App Store 地區" loading="eager">
       </a>
     </div>
   </div>
