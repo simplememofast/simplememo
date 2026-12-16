@@ -3707,7 +3707,7 @@
       },
       "started_at": "2026-11-11",
       "evaluation_at": "2026-12-14",
-      "status": "running",
+      "status": "evaluated",
       "before": {
         "title": "セカンドブレインの作り方 — CODE・PARAを1件のメモから試す"
       },
@@ -3724,8 +3724,8 @@
         "note": "変更前の窓は開始日（2026-11-11）の5日前に閉じている。同じ窓のページ全体は 表示 78・クリック 1・8.56位、サイト全体の同じ検索語は 表示 30・クリック 0・15.6位。"
       },
       "target_metric": "impressions",
-      "decision": null,
-      "evaluated_at": null,
+      "decision": "iterate",
+      "evaluated_at": "2026-12-16",
       "control": {
         "kind": "pre_post",
         "note": "同じ検索語×同じページの、変更前28日と変更後28日を比べる。ホールドアウトは無い。",
@@ -3755,8 +3755,61 @@
         "2026-11-11: gsc-second-brain-title-20261004 の評価（iterate）を受けて登録した。オーナーの判断（2026-11-11、選択肢「英語表記を戻す」）による。基準値は登録の時点で測ってあり、後から書き換えない。",
         "2026-11-17: #2381 で、/methods/second-brain/ の計測スクリプトの script タグから data-sitewide-app-routes（App Store へのリンクを実行時に AppsFlyer OneLink へ変える opt-in）を外した（本番反映の前に書いた。本番の時刻と SHA は読み戻してから measurement_changes と growth/data/annotations.json に書く）。OneLink へ変わるリンクが無かったので、リンク先と GA4 のイベントは変わらない。生成翻訳8ページも同じ。題・本文・CTA は変えていない。評価日（12-14）までの窓の中の変更。2026-11-17 のオーナーの明示依頼（アプリが次の版で AppsFlyer SDK を外すので OneLink をやめる。実験中のページも「かえていい」）による変更で、新規の介入実験として登録していない。既存の開始日・評価日・状態・baseline・比較方法・母数・停止条件・判定基準は変更しない。前後差を今回の変更または既存施策だけの成果、自律運転の成功へ加点しない。",
         "2026-11-28: #2436 で、/methods/second-brain/ の生成翻訳8ページは、実行時の訳のファイル（js/i18n/）のハッシュ付きの名前の参照だけが変わった（別のページのデモの文字列の訳を足したため。本番反映の前に書いた）。日本語のページと、題・本文・CTA・計測は変えていない。既存の開始日・評価日・状態・baseline・比較方法・母数・停止条件・判定基準は変更しない。",
-        "2026-11-28: #2438 で、/methods/second-brain/ の生成翻訳8ページは、実行時の訳のファイル（js/i18n/）のハッシュ付きの名前の参照だけが変わった（別のページのデモの文字列の訳を足したため。本番反映の前に書いた）。日本語のページと、題・本文・CTA・計測は変えていない。既存の開始日・評価日・状態・baseline・比較方法・母数・停止条件・判定基準は変更しない。"
-      ]
+        "2026-11-28: #2438 で、/methods/second-brain/ の生成翻訳8ページは、実行時の訳のファイル（js/i18n/）のハッシュ付きの名前の参照だけが変わった（別のページのデモの文字列の訳を足したため。本番反映の前に書いた）。日本語のページと、題・本文・CTA・計測は変えていない。既存の開始日・評価日・状態・baseline・比較方法・母数・停止条件・判定基準は変更しない。",
+        "2026-12-16: 評価（iterate）。変更後の最初の28日窓（2026-12-14 スナップショット、2026-11-15..12-12、28日そろい）で、検索語 second brain × /methods/second-brain/ は 表示13・クリック0・11.31位（基準は 2026-11-09 スナップショットの 4・0・11.5）。判定規則の30回未満に当たり「戻っていない」と読む。#2563 を含まない 2026-12-07 の窓（11-08..12-05）も13。サイト全体の同じ検索語は 217・4・12.21位（基準 30・0・15.63）で、増えた分の大半は生成翻訳の用語集ページ（/ko/glossary/second-brain/ が132・クリック4）。日本語ページの取り分は約6%。/en/methods/second-brain/ には同じ検索語の行がどの窓にも無い（query-pages は2表示以上の行だけなので0とは読まない）。オーナーの判断（2026-12-16、選択肢「hreflang を見直す」）により、次の手はこのページの日英分離（2026-09-19、#1484）の見直しとする。まず日別・国別の内訳と URL 検査を読み取りだけで調べ、変えるかはその後に決める（題の実験ではないので title_test の後続は足さない）。重なった窓の差では、分離の直後に順位（約7位→約9.7位）・英語の同族語・ページ全体（約4割減）が悪化し、10-02 前後に崩れた（#1959 と1日以内で分けられない）。因果は主張しない。窓の中の変更: 介入は #2307（f68d27267、2026-11-11T03:14:23Z。source の pr・commit は null のまま）。#2371（2026-11-16T06:08Z、PT 11-15＝窓の1日目）が生成翻訳4ページ（ar・es・pt-BR・tr）の題5か所から (Second Brain) を外した。#2563（2026-12-11T22:41Z、PT 12-11＝窓の27日目）が日本語ページの <title> だけを「セカンドブレイン（Second Brain）の作り方｜CODEとPARAの実践例」に変え、og:title・twitter:title・JSON-LD は after.title のまま（5か所が不一致）。同じ PR は英語ページの題も変えた（停止条件1。表示の変化をこの実験の効果とは読まない）。そのほかは計測・CSS・資産参照だけの変更で、題・description・H1・本文・hreflang・canonical は不変。2026-09-15 公開の同じ主題の /obsidian/second-brain/（#1391）も、日英分離の見直しで一緒に確かめる。"
+      ],
+      "evidence": {
+        "schema_version": 1,
+        "kind": "gsc_comparison",
+        "source": "gsc",
+        "target_metric": "impressions",
+        "scope": {
+          "kind": "query_page",
+          "page": "/methods/second-brain/",
+          "query": "second brain"
+        },
+        "gsc_snapshots": [
+          "2026-12-14"
+        ],
+        "baseline": {
+          "start": "2026-10-10",
+          "end": "2026-11-06",
+          "days": 28,
+          "value": 4,
+          "registered_baseline_sha256": "738ed7d076e502beaa5974f4f0fdf2dda26a0b00ed2517a95c90874cb4ebca62"
+        },
+        "post": {
+          "start": "2026-11-15",
+          "end": "2026-12-12",
+          "days": 28,
+          "value": 13,
+          "clicks": 0,
+          "impressions": 13,
+          "position": 11.307692307692308
+        },
+        "artifacts": [
+          {
+            "name": "2026-12-14/meta.json",
+            "sha256": "cbb758fb228a678da8130810b80f24839684f05afcadcd585d2829c65fe8eb0b"
+          },
+          {
+            "name": "2026-12-14/dates.json",
+            "sha256": "656cb7cb38073f9b2f3592228bcb5a2396aec626b59e9d497ee1ff8273e65115"
+          },
+          {
+            "name": "2026-12-14/query-pages.json",
+            "sha256": "3390b506b00130431fbece06de28fdc2584fc05a0cd69668dba6b0e39e86e106"
+          }
+        ],
+        "validation": "metric, exact row, numeric values, complete post dates and comparable windows; decision interpretation is manual",
+        "limitations": [
+          "Baseline values are those registered in the ledger; their original extraction is not revalidated here.",
+          "Daily coverage is snapshot-wide, not per page. No test of significance, minimum sample adequacy or causality is performed.",
+          "Legacy snapshot has no search-type metadata; WEB is the store convention and must be checked against the export filters.",
+          "Legacy snapshot has no timezone metadata; verify Pacific dates in the source export."
+        ],
+        "rationale": "評価（iterate）。変更後の最初の28日窓（2026-12-14 スナップショット、2026-11-15..12-12、28日そろい）で、検索語 second brain × /methods/second-brain/ は 表示13・クリック0・11.31位（基準は 2026-11-09 スナップショットの 4・0・11.5）。判定規則の30回未満に当たり「戻っていない」と読む。#2563 を含まない 2026-12-07 の窓（11-08..12-05）も13。サイト全体の同じ検索語は 217・4・12.21位（基準 30・0・15.63）で、増えた分の大半は生成翻訳の用語集ページ（/ko/glossary/second-brain/ が132・クリック4）。日本語ページの取り分は約6%。/en/methods/second-brain/ には同じ検索語の行がどの窓にも無い（query-pages は2表示以上の行だけなので0とは読まない）。オーナーの判断（2026-12-16、選択肢「hreflang を見直す」）により、次の手はこのページの日英分離（2026-09-19、#1484）の見直しとする。まず日別・国別の内訳と URL 検査を読み取りだけで調べ、変えるかはその後に決める（題の実験ではないので title_test の後続は足さない）。重なった窓の差では、分離の直後に順位（約7位→約9.7位）・英語の同族語・ページ全体（約4割減）が悪化し、10-02 前後に崩れた（#1959 と1日以内で分けられない）。因果は主張しない。窓の中の変更: 介入は #2307（f68d27267、2026-11-11T03:14:23Z。source の pr・commit は null のまま）。#2371（2026-11-16T06:08Z、PT 11-15＝窓の1日目）が生成翻訳4ページ（ar・es・pt-BR・tr）の題5か所から (Second Brain) を外した。#2563（2026-12-11T22:41Z、PT 12-11＝窓の27日目）が日本語ページの <title> だけを「セカンドブレイン（Second Brain）の作り方｜CODEとPARAの実践例」に変え、og:title・twitter:title・JSON-LD は after.title のまま（5か所が不一致）。同じ PR は英語ページの題も変えた（停止条件1。表示の変化をこの実験の効果とは読まない）。そのほかは計測・CSS・資産参照だけの変更で、題・description・H1・本文・hreflang・canonical は不変。2026-09-15 公開の同じ主題の /obsidian/second-brain/（#1391）も、日英分離の見直しで一緒に確かめる。"
+      }
     },
     {
       "id": "title-2026-11-28-voice-route-superlative",
@@ -3816,10 +3869,10 @@
       ]
     },
     {
-      "id": "intent-2026-12-12-obsidian-pricing",
-      "page": "/obsidian/pricing/",
-      "type": "content_rewrite",
-      "hypothesis": "本体の無料範囲を題の先頭で示し、公式同期の月払いと年払いを区別する。一般の料金検索とSyncを比較する人のどちらも、読む前に目的に合うか判断できればCTRが上がる。",
+      "id": "heading-2026-12-11-obsidian-hub-keywords",
+      "page": "/obsidian/",
+      "type": "heading_restore",
+      "hypothesis": "2026-10-05 の作り直し（#1994）で、H1 が「iPhoneのメモを、自動でObsidianへ。」から「話すと、保管庫に届いている。」に変わり、H2 からも iPhone・Obsidian・設定手順・よくある質問の語が消えた。title は 9月から変わっていない。日本語の /obsidian/ の表示は 28日あたり 1,117（〜2026-09-20 の窓）から 99（2026-11-08..12-05）へ落ち、主力の検索語「obsidian iphone」は 119表示・10.1位から 2表示・18.5位になった。デザインと文言を残したまま、H1 に小さな見出し行（iPhoneのメモをObsidianへ自動で追記するアプリ）、設定手順と FAQ の H2 に補足行、比較の節に定義文を足せば、iPhone×Obsidian 系の表示が戻るかを見る。時期の一致は原因の証明ではない（同じ時期に検索の更新や他ページの変更がある）。",
       "source": {
         "pr": null,
         "commit": null
@@ -3828,43 +3881,49 @@
       "evaluation_at": "2027-01-13",
       "status": "running",
       "before": {
-        "title": "Obsidian Syncの料金比較｜本体の無料範囲とStandard・Plusの違い"
+        "h1": "話すと、保管庫に届いている。"
+      },
+      "after": {
+        "h1": "iPhoneのメモをObsidianへ自動で追記するアプリ ＋ 話すと、保管庫に届いている。"
       },
       "baseline": {
-        "clicks": 37,
-        "impressions": 5014,
-        "position": 7.55364978061428,
-        "ctr": 0.007379337854008776,
+        "clicks": 5,
+        "impressions": 99,
+        "ctr": 0.0505,
+        "position": 9.9,
         "window": "2026-11-08..2026-12-05",
-        "source": "growth/data/gsc/2026-12-07/pages.json（BigQuery、WEB、当該URL、全端末・全地域）"
+        "source": "growth/data/gsc/2026-12-07 (pages.json) の /obsidian/ の行",
+        "note": "作り直し前の水準の参考: growth/data/gsc/2026-09-21 の /obsidian/ は 1,117表示・29クリック・8.3位。検索語「obsidian iphone」×/obsidian/ は同じスナップショットで 119表示・10.1位、2026-12-07 では 2表示・18.5位。"
       },
-      "target_metric": "ctr",
+      "target_metric": "impressions",
       "decision": null,
       "evaluated_at": null,
       "control": {
         "kind": "pre_post",
-        "note": "同じURLの公開済み28日窓と、公開日の翌日以降で最初に全日が揃う週次28日窓を比較。末日から3日以上待つ。対照群なし。",
-        "confounders": "年末年始、順位・クエリ構成・検索結果の変化、関連記事の同時更新、翻訳の影響を分離できない。料金の基準期間には11月27日の改稿も含む。"
+        "note": "日本語の /obsidian/ の変更前28日と変更後28日を比べる。ホールドアウトは無い。",
+        "confounders": "同じ PR で8言語の生成ハブの見出し、5言語（簡体字・繁体字・韓国語・ポルトガル語・アラビア語）のトップの title、/obsidian/templates/ からのリンクも変わる。検索アルゴリズムの更新、/blog/obsidian-iphone-memo など同じ検索語に出る他ページの変化と分離できない。単独では因果を主張しない。また同じ日（2026-12-12 日本時間）に #2563 で /obsidian/ の title が「ObsidianにiPhoneからメモを送る方法 — 自動追記（プラグイン不要）」から「iPhoneからObsidianへ音声入力でメモを追記｜プラグイン不要のシンプルメモ」に変わっており、前後差は title と見出しの合算として読む。"
       },
       "min_sample": {
         "metric": "impressions",
-        "threshold": 2500,
-        "rationale": "変更前の約半数を下回る露出では比較しないための下限。統計的検出力の保証ではない。"
+        "threshold": 30,
+        "rationale": "変更前の窓が99表示なので、変更後28日で30表示に届かなければ前後差を読まない。"
       },
+      "stop_conditions": [
+        "このページの title・description・H1・本文に、この実験以外の変更が入った → notes に記録し、前後差をこの実験の効果と読まない",
+        "同じページで別の実験が始まった → 先に始まったほうを優先し、後を cancelled にする"
+      ],
       "measurement_scope": {
         "kind": "page",
-        "page": "/obsidian/pricing/"
+        "page": "/obsidian/"
       },
-      "decision_rule": "最低表示数を満たし、平均順位の変化が1位以内で、CTRが0.30ポイント以上上がりクリック数も増えれば維持候補。0.30ポイント以上下がりクリック数も減れば再編集候補。その他・欠測・検索意図の大幅な変化は判定保留。単独の因果とはしない。",
       "guardrails": [
-        "公式資料に合う情報を保つ。ストア宛先と計測を維持し、GA4の遷移は参考に限る。AI引用・インストールの増加とは読まない。"
+        "description・CTA・計測・デザインの構成は変えない。title はこの実験では触らない（#2563 の変更をそのまま残す）。足すのは H1 の小さな見出し行、H2 の補足行2つ、定義文1つだけ。",
+        "英語の /en/obsidian/ は手書きで、2026-11-14 のオーナー判断（英語の書き直しを止める）により変えない。生成8言語は日本語の原文に追従する。"
       ],
-      "stop_conditions": [
-        "誤案内やリンク切れがあれば即時修正し、当初の比較を中断する。",
-        "同一URLの再改稿・計測定義変更は記録し、交絡を除けなければ判定を保留する。"
-      ],
+      "decision_rule": "変更後28日（反映日の翌日以降で最初に揃う窓）の /obsidian/（日本語）の表示を 99 と比べる。300 以上なら keep（見出しを戻した後に表示が戻った、と記述的に読む）。150 未満なら「戻っていない」として、title の見直しと作り直し前の H2 構成への完全な戻しをオーナーに諮る。150〜299 は inconclusive。検索語「obsidian iphone」の行と順位を併記する。",
       "notes": [
-        "公開依頼による編集。開始日は検索データの日付（太平洋時間）。日本時間の12月12日と区別する。言語を合算しない。 基準窓の後、今回の公開前に #2563 が検索タイトルを更新した。before.title はその更新後のもの。前後差に両方の変更が含まれるため、個別の効果は判定しない。"
+        "2026-12-11: 登録。基準値は登録の時点で測ってあり、後から書き換えない。",
+        "2026-12-12: オーナーの指示（PR作成・マージ・本番反映）で公開。開始日は他の実験と同じく検索データの日付（太平洋時間）。同日に #2563 の title 変更が入ったため、stop_conditions の1つ目に当たる。前後差はこの見出し変更単独の効果とは読まない。"
       ]
     },
     {
@@ -3906,6 +3965,58 @@
       "measurement_scope": {
         "kind": "page",
         "page": "/obsidian/getting-started/"
+      },
+      "decision_rule": "最低表示数を満たし、平均順位の変化が1位以内で、CTRが0.30ポイント以上上がりクリック数も増えれば維持候補。0.30ポイント以上下がりクリック数も減れば再編集候補。その他・欠測・検索意図の大幅な変化は判定保留。単独の因果とはしない。",
+      "guardrails": [
+        "公式資料に合う情報を保つ。ストア宛先と計測を維持し、GA4の遷移は参考に限る。AI引用・インストールの増加とは読まない。"
+      ],
+      "stop_conditions": [
+        "誤案内やリンク切れがあれば即時修正し、当初の比較を中断する。",
+        "同一URLの再改稿・計測定義変更は記録し、交絡を除けなければ判定を保留する。"
+      ],
+      "notes": [
+        "公開依頼による編集。開始日は検索データの日付（太平洋時間）。日本時間の12月12日と区別する。言語を合算しない。 基準窓の後、今回の公開前に #2563 が検索タイトルを更新した。before.title はその更新後のもの。前後差に両方の変更が含まれるため、個別の効果は判定しない。"
+      ]
+    },
+    {
+      "id": "intent-2026-12-12-obsidian-pricing",
+      "page": "/obsidian/pricing/",
+      "type": "content_rewrite",
+      "hypothesis": "本体の無料範囲を題の先頭で示し、公式同期の月払いと年払いを区別する。一般の料金検索とSyncを比較する人のどちらも、読む前に目的に合うか判断できればCTRが上がる。",
+      "source": {
+        "pr": null,
+        "commit": null
+      },
+      "started_at": "2026-12-11",
+      "evaluation_at": "2027-01-13",
+      "status": "running",
+      "before": {
+        "title": "Obsidian Syncの料金比較｜本体の無料範囲とStandard・Plusの違い"
+      },
+      "baseline": {
+        "clicks": 37,
+        "impressions": 5014,
+        "position": 7.55364978061428,
+        "ctr": 0.007379337854008776,
+        "window": "2026-11-08..2026-12-05",
+        "source": "growth/data/gsc/2026-12-07/pages.json（BigQuery、WEB、当該URL、全端末・全地域）"
+      },
+      "target_metric": "ctr",
+      "decision": null,
+      "evaluated_at": null,
+      "control": {
+        "kind": "pre_post",
+        "note": "同じURLの公開済み28日窓と、公開日の翌日以降で最初に全日が揃う週次28日窓を比較。末日から3日以上待つ。対照群なし。",
+        "confounders": "年末年始、順位・クエリ構成・検索結果の変化、関連記事の同時更新、翻訳の影響を分離できない。料金の基準期間には11月27日の改稿も含む。"
+      },
+      "min_sample": {
+        "metric": "impressions",
+        "threshold": 2500,
+        "rationale": "変更前の約半数を下回る露出では比較しないための下限。統計的検出力の保証ではない。"
+      },
+      "measurement_scope": {
+        "kind": "page",
+        "page": "/obsidian/pricing/"
       },
       "decision_rule": "最低表示数を満たし、平均順位の変化が1位以内で、CTRが0.30ポイント以上上がりクリック数も増えれば維持候補。0.30ポイント以上下がりクリック数も減れば再編集候補。その他・欠測・検索意図の大幅な変化は判定保留。単独の因果とはしない。",
       "guardrails": [
@@ -4021,64 +4132,6 @@
       ],
       "notes": [
         "公開依頼による編集。開始日は検索データの日付（太平洋時間）。日本時間の12月12日と区別する。言語を合算しない。 基準窓の後、今回の公開前に #2563 が検索タイトルを更新した。before.title はその更新後のもの。前後差に両方の変更が含まれるため、個別の効果は判定しない。"
-      ]
-    },
-    {
-      "id": "heading-2026-12-11-obsidian-hub-keywords",
-      "page": "/obsidian/",
-      "type": "heading_restore",
-      "hypothesis": "2026-10-05 の作り直し（#1994）で、H1 が「iPhoneのメモを、自動でObsidianへ。」から「話すと、保管庫に届いている。」に変わり、H2 からも iPhone・Obsidian・設定手順・よくある質問の語が消えた。title は 9月から変わっていない。日本語の /obsidian/ の表示は 28日あたり 1,117（〜2026-09-20 の窓）から 99（2026-11-08..12-05）へ落ち、主力の検索語「obsidian iphone」は 119表示・10.1位から 2表示・18.5位になった。デザインと文言を残したまま、H1 に小さな見出し行（iPhoneのメモをObsidianへ自動で追記するアプリ）、設定手順と FAQ の H2 に補足行、比較の節に定義文を足せば、iPhone×Obsidian 系の表示が戻るかを見る。時期の一致は原因の証明ではない（同じ時期に検索の更新や他ページの変更がある）。",
-      "source": {
-        "pr": null,
-        "commit": null
-      },
-      "started_at": "2026-12-11",
-      "evaluation_at": "2027-01-13",
-      "status": "running",
-      "before": {
-        "h1": "話すと、保管庫に届いている。"
-      },
-      "after": {
-        "h1": "iPhoneのメモをObsidianへ自動で追記するアプリ ＋ 話すと、保管庫に届いている。"
-      },
-      "baseline": {
-        "clicks": 5,
-        "impressions": 99,
-        "ctr": 0.0505,
-        "position": 9.9,
-        "window": "2026-11-08..2026-12-05",
-        "source": "growth/data/gsc/2026-12-07 (pages.json) の /obsidian/ の行",
-        "note": "作り直し前の水準の参考: growth/data/gsc/2026-09-21 の /obsidian/ は 1,117表示・29クリック・8.3位。検索語「obsidian iphone」×/obsidian/ は同じスナップショットで 119表示・10.1位、2026-12-07 では 2表示・18.5位。"
-      },
-      "target_metric": "impressions",
-      "decision": null,
-      "evaluated_at": null,
-      "control": {
-        "kind": "pre_post",
-        "note": "日本語の /obsidian/ の変更前28日と変更後28日を比べる。ホールドアウトは無い。",
-        "confounders": "同じ PR で8言語の生成ハブの見出し、5言語（簡体字・繁体字・韓国語・ポルトガル語・アラビア語）のトップの title、/obsidian/templates/ からのリンクも変わる。検索アルゴリズムの更新、/blog/obsidian-iphone-memo など同じ検索語に出る他ページの変化と分離できない。単独では因果を主張しない。また同じ日（2026-12-12 日本時間）に #2563 で /obsidian/ の title が「ObsidianにiPhoneからメモを送る方法 — 自動追記（プラグイン不要）」から「iPhoneからObsidianへ音声入力でメモを追記｜プラグイン不要のシンプルメモ」に変わっており、前後差は title と見出しの合算として読む。"
-      },
-      "min_sample": {
-        "metric": "impressions",
-        "threshold": 30,
-        "rationale": "変更前の窓が99表示なので、変更後28日で30表示に届かなければ前後差を読まない。"
-      },
-      "stop_conditions": [
-        "このページの title・description・H1・本文に、この実験以外の変更が入った → notes に記録し、前後差をこの実験の効果と読まない",
-        "同じページで別の実験が始まった → 先に始まったほうを優先し、後を cancelled にする"
-      ],
-      "measurement_scope": {
-        "kind": "page",
-        "page": "/obsidian/"
-      },
-      "guardrails": [
-        "description・CTA・計測・デザインの構成は変えない。title はこの実験では触らない（#2563 の変更をそのまま残す）。足すのは H1 の小さな見出し行、H2 の補足行2つ、定義文1つだけ。",
-        "英語の /en/obsidian/ は手書きで、2026-11-14 のオーナー判断（英語の書き直しを止める）により変えない。生成8言語は日本語の原文に追従する。"
-      ],
-      "decision_rule": "変更後28日（反映日の翌日以降で最初に揃う窓）の /obsidian/（日本語）の表示を 99 と比べる。300 以上なら keep（見出しを戻した後に表示が戻った、と記述的に読む）。150 未満なら「戻っていない」として、title の見直しと作り直し前の H2 構成への完全な戻しをオーナーに諮る。150〜299 は inconclusive。検索語「obsidian iphone」の行と順位を併記する。",
-      "notes": [
-        "2026-12-11: 登録。基準値は登録の時点で測ってあり、後から書き換えない。",
-        "2026-12-12: オーナーの指示（PR作成・マージ・本番反映）で公開。開始日は他の実験と同じく検索データの日付（太平洋時間）。同日に #2563 の title 変更が入ったため、stop_conditions の1つ目に当たる。前後差はこの見出し変更単独の効果とは読まない。"
       ]
     }
   ],
