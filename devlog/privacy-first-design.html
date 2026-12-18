@@ -675,7 +675,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
           <h2 id="reading-06">6. メモ本文の保護と外部SDKの役割</h2>
           <p>iOSアプリ内では、メモ本文の暗号化にCryptoKit、鍵保管にKeychain、本文の送信にURLSessionを使う。Network.frameworkは接続状態の監視、BackgroundTasksはバックグラウンド送信のスケジューリングを担う。</p>
-          <p>一方、アプリは外部SDKも使う。GoogleSignInとFirebase Authenticationは、Googleアカウントによる任意のメール自動入力と確認に使う（Firebase AuthenticationはSign in with Appleにも使う）。Firebase App Checkは起動時に初期化し、バックエンドAPIへの送信に不正利用対策のトークンを付ける。AppsFlyer SDKは、App Storeで公開中の5.9.35には含まれていない。5.9.32までの版は、版と設定により、AppsFlyerを獲得・利用解析に使い、自社解析と共通のインストール識別子を設定することがある。</p>
+          <p>一方、アプリは外部SDKも使う。GoogleSignInとFirebase Authenticationは、Googleアカウントによる任意のメール自動入力と確認に使う（Firebase AuthenticationはSign in with Appleにも使う）。Firebase App Checkは起動時に初期化し、バックエンドAPIへの送信に不正利用対策のトークンを付ける。AppsFlyer SDKは、5.9.35以降の版には含まれていない。5.9.32までの版は、版と設定により、AppsFlyerを獲得・利用解析に使い、自社解析と共通のインストール識別子を設定することがある。</p>
           <p>メモ本文をイベント項目に含めない設計でも、識別子や送信記録の関連付けは残る。SDKを含む利用解析の範囲は、本文の暗号化とは別に確認する必要がある。項目と用途は<a href="/privacy#technical">プライバシーポリシー</a>で説明している。</p>
 
           <h2 id="reading-07">7. 保護の範囲を明示する</h2>

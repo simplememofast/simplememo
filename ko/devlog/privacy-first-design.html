@@ -744,7 +744,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
           <h2 id="reading-06">6. 메모 본문의 보호와 외부 SDK의 역할</h2>
           <p>iOS 앱 내에서는 메모 본문 암호화에 CryptoKit을 사용하고, 키 보관에는 Keychain을 사용하며, 본문 전송에는 URLSession을 사용합니다. Network.framework은 연결 상태를 모니터링하고, BackgroundTasks는 백그라운드 전송 스케줄링을 담당합니다.</p>
-          <p>한편, 앱은 외부 SDK도 사용합니다. GoogleSignIn과 Firebase Authentication은 Google 계정을 이용한 선택적인 이메일 자동 입력과 확인에 사용합니다(Firebase Authentication은 Sign in with Apple에도 사용합니다). Firebase App Check는 앱 실행 시 초기화되며, 백엔드 API로 보내는 요청에 부정 이용 방지 토큰을 붙입니다. AppsFlyer SDK는 App Store에서 공개 중인 5.9.35 버전에는 포함되어 있지 않습니다. 5.9.32까지의 버전은 버전과 설정에 따라 AppsFlyer를 획득·이용 분석에 사용하고, 자체 분석과 공통된 설치 식별자를 설정하는 경우가 있습니다.</p>
+          <p>한편, 앱은 외부 SDK도 사용합니다. GoogleSignIn과 Firebase Authentication은 Google 계정을 이용한 선택적인 이메일 자동 입력과 확인에 사용합니다(Firebase Authentication은 Sign in with Apple에도 사용합니다). Firebase App Check는 앱 실행 시 초기화되며, 백엔드 API로 보내는 요청에 부정 이용 방지 토큰을 붙입니다. AppsFlyer SDK는 5.9.35 이후 버전에는 포함되어 있지 않습니다. 5.9.32까지의 버전은 버전과 설정에 따라 AppsFlyer를 획득·이용 분석에 사용하고, 자체 분석과 공통된 설치 식별자를 설정하는 경우가 있습니다.</p>
           <p>메모 본문을 이벤트 항목에 포함하지 않는 설계라도 식별자와 전송 기록의 연관이 남아 있습니다. SDK를 포함한 사용 분석 범위는 본문의 암호화와 별도로 확인해야 합니다. 항목과 용도는 <a href="/ko/privacy#technical">개인정보 처리방침</a>에 설명되어 있습니다.</p>
 
           <h2 id="reading-07">7. 보호 범위를 명시한다</h2>

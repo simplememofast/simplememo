@@ -744,7 +744,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
           <h2 id="reading-06">6。 備忘錄正文的保護和外部SDK的作用</h2>
           <p>iOS在應用內，備忘錄正文的加密使用CryptoKit，鑰匙保管使用Keychain，正文的傳送使用URLSession。 Network.framework負責監視連線狀態，BackgroundTasks負責後臺傳送的排程。</p>
-          <p>另一方面，App 也使用外部 SDK。GoogleSignIn 與 Firebase Authentication 用於以 Google 帳戶自動填入並確認電子郵件地址的選用功能（Firebase Authentication 也用於 Sign in with Apple）。Firebase App Check 會在啟動時初始化，並在傳送到後端 API 的請求中附加防止不當使用的權杖。目前在 App Store 上架的 5.9.35 版不包含 AppsFlyer SDK。5.9.32 及更早的版本，視版本與設定而定，可能會將 AppsFlyer 用於獲客與使用分析，並設定與自有分析共用的安裝識別碼。</p>
+          <p>另一方面，App 也使用外部 SDK。GoogleSignIn 與 Firebase Authentication 用於以 Google 帳戶自動填入並確認電子郵件地址的選用功能（Firebase Authentication 也用於 Sign in with Apple）。Firebase App Check 會在啟動時初始化，並在傳送到後端 API 的請求中附加防止不當使用的權杖。5.9.35 及以後的版本不包含 AppsFlyer SDK。5.9.32 及更早的版本，視版本與設定而定，可能會將 AppsFlyer 用於獲客與使用分析，並設定與自有分析共用的安裝識別碼。</p>
           <p>即使設計不將備忘錄正文納入事件專案，也會保留識別符號和傳送記錄的關聯。 包括SDK在內的使用分析範圍，需要與本文的加密分開確認。 專案和用途在<a href="/zh-Hant/privacy#technical">隱私政策</a>中進行了說明。</p>
 
           <h2 id="reading-07">7。 明確保護範圍</h2>
