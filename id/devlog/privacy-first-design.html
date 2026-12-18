@@ -60,7 +60,7 @@
   "url": "https://simplememofast.com/id/devlog/privacy-first-design",
   "inLanguage": "id",
   "datePublished": "2026-02-13",
-  "dateModified": "2026-11-28",
+  "dateModified": "2026-12-18",
   "author": {
     "@type": "Person",
     "@id": "https://simplememofast.com/about/#person",
@@ -691,7 +691,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
 
       <div class="article-meta">
-        <span>Diterbitkan 13 Februari 2026 ・ Pembaruan penjelasan tentang perlindungan dan analisis penggunaan: 6 September 2026 ・ Koreksi FAQ tentang penyimpanan dan analisis penggunaan, serta teks artikel: 28 November 2026</span>
+        <span>Diterbitkan 13 Februari 2026 ・ Pembaruan penjelasan tentang perlindungan dan analisis penggunaan: 6 September 2026 ・ Koreksi FAQ tentang penyimpanan dan analisis penggunaan, serta teks artikel: 28 November 2026 ・ Penambahan jumlah 3 layar pertama (sejak 5.9.46): 18 Desember 2026</span>
 
       </div>
 
@@ -733,7 +733,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>Keluaran log dari <code>PerformanceLogger</code> dikelilingi oleh <code>#if DEBUG</code>. Dalam build di mana DEBUG tidak ditentukan, pemrosesan keluaran log dari logger ini tidak disertakan.</p>
           <p><code>logError</code> pencatat ini mencatat jenisnya, bukan pernyataan terperinci dari kesalahan tersebut. Misalnya, gunakan tipe <code>URLError</code> dan jangan lepaskan <code>localizedDescription</code> apa adanya, yang mungkin berisi jalur file dan input pengguna.</p>
           <p>Di sisi lain, ini bukan mekanisme yang secara otomatis membahayakan semua nama acara dan string tambahan yang diteruskan ke <code>logEvent</code>. Penting untuk tidak memberikan alamat email, badan memo, atau informasi otentikasi kepada penelepon.</p>
-          <p><strong>Penjelasan ini tidak kami perluas menjadi jaminan “nol log” untuk aplikasi, SDK eksternal, dan OS secara keseluruhan.</strong> Pada versi 5.9.32 dan sebelumnya, pengiriman peristiwa penggunaan pihak pertama dan AppsFlyer dapat berjalan sebagai mekanisme terpisah, bergantung pada versi dan pengaturannya. Versi 5.9.35 yang saat ini tersedia di App Store tidak mengirim peristiwa penggunaan pihak pertama maupun analisis status langganan, dan tidak menyertakan AppsFlyer SDK (terkait analisis, yang dikirimnya hanyalah permintaan untuk menghapus data analisis sebelumnya dan mengakhiri masa berlakunya). Cakupan data yang dikumpulkan dijelaskan dalam FAQ analisis penggunaan di artikel ini dan <a href="/id/privacy#technical">kebijakan privasi</a>.</p>
+          <p><strong>Penjelasan ini tidak kami perluas menjadi jaminan “nol log” untuk aplikasi, SDK eksternal, dan OS secara keseluruhan.</strong> Pada versi 5.9.32 dan sebelumnya, pengiriman peristiwa penggunaan pihak pertama dan AppsFlyer dapat berjalan sebagai mekanisme terpisah, bergantung pada versi dan pengaturannya. Versi 5.9.35 hingga 5.9.45 tidak mengirim peristiwa penggunaan pihak pertama maupun analisis status langganan, dan tidak menyertakan AppsFlyer SDK (terkait analisis, yang dikirimnya hanyalah permintaan untuk menghapus data analisis sebelumnya dan mengakhiri masa berlakunya). Mulai versi 5.9.46, hanya perangkat yang baru memasang aplikasi dari App Store Jepang yang, selama 3 hari setelah aplikasi pertama kali dibuka, mengirim jumlah yang tidak membedakan perangkat atau orang tentang sejauh mana 3 layar pertama dilalui dan apakah “To” (Penerima) di Pengaturan dibuka (termasuk pengiriman ulang, dalam 4 hari; <a href="/id/privacy#app-transmission">kebijakan privasi bagian 17</a>). Cakupan data yang dikumpulkan dijelaskan dalam FAQ analisis penggunaan di artikel ini dan <a href="/id/privacy#technical">kebijakan privasi</a>.</p>
 
           <h2 id="reading-05">5. AES-GCM Enkripsi Outbox Jangkauan Perlindungan</h2>
           <p>Memo yang menunggu untuk dikirim dikelola dalam antrian yang disebut Outbox di terminal. Saat menyimpan, gunakan CryptoKit Apple untuk mengenkripsi dengan AES-GCM. Kunci enkripsi baru dihasilkan dengan bit 256.</p>
@@ -748,7 +748,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>Meskipun desainnya tidak menyertakan badan memo dalam item acara, asosiasi pengidentifikasi dan catatan transmisi tetap ada. Ruang lingkup analisis penggunaan, termasuk SDK, perlu dikonfirmasi secara terpisah dari enkripsi teks. Item dan penggunaan dijelaskan dalam <a href="/id/privacy#technical"> Kebijakan Privasi</a>.</p>
 
           <h2 id="reading-07">7. Tentukan cakupan perlindungan</h2>
-          <p>Enkripsi di perangkat, penanganan cache komunikasi, dan analisis penggunaan masing-masing memiliki peran yang berbeda. Meskipun ada enkripsi Outbox dan ephemeral URLSession, hal itu saja tidak menghilangkan pengumpulan peristiwa penggunaan (pengiriman peristiwa penggunaan kami hentikan secara terpisah di versi 5.9.35).</p>
+          <p>Enkripsi di perangkat, penanganan cache komunikasi, dan analisis penggunaan masing-masing memiliki peran yang berbeda. Meskipun ada enkripsi Outbox dan ephemeral URLSession, hal itu saja tidak menghilangkan pengumpulan peristiwa penggunaan (pengiriman peristiwa penggunaan kami hentikan secara terpisah di versi 5.9.35; jumlah 3 layar pertama yang dikirim sejak versi 5.9.46 adalah mekanisme terpisah tanpa pengenal).</p>
           <p>Hargai kemampuan untuk meninggalkan catatan dengan cepat dan kemampuan untuk memahami informasi yang Anda peroleh. Jelaskan tujuan, pengidentifikasi, dan cakupan asosiasi analisis penggunaan, dan tinjau sesuai dengan perubahan di aplikasi.</p>
 
           <!-- FAQ Section -->
@@ -772,7 +772,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
             <div class="faq-item">
               <div class="faq-item__question">Q. Apakah ada analisis atau pelacakan?</div>
-              <div class="faq-item__answer">Tergantung pada versi aplikasi. Aplikasi hingga versi 5.9.32 dapat mengirim peristiwa penggunaan pihak pertama atau menggunakan AppsFlyer SDK, bergantung pada versi dan pengaturannya (bagian 1(E) kebijakan privasi). Versi 5.8.17, yang diperiksa dalam artikel ini pada tanggal 6 September 2026, menggunakan keduanya, dan pengenal instalasi yang sama dengan analisis pihak pertama juga ditetapkan sebagai Customer User ID AppsFlyer. Data peristiwa yang ditetapkan aplikasi tidak secara langsung memuat alamat email, isi catatan, atau kode verifikasi, tetapi ID pengiriman dalam analisis pihak pertama tertaut ke hash alamat email penerima, sehingga informasi ini tidak sepenuhnya anonim. Catatan rilis di App Store untuk versi 5.9.35 mengumumkan berakhirnya analisis penggunaan dan langganan opsional. Untuk penanganan saat ini, lihat <a href="/id/privacy#technical">Langkah-langkah teknis untuk kebijakan privasi</a>.</div>
+              <div class="faq-item__answer">Tergantung pada versi aplikasi. Aplikasi hingga versi 5.9.32 dapat mengirim peristiwa penggunaan pihak pertama atau menggunakan AppsFlyer SDK, bergantung pada versi dan pengaturannya (bagian 1(E) kebijakan privasi). Versi 5.8.17, yang diperiksa dalam artikel ini pada tanggal 6 September 2026, menggunakan keduanya, dan pengenal instalasi yang sama dengan analisis pihak pertama juga ditetapkan sebagai Customer User ID AppsFlyer. Data peristiwa yang ditetapkan aplikasi tidak secara langsung memuat alamat email, isi catatan, atau kode verifikasi, tetapi ID pengiriman dalam analisis pihak pertama tertaut ke hash alamat email penerima, sehingga informasi ini tidak sepenuhnya anonim. Catatan rilis di App Store untuk versi 5.9.35 mengumumkan berakhirnya analisis penggunaan dan langganan opsional. Versi 5.9.35 hingga 5.9.45 tidak mengirim analisis penggunaan. Mulai versi 5.9.46, hanya perangkat yang baru memasang aplikasi dari App Store Jepang yang mengirim jumlah 3 layar pertama tanpa pengenal (<a href="/id/privacy#app-transmission">kebijakan privasi bagian 17</a>). Untuk penanganan saat ini, lihat <a href="/id/privacy#technical">Langkah-langkah teknis untuk kebijakan privasi</a>.</div>
             </div>
 
             <div class="faq-item">

@@ -60,7 +60,7 @@
   "url": "https://simplememofast.com/es/devlog/privacy-first-design",
   "inLanguage": "es",
   "datePublished": "2026-02-13",
-  "dateModified": "2026-11-28",
+  "dateModified": "2026-12-18",
   "author": {
     "@type": "Person",
     "@id": "https://simplememofast.com/about/#person",
@@ -691,7 +691,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
 
       <div class="article-meta">
-        <span>Publicado: 2026-2-13 · Explicación sobre protección y análisis de uso actualizada: 2026-9-6 · Preguntas frecuentes sobre almacenamiento y análisis de uso, y texto del artículo, corregidos: 2026-11-28</span>
+        <span>Publicado: 2026-2-13 · Explicación sobre protección y análisis de uso actualizada: 2026-9-6 · Preguntas frecuentes sobre almacenamiento y análisis de uso, y texto del artículo, corregidos: 2026-11-28 · Recuentos de las primeras 3 pantallas (desde la 5.9.46) añadidos: 2026-12-18</span>
 
       </div>
 
@@ -733,7 +733,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>La salida de registro de <code>PerformanceLogger</code> está rodeada por <code>#if DEBUG</code>. En las compilaciones donde DEBUG no está definido, el procesamiento de salida de registro de este registrador no está incluido.</p>
           <p>El <code>logError</code> de este registrador registra el tipo en lugar de los detalles del error. Por ejemplo, use el tipo <code>URLError</code> y no libere <code>localizedDescription</code> tal cual, que puede contener rutas de archivo y entrada de usuario.</p>
           <p>Por otro lado, no es un mecanismo que automáticamente hace inofensivos todos los nombres de eventos y cadenas adicionales pasadas a <code>logEvent</code>. Es necesario no pasar la dirección de correo electrónico, el cuerpo de la nota o la información de autenticación a la que llama.</p>
-          <p><strong>Esta explicación no se extiende a una garantía de «cero registros» para el conjunto de la app, los SDK externos y el sistema operativo.</strong> En las versiones hasta la 5.9.32 inclusive, el envío de eventos de uso propios y AppsFlyer pueden funcionar como mecanismos independientes, según la versión y los ajustes. La versión 5.9.35, disponible actualmente en el App Store, no envía eventos de uso propios ni el análisis del estado de suscripción, y tampoco incluye el AppsFlyer SDK (lo único que envía en relación con el análisis son solicitudes para eliminar y dar por caducados los datos de análisis anteriores). El alcance de la recopilación se explica en las preguntas frecuentes sobre el análisis de uso de este artículo y en la <a href="/es/privacy#technical">política de privacidad</a>.</p>
+          <p><strong>Esta explicación no se extiende a una garantía de «cero registros» para el conjunto de la app, los SDK externos y el sistema operativo.</strong> En las versiones hasta la 5.9.32 inclusive, el envío de eventos de uso propios y AppsFlyer pueden funcionar como mecanismos independientes, según la versión y los ajustes. Las versiones de la 5.9.35 a la 5.9.45 no envían eventos de uso propios ni el análisis del estado de suscripción, y tampoco incluyen el AppsFlyer SDK (lo único que envían en relación con el análisis son solicitudes para eliminar y dar por caducados los datos de análisis anteriores). Desde la versión 5.9.46, solo los dispositivos que instalan la app por primera vez desde el App Store de Japón envían, durante los 3 días siguientes a la primera apertura, recuentos que no distinguen dispositivos ni personas sobre hasta dónde se avanzó en las primeras 3 pantallas y si se abrió “Para” en Ajustes (con los reenvíos, dentro de 4 días; <a href="/es/privacy#app-transmission">política de privacidad, sección 17</a>). El alcance de la recopilación se explica en las preguntas frecuentes sobre el análisis de uso de este artículo y en la <a href="/es/privacy#technical">política de privacidad</a>.</p>
 
           <h2 id="reading-05">5. Alcance de la protección de Outbox con cifrado AES-GCM</h2>
           <p>Las notas que esperan ser enviadas se gestionan en la cola llamada Outbox en la terminal. Al guardar, use CryptoKit de Apple para cifrar con AES-GCM. La nueva clave de cifrado se genera con 256 bits.</p>
@@ -748,7 +748,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>Incluso si el diseño no incluye el cuerpo de la nota en el elemento del evento, la asociación de identificadores y registros de transmisión permanece. El alcance del análisis de uso, incluido el SDK, debe confirmarse por separado del cifrado del texto. Los artículos y usos se describen en <a href="/es/privacy#technical"> Política de privacidad</a>.</p>
 
           <h2 id="reading-07">7 Especifique el alcance de la protección</h2>
-          <p>El cifrado en el dispositivo, la gestión de la caché de red y el análisis de uso cumplen funciones distintas. El cifrado de la Outbox y la ephemeral URLSession no eliminan por sí solos la recopilación de eventos de uso (el envío de eventos de uso se detuvo por separado en la versión 5.9.35).</p>
+          <p>El cifrado en el dispositivo, la gestión de la caché de red y el análisis de uso cumplen funciones distintas. El cifrado de la Outbox y la ephemeral URLSession no eliminan por sí solos la recopilación de eventos de uso (el envío de eventos de uso se detuvo por separado en la versión 5.9.35; los recuentos de las primeras 3 pantallas que se envían desde la versión 5.9.46 son un mecanismo distinto, sin identificadores).</p>
           <p>Valora tanto poder dejar notas rápidamente como poder entender la información que se va a adquirir. Explica el destino, el identificador y el alcance de la asociación del análisis de uso, y revísalo de acuerdo con los cambios en la aplicación.</p>
 
           <!-- FAQ Section -->
@@ -772,7 +772,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
             <div class="faq-item">
               <div class="faq-item__question">Q. ¿Hay algún análisis o seguimiento?</div>
-              <div class="faq-item__answer">Depende de la versión de la app. Las versiones hasta la 5.9.32 pueden, según la versión y los ajustes, enviar eventos de uso propios o usar el SDK de AppsFlyer (política de privacidad, sección 1(E)). La versión 5.8.17, comprobada en este artículo el 6 de septiembre de 2026, hacía ambas cosas y también asignaba como Customer User ID de AppsFlyer el mismo identificador de instalación que usaba el análisis propio. Los campos de evento que establece la app no incluyen directamente direcciones de correo electrónico, el texto de las notas ni códigos de verificación, pero el ID de envío del análisis propio está vinculado al hash de la dirección de correo del destinatario, por lo que no se trata de información completamente anónima. Las notas de la versión 5.9.35 en App Store anuncian el fin de los análisis opcionales de uso y suscripción. El tratamiento actual se explica en <a href="/es/privacy#technical">Medidas técnicas para la política de privacidad</a>.</div>
+              <div class="faq-item__answer">Depende de la versión de la app. Las versiones hasta la 5.9.32 pueden, según la versión y los ajustes, enviar eventos de uso propios o usar el SDK de AppsFlyer (política de privacidad, sección 1(E)). La versión 5.8.17, comprobada en este artículo el 6 de septiembre de 2026, hacía ambas cosas y también asignaba como Customer User ID de AppsFlyer el mismo identificador de instalación que usaba el análisis propio. Los campos de evento que establece la app no incluyen directamente direcciones de correo electrónico, el texto de las notas ni códigos de verificación, pero el ID de envío del análisis propio está vinculado al hash de la dirección de correo del destinatario, por lo que no se trata de información completamente anónima. Las notas de la versión 5.9.35 en App Store anuncian el fin de los análisis opcionales de uso y suscripción. Las versiones de la 5.9.35 a la 5.9.45 no envían análisis de uso. Desde la versión 5.9.46, solo los dispositivos que instalan la app por primera vez desde el App Store de Japón envían, sin identificadores, recuentos de las primeras 3 pantallas (<a href="/es/privacy#app-transmission">política de privacidad, sección 17</a>). El tratamiento actual se explica en <a href="/es/privacy#technical">Medidas técnicas para la política de privacidad</a>.</div>
             </div>
 
             <div class="faq-item">

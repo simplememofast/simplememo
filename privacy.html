@@ -110,6 +110,8 @@ body::after{content:'';position:fixed;inset:0;background-image:radial-gradient(r
 .page-content__body p{margin-bottom:18px}
 .page-content__body ul{margin:14px 0 18px 22px}
 .page-content__body li{margin-bottom:10px}
+.page-content__body a{color:var(--accent);text-decoration:none;transition:opacity var(--transition)}
+.page-content__body a:hover{opacity:0.8;text-decoration:underline}
 .page-content__date{font-size:0.875rem;color:var(--text-muted);margin-bottom:28px;text-align:center}
 @media (min-width:768px){.container{max-width:700px;padding:0 40px}
 }
@@ -136,6 +138,7 @@ body::after{content:'';position:fixed;inset:0;background-image:radial-gradient(r
 ::selection{background:rgba(77,163,255,0.35);color:#fff}
 p,li,dd,dt,td,th,blockquote,figcaption,.hero__subtitle,.entity-definition__text,.step__description,.feature-card__description,.faq-item__answer p,.faq-answer,.faq-answer p,.faq-summary,.page-content__body,.page-content__body p,.page-content__body li,.pricing-notes,.pricing-card__name,.pricing-card__limit,.footer__link,.footer__copyright,.lang-toggle__btn,.contact-info__label,.faq-preview .faq-summary,.faq-preview .faq-answer,.lp-hero__sub,.lp-hero__note,.reason-card__desc,.cta-box__desc,.tldr p,.spec-list,.spec-list dd,.compare-table th,.compare-table td,.lp-section__lead{font-weight:400;text-shadow:none}
 strong,b{font-weight:700;text-shadow:none}
+.entity-definition__text a,.page-content__body a,.faq-answer a,.faq-preview-cta a,.contact-info__email,.lang-dropdown__menu a.active,[style*="color:var(--accent)"],[style*="color:var(--accent)"]{font-weight:700;text-shadow:none}
 @keyframes heroRise{from{transform:translateY(28px)}to{transform:translateY(0)}}
 .nav-cta-mobile{display:none}
 @media (max-width:768px){.global-nav__cta{display:none!important}
@@ -334,6 +337,8 @@ body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5f
 .capture-editorial main *,.capture-home main *{box-sizing:border-box}
 .capture-editorial main{padding:0 0 64px}
 .capture-editorial main>.container{max-width:1160px;padding:0 28px}
+.capture-editorial main a:not(.app-store-badge):not(.ce-route){text-underline-offset:.22em;text-decoration-thickness:1px}
+.capture-editorial main :is(a,summary,button,[tabindex]):focus-visible,.capture-home main :is(a,summary,button,[tabindex]):focus-visible{outline:3px solid #e3d8ff;outline-offset:5px;border-radius:5px}
 .capture-editorial main :is(h2,h3,[id]),.capture-home main [id]{scroll-margin-top:90px}
 .capture-editorial main :is(.lp-hero__title,.page-content__title){font-size:clamp(36px,4vw,56px);font-weight:900;line-height:1.22;letter-spacing:-.035em;color:#fff;background:none;-webkit-text-fill-color:currentColor;margin:0 0 24px;text-wrap:pretty;overflow-wrap:anywhere;text-align:left}
 @media(max-width:800px){.capture-editorial main>.container{padding:0 20px}
@@ -351,6 +356,7 @@ body.capture-editorial::after,body.capture-home::after{opacity:.45}
   --reading-panel:#0d0e14; --reading-line:rgba(255,255,255,.14);
 }
 .capture-full main { color:var(--reading-ink); }
+.capture-full main :is(button,summary,a,[tabindex]):focus-visible { outline:3px solid #d8caff; outline-offset:5px; }
 @media(prefers-reduced-motion:reduce){.capture-full main * { scroll-behavior:auto!important; }
 }
 @layer capture-print{@media print{body.capture-full { --reading-ink:#111;--reading-muted:#333;--reading-accent:#333;--reading-panel:#fff;--reading-line:#aaa;background:#fff!important;color:#111!important; }
@@ -374,11 +380,13 @@ body.site-designed {
 .site-designed :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible { outline:3px solid #dccbff;outline-offset:5px; }
 .site-designed main :is(h1,h2,h3,h4) { text-wrap:pretty; }
 .site-designed main [id] { scroll-margin-top:108px; }
+.site-designed main a { text-underline-offset:.24em; }
 .site-reading::before { background:radial-gradient(ellipse at 75% 0,rgba(139,92,246,.08),transparent 50%)!important; }
 .site-reading::after { opacity:.2!important; }
 .site-reading main { padding:0 0 64px;max-width:none; }
 .site-reading main>.container,.site-reading main>article.container { width:100%;max-width:1200px!important;padding:0 40px;margin:0 auto; }
 .site-reading main p,.site-reading main li { font-size:17px;line-height:1.95;color:var(--reading-muted);overflow-wrap:anywhere; }
+.site-reading main a { color:var(--reading-accent); }
 .site-reading main :is(h1,h2,h3) { color:#f8f5fd;-webkit-text-fill-color:currentColor;letter-spacing:-.03em; }
 .site-reading main h2 { font-size:clamp(27px,2.8vw,36px);line-height:1.5; }
 .site-reading main h3 { font-size:23px;line-height:1.6; }
@@ -547,9 +555,10 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
 
       <!-- Japanese Content -->
       <div class="lang-body">
-        <p class="page-content__date">最終更新日：<time datetime="2026-11-28">2026年11月28日</time></p>
+        <p class="page-content__date">最終更新日：<time datetime="2026-12-18">2026年12月18日</time></p>
         <div class="page-content__body">
           <p>日本法人の株式会社ユリカ（以下「当社」）は、iOS アプリ「Obsidian連携音声シンプルメモ」（国・地域によっては、App Store で「Simple Memo - Obsidian Voice」と表示されます）と当社ウェブサイト simplememofast.com（以下あわせて「本サービス」）における個人情報の取り扱いを、このポリシーで説明します。当社の所在地と連絡先は下記11に記載します。</p>
+          <p>アプリから外部へ送信される情報の一覧（電気通信事業法第27条の12に基づく公表）は、<a href="#app-transmission">下記17</a>に記載します。</p>
 
           <h2 id="reading-01">1. 取得する情報</h2>
           <p>当社は、以下の情報を取得する場合があります。</p>
@@ -567,11 +576,13 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
           <ul>
             <li>端末情報（OS・端末種別などの一般的な情報）</li>
             <li>送信処理に必要なログ（送信日時、結果ステータスなど）</li>
-            <li>利用イベント（画面表示・操作・送信結果）、端末単位のランダムな識別子、セッションID、送信ID、起動の完了状況などの診断情報</li>
+            <li>利用イベント（画面表示・操作・送信結果）、端末単位のランダムな識別子、セッションID、送信ID、起動の完了状況などの診断情報（送る版と条件は下記(E)）</li>
+            <li>最初の3日間の画面の件数（5.9.46 以降の版で、日本の App Store から新しく入れた端末だけ）: 初めて開いてから3日間に、最初の3画面のどこまで進んだかと、設定の「宛先」を開いたかを、端末や人を区別する識別子を付けない件数として送ります（下記17）。</li>
             <li>IP アドレスとリクエストの情報。当社サーバーは通信のたびにこれを受け取り、ホスティング事業者がセキュリティ・不正利用対策・レート制限・障害調査のためにサーバーのログに記録します（下記(J)）。</li>
           </ul>
 
           <p>利用イベントにはメールアドレスやメモ本文を含めませんが、送信IDを介して送信記録の宛先メールアドレスのハッシュと紐付けられます。このため、これらのイベントや端末識別子、診断情報はユーザーと結び付けられる情報として扱います。端末識別子の保存場所と、アプリを削除したあとの扱いは下記12に記載します。</p>
+          <p>最初の3日間の画面の件数は、利用イベントとは別のもので、識別子を持ちません。当社は、この件数を、利用イベント、メールの認証の記録、通信の記録などのほかの記録と突き合わせません（下記17）。</p>
 
           <h3>(C) Appleから受け取る購読・返金通知</h3>
           <p>購読の運用状況や支払い失敗を把握するため、Appleから受け取る署名付き通知を検証し、購読開始・更新・自動更新設定の変更・更新失敗・期限切れ・返金などを記録します。保存する項目は通知と取引の識別子、購読商品の識別子、通知の種類・区分、本番またはテスト環境の区分、購入・有効期限・取消・通知・受信などの日時、およびAppleが通知する取消理由です。Apple側の識別子を含むため、完全に匿名の情報とは扱いません。この通知記録にはメールアドレス・メモ本文・インストール識別子を保存せず、Appleの取引識別子とインストール識別子や宛先メールアドレスの対応表も保存しません。下記(D)では、通知を照合して別の分析記録を作成していました。2026年11月18日の更新後は、公開中のアプリから届く要求について、この照合も記録の作成も行いません。メールアドレスだけに基づく削除要求から、元の通知記録を特定することはできません。</p>
@@ -593,7 +604,8 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
               <tr><td>5.9.15</td><td>5.9.11〜5.9.14 と同じ</td><td>「アプリを知った経路の計測」をオンにし、iPhone のトラッキングを許可した場合だけ、上記(F)の狭い範囲で開始</td><td>設定の「利用状況の分析」と「アプリを知った経路の計測」</td></tr>
               <tr><td>5.9.16〜5.9.31（公開した版: 5.9.16、5.9.17、5.9.18、5.9.23、5.9.24、5.9.25、5.9.27）</td><td>アプリの動作に伴って送信</td><td>アプリを開いたときに開始。ただし、このアプリのトラッキングが許可されていないか制限されている場合と、5.9.15 で「アプリを知った経路の計測」を断った場合は開始しない。自社のインストール識別子を Customer User ID に設定し、アプリ内イベント（購入を含む）を送信</td><td>なし</td></tr>
               <tr><td>5.9.32</td><td>アプリの動作に伴って送信</td><td>5.9.16〜5.9.31 と同じ。加えて、AppsFlyer の連携パートナーすべてへの共有を止め、SDK に広告識別子（IDFA）を読ませず、Apple Ads による計測を止める</td><td>なし</td></tr>
-              <tr><td>5.9.35</td><td>送信しない。過去の分析データの削除・失効の依頼だけを送信（一部は自動）</td><td>アプリに含まない</td><td>設定の「過去の分析データ」（以前の同意の撤回と、過去の分析データの削除の依頼）</td></tr>
+              <tr><td>5.9.35〜5.9.45</td><td>送信しない。過去の分析データの削除・失効の依頼だけを送信（一部は自動）</td><td>アプリに含まない</td><td>設定の「過去の分析データ」（以前の同意の撤回と、過去の分析データの削除の依頼）</td></tr>
+              <tr><td>5.9.46 以降</td><td>送信しない。過去の分析データの削除・失効の依頼だけを送信（一部は自動）。これとは別に、日本の App Store から新しく入れた端末だけ、初めて開いてから3日間、最初の3画面のどこまで進んだかと、設定の「宛先」を開いたかを、識別子を付けない件数として送信（送り直しは初めて開いてから4日以内。下記17）</td><td>アプリに含まない</td><td>設定の「過去の分析データ」。件数は、最初の画面の「送信される情報」と、設定 &gt; プライバシーの「最初の3日間の画面の件数を送る」（計測の対象の端末で、初めて開いてから4日の間だけ表示）</td></tr>
             </tbody>
           </table></div>
           <p>5.9.35 の App Store リリースノートでは、任意の利用状況・購読状況の分析の終了と、設定の「過去の分析データ」から、この端末のアプリにひも付く過去の分析データの削除を依頼できることを案内しています。</p>
@@ -602,6 +614,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
           <p>2026年9月28日から10月7日まで、当社サーバーは、選択画面のない版から届いた利用イベントと購読状態の分析を保存せずに捨てていました。2026年10月7日から11月18日の更新までは、すべての版から受け付けていました。捨てたイベントを遡って補うことはありません。</p>
           <p>内部の Capture 試験では、対象・期間を示した別の参加同意のもとで、操作の順序や配送の成否を計測していました。この試験は 5.9.10 以降は行っていません。</p>
           <p>2026年11月18日の更新から、当社サーバーは、利用分析への同意を示す新しい印が付いた要求だけを保存します。その更新時点の公開版（5.9.32まで）は、この印を付けません。そのため、これらの版から届く利用イベント、購読状態の分析、上の Capture 試験の観測は、保存せずに捨て、日ごとの件数だけを数えています。その更新より前に保存した利用イベントと購読状態の分析は、受信から90日を超えたものを定期的に削除します。</p>
+          <p>5.9.46 以降の版が送る最初の3日間の画面の件数は、上の利用イベントとは別の当社のサーバー（counts.simplememofast.com）が受け取り、日ごとの件数だけを数えます（下記17）。</p>
 
           <h3>(F) アプリを知った経路の計測（5.9.15 だけ）</h3>
           <p>「アプリを知った経路の計測」は任意で、初期状態はオフでした。この選択への同意と iPhone のトラッキング許可が両方ある場合だけ、ダウンロードリンクからの獲得状況を把握するため、AppsFlyer へアプリの起動・獲得元・キャンペーン情報、広告識別子、IPアドレス、端末モデル、OS・アプリの版、SDK固有の識別子を送信しました。この経路では、自社の利用状況分析の識別子を Customer User ID として渡さず、メモ本文・メールアドレス・購入イベント・通常のアプリ内利用イベントを送信しませんでした。広告パートナーへの共有と広告の個別最適化、SKAdNetwork、IDFV と Apple Ads による計測は無効にしていました。識別子を含むため匿名の情報とは扱いません。</p>
@@ -646,6 +659,8 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
 
           <h3 id="server-logs">(J) サーバーのログ</h3>
           <p>当社の API は Cloudflare Workers（Cloudflare, Inc.、米国）で動いています。Cloudflare Workers Logs は、リクエストごとの記録を7日間保存します。記録には、IP アドレス、Cloudflare が IP アドレスから推定したおおよその位置（国・地域・市区町村・郵便番号・緯度経度）、通信事業者のネットワーク（ASN）、ブラウザやアプリの情報（ユーザーエージェント）、クエリを含むリクエストの URL、その他のリクエスト情報、当社のサポート用アドレスへのメールについては差出人と宛先のアドレスが含まれます。これらはセキュリティ、不正利用対策、障害調査に使います。記録は、利用者のいる国の外にある Cloudflare のデータセンターに保存されることがあります。これとは別に、レート制限のため、当社サーバーは IP アドレスを短くしたハッシュを最長48時間保存します。</p>
+          <p>最初の3日間の画面の件数を受け取るサーバー（counts.simplememofast.com。下記17）は、この API とは別のプログラムで動いています。このサーバーは Workers Logs を持たず、IP アドレスを記録しません。</p>
+          <p>このほか、Cloudflare のセキュリティ機能は、当社のドメイン（simplememofast.com と、api.simplememofast.com・counts.simplememofast.com などのその下のホスト）への通信の記録を、最長31日保持します。記録には、送信元の IP アドレス、時刻、URL、ユーザーエージェント、Cloudflare が推定した国などが含まれます。当社サイトの閲覧と、アプリから当社のサーバーへの通信の両方が対象で、通信が少ないときは、すべての通信が記録されます。当社は Cloudflare の管理画面でこの記録を見ることができ、セキュリティ、不正利用対策、障害調査に使います。</p>
 
           <h2 id="reading-02">2. 利用目的</h2>
           <p>取得した情報は、以下の目的で利用します。</p>
@@ -655,6 +670,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
             <li>Notion に接続した場合の、Notion へのメモの保存</li>
             <li>オンにしたリマインダーメールと、下記5・上記1(G)のメールの送信</li>
             <li>本サービスの運用・保守、障害対応、品質改善（利用状況の分析を含む）</li>
+            <li>最初の画面を使いやすくするための、画面ごとの人数の集計（下記17）</li>
             <li>どのリンクやキャンペーンからアプリがインストールされ、その後の購入（金額・通貨）につながったかの計測（AppsFlyer。当社サイト上の AppsFlyer のリンクは2026年11月17日まで。例外は下記13(C)）</li>
             <li>購読の運用状況と支払い失敗の把握</li>
             <li>内部テスト端末を利用集計から除外し、設定済みのObsidian機能の案内が重複しないようにすること</li>
@@ -730,7 +746,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
               <tr><th>委託先</th><th>所在国</th><th>受け取る情報</th><th>目的</th></tr>
             </thead>
             <tbody>
-              <tr><td>Cloudflare, Inc.</td><td>米国。ネットワークは世界中にあり、当社の主なデータベースはアジア太平洋地域にあります</td><td>当社サーバーとサイトを通る情報のすべて: 送信中のメモ本文、メールアドレス（2026年11月18日の更新より前に作った認証済みの記録、2026年8月25日までの配送イベントの記録（上記4）、サーバーのログの一部（上記1(J)）、下記14の一部の記録では読める形。それ以外はハッシュ）、端末とインストールの識別子、利用イベント、Notion のトークン（暗号化）、IP アドレスを含むサーバーのログ、お問い合わせフォームの内容、アンケートの回答、サイトのアクセス解析（下記13(D)）、サポート用アドレスへのメール</td><td>ホスティング、データベース、サーバーのログ、サイトの配信と解析、サポートメールの転送</td></tr>
+              <tr><td>Cloudflare, Inc.</td><td>米国。ネットワークは世界中にあり、当社の主なデータベースはアジア太平洋地域にあります</td><td>当社サーバーとサイトを通る情報のすべて: 送信中のメモ本文、メールアドレス（2026年11月18日の更新より前に作った認証済みの記録、2026年8月25日までの配送イベントの記録（上記4）、サーバーのログの一部（上記1(J)）、下記14の一部の記録では読める形。それ以外はハッシュ）、端末とインストールの識別子、利用イベント、Notion のトークン（暗号化）、IP アドレスを含むサーバーのログ、当社のドメインへの通信の記録（上記1(J)）、お問い合わせフォームの内容、アンケートの回答、サイトのアクセス解析（下記13(D)）、サポート用アドレスへのメール、最初の3日間の画面の件数（下記17）</td><td>ホスティング、データベース、サーバーのログ、セキュリティ、サイトの配信と解析、サポートメールの転送</td></tr>
               <tr><td>Plus Five Five, Inc.（Resend）</td><td>米国</td><td>各メールの宛先アドレス・件名・メモ本文、連絡先リスト、配送のイベント</td><td>メール配信</td></tr>
               <tr><td>Google LLC</td><td>米国</td><td>Firebase Authentication: サインインの記録（上記1(H)）。Firebase App Check: アプリの通信の正当性の証明。Google でのサインイン。サイトの Google アナリティクス（下記13(A)）</td><td>サインイン、不正利用対策、サイトのアクセス解析</td></tr>
               <tr><td>Google LLC（Gmail）</td><td>米国</td><td>サポート用アドレスに届いたメール（下記14(B)）</td><td>サポートの受信箱</td></tr>
@@ -766,9 +782,11 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
               <tr><td>Resend の連絡先（2026年11月18日の更新より前に、リマインダーをオンにせずに登録されたアドレス）</td><td>Resend（米国）</td><td>まだ期間を決めていません。アカウントを削除すると削除します（認証を終えていないアドレスは、メールでご依頼ください）</td></tr>
               <tr><td>利用イベント（2026年11月18日の更新からは保存していません）</td><td>Cloudflare D1</td><td>受信から90日を超えた記録を定期的に削除</td></tr>
               <tr><td>購読状態の分析（上記1(D)。2026年11月18日の更新からは保存していません）</td><td>Cloudflare D1</td><td>受信から90日を超えた記録を定期的に削除</td></tr>
+              <tr><td>最初の3日間の画面の件数（日ごとの件数。下記17）</td><td>Cloudflare D1（計測用のデータベース）</td><td>400日を過ぎたものを毎日削除</td></tr>
               <tr><td>Apple の通知の元の記録（上記1(C)）</td><td>Cloudflare D1</td><td>180日</td></tr>
               <tr><td>配信停止の記録と、アドレスを削除した記録（ハッシュと日時）</td><td>Cloudflare</td><td>そのアドレスに再びメールを送らないために保存</td></tr>
               <tr><td>サーバーのログ（上記1(J)）</td><td>Cloudflare Workers Logs</td><td>7日</td></tr>
+              <tr><td>当社のドメインへの通信の記録（上記1(J)。IP アドレスを含みます）</td><td>Cloudflare（セキュリティ機能）</td><td>最長31日</td></tr>
               <tr><td>レート制限のための IP アドレスのハッシュ</td><td>Cloudflare KV</td><td>最長48時間</td></tr>
               <tr><td>Notion のトークン／接続の記録／配送の記録（上記1(I)）</td><td>Cloudflare D1</td><td>接続を解除するまで／接続またはアカウントを削除するまで／保存が済んでから30日（結果が分からないものは、接続を削除するまで）</td></tr>
               <tr><td>お問い合わせフォームの内容（下記14(A)）</td><td>Cloudflare D1</td><td>180日</td></tr>
@@ -777,7 +795,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
               <tr><td>サインインの記録（上記1(H)）</td><td>Firebase Authentication（米国）</td><td>当社が削除するまで。サインインの IP アドレスは数週間</td></tr>
               <tr><td>AppsFlyer のデータ</td><td>AppsFlyer</td><td>AppsFlyer の保存期間の定めによります（下記13(C)の AppsFlyer のポリシー）</td></tr>
               <tr><td>サイトのアクセス解析（下記13）</td><td>Google、Ahrefs、Cloudflare</td><td>下記13のとおり</td></tr>
-              <tr><td>データベースの時点復旧用のデータ</td><td>Cloudflare</td><td>最長30日</td></tr>
+              <tr><td>データベースの時点復旧用のデータ（Cloudflare D1 の Time Travel。変更や削除の後も残ります。計測用のデータベースも同じです）</td><td>Cloudflare</td><td>最長30日</td></tr>
             </tbody>
           </table></div>
           <p>定期削除は毎日行います。一度の処理件数に上限があるため、削除待ちが多い場合には翌日以降に続けて処理します。</p>
@@ -803,6 +821,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
             <li><strong>サインインと不正利用防止のSDK</strong>: Apple でのサインインには Apple の AuthenticationServices と Firebase Authentication を、Google アカウントからのメールアドレスの取り込みには GoogleSignIn-iOS SDK と Firebase Authentication SDK を使います（上記1(H)）。Firebase App Check SDK は起動時に初期化し、Apple App Attest を用いてバックエンドAPIへの不正アクセスを防ぎます。</li>
             <li><strong>自社の利用解析</strong>: 旧版で、上記1(E)の条件に従って利用イベントを送る場合は、品質改善や利用状況の把握のため、当社の<code>/v1/analytics/event</code>へイベントを送信します。項目にはランダムなインストール識別子、セッション識別子、イベントの種類・識別子・時刻、アプリの版・ビルド、言語、送信結果などの許可された属性が含まれます。メールアドレス・メモ本文・認証コードを直接含めない設計ですが、送信IDを介して宛先メールアドレスのハッシュと紐付けられます。このインストール識別子は端末のキーチェーンに保存します。iOSの仕組み上、キーチェーンの項目はアプリを削除しても端末に残ることがあり、その場合は再インストール後も同じ識別子を使います。5.9.9 以前と 5.9.16〜5.9.32 では、この識別子を AppsFlyer の Customer User ID にも設定します（上記1(E)）。</li>
             <li><strong>自社の利用解析の保存</strong>: 2026年11月18日の更新から、当社サーバーは、その更新時点の公開版（5.9.32まで）から届くイベントを保存せずに捨て、日ごとの件数だけを数えています（上記1(E)）。その更新より前に受け取ったイベントは、受信から90日を超えたものを定期的に削除します。</li>
+            <li><strong>最初の3日間の画面の件数</strong>: 5.9.46 以降の版は、対象の端末（下記17）だけ、上の利用解析とは別の当社のサーバー（counts.simplememofast.com）の決まったパス（<code>/v1/onboarding-counts</code>）へ、画面ごとに別々の通信で件数を送ります。どの画面かは要求の本文にだけ書き、URL には入れません。ユーザーエージェントは固定の「SimpleMemo」で、Cookie、端末やインストールの識別子、App Check のトークンは付けません。このサーバーは Workers Logs を持たず、IP アドレスを記録しません。日本からの通信かを確かめるために Cloudflare が推定した国を見ますが、保存しません。保存するのは日ごとの件数だけです。</li>
             <li><strong>AppsFlyerによる計測</strong>: 5.9.9 以前と 5.9.16〜5.9.32（SDK を開始する条件は上記1(E)）では、初回メモ送信成功、初回の保存成功、メモの保存成功（メール送信、Obsidian・Notionへの保存のたび）、認証成功、課金画面表示、プラン選択、購入成功をイベントとして送信します。アプリから設定する属性には、該当する場合、入力方式（キーボード・音声入力など）、送信の経路、記録した場所（iPhoneアプリ・Apple Watch・Siriショートカット・共有シート）、保存先の種別（メール・Obsidian・Notion）、アプリの表示言語、計測定義の版、ビルドと実行環境の種類、検証済みの取引の購入金額・通貨、購読期間、特典の種類、課金画面の版と表示のきっかけが含まれます。自社解析と同じインストール識別子をAppsFlyerのCustomer User IDに設定するため、獲得情報と利用記録を関連付けられます。アプリから設定するイベント項目にはメールアドレス・メモ本文・認証コードを直接含めません。SDK 自体も、IP アドレス、端末モデル、OS とアプリの版、ベンダー識別子（IDFV）、AppsFlyer 独自の ID などの技術情報を取得し、Apple の SKAdNetwork による計測を使います。5.9.32 は、AppsFlyer の連携パートナーすべてへの共有を止め、SDK に広告識別子（IDFA）を読ませず、Apple Ads による計測を止めています。それより前の版には、この3つの設定がありません。iOS が IDFA を渡すのはトラッキングを許可したアプリだけで、このアプリがその許可を求めたのは 5.9.15 だけです。アプリは AppsFlyer の計測結果を受け取り、大まかな区分（自然流入かどうか、当社サイト、その他など）だけをインストール識別子と一緒に自社の利用解析へ送ります。ここに挙げた項目は、SDKが取得する技術情報の全項目ではありません。識別子や関連付け可能な記録は、完全に匿名の情報として扱いません。5.9.15 については上記1(F)のとおりです。</li>
             <li><strong>獲得元の区分</strong>: 5.9.9 以前と 5.9.16〜5.9.32（SDK を開始する条件は上記1(E)。5.9.9 以前は版によります）では、アプリは、上の大まかな区分（自然流入かどうか、初回起動かどうか、当社サイト・その他など、当社のキャンペーンかどうか）を、iPhone の中にも記録します。5.9.15 については上記1(F)のとおりです。5.9.35 はこの区分を記録せず、それより前の版が iPhone に残したこの区分の記録を、起動時に削除します。2026年11月18日の更新から、当社サーバーは、この区分のイベントを保存していません。上記1(E)の同意の印が付いていても保存しません。その更新より前に受け取った分は、受信から90日を超えたものを定期的に削除します。</li>
           </ul>
@@ -846,6 +865,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
             <li>Cloudflare は、当社のページを読み込むときに起きた通信エラーを報告するよう、ブラウザに求めています（Network Error Logging）。ブラウザは、この設定を7日間覚え、その間に起きた通信エラーの報告を Cloudflare へ送ることがあります。</li>
             <li>当社サイトは、選んだ表示言語をブラウザの localStorage（<code>simple-memo-lang</code>）に保存します。この値は当社へ送られません。</li>
             <li>英語版のトップページは、fazier.com から読み込むバッジの画像を表示します。画像を読み込むときに、Fazier に IP アドレスとブラウザの情報が届きます。</li>
+            <li>Cloudflare のセキュリティ機能は、当社サイトの閲覧を含め、当社のドメインへの通信の記録（IP アドレスを含みます）を最長31日保持します（上記1(J)）。</li>
           </ul>
 
           <h2 id="contact-and-survey">14. お問い合わせフォーム、サポートへのメール、ロードマップのアンケート</h2>
@@ -877,6 +897,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
             <li>入力したメールアドレスがそのアドレスと同じ、ロードマップのアンケートの回答（上記14(C)）</li>
             <li>その iPhone から作った Notion の接続記録（上記1(I)）</li>
             <li>その iPhone のインストール識別子（新しいものに入れ替えます）</li>
+            <li>計測中の iPhone では、その iPhone の最初の3日間の画面の件数の記録と送信待ち（以後は送りません。下記17）</li>
           </ul>
           <p>削除の後も残すもの:</p>
           <ul>
@@ -895,6 +916,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
             <li>確認コードを求めたものの認証を終えていないアドレスの記録と、その Resend の連絡先（メールでご連絡ください）</li>
             <li>Firebase のサインインの記録（上記1(H)）、AppsFlyer が持つデータ、サポートの受信箱のメール（メールでご連絡ください）</li>
             <li>ロードマップのアンケートの回答のうち、メールアドレスの無いものと、別のアドレスを入力したもの（入力したアドレスがあれば、そのアドレスからメールでご連絡ください）</li>
+            <li>当社が受け取った最初の3日間の画面の件数。端末や人を区別しない日ごとの件数で、どなたの分かを特定できないため、個別の削除のご請求にも応じられません（400日で削除します。下記17）</li>
           </ul>
           <p>その iPhone で宛先を認証していない、または認証の期限（上記1(G)）が切れているためにサーバーが削除を受け付けなかった場合、アプリには失敗と表示され、宛先に結び付く記録は残ります。ただし、アプリはその確認より前に、この端末から作った Notion の接続記録（上記1(I)）と、この端末の削除用情報に対応する分析記録（上記1(D)）を削除している場合があります。宛先を認証し直してから削除するか、メールでご連絡ください。</p>
           <p>5.9.32 で宛先欄が空の場合、アプリは以前の宛先に結び付く記録の削除をサーバーに依頼しません。ほかの削除処理が終わると、アプリに完了と表示される場合があります。</p>
@@ -909,6 +931,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
             <li>Notion: 設定で接続を解除します（上記1(I)）。</li>
             <li>履歴: アプリで個別に削除します。</li>
             <li>利用状況の分析と AppsFlyer: お使いの版でできることは上記1(E)のとおりです。</li>
+            <li>最初の3日間の画面の件数: 最初の画面の「送信される情報」か、設定 &gt; プライバシーの「最初の3日間の画面の件数を送る」でオフにします（下記17）。</li>
             <li>ウェブサイト: Google アナリティクスのオプトアウトと Cookie の設定（上記13(A)）、記録済みのクリックについての AppsFlyer への申し出（上記13(C)）。</li>
           </ul>
           <h3>(B) 個人情報に関するご請求</h3>
@@ -922,6 +945,39 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
             <li>日本: 個人情報保護委員会（<a href="https://www.ppc.go.jp/personalinfo/pipldial/" target="_blank" rel="noopener">個人情報保護法相談ダイヤル</a>）</li>
           </ul>
           <p>まずは当社にご相談いただければ幸いです（上記11）。</p>
+
+          <h2 id="app-transmission">17. アプリから送信される情報（電気通信事業法第27条の12に基づく公表）</h2>
+          <p>iPhone アプリ「Obsidian連携音声シンプルメモ」は、次の情報を iPhone から外部へ送信します。送信先で情報を取り扱う者と、利用目的は表のとおりです。どの送信でも、通信の性質上、送信先には IP アドレスと、アプリや OS の情報（ユーザーエージェントなど）が届きます。当社のサーバーでの記録は上記1(J)のとおりです。</p>
+          <div class="sd-table" tabindex="0" role="region" aria-label="横にスクロールできる表"><table>
+            <thead>
+              <tr><th>送信される情報</th><th>送信先で情報を取り扱う者</th><th>利用目的</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>最初の3日間の画面の件数（5.9.46 以降の版。日本の App Store から新しく入れ、端末の時間帯が日本の iPhone だけ）: 初めて開いてから3日間に、最初の3画面のどこまで進んだか（「あとで保管庫に追加します」になったかを含みます）と、設定の「宛先」を開いたか（メールアドレスと、認証が済んだかは送りません）。あわせて、画面の構成の版、アプリの版、iOS の版（大きい番号だけ）、初めて開いた日（日付だけ）、App Store から入れた版か試験版（TestFlight）か、送り直しかどうか。通信できなかった分は、初めて開いてから4日以内に送り直します。通信の性質上 IP アドレスが当社のサーバーに届きますが、件数を受け取るサーバーでは記録しません</td><td>株式会社ユリカ（当社）。サーバーの運用は Cloudflare, Inc.（米国）に委託</td><td>最初の画面を使いやすくするため、画面ごとの人数を数える</td></tr>
+              <tr><td>メールでのメモの送信: メモ本文（署名を含みます）、件名、宛先メールアドレス、送信ごとの番号（送信ID）、表示言語、端末ごとの認証のトークン</td><td>当社（サーバーの運用は Cloudflare, Inc. に委託）。メールの配信は Plus Five Five, Inc.（Resend、米国）</td><td>メモを宛先へ届ける（上記4・5(E)）</td></tr>
+              <tr><td>メールアドレスの確認、リマインダー、アカウントの削除: 宛先メールアドレス、確認コード、表示言語、端末ごとの認証のトークン、リマインダーの設定、削除の依頼</td><td>当社（サーバーの運用は Cloudflare, Inc. に委託）。確認のメールの配信は Resend</td><td>宛先の確認、リマインダーメールの送信、アカウントの削除（上記1(G)・5・15）</td></tr>
+              <tr><td>Apple・Google でのサインイン（使った場合）: Apple が渡す氏名とメールアドレス、または Google が渡すメールアドレスと基本的なプロフィール情報。あわせて、サインインの識別子とトークン。Google でサインインした iPhone でアカウントを削除したときは、Google のトークンの取り消しの要求</td><td>Apple Inc.、Google LLC（Firebase Authentication と Google でのサインイン。米国）、当社</td><td>メールアドレスの入力と確認（上記1(H)）</td></tr>
+              <tr><td>不正利用対策（Firebase App Check）: アプリと端末が正規のものであることの証明（Apple の App Attest を使います）と、その結果のトークン。トークンは当社のサーバーへの一部の要求にも付けます</td><td>Google LLC（Firebase App Check、米国）、Apple Inc.、当社</td><td>当社のサーバーへの不正なアクセスを防ぐ</td></tr>
+              <tr><td>機能の設定の取得: OS の種類（iOS）とアプリの版</td><td>当社（サーバーの運用は Cloudflare, Inc. に委託）</td><td>機能を段階的に公開し、必要なときに止める</td></tr>
+              <tr><td>お知らせの取得: お知らせを求める要求だけ（端末や人を区別する番号は付けません）</td><td>当社（サーバーの運用は Cloudflare, Inc. に委託）</td><td>障害などのお知らせを表示する</td></tr>
+              <tr><td>Notion への保存（接続した場合）: メモ本文、本文から作ったタイトル、日時、記録の ID と、接続の手続きの情報</td><td>当社（サーバーの運用は Cloudflare, Inc. に委託）、Notion Labs, Inc.（米国）</td><td>選んだ Notion のワークスペースへメモを保存する（上記1(I)）</td></tr>
+              <tr><td>App Store での購入: 購入・復元の手続きと、購入や入手の情報の確認（Apple の StoreKit を使います）</td><td>Apple Inc.</td><td>Premium の購入・復元と、購入の確認</td></tr>
+              <tr><td>過去の分析データの削除・失効の依頼（5.9.35 以降の版。一部は自動）: 端末が持つ削除用の情報</td><td>当社（サーバーの運用は Cloudflare, Inc. に委託）</td><td>過去の分析データの削除（上記1(D)・(E)）</td></tr>
+            </tbody>
+          </table></div>
+          <p>この表は 5.9.46 以降の版の送信です。それより前の版の送信（利用状況の分析と AppsFlyer への送信を含みます）は、上記1(E)・(F)のとおりです。</p>
+
+          <h3 id="app-transmission-counts">(A) 最初の3日間の画面の件数（送信を止める方法）</h3>
+          <ul>
+            <li>この送信は、利用者が止められます（オプトアウト）。計測中に最初の3画面に表示される「送信される情報」を押して開く説明でスイッチ「件数を送る」をオフにするか、設定 &gt; プライバシーの「最初の3日間の画面の件数を送る」をオフにしてください。設定の項目は、計測の対象の iPhone で、初めて開いてから4日の間だけ表示されます。</li>
+            <li>オフにすると、確認の画面は出ずに、その時点から送信を止め、その iPhone の記録（送信待ちを含みます）を消します。オンに戻して再開することはありません。</li>
+            <li>送信先: <code>https://counts.simplememofast.com/v1/onboarding-counts</code>（当社のサーバー）。</li>
+            <li>対象: 5.9.46 以降の版を日本の App Store から新しく入れ、端末の時間帯が日本の iPhone だけです。アップデートした iPhone と、ほかの国・地域の App Store から入れた iPhone からは送りません。</li>
+            <li>送らないもの: メモ、メールアドレス、メールの認証が済んだかどうか、端末や人を区別する番号、機種、言語、国・地域や時間帯の値、位置、日付より細かい時刻。</li>
+            <li>保存: 当社が集計に使うのは日ごとの件数だけで、400日を過ぎたものを毎日削除します。計測用のデータベース（Cloudflare D1）は、復元用の変更の履歴（Time Travel）を、変更や削除の後も最長30日保持します。Cloudflare のセキュリティ機能は、当社のドメインへの通信の記録を最長31日保持します（上記1(J)）。当社は、件数をこれらの記録や、メールの認証などのほかの記録と突き合わせません。</li>
+            <li>件数を広告や、ほかの事業者のデータとの結び付けに使うことはありません。件数には端末や人を区別する情報がないため、特定の方の件数を削除するご請求には応じられません（上記15）。</li>
+            <li>お問い合わせ: <!--email_off--><a href="mailto:support&#64;simplememofast.com">support&#64;simplememofast.com</a><!--/email_off-->（上記11）。</li>
+          </ul>
         </div>
       </div>
 

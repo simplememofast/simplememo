@@ -60,7 +60,7 @@
   "url": "https://simplememofast.com/pt-BR/devlog/privacy-first-design",
   "inLanguage": "pt-BR",
   "datePublished": "2026-02-13",
-  "dateModified": "2026-11-28",
+  "dateModified": "2026-12-18",
   "author": {
     "@type": "Person",
     "@id": "https://simplememofast.com/about/#person",
@@ -691,7 +691,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
 
       <div class="article-meta">
-        <span>Publicado em 13/2/2026 · Explicação sobre proteção e análise de uso atualizada em 6/9/2026 · Texto do artigo e perguntas frequentes sobre armazenamento e análise de uso corrigidos em 28/11/2026</span>
+        <span>Publicado em 13/2/2026 · Explicação sobre proteção e análise de uso atualizada em 6/9/2026 · Texto do artigo e perguntas frequentes sobre armazenamento e análise de uso corrigidos em 28/11/2026 · Contagens das primeiras 3 telas (a partir da 5.9.46) acrescentadas em 18/12/2026</span>
 
       </div>
 
@@ -733,7 +733,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p><code>PerformanceLogger</code> é cercada por <code>#if DEBUG</code>. Em compilações onde o DEBUG não está definido, o processamento de saída de log deste registrador não está incluído.</p>
           <p>O <code>logError</code> deste registrador registra o tipo, não a instrução detalhada do erro. Por exemplo, use o tipo <code>URLError</code> e não libere o <code>localizedDescription</code> como está, que pode conter caminhos de arquivo e entrada do usuário.</p>
           <p>Por outro lado, não é um mecanismo que automaticamente torna inofensivos todos os nomes de eventos e strings adicionais passadas para <code>logEvent</code>. É necessário não passar o endereço de e-mail, o corpo do memorando ou as informações de autenticação para o chamador.</p>
-          <p><strong>Esta explicação não deve ser ampliada para uma garantia de ausência de logs em todo o aplicativo, nos SDKs externos ou no sistema operacional.</strong> Nas versões até a 5.9.32, o envio de eventos de uso próprios e a AppsFlyer podem funcionar como mecanismos separados, conforme a versão e as configurações. A versão 5.9.35, disponível atualmente na App Store, não envia eventos de uso próprios nem análises do status da assinatura e também não contém o AppsFlyer SDK (em relação à análise, ela envia apenas solicitações de exclusão e de expiração dos dados de análise anteriores). O escopo da coleta é explicado nas perguntas frequentes sobre análise de uso deste artigo e na <a href="/pt-BR/privacy#technical">política de privacidade</a>.</p>
+          <p><strong>Esta explicação não deve ser ampliada para uma garantia de ausência de logs em todo o aplicativo, nos SDKs externos ou no sistema operacional.</strong> Nas versões até a 5.9.32, o envio de eventos de uso próprios e a AppsFlyer podem funcionar como mecanismos separados, conforme a versão e as configurações. As versões da 5.9.35 à 5.9.45 não enviam eventos de uso próprios nem análises do status da assinatura e também não contêm o AppsFlyer SDK (em relação à análise, elas enviam apenas solicitações de exclusão e de expiração dos dados de análise anteriores). A partir da versão 5.9.46, apenas os dispositivos que instalarem o app pela primeira vez pela App Store do Japão enviam, nos 3 dias seguintes à primeira abertura, contagens que não distinguem dispositivos nem pessoas sobre até onde se avançou nas primeiras 3 telas e se “Para” foi aberto nas Configurações (incluindo reenvios, em até 4 dias; <a href="/pt-BR/privacy#app-transmission">política de privacidade, seção 17</a>). O escopo da coleta é explicado nas perguntas frequentes sobre análise de uso deste artigo e na <a href="/pt-BR/privacy#technical">política de privacidade</a>.</p>
 
           <h2 id="reading-05">5 AES-GCM Criptografia Outbox Faixa de Proteção</h2>
           <p>Memorandos aguardando para serem enviados são gerenciados na fila chamada Outbox no terminal. Ao salvar, use o CryptoKit do Apple para criptografar com o AES-GCM. A nova chave de criptografia é gerada com bits 256.</p>
@@ -748,7 +748,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>Mesmo que o design não inclua o corpo do memorando no item do evento, a associação de identificadores e registros de transmissão permanece. O escopo da análise de uso, incluindo o SDK, precisa ser confirmado separadamente da criptografia do texto. Itens e usos são descritos em <a href="/pt-BR/privacy#technical"> Política de Privacidade</a>.</p>
 
           <h2 id="reading-07">7. Especifique o escopo da proteção</h2>
-          <p>A criptografia no dispositivo, o tratamento do cache de comunicação e a análise de uso têm funções diferentes. A criptografia do Outbox e a ephemeral URLSession não eliminam, por si sós, a coleta de eventos de uso (o envio de eventos de uso foi interrompido separadamente, na versão 5.9.35).</p>
+          <p>A criptografia no dispositivo, o tratamento do cache de comunicação e a análise de uso têm funções diferentes. A criptografia do Outbox e a ephemeral URLSession não eliminam, por si sós, a coleta de eventos de uso (o envio de eventos de uso foi interrompido separadamente, na versão 5.9.35; as contagens das primeiras 3 telas enviadas a partir da versão 5.9.46 são um mecanismo diferente, sem identificadores).</p>
           <p>Valorize tanto ser capaz de deixar notas rapidamente quanto ser capaz de entender as informações adquiridas. Explique o destino, o identificador e o escopo da associação da análise de uso e revise-o de acordo com as alterações no aplicativo.</p>
 
           <!-- FAQ Section -->
@@ -772,7 +772,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
             <div class="faq-item">
               <div class="faq-item__question">P. Há alguma análise ou rastreamento?</div>
-              <div class="faq-item__answer">Depende da versão do aplicativo. As versões do aplicativo até a 5.9.32 podem, conforme a versão e as configurações, enviar eventos de uso próprios ou usar o SDK da AppsFlyer (seção 1(E) da política de privacidade). A versão 5.8.17, que este artigo verificou em 6 de setembro de 2026, usava os dois e também definia o mesmo identificador de instalação da análise interna como Customer User ID da AppsFlyer. Os itens do evento definidos a partir do aplicativo não incluem diretamente um endereço de e-mail, texto da nota ou código de verificação, mas o ID de envio da análise interna está vinculado ao hash do endereço de e-mail de destino, portanto, não é uma informação completamente anônima. As notas de versão na App Store da versão 5.9.35 informam o fim das análises opcionais de uso e de assinatura. Para conhecer o tratamento atual, consulte a seção <a href="/pt-BR/privacy#technical">Medidas técnicas para a política de privacidade</a>.</div>
+              <div class="faq-item__answer">Depende da versão do aplicativo. As versões do aplicativo até a 5.9.32 podem, conforme a versão e as configurações, enviar eventos de uso próprios ou usar o SDK da AppsFlyer (seção 1(E) da política de privacidade). A versão 5.8.17, que este artigo verificou em 6 de setembro de 2026, usava os dois e também definia o mesmo identificador de instalação da análise interna como Customer User ID da AppsFlyer. Os itens do evento definidos a partir do aplicativo não incluem diretamente um endereço de e-mail, texto da nota ou código de verificação, mas o ID de envio da análise interna está vinculado ao hash do endereço de e-mail de destino, portanto, não é uma informação completamente anônima. As notas de versão na App Store da versão 5.9.35 informam o fim das análises opcionais de uso e de assinatura. As versões da 5.9.35 à 5.9.45 não enviam análises de uso. A partir da versão 5.9.46, apenas os dispositivos que instalarem o app pela primeira vez pela App Store do Japão enviam, sem identificadores, contagens das primeiras 3 telas (<a href="/pt-BR/privacy#app-transmission">política de privacidade, seção 17</a>). Para conhecer o tratamento atual, consulte a seção <a href="/pt-BR/privacy#technical">Medidas técnicas para a política de privacidade</a>.</div>
             </div>
 
             <div class="faq-item">

@@ -60,7 +60,7 @@
   "description": "يتم إصدار جميع مسارات بيانات SimpleMemo. يكتمل Vault postscript محليا، ووضع علامات الذكاء الاصطناعي على الجهاز، وتسليم البريد الإلكتروني قياسي SMTP، وليس E2EE - ثقافة واضحة دون إخفاء ما يمكنك فعله وما لا يمكنك فعله.",
   "url": "https://simplememofast.com/ar/privacy-architecture/",
   "datePublished": "2026-08-11",
-  "dateModified": "2026-11-21",
+  "dateModified": "2026-12-18",
   "author": {
     "@type": "Person",
     "@id": "https://simplememofast.com/about/#person",
@@ -446,7 +446,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">هذه الصفحة مترجمة آليًا من الأصل الياباني. <a href="/privacy-architecture/" hreflang="ja">اقرأ الأصل الياباني</a></p>
 
         <p class="lp-hero__sub"> <span>«إذا كانت الأداة تكتب في Vault المحلي، فلماذا يظهر خادم في المسار؟» يجيب مخطط تدفّق البيانات عن هذا السؤال الشائع لدى مستخدمي Obsidian. نوضّح كيف تُضاف الملاحظات إلى Vault محليًا وكيف يعمل الذكاء الاصطناعي على الجهاز، وكيف يمرّر خادم الترحيل لدينا نص المذكرة دون تخزينه. ونبيّن كذلك سبب عدم استخدام E2EE عند إرسال البريد الإلكتروني.</span> </p>
-        <p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem;"> <span>المؤلف: <a href="/ar/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a> · نشر: <time datetime="2026-08-11">11 أغسطس 2026</time> · تأكيد حالة التحليل: <time datetime="2026-09-30">30 سبتمبر 2026</time></span> </p>
+        <p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem;"> <span>المؤلف: <a href="/ar/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a> · نشر: <time datetime="2026-08-11">11 أغسطس 2026</time> · تأكيد حالة التحليل: <time datetime="2026-12-18">18 ديسمبر 2026</time></span> </p>
       </div><nav class="sd-hero-index" aria-label="محتويات هذه الصفحة"><p>محتويات هذه الصفحة</p><a href="#reading-01"><span aria-hidden="true">01</span><span>Memo 1 مسار البيانات</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>ما تبقى على الخادم وما لا يبقى</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>تحليل حماية واستخدام نص المذكرة</span><span aria-hidden="true">↗</span></a></nav></div>
 
       <!-- Data path -->
@@ -475,6 +475,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
               <tr><th scope="row">Outbox・تاريخ الإرسال</th><td>فقط في المحطة</td><td>التخزين المشفر مع AES-GCM-256</td></tr>
               <tr><th scope="row">معرّف الإرسال وقيمة تجزئة عنوان المستلم</th><td>Cloudflare D1</td><td class="yes">نحفظ الربط بين معرّف الإرسال وقيمة تجزئة عنوان المستلم بصرف النظر عن إعدادات التذكيرات. وتُحذف دوريًا السجلات التي مضى عليها أكثر من 35 يومًا.</td></tr>
               <tr><th scope="row">أحداث الاستخدام وبيانات تحليل حالة الاشتراك لدينا (بما فيها معرّفات الأجهزة)</th><td>Cloudflare D1</td><td>منذ تحديث 18 نوفمبر 2026، يتخلص خادمنا من هذين النوعين من البيانات الواردة من الإصدارات المنشورة حتى الإصدار 5.9.32 دون الاحتفاظ بسجلات فردية. أما السجلات المحفوظة قبل التحديث فتُحذف دوريًا بعد مضي أكثر من 90 يومًا على استلامها. ويمكن ربط حدث الاستخدام بقيمة تجزئة عنوان المستلم إذا كان يتضمّن معرّف الإرسال. للاطلاع على مدد الاحتفاظ ببيانات التشخيص الأخرى، انظر <a href="/ar/privacy#reading-09">القسم 9 من سياسة الخصوصية</a>.</td></tr>
+              <tr><th scope="row">أعداد الشاشات في أول 3 أيام (بدءًا من 5.9.46؛ لعمليات التثبيت الجديدة من App Store في اليابان فقط)</th><td>Cloudflare D1 (قاعدة بيانات منفصلة للأعداد)</td><td>لا تُحفظ سوى الأعداد اليومية، وتُحذف بعد مرور أكثر من 400 يوم عليها. ولا تتضمن أي معرّف يميّز الأجهزة أو الأشخاص، ولا عناوين IP. ويبقى سجل الاستعادة لقاعدة البيانات (Time Travel) مدة أقصاها 30 يومًا. انظر <a href="/ar/privacy#app-transmission">القسم 17 من السياسة</a>.</td></tr>
+              <tr><th scope="row">سجلات حركة الاتصال إلى نطاقنا (بما في ذلك عناوين IP)</th><td>Cloudflare (ميزات الأمان)</td><td>مدة أقصاها 31 يومًا. وتشمل زيارات موقعنا والطلبات المرسلة من التطبيق إلى خوادمنا معًا (<a href="/ar/privacy#server-logs">القسم 1(J) من السياسة</a>).</td></tr>
               <tr><th scope="row">إدخال وضع علامات الذكاء الاصطناعي (نص)</th><td>خادم خارجي</td><td class="yes">لم يتم إرسالها (المعالجة على الجهاز)</td></tr>
             </tbody>
           </table>
@@ -485,7 +487,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       <section class="lp-section ce-chapter sd-chapter">
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03" data-ce-number="03"> <span>حماية نص المذكرة وتحليل الاستخدام</span> </h2></div><div class="ce-chapter__body">
         <p class="lp-section__lead"> <span>في تطبيق iOS، استخدم CryptoKit لتشفير نص المذكرة وسلسلة المفاتيح لتخزين المفاتيح وجلسة عنوان URL لإرسال النص. يتم استخدام GoogleSignIn وFirebase Authentication لإدخال رسائل البريد الإلكتروني التعسفية تلقائيا، ويستخدم Firebase App Check لحماية الواجهة الخلفية API. <strong>يتم التعامل مع تحليل استخدام الشركة وAppsFlyer بشكل مختلف اعتمادا على اختيار إصدار التطبيق وتحليله. </strong></span> </p>
-          <p class="lp-section__lead"> <span>منذ التحديث في 18 نوفمبر 2026، يتخلص خادمنا من أحداث الاستخدام الخاصة بنا وتحليلات حالة الاشتراك الواردة من إصدارات التطبيق المنشورة وقت ذلك التحديث (حتى 5.9.32 شاملًا). وتتوقف البيانات التي يرسلها الجهاز وقياسات AppsFlyer على إصدار التطبيق والاختيارات السابقة.</span> <span>إضافة إلى الربط بمعرّفات الإرسال في الجدول، قد تحتوي سجلات التحقق القديمة وجهات اتصال التذكيرات على عناوين مقروءة. للاطلاع على خيارات التحليل، انظر <a href="/ar/privacy">القسم 1(E)</a>، ولمعرفة أماكن التخزين ومدّته، راجع <a href="/ar/privacy#technical">سياسة الخصوصية</a>.</span> </p>
+          <p class="lp-section__lead"> <span>منذ التحديث في 18 نوفمبر 2026، يتخلص خادمنا من أحداث الاستخدام الخاصة بنا وتحليلات حالة الاشتراك الواردة من إصدارات التطبيق المنشورة وقت ذلك التحديث (حتى 5.9.32 شاملًا). وتتوقف البيانات التي يرسلها الجهاز وقياسات AppsFlyer على إصدار التطبيق والاختيارات السابقة.</span> <span>لا ترسل الإصدارات من 5.9.35 إلى 5.9.45 تحليلات الاستخدام. وبدءًا من الإصدار 5.9.46، لا ترسل أعداد أول 3 شاشات إلا الأجهزة التي ثُبّت عليها التطبيق حديثًا من App Store في اليابان، ومن دون أي معرّف يميّز الأجهزة أو الأشخاص (<a href="/ar/privacy#app-transmission">القسم 17 من السياسة</a>).</span> <span>إضافة إلى الربط بمعرّفات الإرسال في الجدول، قد تحتوي سجلات التحقق القديمة وجهات اتصال التذكيرات على عناوين مقروءة. للاطلاع على خيارات التحليل، انظر <a href="/ar/privacy">القسم 1(E)</a>، ولمعرفة أماكن التخزين ومدّته، راجع <a href="/ar/privacy#technical">سياسة الخصوصية</a>.</span> </p>
       </div></section>
 
       <!-- Honest limitations -->

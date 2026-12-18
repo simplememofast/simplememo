@@ -60,7 +60,7 @@
   "description": "SimpleMemo的数据通道全部公开。 Vault追记是本地完成，AI标签在设备上，邮件配送是标准SMTP，不是E2EE——不隐瞒能做的事情和不能做的事情的明文化。",
   "url": "https://simplememofast.com/zh/privacy-architecture/",
   "datePublished": "2026-08-11",
-  "dateModified": "2026-11-21",
+  "dateModified": "2026-12-18",
   "author": {
     "@type": "Person",
     "@id": "https://simplememofast.com/about/#person",
@@ -446,7 +446,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">本页面由日语原文机器翻译而成。 <a href="/privacy-architecture/" hreflang="ja">阅读日语原文</a></p>
 
         <p class="lp-hero__sub"> <span>“既然写入的是本地 Vault，为什么还会用到服务器？”这张数据流向图回答了 Obsidian 用户常问的问题。我们说明如何在本地向 Vault 追加内容、在设备上运行 AI，以及为什么我们的中继服务器不保存备忘录正文。邮件传递的 E2EE 限制也在下文说明。</span> </p>
-        <p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem;"> <span>作者: <a href="/zh/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a> · 公开日: <time datetime="2026-08-11">2026年08月11日</time> · 解析条件确认: <time datetime="2026-09-30">2026年09月30日</time></span> </p>
+        <p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem;"> <span>作者: <a href="/zh/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a> · 公开日: <time datetime="2026-08-11">2026年08月11日</time> · 解析条件确认: <time datetime="2026-12-18">2026年12月18日</time></span> </p>
       </div><nav class="sd-hero-index" aria-label="本页内容"><p>本页内容</p><a href="#reading-01"><span aria-hidden="true">01</span><span>备忘录1通的数据通道</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>留在服务器的东西・不留的东西</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>备忘录正文的保护和利用分析</span><span aria-hidden="true">↗</span></a></nav></div>
 
       <!-- Data path -->
@@ -475,6 +475,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
               <tr><th scope="row">Outbox・发送记录</th><td>仅限终端内</td><td>用AES-GCM-256加密保存</td></tr>
               <tr><th scope="row">发送 ID 和收件地址哈希</th><td>Cloudflare D1</td><td class="yes">无论是否开启提醒，我们都会保存发送 ID 与收件地址哈希之间的对应关系，并定期删除超过 35 天的记录。</td></tr>
               <tr><th scope="row">我们收集的使用事件和订阅状态分析数据（含设备标识符）</th><td>Cloudflare D1</td><td>自2026年11月18日更新以来，我们的服务器不再逐条存储已发布版本（截至 5.9.32 版）发来的这两类数据。在更新前保存的记录，自接收之日起超过 90 天后会定期删除。带有发送 ID 的使用事件可通过该 ID 与收件地址的哈希关联。其他诊断信息的保留期限见<a href="/zh/privacy#reading-09">隐私政策第9节</a>。</td></tr>
+              <tr><th scope="row">最初 3 天的画面计数（5.9.46 起，仅限从日本 App Store 新安装的设备）</th><td>Cloudflare D1（计数用）</td><td>只保存每日的计数，超过 400 天的数据会被删除。不包含区分设备或个人的标识符，也不包含 IP 地址。数据库的恢复用历史记录（Time Travel）最多保留 30 天。详情请参阅<a href="/zh/privacy#app-transmission">政策第17节</a>。</td></tr>
+              <tr><th scope="row">访问本公司域名的通信记录（含 IP 地址）</th><td>Cloudflare（安全功能）</td><td>最长 31 天。网站浏览和从应用发往本公司服务器的通信均包括在内（<a href="/zh/privacy#server-logs">政策 1(J)</a>）。</td></tr>
               <tr><th scope="row">输入AI标签（正文）</th><td>外部服务器</td><td class="yes">无法发送（在设备上处理）</td></tr>
             </tbody>
           </table>
@@ -485,7 +487,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       <section class="lp-section ce-chapter sd-chapter">
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03" data-ce-number="03"> <span>备忘录正文的保护和利用分析</span> </h2></div><div class="ce-chapter__body">
         <p class="lp-section__lead"> <span>iOS在应用内，备忘录正文的加密使用CryptoKit，钥匙保管使用Keychain，正文的发送使用URLSession。 GoogleSignIn和Firebase Authentication用于任意邮件自动输入，Firebase App Check用于后端API的保护。 <strong>本公司的使用分析和AppsFlyer，根据应用版和分析的选择，处理方式也不同。 </strong></span> </p>
-          <p class="lp-section__lead"> <span>自2026年11月18日更新后，我们的服务器不再保存更新时已发布的版本（截至 5.9.32）发送的第一方使用事件或订阅状态分析。设备发送什么信息以及 AppsFlyer 如何计量，取决于应用版本和此前的选择。</span> <span>除了表中所列的发送 ID 对应关系，旧验证记录和提醒联系人中也可能保留可读形式的地址。分析选项见<a href="/zh/privacy">政策 1(E)</a>，存储位置和期限见<a href="/zh/privacy#technical">隐私政策</a>。</span> </p>
+          <p class="lp-section__lead"> <span>自2026年11月18日更新后，我们的服务器不再保存更新时已发布的版本（截至 5.9.32）发送的第一方使用事件或订阅状态分析。设备发送什么信息以及 AppsFlyer 如何计量，取决于应用版本和此前的选择。</span> <span>5.9.35～5.9.45 版不发送使用情况分析。自 5.9.46 版起，仅从日本 App Store 新安装的设备会发送最初 3 个画面的计数，且不附带区分设备或个人的标识符（<a href="/zh/privacy#app-transmission">政策第17节</a>）。</span> <span>除了表中所列的发送 ID 对应关系，旧验证记录和提醒联系人中也可能保留可读形式的地址。分析选项见<a href="/zh/privacy">政策 1(E)</a>，存储位置和期限见<a href="/zh/privacy#technical">隐私政策</a>。</span> </p>
       </div></section>
 
       <!-- Honest limitations -->

@@ -60,7 +60,7 @@
   "description": "SimpleMemo의 데이터 경로를 전부 공개합니다. Vault 추가는 로컬 완결이며, AI 태그 지정은 온디바이스이며, 메일 배송은 표준 SMTP이며 E2EE가 아닙니다——할 수 있는 일과 할 수 없는 것을 숨기지 않고 명문화합니다.",
   "url": "https://simplememofast.com/ko/privacy-architecture/",
   "datePublished": "2026-08-11",
-  "dateModified": "2026-11-21",
+  "dateModified": "2026-12-18",
   "author": {
     "@type": "Person",
     "@id": "https://simplememofast.com/about/#person",
@@ -446,7 +446,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">이 페이지는 일본어 원문을 기계 번역한 것입니다. <a href="/privacy-architecture/" hreflang="ja">일본어 원문 보기</a></p>
 
         <p class="lp-hero__sub"> <span>“로컬 Vault에 쓰는데 왜 서버가 필요한가요?” Obsidian 사용자들이 자주 묻는 이 질문에 데이터 흐름도로 답합니다. Vault에 내용을 추가하는 작업과 AI 처리는 기기에서 이루어집니다. 메모 본문을 당사 중계 서버에 저장하지 않는 방식과 이메일 전송에서 E2EE가 지원되지 않는 이유도 설명합니다.</span> </p>
-        <p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem;"> <span>저자: <a href="/ko/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a> · 공개일: <time datetime="2026-08-11">2026년 08월 11일</time> · 분석 조건 확인: <time datetime="2026-09-30">2026년 09월 30일</time></span> </p>
+        <p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem;"> <span>저자: <a href="/ko/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a> · 공개일: <time datetime="2026-08-11">2026년 08월 11일</time> · 분석 조건 확인: <time datetime="2026-12-18">2026년 12월 18일</time></span> </p>
       </div><nav class="sd-hero-index" aria-label="이 페이지의 내용"><p>이 페이지의 내용</p><a href="#reading-01"><span aria-hidden="true">01</span><span>메모1통의 데이터 통로</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>서버에 남는 것·남지 않는 것</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>메모 본문의 보호 및 활용 분석</span><span aria-hidden="true">↗</span></a></nav></div>
 
       <!-- Data path -->
@@ -475,6 +475,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
               <tr><th scope="row">Outbox·전송 기록</th><td>단말기 내에서만</td><td>AES-GCM-256로 암호화 저장</td></tr>
               <tr><th scope="row">전송 ID와 수신 주소 해시</th><td>Cloudflare D1</td><td class="yes">리마인더 설정과 관계없이 전송 ID와 수신 주소 해시의 대응 관계를 저장합니다. 35일이 지난 기록은 정기적으로 삭제합니다.</td></tr>
               <tr><th scope="row">당사의 사용 이벤트 및 구독 상태 분석 데이터(기기 식별자 포함)</th><td>Cloudflare D1</td><td>2026년 11월 18일 업데이트 이후 당사 서버는 5.9.32까지 출시된 앱 버전에서 받은 이 두 종류의 데이터를 개별적으로 저장하지 않습니다. 업데이트 전에 저장한 기록은 수신 후 90일이 지나면 정기적으로 삭제합니다. 전송 ID가 있는 사용 이벤트는 그 ID를 통해 수신 주소의 해시와 연결할 수 있습니다. 그 밖의 진단 정보 보관 기간은 <a href="/ko/privacy#reading-09">개인정보 처리방침 제9절</a>을 참조하세요.</td></tr>
+              <tr><th scope="row">처음 3일간의 화면 건수(5.9.46부터. 일본 App Store에서 새로 설치한 기기만)</th><td>Cloudflare D1(건수용)</td><td>일별 건수만 저장하며, 400일이 지난 것은 삭제합니다. 기기나 사람을 구별하는 식별자와 IP 주소는 갖지 않습니다. 데이터베이스의 복원용 이력(Time Travel)은 최대 30일 남습니다. 자세한 내용은 <a href="/ko/privacy#app-transmission">방침 제17절</a>을 참조하세요.</td></tr>
+              <tr><th scope="row">당사 도메인으로의 통신 기록(IP 주소 포함)</th><td>Cloudflare(보안 기능)</td><td>최대 31일. 사이트 열람과 앱에서 당사 서버로의 통신이 모두 대상입니다(<a href="/ko/privacy#server-logs">방침 1(J)</a>).</td></tr>
               <tr><th scope="row">AI 태그 지정 입력(본문)</th><td>외부 서버</td><td class="yes">전송되지 않습니다(온디바이스 처리)</td></tr>
             </tbody>
           </table>
@@ -485,7 +487,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       <section class="lp-section ce-chapter sd-chapter">
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03" data-ce-number="03"> <span>메모 본문 보호 및 이용 분석</span> </h2></div><div class="ce-chapter__body">
         <p class="lp-section__lead"> <span>iOS 앱 내에서는 메모 본문 암호화에 CryptoKit을, 키 보관에 Keychain을, 본문 전송에 URLSession을 사용합니다. GoogleSignIn와 Firebase Authentication은 임의의 메일 자동 입력에 사용하고, Firebase App Check는 백엔드 API의 보호에 사용합니다. <strong>자사의 이용 분석과 AppsFlyer는 앱 버전과 분석 선택에 따라 다르게 취급됩니다. </strong></span> </p>
-          <p class="lp-section__lead"> <span>2026년 11월 18일 업데이트 이후 당사 서버는 해당 업데이트 시점까지 출시된 앱 버전(5.9.32까지)이 보내는 자체 이용 이벤트와 구독 상태 분석을 저장하지 않습니다. 기기가 보내는 정보와 AppsFlyer 측정 방식은 앱 버전과 이전 선택에 따라 다릅니다.</span> <span>표에 나온 전송 ID 대응 기록 외에도 이전 인증 기록과 리마인더 연락처에 읽을 수 있는 형태의 주소가 남아 있을 수 있습니다. 분석 선택지는 <a href="/ko/privacy">정책 1(E)</a>, 저장 위치와 기간은 <a href="/ko/privacy#technical">개인정보 처리방침</a>에서 확인하세요.</span> </p>
+          <p class="lp-section__lead"> <span>2026년 11월 18일 업데이트 이후 당사 서버는 해당 업데이트 시점까지 출시된 앱 버전(5.9.32까지)이 보내는 자체 이용 이벤트와 구독 상태 분석을 저장하지 않습니다. 기기가 보내는 정보와 AppsFlyer 측정 방식은 앱 버전과 이전 선택에 따라 다릅니다.</span> <span>5.9.35~5.9.45 버전은 이용 상황 분석을 보내지 않습니다. 5.9.46 버전부터는 일본 App Store에서 새로 설치한 기기만 처음 3개 화면의 건수를 기기나 사람을 구별하는 식별자 없이 보냅니다(<a href="/ko/privacy#app-transmission">방침 제17절</a>).</span> <span>표에 나온 전송 ID 대응 기록 외에도 이전 인증 기록과 리마인더 연락처에 읽을 수 있는 형태의 주소가 남아 있을 수 있습니다. 분석 선택지는 <a href="/ko/privacy">정책 1(E)</a>, 저장 위치와 기간은 <a href="/ko/privacy#technical">개인정보 처리방침</a>에서 확인하세요.</span> </p>
       </div></section>
 
       <!-- Honest limitations -->

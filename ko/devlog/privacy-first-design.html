@@ -60,7 +60,7 @@
   "url": "https://simplememofast.com/ko/devlog/privacy-first-design",
   "inLanguage": "ko",
   "datePublished": "2026-02-13",
-  "dateModified": "2026-11-28",
+  "dateModified": "2026-12-18",
   "author": {
     "@type": "Person",
     "@id": "https://simplememofast.com/about/#person",
@@ -691,7 +691,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
 
       <div class="article-meta">
-        <span>2026년 2월 13일 공개 ・ 보호·이용 분석 설명 업데이트: 2026년 9월 6일 ・ 저장 및 이용 분석 FAQ와 본문 정정: 2026년 11월 28일</span>
+        <span>2026년 2월 13일 공개 ・ 보호·이용 분석 설명 업데이트: 2026년 9월 6일 ・ 저장 및 이용 분석 FAQ와 본문 정정: 2026년 11월 28일 ・ 처음 3개 화면의 건수(5.9.46부터) 추가: 2026년 12월 18일</span>
 
       </div>
 
@@ -733,7 +733,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p><code>PerformanceLogger</code>의 로그 출력은 <code>#if DEBUG</code>로 둘러싸여 있습니다. DEBUG가 정의되지 않은 빌드에서는 이 로거의 로그 출력 처리가 포함되지 않습니다.</p>
           <p>이 로거의 <code>logError</code>은 오류 상세 문장이 아니라 유형을 기록합니다. 예를 들어 <code>URLError</code>이라는 종류를 사용하고, 파일 경로나 사용자 입력을 포함할 가능성이 있는 <code>localizedDescription</code>를 그대로 내보내지 않습니다.</p>
           <p>한편, <code>logEvent</code>에 전달되는 이벤트 이름 및 추가 문자열을 자동으로 모두 무해하게 만드는 구조가 아닙니다. 호출원에서 이메일 주소·메모 본문·인증 정보를 전달하지 않아야 합니다.</p>
-          <p><strong>이 설명을 앱·외부 SDK·OS 전체의 “로그 제로”라는 보증으로까지 넓히지 않습니다.</strong> 5.9.32까지의 버전에서는 버전과 설정에 따라 자체 이용 이벤트 전송과 AppsFlyer가 별개의 시스템으로 작동하는 경우가 있습니다. App Store에서 공개 중인 5.9.35 버전은 자체 이용 이벤트와 구독 상태 분석을 보내지 않으며, AppsFlyer SDK도 포함하지 않습니다(분석과 관련해 보내는 것은 과거 분석 데이터의 삭제 및 만료 요청뿐입니다). 수집 범위는 이 글의 이용 분석 FAQ와 <a href="/ko/privacy#technical">개인정보 처리방침</a>에서 설명합니다.</p>
+          <p><strong>이 설명을 앱·외부 SDK·OS 전체의 “로그 제로”라는 보증으로까지 넓히지 않습니다.</strong> 5.9.32까지의 버전에서는 버전과 설정에 따라 자체 이용 이벤트 전송과 AppsFlyer가 별개의 시스템으로 작동하는 경우가 있습니다. 5.9.35~5.9.45 버전은 자체 이용 이벤트와 구독 상태 분석을 보내지 않으며, AppsFlyer SDK도 포함하지 않습니다(분석과 관련해 보내는 것은 과거 분석 데이터의 삭제 및 만료 요청뿐입니다). 5.9.46 버전부터는 일본 App Store에서 새로 설치한 기기만, 처음 연 후 3일 동안 처음 3개 화면 중 어디까지 진행했는지와 설정의 “To”(수신인)를 열었는지를 기기나 사람을 구별하지 않는 건수로 보냅니다(재전송을 포함해 4일 이내. <a href="/ko/privacy#app-transmission">개인정보 처리방침 17</a>). 수집 범위는 이 글의 이용 분석 FAQ와 <a href="/ko/privacy#technical">개인정보 처리방침</a>에서 설명합니다.</p>
 
           <h2 id="reading-05">5. AES-GCM 암호화 Outbox의 보호 범위</h2>
           <p>전송 대기 메모는 단말기 내 Outbox이라는 큐에서 관리합니다. 저장 시에는 Apple의 CryptoKit을 사용하여 AES-GCM로 암호화합니다. 새로운 암호키는 256비트로 생성합니다.</p>
@@ -748,7 +748,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>메모 본문을 이벤트 항목에 포함하지 않는 설계라도 식별자와 전송 기록의 연관이 남아 있습니다. SDK를 포함한 사용 분석 범위는 본문의 암호화와 별도로 확인해야 합니다. 항목과 용도는 <a href="/ko/privacy#technical">개인정보 처리방침</a>에 설명되어 있습니다.</p>
 
           <h2 id="reading-07">7. 보호 범위를 명시한다</h2>
-          <p>기기 내 암호화, 통신 캐시 처리, 이용 분석은 각각 다른 역할을 합니다. Outbox의 암호화나 ephemeral URLSession이 있더라도 그것만으로 이용 이벤트 수집이 없어지는 것은 아닙니다(이용 이벤트 전송은 5.9.35 버전에서 별도로 중단했습니다).</p>
+          <p>기기 내 암호화, 통신 캐시 처리, 이용 분석은 각각 다른 역할을 합니다. Outbox의 암호화나 ephemeral URLSession이 있더라도 그것만으로 이용 이벤트 수집이 없어지는 것은 아닙니다(이용 이벤트 전송은 5.9.35 버전에서 별도로 중단했습니다. 5.9.46 버전부터 보내는 처음 3개 화면의 건수는 식별자를 갖지 않는 별개의 구조입니다).</p>
           <p>메모를 신속하게 남길 수 있는 것과, 획득하는 정보를 이해할 수 있는 것 모두를 중요하게 여깁니다. 이용 분석의 전송 대상, 식별자, 연관 범위를 설명하고, 앱 변경에 맞춰 검토합니다.</p>
 
           <!-- FAQ Section -->
@@ -772,7 +772,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
             <div class="faq-item">
               <div class="faq-item__question">Q. 분석 및 트래킹이 있습니까?</div>
-              <div class="faq-item__answer">앱 버전에 따라 다릅니다. 5.9.32까지의 앱은 버전과 설정에 따라 자체 이용 이벤트를 전송하거나 AppsFlyer SDK를 사용하는 경우가 있습니다(개인정보 처리방침 1(E)). 이 글에서 2026년 9월 6일에 확인한 5.8.17 버전은 둘 다 사용했으며, 자체 분석과 같은 설치 식별자를 AppsFlyer의 Customer User ID에도 설정하고 있었습니다. 앱에서 설정하는 이벤트 항목에는 이메일 주소·메모 본문·인증 코드를 직접 포함하지 않지만, 자체 분석 전송 ID는 수신 이메일 주소의 해시와 연결되므로 완전히 익명인 정보는 아닙니다. 5.9.35 버전의 App Store 릴리스 노트는 선택적 이용 및 구독 분석의 종료를 안내하고 있습니다. 현재 처리 방식은 <a href="/ko/privacy#technical">개인정보 보호정책의 기술적 대책</a>을(를) 보시기 바랍니다.</div>
+              <div class="faq-item__answer">앱 버전에 따라 다릅니다. 5.9.32까지의 앱은 버전과 설정에 따라 자체 이용 이벤트를 전송하거나 AppsFlyer SDK를 사용하는 경우가 있습니다(개인정보 처리방침 1(E)). 이 글에서 2026년 9월 6일에 확인한 5.8.17 버전은 둘 다 사용했으며, 자체 분석과 같은 설치 식별자를 AppsFlyer의 Customer User ID에도 설정하고 있었습니다. 앱에서 설정하는 이벤트 항목에는 이메일 주소·메모 본문·인증 코드를 직접 포함하지 않지만, 자체 분석 전송 ID는 수신 이메일 주소의 해시와 연결되므로 완전히 익명인 정보는 아닙니다. 5.9.35 버전의 App Store 릴리스 노트는 선택적 이용 및 구독 분석의 종료를 안내하고 있습니다. 5.9.35~5.9.45 버전은 이용 상황 분석을 보내지 않습니다. 5.9.46 버전부터는 일본 App Store에서 새로 설치한 기기만 처음 3개 화면의 건수를 식별자 없이 보냅니다(<a href="/ko/privacy#app-transmission">개인정보 처리방침 17</a>). 현재 처리 방식은 <a href="/ko/privacy#technical">개인정보 보호정책의 기술적 대책</a>을(를) 보시기 바랍니다.</div>
             </div>
 
             <div class="faq-item">
