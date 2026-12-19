@@ -60,7 +60,7 @@
   "url": "https://simplememofast.com/zh-Hant/devlog/privacy-first-design",
   "inLanguage": "zh-Hant",
   "datePublished": "2026-02-13",
-  "dateModified": "2026-11-28",
+  "dateModified": "2026-12-18",
   "author": {
     "@type": "Person",
     "@id": "https://simplememofast.com/about/#person",
@@ -691,7 +691,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
 
       <div class="article-meta">
-        <span>2026年2月13日發布 ・ 保護與使用分析的說明更新：2026年9月6日 ・ 儲存與使用分析的常見問題及內文更正：2026年11月28日</span>
+        <span>2026年2月13日發布 ・ 保護與使用分析的說明更新：2026年9月6日 ・ 儲存與使用分析的常見問題及內文更正：2026年11月28日 ・ 補充最初 3 個畫面的計數（5.9.46 起）：2026年12月18日</span>
 
       </div>
 
@@ -733,7 +733,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p><code>PerformanceLogger</code>的日誌輸出被<code>#if DEBUG</code>包圍。 在沒有定義DEBUG的構建中，不包含這個記錄器的日誌輸出處理。</p>
           <p>這個記錄器的<code>logError</code>，記錄的不是錯誤的詳細文，而是型別。 例如，使用<code>URLError</code>這種型別，不直接輸出可能包含檔案路徑和使用者輸入的<code>localizedDescription</code>。</p>
           <p>另一方面，不是自動將傳遞給<code>logEvent</code>的事件名和附加字串全部無害化的機制。 呼叫方需要不傳遞郵箱地址、備忘錄正文、認證資訊。</p>
-          <p><strong>這項說明並不延伸為 App、外部 SDK 與作業系統整體「零日誌」的保證。</strong>在 5.9.32 及更早的版本中，自有使用事件的傳送與 AppsFlyer，可能會視版本與設定，作為各自獨立的機制運作。目前在 App Store 上架的 5.9.35 版，不會傳送自有使用事件與訂閱狀態分析，也不包含 AppsFlyer SDK（在分析方面，只會傳送刪除過往分析資料及使其失效的請求）。收集範圍在本文的使用分析常見問題與<a href="/zh-Hant/privacy#technical">隱私政策</a>中說明。</p>
+          <p><strong>這項說明並不延伸為 App、外部 SDK 與作業系統整體「零日誌」的保證。</strong>在 5.9.32 及更早的版本中，自有使用事件的傳送與 AppsFlyer，可能會視版本與設定，作為各自獨立的機制運作。5.9.35～5.9.45 版不會傳送自有使用事件與訂閱狀態分析，也不包含 AppsFlyer SDK（在分析方面，只會傳送刪除過往分析資料及使其失效的請求）。自 5.9.46 版起，僅從日本 App Store 新安裝的裝置，會在首次開啟後的 3 天內，以不區分裝置或個人的計數形式，傳送在最初 3 個畫面中進行到哪一步，以及是否開啟了設定中的「收件人」（包括重新傳送在內，在 4 天內傳送。<a href="/zh-Hant/privacy#app-transmission">隱私政策第17節</a>）。收集範圍在本文的使用分析常見問題與<a href="/zh-Hant/privacy#technical">隱私政策</a>中說明。</p>
 
           <h2 id="reading-05">5。 AES-GCM加密Outbox的保護範圍</h2>
           <p>等待傳送的備忘錄，在終端內的Outbox佇列中進行管理。 儲存時使用Apple的CryptoKit用AES-GCM進行加密。 新的密碼金鑰用256位元生成。</p>
@@ -744,11 +744,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
           <h2 id="reading-06">6。 備忘錄正文的保護和外部SDK的作用</h2>
           <p>iOS在應用內，備忘錄正文的加密使用CryptoKit，鑰匙保管使用Keychain，正文的傳送使用URLSession。 Network.framework負責監視連線狀態，BackgroundTasks負責後臺傳送的排程。</p>
-          <p>另一方面，App 也使用外部 SDK。GoogleSignIn 與 Firebase Authentication 用於以 Google 帳戶自動填入並確認電子郵件地址的選用功能（Firebase Authentication 也用於 Sign in with Apple）。Firebase App Check 會在啟動時初始化，並在傳送到後端 API 的請求中附加防止不當使用的權杖。目前在 App Store 上架的 5.9.35 版不包含 AppsFlyer SDK。5.9.32 及更早的版本，視版本與設定而定，可能會將 AppsFlyer 用於獲客與使用分析，並設定與自有分析共用的安裝識別碼。</p>
+          <p>另一方面，App 也使用外部 SDK。GoogleSignIn 與 Firebase Authentication 用於以 Google 帳戶自動填入並確認電子郵件地址的選用功能（Firebase Authentication 也用於 Sign in with Apple）。Firebase App Check 會在啟動時初始化，並在傳送到後端 API 的請求中附加防止不當使用的權杖。5.9.35 及以後的版本不包含 AppsFlyer SDK。5.9.32 及更早的版本，視版本與設定而定，可能會將 AppsFlyer 用於獲客與使用分析，並設定與自有分析共用的安裝識別碼。</p>
           <p>即使設計不將備忘錄正文納入事件專案，也會保留識別符號和傳送記錄的關聯。 包括SDK在內的使用分析範圍，需要與本文的加密分開確認。 專案和用途在<a href="/zh-Hant/privacy#technical">隱私政策</a>中進行了說明。</p>
 
           <h2 id="reading-07">7。 明確保護範圍</h2>
-          <p>裝置內的加密、通訊快取的處理與使用分析，各自扮演不同的角色。即使有 Outbox 的加密和 ephemeral URLSession，單憑這些並不會停止收集使用事件（使用事件的傳送是在 5.9.35 版另外停止的）。</p>
+          <p>裝置內的加密、通訊快取的處理與使用分析，各自扮演不同的角色。即使有 Outbox 的加密和 ephemeral URLSession，單憑這些並不會停止收集使用事件（使用事件的傳送是在 5.9.35 版另外停止的。自 5.9.46 版起傳送的最初 3 個畫面的計數，是不帶識別碼的另一套機制）。</p>
           <p>重視能夠快速留下備忘錄和能夠理解獲取的資訊。 說明使用分析的傳送目的地、識別符號、關聯的範圍，根據應用程式的變化進行重新審查。</p>
 
           <!-- FAQ Section -->
@@ -772,7 +772,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
             <div class="faq-item">
               <div class="faq-item__question">問。 有分析和追蹤嗎？</div>
-              <div class="faq-item__answer">依 App 版本而異。5.9.32 及更早版本的 App，視版本與設定而定，可能會傳送自有使用事件，或使用 AppsFlyer SDK（隱私政策 1(E)）。這篇文章於2026年9月6日確認的 5.8.17 版，兩者都有使用，並將與自有分析相同的安裝識別碼也設定為 AppsFlyer 的 Customer User ID。App 所設定的事件欄位不會直接包含電子郵件地址、備忘錄內文或驗證碼，但自有分析的傳送 ID 與收件電子郵件地址的雜湊值相關聯，因此並非完全匿名的資訊。5.9.35 版的 App Store 版本說明宣布結束使用情況與訂閱狀態的選用分析。目前的處理方式，請參閱<a href="/zh-Hant/privacy#technical">隱私政策的技術對策</a>。</div>
+              <div class="faq-item__answer">依 App 版本而異。5.9.32 及更早版本的 App，視版本與設定而定，可能會傳送自有使用事件，或使用 AppsFlyer SDK（隱私政策 1(E)）。這篇文章於2026年9月6日確認的 5.8.17 版，兩者都有使用，並將與自有分析相同的安裝識別碼也設定為 AppsFlyer 的 Customer User ID。App 所設定的事件欄位不會直接包含電子郵件地址、備忘錄內文或驗證碼，但自有分析的傳送 ID 與收件電子郵件地址的雜湊值相關聯，因此並非完全匿名的資訊。5.9.35 版的 App Store 版本說明宣布結束使用情況與訂閱狀態的選用分析。5.9.35～5.9.45 版不傳送使用情況分析。自 5.9.46 版起，僅從日本 App Store 新安裝的裝置會在不帶識別碼的情況下傳送最初 3 個畫面的計數以及是否開啟了設定中的「收件人」（<a href="/zh-Hant/privacy#app-transmission">隱私政策第17節</a>）。目前的處理方式，請參閱<a href="/zh-Hant/privacy#technical">隱私政策的技術對策</a>。</div>
             </div>
 
             <div class="faq-item">
