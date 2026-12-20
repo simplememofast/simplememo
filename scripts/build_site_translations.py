@@ -518,8 +518,8 @@ def compact_reviewed_inline_css(source, file):
     """Keep the verified CSS-only optimization for this generated page."""
     if file != 'zh/obsidian/shortcuts-not-working/index.html':
         return source
-    expected_source = 'df780c330461b405c0169546e60b1d21e9bc1f4bb215f9ea6e54da61beb801e3'
-    expected_compact = '1792bfb3851b7f380ea6f2f0aec21df9adfa34057798b10e60f0c83e0a432429'
+    expected_source = 'a036d6ca30fd04f9bdbf7ce2f98495d37253a0cbeefcc480707de2b4d94bdffd'
+    expected_compact = '396fc641e4c508a2443501c9a77ba49f5c00861076d98a7c93f28eed4bdb68a3'
     blocks = [
         node for node in all_nodes(Parser(source).root)
         if node.tag == 'style'
@@ -527,7 +527,7 @@ def compact_reviewed_inline_css(source, file):
     ]
     if len(blocks) != 1:
         raise ValueError(f'{file}: source CSS changed; review the compact stylesheet')
-    compact = (ROOT / 'scripts/perf/shortcuts-zh-inline-1792bfb3851b.css').read_text()
+    compact = (ROOT / 'scripts/perf/shortcuts-zh-inline-396fc641e4c5.css').read_text()
     if hashlib.sha256(compact.encode()).hexdigest() != expected_compact or '</style' in compact.lower():
         raise ValueError(f'{file}: compact stylesheet does not match the reviewed content')
     node = blocks[0]
