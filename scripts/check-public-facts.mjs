@@ -70,7 +70,23 @@ const ACCESS_PAGES = new Set([
   ...['gmail', 'outlook', 'icloud', 'yahoo-mail', 'custom-domain'].map((name) => 'guides/' + name + '/index.html'),
 ].flatMap((name) => [name, 'en/' + name]));
 
+// Comparison tables also contain other products' prices, trials and timings.
+// The new checks on those pages cover access to Simple Memo and its old allowance.
+const COMPARISON_PAGES = new Set([
+  'vs/index.html',
+  ...[
+    'apple-notes', 'bear', 'capacities', 'captioo', 'craft',
+    'day-one', 'drafts', 'dynalist', 'email-me-app', 'evernote',
+    'goodnotes', 'google-keep', 'heptabase', 'ios-shortcuts', 'joplin',
+    'line-keep-memo', 'mail-to-self', 'memo-post', 'moca', 'note-to-self-mail',
+    'notion', 'notion-vs-obsidian', 'obsidian', 'onenote', 'roam-research',
+    'simplenote', 'standard-notes', 'stock', 'tana', 'ticktick',
+    'todoist', 'upnote',
+  ].map((name) => 'vs/' + name + '/index.html'),
+].flatMap((name) => [name, 'en/' + name]));
+
 export const TARGETS = [
+  ...[...COMPARISON_PAGES].map((file) => [file, '比較ページ上の保存条件と従来の無料枠']),
   ...[...ACCESS_PAGES].map((file) => [file, '保存・送信を始めるための条件']),
   ['llms.txt', '生成AI向けの引用元。**ここが古いと、古い事実が引用として拡散する**'],
   ['about/index.html', '運営者情報'],
@@ -108,23 +124,44 @@ export function scanText(file, raw) {
     }
   });
   if (ACCESS_PAGES.has(file) || file === 'llms.txt') {
-    const access = file.startsWith('en/') || file === 'llms.txt'
-      ? /(?:first download version <first-version> or later, you|(?:from |starting with )version <first-version>, new users) (?:need|require) Premium to save or send/i
-      : /<first-version>以降.{0,30}(?:新規の方|初めてダウンロードする方).{0,15}保存・送信.{0,10}プレミアム登録が必要/;
-    const normalized = text.replace(/\s+/g, ' ').replaceAll(CONSTANTS.premiumFirstDownloadVersion, '<first-version>');
-    if (!access.test(normalized)) {
-      violations.push({ rule: 'missing-access-terms', line: 1, text: file,
-        message: CONSTANTS.premiumFirstDownloadVersion + '以降の新規利用者に保存・送信の登録条件を明記してください' });
-    }
+    checkAccess(file, text, violations);
   }
   // 現行名が出てこないこと自体は公開面では問題にしない（英語面・about など）。
+  return { file, missing: false, violations };
+}
+
+function checkAccess(file, text, violations) {
+  const access = file.startsWith('en/') || file === 'llms.txt'
+    ? /(?:first download version <first-version> or later, you|(?:from |starting with )version <first-version>, new users) (?:need|require) Premium to save or send/i
+    : /<first-version>以降.{0,30}(?:新規の方|初めてダウンロードする方).{0,15}保存・送信.{0,10}プレミアム登録が必要/;
+  const normalized = text.replace(/\s+/g, ' ').replaceAll(CONSTANTS.premiumFirstDownloadVersion, '<first-version>');
+  if (!access.test(normalized)) {
+    violations.push({ rule: 'missing-access-terms', line: 1, text: file,
+      message: CONSTANTS.premiumFirstDownloadVersion + '以降の新規利用者に保存・送信の登録条件を明記してください' });
+  }
+}
+
+function scanComparison(file, raw) {
+  const text = toText(raw);
+  const violations = [];
+  checkAccess(file, text, violations);
+  const rule = PUBLIC_PLAN_RULES.find((item) => item.id === 'unqualified-free-sends');
+  const allowance = /(?:1日|毎日)\s*\d+\s*通|(?:\d+|three)[ -]sends?(?:\/|[ -](?:(?:a|per)[ -])?)day\b/gi;
+  text.split('\n').forEach((line, i) => {
+    for (const m of line.matchAll(allowance)) {
+      if (rule.check(m)) {
+        violations.push({ rule: rule.id, line: i + 1, text: line.trim().slice(0, 100), message: rule.message() });
+      }
+    }
+  });
   return { file, missing: false, violations };
 }
 
 export function scan(file) {
   const abs = path.join(ROOT, file);
   if (!fs.existsSync(abs)) return { file, missing: true, violations: [] };
-  return scanText(file, fs.readFileSync(abs, 'utf8'));
+  const raw = fs.readFileSync(abs, 'utf8');
+  return COMPARISON_PAGES.has(file) ? scanComparison(file, raw) : scanText(file, raw);
 }
 
 /**
@@ -145,6 +182,19 @@ export function scanAll(targets = TARGETS) {
 
 // ── 自己テスト（**落ちることを確かめる**） ──────────────────────
 const SCENARIOS = [
+  ['比較表の送信枠には旧プランの明記が必要。比較対象の金額には干渉しない', () => {
+    const file = 'en/vs/craft/index.html';
+    const copy = 'If you first download version ' + CONSTANTS.premiumFirstDownloadVersion + ' or later, you need Premium to save or send.';
+    const ok = scanComparison(file, '<p>Craft 月額1,580円</p><p>' + copy + ' Existing Free users keep up to 3 sends per day.</p>');
+    if (ok.violations.length) throw new Error('他社料金または旧プランの誤検出');
+    for (const label of ['1日3通まで', '毎日3通', '3 sends/day', 'three sends per day', '3-sends-per-day']) {
+      const bad = scanComparison(file, '<td>' + label + '</td><p>' + copy + '</p>');
+      if (!bad.violations.some((v) => v.rule === 'unqualified-free-sends')) throw new Error(label);
+    }
+    if (!scanComparison(file, '<p>Free to draft.</p>').violations.some((v) => v.rule === 'missing-access-terms')) {
+      throw new Error('比較ページの保存条件の削除を見逃した');
+    }
+  }],
   ['実データの公開面が検査を通る', () => {
     const { results, stale, missing } = scanAll();
     if (missing) throw new Error(`面が ${missing} 件無い`);
