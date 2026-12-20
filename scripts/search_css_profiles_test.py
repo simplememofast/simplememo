@@ -29,7 +29,38 @@ class SearchCssProfilesTest(unittest.TestCase):
                 self.assertEqual(re.findall(store, delivered), re.findall(store, restored))
                 self.assertTrue(re.search(store, delivered) or 'data-install-link=' in delivered)
                 for target in re.findall(r'<a data-install-link="[^"]+"[^<>]*href="(/[^"]+)"', delivered):
-                    self.assertTrue((ROOT / target[1:] / 'index.html').is_file())
+                    page, sep, fragment = target[1:].partition('#')
+                    destination = ROOT / page / 'index.html'
+                    self.assertTrue(destination.is_file())
+                    if sep:
+                        self.assertEqual(fragment, 'vault-preview')
+                        self.assertEqual(destination.read_text().count(f'id="{fragment}"'), 1)
+
+    def test_inline_examples_match_the_guide_and_language(self):
+        expected = {prefix + file for file in install_path.EXAMPLES for prefix in ('', 'en/')}
+        actual = set()
+        for route in install_path.routes(ROOT):
+            delivered = (ROOT / route).read_text()
+            if 'data-install-link="example"' not in delivered:
+                continue
+            actual.add(route)
+            with self.subTest(route=route):
+                prefix = 'en/' if route.startswith('en/') else ''
+                link = f'<a data-install-link="example" href="/{prefix}download/#vault-preview">'
+                self.assertEqual(delivered.count(link), 1)
+                self.assertEqual(delivered.count('data-install-link="next"'), 1)
+                main = delivered.split('<main', 1)[1].split('</main>', 1)[0]
+                self.assertLess(main.index('</h1>'), main.index(link))
+                self.assertLess(main.index(link), main.index('<h2'))
+                self.assertNotIn('data-install-link="example"', normalize(delivered, route))
+        self.assertEqual(actual, expected)
+        route = 'obsidian/plugins/templater/index.html'
+        original = normalize((ROOT / route).read_text(), route)
+        with self.assertRaisesRegex(ValueError, 'introduction'):
+            install_path.apply(original.replace('lp-hero__sub', 'missing-intro'), route, ROOT)
+        block = install_path.EXAMPLE.search((ROOT / route).read_text())[0]
+        with self.assertRaisesRegex(ValueError, 'duplicate'):
+            install_path.normalize(block + block, route)
 
     def test_install_prompts_are_scoped_and_non_interactive_without_a_click(self):
         arabic = (ROOT / 'ar/voice-input/index.html').read_text()
