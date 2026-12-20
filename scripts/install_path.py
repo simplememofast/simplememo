@@ -71,6 +71,46 @@ EXAMPLES = {
     ),
 }
 
+# Keep the practical answer, recovery instructions or template ahead of
+# the optional example. These articles already have their own store links.
+ARTICLE_EXAMPLES = {
+    'blog/line-keep-alternative.html': (
+        'reading-03', 'reading-03',
+        'これから書く短いメモをObsidianに残す例',
+        'See where new text notes go in Obsidian',
+    ),
+    'blog/google-keep-shutdown.html': (
+        'reading-01', 'reading-01',
+        '新しいメモをObsidianに書き足す例',
+        'Preview a new note in Obsidian',
+    ),
+    'captio/index.html': (
+        'capture-section-1', 'capture-section-1',
+        '思いついた一行をObsidianのInbox.mdに集める例',
+        'Preview an Obsidian inbox for one-line ideas',
+    ),
+    'blog/best-memo-apps-2026.html': (
+        'reading-01', 'reading-01',
+        'Obsidianで日付別と同じノートへの追記を比べる',
+        'Compare daily notes and a single inbox in Obsidian',
+    ),
+    'blog/meeting-memo-template.html': (
+        'heading-template-standard', 'reading-01',
+        '会議後の一行をObsidianに残す例',
+        'See a meeting follow-up in an Obsidian daily note',
+    ),
+    'blog/iphone-memo-katsuyou.html': (
+        'heading-notes-quick', 'heading-notes-quick',
+        'iPhoneで話した一行をObsidianに追記する例',
+        'See where a line dictated on iPhone goes in Obsidian',
+    ),
+    'blog/memo-taking-tips.html': (
+        'reading-03', 'reading-03',
+        'Obsidianで一行メモを翌日も見返す例',
+        'See two days of one-line notes in Obsidian',
+    ),
+}
+
 LEAD = re.compile(r'<p class="(?:lp-hero__sub|lead)">(?:(?!</?p\b).)+?</p>', re.S)
 EXAMPLE = re.compile(
     r'<aside data-install-path="example"><span>[^<>]+</span>'
@@ -124,6 +164,26 @@ def normalize(source, route):
     return source
 
 
+def chapter_end(content, heading, route):
+    """Insert at the end of this specific chapter body, never above the answer."""
+    anchors = list(re.finditer(rf'<h2\b[^>]* id="{re.escape(heading)}"[^>]*>', content))
+    if len(anchors) != 1:
+        raise ValueError(f'{route}: missing or duplicate chapter heading {heading}')
+    start = anchors[0].end()
+    stop = content.find('</section>', start)
+    chapter = content[start:stop]
+    if (stop < 0 or not chapter.endswith('</div>') or
+            chapter.count('class="ce-chapter__body"') != 1 or re.search(r'<(?:section|h2)\b', chapter)):
+        raise ValueError(f'{route}: unexpected example placement in {heading}')
+    return stop - len('</div>')
+
+
+def insert_example(content, position, label, text, destination):
+    example = (f'<aside data-install-path="example"><span>{escape(label)}</span>'
+               f'<a data-install-link="example" href="{destination}#vault-preview">{escape(text)}</a></aside>')
+    return content[:position] + example + content[position:]
+
+
 def apply(source, route, root):
     if route not in routes(root):
         return source
@@ -161,17 +221,25 @@ def apply(source, route, root):
     if locale == 'ar' and profile != 'utility':
         styles += arabic_typography(root)
     content, footer = main.split('</main>', 1)
-    if base not in NO_PROMO and not re.search(r'<a\b[^>]*href="https://apps\.apple\.com/[^"<>]*6758438948', content):
+    has_store = re.search(r'<a\b[^>]*href="https://apps\.apple\.com/[^"<>]*6758438948', content)
+    if base in ARTICLE_EXAMPLES and locale in ('ja', 'en'):
+        if not has_store:
+            raise ValueError(f'{route}: missing original store link')
+        index = 0 if locale == 'ja' else 1
+        entry = ARTICLE_EXAMPLES[base]
+        position = chapter_end(content, entry[index], route)
+        label = 'シンプルメモ · iPhone' if locale == 'ja' else 'Simple Memo · iPhone'
+        content = insert_example(content, position, label, entry[index + 2], destination)
+        styles += css(root, 'example')
+    if base not in NO_PROMO and not has_store:
         if base in EXAMPLES and locale in ('ja', 'en'):
             lead = LEAD.search(content)
             first_heading = content.find('<h2')
             if not lead or first_heading < lead.end() or not 0 <= content.find('</h1>') < lead.start():
                 raise ValueError(f'{route}: missing guide introduction')
             label = 'シンプルメモ · iPhone' if locale == 'ja' else 'Simple Memo · iPhone'
-            text = escape(EXAMPLES[base][0 if locale == 'ja' else 1])
-            example = (f'<aside data-install-path="example"><span>{label}</span>'
-                       f'<a data-install-link="example" href="{destination}#vault-preview">{text}</a></aside>')
-            content = content[:lead.end()] + example + content[lead.end():]
+            text = EXAMPLES[base][0 if locale == 'ja' else 1]
+            content = insert_example(content, lead.end(), label, text, destination)
             styles += css(root, 'example')
         message = obsidian if 'obsidian' in base else inbox
         content += (f'<aside data-install-path="next"><div><strong>{message}</strong><small>{limit}</small></div>'

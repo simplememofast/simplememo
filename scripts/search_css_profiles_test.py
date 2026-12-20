@@ -37,7 +37,7 @@ class SearchCssProfilesTest(unittest.TestCase):
                         self.assertEqual(destination.read_text().count(f'id="{fragment}"'), 1)
 
     def test_inline_examples_match_the_guide_and_language(self):
-        expected = {prefix + file for file in install_path.EXAMPLES for prefix in ('', 'en/')}
+        expected = {prefix + file for file in install_path.EXAMPLES | install_path.ARTICLE_EXAMPLES for prefix in ('', 'en/')}
         actual = set()
         for route in install_path.routes(ROOT):
             delivered = (ROOT / route).read_text()
@@ -48,10 +48,23 @@ class SearchCssProfilesTest(unittest.TestCase):
                 prefix = 'en/' if route.startswith('en/') else ''
                 link = f'<a data-install-link="example" href="/{prefix}download/#vault-preview">'
                 self.assertEqual(delivered.count(link), 1)
-                self.assertEqual(delivered.count('data-install-link="next"'), 1)
                 main = delivered.split('<main', 1)[1].split('</main>', 1)[0]
                 self.assertLess(main.index('</h1>'), main.index(link))
-                self.assertLess(main.index(link), main.index('<h2'))
+                article = install_path.ARTICLE_EXAMPLES.get(route.removeprefix('en/'))
+                if article:
+                    self.assertNotIn('data-install-link="next"', delivered)
+                    anchor = article[1 if prefix else 0]
+                    start = main.index(f' id="{anchor}"')
+                    self.assertLess(start, main.index(link))
+                    self.assertLess(main.index(link), main.index('</section>', start))
+                    self.assertIn('6758438948', main)
+                    with self.assertRaises(ValueError):
+                        install_path.chapter_end(main.replace(f' id="{anchor}"', ''), anchor, route)
+                    with self.assertRaises(ValueError):
+                        install_path.chapter_end(main + main, anchor, route)
+                else:
+                    self.assertEqual(delivered.count('data-install-link="next"'), 1)
+                    self.assertLess(main.index(link), main.index('<h2'))
                 self.assertNotIn('data-install-link="example"', normalize(delivered, route))
         self.assertEqual(actual, expected)
         route = 'obsidian/plugins/templater/index.html'
