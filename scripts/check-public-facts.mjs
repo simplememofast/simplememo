@@ -63,6 +63,11 @@ const ACCESS_PAGES = new Set([
   'index.html', 'faq.html', 'download/index.html', 'obsidian/index.html',
   'obsidian/pricing/index.html', 'obsidian/getting-started/index.html',
   'resources/obsidian-inbox/index.html', 'legal.html', 'terms.html',
+  'ai-tags/index.html', 'siri/iphone/index.html', 'privacy-architecture/index.html',
+  'send-email-to-yourself/index.html', 'line-keep/index.html',
+  'captio-alternative/index.html', 'captio-migration-guide/index.html',
+  'blog/captio-discontinued.html', 'blog/email-yourself-memo.html',
+  ...['gmail', 'outlook', 'icloud', 'yahoo-mail', 'custom-domain'].map((name) => 'guides/' + name + '/index.html'),
 ].flatMap((name) => [name, 'en/' + name]));
 
 export const TARGETS = [
