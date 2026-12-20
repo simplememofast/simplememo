@@ -26,7 +26,14 @@ class SearchCssProfilesTest(unittest.TestCase):
                 if 'data-install-link="next"' in delivered:
                     self.assertNotIn('class="note-flight-link"', delivered)
                 store = r'<a\b[^<>]*href="https://apps\.apple\.com/[^"<>]*6758438948[^<>]*>'
-                self.assertEqual(re.findall(store, delivered), re.findall(store, restored))
+                original = delivered
+                if 'data-install-link="store"' in delivered:
+                    self.assertIn(route.removeprefix('en/'), install_path.STORE_NAV)
+                    locale = 'en' if route.startswith('en/') else 'ja'
+                    direct = install_path.obsidian_store_nav(ROOT, locale)
+                    self.assertEqual(delivered.count(direct), 1)
+                    original = delivered.replace(direct, '', 1)
+                self.assertEqual(re.findall(store, original), re.findall(store, restored))
                 self.assertTrue(re.search(store, delivered) or 'data-install-link=' in delivered)
                 for target in re.findall(r'<a data-install-link="[^"]+"[^<>]*href="(/[^"]+)"', delivered):
                     page, sep, fragment = target[1:].partition('#')
@@ -36,8 +43,56 @@ class SearchCssProfilesTest(unittest.TestCase):
                         self.assertEqual(fragment, 'vault-preview')
                         self.assertEqual(destination.read_text().count(f'id="{fragment}"'), 1)
 
+    def test_store_nav_keeps_guide_preview_pricing_and_apple_attribution(self):
+        expected = {'obsidian/use-cases/index.html', 'obsidian/uri-scheme/index.html'}
+        self.assertEqual(install_path.STORE_NAV, expected)
+        for route in expected:
+            for prefix, region in [('', 'jp'), ('en/', 'us')]:
+                delivered = (ROOT / (prefix + route)).read_text()
+                head, main = delivered.split('<main', 1)
+                self.assertEqual(head.count('data-install-link="store"'), 1)
+                self.assertEqual(delivered.count('/js/app-store-tracking.js'), 1)
+                self.assertEqual(delivered.count('data-ga4="deferred"'), 1)
+                self.assertNotIn('data-sitewide-app-routes="true"', delivered)
+                self.assertNotIn('<a data-install-link="guide"', head)
+                self.assertIn(f'https://apps.apple.com/{region}/app/id6758438948?ppid='
+                              '1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8', head)
+                self.assertIn(f'data-install-link="example" href="/{prefix}download/#vault-preview"', main)
+                self.assertIn(f'data-install-link="next" href="/{prefix}download/"', main)
+            for locale in ('zh', 'zh-Hant', 'ar', 'ko', 'pt-BR', 'es', 'id', 'tr'):
+                rendered = (ROOT / locale / route).read_text()
+                nav = rendered.split('<main', 1)[0]
+                self.assertEqual(nav.count(f'<a data-install-link="guide" class="global-nav__cta" href="/{locale}/download/"'), 1)
+                self.assertNotIn('data-install-link="store"', nav)
+                self.assertTrue((ROOT / locale / 'download/index.html').is_file())
+        with patch('install_path.json.loads', return_value={'cpps': [
+                {'id': 'obsidian-vault', 'asc_visible': False, 'asc_state': 'APPROVED'}]}):
+            with self.assertRaisesRegex(ValueError, 'Missing approved'):
+                install_path.obsidian_store_nav(ROOT, 'ja')
+
+    def test_public_obsidian_guides_have_a_mobile_route_and_one_desktop_code(self):
+        inventory = install_path.routes(ROOT)
+        for prefix in ('', 'en/'):
+            for file in (ROOT / prefix / 'obsidian').rglob('index.html'):
+                route = file.relative_to(ROOT).as_posix()
+                with self.subTest(route=route):
+                    delivered = file.read_text()
+                    if route == prefix + 'obsidian/uri-scheme/results/index.html':
+                        self.assertIn('noindex', delivered)
+                        self.assertNotIn(route, inventory)
+                        continue
+                    self.assertIn(route, inventory)
+                    self.assertIn('<style data-install-path=', delivered)
+                    head, main = delivered.split('<main', 1)
+                    self.assertRegex(head, r'<a [^>]*class="(?:global-nav__cta|header-cta)"')
+                    self.assertEqual(main.split('</main>', 1)[0].count('/assets/img/qr-'), 1)
+
     def test_inline_examples_match_the_guide_and_language(self):
-        expected = {prefix + file for file in install_path.EXAMPLES | install_path.ARTICLE_EXAMPLES for prefix in ('', 'en/')}
+        expected = {prefix + file for file in install_path.EXAMPLES for prefix in ('', 'en/')}
+        expected.update(
+            prefix + file for file, item in install_path.ARTICLE_EXAMPLES.items()
+            for i, prefix in enumerate(('', 'en/')) if item[i]
+        )
         actual = set()
         for route in install_path.routes(ROOT):
             delivered = (ROOT / route).read_text()

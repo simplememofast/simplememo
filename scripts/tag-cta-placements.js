@@ -115,6 +115,27 @@ function expectedTranslatedHref(href, language) {
   return href;
 }
 
+// Two guides add their header action during delivery, after translation.
+// JP and US have direct campaign links. The other eight locales must have
+// one visible navigation slot leading to their own localized download page.
+// Never map an editorial anchor, another route or an arbitrary destination.
+function localizedGuideNav(urlPath, sourceFile, html, original) {
+  const route = urlPath.match(/^\/(ar|es|id|ko|pt-BR|tr|zh|zh-Hant)\/(obsidian\/(?:use-cases|uri-scheme)\/)$/);
+  if (!route || sourceFile !== route[2] + 'index.html') return null;
+  const source = classify(original).filter((a) => a.tag.includes('data-install-link="store"'));
+  const markup = html.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>/gi, (m) => ' '.repeat(m.length));
+  const nav = [...markup.matchAll(/<a\b[^>]*\bdata-install-link="(?:store|guide)"[^>]*>/g)];
+  const inNav = (text, index) => chromeZones(text).some(([kind, start, end]) =>
+    kind === 'nav' && index >= start && index < end && /<nav\b[^>]*\bdata-site-header\b/i.test(text.slice(start, index)));
+  if (source.length !== 1 || !source[0].isCta || !inNav(original, source[0].index)
+      || nav.length !== 1 || !nav[0][0].startsWith('<a data-install-link="guide" class="global-nav__cta" ')
+      || hrefOf({ tag: nav[0][0] }) !== '/' + route[1] + '/download/'
+      || !inNav(markup, nav[0].index)) {
+    return false;
+  }
+  return source[0];
+}
+
 // Two navigation links and the mobile example jump to the regional picker.
 // Keep all four storefronts bound to the source campaign.
 function regionalDownloadHrefs(source, html) {
@@ -253,6 +274,19 @@ if (SELFTEST) {
   const ref = '<a href="https://apps.apple.com/jp/app/id6758438948?mt=8">App Store</a>';
   const rival = '<a href="https://apps.apple.com/jp/app/id999999999?ct=jp__x">Rival</a>';
   const campaign = '?pt=1&amp;ct=web_other_v1&amp;mt=8&amp;ppid=example';
+  const sourceButton = own(' data-install-link="store" class="global-nav__cta"');
+  const navWrap = (link) => '<nav class="global-nav" data-site-header="">' + link + '</nav>';
+  const guideButton = '<a data-install-link="guide" class="global-nav__cta" href="/ko/download/">Local</a>';
+  const localGuide = (html, source = navWrap(sourceButton), route = '/ko/obsidian/use-cases/') =>
+    localizedGuideNav(route, 'obsidian/use-cases/index.html', html, source);
+  t('Generated guide actions require the matching language and navigation slot',
+    localGuide(navWrap(guideButton))?.tag === sourceButton.split('>')[0] + '>'
+      && localGuide(navWrap(guideButton.replace('/ko/', '/es/'))) === false
+      && localGuide(guideButton) === false && localGuide(navWrap(guideButton + guideButton)) === false
+      && localGuide('<!--' + navWrap(guideButton) + '-->') === false
+      && localGuide(navWrap(guideButton), sourceButton) === false
+      && localGuide(navWrap(guideButton), navWrap(sourceButton), '/en/obsidian/use-cases/') === null
+      && localGuide(navWrap(guideButton), navWrap(sourceButton), '/ko/obsidian/sync/') === null);
   t('日本語の自社ダウンロードは原文と同じパラメータで日本ストアを要求する',
     expectedTranslatedHref(usStore + campaign, 'ja') === usStore.replace('/us/', '/jp/') + campaign);
   t('米国掲載の出典・他社へのリンク・他言語では元URLを要求する',
@@ -371,7 +405,20 @@ for (const file of collectHtmlFiles(ROOT_DIR, { skipDirs: SKIP_DIRS, skipFiles: 
   // Text length changes across languages without moving a CTA in the layout.
   // Generated pages therefore inherit the editorial source's measured slots.
   const sourceFile = generatedSourceFileOf(urlPath);
-  const baseline = sourceFile ? fs.readFileSync(path.join(ROOT_DIR, sourceFile), 'utf8') : html;
+  let baseline = sourceFile ? fs.readFileSync(path.join(ROOT_DIR, sourceFile), 'utf8') : html;
+  const localSlot = localizedGuideNav(urlPath, sourceFile, html, baseline);
+  if (localSlot === false) {
+    problems.push(`${rel}: invalid localized guide navigation`);
+    continue;
+  }
+  if (localSlot) {
+    baseline = baseline.slice(0, localSlot.index) + ' '.repeat(localSlot.tag.length)
+      + baseline.slice(localSlot.index + localSlot.tag.length);
+    if (classify(html).filter((a) => a.isOwn).length !== classify(baseline).filter((a) => a.isOwn).length) {
+      problems.push(`${rel}: unexpected translated App Store anchor`);
+      continue;
+    }
+  }
   let measured = classify(stripCtaAttrs(baseline));
   if (!measured.some((a) => a.isOwn)) continue;
   // Attribute stripping never reorders anchors, so the Nth measured anchor is
