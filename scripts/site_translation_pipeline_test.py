@@ -290,6 +290,25 @@ class TranslationPipelineTests(unittest.TestCase):
         competitor = store.replace('6758438948', '1468716847') + query
         self.assertEqual(mapped(competitor), competitor)
 
+    def test_english_download_button_preserves_the_query_and_product_page(self):
+        store = 'https://apps.apple.com/jp/app/id6758438948'
+        campaign = '?pt=128498560&ct=web_obsidian_v1&mt=8&ppid=example&x=%2F#details'
+
+        def mapped(url, locale='en', document=True):
+            return build.map_reference(url, 'obsidian/example.html', locale, {}, document=document)
+
+        expected = store.replace('/jp/', '/us/') + campaign
+        self.assertEqual(mapped(store + campaign.replace('&', '&amp;')), expected)
+        self.assertEqual(mapped(expected), expected)
+        self.assertEqual(mapped(store + campaign, 'ja'), store + campaign)
+        self.assertEqual(mapped(store + campaign, 'ko'), store + campaign)
+        self.assertEqual(mapped(store + campaign, document=False), store + campaign)
+        for link in (store, store + '?mt=8', store + '?ct=&mt=8', store + '#reviews',
+                     store.replace('/jp/', '/ca/') + campaign,
+                     store.replace('6758438948', '1468716847') + campaign,
+                     store.replace('apps.apple.com', 'example.org') + campaign):
+            self.assertEqual(mapped(link), link)
+
     def test_responsive_images_and_css_keep_asset_locations(self):
         self.assertEqual(build.map_srcset('../img/a.webp 1x, ../img/b.webp 2x', 'blog/example.html', 'es', {}), '/img/a.webp 1x, /img/b.webp 2x')
         self.assertEqual(build.map_css_urls("url('../img/a.webp')", 'blog/example.html', 'es', {}), "url('/img/a.webp')")
