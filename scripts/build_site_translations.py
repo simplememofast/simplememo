@@ -100,11 +100,13 @@ def map_reference(value, source, locale, routes, document=False, decode=True):
     if not value or value.startswith(('#', 'data:', 'mailto:', 'tel:', 'obsidian:', 'javascript:')):
         return value
     url = urlsplit(urljoin(SITE + '/' + source, value))
-    # Store download buttons carry ct; the same articles cite US listings
-    # as sources. Keep those citations and other apps in their storefront.
-    if (document and locale == 'ja' and url.scheme == 'https' and url.netloc == 'apps.apple.com'
-            and url.path == f"/us/app/id{CONSTANTS['appStoreId']}" and 'ct' in parse_qs(url.query)):
-        return urlunsplit(url._replace(path=url.path.replace('/us/', '/jp/', 1)))
+    # A translated install button uses the same storefront as a native
+    # page in that language. Keep campaign and CPP parameters verbatim.
+    # Cited listings, other apps and explicit regional choices stay put.
+    swap = {'ja': ('us', 'jp'), 'en': ('jp', 'us')}.get(locale)
+    if (document and swap and url.scheme == 'https' and url.netloc == 'apps.apple.com'
+            and url.path == f"/{swap[0]}/app/id{CONSTANTS['appStoreId']}" and 'ct' in parse_qs(url.query)):
+        return urlunsplit(url._replace(path=f"/{swap[1]}/app/id{CONSTANTS['appStoreId']}"))
     if (source == 'legal.html' and document and url.netloc == 'support.apple.com'
             and url.path in ('/ja-jp/118428', '/ja-jp/118212', '/ja-jp/118223')):
         support_locale = OG_LOCALES[locale].replace('_', '-').lower()

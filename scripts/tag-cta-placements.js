@@ -101,12 +101,16 @@ const PARAM_PT = /(?:[?&]|&amp;)pt=/;
 const hrefOf = (anchor) => anchor.tag.match(/\bhref="([^"]*)"/)?.[1];
 const usStore = 'https://apps.apple.com/us/app/id6758438948';
 
-function expectedTranslatedHref(href, japanese) {
-  // Match the translation generator's Japanese download route. The source
-  // still owns the complete query (including pt, ct and optional ppid).
-  if (japanese && href?.startsWith(usStore + '?')
+const jpStore = usStore.replace('/us/', '/jp/');
+
+function expectedTranslatedHref(href, language) {
+  // Mirror map_reference for our own tagged buttons only. Compare the
+  // complete query, including pt, ct and optional ppid, with its source.
+  const sourceStore = language === 'ja' ? usStore : language === 'en' ? jpStore : null;
+  if (sourceStore && href?.startsWith(sourceStore + '?')
       && new URL(href.replaceAll('&amp;', '&')).searchParams.getAll('ct').some(Boolean)) {
-    return href.replace('/us/app/', '/jp/app/');
+    const targetStore = language === 'ja' ? jpStore : usStore;
+    return targetStore + href.slice(sourceStore.length);
   }
   return href;
 }
@@ -245,12 +249,20 @@ if (SELFTEST) {
   const rival = '<a href="https://apps.apple.com/jp/app/id999999999?ct=jp__x">Rival</a>';
   const campaign = '?pt=1&amp;ct=web_other_v1&amp;mt=8&amp;ppid=example';
   t('日本語の自社ダウンロードは原文と同じパラメータで日本ストアを要求する',
-    expectedTranslatedHref(usStore + campaign, true) === usStore.replace('/us/', '/jp/') + campaign);
+    expectedTranslatedHref(usStore + campaign, 'ja') === usStore.replace('/us/', '/jp/') + campaign);
   t('米国掲載の出典・他社へのリンク・他言語では元URLを要求する',
-    expectedTranslatedHref(usStore + '#references', true) === usStore + '#references'
-      && expectedTranslatedHref(usStore.replace('6758438948', '123') + campaign, true) === usStore.replace('6758438948', '123') + campaign
-      && expectedTranslatedHref(usStore + campaign, false) === usStore + campaign);
+    expectedTranslatedHref(usStore + '#references', 'ja') === usStore + '#references'
+      && expectedTranslatedHref(usStore.replace('6758438948', '123') + campaign, 'ja') === usStore.replace('6758438948', '123') + campaign
+      && expectedTranslatedHref(usStore + campaign, 'ar') === usStore + campaign);
   const jp = usStore.replace('/us/', '/jp/') + campaign;
+  t('英語の入手ボタンは全パラメータを保ち米国ストアへ',
+    expectedTranslatedHref(jp, 'en') === usStore + campaign
+      && expectedTranslatedHref(usStore + campaign, 'en') === usStore + campaign);
+  t('日本の出典、他社リンク、空のct、他の言語は変更しない',
+    expectedTranslatedHref(jpStore + '?mt=8', 'en') === jpStore + '?mt=8'
+      && expectedTranslatedHref(jpStore + '?ct=', 'en') === jpStore + '?ct='
+      && expectedTranslatedHref(jp.replace('6758438948', '123'), 'en') === jp.replace('6758438948', '123')
+      && expectedTranslatedHref(jp, 'ko') === jp);
   const jump = '<a data-cta-placement="nav" href="#app-store-regions">下載</a>';
   const original = classify(`<nav><a href="${jp}"></a><a href="${jp}"></a></nav><main><a data-cta-position="hero" href="${jp}"></a></main>`);
   t('繁中下載的四個商店保留完整參數與順序',
@@ -363,12 +375,12 @@ for (const file of collectHtmlFiles(ROOT_DIR, { skipDirs: SKIP_DIRS, skipFiles: 
     measured = retained.map((i) => measured[i]);
     sourceAnchors = retained.map((i) => sourceAnchors[i]);
   }
-  const japanese = /<html\b[^>]*\slang=["']ja["']/i.test(html);
+  const language = html.match(/<html\b[^>]*\slang=["'](ja|en)["']/i)?.[1]?.toLowerCase();
   const regional = urlPath === '/zh-Hant/download/' && sourceFile === 'download/index.html';
   const expected = regional ? regionalDownloadHrefs(sourceAnchors, html) : null;
   if (regional && expected.length) measured = expected.map(() => measured[2]);
   if (sourceFile && (anchors.length !== measured.length || anchors.some((a, i) =>
-      hrefOf(a) !== (regional ? expected[i] : expectedTranslatedHref(hrefOf(sourceAnchors[i]), japanese))))) {
+      hrefOf(a) !== (regional ? expected[i] : expectedTranslatedHref(hrefOf(sourceAnchors[i]), language))))) {
     problems.push(`${rel}: translated App Store anchors differ from ${sourceFile}`);
     continue;
   }
