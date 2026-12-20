@@ -319,7 +319,7 @@
       "name": "可以免费充分使用吗？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Simple Memo的免费计划可以发送每天最多3条。“ 1每天记下几次想到的事情”的话，免费就足够了。 如果想完全免费无限制地使用的话，iPhone标准邮件（每次都需要输入收件人）或自制快捷键（需要初始设置）是选择。 Note to Self Mail基本也可以免费使用，附件等是Pro版的功能。"
+        "text": "SimpleMemo 可免费起草。从 5.9.47 版开始，新用户需要订阅 Premium 才能保存或发送。原免费计划用户仍可发送每天最多3条。如不想额外购买应用，可使用 iPhone 自带邮件并每次输入收件地址，或预先设置快捷指令。Note to Self Mail 的基础版也免费，附件等功能需要 Pro 版。"
       }
     }
   ]
@@ -617,7 +617,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <td class="highlight-col"><strong>一键点击设定的收件人</strong>（通过Cloudflare・Resend）</td>
 <td class="highlight-col"><strong>保存在Outbox中自动重新发送</strong></td>
 <td class="highlight-col"><strong>AES-GCM</strong>（Outbox和发送记录。 邮件本身不是E2EE）</td>
-<td class="highlight-col">免费（每天3条）/月费500日元・年费5,000日元</td>
+<td class="highlight-col">日本每月 500 日元或每年 5,000 日元。从 5.9.47 版开始，新用户需要订阅 Premium 才能保存或发送。</td>
 </tr>
 <tr>
 <th scope="row">自我邮件的备注</th>
@@ -667,13 +667,13 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <div class="app-card__desc">
 <p><a href="/zh/" style="color:var(--accent)">Simple Memo</a>是2024年10月云服务结束的<a href="/zh/blog/captio-discontinued" style="color:var(--accent)">Captio</a>的工作流程为灵感的替代应用程序。“ 打开应用程序→写笔记→发送”，可以按照与Captio相同的流程使用。</p>
 <p style="margin-top:.75rem">应用程序后，会显示<strong>输入画面</strong>，可以马上开始书写。 发送时，一键发送到设定的收件人。 由于启动速度会随着终端和状态的变化而变化，因此本文没有与其他应用程序以秒数进行比较（测量的条件和值汇总在<a href="/zh/blog/fastest-memo-app-benchmark" style="color:var(--accent)">基准</a>中）。</p>
-<p style="margin-top:.75rem">在圈外发送的备忘录会保存在终端内的Outbox中，通信恢复后会自动重新发送。 Outbox和发送记录在终端上通过AES-GCM进行加密（邮件本身不是端到端加密）。 免费方案是每天最多3条。 无限制是每月500日元（年额5,000日元）。</p>
+<p style="margin-top:.75rem">离线邮件保存在设备上的 Outbox，恢复网络后自动重试。Outbox 和发送历史在设备上使用 AES-GCM 加密，邮件本身不受端到端加密保护。免费下载并起草。从 5.9.47 版开始，新用户需要订阅 Premium 才能保存或发送。日本每月 500 日元或每年 5,000 日元。<a href="/zh/faq#pricing-ja">价格和试用条件</a></p>
 </div>
 <div class="app-card__meta">
 <span class="app-card__pros">+打开后输入画面・一键发送</span>
 <span class="app-card__pros">+未发送用Outbox自动重新发送</span>
 <span class="app-card__pros">+ AES-GCM加密</span>
-<span class="app-card__cons">-免费每天3条</span>
+<span class="app-card__cons">- 从 5.9.47 版开始，新用户需要订阅 Premium 才能保存或发送。</span>
 </div>
 </div>
 <!-- 2. Note to Self Mail -->
@@ -777,7 +777,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <details class="faq-details faq-item"><summary class="faq-summary">哪个可以代替Captio？</summary><div class="faq-answer"><p><a href="/zh/captio-alternative/" style="color:var(--accent)">Simple Memo提供最接近Captio的操作感</a>（笔者的观点）。 Captio的核心“打开应用程序后立即开始编写，一键发送”流程是一样的。 另外，有Outbox将未发送的备忘录在终端内通过AES-GCM加密保存，自动重新发送。 Captio也有暂时的终端内保存（开发者的说明）。 <a href="/zh/blog/captio-discontinued" style="color:var(--accent)">Captio结束的详细内容请看这里</a>。</p></div></details>
 <details class="faq-details faq-item"><summary class="faq-summary">离线也可以使用吗？</summary><div class="faq-answer"><p>Simple Memo将范围外发送的备忘录保存在终端内的Outbox中，通信恢复后自动发送。 Drafts作为草稿留在应用程序内。 Note to Self Mail、iPhone标准邮件、快捷指令范围外的动作，在这里尚未确认。</p></div></details>
 <details class="faq-details faq-item"><summary class="faq-summary">安全没问题吗？</summary><div class="faq-answer"><p>Simple Memo用AES-GCM对终端内留下的备忘录（Outbox和发送记录）进行加密。 发送时会通过Cloudflare Workers和Resend，但不会将备忘录正文持续保存在服务器上（仅在发送时通过）。 因为邮件本身不是端到端加密，所以请注意机密信息的处理。 其他应用程序的终端内的加密，在这里尚未确认。 另外，Note to Self Mail的开发者说明了应用程序不使用外部服务，不会将数据存储在应用程序之外。</p></div></details>
-<details class="faq-details faq-item"><summary class="faq-summary">可以免费充分使用吗？</summary><div class="faq-answer"><p>Simple Memo的免费计划可以发送每天最多3条。“ 1每天记下几次想到的事情”的话，免费就足够了。 如果想完全免费无限制地使用的话，iPhone标准邮件（每次都需要输入收件人）或自制快捷键（需要初始设置）是选择。 Note to Self Mail基本也可以免费使用，附件等是Pro版的功能。</p></div></details>
+<details class="faq-details faq-item"><summary class="faq-summary">可以免费充分使用吗？</summary><div class="faq-answer"><p>SimpleMemo 可免费起草。从 5.9.47 版开始，新用户需要订阅 Premium 才能保存或发送。原免费计划用户仍可发送每天最多3条。如不想额外购买应用，可使用 iPhone 自带邮件并每次输入收件地址，或预先设置快捷指令。Note to Self Mail 的基础版也免费，附件等功能需要 Pro 版。</p></div></details>
 </div></section>
 <!-- Citation Notice -->
 <div class="citation-notice"> 此数据的引用、参考带有出处链接，可以自由使用。 出处：simplememofast.com/blog/email-yourself-app-comparison </div>
