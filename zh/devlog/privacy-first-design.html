@@ -60,7 +60,7 @@
   "url": "https://simplememofast.com/zh/devlog/privacy-first-design",
   "inLanguage": "zh-Hans",
   "datePublished": "2026-02-13",
-  "dateModified": "2026-11-28",
+  "dateModified": "2026-12-18",
   "author": {
     "@type": "Person",
     "@id": "https://simplememofast.com/about/#person",
@@ -691,7 +691,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
 
       <div class="article-meta">
-        <span>2026年2月13日公开 ・ 保护与使用分析的说明更新：2026年9月6日 ・ 保存与使用分析的常见问题及正文更正：2026年11月28日</span>
+        <span>2026年2月13日公开 ・ 保护与使用分析的说明更新：2026年9月6日 ・ 保存与使用分析的常见问题及正文更正：2026年11月28日 ・ 补充最初 3 个画面的计数（5.9.46 起）：2026年12月18日</span>
 
       </div>
 
@@ -733,7 +733,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p><code>PerformanceLogger</code>的日志输出被<code>#if DEBUG</code>包围。 在没有定义DEBUG的构建中，不包含这个记录器的日志输出处理。</p>
           <p>这个记录器的<code>logError</code>，记录的不是错误的详细文，而是类型。 例如，使用<code>URLError</code>这种类型，不直接输出可能包含文件路径和用户输入的<code>localizedDescription</code>。</p>
           <p>另一方面，不是自动将传递给<code>logEvent</code>的事件名和附加字符串全部无害化的机制。 呼叫方需要不传递邮箱地址、备忘录正文、认证信息。</p>
-          <p><strong>这一说明不扩展为对整个应用、外部 SDK 和操作系统的“零日志”保证。</strong>在 5.9.32 及更早的版本中，视版本和设置而定，第一方使用事件的发送和 AppsFlyer 可能会作为各自独立的机制运行。目前在 App Store 上发布的 5.9.35 版不发送第一方使用事件和订阅状态分析，也不包含 AppsFlyer SDK（在分析方面，它只发送删除过去的分析数据及使其失效的请求）。收集范围在本文的使用分析常见问题和<a href="/zh/privacy#technical">隐私政策</a>中说明。</p>
+          <p><strong>这一说明不扩展为对整个应用、外部 SDK 和操作系统的“零日志”保证。</strong>在 5.9.32 及更早的版本中，视版本和设置而定，第一方使用事件的发送和 AppsFlyer 可能会作为各自独立的机制运行。5.9.35～5.9.45 版不发送第一方使用事件和订阅状态分析，也不包含 AppsFlyer SDK（在分析方面，它们只发送删除过去的分析数据及使其失效的请求）。自 5.9.46 版起，仅从日本 App Store 新安装的设备，会在首次打开后的 3 天内，以不区分设备或个人的计数形式，发送在最初 3 个画面中进行到了哪一步，以及是否打开了设置中的“收件人”（包括重新发送在内，在 4 天内发送。<a href="/zh/privacy#app-transmission">隐私政策第17节</a>）。收集范围在本文的使用分析常见问题和<a href="/zh/privacy#technical">隐私政策</a>中说明。</p>
 
           <h2 id="reading-05">5。 AES-GCM加密Outbox的保护范围</h2>
           <p>等待发送的备忘录，在终端内的Outbox队列中进行管理。 保存时使用Apple的CryptoKit用AES-GCM进行加密。 新的密码密钥用256比特生成。</p>
@@ -744,11 +744,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
           <h2 id="reading-06">6。 备忘录正文的保护和外部SDK的作用</h2>
           <p>iOS在应用内，备忘录正文的加密使用CryptoKit，钥匙保管使用Keychain，正文的发送使用URLSession。 Network.framework负责监视连接状态，BackgroundTasks负责后台发送的调度。</p>
-          <p>另一方面，应用也使用外部 SDK。GoogleSignIn 和 Firebase Authentication 用于借助 Google 账户进行可选的邮箱自动填写和确认（Firebase Authentication 也用于 Sign in with Apple）。Firebase App Check 在启动时初始化，并在发往后端 API 的请求中附加用于防止滥用的令牌。目前在 App Store 上发布的 5.9.35 版不包含 AppsFlyer SDK。5.9.32 及更早的版本，视版本和设置而定，可能会将 AppsFlyer 用于获客与使用分析，并设置与第一方分析共用的安装标识符。</p>
+          <p>另一方面，应用也使用外部 SDK。GoogleSignIn 和 Firebase Authentication 用于借助 Google 账户进行可选的邮箱自动填写和确认（Firebase Authentication 也用于 Sign in with Apple）。Firebase App Check 在启动时初始化，并在发往后端 API 的请求中附加用于防止滥用的令牌。5.9.35 及以后的版本不包含 AppsFlyer SDK。5.9.32 及更早的版本，视版本和设置而定，可能会将 AppsFlyer 用于获客与使用分析，并设置与第一方分析共用的安装标识符。</p>
           <p>即使设计不将备忘录正文纳入事件项目，也会保留标识符和发送记录的关联。 包括SDK在内的使用分析范围，需要与本文的加密分开确认。 项目和用途在<a href="/zh/privacy#technical">隐私政策</a>中进行了说明。</p>
 
           <h2 id="reading-07">7。 明确保护范围</h2>
-          <p>设备上的加密、通信缓存的处理和使用分析，各自承担不同的作用。即使有 Outbox 的加密和 ephemeral URLSession，仅凭这些也并不能消除使用事件的收集（使用事件的发送已在 5.9.35 版中另行停止）。</p>
+          <p>设备上的加密、通信缓存的处理和使用分析，各自承担不同的作用。即使有 Outbox 的加密和 ephemeral URLSession，仅凭这些也并不能消除使用事件的收集（使用事件的发送已在 5.9.35 版中另行停止。自 5.9.46 版起发送的最初 3 个画面的计数，是不带标识符的另一套机制）。</p>
           <p>重视能够快速留下备忘录和能够理解获取的信息。 说明使用分析的发送目的地、标识符、关联的范围，根据应用程序的变化进行重新审查。</p>
 
           <!-- FAQ Section -->
@@ -772,7 +772,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
             <div class="faq-item">
               <div class="faq-item__question">问。 有分析和追踪吗？</div>
-              <div class="faq-item__answer">这取决于应用的版本。5.9.32 及更早版本的应用，视版本和设置而定，可能会发送第一方使用事件，或使用 AppsFlyer SDK（隐私政策 1(E)）。本文于2026年9月6日确认的 5.8.17 版两者均有使用，并将与第一方分析相同的安装标识符也设为了 AppsFlyer 的 Customer User ID。由应用设定的事件字段中不直接包含邮箱地址、备忘录正文和验证码，但第一方分析的发送 ID 与收件邮箱地址的哈希相关联，因此并不是完全匿名的信息。5.9.35 版的 App Store 发布说明宣布终止可选的使用情况与订阅状态分析。目前的处理方式请参阅<a href="/zh/privacy#technical">隐私政策的技术对策</a>。</div>
+              <div class="faq-item__answer">这取决于应用的版本。5.9.32 及更早版本的应用，视版本和设置而定，可能会发送第一方使用事件，或使用 AppsFlyer SDK（隐私政策 1(E)）。本文于2026年9月6日确认的 5.8.17 版两者均有使用，并将与第一方分析相同的安装标识符也设为了 AppsFlyer 的 Customer User ID。由应用设定的事件字段中不直接包含邮箱地址、备忘录正文和验证码，但第一方分析的发送 ID 与收件邮箱地址的哈希相关联，因此并不是完全匿名的信息。5.9.35 版的 App Store 发布说明宣布终止可选的使用情况与订阅状态分析。5.9.35～5.9.45 版不发送使用情况分析。自 5.9.46 版起，仅从日本 App Store 新安装的设备会在不带标识符的情况下发送最初 3 个画面的计数以及是否打开了设置中的“收件人”（<a href="/zh/privacy#app-transmission">隐私政策第17节</a>）。目前的处理方式请参阅<a href="/zh/privacy#technical">隐私政策的技术对策</a>。</div>
             </div>
 
             <div class="faq-item">
