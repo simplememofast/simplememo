@@ -64,6 +64,12 @@ def localize_download(source):
             edits.append((n.start, n.inner, source[n.start:n.inner].replace(
                 escape(n.attrs['href']), '#app-store-regions')))
 
+    # Keep the interactive example on the same four-storefront path as the
+    # main button. A single direct link would skip the reader's region choice.
+    preview = one('a', 'vp-store')
+    edits.append((preview.start, preview.stop,
+                  '<a class="vp-get vp-store" href="#app-store-regions" aria-describedby="vp-terms">'
+                  '選擇 App Store 地區</a>'))
     hero = one('a', 'app-store-badge')
     edits.append((hero.start, hero.stop, picker(hero.attrs['href']).replace('\n', '\n        ')))
     qr = one('div', 'get-app__qr')

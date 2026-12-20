@@ -115,15 +115,20 @@ function expectedTranslatedHref(href, language) {
   return href;
 }
 
-// Only this generated page replaces the two Japanese nav links with jumps
-// to its hero. Verify every regional destination against the source query.
+// Two navigation links and the mobile example jump to the regional picker.
+// Keep all four storefronts bound to the source campaign.
 function regionalDownloadHrefs(source, html) {
   const hero = source[2];
   const href = hero && hrefOf(hero);
-  const navJumps = [...html.matchAll(/<a\b[^>]*>/gi)].filter(([tag]) =>
-    /\bdata-cta-placement="nav"/.test(tag) && hrefOf({ tag }) === '#app-store-regions');
-  if (source.length !== 3 || navJumps.length !== 2 ||
-      source.some((a, i) => !a.isCta || a.placement !== (i < 2 ? 'nav' : 'hero') || hrefOf(a) !== href) ||
+  const jumps = [...html.matchAll(/<a\b[^>]*>/gi)].map(([tag]) => tag)
+    .filter((tag) => hrefOf({ tag }) === '#app-store-regions');
+  const preview = (tag) => /\bclass="vp-get vp-store"/.test(tag);
+  const placements = ['nav', 'nav', 'hero', 'mid'];
+  if (source.length !== placements.length || jumps.length !== 3 ||
+      jumps.filter((tag) => /\bdata-cta-placement="nav"/.test(tag)).length !== 2 ||
+      jumps.filter((tag) => preview(tag) && !/\bdata-cta-placement=/.test(tag)).length !== 1 ||
+      !preview(source[3].tag) ||
+      source.some((a, i) => !a.isCta || a.placement !== placements[i] || hrefOf(a) !== href) ||
       !href.startsWith('https://apps.apple.com/jp/app/id6758438948?')) return [];
   return ['tw', 'hk', 'jp', 'us'].map((region) => href.replace('/jp/app/', `/${region}/app/`));
 }
@@ -264,13 +269,20 @@ if (SELFTEST) {
       && expectedTranslatedHref(jp.replace('6758438948', '123'), 'en') === jp.replace('6758438948', '123')
       && expectedTranslatedHref(jp, 'ko') === jp);
   const jump = '<a data-cta-placement="nav" href="#app-store-regions">下載</a>';
-  const original = classify(`<nav><a href="${jp}"></a><a href="${jp}"></a></nav><main><a data-cta-position="hero" href="${jp}"></a></main>`);
+  const preview = '<a class="vp-get vp-store" href="#app-store-regions">選擇 App Store 地區</a>';
+  const pickerLinks = jump.repeat(2) + preview;
+  const original = classify(`<nav><a href="${jp}"></a><a href="${jp}"></a></nav><main><a data-cta-position="hero" href="${jp}"></a>
+    <a class="vp-get vp-store" data-cta-position="mid" href="${jp}"></a></main>`);
   t('繁中下載的四個商店保留完整參數與順序',
-    regionalDownloadHrefs(original, jump.repeat(2)).join('|') ===
+    regionalDownloadHrefs(original, pickerLinks).join('|') ===
       ['tw', 'hk', 'jp', 'us'].map((r) => `https://apps.apple.com/${r}/app/id6758438948${campaign}`).join('|'));
   t('繁中下載不可缺少導覽連結或混用不同的來源活動',
-    regionalDownloadHrefs(original, jump).length === 0 &&
-      regionalDownloadHrefs([classify(`<nav>${own()}</nav>`)[0], ...original.slice(1)], jump.repeat(2)).length === 0);
+    regionalDownloadHrefs(original, jump + preview).length === 0 &&
+      regionalDownloadHrefs(original, jump.repeat(2)).length === 0 &&
+      regionalDownloadHrefs(original, pickerLinks + preview).length === 0 &&
+      regionalDownloadHrefs(original.slice(0, 3), pickerLinks).length === 0 &&
+      regionalDownloadHrefs(original, pickerLinks.replace('vp-store', 'unrelated')).length === 0 &&
+      regionalDownloadHrefs([classify(`<nav>${own()}</nav>`)[0], ...original.slice(1)], pickerLinks).length === 0);
   const placements = (html) => classify(html).map((a) => a.placement);
 
   // 位置で決まること。**序数ではない** —— 序数で測っていた版は 207 件中 168 件の
