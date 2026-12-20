@@ -55,6 +55,8 @@ export const QR_PAGES = [
   // The desktop guide cohort shares one campaign per storefront. A new route
   // can only reuse the code while all pages resolve to the same approved CPP.
   { slug: 'obsidian-guides',             en: true },
+  { slug: 'obsidian-examples',           en: true },
+  { slug: 'memo-examples',               en: true },
   { slug: 'blog-best-memo-apps-2026',    en: false },
   { slug: 'vs-dynalist',                 en: true },
   { slug: 'blog-free-memo-apps-ranking', en: true },

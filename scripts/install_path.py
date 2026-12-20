@@ -29,6 +29,10 @@ GUIDE_LABEL = {
 # Each link opens the existing two-day example, without writing to a vault.
 # Keep topic-specific copy in the delivery layer and scope it by locale.
 EXAMPLES = {
+    'obsidian/graph-view/index.html': (
+        '声で残した一行が入るノートを確認する',
+        'See which note receives a line of dictation',
+    ),
     'obsidian/templates/index.html': (
         '今日のノートに追記する例を見る',
         'See a saved daily note',
@@ -76,8 +80,43 @@ EXAMPLES = {
 }
 
 # Keep the practical answer, recovery instructions or template ahead of
-# the optional example. These articles already have their own store links.
+# the optional example. Keep each article's existing store or setup path.
 ARTICLE_EXAMPLES = {
+    'blog/obsidian-voice-input.html': (
+        'guide-section-1', 'reading-01',
+        '音声入力した一行がObsidianに残る例',
+        'See where a dictated line goes in Obsidian',
+    ),
+    'blog/obsidian-iphone-memo.html': (
+        'capture-section-1', 'reading-01',
+        'iPhoneからInbox.mdとデイリーノートに追記する例',
+        'Compare two places to save an iPhone note in Obsidian',
+    ),
+    'blog/fleeting-notes.html': (
+        'chapter-3', 'reading-03',
+        '思いついた一行をObsidianのInbox.mdに集める例',
+        'Preview a fleeting note in your Obsidian inbox',
+    ),
+    'blog/email-to-obsidian.html': (
+        'capture-section-3', 'reading-03',
+        '新しいメモをObsidianのどこに保存するか比べる',
+        'Compare destinations for a new note in Obsidian',
+    ),
+    'obsidian/shortcuts-not-working/index.html': (
+        'capture-section-2', 'reading-02',
+        'ショートカットを使わずObsidianに残す例',
+        'Preview a note saved to Obsidian without Shortcuts',
+    ),
+    'obsidian/daily-note/index.html': (
+        'capture-section-2', 'reading-02',
+        '今日と明日のメモを別々のファイルで見る',
+        'See two days of dictation in separate daily notes',
+    ),
+    'obsidian/apple-watch-not-working/index.html': (
+        'heading-workarounds', 'reading-03',
+        'iPhoneで音声入力したメモの保存先を見る',
+        'See where an iPhone voice note lands in Obsidian',
+    ),
     'blog/line-keep-alternative.html': (
         'reading-03', 'reading-03',
         'これから書く短いメモをObsidianに残す例',
@@ -115,6 +154,29 @@ ARTICLE_EXAMPLES = {
     ),
 }
 
+# Two distinct campaigns keep the approval and routing of each article intact.
+# LINE Keep has different routes by locale. The Japanese app roundup already
+# has a code of its own. Neither pair should receive a second destination.
+ARTICLE_QR = {
+    **dict.fromkeys((
+        'blog/obsidian-voice-input.html', 'obsidian/shortcuts-not-working/index.html',
+        'obsidian/daily-note/index.html', 'obsidian/apple-watch-not-working/index.html',
+    ), 'obsidian-examples'),
+    **dict.fromkeys((
+        'blog/obsidian-iphone-memo.html', 'blog/fleeting-notes.html', 'blog/email-to-obsidian.html',
+        'blog/google-keep-shutdown.html', 'captio/index.html', 'blog/meeting-memo-template.html',
+        'blog/iphone-memo-katsuyou.html', 'blog/memo-taking-tips.html',
+    ), 'memo-examples'),
+}
+
+# These routes retain the closing setup link instead of a direct store button.
+SETUP_ARTICLES = {'blog/fleeting-notes.html', 'blog/email-to-obsidian.html'}
+PLAIN_CHAPTERS = {
+    'en/blog/obsidian-voice-input.html': 'reading-02',
+    'en/blog/obsidian-iphone-memo.html': 'reading-02',
+    'en/blog/fleeting-notes.html': 'reading-04',
+}
+
 LEAD = re.compile(r'<p class="(?:lp-hero__sub|lead)">(?:(?!</?p\b).)+?</p>', re.S)
 # Browsers fetch lazy images eagerly with scripting disabled. A local 1px
 # source avoids downloading the desktop code on touch and small screens.
@@ -124,7 +186,7 @@ EXAMPLE = re.compile(
     r'<aside data-install-path="example"><span>[^<>]+</span>'
     r'<a data-install-link="example" href="/(?:en/)?download/#vault-preview">[^<>]+</a>'
     r'(?:<small>[^<>]+</small><picture>' + re.escape(SKIP_SCAN) +
-    r'<img src="/assets/img/qr-obsidian-guides-(?:ja|en)\.svg\?v=[0-9a-f]{10}" '
+    r'<img src="/assets/img/qr-(?:obsidian-guides|obsidian-examples|memo-examples)-(?:ja|en)\.svg\?v=[0-9a-f]{10}" '
     r'width="132" height="132" alt="[^"<>]+" loading="lazy" decoding="async"></picture>)?</aside>'
 )
 
@@ -181,6 +243,16 @@ def chapter_end(content, heading, route):
     if len(anchors) != 1:
         raise ValueError(f'{route}: missing or duplicate chapter heading {heading}')
     start = anchors[0].end()
+    if route in PLAIN_CHAPTERS:
+        # Three editorial English articles use adjacent headings, without a
+        # wrapping section. The example goes after the last answer paragraph.
+        following = re.escape(PLAIN_CHAPTERS[route])
+        ends = list(re.finditer(rf'<h2\b[^>]* id="{following}"[^>]*>', content))
+        if len(ends) == 1 and ends[0].start() > start:
+            body = content[start:ends[0].start()].rstrip()
+            if body.endswith('</p>') and not re.search(r'<(?:h2|/?section)\b', body):
+                return start + len(body)
+        raise ValueError(f'{route}: unexpected plain chapter after {heading}')
     stop = content.find('</section>', start)
     chapter = content[start:stop]
     if (stop < 0 or not chapter.endswith('</div>') or
@@ -189,14 +261,14 @@ def chapter_end(content, heading, route):
     return stop - len('</div>')
 
 
-def guide_qr(root, locale):
+def guide_qr(root, locale, campaign='obsidian-guides'):
     # No client-side redirect. The SVG and every referring route are decoded
     # against the current CPP map by generate-qr-codes.mjs in CI.
     prompt, alt = {
         'ja': ('iPhoneでスキャンしてApp Storeへ', 'シンプルメモのダウンロード用QRコード'),
         'en': ('Scan to open the App Store on iPhone.', 'QR code for Simple Memo on the App Store'),
     }[locale]
-    asset = f'assets/img/qr-obsidian-guides-{locale}.svg'
+    asset = f'assets/img/qr-{campaign}-{locale}.svg'
     version = hashlib.sha256((root / asset).read_bytes()).hexdigest()[:10]
     return (f'<small>{prompt}</small><picture>{SKIP_SCAN}<img src="/{asset}?v={version}" width="132" height="132" '
             f'alt="{alt}" loading="lazy" decoding="async"></picture>')
@@ -246,15 +318,19 @@ def apply(source, route, root):
         styles += arabic_typography(root)
     content, footer = main.split('</main>', 1)
     has_store = re.search(r'<a\b[^>]*href="https://apps\.apple\.com/[^"<>]*6758438948', content)
-    if base in ARTICLE_EXAMPLES and locale in ('ja', 'en'):
-        if not has_store:
-            raise ValueError(f'{route}: missing original store link')
+    article = ARTICLE_EXAMPLES.get(base) if locale in ('ja', 'en') else None
+    if article:
+        if bool(has_store) != (base not in SETUP_ARTICLES):
+            raise ValueError(f'{route}: unexpected article store link configuration')
         index = 0 if locale == 'ja' else 1
-        entry = ARTICLE_EXAMPLES[base]
-        position = chapter_end(content, entry[index], route)
+        position = chapter_end(content, article[index], route)
         label = 'シンプルメモ · iPhone' if locale == 'ja' else 'Simple Memo · iPhone'
-        content = insert_example(content, position, label, entry[index + 2], destination)
+        campaign = ARTICLE_QR.get(base)
+        qr = guide_qr(root, locale, campaign) if campaign else ''
+        content = insert_example(content, position, label, article[index + 2], destination, qr)
         styles += css(root, 'example')
+        if qr:
+            styles += css(root, 'scan')
     if base not in NO_PROMO and not has_store:
         if base in EXAMPLES and locale in ('ja', 'en'):
             lead = LEAD.search(content)
@@ -265,7 +341,7 @@ def apply(source, route, root):
             text = EXAMPLES[base][0 if locale == 'ja' else 1]
             content = insert_example(content, lead.end(), label, text, destination, guide_qr(root, locale))
             styles += css(root, 'example') + css(root, 'scan')
-        message = obsidian if 'obsidian' in base else inbox
+        message = obsidian if 'obsidian' in base or article else inbox
         content += (f'<aside data-install-path="next"><div><strong>{message}</strong><small>{limit}</small></div>'
                     f'<a data-install-link="next" href="{destination}">{action}</a></aside>\n')
         styles += css(root, 'next')
