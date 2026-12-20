@@ -392,7 +392,7 @@ body{overflow-x:clip}
       "name": "무료로 충분히 사용할 수 있나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Simple Memo의 무료 플랜에서는 하루 최대 3건을 전송할 수 있습니다. 1 하루에 몇 차례, 떠오른 것을 메모하는 정도라면 무료이면 충분합니다. 완전 무료로 무제한으로 사용하고자 하는 경우, iPhone 표준 메일(매번 수신자 입력이 필요함) 또는 단축키 직접 만들기(초기 설정 필요)가 선택지가 됩니다. Note to Self Mail도 기본적으로는 무료로 사용할 수 있으며, 첨부 파일 등은 Pro 버전의 기능입니다."
+        "text": "SimpleMemo의 초안 작성은 무료입니다. 5.9.47 버전부터 신규 사용자가 저장하거나 보내려면 Premium 구독이 필요합니다. 기존 무료 요금제에서는 계속 하루 최대 3건까지 보낼 수 있습니다. 별도 앱 구매 없이 보내려면 iPhone 기본 메일에서 매번 주소를 입력하거나 단축어를 미리 설정하세요. Note to Self Mail의 기본판도 무료이며 첨부 등은 Pro 기능입니다."
       }
     }
   ]
@@ -828,7 +828,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 <td class="highlight-col"><strong>설정한 대상에 원탭</strong>（Cloudflare·Resend 경유）</td>
 <td class="highlight-col"><strong>Outbox에 저장하고 자동으로 다시 전송</strong></td>
 <td class="highlight-col"><strong>AES-GCM</strong>（Outbox와 전송 기록. 메일 자체는 E2EE가 아닙니다)</td>
-<td class="highlight-col">무료（하루 3건）/월액500엔·연액5,000엔</td>
+<td class="highlight-col">일본에서 월 500엔 또는 연 5,000엔입니다. 5.9.47 버전부터 신규 사용자가 저장하거나 보내려면 Premium 구독이 필요합니다.</td>
 </tr>
 <tr>
 <th scope="row">Note to Self Mail</th>
@@ -878,13 +878,13 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 <div class="app-card__desc">
 <p><a href="/ko/" style="color:var(--accent)">Simple Memo</a>는 2024년 10월에 클라우드 서비스가 종료된 <a href="/ko/blog/captio-discontinued" style="color:var(--accent)">Captio</a>의 워크플로우에서 영감을 받은 대체 앱입니다. 앱을 열고 → 메모를 작성하고 → 전송하는 Captio와 동일한 흐름으로 사용할 수 있습니다.</p>
 <p style="margin-top:.75rem">앱을 열면 <strong>입력 화면</strong>이 표시되고, 바로 작성을 시작할 수 있습니다. 전송은 설정한 목적지로 원탭합니다. 시작 속도는 기기와 상태에 따라 달라지기 때문에, 이 기사에서는 다른 앱과 초 단위로 비교하지 않았습니다(측정 조건과 값은 <a href="/ko/blog/fastest-memo-app-benchmark" style="color:var(--accent)">벤치마크</a>에 정리했습니다).</p>
-<p style="margin-top:.75rem">범위 밖에서 전송한 메모는 단말기 내 Outbox에 저장되며, 통신이 복구되면 자동으로 다시 전송됩니다. Outbox와 전송 기록은 단말기에서 AES-GCM에 의해 암호화됩니다(메일 자체는 엔드투엔드 암호화가 아닙니다). 무료 플랜은 하루 최대 3건입니다. 무제한은 월액 500엔(연액 5,000엔)입니다.</p>
+<p style="margin-top:.75rem">오프라인 메일은 기기의 Outbox에 저장하고 연결이 돌아오면 자동으로 다시 시도합니다. 기기의 Outbox와 발송 기록은 AES-GCM으로 암호화하지만 메일 자체에는 종단 간 암호화가 적용되지 않습니다. 다운로드와 초안 작성은 무료입니다. 5.9.47 버전부터 신규 사용자가 저장하거나 보내려면 Premium 구독이 필요합니다. 일본에서 월 500엔 또는 연 5,000엔입니다. <a href="/ko/faq#pricing-ja">가격 및 무료 체험 조건</a></p>
 </div>
 <div class="app-card__meta">
 <span class="app-card__pros">+ 열면 입력 화면·원터치 전송</span>
 <span class="app-card__pros">+ 미전송은 Outbox에서 자동 재전송</span>
 <span class="app-card__pros">+ AES-GCM 암호화</span>
-<span class="app-card__cons">- 무료는 하루 3건</span>
+<span class="app-card__cons">- 5.9.47 버전부터 신규 사용자가 저장하거나 보내려면 Premium 구독이 필요합니다.</span>
 </div>
 </div>
 <!-- 2. Note to Self Mail -->
@@ -988,7 +988,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 <details class="faq-details faq-item"><summary class="faq-summary">Captio 대신 사용할 수 있는 것은 무엇입니까?</summary><div class="faq-answer"><p><a href="/ko/captio-alternative/" style="color:var(--accent)">Simple Memo가 가장 Captio에 가까운 조작감</a>을 제공합니다(필자의 관점). Captio의 핵심이었던 “앱을 열자마자 바로 작성을 시작하고, 원터치로 전송하는” 흐름은 동일합니다. 또한, 미전송 메모를 단말기 내에서 AES-GCM으로 암호화하여 저장하고 자동으로 재전송하는 Outbox가 있습니다. Captio에도 일시적인 기기 내 저장이 있었습니다(개발사 설명). <a href="/ko/blog/captio-discontinued" style="color:var(--accent)">Captio 종료에 대한 자세한 내용은 여기에서 확인하십시오</a>.</p></div></details>
 <details class="faq-details faq-item"><summary class="faq-summary">오프라인에서도 사용할 수 있나요?</summary><div class="faq-answer"><p>Simple Memo는 범위 외에서 전송한 메모를 단말기 내 Outbox에 저장하고, 통신이 복구되면 자동으로 전송합니다. Drafts는 초안으로 앱 내에 남아 있습니다. Note to Self Mail, iPhone 표준 메일, 바로 가기의 범위 외 움직임은 여기에서 확인되지 않았습니다.</p></div></details>
 <details class="faq-details faq-item"><summary class="faq-summary">보안은 괜찮습니까?</summary><div class="faq-answer"><p>Simple Memo는 단말기에 남아 있는 메모(Outbox 및 전송 기록)를 AES-GCM로 암호화합니다. 전송 시에는 Cloudflare Workers와 Resend를 거치지만, 메모 본문을 서버에 영구적으로 저장하지 않습니다(전송 시에 통과하는 것만). 메일 자체는 엔드투엔드 암호화가 아니므로, 기밀 정보의 취급에 주의해 주시기 바랍니다. 다른 앱의 기기 내 암호화는 여기에서 확인되지 않았습니다. 또한, Note to Self Mail의 개발자는 앱이 외부 서비스를 사용하지 않고 데이터를 앱 외부에 저장하지 않는다고 설명하고 있습니다.</p></div></details>
-<details class="faq-details faq-item"><summary class="faq-summary">무료로 충분히 사용할 수 있나요?</summary><div class="faq-answer"><p>Simple Memo의 무료 플랜에서는 하루 최대 3건을 전송할 수 있습니다. 1 하루에 몇 차례, 떠오른 것을 메모하는 정도라면 무료이면 충분합니다. 완전 무료로 무제한으로 사용하고자 하는 경우, iPhone 표준 메일(매번 수신자 입력이 필요함) 또는 단축키 직접 만들기(초기 설정 필요)가 선택지가 됩니다. Note to Self Mail도 기본적으로는 무료로 사용할 수 있으며, 첨부 파일 등은 Pro 버전의 기능입니다.</p></div></details>
+<details class="faq-details faq-item"><summary class="faq-summary">무료로 충분히 사용할 수 있나요?</summary><div class="faq-answer"><p>SimpleMemo의 초안 작성은 무료입니다. 5.9.47 버전부터 신규 사용자가 저장하거나 보내려면 Premium 구독이 필요합니다. 기존 무료 요금제에서는 계속 하루 최대 3건까지 보낼 수 있습니다. 별도 앱 구매 없이 보내려면 iPhone 기본 메일에서 매번 주소를 입력하거나 단축어를 미리 설정하세요. Note to Self Mail의 기본판도 무료이며 첨부 등은 Pro 기능입니다.</p></div></details>
 </div></section>
 <!-- Citation Notice -->
 <div class="citation-notice"> 이 데이터의 인용·참조는 출처 링크와 함께 자유롭게 이용하실 수 있습니다. 출처: simplememofast.com/blog/email-yourself-app-comparison </div>
