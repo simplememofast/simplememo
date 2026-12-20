@@ -693,13 +693,14 @@ export function productFacts(constants) {
     app_name_en: constants.appNameEn,
     app_name_ja: constants.appNameJa,
     publisher: constants.publisher,
-    free_sends_per_day: constants.freeSendsPerDay,
+    legacy_free_sends_per_day: constants.freeSendsPerDay,
+    access: 'The daily allowance applies only to the existing Free plan. Drafting is free. Saving or sending may require Premium depending on the first download. Use the pricing FAQ for eligibility.',
     price_monthly_jpy: constants.priceMonthlyJpy, price_yearly_jpy: constants.priceYearlyJpy,
     price_monthly_usd: constants.priceMonthlyUsd, price_yearly_usd: constants.priceYearlyUsd,
     launch: 'about 0.4 seconds (warm launch, tap to keyboard-ready, median of 5 runs) — see llms.txt and data/benchmark.json',
     encryption: 'NOT end-to-end encrypted. The on-device Outbox and send history are encrypted with AES-GCM-256; memo bodies are delivered over standard SMTP',
     captio: 'Inspired by Captio; not an official successor. Captio\'s cloud service ended on 2024-10-01 per captio.co',
-    free_trial: 'There is no free trial. Free is 3 sends per day, permanently (check data/site-constants.json)',
+    free_trial: 'Eligible users can receive one seven-day trial across both plans. Omit trial offers from developer posts.',
     do_not_write: ['version numbers', 'App Store ratings', 'personal real names'],
   };
 }
@@ -852,7 +853,7 @@ const NEGATION_NEAR = /not\b|n't\b|never\b|no longer|isn['’]t|aren['’]t|で�
 
 const BANNED = [
   { id: 'old-name', re: /Captio式シンプルメモ|Captio-style Simple Memo|Simple Memo - Captio-style/g, why: '旧アプリ名を製品名として使っている' },
-  { id: 'free-trial', re: /free trial|無料トライアル|トライアル付き/gi, why: '無料トライアルは存在しない' },
+  { id: 'free-trial', re: /free trial|\d+[- ]day trial|無料トライアル|トライアル付き|無料体験|日間を?無料/gi, why: '開発記事では対象条件のある無料体験を訴求しない' },
   { id: 'launch-0.3', re: /0\.3\s*(?:秒|s\b|sec|seconds)|300\s*ms/gi, why: '起動は約0.4秒（0.3秒ではない）' },
   { id: 'known-unsourced', re: /187\s*(?:ms|ミリ秒)|開封率\s*83|83\s*%\s*open|280\s*ms/gi, why: '過去記事にあった出典の無い数値' },
   { id: 'hype-ja', re: /爆速|神アプリ|革命的?|圧倒的|最強|世界初|完全自動化|完全無人|無人経営|人間不要|徹底解説|完全ガイド|[0-9０-９]+選|再帰的自己改善/g, why: '誇大・定型表現' },
@@ -1168,7 +1169,7 @@ async function validateArticleRaw(article, ctx, { readFile, network, identity })
 
   // 禁止表現（このリポジトリの配信原稿の規則も同じく当てる）
   for (const h of bannedHits(`${title}\n${body}`)) P(`禁止表現「${h.text}」: ${h.why}`);
-  const pr = checkText(`<!-- fact-check: draft -->\n# ${quotedTitle}\n${quotedBody}\n`);
+  const pr = checkText(`<!-- fact-check: draft -->\n# ${quotedTitle}\n${quotedBody}\n`, { currentAccess: true });
   for (const v of pr.violations) P(`事実検査 ${v.rule}: ${v.message}（「${v.text}」）`);
 
   // 一人称

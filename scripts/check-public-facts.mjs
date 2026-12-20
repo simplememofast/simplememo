@@ -7,7 +7,7 @@
  *
  * 【なぜ配信原稿だけでは足りないか】
  * check-pr-facts.mjs は docs/pr-*.md しか見ていない。だが**同じ古い事実は
- * 公開面にも残る。**実際、廃止済みの「7日間無料トライアル」は
+ * 公開面にも残る。**過去、条件を示さない「7日間無料トライアル」は
  * 景表法・ストア審査上のリスクとして消したもので、消えたことを確かめたのは
  * 人の目視（「出現回数は現在0」）だった。**人の目視は次の追加を止められない。**
  *
@@ -25,15 +25,19 @@ import { run as runScenarios } from './lib/selftest.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkText, launchTimeSuspect } from './check-pr-facts.mjs';
+import { CONSTANTS, checkText, launchTimeSuspect } from './check-pr-facts.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /** 見る面。**増やすときは「誰が読むか」で選ぶ。** */
+const ACCESS_PAGES = new Set([
+  'index.html', 'faq.html', 'download/index.html', 'obsidian/index.html',
+  'obsidian/pricing/index.html', 'obsidian/getting-started/index.html',
+  'resources/obsidian-inbox/index.html', 'legal.html', 'terms.html',
+].flatMap((name) => [name, 'en/' + name]));
+
 export const TARGETS = [
-  ['faq.html', 'FAQ（ユーザーが価格と無料枠を確かめに来る面）'],
-  ['index.html', 'トップ（日本語）'],
-  ['en/index.html', 'トップ（英語）'],
+  ...[...ACCESS_PAGES].map((file) => [file, '保存・送信を始めるための条件']),
   ['llms.txt', '生成AI向けの引用元。**ここが古いと、古い事実が引用として拡散する**'],
   ['about/index.html', '運営者情報'],
   ['data/distribution-queue.json', '配信の種（X にそのまま投稿される公開ファイル）'],
@@ -45,6 +49,8 @@ export function toText(html) {
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<!--[\s\S]*?-->/g, ' ')
+    // 見た目を整える span が「旧名」と固有名詞などの文脈を分断しないようにする。
+    .replace(/<\/?span\b[^>]*>/gi, '')
     .replace(/<[^>]+>/g, '\n');
 }
 
@@ -52,7 +58,17 @@ export function toText(html) {
 export function scanText(file, raw) {
   const text = file.endsWith('.html') ? toText(raw) : raw;
   // 公開面は「配信原稿かどうか」の宣言を持たない。全規則を適用する側で扱う。
-  const { violations } = checkText(`<!-- fact-check: draft -->\n${text}`);
+  const { violations } = checkText(`<!-- fact-check: draft -->\n${text}`, { currentAccess: true });
+  if (ACCESS_PAGES.has(file) || file === 'llms.txt') {
+    const access = file.startsWith('en/') || file === 'llms.txt'
+      ? /(?:first download version <first-version> or later, you|(?:from |starting with )version <first-version>, new users) (?:need|require) Premium to save or send/i
+      : /<first-version>以降.{0,30}(?:新規の方|初めてダウンロードする方).{0,15}保存・送信.{0,10}プレミアム登録が必要/;
+    const normalized = text.replace(/\s+/g, ' ').replaceAll(CONSTANTS.premiumFirstDownloadVersion, '<first-version>');
+    if (!access.test(normalized)) {
+      violations.push({ rule: 'missing-access-terms', line: 1, text: file,
+        message: CONSTANTS.premiumFirstDownloadVersion + '以降の新規利用者に保存・送信の登録条件を明記してください' });
+    }
+  }
   // 現行名が出てこないこと自体は公開面では問題にしない（英語面・about など）。
   return { file, missing: false, violations };
 }
@@ -94,10 +110,31 @@ const SCENARIOS = [
     if (r.ok) throw new Error('無い面が通った（**これが 2026-08-26 まで実在した穴**）');
     if (r.missing !== 1) throw new Error(`missing=${r.missing}`);
   }],
-  ['**廃止済みの無料トライアルは落ちる**（景表法・ストア審査のリスクとして消したもの）', () => {
+  ['無料体験を無条件で約束したら落ちる', () => {
     const { violations } = scanText('index.html', '<p>7日間無料トライアル付き</p>');
-    if (!violations.some((v) => v.rule === 'abolished-trial')) {
+    if (!violations.some((v) => v.rule === 'unqualified-trial')) {
       throw new Error(`検出しなかった: ${JSON.stringify(violations)}`);
+    }
+  }],
+  ['日英とも新規利用者の条件を消したら落ちる', () => {
+    for (const file of ['download/index.html', 'en/faq.html', 'llms.txt']) {
+      for (const copy of ['Free download', 'If you first download version 5.9.47 or later, you do not need Premium to save or send.']) {
+        if (!scanText(file, copy).violations.some((v) => v.rule === 'missing-access-terms')) {
+          throw new Error(file);
+        }
+      }
+    }
+  }],
+  ['旧名の説明は許可し、spanで分割した無条件の体験案内は落とす', () => {
+    const ok = scanText('x.html', '<p>旧名は「<span>Captio式シンプルメモ</span>」です。</p>');
+    if (ok.violations.length) throw new Error('旧名の説明を誤検出');
+    const bad = scanText('x.html', '<p>7日<span>間無料</span>トライアル付き</p>');
+    if (!bad.violations.some((v) => v.rule === 'unqualified-trial')) throw new Error('無条件の体験を見逃した');
+  }],
+  ['従来の無料枠を新規ユーザーに約束したら落ちる', () => {
+    for (const text of ['1日3通までずっと無料', 'The free plan includes up to 3 sends per day.']) {
+      const { violations } = scanText('x.html', text);
+      if (!violations.some((v) => v.rule === 'unqualified-free-sends')) throw new Error(text);
     }
   }],
   ['旧アプリ名は落ちる', () => {
