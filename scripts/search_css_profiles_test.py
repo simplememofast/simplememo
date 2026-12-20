@@ -52,6 +52,7 @@ class SearchCssProfilesTest(unittest.TestCase):
                 self.assertLess(main.index('</h1>'), main.index(link))
                 article = install_path.ARTICLE_EXAMPLES.get(route.removeprefix('en/'))
                 if article:
+                    self.assertNotIn('qr-obsidian-guides-', main)
                     self.assertNotIn('data-install-link="next"', delivered)
                     anchor = article[1 if prefix else 0]
                     start = main.index(f' id="{anchor}"')
@@ -63,6 +64,10 @@ class SearchCssProfilesTest(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         install_path.chapter_end(main + main, anchor, route)
                 else:
+                    locale = 'en' if prefix else 'ja'
+                    self.assertEqual(main.count('qr-obsidian-guides-'), 1)
+                    self.assertIn(install_path.guide_qr(ROOT, locale), main)
+                    self.assertNotIn('qr-obsidian-guides-', normalize(delivered, route))
                     self.assertEqual(delivered.count('data-install-link="next"'), 1)
                     self.assertLess(main.index(link), main.index('<h2'))
                 self.assertNotIn('data-install-link="example"', normalize(delivered, route))

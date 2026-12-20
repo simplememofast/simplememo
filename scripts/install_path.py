@@ -29,6 +29,10 @@ GUIDE_LABEL = {
 # Each link opens the existing two-day example, without writing to a vault.
 # Keep topic-specific copy in the delivery layer and scope it by locale.
 EXAMPLES = {
+    'obsidian/templates/index.html': (
+        '今日のノートに追記する例を見る',
+        'See a saved daily note',
+    ),
     'obsidian/daily-note-plugins/index.html': (
         '2日分のファイルを見比べる',
         'See how two days of notes look in separate files',
@@ -112,9 +116,16 @@ ARTICLE_EXAMPLES = {
 }
 
 LEAD = re.compile(r'<p class="(?:lp-hero__sub|lead)">(?:(?!</?p\b).)+?</p>', re.S)
+# Browsers fetch lazy images eagerly with scripting disabled. A local 1px
+# source avoids downloading the desktop code on touch and small screens.
+SKIP_SCAN = ('<source media="(max-width:1023px), (hover:none)" '
+             'srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">')
 EXAMPLE = re.compile(
     r'<aside data-install-path="example"><span>[^<>]+</span>'
-    r'<a data-install-link="example" href="/(?:en/)?download/#vault-preview">[^<>]+</a></aside>'
+    r'<a data-install-link="example" href="/(?:en/)?download/#vault-preview">[^<>]+</a>'
+    r'(?:<small>[^<>]+</small><picture>' + re.escape(SKIP_SCAN) +
+    r'<img src="/assets/img/qr-obsidian-guides-(?:ja|en)\.svg\?v=[0-9a-f]{10}" '
+    r'width="132" height="132" alt="[^"<>]+" loading="lazy" decoding="async"></picture>)?</aside>'
 )
 
 STYLE = re.compile(r'<style data-install-path="[a-z]+">[^<]*</style>\n')
@@ -178,9 +189,22 @@ def chapter_end(content, heading, route):
     return stop - len('</div>')
 
 
-def insert_example(content, position, label, text, destination):
+def guide_qr(root, locale):
+    # No client-side redirect. The SVG and every referring route are decoded
+    # against the current CPP map by generate-qr-codes.mjs in CI.
+    prompt, alt = {
+        'ja': ('iPhoneでスキャンしてApp Storeへ', 'シンプルメモのダウンロード用QRコード'),
+        'en': ('Scan to open the App Store on iPhone.', 'QR code for Simple Memo on the App Store'),
+    }[locale]
+    asset = f'assets/img/qr-obsidian-guides-{locale}.svg'
+    version = hashlib.sha256((root / asset).read_bytes()).hexdigest()[:10]
+    return (f'<small>{prompt}</small><picture>{SKIP_SCAN}<img src="/{asset}?v={version}" width="132" height="132" '
+            f'alt="{alt}" loading="lazy" decoding="async"></picture>')
+
+
+def insert_example(content, position, label, text, destination, qr=''):
     example = (f'<aside data-install-path="example"><span>{escape(label)}</span>'
-               f'<a data-install-link="example" href="{destination}#vault-preview">{escape(text)}</a></aside>')
+               f'<a data-install-link="example" href="{destination}#vault-preview">{escape(text)}</a>{qr}</aside>')
     return content[:position] + example + content[position:]
 
 
@@ -239,8 +263,8 @@ def apply(source, route, root):
                 raise ValueError(f'{route}: missing guide introduction')
             label = 'シンプルメモ · iPhone' if locale == 'ja' else 'Simple Memo · iPhone'
             text = EXAMPLES[base][0 if locale == 'ja' else 1]
-            content = insert_example(content, lead.end(), label, text, destination)
-            styles += css(root, 'example')
+            content = insert_example(content, lead.end(), label, text, destination, guide_qr(root, locale))
+            styles += css(root, 'example') + css(root, 'scan')
         message = obsidian if 'obsidian' in base else inbox
         content += (f'<aside data-install-path="next"><div><strong>{message}</strong><small>{limit}</small></div>'
                     f'<a data-install-link="next" href="{destination}">{action}</a></aside>\n')
