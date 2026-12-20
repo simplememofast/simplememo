@@ -346,7 +346,7 @@ for lang in ("ja", "en"):
 <h3>試行ごとの証拠を残す</h3><p>編集欄を空にし、個人情報を含まないテスト文を使います。アプリのbuildと配布経路、入力経路、通信状態、設定・認証の完了状態を記録してください。開始操作から保存先の本文が見えるまでを同じ動画に収めます。録画の参照情報は手元で管理し、共有するシートに私的なメモやアカウント識別子を含めないでください。</p><p>開始操作、入力可能な状態、送信操作、保存先で初めて本文を確認できた時点を、同じ動画の先頭からの秒数で記録します。指で隠れた時点や録画外の時点は空欄にし、スクリーンショットの時計やサーバーイベントの時計で補いません。編集欄の消去やアプリ内履歴だけでは到着を確認できません。保存先への到着時間は、両端が見える場合だけ「保存先の表示時点−送信操作時点」で算出します。失敗・未確認とその理由も残します。各方式10行は記入の出発点であり、統計上必要な試行数の推奨ではありません。</p>
 <h2>例文作成から、自動で残す運用へ</h2><p>ショートカットからObsidianのノートを開いたり追記したりするURLが必要なら、<a href="/resources/obsidian-uri/">Obsidian URIジェネレーター</a>を使えます。このMarkdownツールとは別に、保管庫名やノートのパスをURI用にエンコードします。</p><p>iPhoneから保管庫へ自動で追記する場合は、<a href="/obsidian/">シンプルメモのObsidian設定ガイド</a>をご覧ください。フォルダ選択、Inbox・デイリーノートの使い分け、オフライン時、Obsidianが開く代替経路を説明しています。音声入力は<a href="/siri/">Siriの設定</a>へ。フォルダやノート名は自分の運用に合わせて選べます。</p><p>毎回のコピーを省くには、シンプルメモでObsidianの保存先を設定します。今日と明日、それぞれ一行ずつ保存してみてください。Inboxなら同じファイルに2行、デイリーノートなら日付ごとに1行ずつ残ります。</p>
 <p>このWebツールは無料です。iPhoneアプリでは下書きまで無料で試せます。{e(constants["premiumFirstDownloadVersion"])}以降に初めてダウンロードする方は、保存・送信にプレミアム登録が必要です。従来の無料プランでは引き続き1日{e(constants["freeSendsPerDay"])}通まで送信できます。</p>
-<p>日本では月額{e(constants["priceMonthlyJpy"])}円、年額{e(constants["priceYearlyJpy"])}円です。年払いなら月払い12回分より{yearly_savings("Jpy"):,.0f}円安くなります。どちらも自動更新です。購入画面で料金と無料体験の対象条件をご確認ください。</p>
+<p>日本では月額{e(constants["priceMonthlyJpy"])}円、年額{e(constants["priceYearlyJpy"].replace(",", ""))}円です。年払いなら月払い12回分より{yearly_savings("Jpy"):.0f}円安くなります。どちらも自動更新です。購入画面で料金と無料体験の対象条件をご確認ください。</p>
 <div class="actions"><a class="button" href="/download/">iPhoneで使う手順を見る</a><a class="button secondary" href="/faq#pricing-ja">料金と利用条件</a></div>
 <p>使い方を記事で紹介するときは、読者が例を変更できるこのページを案内できます。製品説明や設定画面は<a href="/press/">紹介用資料</a>にまとめています。</p>"""
     put(prefix.lstrip("/") + ("/" if prefix else "") + "resources/obsidian-inbox/index.html", page(prefix + "/resources/obsidian-inbox/", title, desc, body, "/resources/obsidian-inbox/", "/en/resources/obsidian-inbox/", lang, tool=True))
@@ -373,7 +373,7 @@ def selftest():
         assert html.count(preview) == 1 and html.index("</form>") < html.index(preview)
         assert f'href="{prefix}/faq#pricing-{lang}"' in html and "5.9.47" in html
         assert ("Existing Free users" if lang == "en" else "従来の無料プラン") in html
-        assert ("$5.89" if lang == "en" else "1,000円") in html
+        assert ("$5.89" if lang == "en" else "1000円") in html
     with tempfile.TemporaryDirectory(prefix="citation-assets-test-") as folder:
         root = Path(folder)
         expected = {"report.html": "<p>19 of 28</p>\n", "runs.csv": "attempted,shipped\n28,19\n"}

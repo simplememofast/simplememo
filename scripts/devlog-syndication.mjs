@@ -853,6 +853,7 @@ const NEGATION_NEAR = /not\b|n't\b|never\b|no longer|isn['’]t|aren['’]t|で�
 
 const BANNED = [
   { id: 'old-name', re: /Captio式シンプルメモ|Captio-style Simple Memo|Simple Memo - Captio-style/g, why: '旧アプリ名を製品名として使っている' },
+  { id: 'old-allowance', re: /1日\s*3\s*[通件](?:まで)?(?:ずっと|期限なく)?無料|3 free sends? (?:per |a )day|free plan includes up to 3 sends per day/gi, why: '従来プランの無料枠を全員への特典として案内しない' },
   { id: 'free-trial', re: /free trial|\d+[- ]day trial|無料トライアル|トライアル付き|無料体験|日間を?無料/gi, why: '開発記事では対象条件のある無料体験を訴求しない' },
   { id: 'launch-0.3', re: /0\.3\s*(?:秒|s\b|sec|seconds)|300\s*ms/gi, why: '起動は約0.4秒（0.3秒ではない）' },
   { id: 'known-unsourced', re: /187\s*(?:ms|ミリ秒)|開封率\s*83|83\s*%\s*open|280\s*ms/gi, why: '過去記事にあった出典の無い数値' },
@@ -1169,7 +1170,7 @@ async function validateArticleRaw(article, ctx, { readFile, network, identity })
 
   // 禁止表現（このリポジトリの配信原稿の規則も同じく当てる）
   for (const h of bannedHits(`${title}\n${body}`)) P(`禁止表現「${h.text}」: ${h.why}`);
-  const pr = checkText(`<!-- fact-check: draft -->\n# ${quotedTitle}\n${quotedBody}\n`, { currentAccess: true });
+  const pr = checkText(`<!-- fact-check: draft -->\n# ${quotedTitle}\n${quotedBody}\n`);
   for (const v of pr.violations) P(`事実検査 ${v.rule}: ${v.message}（「${v.text}」）`);
 
   // 一人称

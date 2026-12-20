@@ -14,8 +14,11 @@
  *      （現行は「Obsidian連携シンプルメモ」。旧名にはApp Storeから
  *        削除された別アプリの名前が入っている）
  *   2. 起動時間「約1秒」（現行の実測は 0.4秒）
- *   3. **すべての方に7日間無料と案内する原稿**。無料体験には対象条件がある。
- *      月額・年額を通じて1回。従来の無料プランの送信枠とは区別する。
+ *   3. **「7日間の無料トライアル付き」** — 2026年6月に廃止済み。しかも廃止は
+ *      **景表法・ストア審査上のリスクとして**行われたもので、
+ *      プレスリリースに書けば一度消したリスクを外向きに作り直すことになる
+ *
+ * 3件目が一番重い。**人の読み直しに依存している限り、次も同じことが起きる。**
  *
  * 【正はどこか】
  *   data/site-constants.json … 名称・価格・無料枠・バージョン・運営者
@@ -46,7 +49,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const CONSTANTS = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/site-constants.json'), 'utf8'));
+const CONSTANTS = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/site-constants.json'), 'utf8'));
 const BENCHMARK = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/benchmark.json'), 'utf8'));
 
 /** 打ち消し語。行内かセクション見出しにあれば、その規則は適用しない。 */
@@ -117,28 +120,11 @@ const RULES = [
         + ` / ${BENCHMARK.measuredOn?.date}実測・data/benchmark.json が正）`),
   },
   {
-    id: 'unqualified-trial',
-    pattern: /(?:\d+日間(?:の|を)?(?:無料(?:トライアル|体験)?|トライアル)|日間無料|無料トライアル|トライアル付き|無料体験付き|\b(?:\d+[- ]days? (?:free(?: trial)?|trial)|free trial)\b)/gi,
-    check: (m) => {
-      const start = m.input.slice(0, m.index).split(/[。.!?！？]/).pop();
-      const end = m.input.slice(m.index + m[0].length).split(/[。.!?！？]/)[0];
-      const claim = start + m[0] + end;
-      const eligible = /対象の方|対象者限定|条件を満たす方|\beligible\b/i.test(claim);
-      return !eligible || /^\d+/.exec(m[0])?.[0] !== CONSTANTS.trialDays
-        || /全員|誰でも|どなたでも|\beveryone\b|\ball users\b/i.test(claim);
-    },
-    message: () => '無料体験は対象の方に限り月額・年額を通じて1回、' + CONSTANTS.trialDays + '日間。無条件の特典として案内しない',
-  },
-  {
-    id: 'unqualified-free-sends',
-    // この規則は現在の公開面とその配信用原稿に追加する。過去の発表資料には当時の利用条件が残る。
-    currentAccess: true,
-    pattern: /1日\s*\d+\s*(?:通|件)(?:まで)?(?:は|を|が)?(?:ずっと|毎日|永久に|期限なく)?無料|(?:ずっと|永久に)無料で1日\s*\d+\s*(?:通|件)|free plan (?:includes|gives you) (?:up to )?\d+ sends? (?:per |a )day\b|\d+ free sends? (?:per |a )day\b|\d+ sends? (?:per |a )day (?:for )?free\b/gi,
-    check: (m) => {
-      const before = m.input.slice(0, m.index).split(/[。.!?！？]/).pop();
-      return !/従来の|既存の|以前から|旧プラン|\b(?:existing|legacy)\b/i.test(before);
-    },
-    message: () => '1日' + CONSTANTS.freeSendsPerDay + '通の無料枠は従来の無料プラン向け。' + CONSTANTS.premiumFirstDownloadVersion + '以降の新規利用者は保存・送信に登録が必要',
+    id: 'abolished-trial',
+    pattern: /無料トライアル|トライアル付き|日間無料/g,
+    message: () => '無料トライアルは2026年6月（iOS v3.3 Build 48）に**廃止済み**。'
+      + `現行は初日から恒久的に「1日${CONSTANTS.freeSendsPerDay}通までずっと無料」。`
+      + '廃止は景表法・ストア審査上のリスクとして行われたもので、書けばそのリスクを外向きに作り直す',
   },
   {
     id: 'overclaim',
@@ -173,7 +159,7 @@ const RULES = [
     id: 'free-tier-drift',
     pattern: /1日\s*([0-9]+)\s*通/g,
     check: (m) => m[1] !== CONSTANTS.freeSendsPerDay,
-    message: (m) => `従来の無料枠が「1日${m[1]}通」。正は ${CONSTANTS.freeSendsPerDay}通（data/site-constants.json）`,
+    message: (m) => `無料枠が「1日${m[1]}通」。正は ${CONSTANTS.freeSendsPerDay}通（data/site-constants.json）`,
   },
   {
     // 2026-08-26 に実際に踏んだ。原稿が「段階公開中の機能がゼロ」と書いていたが、
@@ -260,7 +246,7 @@ export function readMode(text) {
   return m ? m[1] : null;
 }
 
-export function checkText(text, { currentAccess = false } = {}) {
+export function checkText(text) {
   const lines = text.split('\n');
   const mode = readMode(text);
   const violations = [];
@@ -273,7 +259,6 @@ export function checkText(text, { currentAccess = false } = {}) {
     if (hasNegation(line)) return;
 
     for (const rule of RULES) {
-      if (rule.currentAccess && !currentAccess) continue;
       rule.pattern.lastIndex = 0;
       let m;
       while ((m = rule.pattern.exec(line)) !== null) {
@@ -340,7 +325,7 @@ export function selftest() {
   let total = 0; const failures = [];
   const t = (name, cond) => { total += 1; if (!cond) failures.push(name); console.log(`  ${cond ? 'ok  ' : 'FAIL'} ${name}`); };
   const draft = (body) => `<!-- fact-check: draft -->\n# x\n${body}\n`;
-  const ids = (text) => checkText(text, { currentAccess: true }).violations.map((v) => v.rule);
+  const ids = (text) => checkText(text).violations.map((v) => v.rule);
   t('**窓の無い「同期間の率」を落とす**（2026-09-02 の原稿そのもの）',
     ids(draft('いっぽうコードは高い。同期間のコミットの**99.5%**、変更行の**94.2%**がAI著者。')).includes('rate-without-window'));
   t('同じ行に日付の窓があれば通る',
@@ -353,18 +338,6 @@ export function selftest() {
     !ids(draft('同期間の率99.5%とは**書かない**。')).includes('rate-without-window'));
   t('internal 文書には適用しない',
     checkText('<!-- fact-check: internal -->\n同期間のコミットの99.5%。').mode === 'internal');
-  for (const text of ['7日間無料トライアル付き', '対象の方は14日間無料', '日間無料', 'A 7-day free trial for everyone.',
-    'Eligible users get a 30-day trial.', 'Ineligible users get a 7-day free trial.', 'Eligible users only. 7 days free.']) {
-    t(text, ids(draft(text)).includes('unqualified-trial'));
-  }
-  for (const text of ['対象の方は最初の7日間を無料で試せます。', 'Eligible users get a single 7-day free trial across both plans.',
-    'One 7-day trial is available to eligible subscribers.', '料金と無料体験の条件', '従来の無料プランは1日3通まで無料',
-    'The legacy Free plan includes up to 3 sends per day.']) {
-    t(text, ids(draft(text)).length === 0);
-  }
-  for (const text of ['1日3通までずっと無料', 'The free plan includes up to 3 sends per day.', '3 free sends a day']) {
-    t(text, ids(draft(text)).includes('unqualified-free-sends'));
-  }
   t('既存の規則も生きている（旧名）',
     ids(draft('Captio式シンプルメモは速い。')).includes('old-app-name'));
   if (failures.length) { console.log(`\nselftest: ${total}件中 ${failures.length}件 失敗`); return 1; }
@@ -392,7 +365,7 @@ if (isMain) {
   let failed = 0;
   console.log(`PR原稿の事実検査（正: data/site-constants.json + data/benchmark.json）`);
   console.log(`  現行名 ${CONSTANTS.appNameJa} / 起動 ${READY}秒 / 月額 ${CONSTANTS.priceMonthlyJpy}円`
-    + ` / 年額 ${CONSTANTS.priceYearlyJpy}円 / 従来の無料枠 1日${CONSTANTS.freeSendsPerDay}通`);
+    + ` / 年額 ${CONSTANTS.priceYearlyJpy}円 / 無料枠 1日${CONSTANTS.freeSendsPerDay}通`);
   console.log('');
   for (const rel of files) {
     // --file には絶対パスも渡せるようにする（検証用の一時ファイルを見るため）

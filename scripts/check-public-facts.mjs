@@ -25,9 +25,38 @@ import { run as runScenarios } from './lib/selftest.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CONSTANTS, checkText, launchTimeSuspect } from './check-pr-facts.mjs';
+import { checkText, launchTimeSuspect } from './check-pr-facts.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+const CONSTANTS = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/site-constants.json'), 'utf8'));
+
+// These checks only evaluate current public pages. The moderation and review
+// reply workflow and its pinned dependencies stay independent.
+const PUBLIC_PLAN_RULES = [
+  {
+    id: 'unqualified-trial',
+    pattern: /(?:\d+日間(?:の|を)?(?:無料(?:トライアル|体験)?|トライアル)|日間無料|無料トライアル|トライアル付き|無料体験付き|\b(?:\d+[- ]days? (?:free(?: trial)?|trial)|free trial)\b)/gi,
+    check: (m) => {
+      const start = m.input.slice(0, m.index).split(/[。.!?！？]/).pop();
+      const end = m.input.slice(m.index + m[0].length).split(/[。.!?！？]/)[0];
+      const claim = start + m[0] + end;
+      const eligible = /対象の方|対象者限定|条件を満たす方|\beligible\b/i.test(claim);
+      return !eligible || /^\d+/.exec(m[0])?.[0] !== CONSTANTS.trialDays
+        || /全員|誰でも|どなたでも|\beveryone\b|\ball users\b/i.test(claim);
+    },
+    message: () => '無料体験は対象の方に限り月額・年額を通じて1回、' + CONSTANTS.trialDays + '日間。無条件の特典として案内しない',
+  },
+  {
+    id: 'unqualified-free-sends',
+    pattern: /1日\s*\d+\s*(?:通|件)(?:まで)?(?:は|を|が)?(?:ずっと|毎日|永久に|期限なく)?無料|(?:ずっと|永久に)無料で1日\s*\d+\s*(?:通|件)|free plan (?:includes|gives you) (?:up to )?\d+ sends? (?:per |a )day\b|\d+ free sends? (?:per |a )day\b|\d+ sends? (?:per |a )day (?:for )?free\b/gi,
+    check: (m) => {
+      const before = m.input.slice(0, m.index).split(/[。.!?！？]/).pop();
+      return !/従来の|既存の|以前から|旧プラン|\b(?:existing|legacy)\b/i.test(before);
+    },
+    message: () => '1日' + CONSTANTS.freeSendsPerDay + '通の無料枠は従来の無料プラン向け。' + CONSTANTS.premiumFirstDownloadVersion + '以降の新規利用者は保存・送信に登録が必要',
+  },
+];
 
 /** 見る面。**増やすときは「誰が読むか」で選ぶ。** */
 const ACCESS_PAGES = new Set([
@@ -58,7 +87,21 @@ export function toText(html) {
 export function scanText(file, raw) {
   const text = file.endsWith('.html') ? toText(raw) : raw;
   // 公開面は「配信原稿かどうか」の宣言を持たない。全規則を適用する側で扱う。
-  const { violations } = checkText(`<!-- fact-check: draft -->\n${text}`, { currentAccess: true });
+  const { violations } = checkText(`<!-- fact-check: draft -->\n${text}`);
+  // Preserve the existing draft checks. Explain a disputed trial as an
+  // eligibility issue on the site, without changing the draft policy.
+  for (const violation of violations) {
+    if (violation.rule === 'abolished-trial') violation.message = PUBLIC_PLAN_RULES[0].message();
+  }
+  text.split('\n').forEach((line, i) => {
+    for (const rule of PUBLIC_PLAN_RULES) {
+      for (const m of line.matchAll(rule.pattern)) {
+        if (rule.check(m)) {
+          violations.push({ rule: rule.id, line: i + 1, text: line.trim().slice(0, 100), message: rule.message() });
+        }
+      }
+    }
+  });
   if (ACCESS_PAGES.has(file) || file === 'llms.txt') {
     const access = file.startsWith('en/') || file === 'llms.txt'
       ? /(?:first download version <first-version> or later, you|(?:from |starting with )version <first-version>, new users) (?:need|require) Premium to save or send/i
@@ -131,8 +174,19 @@ const SCENARIOS = [
     const bad = scanText('x.html', '<p>7日<span>間無料</span>トライアル付き</p>');
     if (!bad.violations.some((v) => v.rule === 'unqualified-trial')) throw new Error('無条件の体験を見逃した');
   }],
+  ['無料体験の対象と期間を検査し、既存プランの案内を許可する', () => {
+    for (const text of ['7日間無料トライアル付き', '対象の方は14日間無料', '日間無料', 'A 7-day free trial for everyone.',
+      'Eligible users get a 30-day trial.', 'Ineligible users get a 7-day free trial.', 'Eligible users only. 7 days free.']) {
+      if (!scanText('x.txt', text).violations.some((v) => v.rule === 'unqualified-trial')) throw new Error(text);
+    }
+    for (const text of ['対象の方は最初の7日間を無料で試せます。', 'Eligible users get a single 7-day free trial across both plans.',
+      'One 7-day trial is available to eligible subscribers.', '料金と無料体験の条件', '従来の無料プランは1日3通まで無料',
+      'The legacy Free plan includes up to 3 sends per day.']) {
+      if (scanText('x.txt', text).violations.length) throw new Error(text);
+    }
+  }],
   ['従来の無料枠を新規ユーザーに約束したら落ちる', () => {
-    for (const text of ['1日3通までずっと無料', 'The free plan includes up to 3 sends per day.']) {
+    for (const text of ['1日3通までずっと無料', '3 free sends a day', 'The free plan includes up to 3 sends per day.']) {
       const { violations } = scanText('x.html', text);
       if (!violations.some((v) => v.rule === 'unqualified-free-sends')) throw new Error(text);
     }
