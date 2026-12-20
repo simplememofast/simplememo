@@ -205,7 +205,8 @@ class SplitPageRegressionTests(unittest.TestCase):
         self.assertEqual([x['price'] for x in en['offers']], ['0', C['priceMonthlyUsd'], C['priceYearlyUsd']])
         self.assertEqual([x['priceCurrency'] for x in en['offers']], ['USD'] * 3)
         self.assertEqual([x['price'] for x in ja['offers']], ['0', C['priceMonthlyJpy'], C['priceYearlyJpy'].replace(',', '')])
-        self.assertEqual(en['offers'][0]['description'], f"Up to {C['freeSendsPerDay']} sends a day, with no time limit")
+        self.assertEqual(en['offers'][0]['description'], "Free to download. From version 5.9.47, new users need Premium to save or send.")
+        self.assertEqual(ja['offers'][0]['description'], "ダウンロード無料。5.9.47以降、新規の方の保存・送信にはプレミアム登録が必要です。")
         self.assertNotIn('aggregateRating', ja)
         self.assertNotIn('aggregateRating', en)
 
