@@ -41,6 +41,7 @@ def localize_download(source):
     nodes = list(all_nodes(Parser(source).root))
     edits = []
     description = ('選擇台灣、香港、日本或美國的 App Store，查看 Simple Memo 的下載資訊與訂閱價格。'
+                   '掃描 QR 碼下載，連接 Obsidian 儲存庫並確認第一行內容。'
                    '下載與撰寫草稿免費。從 5.9.47 版起，新使用者須訂閱進階版才能儲存或傳送。')
 
     def one(tag, cls):
