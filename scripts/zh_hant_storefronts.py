@@ -41,7 +41,7 @@ def localize_download(source):
     nodes = list(all_nodes(Parser(source).root))
     edits = []
     description = ('選擇台灣、香港、日本或美國的 App Store，查看 Simple Memo 的下載資訊與訂閱價格。'
-                   '免費方案不限使用期限，也可以升級 Premium 解除每日傳送上限。')
+                   '下載與撰寫草稿免費。從 5.9.47 版起，新使用者須訂閱進階版才能儲存或傳送。')
 
     def one(tag, cls):
         found = [n for n in nodes if n.tag == tag and cls in n.attrs.get('class', '').split()]
@@ -85,8 +85,15 @@ def localize_download(source):
         raise ValueError('Review the updated plan table on zh-Hant download')
     for cell, text in zip(quantities[::2], ('不限使用期限', '按月訂閱', '按年訂閱')):
         edits.append((cell.inner, cell.end, text))
-    for cell, text in zip(headers, ('方案', '計費方式', '傳送上限', '免費', 'Premium 月繳', 'Premium 年繳')):
+    for cell, text in zip(headers, ('方案', '計費方式', '傳送上限', '原有免費方案', 'Premium 月繳', 'Premium 年繳')):
         edits.append((cell.inner, cell.end, text))
+    # The Japanese annual savings comparison is specific to the Japan price table.
+    for node in nodes:
+        if node.tag == 'p' and 'data-japan-plan-prices' in node.attrs:
+            start = source.rfind('\n', 0, node.start)
+            if start < 0 or source[start:node.start].strip():
+                start = node.start
+            edits.append((start, node.stop, ''))
     wrapper = one('div', 'sd-table')
     edits.append((wrapper.start, wrapper.start, f'<p>{PRICE_NOTE}</p>\n      '))
     for start, end, value in sorted(edits, reverse=True):
@@ -95,9 +102,10 @@ def localize_download(source):
 
 
 def localize_app(app):
-    """Only the free plan is advertised here. Paid offers are storefront-specific."""
-    free, = (offer for offer in app['offers'] if offer['name'] == 'Free')
+    """Only the free download is advertised here. Paid offers are storefront-specific."""
+    free, = (offer for offer in app['offers'] if offer.get('price') == '0')
     free.pop('priceCurrency', None)
-    free['description'] = '每日傳送次數有限，使用期限不限。'
+    free['name'] = '下載應用程式'
+    free['description'] = '下載與撰寫草稿免費。從 5.9.47 版起，新使用者須訂閱進階版才能儲存或傳送。'
     app['offers'] = [free]
     app['downloadUrl'] = PICKER_URL
