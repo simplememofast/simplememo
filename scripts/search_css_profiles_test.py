@@ -53,12 +53,30 @@ class SearchCssProfilesTest(unittest.TestCase):
                 article = install_path.ARTICLE_EXAMPLES.get(route.removeprefix('en/'))
                 if article:
                     self.assertNotIn('qr-obsidian-guides-', main)
-                    self.assertNotIn('data-install-link="next"', delivered)
+                    base = route.removeprefix('en/')
+                    campaign = install_path.ARTICLE_QR.get(base)
+                    if campaign:
+                        qr = install_path.guide_qr(ROOT, 'en' if prefix else 'ja', campaign)
+                        self.assertEqual(main.count(qr), 1)
+                        self.assertEqual(main.count('/assets/img/qr-'), 1)
+                        self.assertNotIn(qr, normalize(delivered, route))
+                    else:
+                        self.assertNotIn('qr-memo-examples-', main)
+                        self.assertNotIn('qr-obsidian-examples-', main)
+                    setup = base in install_path.SETUP_ARTICLES
+                    self.assertEqual(delivered.count('data-install-link="next"'), int(setup))
                     anchor = article[1 if prefix else 0]
                     start = main.index(f' id="{anchor}"')
                     self.assertLess(start, main.index(link))
-                    self.assertLess(main.index(link), main.index('</section>', start))
-                    self.assertIn('6758438948', main)
+                    if route in install_path.PLAIN_CHAPTERS:
+                        heading = install_path.PLAIN_CHAPTERS[route]
+                        after = f' id="{heading}"'
+                        self.assertLess(main.index(link), main.index(after, start))
+                        with self.assertRaises(ValueError):
+                            install_path.chapter_end(main.replace(after, ''), anchor, route)
+                    else:
+                        self.assertLess(main.index(link), main.index('</section>', start))
+                    self.assertEqual('6758438948' in main, not setup)
                     with self.assertRaises(ValueError):
                         install_path.chapter_end(main.replace(f' id="{anchor}"', ''), anchor, route)
                     with self.assertRaises(ValueError):
