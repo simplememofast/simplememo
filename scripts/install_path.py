@@ -26,6 +26,57 @@ GUIDE_LABEL = {
     'id': 'Lihat app', 'tr': 'Uygulama',
 }
 
+# Each link opens the existing two-day example, without writing to a vault.
+# Keep topic-specific copy in the delivery layer and scope it by locale.
+EXAMPLES = {
+    'obsidian/daily-note-plugins/index.html': (
+        '2日分のファイルを見比べる',
+        'See how two days of notes look in separate files',
+    ),
+    'obsidian/journaling/index.html': (
+        '今日と明日のメモを見比べる',
+        'See a line of dictation for each day',
+    ),
+    'obsidian/markdown-guide/index.html': (
+        'Markdownに音声メモを追記する例',
+        'See how dictated text is appended to a Markdown file',
+    ),
+    'obsidian/plugins/quickadd/index.html': (
+        '音声メモをInbox.mdに追記する例',
+        'See two dictated notes land in the same Inbox.md',
+    ),
+    'obsidian/plugins/templater/index.html': (
+        '日付ごとに分かれる保存例を見る',
+        'See two days of notes side by side',
+    ),
+    'obsidian/properties/index.html': (
+        '話した一行が本文に残る例を見る',
+        'See where a dictated line appears in the note body',
+    ),
+    'obsidian/troubleshooting/slow-startup/index.html': (
+        '起動を待たずに一行残す例を見る',
+        'See how to capture a thought before opening Obsidian',
+    ),
+    'obsidian/uri-scheme/index.html': (
+        'URIを書かずに追記する例を見る',
+        'See how to append a dictated line without building a URI',
+    ),
+    'obsidian/use-cases/index.html': (
+        '会議メモの保存先を2通り試す',
+        'Compare keeping meeting notes by date or in one inbox',
+    ),
+    'obsidian/zettelkasten/index.html': (
+        'アイデアをInbox.mdに集める例',
+        'See how to collect ideas in Inbox.md before sorting them',
+    ),
+}
+
+LEAD = re.compile(r'<p class="(?:lp-hero__sub|lead)">(?:(?!</?p\b).)+?</p>', re.S)
+EXAMPLE = re.compile(
+    r'<aside data-install-path="example"><span>[^<>]+</span>'
+    r'<a data-install-link="example" href="/(?:en/)?download/#vault-preview">[^<>]+</a></aside>'
+)
+
 STYLE = re.compile(r'<style data-install-path="[a-z]+">[^<]*</style>\n')
 INBOX_STYLE = re.compile(r'<style data-inbox-source="((?:/memo-inbox/)?style\.[0-9a-f]{12}\.css)">[^<]*</style>')
 INBOX_LINK = re.compile(r'<link rel="stylesheet" href="((?:/memo-inbox/)?style\.([0-9a-f]{12})\.css)">')
@@ -67,6 +118,7 @@ def normalize(source, route):
     source = INBOX_STYLE.sub(r'<link rel="stylesheet" href="\1">', source, count=1)
     source = NAV.sub('', source, count=1)
     source = NEXT.sub('', source, count=1)
+    source = EXAMPLE.sub('', source, count=1)
     if 'data-install-path=' in source or 'data-install-link=' in source or 'data-inbox-source=' in source:
         raise ValueError(f'{route}: unexpected or duplicate install path')
     return source
@@ -110,6 +162,17 @@ def apply(source, route, root):
         styles += arabic_typography(root)
     content, footer = main.split('</main>', 1)
     if base not in NO_PROMO and not re.search(r'<a\b[^>]*href="https://apps\.apple\.com/[^"<>]*6758438948', content):
+        if base in EXAMPLES and locale in ('ja', 'en'):
+            lead = LEAD.search(content)
+            first_heading = content.find('<h2')
+            if not lead or first_heading < lead.end() or not 0 <= content.find('</h1>') < lead.start():
+                raise ValueError(f'{route}: missing guide introduction')
+            label = 'シンプルメモ · iPhone' if locale == 'ja' else 'Simple Memo · iPhone'
+            text = escape(EXAMPLES[base][0 if locale == 'ja' else 1])
+            example = (f'<aside data-install-path="example"><span>{label}</span>'
+                       f'<a data-install-link="example" href="{destination}#vault-preview">{text}</a></aside>')
+            content = content[:lead.end()] + example + content[lead.end():]
+            styles += css(root, 'example')
         message = obsidian if 'obsidian' in base else inbox
         content += (f'<aside data-install-path="next"><div><strong>{message}</strong><small>{limit}</small></div>'
                     f'<a data-install-link="next" href="{destination}">{action}</a></aside>\n')

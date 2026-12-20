@@ -16,7 +16,10 @@ remove their additions in reverse order before every
 authoring pass, so neither the copy nor the link placement leaks into another
 translation. Existing Store URLs, experiment parameters and placement tags
 stay on their original anchors. Tools without a Store link point to the
-localized download guide. Memo Inbox keeps its local-only workspace and uses
+localized download guide. Selected Japanese and English Obsidian guides
+link the introductory answer to the two-day example in that guide. The
+link is local and works without scripts. The route list and localized
+labels are in install_path.py. Memo Inbox keeps its local-only workspace and uses
 the original content-hashed stylesheet inline only when it is self-contained.
 On selected Arabic pages the bundled font has an optional first-paint alias
 to avoid reflow when it arrives late. The English home selection retains the
