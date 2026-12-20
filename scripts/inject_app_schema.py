@@ -87,8 +87,9 @@ def build_node(lang: str) -> str:
                 "name": "Free",
                 "price": "0",
                 "priceCurrency": currency,
-                "description": (f"1日{C['freeSendsPerDay']}通まで（利用期間の制限なし）" if lang == "ja"
-                                else f"Up to {C['freeSendsPerDay']} sends a day, with no time limit"),
+                # The free download is separate from legacy sending allowances.
+                "description": ("ダウンロード無料。5.9.47以降、新規の方の保存・送信にはプレミアム登録が必要です。" if lang == "ja"
+                                else "Free to download. From version 5.9.47, new users need Premium to save or send."),
                 "availability": "https://schema.org/InStock",
             },
             {
