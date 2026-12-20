@@ -48,6 +48,9 @@ class TranslationPipelineTests(unittest.TestCase):
                 self.assertNotRegex(source, r'¥[0-9]|￥[0-9]')
                 if cluster == 'other':
                     self.assertIn('日本 App Store 的 QR Code', source)
+                    self.assertIn('5.9.47', app['offers'][0]['description'])
+                    self.assertIn('原有免費方案', source)
+                    self.assertNotIn('data-japan-plan-prices', source)
                     self.assertIn('日本 <span>App Store', source)
                 else:
                     self.assertIn('日本 App Store', source)

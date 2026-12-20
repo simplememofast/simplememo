@@ -8,16 +8,16 @@ from site_locales import unprefixed_file
 
 
 COPY = {
-    'ja': ('iPhone版を見る', 'ひらめいたら、声で自分の受信箱へ。', 'iPhoneで話したメモを、メールとObsidianへ。', 'シンプルメモは1日3通まで無料。'),
-    'en': ('Get the iPhone app', 'Speak a thought. Find it in your inbox.', 'Dictate on iPhone. Send the text to your inbox and Obsidian.', 'Simple Memo is free for up to 3 sends a day.'),
-    'ko': ('iPhone 앱 보기', '생각이 떠오를 때 말하고 메일로 받아 보세요.', 'iPhone에서 말한 메모를 메일과 Obsidian으로 보내세요.', 'Simple Memo는 하루 3회까지 무료로 보낼 수 있어요.'),
-    'zh-Hans': ('查看 iPhone 版', '说出灵感，打开邮箱就能找到。', '在 iPhone 上说出想法，发送到邮箱和 Obsidian。', 'Simple Memo 每天可免费发送 3 次。'),
-    'zh-Hant': ('查看 iPhone 版', '說出靈感，打開信箱就能找到。', '在 iPhone 上說出想法，傳到信箱和 Obsidian。', 'Simple Memo 每天可免費傳送 3 次。'),
-    'es': ('Ver la app para iPhone', 'Dicta una idea y recíbela por correo.', 'Envía notas dictadas desde el iPhone a tu correo y a Obsidian.', 'Simple Memo incluye 3 envíos gratis al día.'),
-    'pt-BR': ('Ver app para iPhone', 'Dite uma ideia e receba por e-mail.', 'Envie notas ditadas no iPhone para o e-mail e o Obsidian.', 'O Simple Memo inclui 3 envios grátis por dia.'),
-    'ar': ('عرض تطبيق iPhone', 'قل فكرتك لتجدها في بريدك الوارد.', 'أرسل ملاحظاتك بالإملاء من iPhone إلى بريدك وObsidian.', 'يتيح لك Simple Memo الإرسال مجانًا حتى 3 مرات يوميًا.'),
-    'id': ('Lihat app iPhone', 'Ucapkan ide dan temukan di kotak masuk.', 'Kirim catatan yang didiktekan dari iPhone ke email dan Obsidian.', 'Simple Memo gratis hingga 3 kali kirim per hari.'),
-    'tr': ('iPhone uygulamasına bak', 'Fikrini söyle, gelen kutunda bul.', 'iPhone’a söylediğin notları e-postana ve Obsidian’a gönder.', 'Simple Memo ile günde 3 gönderim ücretsiz.'),
+    'ja': ('iPhone版と料金を見る', 'iPhoneで話して、あとでメールで読み返す。', 'iPhoneで話した一行を、Obsidianのデイリーノートに。', 'シンプルメモはダウンロード無料。最初の保存に必要な設定と料金を確認できます。'),
+    'en': ('Get the iPhone app', 'Speak a thought. Find it in your inbox.', 'Dictate a line on iPhone. Find it in today’s Obsidian note.', 'Simple Memo is free to download. See how to save your first note and compare plans.'),
+    'ko': ('iPhone 앱 보기', '생각이 떠오를 때 말하고 메일로 받아 보세요.', 'iPhone에서 말한 메모를 메일과 Obsidian으로 보내세요.', 'Simple Memo는 무료로 다운로드할 수 있어요. 첫 메모를 저장하는 방법과 요금제를 확인하세요.'),
+    'zh-Hans': ('查看 iPhone 版', '说出灵感，打开邮箱就能找到。', '在 iPhone 上说出想法，发送到邮箱和 Obsidian。', 'Simple Memo 可免费下载。查看如何保存第一条笔记并比较各方案。'),
+    'zh-Hant': ('查看 iPhone 版', '說出靈感，打開信箱就能找到。', '在 iPhone 上說出想法，傳到信箱和 Obsidian。', 'Simple Memo 可免費下載。查看如何儲存第一則筆記並比較各方案。'),
+    'es': ('Ver la app para iPhone', 'Dicta una idea y recíbela por correo.', 'Envía notas dictadas desde el iPhone a tu correo y a Obsidian.', 'Descarga Simple Memo gratis. Consulta cómo guardar tu primera nota y compara los planes.'),
+    'pt-BR': ('Ver app para iPhone', 'Dite uma ideia e receba por e-mail.', 'Envie notas ditadas no iPhone para o e-mail e o Obsidian.', 'Baixe o Simple Memo de graça. Veja como salvar a primeira nota e compare os planos.'),
+    'ar': ('عرض تطبيق iPhone', 'قل فكرتك لتجدها في بريدك الوارد.', 'أرسل ملاحظاتك بالإملاء من iPhone إلى بريدك وObsidian.', 'تنزيل Simple Memo مجاني. تعرّف على كيفية حفظ ملاحظتك الأولى وقارن بين الخطط.'),
+    'id': ('Lihat app iPhone', 'Ucapkan ide dan temukan di kotak masuk.', 'Kirim catatan yang didiktekan dari iPhone ke email dan Obsidian.', 'Unduh Simple Memo gratis. Lihat cara menyimpan catatan pertama dan bandingkan paket.'),
+    'tr': ('iPhone uygulamasına bak', 'Fikrini söyle, gelen kutunda bul.', 'iPhone’a söylediğin notları e-postana ve Obsidian’a gönder.', 'Simple Memo ücretsiz indirilebilir. İlk notunuzu nasıl kaydedeceğinizi görün ve planları karşılaştırın.'),
 }
 
 GUIDE_LABEL = {
