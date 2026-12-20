@@ -266,6 +266,7 @@ body{overflow-x:clip}
     .sx p:last-child{margin-bottom:0}
     .sx ol,.sx ul{margin:.2rem 0 .75rem;padding-left:1.35rem;font-size:.95rem;line-height:1.9;color:var(--text-secondary)}
     .sx li{margin-bottom:.35rem}
+    #sx5 code{white-space:nowrap;direction:ltr;unicode-bidi:isolate}
     .sx__tag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.08em;padding:.15rem .5rem;border-radius:5px;margin-right:.55rem;vertical-align:.1em}
     .sx__tag--cause{background:rgba(255,183,52,.12);border:1px solid rgba(255,183,52,.3);color:#ffc76b}
     .sx__tag--fix{background:rgba(84,207,104,.12);border:1px solid rgba(84,207,104,.3);color:#7ede8d}
@@ -939,11 +940,11 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 <div class="sx" id="sx5">
 <div class="sx__route"><span>路徑12 共同</span></div>
 <h3 class="sx__q"><span>不是每日筆記，而是寫在別的地方</span></h3>
-<p><span class="sx__tag sx__tag--cause">原因</span><span>每日筆記的<strong>日期格式</strong>（預設為<code>YYYY-MM-DD</code>）和<strong>儲存資料夾</strong>時，與捷徑側組裝的路徑有偏差。 常見的是，Obsidian側是<code>日記/2026-08-11.md</code>，但捷徑側卻將<code>2026-08-11.md</code>直接放在路線下方的模式。 在這種情況下不會出現錯誤，<strong>“明明可以寫卻找不到”</strong>是最難注意到的形式。 </span></p>
+<p><span class="sx__tag sx__tag--cause">原因</span><span>變更每日筆記的<strong>日期格式</strong>（預設為 <code>YYYY-MM-DD</code>）或<strong>儲存資料夾</strong>後，捷徑可能仍在使用原本的路徑。例如，Obsidian 開啟的是 <code>日記/2026-08-11.md</code>，捷徑卻在儲存庫的根目錄建立了 <code>2026-08-11.md</code>。系統不會顯示錯誤，但<strong>內容儲存在另一個資料夾裡</strong>。</span></p>
 <p><span class="sx__tag sx__tag--fix">修復方法</span></p>
 <ol>
 <li><span>Obsidian的設定→在每日筆記中確認“日期格式”和“新檔案的製作地點”。 </span></li>
-<li><span>捷徑的日期格式，與那裡顯示的格式<strong>一字一句</strong>匹配。 </span></li>
+<li><span><strong>確認兩個 App 顯示的日期相同。</strong>如果 Obsidian 使用 <code>YYYY-MM-DD</code>，請在 iPhone 的「捷徑」中將日期格式設為「自訂」，並輸入 <code>yyyy-MM-dd</code>。使用西曆時，兩個 App 都會顯示類似 <code>2026-08-11</code> 的日期。</span></li>
 <li><span>資料夾的話，不僅要傳遞檔名，還要傳遞包含<strong>資料夾的路徑</strong>。 </span></li>
 <li><span>保管庫，確認無意中是否增加了同名筆記本。 </span></li>
 </ol>
