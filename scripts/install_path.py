@@ -1,5 +1,6 @@
 """Add route-scoped, script-free paths to the iPhone app at final delivery."""
 import hashlib
+import json
 import re
 from functools import lru_cache
 from html import escape
@@ -29,6 +30,50 @@ GUIDE_LABEL = {
 # Each link opens the existing two-day example, without writing to a vault.
 # Keep topic-specific copy in the delivery layer and scope it by locale.
 EXAMPLES = {
+    'obsidian/ai-plugins/index.html': (
+        'AIに渡す前のメモをInbox.mdに集める例',
+        'See how to collect ideas in Inbox.md before using an AI plugin',
+    ),
+    'obsidian/backup/index.html': (
+        'バックアップに含めるMarkdownファイルを確認する',
+        'Preview the Markdown files to include in a backup',
+    ),
+    'obsidian/canvas/index.html': (
+        'Canvasで整理する前に、ひらめきをノートに残す例',
+        'Preview the notes you can bring into Canvas',
+    ),
+    'obsidian/community/index.html': (
+        '共有する前に、自分の保管庫に下書きを残す例',
+        'See how a draft looks in your vault before you share it',
+    ),
+    'obsidian/compare/anytype/index.html': (
+        '音声メモをMarkdownで残す例',
+        'See a voice note saved as plain Markdown',
+    ),
+    'obsidian/compare/capacities/index.html': (
+        '日付ごとのノートと1つの受信箱を見比べる',
+        'Compare a daily note with a single Markdown inbox',
+    ),
+    'obsidian/compare/memos/index.html': (
+        '短いメモを1つのファイルに時系列で残す例',
+        'Preview a timeline of short notes in one Markdown file',
+    ),
+    'obsidian/import/index.html': (
+        '移行後の保管庫に新しい一行を追記する例',
+        'See how a new line fits into your vault after import',
+    ),
+    'obsidian/publish/index.html': (
+        '公開前のアイデアを手元のノートに残す例',
+        'Preview a draft note before publishing',
+    ),
+    'obsidian/second-brain/index.html': (
+        'あとで整理するアイデアを1か所に集める例',
+        'See two ideas collected in one inbox for later review',
+    ),
+    'obsidian/troubleshooting/sync-conflict/index.html': (
+        '同期前に、どのファイルに追記されるか確認する',
+        'See which file a new note changes before sync',
+    ),
     'obsidian/graph-view/index.html': (
         '声で残した一行が入るノートを確認する',
         'See which note receives a line of dictation',
@@ -82,6 +127,15 @@ EXAMPLES = {
 # Keep the practical answer, recovery instructions or template ahead of
 # the optional example. Keep each article's existing store or setup path.
 ARTICLE_EXAMPLES = {
+    # The Japanese hub already uses a dedicated first-screen QR code.
+    'obsidian/index.html': (
+        None, 'reading-01', None, 'Compare two days of notes in daily files or one inbox',
+    ),
+    'obsidian/airpods/index.html': (
+        'capture-section-1', 'capture-section-1',
+        'AirPodsで話した一行がノートに残る例',
+        'Preview the note after dictating with AirPods',
+    ),
     'blog/obsidian-voice-input.html': (
         'guide-section-1', 'reading-01',
         '音声入力した一行がObsidianに残る例',
@@ -159,6 +213,7 @@ ARTICLE_EXAMPLES = {
 # has a code of its own. Neither pair should receive a second destination.
 ARTICLE_QR = {
     **dict.fromkeys((
+        'obsidian/index.html', 'obsidian/airpods/index.html',
         'blog/obsidian-voice-input.html', 'obsidian/shortcuts-not-working/index.html',
         'obsidian/daily-note/index.html', 'obsidian/apple-watch-not-working/index.html',
     ), 'obsidian-examples'),
@@ -193,7 +248,10 @@ EXAMPLE = re.compile(
 STYLE = re.compile(r'<style data-install-path="[a-z]+">[^<]*</style>\n')
 INBOX_STYLE = re.compile(r'<style data-inbox-source="((?:/memo-inbox/)?style\.[0-9a-f]{12}\.css)">[^<]*</style>')
 INBOX_LINK = re.compile(r'<link rel="stylesheet" href="((?:/memo-inbox/)?style\.([0-9a-f]{12})\.css)">')
-NAV = re.compile(r'<a data-install-link="guide" [^<>]*>[^<>]*</a>')
+NAV_METRICS = re.compile(
+    r'<script data-install-path="metrics" src="/js/app-store-tracking\.js\?v=[0-9a-f]{10}" defer></script>\n'
+)
+NAV = re.compile(r'<a data-install-link="(?:guide|store)" [^<>]*>[^<>]*</a>')
 NEXT = re.compile(r'<aside data-install-path="next">[^<]*<div><strong>[^<]*</strong><small>[^<]*</small></div><a data-install-link="next" [^<>]*>[^<>]*</a></aside>\n')
 NO_PROMO = {'contact.html', 'legal.html', 'terms.html', 'privacy.html', 'about/index.html', 'download/index.html'}
 ARABIC_FACE = re.compile(r"@font-face\s*\{[^{}<]*'Noto Sans Arabic'[^{}<]*\}")
@@ -229,6 +287,7 @@ def normalize(source, route):
         return source
     source = STYLE.sub('', source, count=1)
     source = INBOX_STYLE.sub(r'<link rel="stylesheet" href="\1">', source, count=1)
+    source = NAV_METRICS.sub('', source, count=1)
     source = NAV.sub('', source, count=1)
     source = NEXT.sub('', source, count=1)
     source = EXAMPLE.sub('', source, count=1)
@@ -280,6 +339,26 @@ def insert_example(content, position, label, text, destination, qr=''):
     return content[:position] + example + content[position:]
 
 
+# These guides start with no store anchor. Keep the in-page note preview
+# and pricing link separate from the direct download in the header.
+STORE_NAV = frozenset({'obsidian/use-cases/index.html', 'obsidian/uri-scheme/index.html'})
+
+
+def obsidian_store_nav(root, locale):
+    catalog = json.loads((root / 'data/cpp-map.json').read_text())
+    target, = (item for item in catalog['cpps'] if item['id'] == 'obsidian-vault')
+    if (target['asc_state'] != 'APPROVED' or target['asc_visible'] is not True or
+            not re.fullmatch(r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}', target['ppid']) or
+            not str(catalog['provider_token']).isdigit()):
+        raise ValueError('Missing approved Obsidian store destination')
+    region, text = {'ja': ('jp', 'ダウンロード'), 'en': ('us', 'Download')}[locale]
+    url = (f"https://apps.apple.com/{region}/app/id6758438948?ppid={target['ppid']}"
+           f"&pt={catalog['provider_token']}&ct=web_obsidian_v1&mt=8")
+    return ('<a data-install-link="store" class="global-nav__cta" data-cta-variant="v1" '
+            'data-cta-cluster="obsidian" data-cta-placement="nav" '
+            f'href="{escape(url)}">{text}</a>')
+
+
 def apply(source, route, root):
     if route not in routes(root):
         return source
@@ -302,6 +381,8 @@ def apply(source, route, root):
                 raise ValueError(f'{route}: no navigation slot')
             guide = (f'<a data-install-link="guide" class="global-nav__cta" href="{destination}" '
                      f'aria-label="{GUIDE_LABEL[locale]} · iPhone">{GUIDE_LABEL[locale]}</a>')
+            if locale in ('ja', 'en') and base in STORE_NAV:
+                guide = obsidian_store_nav(root, locale)
             header = header.replace(marker, guide + marker)
     elif base == 'memo-inbox/index.html':
         profile = 'utility'
@@ -317,12 +398,20 @@ def apply(source, route, root):
     if locale == 'ar' and profile != 'utility':
         styles += arabic_typography(root)
     content, footer = main.split('</main>', 1)
+    if 'data-install-link="store"' in header and '/js/app-store-tracking.js' not in source:
+        # Match the other store buttons. This first-party script queues
+        # placement events locally and leaves the consent loader untouched.
+        digest = hashlib.sha256((root / 'js/app-store-tracking.js').read_bytes()).hexdigest()[:10]
+        if footer.count('</body>') != 1:
+            raise ValueError(f'{route}: missing end of document')
+        footer = footer.replace('</body>', f'<script data-install-path="metrics" '
+                                f'src="/js/app-store-tracking.js?v={digest}" defer></script>\n</body>')
     has_store = re.search(r'<a\b[^>]*href="https://apps\.apple\.com/[^"<>]*6758438948', content)
     article = ARTICLE_EXAMPLES.get(base) if locale in ('ja', 'en') else None
-    if article:
+    index = 0 if locale == 'ja' else 1
+    if article and article[index]:
         if bool(has_store) != (base not in SETUP_ARTICLES):
             raise ValueError(f'{route}: unexpected article store link configuration')
-        index = 0 if locale == 'ja' else 1
         position = chapter_end(content, article[index], route)
         label = 'シンプルメモ · iPhone' if locale == 'ja' else 'Simple Memo · iPhone'
         campaign = ARTICLE_QR.get(base)
