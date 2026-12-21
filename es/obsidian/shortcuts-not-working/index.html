@@ -193,6 +193,7 @@
     .sx p:last-child{margin-bottom:0}
     .sx ol,.sx ul{margin:.2rem 0 .75rem;padding-left:1.35rem;font-size:.95rem;line-height:1.9;color:var(--text-secondary)}
     .sx li{margin-bottom:.35rem}
+    #sx5 code{white-space:nowrap;direction:ltr;unicode-bidi:isolate}
     .sx__tag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.08em;padding:.15rem .5rem;border-radius:5px;margin-right:.55rem;vertical-align:.1em}
     .sx__tag--cause{background:rgba(255,183,52,.12);border:1px solid rgba(255,183,52,.3);color:#ffc76b}
     .sx__tag--fix{background:rgba(84,207,104,.12);border:1px solid rgba(84,207,104,.3);color:#7ede8d}
@@ -735,11 +736,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <div class="sx" id="sx5">
 <div class="sx__route"><span>Ruta 12 común</span></div>
 <h3 class="sx__q"><span>Está escrito en un lugar diferente, no en un cuaderno diario</span></h3>
-<p><span class="sx__tag sx__tag--cause">Causa</span><span>Si personaliza el <strong>formato de fecha</strong> (el valor predeterminado es <code>YYYY-MM-DD</code>) y la <strong>carpeta predeterminada</strong> de la nota diaria, cambiará de la ruta montada en el lado del acceso directo. Es común que el lado Obsidian sea <code>日記/2026-08-11.md</code>, pero el lado del atajo hace que el <code>2026-08-11.md</code> esté directamente debajo de la ruta. En este caso, no habrá error, y será la forma más difícil de notar <strong>"No puedo encontrarlo"</strong>. </span></p>
+<p><span class="sx__tag sx__tag--cause">Causa</span><span>Si cambias el <strong>formato de fecha</strong> de las notas diarias (por defecto, <code>YYYY-MM-DD</code>) o la <strong>carpeta de destino</strong>, el atajo puede guardar el texto en otro lugar. Por ejemplo, Obsidian abre <code>日記/2026-08-11.md</code>, pero el atajo crea <code>2026-08-11.md</code> en la carpeta raíz de la bóveda. No aparece ningún error, pero <strong>la nota se guarda en un lugar distinto del que estás consultando</strong>.</span></p>
 <p><span class="sx__tag sx__tag--fix">Cómo solucionar</span></p>
 <ol>
 <li><span>Obsidian Configuración → Marque "Formato de fecha" y "Nueva ubicación de creación de archivos" en la nota diaria. </span></li>
-<li><span> Haga coincidir el formato de fecha del acceso directo con el formato que se muestra allí y <strong> palabra por palabra</strong>. </span></li>
+<li><span><strong>Comprueba que ambas apps muestren la misma fecha.</strong> Si usas <code>YYYY-MM-DD</code> en Obsidian, elige el formato de fecha personalizado en Atajos en el iPhone y escribe <code>yyyy-MM-dd</code>. Con el calendario gregoriano, en ambas apps verás una fecha como <code>2026-08-11</code>.</span></li>
 <li><span>Si has configurado una carpeta, pasa la <strong>ruta que incluye esa carpeta</strong>, además del nombre del archivo.</span></li>
 <li><span>Busque en el almacén para ver si el número de billetes del mismo nombre ha aumentado en un lugar no deseado. </span></li>
 </ol>

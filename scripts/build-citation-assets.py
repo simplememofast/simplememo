@@ -13,6 +13,7 @@ import re
 import tempfile
 from collections import Counter
 from datetime import date
+from decimal import Decimal
 from html import escape as e
 from pathlib import Path
 from normalize_i18n_head import build_block, replace_i18n_lines
@@ -23,6 +24,14 @@ BASE = "https://simplememofast.com"
 DATA_PATH = "data/autopilot-research-2026-09-02.json"
 data = json.loads((ROOT / DATA_PATH).read_text())
 constants = json.loads((ROOT / "data/site-constants.json").read_text())
+
+
+def yearly_savings(currency):
+    def price(period):
+        return Decimal(str(constants[f"price{period}{currency}"]).replace(",", ""))
+    return price("Monthly") * 12 - price("Yearly")
+
+
 rows = data["runs"]
 attempts = [r for r in rows if r["attempted"]]
 shipped = [r for r in attempts if r["outcome"] == "shipped"]
@@ -312,6 +321,7 @@ for lang in ("ja", "en"):
 <p class="small">{tr('The generator works locally. It has no account, upload, or vault access.','生成処理はブラウザ内で完結します。アカウント、アップロード、保管庫へのアクセスはありません。')}</p>
 </form><section class="tool-panel" aria-label="{tr('Markdown preview','Markdownプレビュー')}"><h2 style="margin-top:0;border:0;padding:0">{tr('Preview','プレビュー')}</h2><p><code id="markdown-filename">Inbox.md</code></p><pre><code id="markdown-preview"># Inbox\n\n- 09:00 {tr('Review the notes after my walk.','散歩のあとで、今日のメモを見返す。')}</code></pre>
 <div class="actions"><button id="copy-markdown" type="button">{tr('Copy Markdown','Markdownをコピー')}</button><button id="download-markdown" type="button">{tr('Download .md',' .mdを保存')}</button></div><p id="tool-status" role="status" aria-live="polite"></p></section></div>
+<p class="note">{tr("Where will you look for tomorrow’s note?", "明日のメモも同じファイルにまとめますか？")} <a href="{prefix}/download/#vault-preview">{tr("Compare two days of entries in Inbox.md and daily notes", "Inbox.mdとデイリーノートで2日分の保存例を見比べる")}</a></p>
 <noscript><p class="note">{tr('Enable JavaScript for the generator, or download the ready-made Markdown templates below.','生成ツールにはJavaScriptが必要です。下の配布用MarkdownはJavaScriptなしで取得できます。')}</p></noscript>"""
     downloads = links([(f"/assets/downloads/obsidian-inbox-{lang}.md",tr("Inbox starter (.md)","Inboxのひな形（.md）")),(f"/assets/downloads/obsidian-daily-{lang}.md",tr("Daily review starter (.md)","日次レビューのひな形（.md）")),("/assets/downloads/capture-measurement-worksheet.csv",tr("Capture measurement sheet (CSV)","キャプチャ実測シート（CSV）"))])
     if english:
@@ -322,7 +332,9 @@ for lang in ("ja", "en"):
 <h2>Compare capture workflows fairly</h2><p>The CSV is a blank measurement worksheet, not a table of results. It has 10 trials for each of five example methods: direct Obsidian entry, Apple Shortcuts, Simple Memo, email-to-self, and a share sheet. Record your actual setup; some methods require extra configuration to reach the same destination.</p><p>Use the same device and OS, define the start and end of “ready to capture,” separate warm from cold starts, and record both successful and failed trials. Record the number of actions and time to appear in the destination separately. Do not infer that 50 trials represent all users. See the <a href="/en/blog/benchmark-methodology">published measurement methodology</a> for context.</p>
 <h3>Keep evidence for each trial</h3><p>Start with an empty editor and a synthetic note. Record the app build and distribution channel, capture route, network state, and whether setup and sign-in are complete. Film the starting action and the resulting note in the destination continuously. Keep the recording reference private; do not include personal notes or account identifiers in a shared worksheet.</p><p>Use seconds from the same recording timeline for the starting action, input-ready state, send action, and first visible destination result. Leave a timestamp blank when obscured or outside the recording; do not substitute a screenshot clock or a backend event clock. An empty editor or an in-app history entry does not establish delivery. Define destination delay as destination-visible time minus send-action time, only when both are visible. Record a failure or an unknown result and its reason instead of silently dropping the trial. The first 10 rows per method are a starting worksheet, not a statistical sample-size recommendation.</p>
 <h2>From a sample file to automatic capture</h2><p>For appending notes directly from an iPhone, follow the <a href="/en/obsidian/">Simple Memo Obsidian setup guide</a>. It explains folder access, Inbox and daily-note destinations, offline behavior, and the fallback that opens Obsidian. <a href="/en/siri/">Siri setup</a> covers voice capture. Your Obsidian folders and note names remain your choice.</p>
-<p>On iPhone, Simple Memo can email you a note and append it to Obsidian in one step. The free plan includes up to {e(constants['freeSendsPerDay'])} sends per day. Premium is ${e(constants['priceMonthlyUsd'])}/month or ${e(constants['priceYearlyUsd'])}/year on the U.S. App Store. Prices vary by region.</p>
+<p>To skip the copy and paste, set up an Obsidian folder in Simple Memo. Save a line today and add another tomorrow. Open your vault to see both entries in Inbox.md or one in each day’s note.</p>
+<p>This web tool is free. In the iPhone app, you can draft for free. If you first download version {e(constants['premiumFirstDownloadVersion'])} or later, you need Premium to save or send. Existing Free users keep up to {e(constants['freeSendsPerDay'])} sends per day.</p>
+<p>In the U.S., Premium costs ${e(constants['priceMonthlyUsd'])}/month or ${e(constants['priceYearlyUsd'])}/year. Annual billing saves ${yearly_savings('Usd'):.2f} compared with 12 monthly payments. Subscriptions renew automatically. Check your local price and trial eligibility before subscribing.</p>
 <div class="actions"><a class="button" href="/en/download/">See iPhone download options</a><a class="button secondary" href="/en/faq#pricing-en">Compare plans</a></div>
 <p>Writing a tutorial? Link readers to this tool so they can change the example themselves. The <a href="/en/press/">media kit</a> contains the product description and setup visuals.</p>"""
     else:
@@ -332,7 +344,11 @@ for lang in ("ja", "en"):
 <h2>そのまま保存できるひな形</h2><p>記録欄と見返しの問いだけを置いたMarkdownです。テンプレート用プラグインは不要で、日付の例は自分の運用に合わせて置き換えます。</p>{downloads}
 <h2>キャプチャ方法を同じ条件で比べる</h2><p>CSVは記入用の実測シートで、測定結果ではありません。Obsidianへの直接入力、Appleショートカット、シンプルメモ、自分宛メール、共有シートの5方式を例に、各10試行の空欄を用意しました。同じ保存先まで到達するには、方式ごとの追加設定が必要になる場合があります。自分の設定を記録してください。</p><p>端末とOSを揃え、「どの操作から、何ができるまで」を測るか先に決めます。ウォーム起動とコールド起動は分け、失敗も残します。操作数、入力開始までの時間、保存先に現れるまでの時間は別に計測します。50試行で利用者全体を代表できるとは扱いません。既存の<a href="/blog/benchmark-methodology">測定方法の説明</a>も参照できます。</p>
 <h3>試行ごとの証拠を残す</h3><p>編集欄を空にし、個人情報を含まないテスト文を使います。アプリのbuildと配布経路、入力経路、通信状態、設定・認証の完了状態を記録してください。開始操作から保存先の本文が見えるまでを同じ動画に収めます。録画の参照情報は手元で管理し、共有するシートに私的なメモやアカウント識別子を含めないでください。</p><p>開始操作、入力可能な状態、送信操作、保存先で初めて本文を確認できた時点を、同じ動画の先頭からの秒数で記録します。指で隠れた時点や録画外の時点は空欄にし、スクリーンショットの時計やサーバーイベントの時計で補いません。編集欄の消去やアプリ内履歴だけでは到着を確認できません。保存先への到着時間は、両端が見える場合だけ「保存先の表示時点−送信操作時点」で算出します。失敗・未確認とその理由も残します。各方式10行は記入の出発点であり、統計上必要な試行数の推奨ではありません。</p>
-<h2>例文作成から、自動で残す運用へ</h2><p>ショートカットからObsidianのノートを開いたり追記したりするURLが必要なら、<a href="/resources/obsidian-uri/">Obsidian URIジェネレーター</a>を使えます。このMarkdownツールとは別に、保管庫名やノートのパスをURI用にエンコードします。</p><p>iPhoneから保管庫へ自動で追記する場合は、<a href="/obsidian/">シンプルメモのObsidian設定ガイド</a>をご覧ください。フォルダ選択、Inbox・デイリーノートの使い分け、オフライン時、Obsidianが開く代替経路を説明しています。音声入力は<a href="/siri/">Siriの設定</a>へ。フォルダやノート名は自分の運用に合わせて選べます。</p><p>使い方を記事で紹介するときは、読者が例を変更できるこのページを案内できます。製品説明や設定画面は<a href="/press/">紹介用資料</a>にまとめています。</p>"""
+<h2>例文作成から、自動で残す運用へ</h2><p>ショートカットからObsidianのノートを開いたり追記したりするURLが必要なら、<a href="/resources/obsidian-uri/">Obsidian URIジェネレーター</a>を使えます。このMarkdownツールとは別に、保管庫名やノートのパスをURI用にエンコードします。</p><p>iPhoneから保管庫へ自動で追記する場合は、<a href="/obsidian/">シンプルメモのObsidian設定ガイド</a>をご覧ください。フォルダ選択、Inbox・デイリーノートの使い分け、オフライン時、Obsidianが開く代替経路を説明しています。音声入力は<a href="/siri/">Siriの設定</a>へ。フォルダやノート名は自分の運用に合わせて選べます。</p><p>毎回のコピーを省くには、シンプルメモでObsidianの保存先を設定します。今日と明日、それぞれ一行ずつ保存してみてください。Inboxなら同じファイルに2行、デイリーノートなら日付ごとに1行ずつ残ります。</p>
+<p>このWebツールは無料です。iPhoneアプリでは下書きまで無料で試せます。{e(constants["premiumFirstDownloadVersion"])}以降に初めてダウンロードする方は、保存・送信にプレミアム登録が必要です。従来の無料プランでは引き続き1日{e(constants["freeSendsPerDay"])}通まで送信できます。</p>
+<p>日本では月額{e(constants["priceMonthlyJpy"])}円、年額{e(constants["priceYearlyJpy"].replace(",", ""))}円です。年払いなら月払い12回分より{yearly_savings("Jpy"):.0f}円安くなります。どちらも自動更新です。購入画面で料金と無料体験の対象条件をご確認ください。</p>
+<div class="actions"><a class="button" href="/download/">iPhoneで使う手順を見る</a><a class="button secondary" href="/faq#pricing-ja">料金と利用条件</a></div>
+<p>使い方を記事で紹介するときは、読者が例を変更できるこのページを案内できます。製品説明や設定画面は<a href="/press/">紹介用資料</a>にまとめています。</p>"""
     put(prefix.lstrip("/") + ("/" if prefix else "") + "resources/obsidian-inbox/index.html", page(prefix + "/resources/obsidian-inbox/", title, desc, body, "/resources/obsidian-inbox/", "/en/resources/obsidian-inbox/", lang, tool=True))
     put(f"assets/downloads/obsidian-inbox-{lang}.md", "# Inbox\n\n## " + tr("Capture","記録") + "\n\n- [ ] " + tr("An idea to revisit","あとで見返したいアイデア") + "\n\n## " + tr("Review","見返す") + "\n\n- " + tr("What needs a next action?","次の行動が必要なものは？") + "\n- " + tr("What is worth keeping?","残しておきたいものは？") + "\n- " + tr("What can I delete?","削除できるものは？") + "\n")
     put(f"assets/downloads/obsidian-daily-{lang}.md", "# YYYY-MM-DD\n\n## " + tr("Capture","記録") + "\n\n- HH:mm " + tr("Replace this example with a thought.","この例を、残したいことに置き換える。") + "\n\n## " + tr("End-of-day review","1日の終わりに") + "\n\n- " + tr("One thing to do tomorrow:","明日やることを1つ：") + "\n- " + tr("One thing to remember:","覚えておきたいことを1つ：") + "\n")
@@ -351,6 +367,13 @@ def output_differences(root, expected):
 
 
 def selftest():
+    for prefix, lang in [("", "ja"), ("/en", "en")]:
+        html = outputs[f"{prefix}/resources/obsidian-inbox/index.html".lstrip("/")]
+        preview = f'href="{prefix}/download/#vault-preview"'
+        assert html.count(preview) == 1 and html.index("</form>") < html.index(preview)
+        assert f'href="{prefix}/faq#pricing-{lang}"' in html and "5.9.47" in html
+        assert ("Existing Free users" if lang == "en" else "従来の無料プラン") in html
+        assert ("$5.89" if lang == "en" else "1000円") in html
     with tempfile.TemporaryDirectory(prefix="citation-assets-test-") as folder:
         root = Path(folder)
         expected = {"report.html": "<p>19 of 28</p>\n", "runs.csv": "attempted,shipped\n28,19\n"}

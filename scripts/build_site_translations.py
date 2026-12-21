@@ -100,11 +100,13 @@ def map_reference(value, source, locale, routes, document=False, decode=True):
     if not value or value.startswith(('#', 'data:', 'mailto:', 'tel:', 'obsidian:', 'javascript:')):
         return value
     url = urlsplit(urljoin(SITE + '/' + source, value))
-    # Store download buttons carry ct; the same articles cite US listings
-    # as sources. Keep those citations and other apps in their storefront.
-    if (document and locale == 'ja' and url.scheme == 'https' and url.netloc == 'apps.apple.com'
-            and url.path == f"/us/app/id{CONSTANTS['appStoreId']}" and 'ct' in parse_qs(url.query)):
-        return urlunsplit(url._replace(path=url.path.replace('/us/', '/jp/', 1)))
+    # A translated install button uses the same storefront as a native
+    # page in that language. Keep campaign and CPP parameters verbatim.
+    # Cited listings, other apps and explicit regional choices stay put.
+    swap = {'ja': ('us', 'jp'), 'en': ('jp', 'us')}.get(locale)
+    if (document and swap and url.scheme == 'https' and url.netloc == 'apps.apple.com'
+            and url.path == f"/{swap[0]}/app/id{CONSTANTS['appStoreId']}" and 'ct' in parse_qs(url.query)):
+        return urlunsplit(url._replace(path=f"/{swap[1]}/app/id{CONSTANTS['appStoreId']}"))
     if (source == 'legal.html' and document and url.netloc == 'support.apple.com'
             and url.path in ('/ja-jp/118428', '/ja-jp/118212', '/ja-jp/118223')):
         support_locale = OG_LOCALES[locale].replace('_', '-').lower()
@@ -516,8 +518,8 @@ def compact_reviewed_inline_css(source, file):
     """Keep the verified CSS-only optimization for this generated page."""
     if file != 'zh/obsidian/shortcuts-not-working/index.html':
         return source
-    expected_source = 'df780c330461b405c0169546e60b1d21e9bc1f4bb215f9ea6e54da61beb801e3'
-    expected_compact = '1792bfb3851b7f380ea6f2f0aec21df9adfa34057798b10e60f0c83e0a432429'
+    expected_source = 'a036d6ca30fd04f9bdbf7ce2f98495d37253a0cbeefcc480707de2b4d94bdffd'
+    expected_compact = '396fc641e4c508a2443501c9a77ba49f5c00861076d98a7c93f28eed4bdb68a3'
     blocks = [
         node for node in all_nodes(Parser(source).root)
         if node.tag == 'style'
@@ -525,7 +527,7 @@ def compact_reviewed_inline_css(source, file):
     ]
     if len(blocks) != 1:
         raise ValueError(f'{file}: source CSS changed; review the compact stylesheet')
-    compact = (ROOT / 'scripts/perf/shortcuts-zh-inline-1792bfb3851b.css').read_text()
+    compact = (ROOT / 'scripts/perf/shortcuts-zh-inline-396fc641e4c5.css').read_text()
     if hashlib.sha256(compact.encode()).hexdigest() != expected_compact or '</style' in compact.lower():
         raise ValueError(f'{file}: compact stylesheet does not match the reviewed content')
     node = blocks[0]

@@ -193,6 +193,7 @@
     .sx p:last-child{margin-bottom:0}
     .sx ol,.sx ul{margin:.2rem 0 .75rem;padding-left:1.35rem;font-size:.95rem;line-height:1.9;color:var(--text-secondary)}
     .sx li{margin-bottom:.35rem}
+    #sx5 code{white-space:nowrap;direction:ltr;unicode-bidi:isolate}
     .sx__tag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.08em;padding:.15rem .5rem;border-radius:5px;margin-right:.55rem;vertical-align:.1em}
     .sx__tag--cause{background:rgba(255,183,52,.12);border:1px solid rgba(255,183,52,.3);color:#ffc76b}
     .sx__tag--fix{background:rgba(84,207,104,.12);border:1px solid rgba(84,207,104,.3);color:#7ede8d}
@@ -735,11 +736,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <div class="sx" id="sx5">
 <div class="sx__route"><span>Caminho 12 comum</span></div>
 <h3 class="sx__q"><span>Está escrito em um lugar diferente, não uma nota diária</span></h3>
-<p><span class="sx__tag sx__tag--cause">Causa</span><span>Se você personalizar o <strong>formato de data</strong> (o padrão é <code>YYYY-MM-DD</code>) e a <strong>pasta padrão</strong> da nota diária, ela se desviará do caminho montado no lado do atalho. É comum que o lado Obsidian seja <code>日記/2026-08-11.md</code>, mas o lado do atalho faz o <code>2026-08-11.md</code> diretamente abaixo da rota. Nesse caso, não haverá erro, e será a forma mais difícil de notar <strong>"Não consigo encontrá-lo"</strong>. </span></p>
+<p><span class="sx__tag sx__tag--cause">Causa</span><span>Se você mudar o <strong>formato de data</strong> das notas diárias (o padrão é <code>YYYY-MM-DD</code>) ou a <strong>pasta de destino</strong>, o atalho pode salvar o texto em outro lugar. Por exemplo, o Obsidian abre <code>日記/2026-08-11.md</code>, mas o atalho cria <code>2026-08-11.md</code> na pasta raiz do cofre. Nenhum erro aparece, mas <strong>a nota fica salva em outra pasta</strong>.</span></p>
 <p><span class="sx__tag sx__tag--fix">Como corrigir</span></p>
 <ol>
 <li><span>Configurações Obsidian → Verifique o "Formato de Data" e "Local de Criação de Novo Arquivo" na Nota Diária. </span></li>
-<li><span> com o formato exibido lá com <strong>palavra por palavra</strong>. </span></li>
+<li><span><strong>Confira se os dois apps mostram a mesma data.</strong> Se você usa <code>YYYY-MM-DD</code> no Obsidian, escolha o formato de data personalizado no app Atalhos do iPhone e digite <code>yyyy-MM-dd</code>. Com o calendário gregoriano, os dois apps mostram uma data como <code>2026-08-11</code>.</span></li>
 <li><span>Se você configurou uma pasta, informe <strong>o caminho que inclui essa pasta</strong>, não apenas o nome do arquivo.</span></li>
 <li><span>Pesquise no cofre para ver se há mais notas com o mesmo nome em um local não intencional. </span></li>
 </ol>
