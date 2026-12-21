@@ -22,6 +22,27 @@ def script_body(output):
 
 
 class TranslationPipelineTests(unittest.TestCase):
+    def test_mobile_example_retains_storefront_terms_and_desktop_jump(self):
+        group, = [g for g in build.groups() if g['source'] == 'download/index.html']
+        for language, route in group['pages'].items():
+            with self.subTest(route=route):
+                source = (build.ROOT / route).read_text()
+                nodes = list(build.all_nodes(build.Parser(source).root))
+                def single(class_name):
+                    node, = [n for n in nodes if class_name in n.attrs.get('class', '').split()]
+                    return node
+
+                mobile = single('vp-store')
+                self.assertEqual(mobile.attrs['aria-describedby'], 'vp-terms')
+                terms = single('vp-terms')
+                self.assertEqual(terms.attrs['id'], 'vp-terms')
+                self.assertIn('5.9.47', source[terms.inner:terms.end])
+                self.assertEqual(single('vp-jump').attrs['href'], '#get-app')
+                if language != 'zh-Hant':
+                    self.assertEqual(mobile.attrs['href'], single('app-store-badge').attrs['href'])
+                    self.assertEqual(mobile.attrs['data-cta-placement'], 'mid')
+                    self.assertIn('ct=web_other_v1', mobile.attrs['href'])
+
     def test_zh_hant_storefronts_keep_the_campaign_and_localize_prices(self):
         from zh_hant_storefronts import picker, STYLE, PICKER_URL, PRICE_NOTE
         campaign = '?pt=128498560&ct=web_other_v1&mt=8'
@@ -35,7 +56,11 @@ class TranslationPipelineTests(unittest.TestCase):
             with self.subTest(route=route):
                 source = (build.ROOT / route).read_text()
                 self.assertEqual(source.count('id="app-store-regions"'), 1)
-                self.assertEqual(source.count('href="#app-store-regions"'), len(slots) + 1)
+                # On download, both navigation links and the example lead to the picker.
+                self.assertEqual(source.count('href="#app-store-regions"'), 3)
+                if cluster == 'other':
+                    self.assertIn('class="vp-get vp-store" href="#app-store-regions" aria-describedby="vp-terms"', source)
+                    self.assertEqual(source.count('href="https://apps.apple.com/'), 4)
                 self.assertIn(PRICE_NOTE, source)
                 self.assertIn(STYLE, source)
                 for slot in slots:
@@ -289,6 +314,25 @@ class TranslationPipelineTests(unittest.TestCase):
         self.assertEqual(mapped(store), store)
         competitor = store.replace('6758438948', '1468716847') + query
         self.assertEqual(mapped(competitor), competitor)
+
+    def test_english_download_button_preserves_the_query_and_product_page(self):
+        store = 'https://apps.apple.com/jp/app/id6758438948'
+        campaign = '?pt=128498560&ct=web_obsidian_v1&mt=8&ppid=example&x=%2F#details'
+
+        def mapped(url, locale='en', document=True):
+            return build.map_reference(url, 'obsidian/example.html', locale, {}, document=document)
+
+        expected = store.replace('/jp/', '/us/') + campaign
+        self.assertEqual(mapped(store + campaign.replace('&', '&amp;')), expected)
+        self.assertEqual(mapped(expected), expected)
+        self.assertEqual(mapped(store + campaign, 'ja'), store + campaign)
+        self.assertEqual(mapped(store + campaign, 'ko'), store + campaign)
+        self.assertEqual(mapped(store + campaign, document=False), store + campaign)
+        for link in (store, store + '?mt=8', store + '?ct=&mt=8', store + '#reviews',
+                     store.replace('/jp/', '/ca/') + campaign,
+                     store.replace('6758438948', '1468716847') + campaign,
+                     store.replace('apps.apple.com', 'example.org') + campaign):
+            self.assertEqual(mapped(link), link)
 
     def test_responsive_images_and_css_keep_asset_locations(self):
         self.assertEqual(build.map_srcset('../img/a.webp 1x, ../img/b.webp 2x', 'blog/example.html', 'es', {}), '/img/a.webp 1x, /img/b.webp 2x')

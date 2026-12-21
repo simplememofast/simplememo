@@ -319,7 +319,7 @@
       "name": "可以免費充分使用嗎？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Simple Memo的免費計劃可以傳送每天最多3則。“ 1每天記下幾次想到的事情”的話，免費就足夠了。 如果想完全免費無限制地使用的話，iPhone標準郵件（每次都需要輸入收件人）或自制快捷鍵（需要初始設定）是選擇。 Note to Self Mail基本也可以免費使用，附件等是Pro版的功能。"
+        "text": "SimpleMemo 可免費撰寫草稿。自 5.9.47 版起，新用戶須訂閱 Premium 才能儲存或傳送。原免費方案用戶仍可傳送每天最多3則。若不想額外購買 App，可使用 iPhone 內建郵件並每次輸入收件地址，或預先設定捷徑。Note to Self Mail 的基本版也免費，附件等功能需使用 Pro 版。"
       }
     }
   ]
@@ -617,7 +617,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <td class="highlight-col"><strong>一鍵點選設定的收件人</strong>（透過Cloudflare・Resend）</td>
 <td class="highlight-col"><strong>儲存在Outbox中自動重新傳送</strong></td>
 <td class="highlight-col"><strong>AES-GCM</strong>（Outbox和傳送記錄。 郵件本身不是E2EE）</td>
-<td class="highlight-col">免費（每天3則）/月費500日元・年費5,000日元</td>
+<td class="highlight-col">日本每月 500 日圓或每年 5,000 日圓。自 5.9.47 版起，新用戶須訂閱 Premium 才能儲存或傳送。</td>
 </tr>
 <tr>
 <th scope="row">Note to Self Mail</th>
@@ -667,13 +667,13 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <div class="app-card__desc">
 <p><a href="/zh-Hant/" style="color:var(--accent)">Simple Memo</a>是2024年10月雲服務結束的<a href="/zh-Hant/blog/captio-discontinued" style="color:var(--accent)">Captio</a>的工作流程為靈感的替代應用程式。“ 開啟應用程式→寫筆記→傳送”，可以按照與Captio相同的流程使用。</p>
 <p style="margin-top:.75rem">應用程式後，會顯示<strong>輸入畫面</strong>，可以馬上開始書寫。 傳送時，一鍵傳送到設定的收件人。 由於啟動速度會隨著終端和狀態的變化而變化，因此本文沒有與其他應用程式以秒數進行比較（測量的條件和值彙總在<a href="/zh-Hant/blog/fastest-memo-app-benchmark" style="color:var(--accent)">基準</a>中）。</p>
-<p style="margin-top:.75rem">在圈外傳送的備忘錄會儲存在終端內的Outbox中，通訊恢復後會自動重新傳送。 Outbox和傳送記錄在終端上透過AES-GCM進行加密（郵件本身不是端到端加密）。 免費方案是每天最多3則。 無限制是每月500日元（年額5,000日元）。</p>
+<p style="margin-top:.75rem">離線郵件儲存在裝置的 Outbox，恢復連線後自動重試。Outbox 與寄件紀錄在裝置上以 AES-GCM 加密，郵件本身並非端對端加密。可免費下載並撰寫草稿。自 5.9.47 版起，新用戶須訂閱 Premium 才能儲存或傳送。日本每月 500 日圓或每年 5,000 日圓。<a href="/zh-Hant/faq#pricing-ja">價格與試用條件</a></p>
 </div>
 <div class="app-card__meta">
 <span class="app-card__pros">+開啟後輸入畫面・一鍵傳送</span>
 <span class="app-card__pros">+未傳送用Outbox自動重新傳送</span>
 <span class="app-card__pros">+ AES-GCM加密</span>
-<span class="app-card__cons">-免費每天3則</span>
+<span class="app-card__cons">- 自 5.9.47 版起，新用戶須訂閱 Premium 才能儲存或傳送。</span>
 </div>
 </div>
 <!-- 2. Note to Self Mail -->
@@ -777,7 +777,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <details class="faq-details faq-item"><summary class="faq-summary">哪個可以代替Captio？</summary><div class="faq-answer"><p><a href="/zh-Hant/captio-alternative/" style="color:var(--accent)">Simple Memo提供最接近Captio的操作感</a>（筆者的觀點）。 Captio的核心“開啟應用程式後立即開始編寫，一鍵傳送”流程是一樣的。 另外，有Outbox將未傳送的備忘錄在終端內透過AES-GCM加密儲存，自動重新傳送。 Captio也有暫時的終端內儲存（開發者的說明）。 <a href="/zh-Hant/blog/captio-discontinued" style="color:var(--accent)">Captio結束的詳細內容請看這裡</a>。</p></div></details>
 <details class="faq-details faq-item"><summary class="faq-summary">離線也可以使用嗎？</summary><div class="faq-answer"><p>Simple Memo將範圍外傳送的備忘錄儲存在終端內的Outbox中，通訊恢復後自動傳送。 Drafts作為草稿留在應用程式內。 Note to Self Mail、iPhone標準郵件、捷徑範圍外的動作，在這裡尚未確認。</p></div></details>
 <details class="faq-details faq-item"><summary class="faq-summary">安全沒問題嗎？</summary><div class="faq-answer"><p>Simple Memo用AES-GCM對終端內留下的備忘錄（Outbox和傳送記錄）進行加密。 傳送時會透過Cloudflare Workers和Resend，但不會將備忘錄正文持續儲存在伺服器上（僅在傳送時透過）。 因為郵件本身不是端到端加密，所以請注意機密資訊的處理。 其他應用程式的終端內的加密，在這裡尚未確認。 另外，Note to Self Mail的開發者說明了應用程式不使用外部服務，不會將資料儲存在應用程式之外。</p></div></details>
-<details class="faq-details faq-item"><summary class="faq-summary">可以免費充分使用嗎？</summary><div class="faq-answer"><p>Simple Memo的免費計劃可以傳送每天最多3則。“ 1每天記下幾次想到的事情”的話，免費就足夠了。 如果想完全免費無限制地使用的話，iPhone標準郵件（每次都需要輸入收件人）或自制快捷鍵（需要初始設定）是選擇。 Note to Self Mail基本也可以免費使用，附件等是Pro版的功能。</p></div></details>
+<details class="faq-details faq-item"><summary class="faq-summary">可以免費充分使用嗎？</summary><div class="faq-answer"><p>SimpleMemo 可免費撰寫草稿。自 5.9.47 版起，新用戶須訂閱 Premium 才能儲存或傳送。原免費方案用戶仍可傳送每天最多3則。若不想額外購買 App，可使用 iPhone 內建郵件並每次輸入收件地址，或預先設定捷徑。Note to Self Mail 的基本版也免費，附件等功能需使用 Pro 版。</p></div></details>
 </div></section>
 <!-- Citation Notice -->
 <div class="citation-notice"> 此資料的引用、參考帶有出處連結，可以自由使用。 出處：simplememofast.com/blog/email-yourself-app-comparison </div>

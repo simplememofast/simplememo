@@ -167,7 +167,7 @@
       "name": "Captioo有廣告嗎？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "App Store的使用者評論中，有Captioo顯示廣告的聲音（應用程式的說明文中沒有記載）。 SimpleMemo即使是免費計劃（每天最多3則）也不會顯示任何廣告。 優先設計在傳送導線上不加入多餘的要素。"
+        "text": "有使用者在 App Store 的評論中提到 Captioo 會顯示廣告，但 App 說明並未提及。SimpleMemo 沒有廣告。"
       }
     },
     {
@@ -175,7 +175,7 @@
       "name": "哪個可以免費長期使用？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "兩個都可以免費繼續使用，但是免費的意義不同。 Captioo包含廣告顯示，沒有功能限制免費，SimpleMemo是零廣告、每天最多3則的傳送範圍免費，Premium（每月¥500）無限制傳送。 如果允許廣告的話，Captioo，如果優先做零廣告的話，SimpleMemo是合適的。"
+        "text": "Captioo 可免費傳送，但會顯示廣告。SimpleMemo 沒有廣告。可免費下載並撰寫草稿。 自 5.9.47 版起，新用戶須訂閱 Premium 才能儲存或傳送。 原免費方案的傳送額度不變（每天最多3則）。"
       }
     },
     {
@@ -583,20 +583,21 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
               <tr><th scope="row" scope="row">離線支援</th><td class="yes">Outbox自動重新傳送</td><td>需要確認App Store資訊</td></tr>
               <tr><th scope="row" scope="row">裝置端加密</th><td class="yes">AES-GCM</td><td>需要確認App Store資訊</td></tr>
               <tr><th scope="row" scope="row">伺服器儲存</th><td class="yes">不經常儲存備忘錄正文</td><td>“沒有資料收集”（App Store的顯示）</td></tr>
-              <tr><th scope="row" scope="row">免費計劃</th><td class="yes">每天3則・零廣告</td><td class="yes">傳送次數無限制（“永久免費”記載）</td></tr>
+              <tr><th scope="row" scope="row">免費計劃</th><td class="yes">免費撰寫草稿，無廣告</td><td class="yes">傳送次數無限制（“永久免費”記載）</td></tr>
               <tr><th scope="row" scope="row">收費計劃</th><td>Premium ¥500/月（無限制・零廣告）</td><td>沒有付費計劃的記載（“永久免費”）</td></tr>
               <tr><th scope="row" scope="row">多語言對應</th><td class="yes">日語、英語等10語言</td><td>英語（App Store的對應語言）</td></tr>
             </tbody>
           </table>
 
         </div>
+<p><strong>SimpleMemo 的價格</strong> 可免費下載並撰寫草稿。自 5.9.47 版起，新用戶須訂閱 Premium 才能儲存或傳送。原免費方案的傳送額度不變（每天最多3則）。<a href="/zh-Hant/faq#pricing-ja">價格與試用條件</a></p><p>在 Obsidian 中可以按日期分開記錄，也可以持續寫入同一份檔案。<a href="/zh-Hant/download/#vault-preview">查看 2 天的儲存範例</a></p>
       </div></section>
 
       <!-- 4 Key Differences -->
       <section class="lp-section ce-chapter sd-chapter">
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03" data-ce-number="03"> <span>4的本質差異</span> </h2></div><div class="ce-chapter__body">
         <ul class="diff-list">
-          <li> <span class="diff-num">1</span> <strong>免費的意義不同：廣告vs功能限制</strong><br> Captioo免費無功能限制地顯示廣告。 SimpleMemo在免費計劃中也是零廣告，取而代之的是每天最多3則的傳送範圍。“ 寫後立即傳送”是允許在導線中夾雜廣告，還是允許將每天的傳送次數縮小到3條，這是很自然的選擇。 </li>
+          <li> <span class="diff-num">1</span> <strong>廣告和傳送條件</strong><br> Captioo 是有廣告的免費 App。SimpleMemo 沒有廣告。可免費下載並撰寫草稿。 自 5.9.47 版起，新用戶須訂閱 Premium 才能儲存或傳送。 </li>
           <li> <span class="diff-num">2</span> <strong>功能的方向：多媒體vs文字特化</strong><br> Captioo是包含影象傳送等多媒體功能的構成。 SimpleMemo只專注於文字備忘錄的郵件傳送，設計思想是不增加功能。“ 總之，如果把“快速、多餘的選擇為零傳送”放在首位的話，文字特化就適合了。 </li>
           <li> <span class="diff-num">3</span> <strong>傳送基礎設施：標準傳送 vs Cloudflare Workers中繼</strong><br> SimpleMemo透過Cloudflare Workers中繼備忘錄，備忘錄正文不會持續儲存在Simple Memo的伺服器上的設計。 終端內的佇列用AES-GCM進行加密。 Captioo的傳送基礎設施的詳細情況請確認App Store・官方網站的記載。 如果想比較隱私設計的話，這個差異就是起點。 </li>
           <li> <span class="diff-num">4</span> <strong>應用程式的定位：被設計為別的東西</strong><br> 兩個應用程式都沒有主張“Captio官方繼承”。 SimpleMemo的舊稱“Captio式SimpleMemo”的“Captio式”只是表示“從一鍵傳送郵件的Captio的工作流程中獲得靈感”的形容詞，不是Captio開發源（Boonbits/Tupil）的認可或繼承。 Captioo也是獨立的應用程式。 請注意混淆同名。 </li>
@@ -616,7 +617,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
               <li>終端內資料的加密（AES-GCM）很重要</li>
               <li>不想將備忘錄正文儲存在應用程式的伺服器上</li>
               <li>想在訊號範圍外寫的備忘錄等待傳送，連線後想自動傳送</li>
-              <li>每天最多3則就足夠了，或者付費可以允許無限傳送</li>
+              <li>想在 Obsidian 閱讀口述的筆記</li>
             </ul>
           </div>
           <div class="choose-card">
@@ -640,8 +641,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <div class="faq-item"><details class="faq-details"><summary class="faq-summary">Captioo和Captio是同一個軟體嗎？</summary><div class="faq-answer"><p>不。 名字是1字不同（O是否是2），但Captioo和Captio是不同的應用程式。 Captio（O1個）是荷蘭的Boonbits/Tupil製造的，從App Store退出後，雲服務也於2024年10月1日結束。 Captioo（O2個）是808 inc. 運營的另一個應用程式，現在也在App Store上釋出（App Store上最後更新是2023年12月）。</p></div></details></div>
           <div class="faq-item"><details class="faq-details"><summary class="faq-summary">SimpleMemo是Captioo的相關應用程式嗎？</summary><div class="faq-answer"><p>不。 SimpleMemo（舊稱：Captio式SimpleMemo）是YURIKA, K.K.開發的獨立應用程式，Captioo（808 inc.） 與資本、開發、運營無關。 舊稱“Captio式”是表示從Captio的工作流程（一鍵傳送備忘錄）中獲得靈感的形容詞，不是官方繼承、公認關係。</p></div></details></div>
           <div class="faq-item"><details class="faq-details"><summary class="faq-summary">在App Store上搜尋“Captio”會出現多個應用程式。 應該選哪一個呢？</summary><div class="faq-answer"><p>取決於目的。 Captio本體已經從App Store撤出（雲服務也於2024年10月1結束），所以無法新下載。“ 如果想在現在的iPhone中使用“一鍵向自己傳送郵件”的Captio工作流程的話，從該工作流程中獲得靈感的SimpleMemo（啟動0.4秒（iPhone 16e・warm啟動的實測）・一鍵傳送・AES-GCM終端內加密・離線Outbox自動再傳送）是接近的選擇。 如果想要免費使用影象傳送和小部件等多功能的話，Captioo是選擇。</p></div></details></div>
-          <div class="faq-item"><details class="faq-details"><summary class="faq-summary">Captioo有廣告嗎？</summary><div class="faq-answer"><p>App Store的使用者評論中，有Captioo顯示廣告的聲音（應用程式的說明文中沒有記載）。 SimpleMemo即使是免費計劃（每天最多3則）也不會顯示任何廣告。 優先設計在傳送導線上不加入多餘的要素。</p></div></details></div>
-          <div class="faq-item"><details class="faq-details"><summary class="faq-summary">哪個可以免費長期使用？</summary><div class="faq-answer"><p>兩個都可以免費繼續使用，但是免費的意義不同。 Captioo包含廣告顯示，沒有功能限制免費，SimpleMemo是零廣告、每天最多3則的傳送範圍免費，Premium（每月¥500）無限制傳送。 如果允許廣告的話，Captioo，如果優先做零廣告的話，SimpleMemo是合適的。</p></div></details></div>
+          <div class="faq-item"><details class="faq-details"><summary class="faq-summary">Captioo有廣告嗎？</summary><div class="faq-answer"><p>有使用者在 App Store 的評論中提到 Captioo 會顯示廣告，但 App 說明並未提及。SimpleMemo 沒有廣告。</p></div></details></div>
+          <div class="faq-item"><details class="faq-details"><summary class="faq-summary">哪個可以免費長期使用？</summary><div class="faq-answer"><p>Captioo 可免費傳送，但會顯示廣告。SimpleMemo 沒有廣告。可免費下載並撰寫草稿。 自 5.9.47 版起，新用戶須訂閱 Premium 才能儲存或傳送。 原免費方案的傳送額度不變（每天最多3則）。</p></div></details></div>
           <div class="faq-item"><details class="faq-details"><summary class="faq-summary">隱私設計有差異嗎？</summary><div class="faq-answer"><p>SimpleMemo在Cloudflare Workers中轉備忘錄，不會繼續將備忘錄正文儲存在Simple Memo的伺服器上。 終端內的佇列用AES-GCM進行加密。 Captioo的隱私設計請確認App Store/官方網站的記載。 Captioo的App Store的隱私顯示是“不收集資料”。</p></div></details></div>
         </div>
 

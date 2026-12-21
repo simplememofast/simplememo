@@ -319,7 +319,7 @@
       "name": "¿Puedo usarlo lo suficientemente gratis?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Simple Memo puede enviar hasta 3 mensajes al día con el plan gratuito. \" 1 Si se trata de \"escribir lo que te viene a la mente varias veces al día\", es suficiente gratis. Si desea usarlo de forma completamente gratuita e ilimitada, puede elegir el correo electrónico estándar iPhone (debe ingresar la dirección cada vez) o hacer su propio acceso directo (se requieren ajustes iniciales). Nota para Self Mail es básicamente de uso gratuito, y los archivos adjuntos son funciones de la versión Pro."
+        "text": "Puedes redactar gratis en SimpleMemo. Desde la versión 5.9.47, los usuarios nuevos necesitan Premium para guardar o enviar. Quienes ya tenían el plan gratuito pueden seguir enviando hasta 3 mensajes al día. Para enviarte notas sin comprar otra app, escribe la dirección cada vez en Mail del iPhone o configura un atajo. La versión básica de Note to Self Mail también es gratuita. Los adjuntos requieren Pro."
       }
     }
   ]
@@ -617,7 +617,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <td class="highlight-col"><strong>Un toque para enviar al destino configurado</strong>, mediante Cloudflare y Resend.</td>
 <td class="highlight-col"><strong>Guardar en la Outbox y reenviar automáticamente</strong></td>
 <td class="highlight-col"><strong>AES-GCM</strong> (Outbox e historial de envíos; el correo no tiene E2EE)</td>
-<td class="highlight-col">Gratis (3 mensajes al día) / Mensual 500 yen, anual 5,000 yen</td>
+<td class="highlight-col">En Japón, 500 yenes al mes o 5,000 al año. Desde la versión 5.9.47, los usuarios nuevos necesitan Premium para guardar o enviar.</td>
 </tr>
 <tr>
 <th scope="row">Nota para Self Mail</th>
@@ -667,13 +667,13 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <div class="app-card__desc">
 <p><a href="/es/" style="color:var(--accent)">Simple Memo</a> es una aplicación alternativa inspirada en el flujo de trabajo de <a href="/es/blog/captio-discontinued" style="color:var(--accent)">Captio</a>, donde el servicio en la nube terminaba en 10, 2024. " Puedes usarlo en el mismo flujo que Captio: "Abre la aplicación → escribe una nota → envía".</p>
 <p style="margin-top:.75rem">Al abrir la aplicación aparece la <strong>pantalla de entrada</strong> y puedes escribir de inmediato. Envía al destino configurado con un toque. La velocidad de arranque depende del dispositivo y de su estado, por lo que este artículo no compara segundos entre aplicaciones; las condiciones y los resultados medidos están en la <a href="/es/blog/fastest-memo-app-benchmark" style="color:var(--accent)">comparativa de velocidad</a>.</p>
-<p style="margin-top:.75rem">Las notas enviadas fuera del rango se almacenan en la Outbox en el terminal y se reenvían automáticamente cuando se devuelve la comunicación. La Outbox y el historial de transmisión están encriptados por AES-GCM en el terminal (el correo electrónico en sí no está cifrado de extremo a extremo). El plan gratuito es hasta 3 mensajes al día. Ilimitado es 500 yenes por mes (5,000 yenes por año).</p>
+<p style="margin-top:.75rem">Sin conexión, las notas esperan en Outbox y se reintenta el envío al recuperar la red. Outbox y el historial se cifran con AES-GCM en el dispositivo. El correo no tiene cifrado de extremo a extremo. La descarga y los borradores son gratuitos. Desde la versión 5.9.47, los usuarios nuevos necesitan Premium para guardar o enviar. En Japón cuesta 500 yenes al mes o 5,000 al año. <a href="/es/faq#pricing-ja">Precios y condiciones de la prueba</a></p>
 </div>
 <div class="app-card__meta">
 <span class="app-card__pros">+ Abra la pantalla de entrada y la transmisión con un solo toque</span>
 <span class="app-card__pros">+ Unsed se reenviará automáticamente en la Outbox</span>
 <span class="app-card__pros">+ cifrado AES-GCM</span>
-<span class="app-card__cons">- Gratis es 3 mensajes al día</span>
+<span class="app-card__cons">- Desde la versión 5.9.47, los usuarios nuevos necesitan Premium para guardar o enviar.</span>
 </div>
 </div>
 <!-- 2. Note to Self Mail -->
@@ -777,7 +777,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <details class="faq-details faq-item"><summary class="faq-summary">¿Cuál se puede usar en lugar de Captio?</summary><div class="faq-answer"><p><a href="/es/captio-alternative/" style="color:var(--accent)">Simple Memo proporciona la sensación de operación más cercana a Captio</a> (la opinión del autor). El flujo de "comienza a escribir tan pronto como abras la aplicación y envíala con un solo toque" es el mismo que el núcleo del Captio. Además, hay una Outbox que cifra y almacena notas no transmitidas con AES-GCM en el terminal y las vuelve a enviar automáticamente. Captio también tenía un almacenamiento temporal en el terminal (explicación del desarrollador). <a href="/es/blog/captio-discontinued" style="color:var(--accent)">Haga clic aquí para obtener detalles del final de Captio</a>.</p></div></details>
 <details class="faq-details faq-item"><summary class="faq-summary">¿Puedo usarlo sin conexión?</summary><div class="faq-answer"><p>Simple Memo guarda las notas enviadas fuera de rango a la Outbox en el terminal y las envía automáticamente cuando vuelve la comunicación. Drafts permanecerá en la aplicación como borrador. Nota para Self Mail, correo estándar iPhone, el movimiento fuera del rango de atajos no se ha confirmado aquí.</p></div></details>
 <details class="faq-details faq-item"><summary class="faq-summary">¿Está bien la seguridad?</summary><div class="faq-answer"><p>Simple Memo cifra con AES-GCM las notas que permanecen en el dispositivo, en la Outbox y el historial de envíos. Al enviar, el texto pasa por Cloudflare Workers y Resend, pero no se almacena de forma permanente en el servidor. El correo no está cifrado de extremo a extremo: tenlo en cuenta al tratar información confidencial. Aquí no se ha verificado el cifrado local de las demás aplicaciones. El desarrollador de Note to Self Mail afirma que su aplicación no utiliza servicios externos ni almacena datos fuera de la aplicación.</p></div></details>
-<details class="faq-details faq-item"><summary class="faq-summary">¿Puedo usarlo lo suficientemente gratis?</summary><div class="faq-answer"><p>Simple Memo puede enviar hasta 3 mensajes al día con el plan gratuito. " 1 Si se trata de "escribir lo que te viene a la mente varias veces al día", es suficiente gratis. Si desea usarlo de forma completamente gratuita e ilimitada, puede elegir el correo electrónico estándar iPhone (debe ingresar la dirección cada vez) o hacer su propio acceso directo (se requieren ajustes iniciales). Nota para Self Mail es básicamente de uso gratuito, y los archivos adjuntos son funciones de la versión Pro.</p></div></details>
+<details class="faq-details faq-item"><summary class="faq-summary">¿Puedo usarlo lo suficientemente gratis?</summary><div class="faq-answer"><p>Puedes redactar gratis en SimpleMemo. Desde la versión 5.9.47, los usuarios nuevos necesitan Premium para guardar o enviar. Quienes ya tenían el plan gratuito pueden seguir enviando hasta 3 mensajes al día. Para enviarte notas sin comprar otra app, escribe la dirección cada vez en Mail del iPhone o configura un atajo. La versión básica de Note to Self Mail también es gratuita. Los adjuntos requieren Pro.</p></div></details>
 </div></section>
 <!-- Citation Notice -->
 <div class="citation-notice"> Las citas y referencias a estos datos se pueden usar libremente con el enlace fuente. Fuente: simplememofast.com/blog/email-yourself-app-comparison </div>
