@@ -209,7 +209,16 @@ def where(item):
     return item, os.getpid()
 
 
+def first(values):
+    return next(iter(values))
+
+
 class ParallelTest(unittest.TestCase):
+    def test_a_stop_iteration_from_one_item_never_ends_the_list(self):
+        for jobs in (1, 2):
+            with self.subTest(jobs=jobs), self.assertRaises(RuntimeError):
+                list(in_order(first, [[0], [], [2], [3]], jobs=jobs))
+
     def test_results_keep_the_order_of_the_input_in_other_processes(self):
         self.assertEqual(list(in_order(where, range(4), jobs=1)), [(item, os.getpid()) for item in range(4)])
         results = list(in_order(where, range(4), jobs=2))

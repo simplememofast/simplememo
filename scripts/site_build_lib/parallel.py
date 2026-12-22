@@ -12,7 +12,10 @@ def in_order(work, items, *more, jobs, least=1):
     """
     jobs = min(jobs, len(items) // least)
     if jobs < 2:
-        yield from map(work, items, *more)
+        # Not `yield from map(...)`: a page whose work raises StopIteration (a bare next()) would then read
+        # as the end of the list, and every page after it would be skipped without an error.
+        for arguments in zip(items, *more):
+            yield work(*arguments)
         return
     # spawn: a child starts clean and reads the tree itself, on macOS and in CI alike.
     with ProcessPoolExecutor(jobs, mp_context=get_context('spawn')) as pool:
