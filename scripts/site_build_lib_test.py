@@ -75,3 +75,56 @@ class ActiveHeadTest(unittest.TestCase):
                 '</head><body><link rel="stylesheet" href="/no6.css"><style>no7</style></body>')
         self.assertEqual(active_stylesheets(page),
                          {'<link rel="stylesheet" href="/yes.css"/>', '<style id="k">.a > .b{x:"<"}</style  >'})
+
+
+class PositionTest(unittest.TestCase):
+    """HTMLParser reports lines and columns; the generators need the place in the source to edit it.
+
+    Only "\\n" starts a new line for HTMLParser. The other line breaks of Unicode, which
+    str.splitlines() also counts, must not move a position.
+    """
+    PAGE = ('<!DOCTYPE html>\r\n<html lang="ja"><head>\u2028<link rel="canonical" href="x">\n<style>\x0ca{}</style></head>\r'
+            '<body>\x85\n\n  <p>本文\u2029</p> <a href="y">公式\nサイト</a>\x1c</body></html>\n')
+
+    def spans(self, tag):
+        """(start of the tag, end of the tag, start of the closing tag, end of the element) in PAGE."""
+        start = self.PAGE.index('<' + tag)
+        close = self.PAGE.index(f'</{tag}>')
+        return start, self.PAGE.index('>', start) + 1, close, close + len(tag) + 3
+
+    def test_every_parser_reports_places_in_the_source(self):
+        import finalize_split_pages
+        import normalize_i18n_head
+        import site_translation_units
+        import sync_page_design
+        import sync_shared_chrome
+        from perf import build_home
+
+        design = {n.tag: (n.start, n.inner, n.close, n.end) for n in sync_page_design.Document(self.PAGE).nodes}
+        chrome = {tag: (start, inner, end) for tag, _, start, inner, end in sync_shared_chrome.Elements(self.PAGE).elements}
+        home = {n['tag']: (n['start'], n['inner'], n['end']) for n in build_home.HomeDocument(self.PAGE).nodes}
+        units = {}
+
+        def walk(node):
+            units[node.tag] = (node.start, node.inner, node.end, node.stop)
+            for child in node.children:
+                walk(child)
+        walk(site_translation_units.Parser(self.PAGE).root)
+        for tag in ('html', 'head', 'body', 'p', 'a'):
+            with self.subTest(tag=tag):
+                start, inner, close, end = self.spans(tag)
+                self.assertEqual(design[tag], (start, inner, close, end))
+                self.assertEqual(units[tag], (start, inner, close, end))
+                self.assertEqual(home[tag], (start, inner, close))
+                if tag != 'p':  # the header and footer tool does not collect paragraphs
+                    self.assertEqual(chrome[tag], (start, inner, end))
+
+        head = normalize_i18n_head.HeadInventory(self.PAGE)
+        self.assertEqual(head.html_range, self.spans('html')[:2])
+        self.assertEqual(head.head_end, self.spans('head')[2])
+        link = '<link rel="canonical" href="x">'
+        self.assertEqual([self.PAGE[start:end].strip() for start, end in head.tags], [link])
+        self.assertEqual(active_stylesheets(self.PAGE), {'<style>\x0ca{}</style>'})
+        before = '<p>公式\u2028</p>\r\n\x0b\n<p> '
+        label, english = next(iter(finalize_split_pages.EN_TEXT.items()))
+        self.assertEqual(finalize_split_pages.finish_text_labels(f'{before}{label} </p>'), f'{before}{english} </p>')
