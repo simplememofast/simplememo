@@ -226,7 +226,8 @@ class Running(unittest.TestCase):
         code, text, started = self.run_tool('--plan')
         self.assertEqual((code, started), (0, []))
         self.assertLess(text.index('枠'), text.index('写し'))
-        self.assertIn('a.html', text)
+        self.assertIn('変わった物: 1件 a.html\n     python3 scripts/frame.py --write（変えたページだけ）', text)
+        self.assertEqual(text.count('（変えたページだけ）'), 1)
 
     def test_page_edit_runs_in_order_and_rechecks_what_a_later_step_changed(self):
         self.edit('a.html', '<p>new')

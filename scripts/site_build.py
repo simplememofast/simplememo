@@ -345,7 +345,8 @@ def show_plan(build):
     steps = build.needed()
     for number, step in enumerate(steps, 1):
         reason = step.here if build.everything else f'変わった物: {summary(build.why(step), 3)}'
-        print(f'{number:3}. {step.name}（約{build.seconds(step)}秒）… {reason}\n     {step.write}')
+        only = '（変えたページだけ）' if build.pages(step) else ''
+        print(f'{number:3}. {step.name}（約{build.seconds(step)}秒）… {reason}\n     {step.write}{only}')
     others = [step.name for step in build.all_steps if step.every_page and step not in steps]
     if steps and others:
         print('これらがページを書き換えたときは、次も回す: ' + '、'.join(others))
