@@ -6,6 +6,7 @@
  *   - Content-Length があるとき … バイト数。本文を読む前に断る。
  *   - 読んだあと                … 文字列の長さ（UTF-16 の単位数）。
  * 日本語は1文字が3バイトなので、2つの答えは一致しない。どちらも今のまま保つ。
+ * 読むのは、上限を超えたと決まる所（3 × 16,384 + 3 バイト）まで。
  *
  * 実行: node --test scripts/survey-receiver.test.mjs
  */
@@ -142,6 +143,30 @@ test('上限いっぱいの本文が取りうる最大のバイト数でも、�
   assert.deepEqual((await send(bytes(BOM, cut))).answer, BAD_JSON);
   assert.deepEqual((await send(bytes(BOM, three, 'a'))).answer, TOO_LARGE);
   assert.deepEqual((await send(bytes(BOM, cut, 'a'))).answer, TOO_LARGE);
+});
+
+test('上限を超えたと決まった所で読むのをやめ、送り手の後始末は待たない', { timeout: 10_000 }, async () => {
+  const enough = LIMIT * 3 + 3;
+  // cancel は「残りは要らない」という合図。終わらなくても、失敗しても、答えは変わらない。
+  for (const cancel of [() => {}, () => new Promise(() => {}), () => Promise.reject(new Error('gone'))]) {
+    for (const size of [1000, 16384, 65536]) {
+      let sent = 0;
+      let cancelled = 0;
+      const body = new ReadableStream({
+        pull(controller) {
+          if (sent > 4 * 1024 * 1024) return controller.close();
+          controller.enqueue(new Uint8Array(size).fill(0x61));
+          sent += size;
+        },
+        cancel() { cancelled += 1; return cancel(); },
+      }, { highWaterMark: 0 });
+      const { answer, forwarded } = await send(body);
+      assert.deepEqual(answer, TOO_LARGE);
+      assert.equal(forwarded.length, 0);
+      assert.equal(cancelled, 1);
+      assert.ok(sent > enough && sent - size <= enough, `${size} バイトずつ送って ${sent} バイト読んだ`);
+    }
+  }
 });
 
 test('先頭の BOM は読み飛ばし、UTF-8 として読めない所は U+FFFD にして受け付ける', async () => {
