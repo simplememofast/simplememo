@@ -7,8 +7,8 @@
   <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/devlog/outbox-architecture">
     <!-- Google tag (gtag.js) -->
   <script type="text/plain" data-ga4="lang-path-4"></script>
-  <title>Arquitectura Outbox: un diseño para no perder mensajes | Diario de desarrollo de SimpleMemo</title>
-  <meta name="description" content="En el momento en que presiona el botón de enviar, la interfaz de usuario se borra, pero el mensaje no transmitido permanece en el terminal y se vuelve a enviar. Explicaremos todo el flujo de diseño del patrón de la Outbox, la implementación de SendManager, el cifrado AES-GCM, la retransmisión automática y la detección de retorno de línea por parte de NWPathMonitor.">
+  <title>Patrón Outbox en iOS: código, cifrado AES-GCM y reintentos</title>
+  <meta name="description" content="La pantalla se vacía al enviar, pero lo no enviado se guarda y reintenta. Patrón Outbox, SendManager, cifrado AES-GCM, reintentos y NWPathMonitor.">
   <meta name="theme-color" content="#070b14">
   <!-- OGP -->
   <meta property="og:title" content="Arquitectura Outbox: un diseño para no perder mensajes | Diario de desarrollo de SimpleMemo">
@@ -515,10 +515,10 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <li><a href="/es/faq">Preguntas frecuentes</a></li>
         <li><a href="/es/about/">Sobre el desarrollador</a></li>
         <li><a href="/es/devlog/">Registro de desarrollo</a></li>
-        <li class="nav-cta-mobile"><a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8"><span>Descargar</span></a></li>
+        <li class="nav-cta-mobile"><a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8"><span>Descargar</span></a></li>
       </ul>
       <div class="global-nav__actions"><details class="site-languages"><summary aria-label="Español · Elegir idioma"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>ES</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="es" dir="ltr"><p class="site-language-title">Elegir idioma</p><div class="site-language-grid"><a href="/devlog/outbox-architecture" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/devlog/outbox-architecture" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/devlog/outbox-architecture" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh-Hant/devlog/outbox-architecture" hreflang="zh-Hant" data-site-locale="zh-Hant"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ko/devlog/outbox-architecture" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="es" aria-current="page"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/pt-BR/devlog/outbox-architecture" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/devlog/outbox-architecture" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/devlog/outbox-architecture" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/devlog/outbox-architecture" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details>
-        <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="global-nav__cta">Descargar</a>
+        <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="global-nav__cta">Descargar</a>
         <button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="Menú"><span>Menú</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button>
       </div>
     </div>
@@ -530,7 +530,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <!-- Content -->
   <main class="page-content">
     <div class="container">
-      <h1 class="page-content__title sd-title"> <span>Arquitectura de la Outbox: diseñada para no derramar mensajes</span> </h1>
+      <h1 class="page-content__title sd-title"> <span>Arquitectura Outbox: un diseño para no perder mensajes</span> </h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Esta página es una traducción automática del original en japonés. <a href="/devlog/outbox-architecture" hreflang="ja">Leer el original en japonés</a></p>
 
       <p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem;"> <span>Autor: <a href="/es/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a></span> </p>
@@ -543,7 +543,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <div class="page-content__body">
 
           <!-- Section 1 -->
-          <h2 id="reading-01" data-ce-number="01">Pregunto: No derrames el mensaje incluso si se borra inmediatamente</h2>
+          <h2 id="reading-01" data-ce-number="01">El reto: borrar la pantalla al enviar sin perder ningún mensaje</h2>
           <p>SimpleMemo, la interfaz de usuario se borra en el momento en que el usuario toca el botón de enviar y puede comenzar inmediatamente a escribir la siguiente nota. Esta es la experiencia de usuario que es la raíz del estilo Captio.</p>
           <p>Sin embargo, la red real tiene una latencia de 300ms~2 segundos, puede fallar y puede estar fuera de línea en primer lugar. Muchas aplicaciones esperan la respuesta de la red antes de borrar la interfaz de usuario. Es seguro, pero la experiencia de usuario es mala. Por el contrario, si lo borras inmediatamente, existe el riesgo de perder el mensaje.</p>
           <p><strong>El patrón de la Outbox</strong> resuelve este requisito conflictivo al mismo tiempo. Guarde permanentemente el mensaje en el almacenamiento cifrado local (Outbox) en el momento de enviar, borre instantáneamente la interfaz de usuario y envíe la red en segundo plano. Si la transmisión tiene éxito, se eliminará de la Outbox y, si falla, se reintentará automáticamente. Como resultado, <strong> deja el mensaje no transmitido en el terminal y vuelve a enviarlo</strong>, y la latencia de la experiencia es cercana a cero.</p>
@@ -561,7 +561,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           </ol>
 
           <!-- Section 3 -->
-          <h2 id="reading-03" data-ce-number="03">Código de SendManager</h2>
+          <h2 id="reading-03" data-ce-number="03">El código de SendManager</h2>
           <p>La función <code>send()</code> de SendManager es el punto de entrada del patrón de Outbox. Primero, guárdelo en la Outbox, cola sin una conexión de red y envíelo inmediatamente si hay una conexión.</p>
 <pre tabindex="0"><code>// 保存完了と送信結果を分ける説明用の簡略API
 @MainActor
@@ -624,7 +624,7 @@ func send(message: String, onSaved: () -&gt; Void,
           <p>se crea automáticamente cuando se necesita por primera vez y se almacena en el llavero. La configuración de guardado es "solo este dispositivo, leído después del primer desbloqueo" (kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly), que no se puede leer desde otras aplicaciones y no se mueve de la copia de seguridad a otro terminal. Si lo desbloqueas una vez después de reiniciarlo, también puedes leerlo desde el procesamiento en segundo plano durante el bloqueo. Además, el ejemplo de código anterior es una versión simplificada en el momento de escribir el artículo, y el código actual no crea una nueva clave al tratarla como "sin clave" cuando el llavero no se lee.</p>
 
           <!-- Section 5 -->
-          <h2 id="reading-05" data-ce-number="05">El significado de configurar la ruta de datos solo con Apple genuino</h2>
+          <h2 id="reading-05" data-ce-number="05">Por qué la ruta de datos usa solo componentes propios de Apple</h2>
           <p>Todos los marcos utilizados en la arquitectura de la Outbox son nativos de Apple.</p>
           <ul>
             <li><strong>CryptoKit</strong> — cifrado AES-GCM. No se requiere una biblioteca de cifrado de terceros.</li>
@@ -639,7 +639,7 @@ func send(message: String, onSaved: () -&gt; Void,
           <p>Cabe aclarar que la app, en su conjunto, también usa SDK externos (inicio de sesión con Google y Firebase, y además AppsFlyer en las versiones hasta la 5.9.32 inclusive; véase <a href="/es/devlog/privacy-first-design">Diseño de privacidad primero</a>). Aquí, «solo frameworks nativos de Apple» se refiere a la ruta de los datos pendientes de envío.</p>
 
           <!-- Section 6 -->
-          <h2 id="reading-06" data-ce-number="06">Separación de la eliminación de la interfaz de usuario y la transmisión de red</h2>
+          <h2 id="reading-06" data-ce-number="06">Separar la limpieza de la interfaz del envío por red</h2>
           <p>El valor real del patrón de Outbox radica en la separación completa de la capa de interfaz de usuario y la capa de red. Echemos un vistazo al controlador de toque del botón de enviar.</p>
 <pre tabindex="0"><code>@objc private func sendButtonTapped() {
     PerformanceLogger.shared.beginSendToReset()
@@ -742,12 +742,12 @@ func send(message: String, onSaved: () -&gt; Void,
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">
   <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;"> <span>Contenido relacionado</span> </h3>
   <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
-    <li><a href="/es/blog/ios26-speechanalyzer-custom-vocabulary" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS 26 Vocabulario personalizado de SpeechAnalyzer: Use el transcriptor correcto</a></li>
-    <li><a href="/es/blog/ios26-speechanalyzer-live-mic" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS 26 SpeechAnalyzer Live Mic: Configuración, resultados y solución de problemas</a></li>
-    <li><a href="/es/blog/foundation-models-choose-not-write" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Modelos de base en la práctica: deje que el modelo elija, no escriba</a></li>
-    <li><a href="/es/blog/engineer-code-snippets" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Gestión de notas de fragmentos de código del ingeniero</a></li>
-    <li><a href="/es/blog/fastest-memo-app-benchmark" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Velocidad de inicio de apps de notas: mediciones [2026]</a></li>
-    <li><a href="/es/voice-input/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Nota de entrada de voz iPhone</a></li>
+    <li><a href="/es/blog/ios26-speechanalyzer-custom-vocabulary" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">SpeechAnalyzer en iOS 26: vocabulario personalizado</a></li>
+    <li><a href="/es/blog/ios26-speechanalyzer-live-mic" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">SpeechAnalyzer en iOS 26: transcribir desde el micrófono</a></li>
+    <li><a href="/es/blog/foundation-models-choose-not-write" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Foundation Models de Apple: que el modelo elija, no escriba</a></li>
+    <li><a href="/es/blog/engineer-code-snippets" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Cómo guardar y organizar tus snippets de código</a></li>
+    <li><a href="/es/blog/fastest-memo-app-benchmark" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">¿Qué app de notas abre más rápido? 8 apps medidas en iPhone</a></li>
+    <li><a href="/es/voice-input/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Dictar notas en el iPhone con iOS 26: ajustes y requisitos</a></li>
   </ul>
 </section>
 </main>

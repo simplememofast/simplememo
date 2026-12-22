@@ -6,13 +6,13 @@
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
   <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/plugins/dataview/">
   <script type="text/plain" data-ga4="lang-path-4"></script>
-  <title>Dataview外掛的使用方法 — 透過查詢搜尋保管庫的入門【2026】 | SimpleMemo</title>
-  <meta name="description" content="Dataview的DQL・內聯式・DataviewJS從官方規格開始解說。 整理LIST・TABLE・TASK・CALENDAR的輸出格式和寫法的差異。 下載數量以2026年8月的獲取值表示，與現在的開發情況和實機動作分開說明。">
+  <title>Obsidian Dataview 教學｜4 種查詢範例與 DataviewJS 注意事項</title>
+  <meta name="description" content="依官方規格說明 Dataview 的 DQL、行內查詢與 DataviewJS，比較 LIST、TABLE、TASK、CALENDAR 的輸出與寫法。下載次數取自 2026 年 8 月，與目前開發狀況和實機運作分開說明。">
   <meta name="theme-color" content="#070b14">
 
   <!-- OGP -->
   <meta property="og:title" content="Dataview外掛的使用方法 — 透過查詢搜尋保管庫的入門【2026】 | SimpleMemo">
-  <meta property="og:description" content="Dataview的DQL・內聯式・DataviewJS從官方規格開始解說。 整理LIST・TABLE・TASK・CALENDAR的輸出格式和寫法的差異。 下載數量以2026年8月的獲取值表示，與現在的開發情況和實機動作分開說明。">
+  <meta property="og:description" content="依官方規格說明 Dataview 的 DQL、行內查詢與 DataviewJS，比較 LIST、TABLE、TASK、CALENDAR 的輸出與寫法。下載次數取自 2026 年 8 月，與目前開發狀況和實機運作分開說明。">
   <meta property="og:type" content="article">
   <meta property="article:published_time" content="2026-08-22T00:00:00+09:00">
   <meta property="og:url" content="https://simplememofast.com/zh-Hant/obsidian/plugins/dataview/">
@@ -26,7 +26,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@simplememofast">
   <meta name="twitter:title" content="Dataview外掛的使用方法 — 透過查詢搜尋保管庫的入門【2026】">
-  <meta name="twitter:description" content="Dataview的DQL・內聯式・DataviewJS從官方規格開始解說。 整理LIST・TABLE・TASK・CALENDAR的輸出格式和寫法的差異。 下載數量以2026年8月的獲取值表示，與現在的開發情況和實機動作分開說明。">
+  <meta name="twitter:description" content="依官方規格說明 Dataview 的 DQL、行內查詢與 DataviewJS，比較 LIST、TABLE、TASK、CALENDAR 的輸出與寫法。下載次數取自 2026 年 8 月，與目前開發狀況和實機運作分開說明。">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-plugins-dataview.png">
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
   <link rel="canonical" href="https://simplememofast.com/zh-Hant/obsidian/plugins/dataview/">
@@ -62,7 +62,7 @@
     {
       "@type": "ListItem",
       "position": 2,
-      "name": "Obsidian合作",
+      "name": "Obsidian 串接",
       "item": "https://simplememofast.com/zh-Hant/obsidian/"
     },
     {
@@ -87,7 +87,7 @@
   "@id": "https://simplememofast.com/zh-Hant/obsidian/plugins/dataview/#article",
   "inLanguage": "zh-Hant",
   "headline": "Dataview外掛的使用方法 — 透過查詢搜尋保管庫的入門",
-  "description": "Dataview的DQL・內聯式・DataviewJS從官方規格開始解說。 整理LIST・TABLE・TASK・CALENDAR的輸出格式和寫法的差異。 下載數量以2026年8月的獲取值表示，與現在的開發情況和實機動作分開說明。",
+  "description": "依官方規格說明 Dataview 的 DQL、行內查詢與 DataviewJS，比較 LIST、TABLE、TASK、CALENDAR 的輸出與寫法。下載次數取自 2026 年 8 月，與目前開發狀況和實機運作分開說明。",
   "url": "https://simplememofast.com/zh-Hant/obsidian/plugins/dataview/",
   "datePublished": "2026-08-22",
   "dateModified": "2026-09-30",
@@ -132,7 +132,7 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Dataview是做什麼的外掛？",
+      "name": "Dataview 外掛能做什麼？",
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "是能夠像資料庫一樣搜尋保管庫（Vault）的外掛。 筆記的frontmatter和內聯欄位中寫的後設資料，可以用DQL、內聯式、DataviewJS、內聯JS式4的寫法來處理。 DQL的輸出格式是LIST・TABLE・TASK・CALENDAR，與DataviewJS不相同的分類。"
@@ -807,10 +807,10 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 <li><a href="/zh-Hant/faq">常見問題</a></li>
 <li><a href="/zh-Hant/about/">關於開發者</a></li>
 <li><a href="/zh-Hant/devlog/">開發日誌</a></li>
-<li class="nav-cta-mobile"><a data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/jp/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8"><span>下載</span></a></li>
+<li class="nav-cta-mobile"><a data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8"><span>下載</span></a></li>
 </ul>
 <div class="global-nav__actions"><details class="site-languages"><summary aria-label="繁體中文 · 選擇語言"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>繁中</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="zh-Hant" dir="ltr"><p class="site-language-title">選擇語言</p><div class="site-language-grid"><a href="/obsidian/plugins/dataview/" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/obsidian/plugins/dataview/" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/obsidian/plugins/dataview/" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="zh-Hant" aria-current="page"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/ko/obsidian/plugins/dataview/" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/obsidian/plugins/dataview/" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/obsidian/plugins/dataview/" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/obsidian/plugins/dataview/" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/obsidian/plugins/dataview/" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/obsidian/plugins/dataview/" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details>
-<a class="global-nav__cta" data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/jp/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">下載</a>
+<a class="global-nav__cta" data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">下載</a>
 <button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="選單"><span>選單</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button>
 </div>
 </div>
@@ -823,14 +823,14 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 <div class="lp-hero__label">
 <span>Obsidian外掛解說 — Dataview</span>
 </div>
-<h1 class="lp-hero__title"> <span>Dataview的使用方法 — 像資料庫一樣搜尋保管庫</span> </h1>
+<h1 class="lp-hero__title"> <span>Dataview 教學：像資料庫一樣查詢儲存庫</span> </h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">本頁面由日文原文機器翻譯而成。 <a href="/obsidian/plugins/dataview/" hreflang="ja">閱讀日文原文</a></p>
 
 <p class="lp-hero__sub"> <span>2026年8月22日的獲取資料，Dataview是<a href="/zh-Hant/obsidian/plugins/">下載數3位</a>。 本頁<strong>官方GitHub儲存庫的README和清單，直接獲取官方下載數資料</strong>，只總結了能做什麼、使用多少、4個查詢的寫法，在可以驗證的範圍內。 </span> </p>
 <p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:1rem;"> <span>作者: <a href="/zh-Hant/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a> ・ 公開: <time datetime="2026-08-22">2026年8月22日</time> ・ 說明更正: <time datetime="2026-09-30">2026年9月30日</time>（統計值是8月22日的獲取記錄）</span> </p>
 <a class="ce-read-link" href="#capture-section-1">閱讀正文 <span aria-hidden="true">↓</span></a></div><nav aria-label="從想讀的內容中選擇" class="ce-routes"><a class="ce-route" href="#capture-section-1"><span>01</span><b>能做的事情</b></a><a class="ce-route" href="#capture-section-3"><span>02</span><b>4個查詢</b></a><a class="ce-route" href="#capture-section-4"><span>03</span><b>為了安全使用</b></a></nav><figure aria-hidden="true" class="ce-stage cn-concept"><p class="ce-stage-label">資料檢視/四種模式</p><div class="cn-concept-list"><div class="cn-concept-row"><span>01</span><strong>列表</strong></div><div class="cn-concept-row"><span>02</span><strong>表格</strong></div><div class="cn-concept-row"><span>03</span><strong>任務</strong></div><div class="cn-concept-row"><span>04</span><strong>日曆</strong></div></div><figcaption class="ce-stage-foot">比較觀點的形象</figcaption></figure></div><div class="ce-article"><details class="ce-index"><summary>本頁目錄</summary><nav aria-label="目錄"><a href="#capture-section-1">Dataview是做什麼的外掛？</a><a href="#capture-section-2">2026年8月22日的獲取記錄 — 下載數和釋出</a><a href="#capture-section-3">4個查詢模式 — 來自官方README的樣本</a><a href="#capture-section-4">關於DataviewJS安全的注意事項</a><a href="#capture-section-5">在寫查詢之前，首先決定留下1行的地方</a><a href="#capture-section-6">常見問題</a><a href="#capture-section-7">相關頁面</a></nav></details>
 <!-- Answer block (AIO) -->
-<section class="lp-section ce-chapter" data-answer-block="obsidian-dataview-what-is-it" style="padding-top:1rem;"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="01" id="capture-section-1"><span>Dataview是做什麼的外掛？ </span></h2></div><div class="ce-chapter__body">
+<section class="lp-section ce-chapter" data-answer-block="obsidian-dataview-what-is-it" style="padding-top:1rem;"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="01" id="capture-section-1"><span>Dataview 外掛能做什麼？</span></h2></div><div class="ce-chapter__body">
 
 <div>
 <p><strong>是能夠像資料庫一樣搜尋保管庫（Vault）的外掛。 </strong>寫在筆記的frontmatter和內聯欄位的後設資料，可以用DQL・內聯式・DataviewJS・內聯JS式的4種書寫方法處理。 DQL的輸出格式是LIST・TABLE・TASK・CALENDAR，與DataviewJS不相同的分類。 官方下載數資料（2026年8月22日獲取）中4805635件，3位居第（登錄檔的註冊總數是6,840個，但排名是與此不同的檔案下載數資料中的排名）。</p>
@@ -838,7 +838,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 </div>
 </div></section>
 <!-- Measured: downloads, rank, release status -->
-<section class="lp-section ce-chapter ce-chapter--wide" id="measured"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="02" id="capture-section-2"> <span>2026年8月22日的獲取記錄 — 下載數和釋出</span> </h2></div><div class="ce-chapter__body">
+<section class="lp-section ce-chapter ce-chapter--wide" id="measured"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="02" id="capture-section-2"> <span>2026 年 8 月 22 日的資料：下載次數與發行版本</span> </h2></div><div class="ce-chapter__body">
 
 <p class="lp-section__lead"> <span>Obsidian官方的分發源（GitHub: <code>obsidianmd/obsidian-releases</code>）公開的<code>community-plugin-stats.json</code>和Dataview自己的儲存庫（GitHub: <code>blacksmithgu/obsidian-dataview</code>）的<code>manifest.json</code>，透過<code>raw.githubusercontent.com</code>直接從這個環境中獲取。 </span> </p>
 <div aria-labelledby="capture-section-2" class="ce-table-scroll" role="region" tabindex="0">
@@ -887,7 +887,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 <p> <span>當時獲得的master版本是0.5.68，Releases的標籤是0.5.70（測試版）。 僅憑統計檔案的更新日期和時間和2個號碼的差異，無法得出開發停止、穩定性、現在的相容性。 現在的版本和變更內容請在<a href="https://github.com/blacksmithgu/obsidian-dataview/releases" rel="noopener" target="_blank">官方釋出</a>中確認。 </span> </p>
 </div></section>
 <!-- Four query modes -->
-<section class="lp-section ce-chapter ce-chapter--wide" id="query-modes"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="03" id="capture-section-3"> <span>4個查詢模式 — 來自官方README的樣本</span> </h2></div><div class="ce-chapter__body">
+<section class="lp-section ce-chapter ce-chapter--wide" id="query-modes"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="03" id="capture-section-3"> <span>4 種查詢模式：官方 README 範例</span> </h2></div><div class="ce-chapter__body">
 
 <p class="lp-section__lead"> <span>官方README區分了DQL、內聯式、DataviewJS、內聯JS式4的寫法。 DQL內的<a href="https://blacksmithgu.github.io/obsidian-dataview/queries/query-types/" rel="noopener" target="_blank">輸出格式</a>是LIST（列表）、TABLE（表）、TASK（任務）、CALENDAR（日期日曆）。 下面的README例子這次也沒有在實機上執行。 </span> </p>
 <div class="reason-cards" style="grid-template-columns:1fr;">
@@ -929,20 +929,20 @@ thoughts:
 You can also write [field:: inline fields]; multiple [field2:: on the same line].</code></pre>
 </div></section>
 <!-- Security note -->
-<section class="lp-section ce-chapter" id="security"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="04" id="capture-section-4"> <span>關於DataviewJS安全的注意事項</span> </h2></div><div class="ce-chapter__body">
+<section class="lp-section ce-chapter" id="security"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="04" id="capture-section-4"> <span>使用 DataviewJS 的安全注意事項</span> </h2></div><div class="ce-chapter__body">
 
 <div class="tip-box">
 <div class="tip-box__title"><span>來自官方README</span></div>
 <p style="margin:0;"><span>DataviewJS功能強大，與其他Obsidian外掛具有相同的許可權。 也就是說，也可以改寫、製作、刪除檔案，也可以進行網路通訊。 <strong>官方推薦使用自己編寫的程式碼或理解內容、可靠的分發來源的指令碼</strong>。 另一方面，普通的Dataview查詢（DQL）是沙盒化的，不能對儲存庫進行更改（因此能做的事情有限）。 </span></p>
 </div>
 </div></section>
-<section class="lp-section ce-chapter"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="05" id="capture-section-5"> <span>在寫查詢之前，首先決定留下1行的地方</span> </h2></div><div class="ce-chapter__body">
+<section class="lp-section ce-chapter"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="05" id="capture-section-5"> <span>寫查詢之前，先決定這 1 行筆記要存在哪裡</span> </h2></div><div class="ce-chapter__body">
 
 <p class="lp-section__lead"> <span>Dataview搜尋、統計保管庫中的筆記和後設資料。 從SimpleMemo留下輸入的備忘錄時，開啟連線，設定可以訪問的資料夾和儲存地址，確認寫入測試。 可以選擇日期筆記或固定的Inbox。 請分別確認郵件的到達和筆記的儲存，與自動生成Dataview用的欄位的功能區分開來。 </span> </p>
 <div class="cta-box">
 <div class="cta-box__title"><span>首先製作成為查詢物件的1行</span></div>
 <p class="cta-box__desc"><span>確認輸入的備忘錄的儲存地址和配合條件後才能使用。 下載是免費的。 </span></p>
-<a aria-label="從App Store下載" class="app-store-badge" data-cta-cluster="obsidian" data-cta-placement="mid" data-cta-position="mid" data-cta-variant="v1" href="https://apps.apple.com/jp/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8"> <img alt="從App Store下載" class="badge-img" height="40" loading="lazy" src="/assets/img/app-store-badge-en.svg" width="109"/> </a>
+<a aria-label="從App Store下載" class="app-store-badge" data-cta-cluster="obsidian" data-cta-placement="mid" data-cta-position="mid" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8"> <img alt="從App Store下載" class="badge-img" height="40" loading="lazy" src="/assets/img/app-store-badge-en.svg" width="109"/> </a>
 <div class="cta-qr">
 <img alt="App Store下載二維碼" height="132" loading="lazy" src="/assets/img/qr-obsidian-plugins-dataview-ja.svg?v=3b79301257" width="132"/>
 <small><span>PC使用者用智慧手機讀取</span></small>
@@ -954,7 +954,7 @@ You can also write [field:: inline fields]; multiple [field2:: on the same line]
 
 <div class="faq-item">
 <details class="faq-details">
-<summary class="faq-summary"><span>Dataview是做什麼的外掛？ </span></summary>
+<summary class="faq-summary"><span>Dataview 外掛能做什麼？</span></summary>
 <div class="faq-answer"><span>是能夠像資料庫一樣搜尋保管庫（Vault）的外掛。 筆記的frontmatter和內聯欄位中寫的後設資料，可以用DQL、內聯式、DataviewJS、內聯JS式4的寫法來處理。 DQL的輸出格式是LIST・TABLE・TASK・CALENDAR，與DataviewJS不相同的分類。</span></div>
 </details>
 </div>
@@ -1005,12 +1005,12 @@ You can also write [field:: inline fields]; multiple [field2:: on the same line]
 </div></div>
 <section class="references" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);">
 <div class="container">
-<h2 style="font-size:1.1rem;margin-bottom:1rem;"> <span>參考文獻・資料的來源</span> </h2>
+<h2 style="font-size:1.1rem;margin-bottom:1rem;"> <span>參考文獻與資料來源</span> </h2>
 <ul style="font-size:.875rem;color:var(--text-muted);list-style:decimal;padding-left:1.5rem;line-height:1.8;">
 <li><a href="https://github.com/blacksmithgu/obsidian-dataview" rel="noopener" style="color:var(--accent);" target="_blank">blacksmithgu/obsidian-dataview（GitHub）</a> — <span>Dataview官方儲存庫。 README.md・manifest.json透過<code>raw.githubusercontent.com</code>直接獲取2026-08-22</span></li>
 <li><a href="https://github.com/obsidianmd/obsidian-releases" rel="noopener" style="color:var(--accent);" target="_blank">obsidianmd/obsidian-releases（GitHub）</a> — <span>Obsidian官方的發行來源。 <code>community-plugin-stats.json</code>（下載數）・<code>community-plugins.json</code>（註冊一覽・6,840件）直接獲取2026-08-22</span></li>
 <li><a href="/zh-Hant/obsidian/plugins/" style="color:var(--accent);">Obsidian外掛入門（本網站）</a> — <span>外掛總數6,812個（2026-08-21實測）・首頁10排名的原頁</span></li>
-<li><a data-cta-cluster="obsidian" data-cta-placement="bottom" data-cta-position="bottom" data-cta-variant="v1" href="https://apps.apple.com/jp/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8" rel="noopener" style="color:var(--accent);" target="_blank">SimpleMemo — App Store</a> — <span>App Store的下載頁面</span></li>
+<li><a data-cta-cluster="obsidian" data-cta-placement="bottom" data-cta-position="bottom" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8" rel="noopener" style="color:var(--accent);" target="_blank">SimpleMemo — App Store</a> — <span>App Store的下載頁面</span></li>
 </ul>
 <p style="font-size:.8rem;color:var(--text-muted);margin-top:1rem;line-height:1.7;"><span>Obsidian是Dynalist Inc. 的商標。 本網站是與Obsidian專案沒有合作關係的獨立媒體，SimpleMemo是YURIKA, K.K.開發的獨立應用程式。 Dataview是blacksmithgu先生（Michael Brenan）開發的第三方外掛，本網站不保證、推薦該開發者、權利人。 </span></p>
 </div>
@@ -1026,8 +1026,8 @@ You can also write [field:: inline fields]; multiple [field2:: on the same line]
     <li><a href="/zh-Hant/obsidian/graph-view/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian 關聯圖教學</a></li>
     <li><a href="/zh-Hant/obsidian/plugins/templater/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian Templater 教學</a></li>
     <li><a href="/zh-Hant/obsidian/daily-note-plugins/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian 每日筆記外掛</a></li>
-    <li><a href="/zh-Hant/obsidian/ai-plugins/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian×AI外掛的當前位置</a></li>
-    <li><a href="/zh-Hant/obsidian/canvas/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian的Canvas</a></li>
+    <li><a href="/zh-Hant/obsidian/ai-plugins/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian AI 外掛比較</a></li>
+    <li><a href="/zh-Hant/obsidian/canvas/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian Canvas 教學</a></li>
     <li><a href="/zh-Hant/obsidian/pricing/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian 要付費嗎？免費功能與 Sync 月繳、年繳費用比較</a></li>
   </ul>
 </div>

@@ -60,6 +60,16 @@ TARGETS = [
 ]
 
 
+# One definition of the product. The homepages, /about/ and /press/ say the same thing.
+DEFINITION = {
+    "ja": "iPhoneとApple Watchで声か文字を一行残すと、Obsidianの今日のデイリーノートか、選んだ1つのノートに追記するアプリです。"
+          "自分宛てのメールとNotionにも送れます。Obsidianのプラグインは不要です。",
+    "en": "An iPhone and Apple Watch app that adds one spoken or typed line to today's Obsidian daily note, "
+          "or to one note you choose. It can also send the line to your own email or save it to Notion. "
+          "No Obsidian plugin is needed.",
+}
+
+
 def build_node(lang: str) -> str:
     currency = "JPY" if lang == "ja" else "USD"
     monthly = C["priceMonthlyJpy"] if lang == "ja" else C["priceMonthlyUsd"]
@@ -75,10 +85,13 @@ def build_node(lang: str) -> str:
         ],
         "url": f"{SITE_URL}/",
         "image": f"{SITE_URL}/assets/img/app-icon-256.png",
+        "description": DEFINITION[lang],
+        # Google accepts only the listed app types here, and "ProductivityApplication"
+        # is not one of them (software-app guide, read 2026-12-22).
         "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "iOS 16.0+, watchOS",
+        "operatingSystem": "iOS 16.0+, watchOS 9.0+",
         "softwareVersion": C["appVersion"],
-        "isAccessibleForFree": True,
+        # No isAccessibleForFree: the download is free, saving and sending are not.
         "inLanguage": lang,
         "downloadUrl": f"https://apps.apple.com/{'jp' if lang == 'ja' else 'us'}/app/id{C['appStoreId']}",
         "offers": [

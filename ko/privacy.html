@@ -458,10 +458,10 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <li><a href="/ko/faq">자주 묻는 질문</a></li>
         <li><a href="/ko/about/">개발자 소개</a></li>
         <li><a href="/ko/devlog/">개발 기록</a></li>
-        <li class="nav-cta-mobile"><a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8"><span>다운로드</span></a></li>
+        <li class="nav-cta-mobile"><a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8"><span>다운로드</span></a></li>
       </ul>
       <div class="global-nav__actions"><details class="site-languages"><summary aria-label="한국어 · 언어 선택"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>KO</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="ko" dir="ltr"><p class="site-language-title">언어 선택</p><div class="site-language-grid"><a href="/privacy" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/privacy" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/privacy" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh-Hant/privacy" hreflang="zh-Hant" data-site-locale="zh-Hant"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="ko" aria-current="page"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/es/privacy" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/privacy" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/privacy" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/privacy" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/privacy" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details>
-        <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="global-nav__cta">다운로드</a>
+        <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="global-nav__cta">다운로드</a>
         <button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="메뉴"><span>메뉴</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button>
       </div>
     </div>
@@ -733,7 +733,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>본 서비스는 사용자의 프라이버시를 보호하기 위해 다음과 같은 기술적 조치를 취하고 있습니다. 이것들은 “보안”이라기보다 “데이터 최소화”와 “기기 내 보호”를 위한 구현입니다.</p>
           <ul>
             <li><strong>기기 내 저장</strong>: 오프라인 전송 대기 메시지(Outbox)와 전송 기록은 Apple의 CryptoKit을 이용한 <strong>AES-GCM-256</strong> 암호화로 기기 안에 저장합니다(파일 보호 클래스: <code>completeFileProtectionUntilFirstUserAuthentication</code>).</li>
-            <li><strong>키 관리</strong>: 256-bit 대칭키는 Apple Keychain Services（<code>kSecClassGenericPassword</code>）에 보관하고, <a href="https://developer.apple.com/documentation/security/ksecattraccessibleafterfirstunlockthisdeviceonly"> 재부팅 후 최초 잠금 해제부터 사용할 수 있으며, 다른 단말기로 이전되지 않는 보호 클래스</a>를 사용합니다. 앱은 암호화·복호화 시 키를 읽어냅니다. 백업에 포함된 키의 복사본은 기기 고유의 키로 보호되며, 다른 기기에서는 사용할 수 없습니다(<a href="https://support.apple.com/ja-jp/guide/security/secb0694df1a/1/web/1">Apple의 설명</a>). 기기 교체 전에, 필요한 메모가 이메일이나 Obsidian 등 저장처에 도착했는지 확인해 주세요.</li>
+            <li><strong>키 관리</strong>: 256-bit 대칭키는 Apple Keychain Services（<code>kSecClassGenericPassword</code>）에 보관하고, <a href="https://developer.apple.com/documentation/security/ksecattraccessibleafterfirstunlockthisdeviceonly"> 재부팅 후 최초 잠금 해제부터 사용할 수 있으며, 다른 단말기로 이전되지 않는 보호 클래스</a>를 사용합니다. 앱은 암호화·복호화 시 키를 읽어냅니다. 백업에 포함된 키의 복사본은 기기 고유의 키로 보호되며, 다른 기기에서는 사용할 수 없습니다(<a href="https://support.apple.com/ko-kr/guide/security/secb0694df1a/1/web/1">Apple의 설명</a>). 기기 교체 전에, 필요한 메모가 이메일이나 Obsidian 등 저장처에 도착했는지 확인해 주세요.</li>
             <li><strong>통신로</strong>: API 통신은 TLS(HTTPS)으로 보호됩니다. 메모 전송용 <code>URLSessionConfiguration.ephemeral</code>은 해당 세션의 캐시·쿠키·인증 정보를 디스크에 영구적으로 저장하지 않는 구성입니다. 이용 분석의 저장·전송 및 외부 SDK 통신 설명과는 구별합니다.</li>
             <li><strong>메일 본문</strong>: 전송 처리를 위해 당사의 Relay API(Cloudflare Workers)와 외부 전송 기반(Resend)을 거치지만, 당사 기반에는 지속적으로 저장하지 않습니다. Relay API의 코드는 메모 본문을 로그에 출력하지 않습니다. 앱의 코드도 DEBUG 빌드를 포함한 어떤 빌드에서도 메모 본문을 로그에 전달하지 않습니다. Resend가 공개한 표준 요금제의 발송 메일 보관 기간은 30일입니다. 당사 계정에 적용되는 기간은 확인 중입니다(제4절).</li>
             <li><strong>이메일 주소의 서버 저장</strong>: 전송 ID와, 수신 이메일 주소를 SHA-256으로 짧게 만든 해시의 대응을 Cloudflare D1에 저장합니다. 이 대응 기록은 리마인더 수신 동의 여부와 관계없이 생성됩니다. 주소의 해시·언어·일시·횟수 기록도 수신 동의 여부와 관계없이 저장합니다(위 1(G) 참조). 읽을 수 있는 형태의 주소는 2026년 11월 18일 업데이트 이전에 만든 Cloudflare KV의 인증 완료 기록과 Resend의 연락처(리마인더를 켠 분과 그 업데이트 이전에 등록된 분)에 있습니다(위 1(G)·5(B) 참조). 그 밖에도 Resend에서 보관하는 발송 메일(공개된 표준 요금제는 30일이며 당사 계정의 보관 기간은 확인 중), 2026년 8월 25일까지의 이메일 전달 이벤트 기록(4절), Firebase 로그인 기록(1(H)), 서버 로그(1(J)), 일부 지원 메일 및 설문 기록(14절)에 읽을 수 있는 형태의 주소가 포함될 수 있습니다.</li>
@@ -757,8 +757,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
             <li>Cookie(퍼스트 파티 쿠키 “_ga” 등)에 브라우저별 무작위 식별자를 저장하고, 이용자 수와 세션을 구분합니다.</li>
             <li>저장하는 쿠키의 이름은 “_ga”와 “_ga_EPZVZKCVQG”입니다. 기본 보존 기간은 둘 다 2년입니다. 브라우저의 사양이나 설정에 따라 이보다 짧아질 수 있습니다.</li>
             <li>수집하는 정보는 열람한 페이지, 참조 출처, 대략적인 지역, 브라우저 및 단말기의 종류, 페이지상의 작업(App Store에 대한 링크 표시 및 클릭 등) 등입니다. Google은 Google 애널리틱스 4이 IP 주소를 기록·저장하지 않는다고 설명하고 있습니다.</li>
-            <li>수집된 정보는 Google이 처리합니다. Google에 의한 사용 방법은 “<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Google의 서비스를 사용하는 사이트 및 앱에서 수집한 정보의 Google에 의한 사용</a>”을 참고하십시오.</li>
-            <li>집계 대상에서 제외되려면 <a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener">Google 애널리틱스 옵트아웃 부가기능</a>을 사용하거나, 브라우저 설정에서 쿠키를 비활성화하세요.</li>
+            <li>수집된 정보는 Google이 처리합니다. Google에 의한 사용 방법은 “<a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener">Google의 서비스를 사용하는 사이트 및 앱에서 수집한 정보의 Google에 의한 사용</a>”을 참고하십시오.</li>
+            <li>집계 대상에서 제외되려면 <a href="https://tools.google.com/dlpage/gaoptout?hl=ko" target="_blank" rel="noopener">Google 애널리틱스 옵트아웃 부가기능</a>을 사용하거나, 브라우저 설정에서 쿠키를 비활성화하세요.</li>
           </ul>
           <h3>(B) Ahrefs Web Analytics(Ahrefs Pte. Ltd.·싱가포르)</h3>
           <ul>
@@ -933,7 +933,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <a href="/ko/terms" class="footer__link"><span>이용 약관</span></a>
         <a href="/ko/privacy" class="footer__link">개인정보 보호</a>
         <a href="/ko/faq" class="footer__link">자주 묻는 질문</a>
-        <a href="/ko/legal" class="footer__link footer__link--legal"><span>특정상거래법에 근거한 표기</span></a>
+        <a href="/ko/legal" class="footer__link footer__link--legal"><span>일본 특정상거래법에 따른 표기</span></a>
         <a href="/ko/contact" class="footer__link">문의</a>
       </div>
       </nav>

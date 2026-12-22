@@ -7,13 +7,13 @@
   <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/en/blog/ios26-speechanalyzer-live-mic">
   <!-- Google tag (gtag.js) - deferred for LCP -->
   <script type="text/plain" data-ga4="lang-en-4"></script>
-  <title>iOS 26 SpeechAnalyzer 라이브 마이크: 설정, 결과 및 문제 해결</title>
-  <meta name="description" content="iOS 26 SpeechAnalyzer를 실시간 마이크에 연결하십시오: 모델 자산, PCM 형식, 최종 결과, DictationTranscriber 어휘 및 샘플 검증 한도를 확인하십시오.">
+  <title>iOS 26 SpeechAnalyzer 마이크 입력 구현 방법</title>
+  <meta name="description" content="iOS 26 SpeechAnalyzer를 실시간 마이크에 연결하는 법입니다. 모델 에셋·PCM 형식·최종 결과, DictationTranscriber 어휘, 샘플 검증의 한계를 확인하세요.">
   <meta name="theme-color" content="#070b14">
 
   <!-- OGP -->
-  <meta property="og:title" content="iOS 26 SpeechAnalyzer 라이브 마이크: 설정, 결과 및 문제 해결">
-  <meta property="og:description" content="iOS 26 SpeechAnalyzer를 실시간 마이크에 연결하십시오: 모델 자산, PCM 형식, 최종 결과, DictationTranscriber 어휘 및 샘플 검증 한도를 확인하십시오.">
+  <meta property="og:title" content="iOS 26 SpeechAnalyzer 마이크 입력: 설정, 결과 처리, 문제 해결">
+  <meta property="og:description" content="iOS 26 SpeechAnalyzer를 실시간 마이크에 연결하는 법입니다. 모델 에셋·PCM 형식·최종 결과, DictationTranscriber 어휘, 샘플 검증의 한계를 확인하세요.">
   <meta property="og:type" content="article">
   <meta property="article:published_time" content="2026-06-16T00:00:00+09:00">
   <meta property="og:url" content="https://simplememofast.com/ko/blog/ios26-speechanalyzer-live-mic">
@@ -26,8 +26,8 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@simplememofast">
-  <meta name="twitter:title" content="iOS 26 SpeechAnalyzer 라이브 마이크: 설정, 결과 및 문제 해결">
-  <meta name="twitter:description" content="iOS 26 SpeechAnalyzer를 실시간 마이크에 연결하십시오: 모델 자산, PCM 형식, 최종 결과, DictationTranscriber 어휘 및 샘플 검증 한도를 확인하십시오.">
+  <meta name="twitter:title" content="iOS 26 SpeechAnalyzer 마이크 입력: 설정, 결과 처리, 문제 해결">
+  <meta name="twitter:description" content="iOS 26 SpeechAnalyzer를 실시간 마이크에 연결하는 법입니다. 모델 에셋·PCM 형식·최종 결과, DictationTranscriber 어휘, 샘플 검증의 한계를 확인하세요.">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/blog.png">
 
   <!-- Favicon -->
@@ -56,8 +56,8 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "inLanguage": "ko",
-  "headline": "iOS 26 SpeechAnalyzer 라이브 마이크: 설정, 결과 및 문제 해결",
-  "description": "iOS 26 SpeechAnalyzer를 실시간 마이크에 연결하십시오: 모델 자산, PCM 형식, 최종 결과, DictationTranscriber 어휘 및 샘플 검증 한도를 확인하십시오.",
+  "headline": "iOS 26 SpeechAnalyzer 마이크 입력: 설정, 결과 처리, 문제 해결",
+  "description": "iOS 26 SpeechAnalyzer를 실시간 마이크에 연결하는 법입니다. 모델 에셋·PCM 형식·최종 결과, DictationTranscriber 어휘, 샘플 검증의 한계를 확인하세요.",
   "image": "https://simplememofast.com/assets/img/og/blog.png",
   "url": "https://simplememofast.com/ko/blog/ios26-speechanalyzer-live-mic",
   "datePublished": "2026-06-16",
@@ -123,7 +123,7 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "iOS 26 SpeechAnalyzer 라이브 마이크: 설정, 결과 및 문제 해결",
+      "name": "iOS 26 SpeechAnalyzer 마이크 입력: 설정, 결과 처리, 문제 해결",
       "item": "https://simplememofast.com/ko/blog/ios26-speechanalyzer-live-mic"
     }
   ]
@@ -133,7 +133,7 @@
   "@type": "WebPage",
   "@id": "https://simplememofast.com/ko/blog/ios26-speechanalyzer-live-mic#webpage",
   "inLanguage": "ko",
-  "name": "iOS 26 SpeechAnalyzer 라이브 마이크: 설정, 결과 및 문제 해결",
+  "name": "iOS 26 SpeechAnalyzer 마이크 입력: 설정, 결과 처리, 문제 해결",
   "isPartOf": {
     "@id": "https://simplememofast.com/ko/#website"
   },
@@ -598,7 +598,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <main class="page-content">
     <div class="container">
 
-      <h1 class="page-content__title sd-title">iOS 26 SpeechAnalyzer 라이브 마이크: 설정, 결과 및 문제 해결</h1>
+      <h1 class="page-content__title sd-title">iOS 26 SpeechAnalyzer 마이크 입력: 설정, 결과 처리, 문제 해결</h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">이 페이지는 영어 원문을 기계 번역한 것입니다. <a href="/en/blog/ios26-speechanalyzer-live-mic" hreflang="en">영어 원문 보기</a></p>
 
 
@@ -718,11 +718,11 @@ try await analyzer.setContext(context)</code></pre>
       <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
       <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">관련 콘텐츠</h3>
       <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
-    <li><a href="/ko/devlog/relay-api-design" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Relay API 설계: Cloudflare Workers로 메일 전송 기반을 구축</a></li>
-    <li><a href="/ko/blog/ios26-speechanalyzer-custom-vocabulary" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS 26 SpeechAnalyzer 맞춤 어휘: 올바른 전사기 사용</a></li>
-    <li><a href="/ko/devlog/outbox-architecture" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Outbox 아키텍처: 메시지를 놓치지 않기 위한 설계</a></li>
-    <li><a href="/ko/devlog/uikit-vs-swiftui" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">UIKit vs SwiftUI：시작 속도를 위해 UIKit을 선택한 이유</a></li>
-    <li><a href="/ko/devlog/privacy-first-design" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">프라이버시 퍼스트 설계: 메모 앱에 대한 편집증적인 고집</a></li>
+    <li><a href="/ko/devlog/relay-api-design" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Cloudflare Workers로 메일 전송 API 만들기</a></li>
+    <li><a href="/ko/blog/ios26-speechanalyzer-custom-vocabulary" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS 26 SpeechAnalyzer 맞춤 어휘 적용 방법</a></li>
+    <li><a href="/ko/devlog/outbox-architecture" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS에서 Outbox 패턴 구현하기</a></li>
+    <li><a href="/ko/devlog/uikit-vs-swiftui" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">SwiftUI vs UIKit</a></li>
+    <li><a href="/ko/devlog/privacy-first-design" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">메모 앱 개인정보 보호 설계</a></li>
     <li><a href="/ko/glossary/aes-gcm/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">AES-GCM 암호화란? 인증 태그의 역할과 AES-CBC와의 차이</a></li>
   </ul>
     </section>

@@ -7,8 +7,8 @@
   <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/devlog/relay-api-design">
     <!-- Google tag (gtag.js) -->
   <script type="text/plain" data-ga4="lang-path-4"></script>
-  <title>Relay API Design: Construindo uma Infraestrutura de Transmissão de E-mail com Trabalhadores Cloudflare | Jornal de Desenvolvimento SimpleMemo</title>
-  <meta name="description" content="Enviando sem depender da ligação OAuth da caixa de correio. Cloudflare Trabalhadores + Resend Para a plataforma de entrega de e-mail de computação de ponta por API, explicaremos a implementação da verificação de endereço de e-mail (método de código 6 dígitos), limite de taxa de várias camadas e igualdade de energia para evitar o envio do mesmo memorando duas vezes.">
+  <title>API de envio de e-mail com Cloudflare Workers e Resend</title>
+  <meta name="description" content="Envio sem integração OAuth à caixa postal: Cloudflare Workers e Resend API, código de 6 dígitos, limites em camadas e idempotência contra duplicatas.">
   <meta name="theme-color" content="#070b14">
 
   <!-- SEO keywords targeting -->
@@ -768,10 +768,10 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <li><a href="/pt-BR/faq">Perguntas frequentes</a></li>
         <li><a href="/pt-BR/about/">Sobre o desenvolvedor</a></li>
         <li><a href="/pt-BR/devlog/">Registro de desenvolvimento</a></li>
-        <li class="nav-cta-mobile"><a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8"><span>Baixar</span></a></li>
+        <li class="nav-cta-mobile"><a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8"><span>Baixar</span></a></li>
       </ul>
       <div class="global-nav__actions"><details class="site-languages"><summary aria-label="Português · Escolher idioma"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>PT</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="pt-BR" dir="ltr"><p class="site-language-title">Escolher idioma</p><div class="site-language-grid"><a href="/devlog/relay-api-design" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/devlog/relay-api-design" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/devlog/relay-api-design" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh-Hant/devlog/relay-api-design" hreflang="zh-Hant" data-site-locale="zh-Hant"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ko/devlog/relay-api-design" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/devlog/relay-api-design" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="pt-BR" aria-current="page"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/id/devlog/relay-api-design" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/devlog/relay-api-design" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/devlog/relay-api-design" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details>
-        <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="global-nav__cta">Baixar</a>
+        <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="global-nav__cta">Baixar</a>
         <button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="Menu"><span>Menu</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button>
       </div>
     </div>
@@ -783,7 +783,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <!-- Content -->
   <main class="page-content">
     <div class="container">
-      <h1 class="page-content__title sd-title"> <span>Relay API Design: Construa uma base de entrega de e-mail com Cloudflare Workers</span> </h1>
+      <h1 class="page-content__title sd-title"> <span>Design da API Relay: envio de e-mail com Cloudflare Workers</span> </h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Esta página é uma tradução automática do original em japonês. <a href="/devlog/relay-api-design" hreflang="ja">Ler o original em japonês</a></p>
 
 
@@ -899,7 +899,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
           <div class="cta-box">
             <p>Por favor, tente o "SimpleMemo" construído sobre esta base técnica.</p>
-            <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="mid" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" target="_blank" rel="noopener noreferrer">Baixar com App Store</a>
+            <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" target="_blank" rel="noopener noreferrer">Baixar com App Store</a>
           </div>
 
         </div>
@@ -979,12 +979,12 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">
   <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;"> <span>Conteúdo relacionado</span> </h3>
   <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
-    <li><a href="/pt-BR/blog/ios26-speechanalyzer-custom-vocabulary" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS 26 SpeechAnalyzer Vocabulário Personalizado: Use o Transcritor Certo</a></li>
-    <li><a href="/pt-BR/blog/ios26-speechanalyzer-live-mic" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS 26 SpeechAnalyzer Live Mic: Configuração, Resultados e Solução de Problemas</a></li>
-    <li><a href="/pt-BR/blog/foundation-models-choose-not-write" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Modelos de Fundação na Prática: Deixe o Modelo Escolher, Não Escrever</a></li>
-    <li><a href="/pt-BR/blog/engineer-code-snippets" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Gerenciamento de memorando de trecho de código do engenheiro</a></li>
+    <li><a href="/pt-BR/blog/ios26-speechanalyzer-custom-vocabulary" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Vocabulário personalizado no SpeechAnalyzer do iOS 26</a></li>
+    <li><a href="/pt-BR/blog/ios26-speechanalyzer-live-mic" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Transcrição ao vivo com o SpeechAnalyzer do iOS 26</a></li>
+    <li><a href="/pt-BR/blog/foundation-models-choose-not-write" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Foundation Models na prática: o modelo escolhe, não escreve</a></li>
+    <li><a href="/pt-BR/blog/engineer-code-snippets" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Como organizar snippets de código: tags, busca e equipe</a></li>
     <li><a href="/pt-BR/glossary/aes-gcm/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Criptografia AES-GCM e as diferenças para o AES-CBC</a></li>
-    <li><a href="/pt-BR/blog/fastest-memo-app-benchmark" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Velocidade de abertura de apps de notas: medições [2026]</a></li>
+    <li><a href="/pt-BR/blog/fastest-memo-app-benchmark" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Qual app de notas abre mais rápido? Testamos 8 no iPhone</a></li>
   </ul>
 </section>
 </main>
@@ -1012,7 +1012,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="footer__col-title">Suporte</p>
         <a href="/pt-BR/roadmap/" class="footer__link">Roteiro público</a>
         <a href="/pt-BR/about/" class="footer__link">Sobre o desenvolvedor</a>
-        <a href="/pt-BR/terms" class="footer__link"><span>Termos de Uso</span> </a>
+        <a href="/pt-BR/terms" class="footer__link"><span>Termos de uso</span> </a>
         <a href="/pt-BR/privacy" class="footer__link">Privacidade</a>
         <a href="/pt-BR/contact" class="footer__link">Contato</a>
       </div>

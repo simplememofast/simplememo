@@ -7,8 +7,8 @@
   <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/devlog/relay-api-design">
     <!-- Google tag (gtag.js) -->
   <script type="text/plain" data-ga4="lang-path-4"></script>
-  <title>Relay API設計：Cloudflare Workers構建郵件傳送基礎 | SimpleMemo 開發日誌</title>
-  <meta name="description" content="不依賴郵箱的OAuth配合的傳送。 關於Cloudflare Workers + Resend API的邊緣計算郵件傳送基礎，解說郵箱地址驗證（6位數程式碼方式）、多層速率限制、不重複傳送相同備忘錄的冪等性的實現。">
+  <title>用 Cloudflare Workers 和 Resend 打造寄信 API｜Relay API 設計</title>
+  <meta name="description" content="不靠信箱 OAuth 授權，用 Cloudflare Workers + Resend API 打造邊緣運算寄信系統。說明收件地址驗證（6 位數驗證碼）、多層速率限制，以及避免同一則備忘錄重複寄出的冪等性實作。">
   <meta name="theme-color" content="#070b14">
 
   <!-- SEO keywords targeting -->
@@ -768,10 +768,10 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <li><a href="/zh-Hant/faq">常見問題</a></li>
         <li><a href="/zh-Hant/about/">關於開發者</a></li>
         <li><a href="/zh-Hant/devlog/">開發日誌</a></li>
-        <li class="nav-cta-mobile"><a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8"><span>下載</span></a></li>
+        <li class="nav-cta-mobile"><a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8"><span>下載</span></a></li>
       </ul>
       <div class="global-nav__actions"><details class="site-languages"><summary aria-label="繁體中文 · 選擇語言"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>繁中</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="zh-Hant" dir="ltr"><p class="site-language-title">選擇語言</p><div class="site-language-grid"><a href="/devlog/relay-api-design" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/devlog/relay-api-design" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/devlog/relay-api-design" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="zh-Hant" aria-current="page"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/ko/devlog/relay-api-design" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/devlog/relay-api-design" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/devlog/relay-api-design" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/devlog/relay-api-design" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/devlog/relay-api-design" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/devlog/relay-api-design" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details>
-        <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="global-nav__cta">下載</a>
+        <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="global-nav__cta">下載</a>
         <button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="選單"><span>選單</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button>
       </div>
     </div>
@@ -783,7 +783,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <!-- Content -->
   <main class="page-content">
     <div class="container">
-      <h1 class="page-content__title sd-title"> <span>Relay API設計：用Cloudflare Workers構建郵件傳送基礎</span> </h1>
+      <h1 class="page-content__title sd-title"> <span>Relay API 設計：用 Cloudflare Workers 打造寄信系統</span> </h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">本頁面由日文原文機器翻譯而成。 <a href="/devlog/relay-api-design" hreflang="ja">閱讀日文原文</a></p>
 
 
@@ -792,13 +792,13 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="article-meta">2026年2月13日 公開</p>
         <div class="page-content__body">
 
-          <h2 id="reading-01">1。 為什麼沒有使用外部郵件提供商的API</h2>
+          <h2 id="reading-01">1. 為什麼不用外部郵件供應商的 API？</h2>
           <p>製作透過電子郵件傳送備忘錄的應用程式時，首先想到的是大型郵件提供商的傳送API。 但是，對於個人開發者來說，Google OAuth審查的門檻非常高。</p>
           <p>Google OAuth未透過審查的應用程式會顯示“此應用程式未在Google上確認”的警告畫面。 對於備忘錄應用程式來說，這個警告是致命的。 使用者將自己的想法和個人資訊作為備忘錄傳送。 如果第一次體驗顯示“未經驗證”，誰會信任這個應用程式呢？</p>
           <p>Google OAuth審查的申請過程，對於個人開發者來說是一條艱難的道路。 隱私政策的準備、範圍的正當性說明、安全評估——對於大公司的團隊來說，對於一個人開發的應用程式來說，為了郵件傳送這一單一功能而支付的成本太大了。</p>
           <p>需要的是，沒有OAuth審查的複雜性，在不損害使用者信任的情況下可以傳送郵件的解決方案。 答案是自己的Relay API。</p>
 
-          <h2 id="reading-02">2。 Cloudflare Workers + Resend API架構</h2>
+          <h2 id="reading-02">2. Cloudflare Workers + Resend API 架構</h2>
           <p>Relay API的架構既簡單又堅固。 收到來自iOS應用程式的請求，轉播到郵件傳送服務——這是專門設計。</p>
 
           <div class="arch-diagram" tabindex="0">
@@ -815,7 +815,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p><strong>Resend API</strong>是現代郵件傳送服務。 SPF/DKIM/DMARC易於設定，可以從TypeScript輕鬆呼叫。</p>
           <p>在費用方面，Cloudflare Workers的免費計劃可以使用到1日100000請求，Resend的免費計劃可以使用1日100通·月3,000通（2026年10月時點各公司的收費頁面）。 從小開始，根據傳送量轉為收費方案的構成。</p>
 
-          <h2 id="reading-03">3。 郵箱地址驗證（6數字程式碼方式）</h2>
+          <h2 id="reading-03">3. 電子郵件地址驗證（6 位數驗證碼）</h2>
           <p>Relay API只向已驗證的郵箱地址傳送備忘錄。 這是防止濫用的最基本的防禦層。</p>
           <p>在開始傳送備忘錄之前，需要驗證傳送地址的郵箱地址。</p>
           <ul>
@@ -827,7 +827,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>透過這個機制，防止擅自向他人的郵箱傳送備忘錄。 驗證碼會傳送到該地址的收件箱，所以看不到收件箱的人，無法確認該地址作為傳送地址。</p>
           <p>每個郵箱地址只驗證一次。 一旦驗證完成，以後無需輸入程式碼就可以繼續傳送備忘錄。</p>
 
-          <h2 id="reading-04">4。 多層速率限制的實施</h2>
+          <h2 id="reading-04">4. 多層速率限制的實作</h2>
           <p>為了防止郵件傳送API的濫用，在多個層中實施了速率限制。</p>
 
 <pre tabindex="0"><code><span class="code-keyword">const</span> <span class="code-type">RATE_LIMITS</span> = {
@@ -863,7 +863,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
           <p>計數器儲存在Cloudflare KV中，每個時間視窗都會重置。 在透過正常的傳送的同時，抑制了不正當的大量訪問。</p>
 
-          <h2 id="reading-05">5。 冪等性：為了不重複傳送相同的備忘錄而設計</h2>
+          <h2 id="reading-05">5. 冪等性：避免同一則備忘錄重複寄出的設計</h2>
           <p>網路通訊必然存在不確定性。 從按下傳送按鈕到回覆之間，通訊可能會中斷。 應用程式判斷為超時，嘗試重新傳送，但實際上第一個請求已經到達了伺服器——這是常見的場景。</p>
           <p>在這個場景中，用冪等性（idempotency）來準備。</p>
           <ul>
@@ -874,7 +874,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           </ul>
           <p>透過這種設計，即使網路不穩定而發生重試，在24時間內也不會重複傳送相同的備忘錄（Resend記住按鍵的期間）。 因為無法分辨之後的重新傳送，所以在此期間可以停止重複。</p>
 
-          <h2 id="reading-06">6。 邊緣計算的優點</h2>
+          <h2 id="reading-06">6. 邊緣運算的優點</h2>
           <p>採用Cloudflare Workers作為郵件傳送基礎的最大原因在於邊緣計算的本質優勢。</p>
 
           <div class="info-card">
@@ -899,7 +899,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
           <div class="cta-box">
             <p>在此技術基礎上構建的“SimpleMemo”，請一定要試試。</p>
-            <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="mid" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" target="_blank" rel="noopener noreferrer">在App Store下載</a>
+            <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" target="_blank" rel="noopener noreferrer">在App Store下載</a>
           </div>
 
         </div>
@@ -929,7 +929,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       <!-- Cross Links -->
       <div>
         <div class="cross-links">
-          <h2 id="reading-08" data-ce-number="08">相關報道</h2>
+          <h2 id="reading-08" data-ce-number="08">相關文章</h2>
           <div class="cross-links__grid">
             <a href="/zh-Hant/devlog/day1" class="cross-links__item">
               <div class="cross-links__item-title">【Day1】Captio太喜歡了，想再做一次“那個體驗”</div>
@@ -979,12 +979,12 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">
   <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;"> <span>相關內容</span> </h3>
   <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
-    <li><a href="/zh-Hant/blog/ios26-speechanalyzer-custom-vocabulary" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS 26 語音分析器自定義詞彙：使用正確的轉錄器</a></li>
-    <li><a href="/zh-Hant/blog/ios26-speechanalyzer-live-mic" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS 26 SpeechAnalyzer Live Mic：設定、結果和故障排除</a></li>
-    <li><a href="/zh-Hant/blog/foundation-models-choose-not-write" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">實踐中的基礎模型：讓模型選擇，而不是寫</a></li>
-    <li><a href="/zh-Hant/blog/engineer-code-snippets" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">工程師的程式碼片段筆記管理</a></li>
+    <li><a href="/zh-Hant/blog/ios26-speechanalyzer-custom-vocabulary" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS 26 SpeechAnalyzer 自訂詞彙</a></li>
+    <li><a href="/zh-Hant/blog/ios26-speechanalyzer-live-mic" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS 26 SpeechAnalyzer 麥克風即時轉文字</a></li>
+    <li><a href="/zh-Hant/blog/foundation-models-choose-not-write" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Apple Foundation Models 實作</a></li>
+    <li><a href="/zh-Hant/blog/engineer-code-snippets" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">工程師如何管理程式碼片段？儲存、標籤、搜尋與團隊共用</a></li>
     <li><a href="/zh-Hant/glossary/aes-gcm/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">AES-GCM 加密是什麼？驗證標籤的作用與 AES-CBC 的差異</a></li>
-    <li><a href="/zh-Hant/blog/fastest-memo-app-benchmark" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">最快的備忘錄軟體是哪一個？ 啟動速度基準2026</a></li>
+    <li><a href="/zh-Hant/blog/fastest-memo-app-benchmark" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">哪款筆記 App 啟動最快？iPhone 實測 8 款多久能開始輸入</a></li>
   </ul>
 </section>
 </main>
@@ -1012,7 +1012,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="footer__col-title">支援</p>
         <a href="/zh-Hant/roadmap/" class="footer__link">公開路線圖</a>
         <a href="/zh-Hant/about/" class="footer__link">關於開發者</a>
-        <a href="/zh-Hant/terms" class="footer__link"><span>使用規則</span> </a>
+        <a href="/zh-Hant/terms" class="footer__link"><span>使用條款</span> </a>
         <a href="/zh-Hant/privacy" class="footer__link">隱私</a>
         <a href="/zh-Hant/contact" class="footer__link">聯絡我們</a>
       </div>
