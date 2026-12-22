@@ -34,7 +34,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
           package-manager-cache: false
 
       - name: Web and CI security boundaries
@@ -1029,7 +1029,7 @@ jobs:
       - name: Viewport renderer pool browser integration
         timeout-minutes: 60
         run: |
-          npm i --no-save playwright-core
+          npm i --no-save --ignore-scripts playwright-core@1.66.1
           node --test scripts/viewport-pool-browser.test.mjs
 
       # 【性質テスト】ドリルは26の**具体例**を固定する。ここは**書かなかった
@@ -1590,7 +1590,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
           package-manager-cache: false
 
       - name: Static translation safeguards fire (self-test)
@@ -1609,7 +1609,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
           package-manager-cache: false
 
       - name: Shared chrome rules fire (self-test)
@@ -1634,7 +1634,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
           package-manager-cache: false
 
       - name: Generators still run, artifacts not stale
@@ -1653,7 +1653,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
           package-manager-cache: false
 
       - name: Autonomous Company source boundaries and recovery
@@ -1688,7 +1688,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
           package-manager-cache: false
 
       - name: IndexNow notification (on main push only)
@@ -1710,7 +1710,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
       - name: Claude observation health
         id: claude_health
         if: always() && github.event_name != 'pull_request'

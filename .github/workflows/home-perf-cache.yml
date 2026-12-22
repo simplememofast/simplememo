@@ -36,7 +36,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
           package-manager-cache: false
       # A push run measures production only after this exact commit is live there.
       # Production deployments come from the Cloudflare Workers and Pages app (id 85455)
@@ -70,7 +70,7 @@ jobs:
       - name: Install pinned browser client
         run: |
           mkdir -p "$RUNNER_TEMP/cache-results"
-          npm install --prefix "$RUNNER_TEMP/perf-tools" --no-save playwright@1.55.0
+          npm install --prefix "$RUNNER_TEMP/perf-tools" --no-save --ignore-scripts playwright@1.55.0
       # One delayed retry for the same reason. A real regression fails both attempts.
       # A step timeout is recorded as a failure, which Cron Health reports.
       - name: Verify production response bodies and cache policies

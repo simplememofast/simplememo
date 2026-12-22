@@ -32,6 +32,11 @@ CI全体の成功を意味しない。対象の一覧は `--list`、
 **ページを直した後の作り直しは `python3 scripts/site_build.py --write`**（`--plan` で下見）。
 変えた物から、要る生成器だけを正しい順に回す。順番の表は、このファイルの `STEPS` だけに置く。
 
+**CI の Node を上げるときは `.github/node-version` の1行**。ワークフローはこのファイルを読む。
+別に数字を持つのは3つだけ: `autopilot-act.yml` と `obsidian-autopilot.yml`（触ると運転台帳の当日の行が
+要るので、その行がある PR で直す）、`perf/lighthouse_runtime.cjs`（計測の環境を固定する写し。試験と一緒に直す）。
+決まりは `ci-security.test.mjs` が見張る。
+
 隣接する `simplememo-api` / `simplememo-ios` がある場合、検査はその作業ツリーを
 参照する。古い checkout は根拠ファイルの欠落や収益データの旧形式を持つため、
 先に検証用の3リポジトリを最新の main に揃える。作業中の変更がある場合は、
