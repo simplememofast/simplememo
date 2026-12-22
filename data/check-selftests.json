@@ -619,7 +619,7 @@
       "script": "scripts/check-script-tags.mjs",
       "state": "demonstrated",
       "at": "2026-08-26",
-      "broke": "閉じ忘れた <script>（2026-08-13 に本番へ出た形）／属性つき開始タグ／</script > の空白ゆらぎ を落とし、createElement(\"script\") には当たらないことも固定"
+      "broke": "閉じ忘れた <script>（2026-08-13 に本番へ出た形）／属性つき開始タグ／</script > の空白ゆらぎ を落とし、createElement(\"script\") には当たらないことも固定 [2026-12-22 追記] 行番号を続きから数える形へ変えたときに、指摘の行番号そのものを固定した（コメントと script の中の改行、CRLF）。隔離コピーで4通り壊し、どれも --selftest が exit 1: (1) 1行目を0にする (2) 最初の改行しか数えない (3) コメントを空白へ潰した後の文字列で数える (4) 開始タグの行に閉じタグの行を出す。無変更のコピーは exit 0。"
     },
     {
       "script": "scripts/check-secret-shapes.mjs",
