@@ -42,7 +42,9 @@ async function measure(browser, origin, output, width, height, reducedMotion) {
     const response = await page.goto(origin + '/obsidian/', { waitUntil: 'domcontentloaded', timeout: 30000 });
     assert.equal(response.status(), 200);
     assert.equal(page.url(), origin + '/obsidian/');
-    assert.equal(await page.locator('.lpr-hero-h').evaluate(heading => getComputedStyle(heading).animationName), 'none');
+    // The heading is the LCP element: it may rise into place, but never start transparent.
+    assert.deepEqual(await page.locator('.lpr-hero-h').evaluate(heading => [getComputedStyle(heading).opacity,
+      heading.getAnimations().some(a => a.effect.getKeyframes().some(k => 'opacity' in k))]), ['1', false]);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForFunction(() => document.querySelector('.lpr-hero')
       .getAnimations({ subtree: true }).every(a => a.playState === 'finished'));
