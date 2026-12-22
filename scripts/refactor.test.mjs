@@ -76,6 +76,32 @@ test('CLAUDE.md stays within 16 KB, keeps the headings other files cite and link
   assert.deepEqual(paths.filter((rel) => !fs.existsSync(path.join(ROOT, rel))), []);
 });
 
+// docs/SECURITY_PROMISES.md says where each promise is kept and what guards it. A moved or renamed file
+// would leave the next editor unable to find the guard, so the table is checked against the code.
+test('SECURITY_PROMISES.md points at real files and names, and only at guards that CI runs', () => {
+  const text = read('docs/SECURITY_PROMISES.md');
+  // What SEO Validation runs: the scripts it names, and the test files those import.
+  const named = [...read('.github/workflows/seo-check.yml').matchAll(/scripts\/[\w./-]+\.m?js/g)].map((m) => m[0]);
+  const imported = named.filter((file) => file.endsWith('.test.mjs'))
+    .flatMap((file) => [...read(file).matchAll(/^import '\.\/([\w.-]+)';/gm)].map((m) => 'scripts/' + m[1]));
+  const ci = new Set([...named, ...imported]);
+  const rows = text.split('\n').filter((line) => line.startsWith('| ') && !line.startsWith('| 約束')).map((line) => line.slice(2, -2).split(' | '));
+  assert.ok(rows.length >= 14, 'the table was read');
+  const links = (cell) => [...cell.matchAll(/\[[^\]]+\]\((\.\.\/[^)#]+)\)(?: の `([^`]+)`(?: と `([^`]+)`)?)?/g)]
+    .map(([, target, ...names]) => ({ file: path.posix.join('docs', target), names: names.filter(Boolean) }));
+  for (const row of rows) {
+    assert.equal(row.length, 3, row[0]);
+    const guards = links(row[2]);
+    assert.ok(guards.length > 0, `${row[0]}: 見張りが無い`);
+    for (const { file } of guards) assert.ok(ci.has(file), `${file}: SEO Validation で回っていない`);
+    for (const { file, names } of [...links(row[1]), ...guards]) {
+      assert.ok(fs.existsSync(path.join(ROOT, file)), `${file} が無い。移した先に直す`);
+      for (const name of names) assert.ok(read(file).includes(name), `${file} に ${name} が無い`);
+    }
+  }
+  assert.equal(fs.readlinkSync(path.join(ROOT, 'AGENTS.md')), 'CLAUDE.md', 'AGENTS.md is a link, not a copy');
+});
+
 test('empty input does not produce checks', () => {
   for (const input of [null, undefined, '', '# node scripts/a.mjs']) {
     assert.deepEqual(extractCommands(input), []);

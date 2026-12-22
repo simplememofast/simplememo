@@ -13,6 +13,7 @@
 | CI がいつ起動し、どのジョブに分かれるか | [seo-validation-triggers.md](seo-validation-triggers.md) |
 | 運用のファイルを触る PR で、何の鮮度まで公開条件になるか | [routine-ci-scope.md](routine-ci-scope.md) |
 | AI の開発・運用にお金を使う作業の前 | [cost-delegation.md](cost-delegation.md) |
+| 配る物・計測のタグ・鍵・ワークフローの守りを変える前 | [SECURITY_PROMISES.md](SECURITY_PROMISES.md) |
 | 計測と実験の台帳（`growth/`） | [growth/README.md](../growth/README.md) |
 | 記事を作る自律運転（Autopilot）の手順と停止条件 | [obsidian/AUTOPILOT_RUNBOOK.md](obsidian/AUTOPILOT_RUNBOOK.md)、[codex-autopilot-execution.md](codex-autopilot-execution.md) |
 | 日次の計測と判断（Company OS）の運転 | [autonomy/OPERATING_RUNBOOK.md](autonomy/OPERATING_RUNBOOK.md) |
