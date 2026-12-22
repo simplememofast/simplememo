@@ -56,6 +56,9 @@ CI全体の成功を意味しない。対象の一覧は `--list`、
 - `autopilot-gate.mjs` … ゲート判断の純関数核。5本の検査が import
 - `pr-hero-layout.mjs` … check-pr-hero が import
 - `i18n_config.py` … generate_sitemap.py / normalize_i18n_head.py が import
+- `site_build_lib/` … 公開ページを作る Python の道具が共有する部品（CSS の読み取り、タグの位置、`?v=` の
+  付け方、どのページに CSS をどの形で配るか）。同じ計算を道具ごとに書かず、ここへ足す。
+  自己テストは `site_build.py --selftest` が一緒に回す
 - `indexnow_content_changes.py` … indexnow-notify.js がパスで呼ぶ比較器（**名前を変えない**）。
   変更 .html のうち内容が変わったものを、sitemap_lastmod.py の content_signature で選ぶ。
   自己テストは indexnow-notify.js の `--selftest` が中から回す
