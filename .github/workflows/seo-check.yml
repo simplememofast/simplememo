@@ -279,6 +279,13 @@ jobs:
       - name: Script tags are closed
         run: node scripts/check-script-tags.mjs
 
+      # ページに直接書いたスクリプトと onclick などの属性は、台帳に載っている種類だけを通す。
+      # 増えたら1つずつ読んでから `--write` で載せる（data/inline-scripts.json）。
+      - name: Inline scripts are the ones we know
+        run: |
+          node scripts/check-inline-scripts.mjs --selftest
+          node scripts/check-inline-scripts.mjs --check
+
       # 上の検査が見ているのは**症状**（コメントの入れ子・迷子の `-->`・閉じていない
       # タグ）で、それを出した**原因**の側は 2026-09-03 まで無検査だった ——
       # inject_faq_schema.py は CI に配線されておらず、`--check` も `--selftest` も

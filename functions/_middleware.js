@@ -128,6 +128,7 @@ const UNSERVED_DATA = new Set([
   "guard-shapes.json",
   "ingest-recovery.json",
   "injection-surface.json",
+  "inline-scripts.json",
   "kpi-definitions.json",
   "link-gate-deferrals.json",
   "model-eval-set.json",
