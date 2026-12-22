@@ -64,12 +64,13 @@ awesome系リストのPR本文・外部サービスのプロフィール欄な�
 
 - Cloudflare Pagesでホスティング (https://simplememofast.com)
 - **mainブランチへのpushで自動デプロイ**される
-- `claude/`ブランチのPRは、**SEO Validation が成功したときだけ**自動マージされる
+- `claude/`・`Codex/` ブランチのPRは、**SEO Validation が成功したときだけ**自動マージされる
 
 ## Workflow
 
-1. `claude/`プレフィックスのブランチで作業する
-2. 変更をコミットしてpushする
+1. `claude/`プレフィックス（Codex は `Codex/`）のブランチで作業する
+2. ページ・訳・共有の CSS / JS・共有の枠を変えたら `python3 scripts/site_build.py --write`。要る生成器だけを
+   正しい順に回して確かめる（`--plan` で下見）。順番はこのファイルの `STEPS` だけにある。変更をコミットしてpushする
 3. PRを作成する
 4. SEO Validation が通ると auto-merge がマージする
 5. Cloudflare Pagesが自動でデプロイする
@@ -204,4 +205,4 @@ On a phone this removes 5–9 render-blocking requests (see the conversion PR fo
   `page_css_inline.py --write` converts them.
 - A class built at run time from a prefix (`'status--' + kind`) is kept when the
   prefix appears in the page or its scripts. Any other run-time name needs to be
-  spelled out in the script or added to `DYNAMIC` in `scripts/page_css_inline.py`.
+  spelled out in the script or added to `DYNAMIC` in `scripts/site_build_lib/css_text.py`.
