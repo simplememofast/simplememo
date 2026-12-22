@@ -560,6 +560,7 @@ body{overflow-x:clip}
       .lpr-hero-h:lang(ja)>span:first-child{line-height:1.25!important;margin-bottom:3px!important}
     }
     @media (prefers-reduced-motion:no-preference){
+      .lpr-hero-h{animation:rise .65s cubic-bezier(.22,1,.36,1) both}
       .lpr-wave{animation:ripple 2.5s ease-in-out both}
       .lpr-phone-stage .lpr-phone{animation:lift .85s cubic-bezier(.22,1,.36,1) both}
       .lpr-typed{animation:dictate 1.05s .6s steps(11) backwards}
@@ -569,6 +570,7 @@ body{overflow-x:clip}
       .lpr :is(.lpr-flow-card,.lpr-setup-step,.lpr-review,.lpr-price-card).in{animation:arrive .48s ease-out}
     }
     @keyframes arrive{from{opacity:0;transform:translateY(16px)}}
+    @keyframes rise{from{transform:translateY(16px)}}
     @keyframes ripple{from{opacity:0;transform:scaleY(.3)}50%{transform:scaleY(1.2) rotate(-5deg)}}
     @keyframes lift{from{opacity:0;transform:translateY(28px) rotateZ(2deg)}}
     @keyframes dictate{from{width:0}to{width:11em}}
