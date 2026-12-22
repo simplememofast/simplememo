@@ -36,7 +36,7 @@ Derivatives use the existing `purge_unused` rules, with tokens collected from
 canonical HTML plus local scripts and the explicit dynamic tokens in
 `search_css_profiles.py`. Source with escapes/at-import/closing-style syntax
 and site-chrome.css is not selector-pruned. Voice-input derivatives are
-unminified selector selections. The other four profiles additionally use
+unminified selector selections. The other three profiles additionally use
 CSSO 5.0.5, `minify(selection, {restructure: false}).css`.
 Any new browser state introduced by a script needs the same visual review as new
 markup. All referenced CSS URLs are absolute/root-relative, fragment or data
@@ -44,8 +44,8 @@ URLs; CSS order and font hint behavior are unchanged.
 
 The manifest pins source, selector selection and final derivative SHA-256.
 The delivered CSS filename is content-addressed. Inline recipes use
-checked-in CSS data (including the reviewed sections for the pricing and
-free-app comparison pages), inserted at the exact positions of the original links,
+checked-in CSS data (including the reviewed sections for the pricing
+page), inserted at the exact positions of the original links,
 without introducing requests. The viewport guard checks an active exact
 variant in the specified route and recomputes the asset and source digests.
 

@@ -1,4 +1,4 @@
-"""Reviewed stylesheet delivery variants for five specific search pages.
+"""Reviewed stylesheet delivery variants for four specific search pages.
 
 Canonical generators see the original link tags and run their normal checks.
 Only final delivery chooses the reviewed variant at the same cascade position.
