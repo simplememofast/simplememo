@@ -55,10 +55,6 @@ EXAMPLES = {
         '短いメモを1つのファイルに時系列で残す例',
         'Preview a timeline of short notes in one Markdown file',
     ),
-    'obsidian/import/index.html': (
-        '移行後の保管庫に新しい一行を追記する例',
-        'See how a new line fits into your vault after import',
-    ),
     'obsidian/publish/index.html': (
         '公開前のアイデアを手元のノートに残す例',
         'Preview a draft note before publishing',
@@ -124,8 +120,7 @@ ARTICLE_EXAMPLES = {
         'Compare destinations for a new note in Obsidian',
     ),
     'obsidian/shortcuts-not-working/index.html': (
-        'capture-section-2', 'reading-02',
-        'ショートカットを使わずObsidianに残す例',
+        None, 'reading-02', None,
         'Preview a note saved to Obsidian without Shortcuts',
     ),
     'obsidian/daily-note/index.html': (
@@ -133,8 +128,7 @@ ARTICLE_EXAMPLES = {
         'See two days of dictation in separate daily notes',
     ),
     'obsidian/apple-watch-not-working/index.html': (
-        'heading-workarounds', 'reading-03',
-        'iPhoneで音声入力したメモの保存先を見る',
+        None, 'reading-03', None,
         'See where an iPhone voice note lands in Obsidian',
     ),
     'blog/line-keep-alternative.html': (

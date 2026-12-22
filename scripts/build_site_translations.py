@@ -49,7 +49,7 @@ from site_translation_references import (
     CONSTANTS, OG_LOCALES, SITE, map_css_urls, map_reference, map_srcset, map_style_element, noindex_head,
 )
 from site_translation_images import (
-    apply_template_webp, compact_reviewed_inline_css, strip_template_webp, uses_lossless_webp,
+    apply_template_webp, strip_template_webp, uses_lossless_webp,
 )
 from site_translation_notice import add_machine_translation_note
 from site_translation_runtime import runtime_can_defer
@@ -174,7 +174,7 @@ def translate_document(group, locale, catalog, routes, script_paths=None, dynami
     source = sync_page_design.transform(sync_shared_chrome.transform(source, page.file), page.file)
     source = list_languages(page, source)
     # After link localization, so the note keeps pointing at the original.
-    source = add_machine_translation_note(source, group, locale)
+    source = add_machine_translation_note(source, group, locale, original)
     if needs_runtime:
         source = load_runtime(page, source)
     source = localize_copyright(page, source)
@@ -408,7 +408,7 @@ def deliver(source, file):
     # Wrap screenshots first: first-paint CSS is keyed to the page's final tag names.
     pictured = apply_template_webp(normalize_search_css(source, file), file)
     rendered = apply_search_css(apply_editorial_links(pictured, file), file)
-    return apply_template_webp(compact_reviewed_inline_css(rendered, file), file)
+    return apply_template_webp(rendered, file)
 
 
 @lru_cache(maxsize=None)

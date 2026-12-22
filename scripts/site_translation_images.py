@@ -1,32 +1,8 @@
 """Lighter files that a finished page uses in place of the originals.
 
-Screenshots get a WebP copy (the PNG stays as the fallback <img>), and one
-generated page gets a compact copy of its own CSS. A person reviewed each pair.
+Screenshots get a WebP copy (the PNG stays as the fallback <img>). A person reviewed each pair.
 """
-import hashlib
 import re
-from localization_registry import ROOT
-from site_translation_units import Parser, all_nodes
-
-
-def compact_reviewed_inline_css(source, file):
-    """Keep the verified CSS-only optimization for this generated page."""
-    if file != 'zh/obsidian/shortcuts-not-working/index.html':
-        return source
-    expected_source = 'a036d6ca30fd04f9bdbf7ce2f98495d37253a0cbeefcc480707de2b4d94bdffd'
-    expected_compact = '396fc641e4c508a2443501c9a77ba49f5c00861076d98a7c93f28eed4bdb68a3'
-    blocks = [
-        node for node in all_nodes(Parser(source).root)
-        if node.tag == 'style'
-        and hashlib.sha256(source[node.inner:node.end].encode()).hexdigest() == expected_source
-    ]
-    if len(blocks) != 1:
-        raise ValueError(f'{file}: source CSS changed; review the compact stylesheet')
-    compact = (ROOT / 'scripts/perf/shortcuts-zh-inline-396fc641e4c5.css').read_text()
-    if hashlib.sha256(compact.encode()).hexdigest() != expected_compact or '</style' in compact.lower():
-        raise ValueError(f'{file}: compact stylesheet does not match the reviewed content')
-    node = blocks[0]
-    return source[:node.inner] + compact + source[node.end:]
 
 
 TEMPLATE_PNG = '/assets/img/obsidian-templates/01-daily-note-reopened.png'

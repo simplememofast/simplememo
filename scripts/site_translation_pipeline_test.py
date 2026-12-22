@@ -877,6 +877,21 @@ class TranslationPipelineTests(unittest.TestCase):
         english_source = dict(group, source='en/blog/example.html', sourceLocale='en', existing={'en': 'en/blog/example.html'})
         self.assertIn('hreflang="en">Leer el original en inglés</a>', add_machine_translation_note(page, english_source, 'es'))
 
+    def test_pages_about_the_apps_voice_input_name_the_languages_it_lacks(self):
+        from site_translation_notice import add_machine_translation_note
+        group = {'source': 'blog/example.html', 'sourceLocale': 'ja', 'existing': {'ja': 'blog/example.html'},
+                 'pages': {'ja': 'blog/example.html', 'tr': 'tr/blog/example.html'}}
+        page = '<html><body><main><h1>T</h1><p>x</p></main></body></html>'
+        about_voice = '<main><h1>題</h1><p>シンプルメモの<b>音声入力</b>で残します。</p></main>'
+        apart = '<main><p>シンプルメモは無料で試せます。</p><p>音声入力は標準のメモでも使えます。</p></main>'
+        in_navigation = '<nav><ul><li>シンプルメモの音声入力</li></ul></nav><main><p>題</p></main>'
+        for locale, sentence in (('tr', 'Türkçeyi tanımıyor'), ('id', 'belum mengenali bahasa Indonesia'), ('ar', 'لا يتعرّف على العربية')):
+            self.assertIn(sentence, add_machine_translation_note(page, group, locale, about_voice))
+            for other in (apart, in_navigation, ''):
+                self.assertNotIn(sentence, add_machine_translation_note(page, group, locale, other))
+        for locale in ('ko', 'zh-Hant', 'zh-Hans', 'es', 'pt-BR'):
+            self.assertNotIn('<br>', add_machine_translation_note(page, group, locale, about_voice))
+
     def test_noindex_editorial_results_are_excluded_in_all_inherited_locales(self):
         from localization_registry import indexed
         group = next(g for g in build.groups() if g['source'] == 'obsidian/uri-scheme/results/index.html')

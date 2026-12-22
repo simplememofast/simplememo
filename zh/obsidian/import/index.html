@@ -1,33 +1,29 @@
-<!doctype html><html lang="zh-Hans"><head>
-<script defer src="/js/i18n/zh-Hans/messages.9d6dba1b7323.js"></script>
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preload" as="image" imagesrcset="/assets/img/obsidian-import/notion-reopen-860q-160bc996660e.webp 860w, /assets/img/obsidian-import/notion-reopen-9b991381679c.webp 1720w" imagesizes="(max-width: 767px) calc(100vw - 62px), 501px" type="image/webp" fetchpriority="high" data-critical-css-hero="">
-  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
-  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/import/">
   <script type="text/plain" data-ga4="lang-path-4"></script>
-  <title>从 Notion、Evernote 迁移到 Obsidian｜Importer 插件导入实测</title>
-  <meta name="description" content="Importer 3.1.9 实测（Obsidian Linux 版）：Notion HTML ZIP 得 4 篇笔记、5 图，Evernote ENEX 得 3 篇；Apple Notes 需 macOS，另列未验证项。">
+  <title>Notion、Evernote 迁到 Obsidian｜含 OneNote、Google Keep</title>
+  <meta name="description" content="把 Notion、Evernote、OneNote、Google Keep 的笔记迁到 Obsidian：各应用导出方法、保留和丢失的内容、报错处理。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="theme-color" content="#070b14">
-
-  <!-- OGP -->
-  <meta property="og:title" content="Obsidian的过渡指南 — 从Notion/Evernote/Apple Notes开始 | SimpleMemo">
-  <meta property="og:description" content="Importer 3.1.9 实测（Obsidian Linux 版）：Notion HTML ZIP 得 4 篇笔记、5 图，Evernote ENEX 得 3 篇；Apple Notes 需 macOS，另列未验证项。">
+  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/import/">
   <meta property="og:type" content="article">
-  <meta property="article:published_time" content="2026-10-01T08:07:09+09:00">
+  <meta property="og:title" content="Notion、Evernote 迁到 Obsidian｜含 OneNote、Google Keep">
+  <meta property="og:description" content="把 Notion、Evernote、OneNote、Google Keep 的笔记迁到 Obsidian：各应用导出方法、保留和丢失的内容、报错处理。">
   <meta property="og:url" content="https://simplememofast.com/zh/obsidian/import/">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="Simple Memo - for Obsidian">
   <meta property="og:image" content="https://simplememofast.com/assets/img/og/obsidian-import.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:site_name" content="Simple Memo - for Obsidian">
-  <meta property="og:locale" content="zh_CN">
-
-  <!-- Twitter Card -->
+  <meta property="article:published_time" content="2026-10-01T00:00:00+09:00">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:site" content="@simplememofast">
-  <meta name="twitter:title" content="Obsidian的过渡指南 — 从Notion/Evernote/Apple Notes开始 | SimpleMemo">
-  <meta name="twitter:description" content="Importer 3.1.9 实测（Obsidian Linux 版）：Notion HTML ZIP 得 4 篇笔记、5 图，Evernote ENEX 得 3 篇；Apple Notes 需 macOS，另列未验证项。">
+  <meta name="twitter:title" content="Notion、Evernote 迁到 Obsidian｜含 OneNote、Google Keep">
+  <meta name="twitter:description" content="把 Notion、Evernote、OneNote、Google Keep 的笔记迁到 Obsidian：各应用导出方法、保留和丢失的内容、报错处理。">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-import.png">
+  <link rel="icon" href="/favicon.ico">
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
   <link rel="canonical" href="https://simplememofast.com/zh/obsidian/import/">
   <link rel="alternate" hreflang="ja" href="https://simplememofast.com/obsidian/import/">
@@ -41,408 +37,112 @@
   <link rel="alternate" hreflang="ar" href="https://simplememofast.com/ar/obsidian/import/">
   <link rel="alternate" hreflang="tr" href="https://simplememofast.com/tr/obsidian/import/">
   <link rel="alternate" hreflang="x-default" href="https://simplememofast.com/obsidian/import/">
-  <!-- Favicon -->
-  <link rel="icon" href="/favicon.ico">
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
-  <link rel="manifest" href="/assets/favicon/site.webmanifest">
-
-  <!-- JSON-LD: BreadcrumbList -->
-  
-
-  <!-- JSON-LD: Article -->
-  
-
-  <!-- JSON-LD: FAQPage -->
-
-  <!-- JSON-LD: WebPage with Speakable -->
-  
-  <style data-critical-css="style.min.css">
-:root{color-scheme:dark;--bg:#070b14;--bg-secondary:#0a1020;--surface:rgba(148,178,255,0.05);--surface-elevated:rgba(155,185,255,0.08);--surface-raised:#121a2e;--border:rgba(148,178,230,0.14);--border-highlight:rgba(82,160,255,0.42);--border-strong:rgba(82,160,255,0.65);--text:#f2f6ff;--text-secondary:#dde5f7;--text-muted:#b9c6e2;--text-subtle:#93a2c1;--accent:#4da3ff;--accent-bright:#7cc4ff;--accent-neon:#22d3ee;--accent-violet:#8b7cff;--accent-warm:#f5a623;--glow:rgba(56,140,255,0.25);--glow-strong:rgba(56,140,255,0.45);--glow-neon:rgba(34,211,238,0.28);--grad-brand:linear-gradient(135deg,#22d3ee 0%,#4da3ff 45%,#8b7cff 100%);--grad-brand-soft:linear-gradient(135deg,rgba(34,211,238,0.18),rgba(77,163,255,0.12),rgba(139,124,255,0.10));--grad-cta:linear-gradient(135deg,#0a84ff 0%,#3b9eff 55%,#7c6cff 100%);--grad-text:linear-gradient(180deg,#ffffff 0%,#c4d6f7 100%);--grad-border:linear-gradient(135deg,rgba(76,196,255,0.55) 0%,rgba(124,108,255,0.32) 50%,rgba(139,124,255,0.22) 100%);--radius-xs:8px;--radius-sm:12px;--radius-md:14px;--radius-lg:18px;--radius-xl:22px;--radius-2xl:28px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;--space-16:64px;--space-20:80px;--space-24:96px;--text-xs:0.75rem;--text-sm:0.875rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.25rem;--text-2xl:1.5rem;--text-3xl:2rem;--text-4xl:2.5rem;--text-display:clamp(2.5rem,8vw,4.5rem);--text-display-sm:clamp(2rem,6vw,3rem);--blur:16px;--blur-strong:28px;--shadow-soft:0 8px 28px rgba(0,0,0,0.35);--shadow-card:0 10px 30px -10px rgba(0,0,0,0.5),0 2px 8px rgba(0,0,0,0.3);--shadow-lift:0 20px 50px -16px rgba(0,0,0,0.6),0 0 36px rgba(56,140,255,0.14);--shadow-glow:0 0 40px var(--glow);--transition:0.25s cubic-bezier(0.4,0,0.2,1);--transition-slow:0.5s cubic-bezier(0.4,0,0.2,1);--ease-out:cubic-bezier(0.22,1,0.36,1)}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Regular-ext.woff2?v=3aa6705943') format('woff2');font-weight:400;font-style:normal;font-display:optional;unicode-range:U+3400-4DBF,U+4E00-4E12,U+4E14-4E21,U+4E23-4E29,U+4E2B-4E33,U+4E35-4E39,U+4E3B-4E47,U+4E49-4E4A,U+4E4C-4E4D,U+4E4F-4E5E,U+4E60-4E65,U+4E67-4E7D,U+4E7F-4E8D,U+4E8F-4EA6,U+4EA8-4EBF,U+4EC1-4EC4,U+4EC6-4ECD,U+4ECF-4EEB,U+4EED-4F39,U+4F3B-4F5F,U+4F61-4F85,U+4F87-5008,U+500A-5010,U+5012-50A7,U+50A9-50B2,U+50B4,U+50B6-50C4,U+50C6-5131,U+5133-5145,U+5147-5166,U+5168-5172,U+5174-51DF,U+51E1-51FA,U+51FC-5263,U+5265-529D,U+529F-52A0,U+52A2-52A7,U+52A9-52DE,U+52E0-5322,U+5324-5338,U+533A-5346,U+5348-5354,U+5356-5383,U+5385,U+5387-53D0,U+53D2-53D7,U+53D9-53E5,U+53E7-53E8,U+53EB-540D,U+540F-5416,U+5418-542E,U+5430-54E9,U+54EB-5505,U+5507-555E,U+5560-55AD,U+55AF-55CD,U+55CF-5641,U+5643-565A,U+565C-56FD,U+56FF-5715,U+5717-5739,U+573B-573F,U+5741-57F8,U+57FA-5903,U+5905-5906,U+5908-590C,U+590E-5938,U+593A-593D,U+593F-5946,U+5948-59BA,U+59BC-5A91,U+5A93-5B77,U+5B79-5B82,U+5B84-5BEA,U+5BEC-5BF7,U+5BF9-5BFE,U+5C00-5C06,U+5C09,U+5C0B-5C6B,U+5C6D-5DF1,U+5DF3-5E2D,U+5E2F-5E6A,U+5E6C-5E75,U+5E77-5E7B,U+5E7D,U+5E7F-5E80,U+5E82-5E93,U+5E95-5EAC,U+5EAE-5EFF,U+5F01-5F26,U+5F28-5F51,U+5F53-5F54,U+5F56-5F6A,U+5F6C-5F9D,U+5F9F-6061,U+6063-609E,U+60A0-60F0,U+60F2-6190,U+6192-61B1,U+61B3-61C1,U+61C3-6215,U+6217-6236,U+6239-62A3,U+62A5-62D2,U+62D4-6376,U+6378-6388,U+638A-642B,U+642D-64D3,U+64D5-6535,U+6537-65BB,U+65BD-65DF,U+65E1-65E5,U+65E7-65F5,U+65F7-662E,U+6630-6659,U+665B-6681,U+6683-66A1,U+66A3-66A5,U+66A7-66AA,U+66AC-6702,U+6704-672C,U+672E-6741,U+6743-6780,U+6782-67AE,U+67B0-67B5,U+67B7-6806,U+6808-6836,U+6838-6862,U+6864-68B0,U+68B2-699B,U+699D-69DA,U+69DC-6A22,U+6A24-6A4A,U+6A4C-6A93,U+6A95-6ABA,U+6ABC-6B3D,U+6B3F-6B64,U+6B67-6B77,U+6B79-6BCE,U+6BD0-6C87,U+6C89-6C91,U+6C93-6CBA,U+6CBC-6DE7,U+6DE9-6E06,U+6E08-6F6F,U+6F71-7074,U+7076-70C7,U+70C9-7205,U+7207-72BF,U+72C1-72D8,U+72DA-7335,U+7337-73AF,U+73B1-740F,U+7411-7519,U+751B-756A,U+756C-7575,U+7577-7655,U+7657-7728,U+772A-7739,U+773B-786D,U+786F-796C,U+796E-79BA,U+79BC-7AD8,U+7ADA-7B13,U+7B15-7B7D,U+7B7F,U+7B81-7C3E,U+7C40-7C63,U+7C65-7C7A,U+7C7C-7C91,U+7C93-7CFF,U+7D01-7D2E,U+7D30-7D54,U+7D56-7D92,U+7D94-7EA5,U+7EA8-7EAE,U+7EB0-7EBE,U+7EC0-7ECE,U+7ED0-7ED2,U+7ED4-7ED8,U+7EDA-7EDB,U+7EDE,U+7EE0-7EE9,U+7EEB-7F50,U+7F52-7F6F,U+7F71-800B,U+800D-8053,U+8055-80AE,U+80B0-8119,U+811B-816F,U+8171-8206,U+8208-8265,U+8267-83EE,U+83F0-8654,U+8656-865E,U+8660-88C1,U+88C3-88DC,U+88DE-88E0,U+88E2-8985,U+8987-89C0,U+89C2-89F7,U+89F9-8A09,U+8A0B-8A86,U+8A88-8A94,U+8A96-8A9F,U+8AA1-8AA9,U+8AAB-8AE5,U+8AE7-8B7F,U+8B81-8B89,U+8B8B-8B92,U+8B94-8BA8,U+8BAA-8BAD,U+8BAF,U+8BB1-8BBD,U+8BBF-8BC3,U+8BC5-8BDC,U+8BDE-8BEC,U+8BEE-8BF3,U+8BF5-8BFA,U+8BFC-8CF3,U+8CF5-8D1E,U+8D20-8D25,U+8D27-8D2C,U+8D2E-8D38,U+8D3A-8D55,U+8D57-8DDE,U+8DE0-8F14,U+8F16-8F37,U+8F39-8F48,U+8F4A-8F65,U+8F67-8F6B,U+8F6D-8F7A,U+8F7C,U+8F7E-8F92,U+8F94-8FA5,U+8FA7-8FBD,U+8FC0-8FC6,U+8FC8-8FD7,U+8FDA,U+8FDD-9008,U+900A-9011,U+9013-9018,U+901A-9037,U+9039-9041,U+9043-9056,U+9058-9079,U+907B-90A2,U+90A4-90AD,U+90AF-90C9,U+90CB-91CB,U+91CD-925A,U+925C-9303,U+9305-94C0,U+94C2-952D,U+952F-95E7,U+95E9-95ED,U+95EF-95F3,U+95F5-9643,U+9645-9684,U+9686-9689,U+968B-968F,U+9691-96A6,U+96A9-96B0,U+96B2-96C6,U+96C8-96DB,U+96DD-96F5,U+96F7-9731,U+9733-9747,U+9749-9801,U+9803-9878,U+987A-9897,U+9899-989C,U+989E-9909,U+990B-9A5E,U+9A60-9AA3,U+9AA5-9AC3,U+9AC5-9AD3,U+9AD5-9B05,U+9B07-9EBB,U+9EBD-9EDD,U+9EDF-9FFF}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Bold-ext.woff2?v=72fd181895') format('woff2');font-weight:500 800;font-style:normal;font-display:optional;unicode-range:U+3400-4DBF,U+4E00-4E12,U+4E14-4E21,U+4E23-4E29,U+4E2B-4E33,U+4E35-4E39,U+4E3B-4E47,U+4E49-4E4A,U+4E4C-4E4D,U+4E4F-4E5E,U+4E60-4E65,U+4E67-4E7D,U+4E7F-4E8D,U+4E8F-4EA6,U+4EA8-4EBF,U+4EC1-4EC4,U+4EC6-4ECD,U+4ECF-4EEB,U+4EED-4F39,U+4F3B-4F5F,U+4F61-4F85,U+4F87-5008,U+500A-5010,U+5012-50A7,U+50A9-50B2,U+50B4,U+50B6-50C4,U+50C6-5131,U+5133-5145,U+5147-5166,U+5168-5172,U+5174-51DF,U+51E1-51FA,U+51FC-5263,U+5265-529D,U+529F-52A0,U+52A2-52A7,U+52A9-52DE,U+52E0-5322,U+5324-5338,U+533A-5346,U+5348-5354,U+5356-5383,U+5385,U+5387-53D0,U+53D2-53D7,U+53D9-53E5,U+53E7-53E8,U+53EB-540D,U+540F-5416,U+5418-542E,U+5430-54E9,U+54EB-5505,U+5507-555E,U+5560-55AD,U+55AF-55CD,U+55CF-5641,U+5643-565A,U+565C-56FD,U+56FF-5715,U+5717-5739,U+573B-573F,U+5741-57F8,U+57FA-5903,U+5905-5906,U+5908-590C,U+590E-5938,U+593A-593D,U+593F-5946,U+5948-59BA,U+59BC-5A91,U+5A93-5B77,U+5B79-5B82,U+5B84-5BEA,U+5BEC-5BF7,U+5BF9-5BFE,U+5C00-5C06,U+5C09,U+5C0B-5C6B,U+5C6D-5DF1,U+5DF3-5E2D,U+5E2F-5E6A,U+5E6C-5E75,U+5E77-5E7B,U+5E7D,U+5E7F-5E80,U+5E82-5E93,U+5E95-5EAC,U+5EAE-5EFF,U+5F01-5F26,U+5F28-5F51,U+5F53-5F54,U+5F56-5F6A,U+5F6C-5F9D,U+5F9F-6061,U+6063-609E,U+60A0-60F0,U+60F2-6190,U+6192-61B1,U+61B3-61C1,U+61C3-6215,U+6217-6236,U+6239-62A3,U+62A5-62D2,U+62D4-6376,U+6378-6388,U+638A-642B,U+642D-64D3,U+64D5-6535,U+6537-65BB,U+65BD-65DF,U+65E1-65E5,U+65E7-65F5,U+65F7-662E,U+6630-6659,U+665B-6681,U+6683-66A1,U+66A3-66A5,U+66A7-66AA,U+66AC-6702,U+6704-672C,U+672E-6741,U+6743-6780,U+6782-67AE,U+67B0-67B5,U+67B7-6806,U+6808-6836,U+6838-6862,U+6864-68B0,U+68B2-699B,U+699D-69DA,U+69DC-6A22,U+6A24-6A4A,U+6A4C-6A93,U+6A95-6ABA,U+6ABC-6B3D,U+6B3F-6B64,U+6B67-6B77,U+6B79-6BCE,U+6BD0-6C87,U+6C89-6C91,U+6C93-6CBA,U+6CBC-6DE7,U+6DE9-6E06,U+6E08-6F6F,U+6F71-7074,U+7076-70C7,U+70C9-7205,U+7207-72BF,U+72C1-72D8,U+72DA-7335,U+7337-73AF,U+73B1-740F,U+7411-7519,U+751B-756A,U+756C-7575,U+7577-7655,U+7657-7728,U+772A-7739,U+773B-786D,U+786F-796C,U+796E-79BA,U+79BC-7AD8,U+7ADA-7B13,U+7B15-7B7D,U+7B7F,U+7B81-7C3E,U+7C40-7C63,U+7C65-7C7A,U+7C7C-7C91,U+7C93-7CFF,U+7D01-7D2E,U+7D30-7D54,U+7D56-7D92,U+7D94-7EA5,U+7EA8-7EAE,U+7EB0-7EBE,U+7EC0-7ECE,U+7ED0-7ED2,U+7ED4-7ED8,U+7EDA-7EDB,U+7EDE,U+7EE0-7EE9,U+7EEB-7F50,U+7F52-7F6F,U+7F71-800B,U+800D-8053,U+8055-80AE,U+80B0-8119,U+811B-816F,U+8171-8206,U+8208-8265,U+8267-83EE,U+83F0-8654,U+8656-865E,U+8660-88C1,U+88C3-88DC,U+88DE-88E0,U+88E2-8985,U+8987-89C0,U+89C2-89F7,U+89F9-8A09,U+8A0B-8A86,U+8A88-8A94,U+8A96-8A9F,U+8AA1-8AA9,U+8AAB-8AE5,U+8AE7-8B7F,U+8B81-8B89,U+8B8B-8B92,U+8B94-8BA8,U+8BAA-8BAD,U+8BAF,U+8BB1-8BBD,U+8BBF-8BC3,U+8BC5-8BDC,U+8BDE-8BEC,U+8BEE-8BF3,U+8BF5-8BFA,U+8BFC-8CF3,U+8CF5-8D1E,U+8D20-8D25,U+8D27-8D2C,U+8D2E-8D38,U+8D3A-8D55,U+8D57-8DDE,U+8DE0-8F14,U+8F16-8F37,U+8F39-8F48,U+8F4A-8F65,U+8F67-8F6B,U+8F6D-8F7A,U+8F7C,U+8F7E-8F92,U+8F94-8FA5,U+8FA7-8FBD,U+8FC0-8FC6,U+8FC8-8FD7,U+8FDA,U+8FDD-9008,U+900A-9011,U+9013-9018,U+901A-9037,U+9039-9041,U+9043-9056,U+9058-9079,U+907B-90A2,U+90A4-90AD,U+90AF-90C9,U+90CB-91CB,U+91CD-925A,U+925C-9303,U+9305-94C0,U+94C2-952D,U+952F-95E7,U+95E9-95ED,U+95EF-95F3,U+95F5-9643,U+9645-9684,U+9686-9689,U+968B-968F,U+9691-96A6,U+96A9-96B0,U+96B2-96C6,U+96C8-96DB,U+96DD-96F5,U+96F7-9731,U+9733-9747,U+9749-9801,U+9803-9878,U+987A-9897,U+9899-989C,U+989E-9909,U+990B-9A5E,U+9A60-9AA3,U+9AA5-9AC3,U+9AC5-9AD3,U+9AD5-9B05,U+9B07-9EBB,U+9EBD-9EDD,U+9EDF-9FFF}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Regular-delta.woff2?v=978e976ab9') format('woff2');font-weight:400;font-style:normal;font-display:optional;unicode-range:U+4E08,U+4E0E,U+4E26,U+4E57,U+4E73,U+4E8C,U+4FEE,U+5199,U+5217,U+5230,U+523B,U+529F,U+52DD,U+534A,U+5375,U+5378,U+53E3,U+53F0,U+53F3,U+542B,U+547D,U+54C1,U+56E0,U+56E3,U+56F2,U+56FA,U+570F,U+57CB,U+57DF,U+5897,U+58F0,U+592B,U+592E,U+5951,U+5B09,U+5B85,U+5BA4,U+5BB3,U+5BDD,U+5BE9,U+5C71,U+5E03,U+5E33,U+5EAB,U+5F79,U+5F80,U+5F8B,U+5F93,U+6052,U+611B,U+6253,U+627F,U+629C,U+62BC,U+62C5,U+6355,U+636E,U+63A1-63A2,U+63B2,U+640D,U+653E,U+65BD,U+65E7,U+6620,U+666E-666F,U+6674,U+673A,U+6761,U+679A,U+67A0,U+67FB,U+6821,U+682A,U+68DA,U+6975,U+697D,U+6A29,U+6B04,U+6B32,U+6B69,U+6BCD,U+6CC1,U+6CE2,U+6D17,U+6DFB,U+6E21,U+6E80,U+7167,U+7248,U+725B,U+72AC,U+7389,U+754C,U+756A,U+75C7,U+767B,U+76E3-76E4,U+76F8,U+771F,U+795E,U+79C1,U+7A0E,U+7A2E,U+7A7A,U+7AF6,U+7B49,U+7BC0,U+7BC4,U+7C21,U+7CBE,U+7D14,U+7D1A,U+7D61,U+7DCF,U+7E3E,U+7E41,U+7FA4,U+805E,U+80B2,U+80CC,U+81F4,U+822C,U+8377,U+8535,U+88C5,U+88CF,U+88FD,U+89E6,U+8A55,U+8A5E,U+8A70,U+8AB0,U+8CAF,U+8CFC,U+8D70,U+8D85,U+8DB3,U+8DEF,U+8EAB,U+8FD1,U+9006,U+9053-9054,U+907F,U+9580,U+964D,U+969C,U+9759,U+97F3,U+9818,U+9996,U+99C5,U+99D0}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Bold-delta.woff2?v=4548bd5607') format('woff2');font-weight:500 800;font-style:normal;font-display:optional;unicode-range:U+4E08,U+4E0E,U+4E26,U+4E57,U+4E73,U+4E8C,U+4FEE,U+5199,U+5217,U+5230,U+523B,U+529F,U+52DD,U+534A,U+5375,U+5378,U+53E3,U+53F0,U+53F3,U+542B,U+547D,U+54C1,U+56E0,U+56E3,U+56F2,U+56FA,U+570F,U+57CB,U+57DF,U+5897,U+58F0,U+592B,U+592E,U+5951,U+5B09,U+5B85,U+5BA4,U+5BB3,U+5BDD,U+5BE9,U+5C71,U+5E03,U+5E33,U+5EAB,U+5F79,U+5F80,U+5F8B,U+5F93,U+6052,U+611B,U+6253,U+627F,U+629C,U+62BC,U+62C5,U+6355,U+636E,U+63A1-63A2,U+63B2,U+640D,U+653E,U+65BD,U+65E7,U+6620,U+666E-666F,U+6674,U+673A,U+6761,U+679A,U+67A0,U+67FB,U+6821,U+682A,U+68DA,U+6975,U+697D,U+6A29,U+6B04,U+6B32,U+6B69,U+6BCD,U+6CC1,U+6CE2,U+6D17,U+6DFB,U+6E21,U+6E80,U+7167,U+7248,U+725B,U+72AC,U+7389,U+754C,U+756A,U+75C7,U+767B,U+76E3-76E4,U+76F8,U+771F,U+795E,U+79C1,U+7A0E,U+7A2E,U+7A7A,U+7AF6,U+7B49,U+7BC0,U+7BC4,U+7C21,U+7CBE,U+7D14,U+7D1A,U+7D61,U+7DCF,U+7E3E,U+7E41,U+7FA4,U+805E,U+80B2,U+80CC,U+81F4,U+822C,U+8377,U+8535,U+88C5,U+88CF,U+88FD,U+89E6,U+8A55,U+8A5E,U+8A70,U+8AB0,U+8CAF,U+8CFC,U+8D70,U+8D85,U+8DB3,U+8DEF,U+8EAB,U+8FD1,U+9006,U+9053-9054,U+907F,U+9580,U+964D,U+969C,U+9759,U+97F3,U+9818,U+9996,U+99C5,U+99D0}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Regular-subset.woff2?v=a4c50a515e') format('woff2');font-weight:400;font-style:normal;font-display:optional}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Bold-subset.woff2?v=7c9688959a') format('woff2');font-weight:500 800;font-style:normal;font-display:optional}
-@font-face{font-family:'Noto Sans JP Fallback';src:local('Hiragino Sans'),local('Hiragino Kaku Gothic ProN'),local('sans-serif');size-adjust:100%;ascent-override:105%;descent-override:25%;line-gap-override:0%}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{font-size:16px;scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}
-*,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important}
-}
-body{font-family:'Noto Sans JP','Noto Sans JP Fallback',-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI','Hiragino Sans','Hiragino Kaku Gothic ProN',sans-serif;background:var(--bg);color:var(--text);font-weight:400;line-height:1.75;word-break:normal;word-break:auto-phrase;line-break:strict;overflow-wrap:break-word;-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto;font-feature-settings:"kern","liga","calt","ss01","palt";text-rendering:optimizeLegibility;min-height:100vh;overflow-x:hidden}
-h1,h2,h3,h4{word-break:normal;word-break:auto-phrase;overflow-wrap:break-word;text-wrap:balance}
-p,li,dd,dt,td,th,figcaption,summary,blockquote{text-wrap:pretty}
-body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 55% 45% at 18% 8%,rgba(40,120,255,0.16) 0%,transparent 55%),radial-gradient(ellipse 45% 40% at 82% 18%,rgba(124,108,255,0.13) 0%,transparent 55%),radial-gradient(ellipse 65% 50% at 48% 55%,rgba(34,211,238,0.05) 0%,transparent 55%),radial-gradient(ellipse 55% 40% at 25% 92%,rgba(60,90,220,0.10) 0%,transparent 55%);z-index:-2;pointer-events:none}
-body::after{content:'';position:fixed;inset:0;background-image:radial-gradient(rgba(170,200,255,0.07) 1px,transparent 1px);background-size:22px 22px;z-index:-1;pointer-events:none;mask-image:radial-gradient(ellipse 80% 60% at 50% 20%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 20%,#000 30%,transparent 80%)}
-:focus-visible{outline:2px solid var(--accent-bright);outline-offset:3px}
-@keyframes fadeInUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes scaleIn{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:scale(1)}}
-@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.container{width:100%;max-width:480px;margin:0 auto;padding:0 20px}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.6;transform:scale(0.85)}}
-@keyframes ctaHalo{0%,100%{box-shadow:0 0 22px rgba(56,140,255,0.30),0 0 0 0 rgba(56,140,255,0.0)}50%{box-shadow:0 0 40px rgba(56,140,255,0.55),0 0 70px rgba(124,108,255,0.22)}}
-section{padding:64px 0}
-.page-content{padding:45px 0 65px}
-@media (min-width:768px){.container{max-width:700px;padding:0 40px}
-section{padding:70px 0}
-}
-@media (min-width:1024px){.container{max-width:900px}
-section{padding:90px 0}
-}
-@media (min-width:1280px){.container{max-width:1000px}
-}
-.global-nav{background:rgba(7,11,20,0.78) !important;border-bottom:1px solid rgba(148,178,230,0.10) !important}
-.global-nav__logo{color:var(--text) !important}
-.global-nav__logo span{white-space:nowrap}
-@media (max-width:480px){.global-nav__logo{font-size:0.82rem !important}
-}
-@media (max-width:400px){.global-nav__logo{font-size:0.78rem !important}
-.global-nav__inner{padding:0 1rem !important}
-}
-.global-nav__logo img{box-shadow:0 0 0 1px rgba(148,178,230,0.18),0 2px 12px rgba(56,140,255,0.25) !important}
-.global-nav__links a{color:rgba(226,236,255,0.72) !important}
-.global-nav__links a:hover{color:#fff !important;background:rgba(148,178,255,0.07) !important}
-.global-nav__links a::after{background:var(--grad-brand) !important}
-.global-nav__hamburger{color:var(--text) !important}
-.global-nav__cta{background:var(--grad-cta) !important;color:#fff !important;box-shadow:0 1px 0 rgba(255,255,255,0.22) inset,0 6px 20px -4px rgba(40,120,255,0.55),0 2px 8px rgba(0,0,0,0.4) !important}
-.global-nav__cta:hover{box-shadow:0 1px 0 rgba(255,255,255,0.28) inset,0 10px 28px -4px rgba(40,120,255,0.7),0 4px 12px rgba(0,0,0,0.45) !important}
-[style*="rgba(15,20,30"],[style*="rgba(15,20,30"]{background:var(--surface) !important;color:var(--text-secondary) !important}
-::selection{background:rgba(77,163,255,0.35);color:#fff}
-p,li,dd,dt,td,th,blockquote,figcaption,.hero__subtitle,.entity-definition__text,.step__description,.feature-card__description,.faq-item__answer p,.faq-answer,.faq-answer p,.faq-summary,.page-content__body,.page-content__body p,.page-content__body li,.pricing-notes,.pricing-card__name,.pricing-card__limit,.footer__link,.footer__copyright,.lang-toggle__btn,.contact-info__label,.faq-preview .faq-summary,.faq-preview .faq-answer,.lp-hero__sub,.lp-hero__note,.reason-card__desc,.cta-box__desc,.tldr p,.spec-list,.spec-list dd,.compare-table th,.compare-table td,.lp-section__lead{font-weight:400;text-shadow:none}
-strong,b{font-weight:700;text-shadow:none}
-@keyframes heroRise{from{transform:translateY(28px)}to{transform:translateY(0)}}
-table th[scope=row]{background:transparent;color:var(--text);font-weight:600;text-transform:none;letter-spacing:normal;text-align:left}
-.nav-cta-mobile{display:none}
-@media (max-width:768px){.global-nav__cta{display:none!important}
-}
-body{overflow-wrap:break-word}
-@media (max-width:1099px){.global-nav__links:not(.open){display:none!important}
-.global-nav__hamburger{display:block!important}
-}
-.global-nav__logo{min-width:0;flex-shrink:1}
-.global-nav__logo>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:359px){.global-nav__logo{font-size:0!important;gap:0!important}
-.global-nav__logo img{width:28px;height:28px}
-}
-body{overflow-x:clip}
-</style>
-<link rel="stylesheet" href="/assets/css/style.min.css?v=aa4747a0f6" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/style.min.css?v=aa4747a0f6"></noscript>
-  <style>
-    .lang-switcher-container{display:flex;justify-content:flex-end;padding:1.25rem 0}
-    .lang-switcher{display:inline-flex;background:rgba(15,20,30,.6);border:1px solid rgba(100,160,220,.12);border-radius:22px;padding:3px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.2)}
-    .lang-switcher__btn{background:transparent;border:none;color:rgba(255,255,255,.5);padding:.75rem 1.1rem;min-height:48px;border-radius:19px;cursor:pointer;font-size:.875rem;font-weight:400;transition:all .25s cubic-bezier(.4,0,.2,1);letter-spacing:.02em}
-    .lang-switcher__btn:hover{color:rgba(255,255,255,.85)}
-    .lang-switcher__btn:focus-visible{outline:2px solid #6ab4ff;outline-offset:2px}
-    .lang-switcher__btn.active{background:rgba(100,180,255,.12);border:1px solid rgba(100,180,255,.2);color:#fff;box-shadow:0 0 12px rgba(100,180,255,.1)}
-
-    .lp-hero{text-align:center;padding:4rem 0 3rem}
-    .lp-hero__label{display:inline-block;font-size:.875rem;font-weight:700;color:var(--accent-bright);background:rgba(100,180,255,.08);border:1px solid rgba(100,180,255,.15);border-radius:20px;padding:.35rem 1rem;margin-bottom:1.5rem;letter-spacing:.03em}
-    .lp-hero__title{font-size:clamp(1.8rem,5vw,2.6rem);font-weight:700;line-height:1.35;margin-bottom:1rem}
-    /* 中央揃えの和文は行頭が毎行ずれて読みにくい。狭い画面では左揃えにし、
-       行が2〜3行に収まる広い画面だけ中央のままにする。 */
-    .lp-hero__sub{font-size:1.02rem;color:var(--text-secondary);line-height:1.9;max-width:38rem;margin:0 auto 2rem;text-align:left}
-    @media(min-width:721px){.lp-hero__sub{text-align:center}}
-
-    .lp-section{padding:3rem 0}
-    .lp-section__title{font-size:1.4rem;font-weight:700;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}
-    .lp-section__lead{font-size:1rem;color:var(--text-secondary);line-height:1.9;margin-bottom:2rem;max-width:44rem}
-
-    .steps-list{list-style:none;counter-reset:step;margin:1.5rem 0 2rem;padding-left:0}
-    .steps-list li{counter-increment:step;position:relative;padding:1.1rem 1.1rem 1.1rem 3.5rem;margin-bottom:.75rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.95rem;line-height:1.85}
-    .steps-list li strong{display:inline-block;margin-bottom:.15rem}
-    .steps-list li::before{content:counter(step);position:absolute;left:1rem;top:1.15rem;width:1.8rem;height:1.8rem;border-radius:50%;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);color:#4fdcf0;font-size:.875rem;font-weight:700;display:flex;align-items:center;justify-content:center}
-
-    .reason-cards{display:grid;grid-template-columns:1fr;gap:1rem;margin:1.5rem 0 2rem}
-    @media(min-width:720px){.reason-cards{grid-template-columns:repeat(2,1fr);gap:1.25rem}}
-    .reason-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.5rem}
-    .reason-card__title{font-size:1.05rem;font-weight:700;margin-bottom:.5rem;line-height:1.5}
-    .reason-card__desc{font-size:.95rem;color:var(--text-secondary);line-height:1.85}
-
-    .faq-item{border-bottom:1px solid var(--border)}
-    .faq-details{padding:0}
-    .faq-summary{padding:1rem 0;font-size:.98rem;font-weight:700;line-height:1.6;cursor:pointer;list-style:none;display:flex;gap:1rem;justify-content:space-between;align-items:flex-start}
-    .faq-summary::after{content:'+';flex:none;font-size:1.2rem;line-height:1.4;color:var(--accent-bright);transition:transform .2s}
-    .faq-details[open] .faq-summary::after{transform:rotate(45deg)}
-    .faq-answer{padding:0 0 1rem;font-size:.95rem;color:var(--text-secondary);line-height:1.9}
-
-    .cta-box{text-align:center;padding:2.5rem 1.5rem;margin:2rem 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg)}
-    .cta-box__title{font-size:1.25rem;font-weight:700;margin-bottom:.75rem;line-height:1.5}
-    .cta-box__desc{font-size:.95rem;color:var(--text-secondary);line-height:1.8;margin:0 auto 1.5rem;max-width:32rem}
-
-    .tip-box{background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin:1rem 0;font-size:.95rem;line-height:1.9}
-    .tip-box__title{font-weight:700;color:#4fdcf0;margin-bottom:.4rem;font-size:.8rem;letter-spacing:.06em}
-
-    .internal-links{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.5rem 0}
-    .internal-links a{font-size:.9rem;color:var(--accent-bright);text-decoration:none;padding:.4rem .9rem;border:1px solid rgba(100,180,255,.22);border-radius:8px;transition:border-color .2s,background .2s;min-height:48px;display:inline-flex;align-items:center}
-    .internal-links a:hover{border-color:var(--accent);background:rgba(100,180,255,.07)}
-
-    /* ── 「開かず」の段階 ──────────────────────────────
-       この記事の骨子。読者が言う「開かず」と記事が指す「開かず」は
-       ずれていることが多いので、先に3段階へ分解して合意を取る。 */
-    .lv{display:grid;grid-template-columns:auto 1fr;gap:0 1.1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.3rem 1.3rem;margin:.85rem 0}
-    .lv__n{grid-row:1/3;width:2.6rem;height:2.6rem;border-radius:50%;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);color:#4fdcf0;font-size:.82rem;font-weight:700;display:flex;align-items:center;justify-content:center;align-self:start}
-    .lv__t{font-size:1.05rem;font-weight:700;line-height:1.55;margin:0 0 .4rem}
-    .lv__d{font-size:.95rem;line-height:1.9;color:var(--text-secondary);margin:0}
-    @media(max-width:520px){
-      .lv{grid-template-columns:1fr;gap:.6rem}
-      .lv__n{grid-row:auto}
-    }
-
-    /* 原因ブロック */
-    .cz{background:var(--surface);border:1px solid var(--border);border-left:3px solid rgba(255,183,52,.55);border-radius:var(--radius-sm);padding:1.35rem 1.3rem;margin:1rem 0}
-    .cz__n{font-size:.72rem;font-weight:700;letter-spacing:.08em;color:#ffc76b;margin-bottom:.4rem}
-    .cz__t{font-size:1.05rem;font-weight:700;line-height:1.6;margin:0 0 .55rem}
-    .cz p{font-size:.95rem;line-height:1.9;color:var(--text-secondary);margin:0 0 .7rem}
-    .cz p:last-child{margin-bottom:0}
-    .cz ol,.cz ul{margin:.2rem 0 .7rem;padding-left:1.35rem;font-size:.95rem;line-height:1.9;color:var(--text-secondary)}
-    .cz li{margin-bottom:.3rem}
-
-    code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:rgba(100,180,255,.09);border:1px solid rgba(100,180,255,.16);border-radius:5px;padding:.1rem .35rem;word-break:break-all}
-    pre.note-sample{background:rgba(10,14,22,.7);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;margin:1.25rem 0;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85rem;line-height:1.95;color:var(--text-secondary)}
-    pre.note-sample code{background:none;border:0;padding:0;font-size:1em}
-
-    /* ── 比較表 ────────────────────────────────────────
-       狭い画面で列を縦に割ると見出し列が語中で折り返して読めなくなる
-       ので、行ごとのカードに組み替えて全幅を使わせる（/siri/ と同じ流儀）。 */
-    .rt-table{width:100%;border-collapse:collapse;margin:1.25rem 0 2rem;font-size:.925rem}
-    .rt-table th,.rt-table td{padding:.8rem .9rem;border:1px solid var(--border);text-align:left;line-height:1.75;vertical-align:top}
-    .rt-table th{background:rgba(100,180,255,.06);font-weight:700}
-    .rt-table thead th{white-space:nowrap}
-    .rt-table tbody th{width:26%;font-weight:700}
-    .mk-yes{color:#54cf68;font-weight:700}
-    .mk-no{color:#ff7089;font-weight:700}
-    .mk-part{color:#ffb734;font-weight:700}
-    @media(max-width:700px){
-      .rt-table,.rt-table tbody,.rt-table tr,.rt-table td,.rt-table tbody th{display:block;width:auto}
-      .rt-table{border-collapse:separate;border-spacing:0}
-      .rt-table thead{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-      .rt-table tr{border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);margin-bottom:.75rem;padding:.25rem 0}
-      .rt-table tbody th{border:0;padding:.55rem 1rem .15rem;font-size:1rem;background:none}
-      .rt-table td{border:0;padding:.5rem 1rem;color:var(--text-secondary)}
-      .rt-table td::before{content:attr(data-label);display:block;font-size:.68rem;font-weight:700;letter-spacing:.06em;color:var(--text-muted);margin-bottom:.15rem}
-    }
-    @media(prefers-reduced-motion:reduce){.lang-switcher__btn{transition:none}}
-
-    /* Global Navigation */
-    .global-nav {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background: rgba(10, 12, 18, 0.85);
-      -webkit-backdrop-filter: blur(20px);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(100, 160, 220, 0.1);
-    }
-    .global-nav__inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 56px;
-    }
-    .global-nav__logo {
-      display: flex;
-      align-items: center;
-      min-height: 48px;
-      gap: 0.5rem;
-      text-decoration: none;
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.95rem;
-      letter-spacing: -0.01em;
-    }
-    .global-nav__logo img {
-      border-radius: 8px;
-    }
-    .global-nav__links {
-      display: flex;
-      align-items: center;
-      gap: 0.25rem;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-    .global-nav__links a {
-      color: rgba(255,255,255,0.65);
-      text-decoration: none;
-      font-size: 0.875rem;
-      font-weight: 400;
-      padding: 0.4rem 0.7rem;
-      border-radius: 8px;
-      transition: color 0.2s, background 0.2s;
-      min-height: 48px;
-      display: inline-flex;
-      align-items: center;
-    }
-    .global-nav__links a:hover {
-      color: #fff;
-      background: rgba(100,180,255,0.08);
-    }
-    .global-nav__actions {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .global-nav__cta {
-      background: linear-gradient(135deg, #007AFF, #5856D6);
-      color: #fff !important;
-      text-decoration: none;
-      font-size: 0.875rem;
-      font-weight: 700;
-      padding: 0.45rem 1rem;
-      border-radius: 20px;
-      transition: opacity 0.2s;
-      min-height: 48px;
-      display: inline-flex;
-      align-items: center;
-    }
-    .global-nav__cta:hover { opacity: 0.85; }
-    .nav-cta-mobile { display: none; }
-    .global-nav__hamburger {
-      display: none;
-      background: none;
-      border: none;
-      color: #fff;
-      font-size: 1.5rem;
-      cursor: pointer;
-      min-width: 48px;
-      min-height: 48px;
-      padding: 0.5rem;
-      line-height: 1;
-    }
-    @media (max-width: 768px) {
-      .global-nav__links { display: none; }
-      .global-nav__cta { display: none; }
-      .global-nav__hamburger { display: block; }
-      .global-nav__links.open {
-        display: flex;
-        flex-direction: column;
-        position: absolute;
-        top: 56px;
-        left: 0;
-        right: 0;
-        background: rgba(10,12,18,0.95);
-        backdrop-filter: blur(20px);
-        padding: 0.5rem 1rem 1rem;
-        border-bottom: 1px solid rgba(100,160,220,0.1);
-        gap: 0.5rem;
-      }
-      .global-nav__links.open a { color: rgba(255,255,255,0.9);
-        padding: 0.7rem 1rem;
-        font-size: 0.9rem;
-        min-height: 48px;
-        display: flex;
-        align-items: center;
-      }
-      .global-nav__links.open .nav-cta-mobile {
-        display: block;
-        text-align: center;
-        margin-top: 0.5rem;
-        background: linear-gradient(135deg, #007AFF, #5856D6);
-        color: #fff;
-        border-radius: 12px;
-        padding: 0.8rem;
-        font-weight: 700;
-      }
-    }
-
-  </style>
-  <script type="text/plain" data-ahrefs="async"></script>
-  <!-- faq-schema: managed by scripts/inject_faq_schema.py -->
-  
-<style>.answer{font-size:1.05rem;line-height:1.9;border-left:3px solid #70d9e5;padding-left:1rem}.hero-graphic{width:100%;height:auto;display:block;border-radius:14px;margin:1.7rem auto 0;max-width:54rem}.shot{margin:1.5rem 0;border:1px solid var(--border);background:var(--surface);border-radius:12px;overflow:hidden}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:.9rem 1rem;color:var(--text-secondary);font-size:.9rem;line-height:1.8}.shot figcaption a{display:inline-flex;min-height:44px;align-items:center;color:var(--accent-bright)}.import-table{width:100%;border-collapse:collapse;margin:1.2rem 0;font-size:.95rem}.import-table th,.import-table td{border:1px solid var(--border);padding:.8rem;text-align:left;vertical-align:top;line-height:1.8;overflow-wrap:anywhere}.import-table th{background:var(--surface)}.capture-code{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1525;border:1px solid var(--border);border-radius:10px;padding:1.1rem;line-height:1.8;font-size:.92rem;box-sizing:border-box;max-width:100%}.capture-code code{background:none;border:0;padding:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:1em;color:#e4eefc}.code-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;margin-top:1.2rem}.copy-button{min-height:44px;border-radius:8px;padding:.55rem .9rem;border:1px solid #4589d6;color:#fff;background:#14376d;cursor:pointer}.download-row{display:flex;flex-wrap:wrap;gap:.7rem;margin:1rem 0}.download-row a,.toc-links a,.internal-links a{display:inline-flex;min-height:44px;align-items:center;padding:.5rem .85rem;border-radius:8px;border:1px solid var(--border);overflow-wrap:anywhere}.scope-note{padding:1rem 1.1rem;border-radius:10px;background:var(--surface);border:1px solid var(--border);line-height:1.85}.proof-details{padding:1rem;border:1px solid var(--border);border-radius:10px;margin:1rem 0}.proof-details summary{cursor:pointer;min-height:44px;line-height:1.7}.toc-links{display:flex;flex-wrap:wrap;gap:.6rem}.source-list{line-height:1.9}.receipt-line{font-size:.9rem;color:var(--text-secondary);overflow-wrap:anywhere}.steps-list{line-height:1.9}.steps-list li{margin:.5rem 0}.code-heading h3{font-size:1rem;margin:0;overflow-wrap:anywhere}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #70d9e5;outline-offset:3px}@media(max-width:600px){.import-table,.import-table tbody,.import-table tr,.import-table th,.import-table td{display:block}.import-table thead{display:none}.import-table tr{margin:.85rem 0;border:1px solid var(--border);border-radius:8px;overflow:hidden}.import-table th,.import-table td{border:0;padding:.7rem}.import-table td::before{content:attr(data-label);display:block;font-weight:700;color:var(--text-secondary);margin-bottom:.3rem}.capture-code{padding:.8rem;font-size:.85rem}.proof-details{padding:.8rem}.lp-hero__title{overflow-wrap:anywhere}}</style><script type="application/ld+json">{
+  <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "Obsidian的过渡指南 — 从Notion/Evernote/Apple Notes开始",
-  "description": "Importer 3.1.9 实测（Obsidian Linux 版）：Notion HTML ZIP 得 4 篇笔记、5 图，Evernote ENEX 得 3 篇；Apple Notes 需 macOS，另列未验证项。",
-  "datePublished": "2026-10-01T08:07:09+09:00",
-  "dateModified": "2026-10-01",
-  "image": "https://simplememofast.com/assets/img/og/obsidian-import.png",
+  "@id": "https://simplememofast.com/zh/obsidian/import/#article",
+  "url": "https://simplememofast.com/zh/obsidian/import/",
   "mainEntityOfPage": "https://simplememofast.com/zh/obsidian/import/",
+  "inLanguage": "zh-Hans",
+  "headline": "Notion、Evernote 迁到 Obsidian｜含 OneNote、Google Keep",
+  "description": "把 Notion、Evernote、OneNote、Google Keep 的笔记迁到 Obsidian：各应用导出方法、保留和丢失的内容、报错处理。",
+  "datePublished": "2026-10-01",
+  "dateModified": "2026-12-23",
   "author": {
+    "@type": "Person",
+    "name": "SimpleMemo Developer",
+    "url": "https://simplememofast.com/about/"
+  },
+  "publisher": {
     "@type": "Organization",
+    "@id": "https://simplememofast.com/#organization",
     "name": "SimpleMemo"
-  }
-}</script><script type="application/ld+json">{
+  },
+  "image": "https://simplememofast.com/assets/img/og/obsidian-import.png"
+}</script>
+  <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
     {
       "@type": "ListItem",
       "position": 1,
+      "name": "首页",
+      "item": "https://simplememofast.com/zh/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
       "name": "Obsidian",
       "item": "https://simplememofast.com/zh/obsidian/"
     },
     {
       "@type": "ListItem",
-      "position": 2,
-      "name": "Obsidian的过渡指南 — 从Notion/Evernote/Apple Notes开始",
+      "position": 3,
+      "name": "笔记迁移",
       "item": "https://simplememofast.com/zh/obsidian/import/"
     }
   ]
-}</script><script type="application/ld+json">{
+}</script>
+  <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "FAQPage",
+  "@id": "https://simplememofast.com/zh/obsidian/import/#faq",
+  "inLanguage": "zh-Hans",
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "在Notion中选择哪种导入方式？",
+      "name": "是不是一次全部迁移比较好？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "这个验证是Notion → File import。 Notion account是使用令牌和通信的其他路径，没有执行。 实际画面说明了关于File import不保留数据库。 数据库、数学公式的完全转移超出了这个结果的范围。"
+        "text": "先少量试过之后，Notion 建议一次性导入。为了让页面之间的链接正确连上，官方也推荐一次导入完。"
       }
     },
     {
       "@type": "Question",
-      "name": "Notion的ZIP要先解压吗？",
+      "name": "只用手机能迁移吗？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "这个官方fixture是ZIP中还有1个ZIP的构成，外面的ZIP可以直接选择Choose file。 带有4的ID的HTML成为笔记，没有ID的index.html没有成为笔记。 不是任意ZIP构成成功的证明。"
+        "text": "手机版 Obsidian 也能安装 Importer。不过 Evernote 和 OneNote 的文件要在电脑上导出。Notion 整个工作空间的导出，手机应用里也做不了。"
       }
     },
     {
       "@type": "Question",
-      "name": "0 failed的话，原来的外观也一样吗？",
+      "name": "迁移后，在 Notion 或 Evernote 里做的修改会同步到 Obsidian 吗？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "不一定相同。 在这个例子中，折叠的内容被展开为普通的标题、列表，带有缩进的段落变成了普通的段落。 0 failed是处理件数的显示。 分别确认外观、附件、链接。"
+        "text": "不会。导入只是复制当时的内容。在原应用里又写了东西，需要再导入一次。Notion 的 ZIP 要先删掉上次导入的内容再重新导入。"
       }
     },
     {
       "@type": "Question",
-      "name": "Notion的标题和块的链接为什么会变成页面链接？",
+      "name": "手机上的 Obsidian 能看到迁移过来的笔记吗？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "这次的原HTML即使显示字符串中有块ID，href中也没有锚，输出是[[Formatting Tests]]。 在原来的export中丢失的位置，仅靠Importer无法恢复。 转移前的export和输出都看。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Evernote的代码还有缩进吗？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "在这个ENEX的3例子中，空白4・8个，空行，代码内的反斜杠和符号仍然存在。 NBSP变成了普通的空白，4、8个的缩进一致了。 不是尝试附件、所有格式、所有笔记的结果。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Apple Notes也可以在这个环境下导入吗？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "检查这个固定source是否是macOS的桌面环境。 因为验证的环境是Linux，所以没有尝试Apple Notes的实际导入。 通过这个验证无法判断Mac的成功和完全转移。"
+        "text": "把电脑上的仓库同步到手机就能看到。同步方法可以从 Obsidian 同步方式对比里选。"
       }
     }
-  ],
-  "inLanguage": "zh-Hans",
-  "@id": "https://simplememofast.com/zh/obsidian/import/#faq"
+  ]
 }</script>
+  <style data-critical-css="safety-net.css">
+body {
+  overflow-x: clip;
+  overflow-wrap: break-word;   /* 折り返せない語（URL・英語の専門語）を箱から出さない */
+}
+.nav-cta-mobile { display: none; }
+@media (max-width: 768px){.global-nav__cta { display: none !important; }
+}
+@media (max-width: 1099px){.global-nav__links:not(.open) { display: none !important; }
+.global-nav__hamburger { display: block !important; }
+}
+.global-nav,
+.global-nav__inner {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.global-nav__logo { min-width: 0; flex-shrink: 1; }
+</style>
+<link rel="stylesheet" href="/assets/css/safety-net.css?v=b380c7e070" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/safety-net.css?v=b380c7e070"></noscript>
 <style data-critical-css="capture-editorial.css">
 body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5fd;--border-highlight:rgba(167,139,250,.5);--text:#e9e9f1;--text-secondary:#b5b5c7;--text-muted:#aaa7bd;--surface:#0d0e14;--border:rgba(255,255,255,.14);background:#07070b;color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;font-feature-settings:"palt" 0}
 .capture-editorial main,.capture-home main{--ce-line:rgba(255,255,255,.14);--ce-panel:#0d0e14;--ce-soft:#aaa7bd;--ce-purple:#c4b5fd;--ce-green:#7be2bd}
@@ -456,28 +156,15 @@ body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5f
 .capture-editorial .lp-hero__label,.capture-editorial .ce-eyebrow{display:inline-block;width:fit-content;font-size:12px;letter-spacing:.1em;line-height:1.7;color:var(--ce-purple);border:1px solid rgba(139,92,246,.35);border-radius:100px;padding:6px 12px;background:rgba(139,92,246,.08);margin:0 0 22px}
 .capture-editorial main :is(.lp-hero__title,.page-content__title){font-size:clamp(36px,4vw,56px);font-weight:900;line-height:1.22;letter-spacing:-.035em;color:#fff;background:none;-webkit-text-fill-color:currentColor;margin:0 0 24px;text-wrap:pretty;overflow-wrap:anywhere;text-align:left}
 .capture-editorial main :is(.lp-hero__sub,.ce-hero-sub){font-size:17px;line-height:1.85;margin:0 0 22px;color:#b5b5c7;max-width:none;text-align:left}
+.capture-editorial main .article-meta{font-size:12px!important;line-height:1.9;color:var(--ce-soft)!important;margin:20px 0 0!important}
 .capture-editorial main .lp-section{padding:44px 0!important;border-top:1px solid var(--ce-line);margin:0}
 .capture-editorial main :is(.lp-section__title,.article-body h2){font-size:clamp(26px,2.6vw,34px);font-weight:800;line-height:1.4;letter-spacing:-.025em;margin:0 0 24px;color:#f4eeff}
 .capture-editorial main h2[data-ce-number]::before{content:attr(data-ce-number) " /";display:block;color:#b091dc;font:400 12px/1.5 ui-monospace,SFMono-Regular,monospace;letter-spacing:.18em;margin-bottom:14px}
-.capture-editorial main :is(.lp-section p,.lp-section__lead,.article-body p,.article-body li){font-size:17px;line-height:1.95;color:#c4c4d1;overflow-wrap:anywhere}
-.capture-editorial main :is(.lp-section p,.article-body p){margin:16px 0}
-.capture-editorial main :is(.lp-section strong,.article-body strong){color:#efe9f8}
-.capture-editorial .ce-table-scroll{max-width:100%;overflow-x:auto;border:1px solid #493757;border-radius:14px;margin:24px 0;overscroll-behavior-x:contain}
-.capture-editorial .ce-table-scroll table{display:table;overflow:visible;margin:0!important;width:100%;min-width:560px;border-collapse:collapse;font-size:14px;line-height:1.8;background:#100e17}
-.capture-editorial .ce-table-scroll thead{display:table-header-group;position:static;width:auto;height:auto;margin:0;padding:0;overflow:visible;clip:auto;clip-path:none;white-space:normal}
-.capture-editorial .ce-table-scroll tbody{display:table-row-group}
-.capture-editorial .ce-table-scroll tr{display:table-row}
-.capture-editorial .ce-table-scroll :is(th,td){display:table-cell}
-.capture-editorial .ce-table-scroll td::before{display:none}
-.capture-editorial .ce-table-scroll :is(th,td){padding:15px 18px;text-align:left;border-color:#382c45;color:#cec5dc;vertical-align:top}
-.capture-editorial .ce-table-scroll th{background:#241830;color:#ede0fc;font-weight:600}
-.capture-editorial .ce-table-scroll tr:nth-child(even) td{background:#ffffff03}
 .capture-editorial main :is(img,video,svg){max-width:100%}
 @media(max-width:800px){.capture-editorial main>.container{padding:0 20px}
 .capture-editorial main .lp-hero,.capture-editorial main .ce-hero{grid-template-columns:1fr;gap:28px;padding:40px 0 32px}
 .capture-editorial main :is(.lp-hero__title,.page-content__title){font-size:clamp(29px,8.5vw,40px);line-height:1.24;margin-bottom:24px}
 .capture-editorial main .lp-section{padding:32px 0!important}
-.capture-editorial main :is(.lp-section p,.lp-section__lead,.article-body p,.article-body li){font-size:16px;line-height:1.9}
 }
 @media(prefers-reduced-motion:reduce){.capture-editorial main *,.capture-home main *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
@@ -511,28 +198,17 @@ body.capture-editorial::after,body.capture-home::after{opacity:.45}
 }
 .capture-full .ce-chapter__body { min-width:0; }
 .capture-full .ce-chapter__body>:first-child { margin-top:0!important; }
-.capture-full .ce-chapter__body>:last-child { margin-bottom:0!important; }
 .capture-editorial.capture-full main .ce-chapter--wide { grid-template-columns:minmax(0,1fr);gap:36px; }
 .capture-full .ce-chapter--wide .ce-chapter__head { max-width:820px; }
-.capture-editorial.capture-full main :is(.ce-chapter__body p,.ce-chapter__body li,.ce-lede) { font-size:17px;line-height:1.95;color:var(--reading-muted); }
-.capture-full .ce-chapter__body>p { max-width:780px; }
 .capture-full .ce-chapter__body a:not(.app-store-badge) { color:var(--reading-accent);text-decoration:underline;text-underline-offset:.25em; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) { max-width:100%;border:1px solid var(--reading-line);border-radius:16px;overflow:auto;margin:28px 0;background:var(--reading-panel);overscroll-behavior-x:contain; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) table { min-width:680px;width:100%;border-collapse:separate;border-spacing:0;display:table;font-size:15px;line-height:1.8;background:var(--reading-panel);margin:0!important; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) :is(th,td) { padding:20px 24px;vertical-align:top;text-align:left;border:0;border-bottom:1px solid var(--reading-line);color:var(--reading-muted);background:transparent; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) th { background:#191520;color:#f1eaff;font-weight:650; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) :is(thead tr:first-child,tr:first-child) th { font-size:13px;color:var(--reading-accent);letter-spacing:.02em; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) tr:last-child :is(th,td) { border-bottom:0; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) tr:nth-child(even) td { background:rgba(255,255,255,.015); }
+.capture-full main .cta-qr { margin:24px 0 0;justify-content:flex-start;text-align:left; }
+.capture-full main .cta-qr small { color:var(--reading-muted);font-size:12px; }
 @media(max-width:1099px){.capture-editorial.capture-full main .ce-chapter { grid-template-columns:minmax(0,1fr);gap:28px; }
 .capture-full .ce-chapter__head { max-width:780px; }
 }
 @media(max-width:767px){.capture-editorial.capture-full main .ce-chapter { padding:48px 0!important;gap:26px; }
 .capture-editorial.capture-full main .ce-chapter__head h2 { font-size:28px;line-height:1.45; }
 .capture-full main .ce-chapter__head h2[data-ce-number]::before { margin-bottom:18px;padding-bottom:12px;font-size:12px; }
-.capture-editorial.capture-full main :is(.ce-chapter__body p,.ce-chapter__body li) { font-size:16px;line-height:1.95; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) :is(th,td) { padding:16px 18px; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) :is(th,td):first-child { position:sticky;left:0;z-index:1;background:#17141f;box-shadow:1px 0 0 #ffffff24; }
 }
 @media(prefers-reduced-motion:reduce){.capture-full main * { scroll-behavior:auto!important; }
 }
@@ -541,10 +217,6 @@ body.capture-full::before,body.capture-full::after { display:none!important; }
 .capture-full main,.capture-full main * { color:#111!important;-webkit-text-fill-color:currentColor!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;border-color:#aaa!important; }
 .capture-full .ce-chapter__head { position:static!important; }
 .capture-full main :is(.ce-chapter,.ce-spotlight-panel) { display:block!important; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll,.ce-screen-gallery) { overflow:visible!important; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) table { min-width:0!important;width:100%!important;table-layout:fixed!important;font-size:10pt!important; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) :is(th,td):first-child { position:static!important; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) :is(th,td) { padding:8px 10px!important;overflow-wrap:anywhere!important;white-space:normal!important; }
 }
 }
 </style>
@@ -579,9 +251,13 @@ body.site-designed {
 .site-reading main :is(.sd-hero h1,.sd-title) { font-size:clamp(34px,4vw,58px);font-weight:850;line-height:1.28;letter-spacing:-.04em;max-width:100%;margin:0 0 28px;text-align:start;background:none; }
 .site-reading main .lp-hero__label { display:inline-flex;max-width:100%;padding:7px 12px;margin:0 0 24px;border:1px solid #a78bfa40;border-radius:100px;background:#a78bfa0a;color:#d0baf2;font-size:12px;line-height:1.6;letter-spacing:.06em; }
 .site-reading main .lp-hero__sub { max-width:48em;margin:0 0 24px;font-size:17px;line-height:1.95;color:var(--reading-muted);text-align:start; }
+.site-reading main .article-meta { font-size:12px!important;color:var(--text-muted)!important;line-height:1.9;margin:24px 0!important; }
+.site-reading main .article-meta a { text-decoration:underline!important; }
 .site-reading main .sd-hero-index { min-width:0;border-top:1px solid #a78bfa75;padding:0 0 8px;align-self:center; }
 .site-reading main .sd-hero-index>p { font-size:11px;letter-spacing:.12em;color:#c5b2de;margin:22px 0 8px; }
 .site-reading main .sd-hero-index a { display:grid;grid-template-columns:24px minmax(0,1fr) 16px;align-items:start;gap:16px;padding:23px 0;border-bottom:1px solid var(--reading-line);color:#eee7f7;text-decoration:none;font-size:16px;font-weight:550;line-height:1.8; }
+.site-reading main .sd-hero-index a>span:first-child { font:12px/2.4 ui-monospace,SFMono-Regular,monospace;color:#bea4df; }
+.site-reading main .sd-hero-index a>span:last-child { color:#bea4df; }
 .site-reading main .sd-hero-index a:hover { color:#d5baff; }
 .site-reading main .ce-chapter { gap:64px;padding:64px 0!important;margin:0!important; }
 .site-reading main .ce-chapter__head h2 { text-align:start;font-weight:800; }
@@ -626,94 +302,25 @@ body.site-designed {
 body.site-designed { --bg:#08070c;--panel:#100f17;--muted:#b7adbf; }
 </style>
 <link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b"></noscript>
-<style data-critical-css="capture-eighth.css">
-body.capture-eighth { --ce8-line:#ffffff26;--ce8-soft:#bcb5cb;--ce8-accent:#d4bbfc; }
-body.capture-eighth.capture-full main .sd-hero { gap:48px;align-items:center;padding-block:56px 48px; }
-body.capture-eighth.capture-full main .sd-hero h1 { font-size:clamp(34px,3.7vw,56px);line-height:1.4;letter-spacing:-.045em;text-wrap:balance; }
-body.capture-eighth.capture-full main .sd-hero :is(.lp-hero__sub,.intro) { font-size:17px;line-height:1.95;max-width:36em; }
-body.capture-eighth.capture-full main .sd-hero .lp-hero__label { border:0;border-radius:0;background:none;padding:0;color:var(--ce8-accent);font-size:13px;letter-spacing:.08em; }
-body.capture-eighth.capture-full main .ce8-hero-media { grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); }
-body.capture-eighth.capture-full main .ce8-preview { margin:0;min-width:0;padding:10px;border:1px solid #a78bfa40;border-radius:18px;background:linear-gradient(145deg,#252130,#0d0d13);box-shadow:0 32px 80px #0007; }
-body.capture-eighth.capture-full main .ce8-preview-bar { display:flex;gap:5px;align-items:center;height:22px;padding:0 4px 10px; }
-body.capture-eighth.capture-full main .ce8-preview-bar i { width:5px;height:5px;border-radius:50%;background:#a397b5; }
-body.capture-eighth.capture-full main .ce8-preview img { display:block;width:100%;height:auto;max-height:none;aspect-ratio:4/3;object-fit:contain;border:0;border-radius:8px;background:#17151c;margin:0; }
-body.capture-eighth.capture-full main .ce8-hero-media .sd-hero-index { grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;align-self:stretch;margin-top:12px;padding:22px 0 0;border-top:1px solid var(--ce8-line); }
-body.capture-eighth.capture-full main .ce8-hero-media .sd-hero-index>p { grid-column:1/-1;margin:0 0 12px; }
-body.capture-eighth.capture-full main .sd-hero-index>a { gap:16px;padding:20px 0;border-bottom:1px solid var(--ce8-line);font-size:15px;line-height:1.75; }
-body.capture-eighth.capture-full main .sd-hero-index>a:hover { color:#fff;border-bottom-color:#c5a4f4; }
-body.capture-eighth.capture-full main .ce-chapter { grid-template-columns:minmax(0,.32fr) minmax(0,1fr);gap:56px;padding-block:64px; }
-body.capture-eighth.capture-full main .ce-chapter__head { position:sticky;top:124px;align-self:start; }
-body.capture-eighth.capture-full main .ce-chapter__head h2 { font-size:24px;line-height:1.65;text-wrap:balance; }
-body.capture-eighth.capture-full main .ce-chapter__body { min-width:0; }
-body.capture-eighth.capture-full main :is(.capture-note,.template-note,.source-note,.scope-note,.guide-note,.tip-box) { margin:28px 0;padding:22px 26px;border:1px solid #bfa1e333;border-inline-start:3px solid #a88ac8;border-radius:0 12px 12px 0;background:#15111e;color:#ccc1d8;font-size:15px;line-height:1.95; }
-body.capture-eighth.capture-full main :is(a,button,summary,pre):focus-visible { outline:3px solid #e9ccff;outline-offset:5px; }
-body.capture-eighth.capture-full main .ce-table-scroll { border-color:#ffffff30;border-radius:14px; }
-body.capture-eighth.capture-full main .ce-table-scroll :is(th,td) { padding:20px 22px;font-size:15px;line-height:1.85; }
-body.capture-eighth.capture-full main .ce-table-scroll th { color:#e7d7fa;background:#19121f; }
-@media(min-width:1400px){body.capture-eighth.capture-full main :is(.container,.community-body) { max-width:1280px; }
-}
-@media(max-width:1000px){body.capture-eighth.capture-full main .ce-chapter { grid-template-columns:minmax(0,1fr);gap:24px; }
-body.capture-eighth.capture-full main .ce-chapter__head { position:static; }
-body.capture-eighth.capture-full main .ce-chapter__head h2 { max-width:32em; }
-body.capture-eighth.capture-full main .sd-hero { gap:32px; }
-}
-@media(max-width:767px){body.capture-eighth.capture-full main .sd-hero { grid-template-columns:minmax(0,1fr);padding-block:24px 40px;gap:28px; }
-body.capture-eighth.capture-full main .sd-hero h1 { font-size:34px;line-height:1.45;letter-spacing:-.04em; }
-body.capture-eighth.capture-full main .sd-hero :is(.lp-hero__sub,.intro) { font-size:16px;line-height:1.9; }
-body.capture-eighth.capture-full main .ce8-hero-media .sd-hero-index { grid-template-columns:minmax(0,1fr);margin:0;padding-top:20px; }
-body.capture-eighth.capture-full main .sd-hero-index>a { padding:15px 0; }
-body.capture-eighth.capture-full main .ce8-preview { padding:8px;border-radius:14px; }
-body.capture-eighth.capture-full main .ce8-preview img { aspect-ratio:auto;aspect-ratio:revert-layer; }
-body.capture-eighth.capture-full main .ce-chapter { padding-block:40px;gap:24px; }
-body.capture-eighth.capture-full main .ce-chapter__head h2 { font-size:25px;line-height:1.65; }
-body.capture-eighth.capture-full main :is(.capture-note,.template-note,.source-note,.scope-note,.guide-note,.tip-box,.capture-toc,.template-toc,.toc,.community-toc) { padding:20px; }
-body.capture-eighth.capture-full main .ce-table-scroll :is(th,td) { padding:16px;font-size:14px; }
-}
-@media(prefers-reduced-motion:reduce){body.capture-eighth.capture-full main * { scroll-behavior:auto;transition:none!important; }
-}
-@media print{body.capture-eighth.capture-full main .ce8-preview { display:none; }
-body.capture-eighth.capture-full main .ce-chapter__head { position:static; }
-}
-body.capture-eighth.capture-full main .ce-chapter--wide { grid-template-columns:minmax(0,1fr); }
-body.capture-eighth.capture-full main .ce-chapter--wide .ce-chapter__head { position:static; }
-@media print{body.capture-eighth { --ce8-accent:#333;--ce8-soft:#333;--ce8-line:#999; }
-}
+
+  <style>
+.guide-crumb{font-size:.85rem;margin:0 0 .75rem}
+.guide-answer{border-left:3px solid var(--reading-accent,#d8c7ff);padding:1.1rem 1.25rem;margin:0 0 2rem;background:rgba(216,199,255,.06);border-radius:0 12px 12px 0}
+.guide-answer>:first-child{margin-top:0}.guide-answer>:last-child{margin-bottom:0}
+.site-reading main .guide-shot{margin:1.5rem 0;max-width:720px}.guide-shot img{width:100%;height:auto;border-radius:12px;border:1px solid rgba(255,255,255,.14);display:block}
+.guide-shot figcaption{font-size:.85rem;line-height:1.7;margin-top:.6rem;opacity:.82}
+.site-reading main figure:is(.guide-code,.guide-shot){background:none}
+.guide-code{position:relative;margin:1.25rem 0}.guide-code pre{margin:0;padding:1.1rem 1.1rem;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:#0d0c12;overflow:auto}
+.guide-code figcaption{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.85rem;margin-bottom:.5rem}
+.guide-copy{min-height:44px;min-width:88px;padding:0 1rem;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:inherit;font:inherit;font-size:.85rem;cursor:pointer}
+.guide-copy:focus-visible{outline:2px solid #d8c7ff;outline-offset:3px}
+.guide-note{font-size:.9rem;line-height:1.8;opacity:.86}
+.site-reading main .sd-table table:not(:has(tr>:nth-child(3))){min-width:0}
+@media(max-width:640px){.site-reading main .sd-table table:has(tr>:nth-child(3)):not(:has(tr>:nth-child(4))){min-width:0;table-layout:fixed;font-size:14px;line-height:1.65}.site-reading main .sd-table table:has(tr>:nth-child(3)):not(:has(tr>:nth-child(4))) :is(th,td){padding:12px 10px;overflow-wrap:anywhere}.site-reading main .sd-table table:has(tr>:nth-child(3)):not(:has(tr>:nth-child(4))) tr>:first-child{width:100px;padding-inline:8px;font-size:13.5px;hyphens:auto}}
+.site-reading main .cta-box__title:lang(ja){word-break:auto-phrase}
+.site-reading main :is(h1,h2,h3){word-break:auto-phrase}
+.cta-qr{display:none}@media(min-width:900px){.cta-qr{display:flex;flex-direction:column;align-items:center}}
 </style>
-<link rel="stylesheet" href="/assets/css/capture-eighth.css?v=45b683540d" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/capture-eighth.css?v=45b683540d"></noscript>
-<style data-critical-css="capture-ninth.css">
-body.capture-ninth { --bg:#07070b;--panel:#121018;--border:#ffffff26;--muted:#bcb5cb;--accent:#d4bbfc; }
-body.capture-ninth.capture-full main :is(.sd-hero,.hero) { max-width:none;margin-block:0!important;padding-block:52px 48px!important;text-align:start;background:none;border:0; }
-body.capture-ninth.capture-full main .sd-hero h1 { max-width:none;padding:0;border:0;font-size:clamp(30px,3.2vw,48px); }
-body.capture-ninth.capture-full main .sd-hero :is(.lead,.lp-hero__sub) { margin-inline:0;text-align:start; }
-body.capture-ninth.capture-full main .sd-hero :is(.eyebrow,.lp-hero__label) { display:block;margin-bottom:24px;color:#d4bbfc; }
-body.capture-ninth.capture-full main .sd-hero-copy>p:not(.lead,.lp-hero__sub,.eyebrow,.quickadd-crumb) { font-size:13px;line-height:1.9;color:#bcb5cb; }
-body.capture-ninth.capture-full main .sd-hero-index { counter-reset:none; }
-body.capture-ninth.capture-full main .sd-hero-index>a { grid-template-columns:24px minmax(0,1fr) 20px; }
-body.capture-ninth.capture-full main .sd-hero-index>a.ce9-index-link::before { content:attr(data-ce-link) / "";color:#d4bbfc;font:500 13px/1.8 ui-monospace,monospace; }
-body.capture-ninth.capture-full main .sd-hero-index>a.ce9-index-link::after { content:'↗' / "";color:#d4bbfc;font-size:16px; }
-body.capture-ninth.capture-full main .ce8-preview img { aspect-ratio:auto;aspect-ratio:revert-layer;max-height:480px; }
-body.capture-ninth.capture-full main .ce-chapter { margin:0; }
-body.capture-ninth.capture-full main .ce-chapter__head h2 { border:0;padding:0;margin:0; }
-body.capture-ninth.capture-full main .ce-chapter__body { overflow-wrap:anywhere; }
-body.capture-ninth.capture-full main .ce-chapter__body>p { max-width:48em; }
-body.capture-ninth.capture-full main :is(.scope,.note,.source-note,.scope-note,.tip-box) { margin-block:28px;padding:24px 28px;border:1px solid #bfa1e333;border-inline-start:3px solid #a88ac8;border-radius:0 12px 12px 0;background:#15111e;color:#d2c7de;font-size:15px;line-height:1.9; }
-body.capture-ninth.capture-full main .toc-links { display:flex;flex-wrap:wrap;gap:12px 24px;padding-block:20px;border-block:1px solid #ffffff26; }
-body.capture-ninth.capture-full main .toc-links a { display:inline-flex;align-items:center;min-height:44px; }
-body.capture-ninth.capture-full main .ce-table-scroll { margin-block:28px;background:#0d0b12; }
-body.capture-ninth.capture-full main .ce-table-scroll table { margin:0;min-width:640px; }
-body.capture-ninth.capture-full main .ce-table-scroll :is(th,td) { text-align:start;border-color:#ffffff24; }
-body.capture-ninth.capture-full main .ce-table-scroll tbody tr:last-child td { border-bottom:0; }
-body.capture-ninth.capture-full main .ce8-preview { pointer-events:none; }
-@media(max-width:767px){body.capture-ninth.capture-full main :is(.sd-hero,.hero) { padding-block:24px 36px!important; }
-body.capture-ninth.capture-full main :is(.scope,.note,.source-note,.scope-note,.tip-box,.plugin-answer,.source-excerpt) { padding:20px; }
-}
-@media print{body.capture-ninth.capture-full main .ce-table-scroll { overflow:visible;border:0; }
-body.capture-ninth.capture-full main .ce-table-scroll table { min-width:0; }
-body.capture-ninth.capture-full main .ce-table-scroll :is(th,td,code) { color:#111!important;background:#fff!important; }
-body.capture-ninth.capture-full main .ce-table-scroll td::before { color:#111!important;-webkit-text-fill-color:#111!important; }
-}
-</style>
-<link rel="stylesheet" href="/assets/css/capture-ninth.css?v=6013ab9c18" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/capture-ninth.css?v=6013ab9c18"></noscript>
 <!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
 <style data-critical-css="site-chrome.css">
 body [data-site-header][data-site-header],body [data-site-footer][data-site-footer]{--sc-ink:#f3f0f8;--sc-muted:#b7b1c7;--sc-accent:#d1b8ff;--sc-line:#ffffff21;box-sizing:border-box!important;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif!important;color:var(--sc-ink)!important;font-feature-settings:"palt" 0!important;line-height:1.6!important;text-align:start!important}
@@ -821,13 +428,12 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 <script data-critical-css-fragment>(function(){var h=location.hash,m=0;if(!h)return;function u(){m=1}["wheel","touchstart","keydown","mousedown"].forEach(function(e){addEventListener(e,u,{once:true,passive:true})});addEventListener("load",function(){var t;try{t=document.getElementById(decodeURIComponent(h.slice(1)))}catch(e){}if(t&&!m&&location.hash===h)t.scrollIntoView({behavior:"instant"})})})()</script>
 <style data-critical-css-defer>@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 600px){@media screen{html:not(.cv-off) main .lp-section~.lp-section~.lp-section:not(:focus-within),html:not(.cv-off) .capture-editorial.capture-full main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) .sm-article main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) main .lpr>section~section~section:not(:focus-within){content-visibility:auto;contain-intrinsic-block-size:auto 600px}html:not(.cv-off) main .lpr>section~section~section:not(:focus-within):has(details){content-visibility:visible}.sm-article main .ce-chapter~.ce-chapter~.ce-chapter>.ce-chapter__body>:last-child{margin-bottom:0}}}</style>
 <script data-critical-css-defer>(function(){var d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];function off(){d.classList.add("cv-off");void d.offsetHeight}if(location.hash||(n&&n.type!=="navigate"))d.classList.add("cv-off");addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href*='#']");if(a&&a.hash&&a.pathname===location.pathname)off()},true);addEventListener("hashchange",off)})()</script>
-<style data-install-path="nav">@media screen{body nav[data-site-header][data-site-header] a.global-nav__cta{display:inline-flex!important;flex-direction:column!important;flex-shrink:0!important;gap:2px!important;min-height:46px!important;padding:6px 16px!important;border:0!important;border-radius:14px!important;background:#deceff!important;color:#221436!important;font-size:13px!important;line-height:1.25!important;}body nav[data-site-header][data-site-header] a.global-nav__cta::before{content:"App Store ↗"!important;display:block!important;direction:ltr;font-size:12px!important;font-weight:600!important;line-height:1.2!important;color:#523c73!important;letter-spacing:.02em!important;}body nav[data-site-header][data-site-header] a[data-install-link="guide"]::before{content:"iPhone"!important}body nav[data-site-header][data-site-header] .site-brand{min-height:44px!important}body nav[data-site-header][data-site-header] a.global-nav__cta:is(:hover,:focus-visible){background:#f1eaff!important;text-decoration:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta:active{background:#c6adff!important}}@media screen and (max-width:767px){body nav[data-site-header][data-site-header]>.global-nav__inner{min-height:64px!important;padding:11px 14px!important;gap:8px!important}body nav[data-site-header][data-site-header] .site-brand{margin-inline-end:auto!important;gap:8px!important}body nav[data-site-header][data-site-header] .global-nav__actions{gap:8px!important}body nav[data-site-header][data-site-header] .site-languages>summary{min-width:44px!important;min-height:44px!important;gap:3px!important;padding:8px 4px!important}body nav[data-site-header][data-site-header] .site-languages>summary>svg:first-child{display:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta{padding-inline:11px!important;min-width:86px!important}}@media screen and (max-width:399px){body nav[data-site-header][data-site-header]>.global-nav__inner{padding-inline:clamp(9px,calc(10vw - 23px),14px)!important;gap:5px!important}body nav[data-site-header][data-site-header] .global-nav__actions{gap:5px!important}body nav[data-site-header][data-site-header] .site-brand strong{font-size:13px!important}body nav[data-site-header][data-site-header] a.global-nav__cta{padding-inline:7px!important;min-width:90px!important}body nav[data-site-header][data-site-header] a.global-nav__cta::before{font-size:11px!important}}@media screen and (max-width:359px){body nav[data-site-header][data-site-header] .site-brand img{display:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta{font-size:12px!important}}@media screen{main aside[data-install-path="next"]{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;max-width:760px;width:calc(100% - 32px);margin:40px auto;padding:clamp(18px,4vw,30px);text-align:start;background:#1b1528;color:#faf6ff;border:1px solid #524163;border-radius:20px;line-height:1.55;}main aside[data-install-path="next"]>div{flex:1 1 310px;min-width:0}main aside[data-install-path="next"] strong{display:block;font-size:17px;font-weight:650;color:#faf6ff;text-wrap:pretty}main aside[data-install-path="next"] small{display:block;font-size:14px;margin-top:6px;color:#d2c6e6}main aside[data-install-path="next"] a[data-install-link]{display:inline-flex;align-items:center;justify-content:center;min-height:48px;box-sizing:border-box;padding:10px 19px;gap:10px;background:#deceff;color:#221436!important;border-radius:14px;font-size:14px;font-weight:700;text-decoration:none;}main aside[data-install-path="next"] a::after{content:"→"}html[dir="rtl"] main aside[data-install-path="next"] a::after{content:"←"}main aside[data-install-path="next"] a:is(:hover,:focus-visible){background:#f1eaff;outline:2px solid #deceff;outline-offset:4px}}@media screen and (max-width:540px){main aside[data-install-path="next"] a{width:100%}}@media print{aside[data-install-path="next"]{display:none}}</style>
+<style data-install-path="nav">@media screen{body nav[data-site-header][data-site-header] a.global-nav__cta{display:inline-flex!important;flex-direction:column!important;flex-shrink:0!important;gap:2px!important;min-height:46px!important;padding:6px 16px!important;border:0!important;border-radius:14px!important;background:#deceff!important;color:#221436!important;font-size:13px!important;line-height:1.25!important;}body nav[data-site-header][data-site-header] a.global-nav__cta::before{content:"App Store ↗"!important;display:block!important;direction:ltr;font-size:12px!important;font-weight:600!important;line-height:1.2!important;color:#523c73!important;letter-spacing:.02em!important;}body nav[data-site-header][data-site-header] a[data-install-link="guide"]::before{content:"iPhone"!important}body nav[data-site-header][data-site-header] .site-brand{min-height:44px!important}body nav[data-site-header][data-site-header] a.global-nav__cta:is(:hover,:focus-visible){background:#f1eaff!important;text-decoration:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta:active{background:#c6adff!important}}@media screen and (max-width:767px){body nav[data-site-header][data-site-header]>.global-nav__inner{min-height:64px!important;padding:11px 14px!important;gap:8px!important}body nav[data-site-header][data-site-header] .site-brand{margin-inline-end:auto!important;gap:8px!important}body nav[data-site-header][data-site-header] .global-nav__actions{gap:8px!important}body nav[data-site-header][data-site-header] .site-languages>summary{min-width:44px!important;min-height:44px!important;gap:3px!important;padding:8px 4px!important}body nav[data-site-header][data-site-header] .site-languages>summary>svg:first-child{display:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta{padding-inline:11px!important;min-width:86px!important}}@media screen and (max-width:399px){body nav[data-site-header][data-site-header]>.global-nav__inner{padding-inline:clamp(9px,calc(10vw - 23px),14px)!important;gap:5px!important}body nav[data-site-header][data-site-header] .global-nav__actions{gap:5px!important}body nav[data-site-header][data-site-header] .site-brand strong{font-size:13px!important}body nav[data-site-header][data-site-header] a.global-nav__cta{padding-inline:7px!important;min-width:90px!important}body nav[data-site-header][data-site-header] a.global-nav__cta::before{font-size:11px!important}}@media screen and (max-width:359px){body nav[data-site-header][data-site-header] .site-brand img{display:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta{font-size:12px!important}}</style>
 <link data-note-flight="1" rel="stylesheet" href="/assets/css/note-flight.css?v=4a1e251e16" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/note-flight.css?v=4a1e251e16"></noscript>
 <script defer src="/js/note-flight.js?v=6038aee134"></script>
 </head>
-<body class="site-designed capture-editorial capture-full site-reading capture-eighth capture-ninth" data-design-family="reading">
-  <!-- Global Navigation -->
-  <nav aria-label="主导航" class="global-nav" data-site-header="">
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<nav aria-label="主导航" class="global-nav" data-site-header="">
 <div class="global-nav__inner">
 <a class="global-nav__logo site-brand" href="/zh/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>Obsidian 集成</small><strong>Simple Memo</strong></span></a>
 <!-- site-chrome:quick --><div class="site-quick-links"><a href="/zh/guides/">使用指南</a><a href="/zh/use-cases/">使用场景</a><a href="/zh/vs/">对比</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks">
@@ -848,108 +454,135 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 </div>
 </div>
 </nav>
-
-<main class="page-content"><article class="container"><header class="lp-hero sd-hero ce8-hero-media"><div class="sd-hero-copy"><p class="lp-hero__label">Obsidian · 转移笔记</p><h1 class="lp-hero__title">Obsidian 迁移指南 — 从 Notion/<wbr/>Evernote/<wbr/>Apple Notes 迁入</h1>
+<main class="page-content" id="main-content"><article class="container" style="max-width:880px">
+<header class="lp-hero sd-hero"><div class="sd-hero-copy"><p class="guide-crumb"><a href="/zh/obsidian/">Obsidian</a></p><span class="lp-hero__label">笔记搬家</span><h1 class="lp-hero__title">如何迁移到 Obsidian<br>从 Notion、Evernote、OneNote、Google Keep 导入</h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">本页面由日语原文机器翻译而成。 <a href="/obsidian/import/" hreflang="ja">阅读日语原文</a></p>
-<p class="lp-hero__sub">转移后容易困扰的是，比起笔记的数量，附件、链接、正文的显示方式。 在官方Importer中实际导入了Notion的HTML ZIP和Evernote的ENEX，将原始数据与保存的Markdown进行了比较。</p><p>验证日：2026年9月30日（UTC） · Linux版 Obsidian 1.13.7 · Importer 3.1.9</p></div><div aria-hidden="true" class="ce8-preview"><div class="ce8-preview-bar"><i></i><i></i><i></i></div><picture><source type="image/webp" srcset="/assets/img/obsidian-import/notion-reopen-860q-160bc996660e.webp 860w, /assets/img/obsidian-import/notion-reopen-9b991381679c.webp 1720w" sizes="(max-width: 767px) calc(100vw - 62px), 501px"><img alt="" decoding="async" fetchpriority="high" height="1000" loading="eager" src="/assets/img/obsidian-import/notion-reopen.png" width="1720"/></picture></div><nav aria-label="本页内容" class="sd-hero-index"><p>本页内容</p><a class="ce9-index-link" data-ce-link="01" href="#reading-01">分清成功导入的数量和没能保留的格式</a><a class="ce9-index-link" data-ce-link="02" href="#reading-02">在练习用 Vault 中确认 Importer 版本和保存位置</a><a class="ce9-index-link" data-ce-link="03" href="#reading-03">Notion：把 HTML 格式的 ZIP 交给 File import</a></nav></header>
-<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="result"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="01" id="reading-01">分清成功导入的数量和没能保留的格式</h2></div><div class="ce-chapter__body"><p class="answer"><strong>Notion保存了4笔记本+5图像，Evernote保存了3笔记本。 但是，Notion的折叠和段落的缩进不会保持原样。 </strong> Apple Notes没有在Linux上验证实际导入。</p><p class="scope-note">输入是官方存储库固定commit中的测试用fixture。 这不是作者从自己的Notion/Evernote账户实际export的数据。 在这篇文章中，用这个小例子展示了什么还剩下，什么要修改。</p>
-<div aria-label="可左右滚动的表格" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="import-table"><thead><tr><th>转移来源</th><th>选择的路线</th><th>实际结果</th></tr></thead><tbody><tr><th scope="row">Notion</th><td data-label="路径">Notion → File import → HTML的ZIP</td><td data-label="结果">4导入/5附件/0失败。 保存亲子页面和图片。 折叠和缩进是变化。</td></tr><tr><th scope="row">Evernote</th><td data-label="路径">Evernote（.enex）→ENEX 1件</td><td data-label="结果">3导入/0附件/0失败。 3种代码示例的缩进和符号进行核对。</td></tr><tr><th scope="row">Apple Notes</th><td data-label="路径">确认固定source的macOS条件</td><td data-label="结果">实际导入未验证。 这不是在Mac上成功的结果。</td></tr></tbody></table></div>
-<nav aria-label="本文目录" class="toc-links"><a href="#prepare">准备练习用Vault</a><a href="#notion">Notion</a><a href="#changes">倒塌的地方</a><a href="#evernote">Evernote</a><a href="#apple">Apple Notes</a><a href="#downloads">原始输入和保存示例</a><a href="#faq">常见问题</a></nav></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="prepare"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="02" id="reading-02">在练习用 Vault 中确认 Importer 版本和保存位置</h2></div><div class="ce-chapter__body"><p>首先准备空的练习用Vault，用少量的笔记本看输出。 Obsidian的导入和Vault的制作在<a href="/zh/obsidian/getting-started/">下载和安装的家长指南</a>中处理。</p><ol class="steps-list"><li>在Settings → Community plugins中激活Importer。 这个例子的实际画面是<strong>Importer v3.1.9</strong>。</li><li>用Ctrl+P打开Command palette，选择<strong>Importer: Import notes</strong>。</li><li>选择转移源的格式，确认输入文件和Output folder。 也读执行前的Preview。</li><li><strong>Start import</strong>，分别确认显示完成的笔记、附加、failed的件数和Vault中保存的文件。</li></ol>
-<p class="scope-note">这次的初期准备，将官方发布的main.js・manifest.json・styles.css手动配置到隔离Vault，激活后用实际GUI进行操作。 不是点击Community plugins的Browse → Install导入的验证。 选定的3.1.9以外的版本也会有相同的结果，这是未验证的。</p><figure class="shot"><img alt="Community plugins的Importer v3.1.9和ON的实画面" decoding="async" height="700" loading="lazy" src="/assets/img/obsidian-import/enabled.png" width="900"/><figcaption>实际激活的Importer v3.1.9。 观测了开关的ON和版显示。 <a href="/assets/img/obsidian-import/enabled.png" rel="noopener" target="_blank">打开原始PNG</a></figcaption></figure><details class="proof-details"><summary>Obsidian和Installer的实际版本画面</summary><figure class="shot"><img alt="General的Obsidian和Installer的版本1.13.7" decoding="async" height="700" loading="lazy" src="/assets/img/obsidian-import/version.png" width="900"/><figcaption>在General上确认了一次Version 1.13.7 / Installer version 1.13.7。 <a href="/assets/img/obsidian-import/version.png" rel="noopener" target="_blank">打开原始PNG</a></figcaption></figure></details></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="notion"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="03" id="reading-03">Notion：把 HTML 格式的 ZIP 交给 File import</h2></div><div class="ce-chapter__body"><p>这个版本的Notion有两条路线。 这次选择了<strong>File import</strong>。 画面说明“不需要代币和网络连接”“不保留数据库”。 Notion account的数据库、数式的转移是另外的途径，这个验证没有执行。</p><figure class="shot"><img alt="Notion的account import和File import的实际选择画面" decoding="async" height="1000" loading="lazy" src="/assets/img/obsidian-import/notion-route.png" width="1720"/><figcaption>Notion account (recommended)和File import分别显示的实际画面。 验证的是下面的File import。 <a href="/assets/img/obsidian-import/notion-route.png" rel="noopener" target="_blank">打开原PNG</a></figcaption></figure><ol class="steps-list"><li>Notion选择后，选择File import。 实际画面介绍了HTML格式的export。 在自己的过渡中，按照官方的export程序准备文件。</li><li><strong>Choose file</strong>中选择ZIP。 验证时，在OS的文件选择画面中选择了官方fixture的<strong>notion-testspace.zip</strong>。 外部ZIP中还有另一个ZIP1件的构成，也直接读取了。</li><li>Folders to import确认后Continue。 这次以选择所有对象的初始状态进行。</li><li>Output folder是<strong>Notion</strong>，Attachment location是<strong>Vault folder</strong>，Save parent pages in subfolders是<strong>ON</strong>。 这是没有现有笔记本的空Vault的例子。 没有验证Update的覆盖、竞争处理。</li><li>在下一个画面中打开Save Notion ID，关闭Single line breaks，在未选择模板的初始状态下阅读Preview，选择Start import1次。</li></ol><figure class="shot"><img alt="Notion的Output folder和Attachment location和父页面的保存设置" decoding="async" height="1000" loading="lazy" src="/assets/img/obsidian-import/notion-settings.png" width="1720"/><figcaption>执行前的输出设置。 附加的Vault folder，在这个空Vault的路线上保存了图像。 <a href="/assets/img/obsidian-import/notion-settings.png" rel="noopener" target="_blank">打开原始PNG</a></figcaption></figure><figure class="shot"><img alt="Notion导入完成的4导入5附件0失败" decoding="async" height="1000" loading="lazy" src="/assets/img/obsidian-import/notion-finished.png" width="1720"/><figcaption>实际完成显示。 保存4笔记和5附件，failed是0。 <a href="/assets/img/obsidian-import/notion-finished.png" rel="noopener" target="_blank">打开原始PNG</a></figcaption></figure><p>父页面是<code>Notion/Notion-Testspace/Notion-Testspace.md</code>，子页面进入了同一个下属。 Attachment Tests还在同名文件夹中。 父正文的3的链接，唯一对应这个Vault对应的子笔记本。</p><div class="code-heading"><h3>实际保存的Notion父页面的正文全文</h3><button class="copy-button" data-copy="notion-parent" type="button">复制正文</button></div><pre class="capture-code" tabindex="0"><code data-code="notion-parent">---
-notion-id: 1590080aa5a3802488c2e857dea7aa7d
----
-**Notion-Testspace** is a Notion workspace created by [@felciabatta](https://github.com/felciabatta) to test the [Obsidian Importer](https://github.com/obsidianmd/obsidian-importer) plugin.
-
-This workspace has been exported to HTML format, [as described here](https://help.obsidian.md/import/notion), and comprises a single parent-page (this one) and the following sub-pages:
-
-[[Block Reference]]
-
-[[Formatting Tests]]
-
-When importing to Obsidian, if you leave _**Output folder**_ blank all the pages will be stored in a single parent-folder called _**Notion-Testspace**_.
-
----
-
-[[Attachment Tests]]</code></pre><p>5张的JPEG与原ZIP的图像bytes・SHA256一致。 文件名URL编码被解码，<code>кошки-самые-лучшие.jpg</code>也被保存。 在原export中已经变成<code>----.jpg</code>的名字，还是那个名字。</p><div class="code-heading"><h3>实际保存的附加笔记的正文全文</h3><button class="copy-button" data-copy="notion-attachment" type="button">复制正文</button></div><pre class="capture-code" tabindex="0"><code data-code="notion-attachment">---
-notion-id: 15f0080aa5a380c6b16cfed449a03a8b
----
-# Filenames
-
-The files below are included to test filenames with special characters — sometimes Notion url-encodes these, sometimes the filenames are entirely destroyed.
-
-![[felis-catus.jpg]]
-
-![[кошки-самые-лучшие.jpg]]
-
-![[----.jpg]]
-
-![[kocky-jsou-nejlepsi.jpg]]
-
-![[name-with-percents-006300610074.jpg]]</code></pre><figure class="shot"><picture><source type="image/webp" srcset="/assets/img/obsidian-import/notion-reopen-860q-160bc996660e.webp 860w, /assets/img/obsidian-import/notion-reopen-9b991381679c.webp 1720w" sizes="(max-width: 767px) calc(100vw - 62px), 501px"><img alt="用实际GUI重新打开Notion的Attachment Tests的原始画面" decoding="async" height="1000" loading="lazy" src="/assets/img/obsidian-import/notion-reopen.png" width="1720"/></picture><figcaption>打开Attachment Tests，转移到其他笔记本后，从文件一览表中重新打开一次的画面。 正文377 bytes在首次显示时和重新打开后一致。 画面上显示着图像的上部。 <a href="/assets/img/obsidian-import/notion-reopen.png" rel="noopener" target="_blank">打开原始PNG</a></figcaption></figure></div></section>
-<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="changes"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="04" id="reading-04">Notion 导入后格式改变的三个实例</h2></div><div class="ce-chapter__body"><div aria-label="可左右滚动的表格" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="import-table"><thead><tr><th>原始数据的形式</th><th>保存的结果</th><th>转移后的确认</th></tr></thead><tbody><tr><th scope="row">折叠标题・toggle list</th><td data-label="保存结果">隐藏的正文剩余，展开为普通的标题・列表。 原来的details/summary的折叠结构没有保留。</td><td data-label="确认">确认是否可以阅读正文，必要时使用Obsidian侧的标题和列表的折叠。</td></tr><tr><th scope="row">带缩进的段落</th><td data-label="保存结果">原HTML的嵌套indented段落，成为普通的独立段落。 缩进的层次的外观会发生变化。</td><td data-label="确认">判断是否将想要保留层次的段落修改为标题、要点。</td></tr><tr><th scope="row">标题、块的单独链接</th><td data-label="保存结果">例子的输出是<code>[[Formatting Tests]]</code>。 原HTML的href已经没有位置的锚了。</td><td data-label="确认">同时查看原export和输出，重新添加到必要位置的链接。 没有判定是只有Importer的故障。</td></tr></tbody></table></div>
-<p>例如原HTML的折叠内的<code>With a hidden text block.</code>和<code>…with hidden content!</code>，也留在了保存的Markdown中。 但是是普通的标题、列表的正文。 不是完全复制原画面外观的结果。</p><figure class="shot"><img alt="导入的Block Reference目录和通常的标题的实际画面" decoding="async" height="1000" loading="lazy" src="/assets/img/obsidian-import/notion-block.png" width="1720"/><figcaption>用实GUI打开Block Reference的原始画面。 观测了目录链接和标题的上部。 不作为确认下部所有要素的绘制和点击的画面来处理。 <a href="/assets/img/obsidian-import/notion-block.png" rel="noopener" target="_blank">打开原始PNG</a></figcaption></figure><p>Formatting Tests中的单独链接，即使显示字符串中有Notion的块ID，原HTML的href也只指向页面。 保存示例中的“Link to heading”和“Link to text block”都是页面链接。 从目录到标题的链接是另一个例子，在Markdown中生成了标题链接，但不是尝试所有链接的实际点击的结果。</p><p>另外，外部的Web图像URL保留在保存正文中。 因为这次验证停止了外部通信，所以那个外部图像的显示是未验证的。 正在和本地的5图像分开确认。</p></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="evernote"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="05" id="reading-05">Evernote：选择 ENEX，对比代码缩进</h2></div><div class="ce-chapter__body"><ol class="steps-list"><li>Importer再次从Command palette打开，选择<strong>Evernote (.enex)</strong>。 实际画面介绍了每个笔记本的ENEX export。</li><li><strong>Choose files</strong>中选择ENEX。 在这个例子中，在OS的文件选择画面中传递了官方fixture的<strong>code-block-indentation.enex</strong>。</li><li>Output folder是<strong>Evernote</strong>，Attachment location是<strong>Vault folder</strong>，模板未选择。 从Continue开始阅读Preview，选择了1次Start import。</li><li>完成显示是3 imported / 0 attachments / 0 failed。 保存的<code>Evernote/code-block-indentation/</code>有3笔记本。</li></ol><figure class="shot"><img alt="Evernote的执行前Output folder Evernote和附加设置" decoding="async" height="1000" loading="lazy" src="/assets/img/obsidian-import/evernote-settings.png" width="1720"/><figcaption>执行前的Evernote的输出设置。 正文进入了对应ENEX名字的子文件夹。 <a href="/assets/img/obsidian-import/evernote-settings.png" rel="noopener" target="_blank">打开原始PNG</a></figcaption></figure><figure class="shot"><img alt="Evernote导入完成的3导入0附件0失败" decoding="async" height="1000" loading="lazy" src="/assets/img/obsidian-import/evernote-finished.png" width="1720"/><figcaption>实际完成显示。 保存了3笔记本，附件是0，failed是0。 输入也没有附件。 <a href="/assets/img/obsidian-import/evernote-finished.png" rel="noopener" target="_blank">打开原始PNG</a></figcaption></figure><p>空白的例子保留了4・8的缩进和空行。 NBSP的例子变成了普通的空白，但4、8个缩进是一致的。 包含反斜杠、<code>*</code>、<code>_</code>的字符串也作为代码块内的文字保留下来。</p><div class="code-heading"><h3>包含空白缩进的真实保存全文</h3><button class="copy-button" data-copy="evernote-spaces" type="button">复制正文</button></div><pre class="capture-code" tabindex="0"><code data-code="evernote-spaces">```python
-def f(x):
-    if x:
-
-        return 1
-    return 0    # aligned
-```
-</code></pre><div class="code-heading"><h3>包含反斜杠和Markdown符号的实际保存全文</h3><button class="copy-button" data-copy="evernote-backslashes" type="button">复制正文</button></div><pre class="capture-code" tabindex="0"><code data-code="evernote-backslashes">```bash
-grep -o 'a\\*b' file \\
-  | sed 's/_x_/*y*/'
-```
-</code></pre><figure class="shot"><img alt="Evernote的空白缩进用实GUI重新打开的代码显示" decoding="async" height="1000" loading="lazy" src="/assets/img/obsidian-import/evernote-reopen.png" width="1720"/><figcaption>打开Indented with spaces，转移到另一个2笔记本后，从文件一览表中重新打开一次的画面。 本文78 bytes最初和重新开放后一致。 <a href="/assets/img/obsidian-import/evernote-reopen.png" rel="noopener" target="_blank">打开原始PNG</a></figcaption></figure><p>这个3例子中没有生成的frontmatter。 制作、更新日期和标签等所有metadata、Evernote的附加、任意格式的保留尚未验证。</p></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="apple"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="06" id="reading-06">Apple Notes：写明 macOS 条件与未验证部分</h2></div><div class="ce-chapter__body"><p>官方的固定source正在检查<code>Platform.isMacOS</code>和桌面环境。 这次运行的是Linux版Obsidian，所以没有尝试Apple Notes的实际导入。 从source中读取对应条件和在Mac上实际转移是不同的。</p><p>从 Apple Notes 导入只支持 Mac 版 Obsidian。步骤、会变样的内容，以及照片缺失时的解决办法，整理在<a href="/zh/blog/apple-notes-to-obsidian">把 Apple 备忘录迁移到 Obsidian 的方法</a>中。</p></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="downloads"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="07" id="reading-07">对比官方小样本与实际保存结果</h2></div><div class="ce-chapter__body"><p>再现用的输入2件是官方存储库同一固定commit中的测试fixture。 不是自己账户的export。 可以用练习用Vault尝试相同的输入，也可以用于比较下面的保存正文。</p><div class="download-row"><a class="fixture-download" data-file="notion-fixture" download="" href="/assets/downloads/obsidian-import/notion-testspace.zip">notion-testspace.zip（官方固定装置）</a><a class="fixture-download" data-file="evernote-fixture" download="" href="/assets/downloads/obsidian-import/code-block-indentation.enex">code-block-indentation.enex（官方fixture）</a></div><p>保存例子是实际用GUI生成的Markdown的原bytes。 ZIP中只包含正文7件。 不包括图像、plugin本体、设置、输入fixture。 如果想将附加笔记的链接用图片显示的话，从Importer导入原输入到自己的练习用Vault进行确认。</p><div class="download-row"><a class="md-download" data-file="notion-parent" download="notion-parent.md" href="/assets/downloads/obsidian-import/notion-parent.md">Notion-Testspace.md（651位元組）</a><a class="md-download" data-file="notion-attachment" download="notion-attachment.md" href="/assets/downloads/obsidian-import/notion-attachment.md">Attachment Tests.md（377位元組）</a><a class="md-download" data-file="notion-block" download="notion-block.md" href="/assets/downloads/obsidian-import/notion-block.md">Block Reference.md（2287位元組）</a><a class="md-download" data-file="notion-formatting" download="notion-formatting.md" href="/assets/downloads/obsidian-import/notion-formatting.md">Formatting Tests.md（9423位元組）</a><a class="md-download" data-file="evernote-spaces" download="evernote-spaces.md" href="/assets/downloads/obsidian-import/evernote-spaces.md">Indented with spaces.md（78位元組）</a><a class="md-download" data-file="evernote-NBSP" download="evernote-NBSP.md" href="/assets/downloads/obsidian-import/evernote-NBSP.md">Indented with non-breaking spaces.md（51位元組）</a><a class="md-download" data-file="evernote-backslashes" download="evernote-backslashes.md" href="/assets/downloads/obsidian-import/evernote-backslashes.md">Backslashes and markdown in code.md（57位元組）</a><a class="zip-download" download="actual-imported-markdown-examples.zip" href="/assets/downloads/obsidian-import/actual-imported-markdown-examples.zip">实际保存Markdown7件的ZIP</a></div></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="08" id="reading-08">迁移前后的检查与 FAQ</h2></div><div class="ce-chapter__body"><details class="faq-item"><summary class="faq-summary">在Notion中选择哪种导入方式？</summary><div class="faq-answer">这个验证是Notion → File import。 Notion account是使用令牌和通信的其他路径，没有执行。 实际画面说明了关于File import不保留数据库。 数据库、数学公式的完全转移超出了这个结果的范围。</div></details><details class="faq-item"><summary class="faq-summary">Notion的ZIP要先解压吗？</summary><div class="faq-answer">这个官方fixture是ZIP中还有1个ZIP的构成，外面的ZIP可以直接选择Choose file。 带有4的ID的HTML成为笔记，没有ID的index.html没有成为笔记。 不是任意ZIP构成成功的证明。</div></details><details class="faq-item"><summary class="faq-summary">0 failed的话，原来的外观也一样吗？</summary><div class="faq-answer">不一定相同。 在这个例子中，折叠的内容被展开为普通的标题、列表，带有缩进的段落变成了普通的段落。 0 failed是处理件数的显示。 分别确认外观、附件、链接。</div></details><details class="faq-item"><summary class="faq-summary">Notion的标题和块的链接为什么会变成页面链接？</summary><div class="faq-answer">这次的原HTML即使显示字符串中有块ID，href中也没有锚，输出是[[Formatting Tests]]。 在原来的export中丢失的位置，仅靠Importer无法恢复。 转移前的export和输出都看。</div></details><details class="faq-item"><summary class="faq-summary">Evernote的代码还有缩进吗？</summary><div class="faq-answer">在这个ENEX的3例子中，空白4・8个，空行，代码内的反斜杠和符号仍然存在。 NBSP变成了普通的空白，4、8个的缩进一致了。 不是尝试附件、所有格式、所有笔记的结果。</div></details><details class="faq-item"><summary class="faq-summary">Apple Notes也可以在这个环境下导入吗？</summary><div class="faq-answer">检查这个固定source是否是macOS的桌面环境。 因为验证的环境是Linux，所以没有尝试Apple Notes的实际导入。 通过这个验证无法判断Mac的成功和完全转移。</div></details></div></section>
-<p class="receipt-line">公开日期：2026年10月01日</p><section class="lp-section ce-chapter sd-chapter" id="evidence"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="09" id="reading-09">确认范围与官方资料</h2></div><div class="ce-chapter__body"><ul><li>Linux版Obsidian/Installer 1.13.7、Importer v3.1.9的实际画面。 通过手动配置官方release assets3件的隔离Vault从GUI激活了。</li><li>Notion File import和Evernote ENEX各1次，从实际的OS文件选择和Start import开始执行。 将保存的7笔记、5本地图像、有限的正文、链接、layout例子与原fixture进行了核对。</li><li>Notion的附加笔记和Evernote的空白代码笔记，从同一启动内的文件列表再次打开，确认bytes一致。 重启应用程序后重新打开是未验证的。</li><li>PNG・输入fixture・保存Markdown保持原bytes。 辅助代码用于准备和读取，导入和输出文件生成没有用plugin API代替。</li></ul><p>保留了准备的profile ID错误、点击对象的selector等待失败、文件选择中仅靠第一个Return没有关闭的事实。 实际选择确定是通过OS画面的Open按钮进行的。 应用程序是GUI Close后的实际wait在exit 0，Xorg是所有process的SIGTERM和实际wait 0。 控制器在末尾的Xlib结束处理中退出了1，整体没有正常结束。 详细情况总结在<a href="https://github.com/simplememofast/simplememo/blob/main/docs/obsidian/evidence/importer-20260930.md">验证记录</a>中。</p><p class="scope-note">真实账户的export、Notion account/API・数据库・数式、Apple Notes的执行、全部metadata/全部layout/任意的大规模数据、其他OS、iOS、Sync、SimpleMemo、速度・安全性・生产力的效果尚未验证。</p><ul class="source-list"><li><a href="https://github.com/obsidianmd/obsidian-importer/releases/tag/3.1.9" rel="noopener" target="_blank">导入器3.1.9官方发布</a></li><li><a href="https://github.com/obsidianmd/obsidian-importer/blob/054df1d3f8e368b7c2add22c3bae26d96e721901/README.md" rel="noopener" target="_blank">固定commit的官方README</a></li><li><a href="https://github.com/obsidianmd/obsidian-importer/blob/054df1d3f8e368b7c2add22c3bae26d96e721901/tests/notion/notion-testspace.zip" rel="noopener" target="_blank">Notion官方fixture的原件</a></li><li><a href="https://github.com/obsidianmd/obsidian-importer/blob/054df1d3f8e368b7c2add22c3bae26d96e721901/tests/evernote/code-block-indentation.enex" rel="noopener" target="_blank">Evernote官方fixture的原件</a></li><li><a href="https://github.com/obsidianmd/obsidian-importer/blob/054df1d3f8e368b7c2add22c3bae26d96e721901/src/formats/apple-notes.ts#L120" rel="noopener" target="_blank">Apple Notes的固定source・OS条件</a></li></ul><p class="receipt-line">虽然进行了选定版的source和官方分发物的核对，但并不是从source再现同一构建的验证。</p></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="next"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="10" id="reading-10">接下来，为迁过来的笔记建一个日常入口</h2></div><div class="ce-chapter__body"><p>转移后确认笔记的数量、附件、链接、易读性，修改必要的正文。 第一次使用Vault和笔记本间链接的人，可以在父指南中确认Obsidian的基本操作。</p><div class="internal-links"><a data-next-step="getting-started" href="/zh/obsidian/getting-started/">Obsidian的导入和基本操作</a><a href="/zh/obsidian/daily-note/">把每天的笔记变成每日笔记</a></div></div></section></article>    <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
+<p class="lp-hero__sub">用官方插件“Importer”把其他应用的笔记导入 Obsidian。按应用分别说明导出方法，以及导入后要检查的地方。</p><p class="article-meta">撰写：<a href="/zh/about/">SimpleMemo Developer</a> · 发布：<time datetime="2026-10-01">2026年10月1日</time> · 更新：<time datetime="2026-12-23">2026年12月23日</time></p></div><nav class="sd-hero-index" aria-label="本页内容"><p>本页内容</p><a href="#reading-01"><span aria-hidden="true">01</span> <span>各来源的方法与带不过来的内容（速查表）</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>Obsidian Importer 的用法：每个应用流程都一样</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span> <span>从 Notion 迁移到 Obsidian</span><span aria-hidden="true">↗</span></a></nav></header>
+<div class="guide-answer" id="answer"><p>把 Notion、Evernote 等应用里的笔记迁到 Obsidian，用的是<strong>免费的官方插件“Importer”</strong>。Notion：要连数据库一起迁移，就直接连接账户；只要文字，就导入以 HTML 格式导出的 ZIP。Evernote 用按笔记本导出的 .enex 文件。OneNote 用 Microsoft 账户，或 Windows 版导出的文件。Google Keep 用数据导出得到的 ZIP。</p><p>原来的笔记不会消失。先在空仓库里少量试一下，看过图片和链接，再全部迁移。</p></div>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="result"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-01" data-ce-number="01">各来源的方法与带不过来的内容（速查表）</h2></div><div class="ce-chapter__body"><div class="sd-table" tabindex="0" role="region" aria-label="可左右滚动的表格"><table class="rt-table"><thead><tr><th scope="col">转移来源</th><th scope="col">需要准备</th><th scope="col">带不过来的内容和注意事项</th></tr></thead><tbody>
+<tr><th scope="row"><a href="#notion">Notion</a>（直接连接）</th><td data-label="需要准备">连接用的令牌（类似密钥）</td><td data-label="带不过来的内容和注意事项">看板以外的视图带不过来。数据量大时较费时间</td></tr>
+<tr><th scope="row"><a href="#notion">Notion</a>（ZIP）</th><td data-label="需要准备">以 HTML 格式导出的文件</td><td data-label="带不过来的内容和注意事项">数据库的筛选和排序带不过来。列表变成普通表格，每一行变成 1 条笔记</td></tr>
+<tr><th scope="row"><a href="#evernote">Evernote</a></th><td data-label="需要准备">按笔记本导出的 .enex</td><td data-label="带不过来的内容和注意事项">标签的层级、笔记本组（事先改名就能保留）</td></tr>
+<tr><th scope="row"><a href="#onenote">OneNote</a></th><td data-label="需要准备">Microsoft 账户，或 Windows 版导出的 .onepkg</td><td data-label="带不过来的内容和注意事项">别人共享给你的笔记本、加了锁的分区</td></tr>
+<tr><th scope="row"><a href="#keep">Google Keep</a></th><td data-label="需要准备">Google 数据导出的 ZIP</td><td data-label="带不过来的内容和注意事项">清单的缩进、提醒</td></tr>
+<tr><th scope="row"><a href="#apple">Apple 备忘录</a></th><td data-label="需要准备">Mac（只有几条的话，用 iPhone 也行）</td><td data-label="带不过来的内容和注意事项">锁定的备忘录</td></tr></tbody></table></div>
+<p>另外还支持 <a href="https://obsidian.md/zh/help/import" target="_blank" rel="noopener noreferrer">Bear、Craft、Logseq、Roam Research、CSV、HTML 等</a>。能导出 Markdown（.md）的应用，把文件放进仓库文件夹就能直接打开。</p><p>如果是想从现在起保存网页文章，不用迁移，直接用 <a href="/zh/obsidian/web-clipper/">Obsidian Web Clipper</a>。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="prepare"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-02" data-ce-number="02">Obsidian Importer 的用法：每个应用流程都一样</h2></div><div class="ce-chapter__body"><p>建议在电脑上迁移。原应用的导出很多都需要电脑版。</p>
+<ol><li>在 Obsidian 里新建 1 个练习用的空仓库。</li>
+<li>打开设置→<strong>第三方插件</strong>→<strong>浏览</strong>，搜索“Importer”，安装并启用。要选作者是“Obsidian”的那个。第一次装插件，请先看<a href="/zh/obsidian/plugins/">插件安装方法</a>。</li>
+<li>在命令面板（Ctrl+P，Mac 为 ⌘P）里输入“importer”，选择<strong>导入笔记</strong>。</li>
+<li>从列表中选择来源，用<strong>选择文件</strong>选中导出的文件，然后点<strong>继续</strong>。</li>
+<li>确认保存位置后点<strong>继续</strong>，看过预览再点<strong>开始导入</strong>。</li>
+<li>查看“已导入”“已跳过”“失败”的数量，然后点<strong>完成</strong>。</li></ol>
+<figure class="guide-shot"><img src="/assets/img/guides/obsidian-import/formats.webp" width="1116" height="1254" alt="Importer 的第一个界面。列表中有 Airtable、Apple Notes、Bear、CSV、Evernote、Google Keep、Microsoft OneNote、Notion 等" loading="lazy" decoding="async"><figcaption>Importer 的第一个界面。在这里选择来源</figcaption></figure>
+<p>第 5 步里建议改一下<strong>附件仓库位置</strong>。默认是<strong>仓库的根目录</strong>，图片会散落在文件夹外面。改为<strong>指定的文件夹</strong>，再填一个名字，例如“附件”。</p>
+<figure class="guide-shot"><img src="/assets/img/guides/obsidian-import/destination.webp" width="1116" height="760" alt="保存位置界面。输出文件夹为 Evernote，附件仓库位置为仓库的根目录，已有笔记选的是更新" loading="lazy" decoding="async"><figcaption>保存位置界面。图片的存放位置默认是“仓库的根目录”</figcaption></figure>
+<p>同一个文件再导入一次时，如果<strong>已有笔记</strong>设为<strong>更新</strong>，没有变化的笔记会被跳过。练习之后导入正式仓库，步骤也一样。</p>
+<p><strong>唯独 Notion 的 ZIP，不要在同一个仓库里重复导入。</strong>实测中，图片会变成每张 2 份，页面之间的链接也断了。要重来的话，先删掉上次导入的文件夹和图片。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="notion"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03" data-ce-number="03">从 Notion 迁移到 Obsidian</h2></div><div class="ce-chapter__body"><p>在 Importer 里选择 <strong>Notion</strong>，会出现 2 种方式。</p>
+<figure class="guide-shot"><img src="/assets/img/guides/obsidian-import/notion-method.webp" width="1116" height="530" alt="选择导入方式的界面。列有“Notion 账户（推荐）”和“文件导入”" loading="lazy" decoding="async"><figcaption>要连数据库一起迁移选上面，只要文字选下面</figcaption></figure>
+<h3>连数据库一起迁移：Notion 账户</h3>
+<ol><li>在 Notion 的 <a href="https://app.notion.com/developers/connections" target="_blank" rel="noopener noreferrer">Connections</a> 页面点 <strong>New connection</strong>。认证方式选 <strong>Access token</strong>，<strong>Installable in</strong> 选要迁移的工作空间。</li>
+<li>在新建连接的 <strong>Configuration</strong> 里，依次点 <strong>Show</strong>→<strong>Copy</strong> 复制令牌。它是能读取笔记的密钥，不要给别人看。</li>
+<li>在 <strong>Content access</strong> 里添加要迁移的页面和数据库。没添加的页面不会出现在导入列表里。</li>
+<li>在 Importer 里选择 <strong>Notion 账户（推荐）</strong>。通过<strong>链接…</strong>登记令牌，点<strong>加载</strong>，选择要迁移的页面。</li></ol>
+<p>数据库会变成一个文件夹和一个 <a href="/zh/obsidian/bases/">Bases（应用里叫“数据库”，用表格查看笔记的内置功能）</a>文件。看板在 Obsidian 1.14 及以上版本中仍保留为看板，但<a href="https://obsidian.md/zh/help/import/notion" target="_blank" rel="noopener noreferrer">筛选和排序带不过来</a>。</p>
+<h3>只迁移文字：文件导入（ZIP）</h3>
+<ol><li>在电脑版 Notion 中打开<strong>设置</strong>→<strong>常规</strong>，选择<strong>导出所有工作空间内容（Export all workspace content）</strong>。</li>
+<li>格式选 <strong>HTML</strong>。同时打开<strong>为子页面创建文件夹</strong>（英文界面为 Create folders for subpages）。</li>
+<li>即使只有你 1 个人在用，也要打开<strong>包括私人页面（Include private pages）</strong>。它<strong>默认是关闭的</strong>，不打开就会漏掉只有自己能看的页面。</li>
+<li>通过邮件里的链接保存 ZIP，不要解压，直接在 Importer 里选它。</li></ol>
+<p>下载链接 <a href="https://www.notion.com/zh-cn/help/export-your-content" target="_blank" rel="noopener noreferrer">7 天后失效，导出最长可能要 30 小时</a>。只有拥有管理权限的人能导出整个工作空间。只要一部分内容时，也可以从页面右上角的 <strong>•••</strong>→<strong>导出</strong>生成 HTML 格式的 ZIP。需要下级页面就打开<strong>包括子页面</strong>。</p>
+<p>数据库的每一行变成 1 条笔记。负责人、状态等字段进入笔记的<a href="/zh/obsidian/properties/">属性</a>。列表变成普通表格，不能筛选和排序。想像在 Notion 里那样使用，可以用 Bases 重新搭建。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="evernote"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04" data-ce-number="04">从 Evernote 迁移到 Obsidian</h2></div><div class="ce-chapter__body"><ol><li>在电脑版 Evernote 中打开笔记本列表。<a href="https://help.evernote.com/hc/articles/209005557" target="_blank" rel="noopener noreferrer">浏览器版无法导出</a>。</li>
+<li>在笔记本的<strong>更多操作</strong>（•••）→<strong>导出笔记本…</strong>里，格式选 <strong>ENEX</strong>。有几个笔记本就重复几次。</li>
+<li>在 Importer 里选择 <strong>Evernote (.enex)</strong>，把保存的文件一起选中。</li></ol>
+<p>用示例文件实测，复选框、表格、图片、笔记间链接、创建日期和修改日期都保留了下来。带空格的标签，如“家庭 活动”，会变成“家庭-活动”。</p>
+<h3>保留标签层级和笔记本组</h3>
+<ul><li><strong>标签</strong>：导出前把子标签改名为 <code>父/子</code> 的形式。</li>
+<li><strong>笔记本组</strong>：把 .enex 的文件名改成 <code>笔记本组名@@@笔记本名.enex</code>。例如 <code>生活@@@旅行.enex</code> 会在“生活”文件夹里建出“旅行”文件夹。</li></ul></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="onenote"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-05" data-ce-number="05">从 OneNote 迁移到 Obsidian</h2></div><div class="ce-chapter__body"><div class="sd-table" tabindex="0" role="region" aria-label="可左右滚动的表格"><table class="rt-table"><thead><tr><th scope="col">方法</th><th scope="col">适合的人</th><th scope="col">注意</th></tr></thead><tbody>
+<tr><th scope="row"><strong>Microsoft 账户</strong></th><td data-label="适合的人">笔记本已同步到 OneDrive 的人。Mac、Windows 都行</td><td data-label="注意">只能迁移自己拥有的笔记本</td></tr>
+<tr><th scope="row"><strong>文件导入</strong></th><td data-label="适合的人">有 Windows 版 OneNote 的人，或无法用公司账户登录的人</td><td data-label="注意">Mac 版 OneNote 无法导出</td></tr></tbody></table></div>
+<p><strong>用账户迁移</strong>时，在 Importer 里依次选 <strong>Microsoft OneNote</strong>→<strong>Microsoft 账户</strong>→<strong>登录</strong>，再选择要迁移的分区。工作或学校账户<a href="https://obsidian.md/zh/help/import/onenote" target="_blank" rel="noopener noreferrer">可能需要管理员批准</a>。</p>
+<p><strong>用文件迁移</strong>时，步骤如下。</p>
+<ol><li>在 Windows 版 OneNote 中打开笔记本，选择<strong>文件</strong>→<strong>导出</strong>。</li>
+<li>选择<strong>笔记本</strong>→<strong>OneNote 包 (*.onepkg)</strong>并保存。</li>
+<li>在 Importer 里选<strong>文件导入</strong>，再选中该文件。</li></ol>
+<p>设了密码的分区会被跳过。请先在 OneNote 里解除密码，再导出。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="keep"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-06" data-ce-number="06">从 Google Keep 迁移到 Obsidian</h2></div><div class="ce-chapter__body"><ol><li>打开 <a href="https://takeout.google.com/" target="_blank" rel="noopener noreferrer">Google 数据导出</a>，点<strong>“取消全选”</strong>，然后只勾选 Keep。</li>
+<li>依次点<strong>“下一步”</strong>→<strong>“创建导出作业”</strong>，保存生成的 ZIP。</li>
+<li>在 Importer 里选择 <strong>Google Keep (.zip, .json)</strong>，直接选 ZIP 文件。</li></ol>
+<p>勾选状态会保留。颜色、置顶和标签会变成类似 <code>Keep/Label/家</code> 的标签。没有标题的笔记以日期和时间命名。</p>
+<p><strong>默认设置下，归档的笔记会被跳过。</strong>需要的话，在保存位置界面打开<strong>导入已归档的笔记</strong>。<a href="https://obsidian.md/zh/help/import/google-keep" target="_blank" rel="noopener noreferrer">缩进和提醒带不过来</a>。</p>
+<figure class="guide-shot"><img src="/assets/img/guides/obsidian-import/keep-result.webp" width="1116" height="660" alt="从 Google Keep 导入完成的界面。已导入 3、附件 1、已跳过 2、失败 0。跳过原因显示为已归档的笔记和已删除的笔记" loading="lazy" decoding="async"><figcaption>完成界面。下方列出被跳过的笔记和原因</figcaption></figure></div></section>
+<div class="cta-box"><div class="cta-box__title">搬完家后，把 1 行想法记进今天的笔记</div><div class="cta-box__desc">本应用不能用来迁移笔记。下载和写草稿免费；保存和发送需要订阅高级版。</div><a data-cta-variant="v1" data-cta-cluster="obsidian" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8" class="app-store-badge" aria-label="从 App Store 下载"><img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="从 App Store 下载" loading="lazy"></a><div class="cta-qr"><img src="/assets/img/qr-obsidian-guides-ja.svg?v=9b7e862aeb" width="132" height="132" alt="App Store 下载二维码" loading="lazy"><small>使用电脑时，请用手机扫描</small></div></div>
+<section class="lp-section ce-chapter sd-chapter" id="apple"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-07" data-ce-number="07">从 iPhone 备忘录（Apple 备忘录）迁移</h2></div><div class="ce-chapter__body"><p>全部迁移用 Mac 版 Obsidian 加 Importer；只有几条，用 iPhone 的导出就够了。步骤和图片丢失时的处理方法见<a href="/zh/blog/apple-notes-to-obsidian">把 Apple 备忘录迁移到 Obsidian</a>。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="changes"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-08" data-ce-number="08">导入后要检查什么，失败了怎么办</h2></div><div class="ce-chapter__body"><p>即使“失败”是 0 条，外观也不一定完全一样。先打开常用的笔记看一看。</p>
+<div class="sd-table" tabindex="0" role="region" aria-label="可左右滚动的表格"><table class="rt-table"><thead><tr><th scope="col">检查项</th><th scope="col">容易出现的情况</th></tr></thead><tbody>
+<tr><th scope="row">笔记数量</th><td data-label="容易出现的情况">有笔记被归入“已跳过”。原因会显示在完成界面</td></tr>
+<tr><th scope="row">图片</th><td data-label="容易出现的情况">可能以新的文件名放进附件位置</td></tr>
+<tr><th scope="row">Notion 的折叠内容</th><td data-label="容易出现的情况">里面的文字保留，但变成普通标题或列表</td></tr>
+<tr><th scope="row">Notion 的缩进段落</th><td data-label="容易出现的情况">变成普通段落，看不出层级关系</td></tr>
+<tr><th scope="row">Notion 中指向标题的链接</th><td data-label="容易出现的情况">可能变成指向整个页面的链接（ZIP 方式）</td></tr>
+<tr><th scope="row">日期</th><td data-label="容易出现的情况">用 Notion 的 ZIP 导入时，没有创建时间字段的页面，文件日期会变成导入当天。Evernote 和 Keep 会保留原日期</td></tr></tbody></table></div>
+<h3>出现这些提示时</h3>
+<div class="sd-table" tabindex="0" role="region" aria-label="可左右滚动的表格"><table class="rt-table"><thead><tr><th scope="col">现象或提示</th><th scope="col">处理办法</th></tr></thead><tbody>
+<tr><th scope="row">这是 Markdown 导出。请改为将 Notion 工作区导出为 HTML</th><td data-label="处理办法">回到 Notion，把导出格式改为 HTML 重新导出</td></tr>
+<tr><th scope="row">Import failed … Part-1.zip</th><td data-label="处理办法">先把 Notion 的 ZIP 解压一次，再选里面“Part-1”之类的 ZIP（数据有几 GB 时）</td></tr>
+<tr><th scope="row">该文件使用的 OneNote 格式暂不支持</th><td data-label="处理办法">用 Windows 版 OneNote 导出 .onepkg，或改用 Microsoft 账户方式</td></tr>
+<tr><th scope="row">重新导入 Notion 后链接断了，或图片各有 2 份</th><td data-label="处理办法">删掉上次导入的文件夹和图片，再重新导入</td></tr>
+<tr><th scope="row">看起来卡在中途</th><td data-label="处理办法">停用其他第三方插件后再试一次</td></tr></tbody></table></div>
+<p>检查完之前，不要注销原应用或删除笔记。导入正式仓库前，还要做好 <a href="/zh/obsidian/backup/">Obsidian 备份</a>。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="downloads"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-09" data-ce-number="09">练习文件和导入结果示例</h2></div><div class="ce-chapter__body"><p>用自己的笔记尝试之前，可以先用这些文件看看 Importer 怎么运作。Notion 和 Evernote 的导出文件来自 Importer 官方仓库的测试数据。</p>
+<ul><li><a href="/assets/downloads/obsidian-import/notion-testspace.zip">Notion 导出示例（ZIP）</a>：导入后是 4 条笔记和 5 张图片。</li>
+<li><a href="/assets/downloads/obsidian-import/code-block-indentation.enex">Evernote 导出示例（.enex）</a>：导入后是 3 条含程序代码的笔记。</li>
+<li><a href="/assets/downloads/obsidian-import/actual-imported-markdown-examples.zip">导入后的 7 条笔记（ZIP）</a>：导入前只想看结果时使用。</li></ul>
+<p>想一次只看 1 条的话，Notion 这边可看这 4 条：<a href="/assets/downloads/obsidian-import/notion-parent.md">父页面</a>、<a href="/assets/downloads/obsidian-import/notion-attachment.md">带图片的页面</a>、<a href="/assets/downloads/obsidian-import/notion-block.md">组件一览</a>、<a href="/assets/downloads/obsidian-import/notion-formatting.md">样式与折叠</a>。Evernote 这边可看这 3 条：<a href="/assets/downloads/obsidian-import/evernote-spaces.md">空格缩进</a>、<a href="/assets/downloads/obsidian-import/evernote-NBSP.md">特殊空格</a>、<a href="/assets/downloads/obsidian-import/evernote-backslashes.md">带符号的代码</a>。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-10" data-ce-number="10">常见问题</h2></div><div class="ce-chapter__body"><div class="faq-item"><details class="faq-details"><summary class="faq-summary">是不是一次全部迁移比较好？</summary><div class="faq-answer"><p>先少量试过之后，Notion 建议一次性导入。为了让页面之间的链接正确连上，官方也推荐一次导入完。</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">只用手机能迁移吗？</summary><div class="faq-answer"><p>手机版 Obsidian 也能安装 Importer。不过 Evernote 和 OneNote 的文件要在电脑上导出。Notion 整个工作空间的导出，手机应用里也做不了。</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">迁移后，在 Notion 或 Evernote 里做的修改会同步到 Obsidian 吗？</summary><div class="faq-answer"><p>不会。导入只是复制当时的内容。在原应用里又写了东西，需要再导入一次。Notion 的 ZIP 要先删掉上次导入的内容再重新导入。</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">手机上的 Obsidian 能看到迁移过来的笔记吗？</summary><div class="faq-answer"><p>把电脑上的仓库同步到手机就能看到。同步方法可以从 <a href="/zh/obsidian/sync/">Obsidian 同步方式对比</a>里选。</p></div></details></div></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="evidence"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-11" data-ce-number="11">确认环境与来源</h2></div><div class="ce-chapter__body"><p>2026年12月23日，用 Mac 版 Obsidian 1.15.1 和 Importer 3.2.0 做了验证。导入过的是 Notion 的 ZIP、Evernote 的 .enex、Google Keep 的 ZIP，以及 OneNote 的 .one 和 .onepkg。使用的是官方测试文件和按导出格式制作的示例。Notion 的直接连接方式、Microsoft 账户登录和各应用的导出操作没有实际运行，相关内容依据官方说明撰写。</p><ul><li><a href="https://obsidian.md/zh/help/import" target="_blank" rel="noopener noreferrer">Obsidian 帮助“导入笔记”</a></li><li><a href="https://obsidian.md/zh/help/import/notion" target="_blank" rel="noopener noreferrer">Obsidian 帮助“Notion”</a></li><li><a href="https://obsidian.md/zh/help/import/evernote" target="_blank" rel="noopener noreferrer">Obsidian 帮助“Evernote”</a></li><li><a href="https://obsidian.md/zh/help/import/onenote" target="_blank" rel="noopener noreferrer">Obsidian 帮助“OneNote”</a></li><li><a href="https://obsidian.md/zh/help/import/google-keep" target="_blank" rel="noopener noreferrer">Obsidian 帮助“Google Keep”</a></li><li><a href="https://www.notion.com/zh-cn/help/export-your-content" target="_blank" rel="noopener noreferrer">Notion 帮助“导出内容”</a></li><li><a href="https://help.evernote.com/hc/articles/209005557" target="_blank" rel="noopener noreferrer">Evernote 帮助（导出为 ENEX 或 HTML）</a></li><li><a href="https://github.com/obsidianmd/obsidian-importer/releases/tag/3.2.0" target="_blank" rel="noopener noreferrer">Importer 官方仓库（3.2.0）</a></li></ul></div></section>
+<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/zh/obsidian/daily-note/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">下一篇</span><strong>迁移之后，建一个每天记录的地方（每日笔记）</strong></a></aside></article>
+    <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
       <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">相关内容</h3>
       <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
+    <li><a href="/zh/obsidian/getting-started/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian 官方下载与安装教程</a></li>
     <li><a href="/zh/obsidian/what-is-vault/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian Vault 是什么？仓库的存储位置与重命名方法</a></li>
     <li><a href="/zh/obsidian/pricing/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian 免费吗？基础功能与 Sync 月付、年付价格对比</a></li>
-    <li><a href="/zh/blog/obsidian-iphone-memo" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iPhone 上 Obsidian 的用法</a></li>
     <li><a href="/zh/obsidian/markdown-guide/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian Markdown 语法一览</a></li>
     <li><a href="/zh/how-to/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iPhone 笔记怎么存到 Obsidian？SimpleMemo 使用方法与初始设置</a></li>
     <li><a href="/zh/obsidian/sync/official-sync/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian Sync用法</a></li>
   </ul>
     </section>
-<aside data-install-path="next"><div><strong>在 iPhone 上说出想法，发送到邮箱和 Obsidian。</strong><small>Simple Memo 可免费下载。查看如何保存第一条笔记并比较各方案。</small></div><a data-install-link="next" href="/zh/download/">查看 iPhone 版</a></aside>
-</main><script>document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',async function(){var e=document.querySelector('[data-code="'+b.getAttribute('data-copy')+'"]');try{await navigator.clipboard.writeText(e.textContent);b.textContent=globalThis.SimpleMemoI18n.text("コピーしました");setTimeout(function(){b.textContent=globalThis.SimpleMemoI18n.text("本文をコピー")},1600)}catch(err){b.textContent=globalThis.SimpleMemoI18n.text("コピーできませんでした")}})});</script><footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="zh-Hans" dir="ltr"><a class="site-brand" href="/zh/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>Obsidian 集成</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">记下一点想法，迈出下一步。</p><p class="site-footer-description">从 iPhone 向 Obsidian 和电子邮件发送笔记。</p></div></div><!-- /site-chrome:intro -->
-    <div class="container">
-      <nav class="footer__nav" aria-label="页脚导航">
-      <div class="footer__col">
-        <p class="footer__col-title">产品</p>
-        <a href="/zh/download/" class="footer__link">下载</a>
-        <a href="/zh/" class="footer__link">首页</a>
-        <a href="/zh/apple-watch/" class="footer__link">Apple Watch</a>
-        <a href="/zh/obsidian/" class="footer__link">Obsidian 集成</a>
-        <a href="/zh/use-cases/" class="footer__link">使用场景</a>
-        <a href="/zh/guides/" class="footer__link">使用指南</a>
-      </div>
-      <div class="footer__col">
-        <p class="footer__col-title">比较与迁移</p>
-        <a href="/zh/note-to-email/" class="footer__link">将笔记发送到邮箱</a>
-        <a href="/zh/vs/" class="footer__link">对比</a>
-      </div>
-      <div class="footer__col">
-        <p class="footer__col-title">支持</p>
-        <a href="/zh/roadmap/" class="footer__link">公开路线图</a>
-        <a href="/zh/devlog/" class="footer__link">开发日志</a>
-        <a href="/zh/about/" class="footer__link">关于开发者</a>
-        <a href="/zh/faq" class="footer__link">常见问题</a>
-        <a href="/zh/privacy" class="footer__link">隐私</a>
-        <a href="/zh/contact" class="footer__link">联系我们</a>
-      </div>
-      </nav>
-      <p class="footer__copyright"> © 2026 Simple Memo - for Obsidian / 运营：YURIKA, K.K.</p>
-    </div>
-  </footer>
+</main>
 
-
+<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="zh-Hans" dir="ltr"><a class="site-brand" href="/zh/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>Obsidian 集成</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">记下一点想法，迈出下一步。</p><p class="site-footer-description">从 iPhone 向 Obsidian 和电子邮件发送笔记。</p></div></div><!-- /site-chrome:intro --><div class="container"><nav aria-label="页脚导航" class="footer__nav capture-footer-wide">
+<div class="footer__col">
+<p class="footer__col-title">产品</p>
+<a class="footer__link" href="/zh/download/">下载</a>
+<a class="footer__link" href="/zh/">首页</a>
+<a class="footer__link" href="/zh/use-cases/">使用场景</a>
+<a class="footer__link" href="/zh/guides/">使用指南</a>
+</div>
+<div class="footer__col">
+<p class="footer__col-title">比较与迁移</p>
+<a class="footer__link" href="/zh/captio-alternative/"><span>Captio替代</span></a>
+<a class="footer__link" href="/zh/note-to-email/">将笔记发送到邮箱</a>
+<a class="footer__link" href="/zh/vs/">对比</a>
+</div>
+<div class="footer__col">
+<p class="footer__col-title">文章</p>
+<a class="footer__link" href="/zh/blog/"><span>博客</span></a>
+</div>
+<div class="footer__col">
+<p class="footer__col-title">支持</p>
+<a class="footer__link" href="/zh/roadmap/">公开路线图</a>
+<a class="footer__link" href="/zh/devlog/">开发日志</a>
+<a class="footer__link" href="/zh/about/">关于开发者</a>
+<a class="footer__link" href="/zh/faq">常见问题</a>
+<a class="footer__link" href="/zh/privacy">隐私</a>
+<a class="footer__link" href="/zh/contact">联系我们</a>
+</div>
+</nav><p class="footer__copyright"> © 2026 Simple Memo - for Obsidian / 运营：YURIKA, K.K.</p></div></footer>
   <script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
 </body>
 </html>

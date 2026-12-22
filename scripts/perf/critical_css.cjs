@@ -40,7 +40,7 @@ const VIEWS = [
   { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
 ];
-const REFUSED = new Set(['index.html', 'zh/obsidian/shortcuts-not-working/index.html']);
+const REFUSED = new Set(['index.html']);
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 
 /** Routes to work on. `kept`: listed routes that --all leaves alone, because something else delivers their CSS. */

@@ -71,6 +71,11 @@ function formatTitle(title, slug) {
       main: 'Google Keepは他人に見られる？',
       sub: '共有相手の確認方法と外し方'
     },
+    // No separator in the page title, and an automatic break would end the first line with a particle.
+    'apple-watch': {
+      main: 'Apple Watchでメモを音声入力',
+      sub: '自分のメールへ残す方法'
+    },
     // The first half of the title is too long for one line and would break inside 「キャプチャ」.
     'obsidian-quick-capture': {
       main: 'Obsidianのウィジェット',
