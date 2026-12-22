@@ -2,9 +2,12 @@
 
 話題の選び方と、ページに欄を書く所を、小さな見本で確かめる。最後に、実際のデータの約束を確かめる。
 """
+import contextlib
 import copy
+import io
+import tempfile
 import unittest
-from collections import Counter
+from pathlib import Path
 from unittest.mock import patch
 
 import related_links as links
@@ -57,8 +60,11 @@ class Choice(unittest.TestCase):
             self.assertTrue({'f.html', 'g.html'} & set(self.choose(name, links_at_most=4)), name)
 
     def test_the_ring_reaches_every_page_of_the_topic(self):
-        reached = Counter(target for name in DATA['clusters'][0]['pages'] for target in self.choose(name, links_at_most=5))
-        self.assertEqual({name for name in DATA['clusters'][0]['pages'] if not reached[name]}, set())
+        # 先頭の3つと次の話題で4本。残る1本が、欄ごとに違うページを指す
+        large = {'pages': [f'{number}.html' for number in range(9)], 'next': ['f.html']}
+        with patch.object(links, 'LINKS', 5):
+            reached = {target for name in large['pages'] for target in links.choose(large, name, 'ja', lambda target: True)}
+        self.assertEqual(reached, {*large['pages'], 'f.html'})
 
     def test_a_page_for_some_languages_stays_out_of_the_others(self):
         self.assertIn('g.html', self.choose('b.html', 'ko') + self.choose('a.html', 'ko'))
@@ -155,6 +161,23 @@ class Translation(unittest.TestCase):
                 ('Tareas pendientes - guía', 'Tareas pendientes'),
                 ('Plug-in de Obsidian: guía', 'Plug-in de Obsidian: guía')):
             self.assertEqual(links.headline(title), wanted)
+
+
+class Command(unittest.TestCase):
+    def test_check_fails_until_the_blocks_are_written(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, topics = Path(folder), [topic(name) for name in LABELS]
+            for entry in topics:
+                for file in entry['existing'].values():
+                    (root / file).parent.mkdir(exist_ok=True)
+                    (root / file).write_text(page(), encoding='utf-8')
+            real = links.Site(DATA, topics, {}, lambda *_: False, root=root)
+            with (patch.object(links, 'load', return_value=real), patch.object(links, 'ROOT', root),
+                  contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as names):
+                self.assertEqual(links.run(write=False), 1)
+                self.assertIn('関連コンテンツの欄が古い: en/d.html', names.getvalue())
+                self.assertEqual((root / 'd.html').read_text(encoding='utf-8'), page(), '--check は書かない')
+                self.assertEqual([links.run(write=True), links.run(write=False)], [0, 0])
 
 
 class Data(unittest.TestCase):
