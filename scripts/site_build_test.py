@@ -302,7 +302,19 @@ class Running(unittest.TestCase):
         code, text, _ = self.run_tool('--write')
         self.assertEqual(code, 3)
         self.assertIn('critical_css.cjs a.html\n', text)
+        self.assertNotIn('選び直せない', text)
         self.assertEqual(self.run_tool('--write', '--allow-blocking-css')[0], 0)
+
+    def test_first_paint_command_is_one_the_browser_tool_accepts(self):
+        pages = [f'{name}.html' for name in 'abcde']
+        for lost, command in ((pages[:2], 'a.html b.html'), (pages[:3], '--all'), (['index.html'], None), (['a.html', 'index.html'], 'a.html')):
+            with self.subTest(lost=lost), contextlib.redirect_stdout(io.StringIO()) as out:
+                sb.show_first_paint(pages, lost)
+            self.assertEqual(re.findall('critical_css.cjs ([a-z-].*)', out.getvalue()), [command] if command else [])
+            self.assertEqual('選び直せない' in out.getvalue(), 'index.html' in lost)
+        refused = re.search(r'REFUSED = new Set\(\[(.*?)\]\)', (sb.ROOT / 'scripts/perf/critical_css.cjs').read_text(encoding='utf-8'))[1]
+        listed = json.loads((sb.ROOT / 'scripts/perf/critical-css.json').read_text(encoding='utf-8'))
+        self.assertEqual({page for page in re.findall("'(.*?)'", refused) if page in listed}, sb.NOT_RESELECTED)
 
     def test_unknown_base_is_an_error(self):
         with contextlib.redirect_stdout(io.StringIO()):

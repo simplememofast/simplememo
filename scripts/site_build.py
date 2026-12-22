@@ -39,6 +39,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FONTS_PYTHON = '~/.venvs/simplememo-fonts/bin/python'
 LOADED_BY_PAGES = ('js/', 'memo-inbox/')  # ページが名前で読み込む物。中のクラス名が、CSS の切り出しに効く
 QUICK = 30  # 秒。これより短い手順は、書く前にまとめて確かめ、古い物だけを回す
+NOT_RESELECTED = {'index.html'}  # 初回表示の CSS を持つが、critical_css.cjs が選び直しを断るページ（REFUSED）
 
 
 @dataclass(frozen=True)
@@ -298,8 +299,8 @@ class Build:
             print('▶ 最後に確かめる', flush=True)
         return self.check(again)
 
-    def first_paint_lost(self):
-        """分かれた所では効いていた初回表示の CSS が、いまの中身で外れたページ（scripts/critical_css.py）。"""
+    def first_paint(self):
+        """初回表示の CSS（scripts/critical_css.py）を持つページと、分かれた所では効いていたのに、いまの中身で外れたページ。"""
         listing = self.root / 'scripts/perf/critical-css.json'
         routes = json.loads(listing.read_text(encoding='utf-8')) if listing.is_file() else {}
         lost = []
@@ -310,7 +311,7 @@ class Build:
                 old = subprocess.run(['git', 'show', f'{self.start}:{page}'], cwd=self.root, capture_output=True, text=True)
                 if active < old.stdout.count('data-critical-css='):
                     lost.append(page)
-        return lost
+        return list(routes), lost
 
     def untracked_pages(self):
         return git(self.root, 'ls-files', '-z', '--others', '--exclude-standard', '*.html').split('\0')[:-1]
@@ -328,6 +329,16 @@ def show_failure(step, form, output):
     print('\n'.join('    ' + line for line in output.strip().splitlines()[-25:]))
     if step.hint or form == 'check':
         print('  ' + (step.hint or f'直すには: {step.write}'))
+
+
+def show_first_paint(listed, lost):
+    redo = [page for page in lost if page not in NOT_RESELECTED]
+    print(f'初回表示の CSS が外れたページがある（見た目は同じだが、最初の表示が遅くなる）: {summary(lost)}')
+    if redo:
+        print('  Chromium で選び直してから、もう一度 --write:\n'
+              '  node scripts/perf/critical_css.cjs ' + ('--all' if len(redo) > len(listed) / 2 else ' '.join(redo)))
+    if len(redo) < len(lost):
+        print('  日本語のトップは、この道具では選び直せない（critical_css.cjs の REFUSED）。このまま出すなら --allow-blocking-css')
 
 
 def show_plan(build):
@@ -375,10 +386,9 @@ def main(args, root=ROOT, steps=STEPS):
     if new := build.untracked_pages():
         print(f'新しいページができた。git add してから、もう一度 --write: {summary(new, 20)}')
         passed = False
-    lost = build.first_paint_lost()
+    listed, lost = build.first_paint()
     if lost:
-        print('初回表示の CSS が外れたページがある（見た目は同じだが、最初の表示が遅くなる）。Chromium で選び直してから、もう一度 --write:\n'
-              '  node scripts/perf/critical_css.cjs ' + ' '.join(lost))
+        show_first_paint(listed, lost)
     if not passed:
         return 1
     if lost and not args.allow_blocking_css:
