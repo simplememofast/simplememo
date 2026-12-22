@@ -26,6 +26,13 @@ def active_stylesheets(source):
     return _ActiveHead(source).resources
 
 
+HEAD_TAG = re.compile(r'<head(?![^\t\n\r\f />])', re.I)
+
+
+class _HeadRead(Exception):
+    """The head is over and no other one follows: the body cannot add anything."""
+
+
 class _ActiveHead(SourceParser):
     """Collect real active stylesheet spans, not matches in text or comments."""
 
@@ -35,8 +42,11 @@ class _ActiveHead(SourceParser):
         self.inert = []
         self.style = None
         self.resources = set()
-        self.feed(source)
-        self.close()
+        try:
+            self.feed(source)
+            self.close()
+        except _HeadRead:
+            pass
 
     def handle_starttag(self, tag, attrs):
         if tag == 'head':
@@ -66,3 +76,5 @@ class _ActiveHead(SourceParser):
             self.style = None
         if tag == 'head':
             self.in_head = False
+            if not HEAD_TAG.search(self.source, self.position()):
+                raise _HeadRead
