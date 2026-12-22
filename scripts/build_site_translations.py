@@ -11,17 +11,27 @@ import json
 import re
 import sys
 import subprocess
+import site_translation_diagrams
+import sync_page_design
+import sync_shared_chrome
 from search_css_profiles import apply as apply_search_css, normalize as normalize_search_css
 from pathlib import Path
+from dataclasses import dataclass
 from functools import lru_cache
 from urllib.parse import urljoin, urlsplit
+from finalize_split_pages import finish_breadcrumbs
+from inject_locale_seed import transform as seed_english
 from localization_registry import ROOT, groups, page_url, indexed
 from site_translation_units import collect, collect_extra, prepare_source, source_language, examples_for, Parser, all_nodes
 from site_translation_validation import render
 from editorial_titles import translation_source, localized_title
 from json_script import json_for_script
+from normalize_i18n_head import build_block, replace_i18n_lines, set_html_lang
 from route_delivery_source import normalize_source as normalize_route_delivery
+from site_locales import language_menu
 from site_translation_dynamic import bindings, locale_assets, inline_code, initial_demo_note
+from site_translation_examples import add_notice
+from site_translation_faq import synchronize as synchronize_faq
 from site_translation_literals import literal_filenames
 from site_translation_dates import source_dates, localize_dates, leftover_dates
 from site_translation_references import (
@@ -30,7 +40,9 @@ from site_translation_references import (
 from site_translation_images import (
     apply_template_webp, compact_reviewed_inline_css, strip_template_webp, uses_lossless_webp,
 )
+from site_translation_notice import add_machine_translation_note
 from site_translation_runtime import runtime_can_defer
+from zh_hant_storefronts import localize_app, localize_download
 from editorial_internal_links import (
     apply as apply_editorial_links, strip as strip_editorial_links, load_manifest,
 )
@@ -104,14 +116,66 @@ def coverage_errors(root, page_groups, files):
     return errors
 
 
+@dataclass(frozen=True)
+class Page:
+    """One topic in one language, and what its text and scripts come from."""
+    group: dict    # the topic's row in data/i18n/pages.json
+    locale: str
+    catalog: dict  # translated text, by source language and digest
+    routes: dict   # address on this site -> topic
+    scripts: dict  # script of the source page -> its translated copy; 'runtime' -> the message runtime
+    rows: list     # approved text inside program code
+
+    @property
+    def source_file(self):
+        return self.group['source']
+
+    @property
+    def file(self):
+        return self.group['pages'][self.locale]
+
+    @property
+    def canonical(self):
+        return SITE + page_url(self.file)
+
+
 def translate_document(group, locale, catalog, routes, script_paths=None, dynamic_rows=None):
-    source, units = units_for(group)
-    original = source
+    """The topic in this language, except the final delivery (see deliver).
+
+    The order of the steps is part of the result: each one edits the text that the steps
+    before it left. Every step takes the whole page and returns the whole page.
+    """
+    page = Page(group, locale, catalog, routes, script_paths or {}, dynamic_rows or [])
+    original, units = units_for(group)
+    source = translate_text(page, original, units)
+    source = synchronize_faq(original, source, page.canonical, locale)
+    source = add_notice(source, page.source_file, locale)
+    source = localize_addresses(page, source)
+    source = localize_style_elements(page, source)
+    source = inline_code(source, page.source_file, page.rows)
+    source = initial_demo_note(source, page.source_file, locale, catalog, page.rows)
+    source = site_translation_diagrams.localize_references(source, locale)
+    needs_runtime = uses_runtime(page, source)
+    source = localize_head(page, source)
+    source = sync_page_design.transform(sync_shared_chrome.transform(source, page.file), page.file)
+    source = list_languages(page, source)
+    # After link localization, so the note keeps pointing at the original.
+    source = add_machine_translation_note(source, group, locale)
+    if needs_runtime:
+        source = load_runtime(page, source)
+    source = localize_copyright(page, source)
+    if page.file == 'zh-Hant/download/index.html':
+        source = localize_download(source)
+    return localized_title(source, page.file)
+
+
+def translate_text(page, source, units):
+    """Put the translated text in place of the original, in the markup and in JSON-LD."""
     changes, payloads, errors = [], {}, []
     for unit in units:
-        language = source_language(unit, group['sourceLocale'])
+        language = source_language(unit, page.group['sourceLocale'])
         key = language + ':' + unit['id']
-        entry = {'source': unit['text'], 'text': unit['text']} if unit.get('direct') or language == locale else catalog.get(key)
+        entry = {'source': unit['text'], 'text': unit['text']} if unit.get('direct') or language == page.locale else page.catalog.get(key)
         if not entry:
             errors.append(key + ': missing'); continue
         if entry['source'] != unit['text']:
@@ -119,53 +183,60 @@ def translate_document(group, locale, catalog, routes, script_paths=None, dynami
         # render validates before restoring markup. Do not validate the same
         # source/target pair a second time here; retain per-entry diagnostics.
         try:
-            translated = render(unit, entry['text'], attribute=unit.get('kind') == 'attribute', locale=locale)
+            translated = render(unit, entry['text'], attribute=unit.get('kind') == 'attribute', locale=page.locale)
         except ValueError as problem:
             errors.append(key + ': ' + str(problem)); continue
-        if group['sourceLocale'] == 'ja' and language == 'ja':
-            translated = localize_dates(translated, source_dates(unit), locale)
+        if page.group['sourceLocale'] == 'ja' and language == 'ja':
+            translated = localize_dates(translated, source_dates(unit), page.locale)
         if unit.get('kind') == 'json':
             start, end = unit['script']
             if (start, end) not in payloads:
                 payloads[start, end] = json.loads(source[start:end])
-            payload = payloads[start, end]
-            item = payload
+            item = payloads[start, end]
             for key_part in unit['path'][:-1]:
                 item = item[key_part]
             item[unit['path'][-1]] = html.unescape(translated)
         else:
             changes.append((*unit['range'], translated))
     if errors:
-        raise ValueError(group['source'] + ' → ' + locale + ': ' + '; '.join(errors[:8]) +
+        raise ValueError(page.source_file + ' → ' + page.locale + ': ' + '; '.join(errors[:8]) +
                          (f' ({len(errors)} unresolved entries)' if len(errors) > 8 else ''))
+    return replace_ranges(source, changes + structured_data(page, source, payloads), page.source_file)
+
+
+def structured_data(page, source, payloads):
+    """Edits that write each JSON-LD block for this page. payloads: the blocks that already got translated text."""
     # URL-only schemas still need the target language and page URLs, even
     # when they contain no prose for the translation catalog.
     for node in all_nodes(Parser(source).root):
         if node.tag == 'script' and node.attrs.get('type') == 'application/ld+json':
             if (node.inner, node.end) not in payloads:
                 payloads[node.inner, node.end] = json.loads(source[node.inner:node.end])
-    source_canonical = SITE + page_url(group['source'])
-    target_canonical = SITE + page_url(group['pages'][locale])
-    def localized_schema(value, preserve_identity=False):
-        if isinstance(value, list):
-            return [localized_schema(x, preserve_identity) for x in value]
-        if isinstance(value, dict):
-            identity = preserve_identity or value.get('@type') in ('SoftwareApplication', 'Organization', 'Person')
-            return {k: locale if k == 'inLanguage' else localized_schema(v, identity) for k, v in value.items()}
-        if isinstance(value, str):
-            if not preserve_identity and value.startswith(SITE + '/'):
-                parsed = urlsplit(value)
-                if parsed.fragment in ('app', 'organization', 'person'):
-                    return value
-                if parsed.path in routes:
-                    return SITE + map_reference(value, group['source'], locale, routes, document=True)
-        return value
+    changes = []
     for (start, end), payload in payloads.items():
-        if (group['pages'][locale] == 'zh-Hant/download/index.html' and isinstance(payload, dict)
+        if (page.file == 'zh-Hant/download/index.html' and isinstance(payload, dict)
                 and payload.get('@type') == 'SoftwareApplication'):
-            from zh_hant_storefronts import localize_app
             localize_app(payload)
-        changes.append((start, end, json_for_script(localized_schema(payload), ensure_ascii=False, indent=2)))
+        changes.append((start, end, json_for_script(localize_schema(page, payload), ensure_ascii=False, indent=2)))
+    return changes
+
+
+def localize_schema(page, value, preserve_identity=False):
+    """Set the language and page addresses of JSON-LD. The app, company and person keep one identity in all languages."""
+    if isinstance(value, list):
+        return [localize_schema(page, x, preserve_identity) for x in value]
+    if isinstance(value, dict):
+        identity = preserve_identity or value.get('@type') in ('SoftwareApplication', 'Organization', 'Person')
+        return {k: page.locale if k == 'inLanguage' else localize_schema(page, v, identity) for k, v in value.items()}
+    if isinstance(value, str) and not preserve_identity and value.startswith(SITE + '/'):
+        parsed = urlsplit(value)
+        if parsed.fragment not in ('app', 'organization', 'person') and parsed.path in page.routes:
+            return SITE + map_reference(value, page.source_file, page.locale, page.routes, document=True)
+    return value
+
+
+def replace_ranges(source, changes, file):
+    """Apply (start, end, text) edits, given in positions of source."""
     # Inline attributes remain in preserved start tags. Merge their translated
     # values into the outer block replacement rather than losing either edit.
     collapsed = []
@@ -174,62 +245,44 @@ def translate_document(group, locale, catalog, routes, script_paths=None, dynami
             outer_start, outer_end, outer = collapsed[-1]
             old = source[start:end]
             if old not in outer:
-                raise ValueError('Overlapping translation cannot be restored: ' + group['source'])
+                raise ValueError('Overlapping translation cannot be restored: ' + file)
             collapsed[-1] = (outer_start, outer_end, outer.replace(old, value, 1))
         else:
             collapsed.append((start, end, value))
     for start, end, value in reversed(collapsed):
         source = source[:start] + value + source[end:]
-    from site_translation_faq import synchronize as synchronize_faq
-    source = synchronize_faq(original, source, target_canonical, locale)
-    from site_translation_examples import add_notice
-    source = add_notice(source, group['source'], locale)
+    return source
+
+
+def localize_addresses(page, source):
+    """Links, images and scripts of the markup, and the head metadata that names the page or its language."""
     def reference(match):
         key, quote, value = match.groups()
         if key in ('srcset', 'imagesrcset'):
-            mapped = map_srcset(html.unescape(value), group['source'], locale, routes)
+            mapped = map_srcset(html.unescape(value), page.source_file, page.locale, page.routes)
         elif key == 'style':
-            mapped = map_css_urls(html.unescape(value), group['source'], locale, routes)
+            mapped = map_css_urls(html.unescape(value), page.source_file, page.locale, page.routes)
         else:
-            mapped = map_reference(value, group['source'], locale, routes, document=key == 'href')
-        if key == 'src' and locale != 'ja' and '/assets/img/app-store-badge-ja.' in mapped:
+            mapped = map_reference(value, page.source_file, page.locale, page.routes, document=key == 'href')
+        if key == 'src' and page.locale != 'ja' and '/assets/img/app-store-badge-ja.' in mapped:
             mapped = mapped.replace('/assets/img/app-store-badge-ja.', '/assets/img/app-store-badge-en.')
-        elif key == 'src' and locale == 'ja' and mapped in ('/assets/img/app-store-badge-en.svg', '/assets/img/app-store-badge-en.png'):
+        elif key == 'src' and page.locale == 'ja' and mapped in ('/assets/img/app-store-badge-en.svg', '/assets/img/app-store-badge-en.png'):
             mapped = mapped.replace('app-store-badge-en.', 'app-store-badge-ja.')
-        if key == 'src' and script_paths and urlsplit(mapped).path.endswith('.js') and urlsplit(mapped).path in script_paths:
-            mapped = script_paths[urlsplit(mapped).path]
+        if key == 'src' and urlsplit(mapped).path.endswith('.js') and urlsplit(mapped).path in page.scripts:
+            mapped = page.scripts[urlsplit(mapped).path]
         return key + '=' + quote + html.escape(mapped, quote=True) + quote
-    own_url = page_url(group['pages'][locale])
-    def keep_link(node, raw):
-        # A link that names its own language ("English report", lang="en")
-        # is a deliberate cross-language link: localizing it would make the
-        # label false, and on the target language's own page a self-link.
-        if node.tag != 'a':
-            return False
-        declared = re.search(r'\b(?:hreflang|lang)\s*=\s*["\']([^"\']+)', raw)
-        if declared and declared[1] != group['sourceLocale']:
-            return True
-        href = re.search(r'\bhref\s*=\s*["\']([^"\']+)', raw)
-        if not href:
-            return False
-        original = urlsplit(urljoin(SITE + '/' + group['source'], html.unescape(href[1])))
-        target = routes.get(original.path) if original.netloc == 'simplememofast.com' else None
-        if not target:
-            return False
-        same_language = page_url(target['pages'][group['sourceLocale']]) in (original.path, original.path + '/')
-        return not same_language and page_url(target['pages'][locale]) == own_url
     meta_values = {
-        'og:url': target_canonical,
-        'twitter:url': target_canonical,
-        'og:locale': OG_LOCALES[locale],
-        'og:site_name': CONSTANTS['appNameJa' if locale == 'ja' else 'appNameEn'],
+        'og:url': page.canonical,
+        'twitter:url': page.canonical,
+        'og:locale': OG_LOCALES[page.locale],
+        'og:site_name': CONSTANTS['appNameJa' if page.locale == 'ja' else 'appNameEn'],
     }
     references = []
     for node in all_nodes(Parser(source).root):
         if node.tag.startswith('#'):
             continue
         raw = source[node.start:node.inner]
-        if keep_link(node, raw):
+        if keeps_its_language(page, node, raw):
             continue
         updated = re.sub(r'\b(href|src|srcset|imagesrcset|action|poster|style)=("|\')(.*?)\2', reference, raw, flags=re.S)
         if node.tag == 'meta':
@@ -243,92 +296,109 @@ def translate_document(group, locale, catalog, routes, script_paths=None, dynami
             references.append((node.start, node.inner, updated))
     for start, end, value in reversed(references):
         source = source[:start] + value + source[end:]
-    css_changes = []
+    return source
+
+
+def keeps_its_language(page, node, raw):
+    """Whether this tag (raw) is a link that must keep pointing at the language it points at now."""
+    # A link that names its own language ("English report", lang="en")
+    # is a deliberate cross-language link: localizing it would make the
+    # label false, and on the target language's own page a self-link.
+    if node.tag != 'a':
+        return False
+    declared = re.search(r'\b(?:hreflang|lang)\s*=\s*["\']([^"\']+)', raw)
+    if declared and declared[1] != page.group['sourceLocale']:
+        return True
+    href = re.search(r'\bhref\s*=\s*["\']([^"\']+)', raw)
+    if not href:
+        return False
+    original = urlsplit(urljoin(SITE + '/' + page.source_file, html.unescape(href[1])))
+    target = page.routes.get(original.path) if original.netloc == 'simplememofast.com' else None
+    if not target:
+        return False
+    same_language = page_url(target['pages'][page.group['sourceLocale']]) in (original.path, original.path + '/')
+    return not same_language and page_url(target['pages'][page.locale]) == page_url(page.file)
+
+
+def localize_style_elements(page, source):
+    changes = []
     for node in all_nodes(Parser(source).root):
         if node.tag == 'style':
             css = source[node.inner:node.end]
-            mapped = map_style_element(css, group['source'], locale, routes)
+            mapped = map_style_element(css, page.source_file, page.locale, page.routes)
             if mapped != css:
-                css_changes.append((node.inner, node.end, mapped))
-    for start, end, value in reversed(css_changes):
+                changes.append((node.inner, node.end, mapped))
+    for start, end, value in reversed(changes):
         source = source[:start] + value + source[end:]
-    source = inline_code(source, group['source'], dynamic_rows or [])
-    source = initial_demo_note(source, group['source'], locale, catalog, dynamic_rows or [])
-    from site_translation_diagrams import localize_references
-    source = localize_references(source, locale)
-    uses_runtime = 'globalThis.SimpleMemoI18n.' in source or any(
+    return source
+
+
+def uses_runtime(page, source):
+    """Whether the page reads translated messages while it runs, itself or through a translated script."""
+    return 'globalThis.SimpleMemoI18n.' in source or any(
         'src="' + new + '"' in source or "src='" + new + "'" in source
-        for old, new in (script_paths or {}).items() if old.endswith('.js'))
+        for old, new in page.scripts.items() if old.endswith('.js'))
+
+
+def localize_head(page, source):
+    """The page's language and direction, its canonical address and other languages, and whether search may list it."""
     def html_direction(match):
         tag = re.sub(r'\sdir\s*=\s*(["\']).*?\1', '', match[0], flags=re.I)
-        return tag[:-1] + ' dir="' + ('rtl' if locale == 'ar' else 'ltr') + '">'
+        return tag[:-1] + ' dir="' + ('rtl' if page.locale == 'ar' else 'ltr') + '">'
     source = re.sub(r'<html\b[^>]*>', html_direction, source, count=1)
     # The existing head generator owns canonical and alternate tags. Calling
     # its pure transform keeps subsequent generator runs idempotent.
-    from normalize_i18n_head import set_html_lang, build_block, replace_i18n_lines
-    listed = indexed(group, group['pages'])
-    if locale in listed:
+    listed = indexed(page.group, page.group['pages'])
+    if page.locale in listed:
         alternates = [(language, SITE + page_url(file)) for language, file in listed.items()]
-        block = build_block(locale, target_canonical, alternates,
-                            SITE + page_url(listed.get('ja') or next(iter(listed.values()), group['source'])))
+        block = build_block(page.locale, page.canonical, alternates,
+                            SITE + page_url(listed.get('ja') or next(iter(listed.values()), page.source_file)))
     else:
-        block = build_block(locale, target_canonical, [], None)
-    source = replace_i18n_lines(set_html_lang(source, locale), block)
-    if locale in group.get('noindex', ()):  # Otherwise keep the source's robots directives.
+        block = build_block(page.locale, page.canonical, [], None)
+    source = replace_i18n_lines(set_html_lang(source, page.locale), block)
+    if page.locale in page.group.get('noindex', ()):  # Otherwise keep the source's robots directives.
         source = noindex_head(source)
-    if locale == 'en':
-        from inject_locale_seed import transform as seed_english
+    if page.locale == 'en':
         source, _ = seed_english(source)
-    from sync_shared_chrome import transform as chrome, editorial_language_menu
-    from site_locales import language_menu
-    from sync_page_design import transform as design
-    file = group['pages'][locale]
-    source = design(chrome(source, file), file)
+    return source
+
+
+def list_languages(page, source):
+    """Fill the language menu from the registry, so that it also lists pages that are not on disk yet."""
     nodes = list(all_nodes(Parser(source).root))
     menu = next(node for node in nodes
                 if 'site-languages' in (node.attrs.get('class') or '').split())
     editorial = any(node.tag == 'body' and 'sm-editorial' in
                     (node.attrs.get('class') or '').split() for node in nodes)
-    render_menu = editorial_language_menu if editorial else language_menu
-    source = source[:menu.start] + render_menu(file, locale,
-              {language: page_url(path) for language, path in group['pages'].items()}) + source[menu.stop:]
-    # After link localization, so the note keeps pointing at the original.
-    from site_translation_notice import add_machine_translation_note
-    source = add_machine_translation_note(source, group, locale)
-    if uses_runtime:
-        runtime = script_paths['runtime']
-        head = next(node for node in all_nodes(Parser(source).root) if node.tag == 'head')
-        defer = ' defer' if runtime_can_defer(source, (script_paths or {}).values()) else ''
-        source = source[:head.inner] + '\n<script' + defer + ' src="' + runtime + '"></script>' + source[head.inner:]
-    copyright_line = CONSTANTS.get('copyrightLines', {}).get(locale,
-        CONSTANTS['copyrightLine'] if locale == 'ja' else CONSTANTS['copyrightLineEn'])
-    source = re.sub(r'((?:©|&copy;)\s?2026[^<\n]{0,200})(?=</p>|\n|</div>)',
-                    lambda match: html.escape(copyright_line, quote=False), source)
-    if file == 'zh-Hant/download/index.html':
-        from zh_hant_storefronts import localize_download
-        source = localize_download(source)
-    return localized_title(source, file)
+    render_menu = sync_shared_chrome.editorial_language_menu if editorial else language_menu
+    return source[:menu.start] + render_menu(page.file, page.locale,
+              {language: page_url(path) for language, path in page.group['pages'].items()}) + source[menu.stop:]
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument('--extract', type=Path)
-    mode.add_argument('--write', action='store_true')
-    mode.add_argument('--check', action='store_true')
-    mode.add_argument('--selftest', action='store_true')
-    args = parser.parse_args()
-    if args.selftest:
-        from site_translation_selftest import selftest
-        return selftest()
-    if args.extract:
-        args.extract.write_text(json.dumps(extract(), ensure_ascii=False, indent=2) + '\n')
-        return 0
-    files = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '*.html'], cwd=ROOT, text=True).splitlines()
-    errors = coverage_errors(ROOT, groups(), files)
-    if errors:
-        print('\n'.join(errors), file=sys.stderr)
-        return 1
+def load_runtime(page, source):
+    """Load the message runtime as the first script of the head."""
+    head = next(node for node in all_nodes(Parser(source).root) if node.tag == 'head')
+    defer = ' defer' if runtime_can_defer(source, page.scripts.values()) else ''
+    return source[:head.inner] + '\n<script' + defer + ' src="' + page.scripts['runtime'] + '"></script>' + source[head.inner:]
+
+
+def localize_copyright(page, source):
+    line = CONSTANTS.get('copyrightLines', {}).get(page.locale,
+        CONSTANTS['copyrightLine'] if page.locale == 'ja' else CONSTANTS['copyrightLineEn'])
+    return re.sub(r'((?:©|&copy;)\s?2026[^<\n]{0,200})(?=</p>|\n|</div>)',
+                  lambda match: html.escape(line, quote=False), source)
+
+
+def deliver(source, file):
+    """The last steps of every page: lighter screenshots, its editorial links and the form its CSS is sent in."""
+    # Wrap screenshots first: first-paint CSS is keyed to the page's final tag names.
+    pictured = apply_template_webp(normalize_search_css(source, file), file)
+    rendered = apply_search_css(apply_editorial_links(pictured, file), file)
+    return apply_template_webp(compact_reviewed_inline_css(rendered, file), file)
+
+
+def translate_all():
+    """({file: content} of every page and script made here, [why a page cannot be made])."""
     catalogs, output, errors, dynamic_assets = {}, {}, [], {}
     routes = document_routes()
     for group in groups():
@@ -349,57 +419,95 @@ def main():
                 output[file] = translate_document(group, locale, catalogs[locale], routes, *dynamic_assets[locale])
             except ValueError as error:
                 errors.append(str(error))
-    if errors:
-        print('\n'.join(errors[:20]), file=sys.stderr)
-        print(f'{len(errors)} incomplete translations; no HTML written.', file=sys.stderr)
-        return 1
-    # A date the engine rendered word for word ("2026 año 3 mes") must be
-    # corrected in data/i18n/overrides before the page is published again.
-    leftovers = [(file, literal) for group in groups() for locale, file in group['pages'].items()
-                 if locale not in group['existing'] and file in output
-                 for literal in leftover_dates(output[file], locale)]
-    if leftovers:
-        print('\n'.join(f'{file}: word-for-word date {literal!r}' for file, literal in leftovers[:20]), file=sys.stderr)
-        print(f'{len(leftovers)} untranslated dates; no HTML written.', file=sys.stderr)
-        return 1
-    # Resolve English breadcrumbs against this complete build, including pages
-    # not yet written to disk. The older English finalizer uses the same rule.
-    from finalize_split_pages import finish_breadcrumbs
-    for file, source in list(output.items()):
-        if file.startswith('en/') and file.endswith('.html'):
-            output[file] = finish_breadcrumbs(source, ROOT, documents=output)
-    from site_translation_diagrams import localize_references
+    return output, errors
+
+
+def maintained_pages(translated, files):
+    """{file: content} of the hand-written pages that this build finishes too (never their prose)."""
+    output = {}
     for group in groups():
         for locale, file in group['existing'].items():
             original = (ROOT/file).read_text()
-            localized = localize_references(original, locale)
+            localized = site_translation_diagrams.localize_references(original, locale)
             if original != localized:
                 output[file] = localized
     # Apply after every locale/chrome/breadcrumb transform. Editorial pages
     # participate too, so --check detects missing wraps and --write restores
     # them without allowing the generator to rewrite any existing prose.
     for file in load_manifest():
-        if file not in output:
+        if file not in translated and file not in output:
             output[file] = (ROOT / file).read_text()
     for file in files:
-        if file not in output and file.endswith('.html') and uses_lossless_webp((ROOT / file).read_text()):
+        if file not in translated and file not in output and file.endswith('.html') and uses_lossless_webp((ROOT / file).read_text()):
             output[file] = (ROOT / file).read_text()
+    return output
+
+
+def plan(files):
+    """({file: content} of everything this build makes, [why nothing may be written]).
+
+    Reads the tree (files: its HTML files) and writes nothing.
+    """
+    problems = coverage_errors(ROOT, groups(), files)
+    if problems:
+        return {}, problems
+    output, errors = translate_all()
+    if errors:
+        return {}, errors[:20] + [f'{len(errors)} incomplete translations; no HTML written.']
+    # A date the engine rendered word for word ("2026 año 3 mes") must be
+    # corrected in data/i18n/overrides before the page is published again.
+    leftovers = [(file, literal) for group in groups() for locale, file in group['pages'].items()
+                 if locale not in group['existing'] and file in output
+                 for literal in leftover_dates(output[file], locale)]
+    if leftovers:
+        return {}, [f'{file}: word-for-word date {literal!r}' for file, literal in leftovers[:20]] + [
+            f'{len(leftovers)} untranslated dates; no HTML written.']
+    # Resolve English breadcrumbs against this complete build, including pages
+    # not yet written to disk. The older English finalizer uses the same rule.
+    for file, source in list(output.items()):
+        if file.startswith('en/') and file.endswith('.html'):
+            output[file] = finish_breadcrumbs(source, ROOT, documents=output)
+    output.update(maintained_pages(output, files))
     for file, source in list(output.items()):
         if file.endswith('.html'):
-            # Wrap screenshots first: first-paint CSS is keyed to the page's final tag names.
-            pictured = apply_template_webp(normalize_search_css(source, file), file)
-            rendered = apply_search_css(apply_editorial_links(pictured, file), file)
-            output[file] = apply_template_webp(compact_reviewed_inline_css(rendered, file), file)
-    stale = []
-    for file, source in output.items():
+            output[file] = deliver(source, file)
+    return output, []
+
+
+def write(output):
+    for file, content in output.items():
         path = ROOT / file
-        if not path.exists() or path.read_text() != source:
-            stale.append(file)
-            if args.write:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(source)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--extract', type=Path)
+    mode.add_argument('--write', action='store_true')
+    mode.add_argument('--check', action='store_true')
+    mode.add_argument('--selftest', action='store_true')
+    args = parser.parse_args()
+    if args.selftest:
+        from site_translation_selftest import selftest
+        return selftest()
+    if args.extract:
+        args.extract.write_text(json.dumps(extract(), ensure_ascii=False, indent=2) + '\n')
+        return 0
+    files = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '*.html'], cwd=ROOT, text=True).splitlines()
+    output, problems = plan(files)
+    if problems:
+        print('\n'.join(problems), file=sys.stderr)
+        return 1
+    stale = {file: content for file, content in output.items()
+             if not (ROOT / file).exists() or (ROOT / file).read_text() != content}
+    if args.write:
+        write(stale)
+    # scripts/lib/translation-check.mjs reads this line and the two "no HTML written" lines above.
     print(f'{len(output)} translations; {len(stale)} ' + ('written' if args.write else 'stale'))
     return 1 if stale and args.check else 0
+
 
 if __name__ == '__main__':
     raise SystemExit(main())
