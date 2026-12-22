@@ -30,7 +30,7 @@ export async function loadEdgeMiddleware(root = ROOT) {
  * ミドルウェアに absoluteUrl を1回通し、結果を分類して返す。
  *   { kind: "pass" }                          … context.next() まで到達
  *   { kind: "redirect", status, to }          … 3xx（to は origin 相対に畳む）
- *   { kind: "status", status }                … それ以外（404 / 410 など）
+ *   { kind: "status", status, headers }       … それ以外（404 / 410 など）
  */
 export async function edgeResult(onRequest, absoluteUrl, origin) {
   const res = await onRequest({
@@ -46,5 +46,5 @@ export async function edgeResult(onRequest, absoluteUrl, origin) {
       to: loc.startsWith(origin) ? loc.slice(origin.length) : loc,
     };
   }
-  return { kind: "status", status: res.status };
+  return { kind: "status", status: res.status, headers: res.headers };
 }
