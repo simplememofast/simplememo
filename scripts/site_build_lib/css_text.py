@@ -9,6 +9,7 @@ whitespace between rules goes), so the result is reproducible from the same inpu
 """
 from __future__ import annotations
 import re
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -114,10 +115,20 @@ def prunable(css: str, path: str) -> bool:
     return not (re.search(r'@import|</style|\\[?#a-zA-Z]', css) or Path(path).name == 'site-chrome.css')
 
 
+@lru_cache(maxsize=2048)
+def _blocks_with_names(css: str) -> tuple:
+    """css_blocks, plus each selector with the names it requires. Two thousand pages share about
+    twenty stylesheets, and reading the text is the slow part, so each text is read once."""
+    return tuple(
+        (prelude, prelude.strip(), body,
+         () if body is None or prelude.strip().startswith('@') else
+         tuple((selector, frozenset(required_names(selector))) for selector in css_selectors(prelude)))
+        for prelude, body in css_blocks(css))
+
+
 def purge_unused(css: str, tokens: set[str]) -> str:
     out: list[str] = []
-    for prelude, body in css_blocks(css):
-        head = prelude.strip()
+    for prelude, head, body, selectors in _blocks_with_names(css):
         if body is None:
             if not head.startswith('/*'):  # comments carry no rules; the source files keep them
                 out.append(prelude)
@@ -128,8 +139,7 @@ def purge_unused(css: str, tokens: set[str]) -> str:
         elif head.startswith('@'):
             out.append(prelude + '{' + body + '}')
         else:
-            selectors = css_selectors(prelude)
-            kept = [s for s in selectors if all(name in tokens for name in required_names(s))]
+            kept = [selector for selector, names in selectors if names <= tokens]
             if len(kept) == len(selectors):
                 out.append(prelude + '{' + body + '}')
             elif kept:

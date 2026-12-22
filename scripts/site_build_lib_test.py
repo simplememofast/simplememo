@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from site_build_lib import css_text, html_text
 from site_build_lib.css_text import css_blocks, css_selectors, page_tokens, prunable, purge_unused, required_names
 from site_build_lib.html_text import active_stylesheets
 
@@ -50,6 +51,16 @@ class CssTextTest(unittest.TestCase):
                          '@media screen{.a{x:7}}@keyframes b{to{x:8}}@layer z{@supports (x:y){#a{x:9}}}')
         self.assertEqual(purge_unused(css, {'a', 'b'}).count('{x:'), css.count('{x:'))
 
+    def test_a_stylesheet_is_read_once_for_all_pages(self):
+        css = '/* read once */@media screen{.a{x:1}}.b{x:2}'
+        with patch('site_build_lib.css_text._css_scan', wraps=css_text._css_scan) as scan:
+            self.assertEqual(purge_unused(css, {'a'}), '@media screen{.a{x:1}}')
+            first = scan.call_count
+            self.assertEqual(purge_unused(css, {'b'}), '.b{x:2}')
+            self.assertEqual(purge_unused(css, {'a', 'b'}), '@media screen{.a{x:1}}.b{x:2}')
+        self.assertGreater(first, 0)
+        self.assertEqual(scan.call_count, first)
+
     def test_files_that_cannot_be_cut_safely_stay_whole(self):
         self.assertTrue(prunable('.a{x:y}', 'assets/css/site-design.css'))
         self.assertFalse(prunable('.a{x:y}', 'assets/css/site-chrome.css'))  # every page has the shared header and footer
@@ -77,6 +88,16 @@ class ActiveHeadTest(unittest.TestCase):
                 '</head><body><link rel="stylesheet" href="/no6.css"><style>no7</style></body>')
         self.assertEqual(active_stylesheets(page),
                          {'<link rel="stylesheet" href="/yes.css"/>', '<style id="k">.a > .b{x:"<"}</style  >'})
+
+    def test_reading_stops_after_the_last_head(self):
+        seen = []
+        original = html_text._ActiveHead.handle_starttag
+        page = '<head><!-- </head> --><style>a</style></head><body><header>x</header><p>text</p></body>'
+        with patch.object(html_text._ActiveHead, 'handle_starttag', lambda self, tag, attrs: (seen.append(tag), original(self, tag, attrs))):
+            self.assertEqual(active_stylesheets(page), {'<style>a</style>'})
+            self.assertEqual(seen, ['head', 'style'])
+            # Not valid HTML, but a second head was always read too.
+            self.assertEqual(active_stylesheets(page + '<HEAD\n><style>b</style></HEAD>'), {'<style>a</style>', '<style>b</style>'})
 
 
 class PositionTest(unittest.TestCase):
