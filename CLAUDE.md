@@ -69,7 +69,8 @@ awesome系リストのPR本文・外部サービスのプロフィール欄な�
 ## Workflow
 
 1. `claude/`プレフィックスのブランチで作業する
-2. 変更をコミットしてpushする
+2. 変更をコミットしてpushする。押す前に、手元で `node scripts/preflight.mjs --changed` を回す
+   （変えた所に関係する検査だけ。どれを選んだかは `--changed --list`。CI は全部を回す）
 3. PRを作成する
 4. SEO Validation が通ると auto-merge がマージする
 5. Cloudflare Pagesが自動でデプロイする
