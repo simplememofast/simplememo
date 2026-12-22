@@ -148,12 +148,10 @@ def _long(rest):
 HERO_PRELOAD = frozenset({
     'obsidian/troubleshooting/slow-startup/index.html',
     'obsidian/compare/anytype/index.html',
-    'obsidian/import/index.html',
     # Screenshot pages that gained first-paint CSS together with the preload
     # (cold -180 to -450 ms, warm -80 to -360 ms against blocking stylesheets).
     'zh-Hant/obsidian/canvas/index.html',
     'zh-Hant/obsidian/graph-view/index.html',
-    'zh/obsidian/import/index.html',
     'en/obsidian/compare/anytype/index.html', 'ko/obsidian/compare/anytype/index.html',
     'zh-Hant/obsidian/compare/anytype/index.html',
     # The three Memos comparisons (lossless 49 KB hero; 756 -> 660, 764 -> 700 and
@@ -193,7 +191,6 @@ PRELOAD_ANY = re.compile(r'<link rel="preload" as="image" (?:href="[^"<>]*"|imag
 # deferred: the earlier parse otherwise let the stylesheets crowd out the hero
 # (+30 to +330 ms). With both, LCP -16 to -68 ms and first paint about -260 ms.
 LATE_CSS = frozenset({
-    'obsidian/import/index.html',
     'obsidian/compare/anytype/index.html',
     'zh-Hant/obsidian/canvas/index.html', 'zh-Hant/obsidian/graph-view/index.html',
     'obsidian/compare/memos/index.html', 'zh/obsidian/compare/memos/index.html',

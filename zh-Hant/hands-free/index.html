@@ -140,7 +140,7 @@
       "name": "如何設定只要開啟就開始錄音？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "設定的“語音輸入和聲音”中的“啟動時自動開啟語音輸入”。 之後開啟應用程式就會開始錄音，所以不需要找麥克風點選（iOS 26以後的對應終端。 確認開始的顯示後再說）。"
+        "text": "在設定的「進階」→「語音輸入與聲音」開啟「啟動時自動開啟語音輸入」。之後打開 App 就開始錄音，不必再找麥克風按鈕（iOS 26 以上的支援裝置。請看到開始提示後再說話）。"
       }
     },
     {
@@ -757,7 +757,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <li>只有第一次線上（獲取語言模型）</li>
 </ul>
 <ol class="steps-list">
-<li><strong>啟動時自動開啟語音輸入</strong><br/>設定→“語音輸入和聲音”→“啟動時自動開啟語音輸入”。 之後開啟後開始錄音。</li>
+<li><strong>啟動時自動開啟語音輸入</strong><br/>到設定 →「進階」→「語音輸入與聲音」→ 開啟「啟動時自動開啟語音輸入」。之後一打開就開始錄音。</li>
 <li><strong>選擇Obsidian資料夾</strong>在<br/>設定的“Obsidian”欄中開啟“Obsidian 連線”，選擇保管庫資料夾（iCloud Drive或“此iPhone內”）。 因為是直接寫檔案，所以即使在覆蓋範圍之外也會儲存在本地。</li>
 <li><strong>準備語音模型（僅限首次）</strong><br/>線上點選一次麥克風獲取語言模型。 之後語音識別也會離線執行。</li>
 <li><strong>放置在主頁/小部件上</strong><br/>放置在容易按下的位置和小部件上，以便最短啟動。</li>
@@ -792,7 +792,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <div>
 <div class="faq-item"><details class="faq-details"><summary class="faq-summary">開車或騎腳踏車時可以使用嗎？</summary><div class="faq-answer"><p>日本道路交通法禁止在駕駛、行駛中手持智慧手機、通話、注視螢幕的行為，很危險（腳踏車也從2024年11月開始“一邊玩智慧手機”是處罰物件）。 要在應用程式上錄音後傳送，開啟和傳送時需要進行螢幕操作。 為了安全起見，1在安全的地方停車後，2或擴音Siri等僅限於聲音操作（不看畫面、不操作。 如果被要求解除或操作畫面，請在停車後）、3同乘者務必遵守操作。 前方的注意是第一位的。</p></div></details></div>
 <div class="faq-item"><details class="faq-details"><summary class="faq-summary">沒有訊號的地方（隧道、山、地下）也可以使用嗎？</summary><div class="faq-answer"><p>可以使用。 即使在圈外，所講的內容也會作為（1）終端內的草稿自動儲存。 傳送後，（2）郵件被加密到離線佇列（Outbox），積蓄恢復時自動傳送，（3）Obsidian連線直接寫在資料夾中的話，就會當場在本地的筆記中追加。 語音識別也是第一次獲取語言模型的話，就可以離線執行。</p></div></details></div>
-<div class="faq-item"><details class="faq-details"><summary class="faq-summary">如何設定只要開啟就開始錄音？</summary><div class="faq-answer"><p>設定的“語音輸入和聲音”中的“啟動時自動開啟語音輸入”。 之後開啟應用程式就會開始錄音，所以不需要找麥克風點選（iOS 26以後的對應終端。 確認開始的顯示後再說）。</p></div></details></div>
+<div class="faq-item"><details class="faq-details"><summary class="faq-summary">如何設定只要開啟就開始錄音？</summary><div class="faq-answer"><p>在設定的「進階」→「語音輸入與聲音」開啟「啟動時自動開啟語音輸入」。之後打開 App 就開始錄音，不必再找麥克風按鈕（iOS 26 以上的支援裝置。請看到開始提示後再說話）。</p></div></details></div>
 <div class="faq-item"><details class="faq-details"><summary class="faq-summary">語音的精度是多少？ 需要追加費用嗎？</summary><div class="faq-answer"><p>使用Apple的裝置語音識別（iOS 26以後），在終端內進行文字轉錄。 精度沒有測量，會根據說話方式、周圍的聲音、語言而變化，所以傳送前請確認文字。 為了文字轉錄，語音和文字都不向外部傳送，也不使用按量收費的外部API，所以不收取額外費用。</p></div></details></div>
 <div class="faq-item"><details class="faq-details"><summary class="faq-summary">說錯或者中途中斷也沒關係嗎？</summary><div class="faq-answer"><p>沒關係。 輸入中的內容，在變化後大約0.4秒後透過AES-GCM加密自動儲存到終端內，所以即使應用程式關閉、掉下去，下次開啟的話，可以從最後儲存的地方繼續編輯。 傳送的話草稿會被銷燬。</p></div></details></div>
 </div>
@@ -838,9 +838,9 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
 <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;"> <span>相關內容</span> </h3>
 <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
-    <li><a href="/zh-Hant/apple-watch/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Apple Watch 語音輸入教學</a></li>
+    <li><a href="/zh-Hant/apple-watch/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">在 Apple Watch 上語音記事，再寄給自己的方法</a></li>
     <li><a href="/zh-Hant/blog/obsidian-voice-fastest-route" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">語音筆記存進 Obsidian 的 5 種方式</a></li>
-    <li><a href="/zh-Hant/obsidian/apple-watch-not-working/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Apple Watch 為什麼不能寫入 Obsidian？原因與 3 個替代做法</a></li>
+    <li><a href="/zh-Hant/obsidian/apple-watch-not-working/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Apple Watch 為何傳不到 Obsidian？替代做法</a></li>
     <li><a href="/zh-Hant/siri/iphone/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">用 iPhone 的 Siri 寄送備忘錄</a></li>
     <li><a href="/zh-Hant/blog/obsidian-iphone-memo" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iPhone 上的 Obsidian 用法</a></li>
     <li><a href="/zh-Hant/obsidian/daily-note/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian 每日筆記用法</a></li>
