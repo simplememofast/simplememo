@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 
 // These overrides take precedence over cwd; inheriting one can make a mirror's
 // git add/commit operate on the source repository. Names from git's local-env-vars.
@@ -60,41 +60,116 @@ export function makeMirror(root, { git = (args, cwd) => spawnSync('git', args, {
   }
 }
 
-/** Run checks without ever falling back to the user's tree for a destructive check. */
-export function runChecks(commands, { root, createMirror = makeMirror, execute = spawnSync,
-  log = console.log } = {}) {
-  const failed = [];
+/** The line printed for a command. */
+const labelOf = ({ script, args }) => `${script} ${args.join(' ')}`.trim().replace(/^scripts\//, '');
+
+/** Generators rewrite files, so this one only ever runs inside the disposable copy. */
+const rewritesTree = ({ script, args }) => script.endsWith('check-generators.mjs') && args.includes('--run');
+
+/** What the serial and the parallel mode share: the disposable copy and the arguments for one command. */
+function openSession(root, createMirror) {
   let mirror;
   const cleanup = () => mirror?.cleanup();
   process.once('exit', cleanup);
+  return {
+    // Throws when the copy cannot be made: never fall back to the user's tree for a destructive check.
+    prepare(command) {
+      let cwd = root;
+      if (rewritesTree(command)) {
+        mirror ??= createMirror(root);
+        if (!mirror?.directory) throw new Error('検証用の鏡を作れないため実行しません');
+        cwd = mirror.directory;
+      }
+      const runner = !command.runner || command.runner === 'node' ? process.execPath : command.runner;
+      return [runner, [command.script, ...command.args], { cwd, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }];
+    },
+    close() {
+      process.removeListener('exit', cleanup);
+      cleanup();
+    },
+  };
+}
+
+/** The output of a failed result as an error; nothing when the check passed. */
+function assertPassed(result) {
+  if (result.status === 0) return;
+  const details = [result.stdout, result.stderr, result.error?.message,
+    result.signal && `signal: ${result.signal}`].filter(Boolean).join('\n').trim();
+  throw new Error(details || `exit status: ${result.status}`);
+}
+
+/** Run checks one at a time, as CI does. `onDone` receives the time each one took. */
+export function runChecks(commands, { root, createMirror = makeMirror, execute = spawnSync,
+  log = console.log, onDone = () => {} } = {}) {
+  const failed = [];
+  const session = openSession(root, createMirror);
   try {
     for (const command of commands) {
-      const label = `${command.script} ${command.args.join(' ')}`.trim().replace(/^scripts\//, '');
+      const label = labelOf(command);
+      const started = performance.now();
       try {
-        let cwd = root;
-        if (command.script.endsWith('check-generators.mjs') && command.args.includes('--run')) {
-          mirror ??= createMirror(root);
-          if (!mirror?.directory) throw new Error('検証用の鏡を作れないため実行しません');
-          cwd = mirror.directory;
-        }
-        const runner = !command.runner || command.runner === 'node' ? process.execPath : command.runner;
-        const result = execute(runner, [command.script, ...command.args], {
-          cwd, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024,
-        });
-        if (result.status !== 0) {
-          const details = [result.stdout, result.stderr, result.error?.message,
-            result.signal && `signal: ${result.signal}`].filter(Boolean).join('\n').trim();
-          throw new Error(details || `exit status: ${result.status}`);
-        }
+        assertPassed(execute(...session.prepare(command)));
         log(`  ok    ${label}`);
       } catch (e) {
         failed.push({ label, out: e.message });
         log(`  FAIL  ${label}`);
       }
+      onDone({ label, ms: performance.now() - started });
     }
   } finally {
-    process.removeListener('exit', cleanup);
-    cleanup();
+    session.close();
   }
   return failed;
+}
+
+/** spawnSync's result without blocking, so that several checks can run at once. */
+const spawnAsync = (runner, args, options) => new Promise((resolve) => {
+  const child = execFile(runner, args, options, (error, stdout, stderr) => resolve({
+    status: error ? (typeof error.code === 'number' ? error.code : null) : 0,
+    signal: error?.signal, error: typeof error?.code === 'string' ? error : undefined, stdout, stderr,
+  }));
+  child.stdin?.end(); // spawnSync gives an empty input too
+});
+
+/**
+ * Run up to `jobs` checks at a time. Lines appear in the order of `commands`, as in runChecks.
+ * Commands for which `alone` is true share the machine with nothing else.
+ */
+export async function runChecksParallel(commands, { root, jobs, createMirror = makeMirror, execute = spawnAsync,
+  alone = rewritesTree, log = console.log, onDone = () => {} } = {}) {
+  const session = openSession(root, createMirror);
+  const results = [];
+  const running = new Set();
+  let printed = 0;
+  const start = (command, index) => {
+    const label = labelOf(command);
+    const started = performance.now();
+    const settle = (result) => {
+      running.delete(job);
+      results[index] = result;
+      onDone({ label, ms: performance.now() - started });
+      for (; results[printed]; printed += 1) {
+        log(`  ${results[printed].out === undefined ? 'ok  ' : 'FAIL'}  ${results[printed].label}`);
+      }
+    };
+    const job = (async () => assertPassed(await execute(...session.prepare(command))))()
+      .then(() => settle({ command, label }), (e) => settle({ command, label, out: e.message }));
+    running.add(job);
+    return job;
+  };
+  try {
+    for (const [index, command] of commands.entries()) {
+      if (alone(command)) {
+        await Promise.all(running);
+        await start(command, index);
+      } else {
+        if (running.size >= jobs) await Promise.race(running);
+        start(command, index);
+      }
+    }
+    await Promise.all(running);
+  } finally {
+    session.close();
+  }
+  return results.filter((result) => result.out !== undefined);
 }

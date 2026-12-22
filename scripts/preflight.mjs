@@ -2,7 +2,7 @@
 /**
  * Local checks derived from .github/workflows/seo-check.yml.
  *
- *   node scripts/preflight.mjs [--list] [--only <filter>]
+ *   node scripts/preflight.mjs [--list] [--only <filter>] [--jobs <n>] [--timings]
  *   node scripts/preflight.mjs --selftest
  *
  * Node, Python and grouped node --test commands retain their interpreter,
@@ -16,7 +16,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { runChecks } from './lib/preflight-runner.mjs';
+import { runChecks, runChecksParallel } from './lib/preflight-runner.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WORKFLOW = path.join(ROOT, '.github/workflows/seo-check.yml');
@@ -312,16 +312,21 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPat
 if (isMain) {
 const argv = process.argv.slice(2);
 if (argv.includes('--selftest')) process.exit(selftest());
-let only = null;
-for (let i = 0; i < argv.length; i++) {
-  if (argv[i] === '--list') continue;
-  if (argv[i] === '--only' && argv[i + 1] && !argv[i + 1].startsWith('--')) {
-    only = argv[++i];
-    continue;
-  }
-  console.error(`不正な引数: ${argv[i]} — --list / --only <filter> を指定してください`);
+const SWITCHES = ['--list', '--timings'];
+const WITH_VALUE = ['--only', '--jobs'];
+const options = {};
+const refuse = (what) => {
+  console.error(`不正な引数: ${what} — --list / --only <filter> / --jobs <n> / --timings を指定してください`);
   process.exit(2);
+};
+for (let i = 0; i < argv.length; i++) {
+  if (SWITCHES.includes(argv[i])) options[argv[i]] = true;
+  else if (WITH_VALUE.includes(argv[i]) && argv[i + 1] && !argv[i + 1].startsWith('--')) options[argv[i]] = argv[++i];
+  else refuse(argv[i]);
 }
+const only = options['--only'] ?? null;
+const jobs = Number(options['--jobs'] ?? 1);
+if (!Number.isInteger(jobs) || jobs < 1) refuse(`--jobs ${options['--jobs']}`);
 
 let workflow;
 let cmds;
@@ -368,14 +373,23 @@ if (cmds.length === 0) {
   process.exit(2);
 }
 
-if (argv.includes('--list')) {
+if (options['--list']) {
   for (const c of cmds) console.log(`${c.runner ?? 'node'} ${c.script} ${c.args.join(' ')}`.trim());
   console.log(`\n${cmds.length} 本（.github/workflows/seo-check.yml から導出）`);
   process.exit(0);
 }
 
 console.log(`CI から導出した ${cmds.length} 本のローカル検査を回す\n`);
-const failed = runChecks(cmds, { root: ROOT });
+const times = [];
+const started = performance.now();
+const session = { root: ROOT, onDone: (time) => times.push(time) };
+let failed = jobs === 1 ? runChecks(cmds, session) : await runChecksParallel(cmds, { ...session, jobs });
+const elapsed = performance.now() - started;
+if (failed.length && jobs > 1) {
+  // CI は1本ずつ回す。同時に回したせい（時間切れなど）で落ちた物を、壊れた物と区別する。
+  console.log(`\n同時に回して落ちた ${failed.length} 本を、1本ずつ回し直す（こちらの結果を採る）`);
+  failed = runChecks(failed.map(({ command }) => command), { root: ROOT });
+}
 
 console.log(`\n${cmds.length} 本中 ${failed.length} 本失敗`);
 for (const f of failed) {
@@ -387,5 +401,12 @@ if (failed.length) {
   console.log('手元では通らないが、**それを skip に分類して黙らせていない** ——');
   console.log('分類を持つと、本当に落ちたものがそこに紛れる。');
 }
-process.exit(failed.length ? 1 : 0);
+if (options['--timings']) {
+  const seconds = (ms) => `${(ms / 1000).toFixed(1)} 秒`;
+  console.log('\n所要時間（長い順）:');
+  for (const { label, ms } of times.toSorted((a, b) => b.ms - a.ms)) console.log(`${seconds(ms).padStart(10)}  ${label}`);
+  const sum = times.reduce((total, { ms }) => total + ms, 0);
+  console.log(`1本ごとの合計 ${seconds(sum)} / かかった時間 ${seconds(elapsed)}（同時に ${jobs} 本まで）`);
+}
+process.exitCode = failed.length ? 1 : 0;
 }

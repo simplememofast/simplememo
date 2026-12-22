@@ -3,6 +3,7 @@ import './admin-retirement.test.mjs';
 import './autopilot-act-publish.test.mjs';
 import './autopilot-act-reconcile.test.mjs';
 import './autopilot-act-prepare.test.mjs';
+import './lib/preflight.test.mjs';
 import './lib/refactor-behavior.test.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -105,7 +106,7 @@ for (const args of [['--only'], ['--only', '--list'], ['--only', 'no-such-refact
 
 test('preflight CLI still selects and runs an existing check', () => {
   const result = spawnSync(process.execPath, ['scripts/preflight.mjs', '--only', 'check-css-version'], {
-    cwd: ROOT, encoding: 'utf8', timeout: 10000,
+    cwd: ROOT, encoding: 'utf8', timeout: 60000, // it reads every page; 10 s was too short beside other checks
   });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stdout, /1 本中 0 本失敗/);
