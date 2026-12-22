@@ -109,6 +109,34 @@ DEFER = (
 
 DEFER_ANY = re.compile(r'<style data-critical-css-defer>[^<]*</style>\n<script data-critical-css-defer>[^<]*</script>\n')
 
+# Pages whose length is not in chapters: the blog index (one .blog-grid of cards), flat
+# articles (.page-content__body) and long tables inside chapters. Their first layout
+# still covered the whole page (lab, CPU x4: 450-680 ms in one pass, the hero text
+# painting after it). Below the first screen, the same deferral as DEFER (and its
+# html.cv-off fallback for fragments, restored scroll and in-page links): grid cards
+# from the fifth, body blocks from the sixth, and chapter tables. Lab (CPU x4, 150 ms,
+# 200 kB/s, 7 cold runs, interleaved): /blog/ 1084 -> 712 ms, an article with a flat
+# body 864 -> 624 ms, a comparison article 620 -> 476 ms; five pages with tables or
+# chapters within +-25 ms. Deferring every chapter and the first blocks too made a
+# page whose hero sits beside them slower (+268 ms), so the first screen stays out.
+# In the flat body only paragraphs, headings and <pre> are deferred: a deferred list
+# no longer lets its last item's margin collapse through it (+10 px per list).
+# Only on pages that have one of these, so the rest keep their bytes.
+LONG = (
+    '<style data-critical-css-long>@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 300px)'
+    '{@media screen{html:not(.cv-off) main .blog-grid>:nth-child(n+5):not(:focus-within),'
+    'html:not(.cv-off) main .page-content__body>:is(p,h2,h3,h4,h5,h6,pre):nth-child(n+6):not(:focus-within),'
+    'html:not(.cv-off) main .ce-chapter .table-scroll:not(:focus-within)'
+    '{content-visibility:auto;contain-intrinsic-block-size:auto 300px}}}</style>\n'
+)
+LONG_ANY = re.compile(r'<style data-critical-css-long>[^<]*</style>\n')
+LONG_HOME = re.compile(r'class="(?:[^"]*\s)?(?:blog-grid|page-content__body|table-scroll)(?:\s[^"]*)?"')
+
+
+def _long(rest):
+    start, end = rest.find('<main'), rest.rfind('</main>')
+    return LONG if start >= 0 and LONG_HOME.search(rest[start:end]) else ''
+
 # With first-paint CSS inline, the head is 10-90 KB, so the browser finds a screenshot
 # hero (the <picture> whose <img> has fetchpriority="high") only after most of the head
 # has arrived. Ask for that same WebP right after <meta charset>. Pages that still load
@@ -254,6 +282,7 @@ def normalize(source, route=None, root=ROOT):
         return source
     source = FRAGMENT_ANY.sub('', source, count=1)
     source = DEFER_ANY.sub('', source, count=1)
+    source = LONG_ANY.sub('', source, count=1)
     source = PRELOAD_ANY.sub('', source, count=1)
     source = LATE_ANY.sub('', source, count=1)
     source = LATE_HOLDER.sub(lambda m: f'<link rel="stylesheet" href="{m[1]}" media="print" onload="this.media=\'all\'">', source)
@@ -325,7 +354,7 @@ def apply(source, route, root=ROOT):
             head = re.sub(r'<link rel="stylesheet" href="(/[^"<>\s]+)" media="print" onload="this\.media=\'all\'">',
                           lambda m: _late_holder(m[1]), head)
             rest = rest[:cut] + LATE + rest[cut:]
-        source = head + FRAGMENT + DEFER + '</head>' + rest
+        source = head + _long(rest) + FRAGMENT + DEFER + '</head>' + rest
     return source
 
 
