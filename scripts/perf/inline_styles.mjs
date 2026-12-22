@@ -2,7 +2,7 @@
  * A marker, prose mention, commented-out style or stale copy is not sufficient.
  * Font delivery may differ; the layout and local fallback metrics must not.
  *
- * The Japanese homepage inlines a purged copy (scripts/perf/build_home.py purge_unused):
+ * The Japanese homepage inlines a purged copy (purge_unused in scripts/site_build_lib/css_text.py):
  * only the rules whose class and id names occur on the page. It is accepted when it is
  * an ordered selection of the source's own rules, copied verbatim, that still holds every
  * statement and non-grouping at-rule and every selector that requires no class or id, so

@@ -28,19 +28,24 @@ So a CSS or markup edit never breaks the generators; the page only loses the
 early paint until `node scripts/perf/critical_css.cjs` regenerates it.
 `python3 scripts/critical_css.py --report` lists routes that fell back.
 
-normalize() restores the canonical link tags so every generator keeps seeing
-the authoring HTML. It is called from search_css_profiles.normalize/apply,
-which all HTML generators already run as their final delivery step.
+canonical() turns a delivered page back into the page a person edits, so every
+generator keeps seeing the authoring HTML. search_css_profiles.normalize/apply,
+the final delivery step of all HTML generators, call it. The browser tool asks
+for the same page and its digest with `critical_css.py --structure ROUTE ...`:
+both rules live only here (fixed answers: scripts/perf/fixtures/).
 """
 import hashlib
 import json
 import re
 import sys
-from functools import lru_cache
 from pathlib import Path
 
+import install_path
+import note_flight
+import page_css_inline
+from site_build_lib.delivery_routes import first_paint
+
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = 'scripts/perf/critical-css.json'
 ATTR = 'data-critical-css'
 RENDERED = re.compile(
     r'<style data-critical-css="[A-Za-z0-9._-]+">\n[^<]*\n</style>\n'
@@ -213,12 +218,6 @@ def _preload(srcset, sizes=None):
             f'fetchpriority="high" data-critical-css-hero="">\n')
 
 
-@lru_cache(maxsize=4)
-def _manifest(root):
-    path = root / MANIFEST
-    return json.loads(path.read_text()) if path.exists() else {}
-
-
 def _sha(data):
     return hashlib.sha256(data if isinstance(data, bytes) else data.encode('utf-8')).hexdigest()
 
@@ -238,8 +237,19 @@ def tokens_digest(html):
     return _sha('\n'.join(sorted(structure_tokens(html))))
 
 
+def canonical(source, route, root=ROOT):
+    """The page a person edits: every delivery layer removed, the last one added first.
+
+    Blocks of a search-CSS profile stay: search_css_profiles.normalize restores those.
+    """
+    source = page_css_inline.restore(source)
+    source = note_flight.normalize(source, route)
+    source = install_path.normalize(source, route)
+    return normalize(source, route, root)
+
+
 def normalize(source, route=None, root=ROOT):
-    """Restore canonical blocking links. Works for any route, listed or not."""
+    """Remove this module's layer: canonical blocking links again. Works for any route, listed or not."""
     if ATTR not in source:
         return source
     source = FRAGMENT_ANY.sub('', source, count=1)
@@ -254,7 +264,7 @@ def normalize(source, route=None, root=ROOT):
 
 
 def _entries(route, source, root):
-    entry = _manifest(root).get(route)
+    entry = first_paint(root).get(route)
     if not entry or entry.get('tokens_sha256') != tokens_digest(source):
         return
     head = source.split('</head>', 1)[0]
@@ -319,30 +329,43 @@ def apply(source, route, root=ROOT):
     return source
 
 
+def structure(routes, root=ROOT):
+    """{route: canonical page and the digest critical-css.json stores}, for scripts/perf/critical_css.cjs."""
+    pages = {}
+    for route in routes:
+        html = canonical((root / route).read_text(encoding='utf-8'), route, root)
+        pages[route] = {'html': html, 'tokens_sha256': tokens_digest(html)}
+    return pages
+
+
 def report(root=ROOT):
     """Routes whose first-paint CSS is listed but not (fully) active on disk."""
-    import install_path
-    import note_flight
     stale = []
-    for route, entry in sorted(_manifest(root).items()):
+    for route, entry in sorted(first_paint(root).items()):
         path = root / route
         if not path.is_file():
             stale.append((route, 'missing page'))
             continue
-        html = path.read_text()
+        html = path.read_text(encoding='utf-8')
         active = html.count(f'{ATTR}=')
         if active != len(entry['sheets']):
-            restored = install_path.normalize(note_flight.normalize(html, route), route)
-            canonical = normalize(restored, route, root)
-            why = 'page structure changed' if entry.get('tokens_sha256') != tokens_digest(canonical) else 'stylesheet changed'
+            changed = entry.get('tokens_sha256') != tokens_digest(canonical(html, route, root))
+            why = 'page structure changed' if changed else 'stylesheet changed'
             stale.append((route, f'{active}/{len(entry["sheets"])} active ({why})'))
     return stale
 
 
-if __name__ == '__main__':
-    if sys.argv[1:] != ['--report']:
-        raise SystemExit('usage: critical_css.py --report')
+def main(args):
+    if args[:1] == ['--structure'] and args[1:]:
+        json.dump(structure(args[1:]), sys.stdout)
+        return
+    if args != ['--report']:
+        raise SystemExit('usage: critical_css.py --report | --structure ROUTE.html ...')
     rows = report()
     for route, why in rows:
         print(f'{route}: {why}')
-    print(f'First-paint CSS: {len(_manifest(ROOT))} routes, {len(rows)} not fully active')
+    print(f'First-paint CSS: {len(first_paint(ROOT))} routes, {len(rows)} not fully active')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

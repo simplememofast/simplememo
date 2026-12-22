@@ -1,0 +1,386 @@
+{
+ "$comment": [
+  "Fixed inputs and expected answers for the delivery steps in scripts/ (test: scripts/critical_css_test.py).",
+  "structure: the tag, class and id names of a page (tokens) and their digest. critical-css.json stores that digest per route; when the page no longer matches it, the page loses its first-paint CSS.",
+  "restore: a delivered page and the canonical page (what a person edits) it must turn back into, byte for byte. Lines are joined with a newline.",
+  "Do not regenerate the answers from the code. A new case is written by hand: list the names in code point order and hash them with printf '%s' \"$NAMES\" | shasum -a 256."
+ ],
+ "structure": [
+  {
+   "name": "article",
+   "html": "<body class=\"site-designed capture-full\"><main id=\"main\"><h1>Title</h1><p class=\"lead\">Words</p></main></body>",
+   "tokens": ["class:capture-full", "class:lead", "class:site-designed", "id:main", "tag:body", "tag:h1", "tag:main", "tag:p"],
+   "tokens_sha256": "40d8ed3882fc49b2dd381126d191c43d73fc35a4fb649dcca06f67546eaf79a8"
+  },
+  {
+   "name": "prose and attribute values are not names",
+   "why": "Same names as \"article\", so the same digest: a text edit keeps the first-paint CSS.",
+   "html": "<body class=\"site-designed capture-full\"><main id=\"main\"><h1 title=\"x\">Other title</h1><p class=\"lead\" data-n=\"2\">More words</p></main></body>",
+   "tokens": ["class:capture-full", "class:lead", "class:site-designed", "id:main", "tag:body", "tag:h1", "tag:main", "tag:p"],
+   "tokens_sha256": "40d8ed3882fc49b2dd381126d191c43d73fc35a4fb649dcca06f67546eaf79a8"
+  },
+  {
+   "name": "right-to-left page",
+   "why": "Language and direction are not names.",
+   "html": "<html lang=\"ar\" dir=\"rtl\"><body class=\"lpr\"><p>\u0646\u0635</p></body></html>",
+   "tokens": ["class:lpr", "tag:body", "tag:html", "tag:p"],
+   "tokens_sha256": "716cd30bac06b5363816c58b404847bba2fe3831ae2db9cf3234cc16ea67daf5"
+  },
+  {
+   "name": "class added by a script",
+   "why": "Names a script adds at run time are outside the digest.",
+   "html": "<p class=\"a\">x</p><script>p.className='status--'+kind;p.innerHTML='<b class=\"no\">';</script>",
+   "tokens": ["class:a", "tag:p"],
+   "tokens_sha256": "0ec298fab2d1699a1e3b344bb89d5fa25935ed67056c3d3a1b8956ebbfb962ea"
+  },
+  {
+   "name": "upper-case tags",
+   "why": "Tag names are lower-cased; attribute names are matched as written.",
+   "html": "<DIV CLASS=\"no\"><P class=\"lead\">x</P></DIV>",
+   "tokens": ["class:lead", "tag:div", "tag:p"],
+   "tokens_sha256": "532c4438c3022e9dc4ed2ff55d4987db3741124f40de0f3f31d74482ebad5a65"
+  },
+  {
+   "name": "single quotes",
+   "why": "Only double-quoted values are read.",
+   "html": "<p class='no' id='no'>x</p>",
+   "tokens": ["tag:p"],
+   "tokens_sha256": "b882e8b92eb2cd0952e4d99cd794ca972ad3de69f606a80fbb6d126ab4e64cf0"
+  },
+  {
+   "name": "no-break space separates names",
+   "html": "<p class=\"a\u00a0b\">x</p>",
+   "tokens": ["class:a", "class:b", "tag:p"],
+   "tokens_sha256": "b242037ec14d7a60f26986c86fb062b1d963134ab96aba89caa35019da3ac544"
+  },
+  {
+   "name": "newline before an attribute",
+   "html": "<p\nclass=\"a\"\nid=\"b\">x</p>",
+   "tokens": ["class:a", "id:b", "tag:p"],
+   "tokens_sha256": "10f1c75d12df37cc0ad6a670ff2664b19b2131f634d77f8dfb983f1ade33d7ff"
+  },
+  {
+   "name": "duplicates count once",
+   "html": "<p class=\"a a\">x</p><p class=\"a\">y</p>",
+   "tokens": ["class:a", "tag:p"],
+   "tokens_sha256": "0ec298fab2d1699a1e3b344bb89d5fa25935ed67056c3d3a1b8956ebbfb962ea"
+  },
+  {
+   "name": "comment",
+   "html": "<!-- <div class=\"no\" id=\"no\"> --><p class=\"a\">x</p>",
+   "tokens": ["class:a", "tag:p"],
+   "tokens_sha256": "0ec298fab2d1699a1e3b344bb89d5fa25935ed67056c3d3a1b8956ebbfb962ea"
+  },
+  {
+   "name": "comment that never closes",
+   "why": "Not recognised as a comment, so its names count.",
+   "html": "<p class=\"a\">x</p><!-- <div class=\"b\">",
+   "tokens": ["class:a", "class:b", "tag:div", "tag:p"],
+   "tokens_sha256": "7f0906d58b710d38bae5c43fddf052c902731a9dd21e02e4af7db7e6f9f85444"
+  },
+  {
+   "name": "upper-case script element",
+   "html": "<SCRIPT>document.write('<b class=\"no\">')</SCRIPT><p>x</p>",
+   "tokens": ["tag:p"],
+   "tokens_sha256": "b882e8b92eb2cd0952e4d99cd794ca972ad3de69f606a80fbb6d126ab4e64cf0"
+  },
+  {
+   "name": "style element",
+   "html": "<style media=\"print\">.no{color:red}</style><p>x</p>",
+   "tokens": ["tag:p"],
+   "tokens_sha256": "b882e8b92eb2cd0952e4d99cd794ca972ad3de69f606a80fbb6d126ab4e64cf0"
+  },
+  {
+   "name": "data-class",
+   "html": "<p data-class=\"no\" class=\"a\" data-id=\"no\">x</p>",
+   "tokens": ["class:a", "tag:p"],
+   "tokens_sha256": "0ec298fab2d1699a1e3b344bb89d5fa25935ed67056c3d3a1b8956ebbfb962ea"
+  },
+  {
+   "name": "self-closing SVG child",
+   "html": "<svg class=\"icon\"><path d=\"M0 0\"/><use href=\"#x\"/></svg>",
+   "tokens": ["class:icon", "tag:path", "tag:svg", "tag:use"],
+   "tokens_sha256": "943d3ac188fbb5c0498e4a3000938714e0da4d2f1d8b69c4e820cf91776202bc"
+  },
+  {
+   "name": "custom element",
+   "html": "<sm-note class=\"a\">x</sm-note>",
+   "tokens": ["class:a", "tag:sm-note"],
+   "tokens_sha256": "ffcea2ad6ebda0fba1e68b47a05740512932d6f602de828e8c7ee6849db8c37c"
+  },
+  {
+   "name": "Kelvin sign and long s",
+   "why": "Look-alike letters are not folded to k and s.",
+   "html": "<p class=\"\u212a \u017f k s\">x</p>",
+   "tokens": ["class:k", "class:s", "class:\u017f", "class:\u212a", "tag:p"],
+   "tokens_sha256": "3b5c473fdf18f707dc6cbc894b7197312372d6ceccc8e88ef7fc415cdf35bed8"
+  },
+  {
+   "name": "byte order mark inside a class",
+   "why": "JavaScript would answer differently (its white space or its sort order). It is part of the name.",
+   "html": "<p class=\"a\ufeffb\">x</p>",
+   "tokens": ["class:a\ufeffb", "tag:p"],
+   "tokens_sha256": "c0e8c3b13bcc124a35162107a8c1c8afdc31bf17fae6223b17c32a3c59e748f4"
+  },
+  {
+   "name": "next line character inside a class",
+   "why": "JavaScript would answer differently (its white space or its sort order). It separates two names.",
+   "html": "<p class=\"a\u0085b\">x</p>",
+   "tokens": ["class:a", "class:b", "tag:p"],
+   "tokens_sha256": "b242037ec14d7a60f26986c86fb062b1d963134ab96aba89caa35019da3ac544"
+  },
+  {
+   "name": "file separator inside a class",
+   "why": "JavaScript would answer differently (its white space or its sort order). It separates two names.",
+   "html": "<p class=\"a\u001cb\">x</p>",
+   "tokens": ["class:a", "class:b", "tag:p"],
+   "tokens_sha256": "b242037ec14d7a60f26986c86fb062b1d963134ab96aba89caa35019da3ac544"
+  },
+  {
+   "name": "names outside the basic plane",
+   "why": "JavaScript would answer differently (its white space or its sort order). Names sort by code point.",
+   "html": "<p class=\"\ud83d\ude00 \uff5e\">x</p>",
+   "tokens": ["class:\uff5e", "class:\ud83d\ude00", "tag:p"],
+   "tokens_sha256": "5023fa7d62b18e01092520e276bd04eff02488b1fbd1b5b095badcc10d66dd76"
+  },
+  {
+   "name": "byte order mark before class=",
+   "why": "JavaScript would answer differently (its white space or its sort order). Not white space, so there is no class attribute.",
+   "html": "<p\ufeffclass=\"a\">x</p>",
+   "tokens": ["tag:p"],
+   "tokens_sha256": "b882e8b92eb2cd0952e4d99cd794ca972ad3de69f606a80fbb6d126ab4e64cf0"
+  },
+  {
+   "name": "next line character before class=",
+   "why": "JavaScript would answer differently (its white space or its sort order). White space, so this is a class attribute.",
+   "html": "<p\u0085class=\"a\">x</p>",
+   "tokens": ["class:a", "tag:p"],
+   "tokens_sha256": "0ec298fab2d1699a1e3b344bb89d5fa25935ed67056c3d3a1b8956ebbfb962ea"
+  }
+ ],
+ "restore": [
+  {
+   "name": "three spellings of the stylesheet link",
+   "why": "Each <noscript> copy keeps the page's own spelling, so the page comes back byte for byte.",
+   "route": "blog/a.html",
+   "delivered": [
+    "<html lang=\"en\"><head>",
+    "<meta charset=\"utf-8\">",
+    "<meta name=\"viewport\" content=\"width=device-width\">",
+    "<title>t</title>",
+    "<style data-critical-css=\"style.min.css\">",
+    "body{margin:0}",
+    "</style>",
+    "<link rel=\"stylesheet\" href=\"/assets/css/style.min.css?v=0123456789\" media=\"print\" onload=\"this.media='all'\"><noscript><link rel=\"stylesheet\" href=\"/assets/css/style.min.css?v=0123456789\"></noscript>",
+    "<style data-critical-css=\"site-design.css\">",
+    "body{margin:0}",
+    "</style>",
+    "<link rel=\"stylesheet\" href=\"/assets/css/site-design.css?v=abcdef0123\" media=\"print\" onload=\"this.media='all'\"><noscript><link href=\"/assets/css/site-design.css?v=abcdef0123\" rel=\"stylesheet\"/></noscript>",
+    "<style data-critical-css=\"site-chrome.css\">",
+    "body{margin:0}",
+    "</style>",
+    "<link rel=\"stylesheet\" href=\"/assets/css/site-chrome.css?v=aaaaaaaaaa\" media=\"print\" onload=\"this.media='all'\"><noscript><link rel=\"stylesheet\" href=\"/assets/css/site-chrome.css?v=aaaaaaaaaa\"/></noscript>",
+    "<script data-critical-css-fragment>(function(){/* scroll to the hash again */})()</script>",
+    "<style data-critical-css-defer>main .lp-section{content-visibility:auto}</style>",
+    "<script data-critical-css-defer>(function(){/* chapters off */})()</script>",
+    "</head><body class=\"site-designed\">",
+    "<main><h1 id=\"top\">x</h1></main>",
+    "</body></html>",
+    ""
+   ],
+   "canonical": [
+    "<html lang=\"en\"><head>",
+    "<meta charset=\"utf-8\">",
+    "<meta name=\"viewport\" content=\"width=device-width\">",
+    "<title>t</title>",
+    "<link rel=\"stylesheet\" href=\"/assets/css/style.min.css?v=0123456789\">",
+    "<link href=\"/assets/css/site-design.css?v=abcdef0123\" rel=\"stylesheet\"/>",
+    "<link rel=\"stylesheet\" href=\"/assets/css/site-chrome.css?v=aaaaaaaaaa\"/>",
+    "</head><body class=\"site-designed\">",
+    "<main><h1 id=\"top\">x</h1></main>",
+    "</body></html>",
+    ""
+   ],
+   "tokens_sha256": "57dfb17ff792940ecf8163e20b02a41fb3aad950545bcb3281755210ecdf889b"
+  },
+  {
+   "name": "stylesheets that wait for the hero image, with its preload",
+   "route": "obsidian/a/index.html",
+   "delivered": [
+    "<html lang=\"en\"><head>",
+    "<meta charset=\"utf-8\">",
+    "<link rel=\"preload\" as=\"image\" href=\"/assets/img/h-0123456789ab.webp\" type=\"image/webp\" fetchpriority=\"high\" data-critical-css-hero=\"\">",
+    "<meta name=\"viewport\" content=\"width=device-width\">",
+    "<title>t</title>",
+    "<style data-critical-css=\"style.min.css\">",
+    "body{margin:0}",
+    "</style>",
+    "<script type=\"text/plain\" data-critical-css-late-href=\"/assets/css/style.min.css?v=0123456789\"></script><noscript><link rel=\"stylesheet\" href=\"/assets/css/style.min.css?v=0123456789\"></noscript>",
+    "<style data-critical-css=\"site-design.css\">",
+    "body{margin:0}",
+    "</style>",
+    "<script type=\"text/plain\" data-critical-css-late-href=\"/assets/css/site-design.css?v=abcdef0123\"></script><noscript><link href=\"/assets/css/site-design.css?v=abcdef0123\" rel=\"stylesheet\"></noscript>",
+    "<script data-critical-css-fragment>(function(){/* scroll to the hash again */})()</script>",
+    "<style data-critical-css-defer>main .lp-section{content-visibility:auto}</style>",
+    "<script data-critical-css-defer>(function(){/* chapters off */})()</script>",
+    "</head><body class=\"site-designed\">",
+    "<main><h1 id=\"top\">x</h1><picture><source type=\"image/webp\" srcset=\"/assets/img/h-0123456789ab.webp\"><img alt=\"\" fetchpriority=\"high\" src=\"/assets/img/h.png\"></picture><script data-critical-css-late>(function(){/* add the links after the hero */})()</script></main>",
+    "</body></html>",
+    ""
+   ],
+   "canonical": [
+    "<html lang=\"en\"><head>",
+    "<meta charset=\"utf-8\">",
+    "<meta name=\"viewport\" content=\"width=device-width\">",
+    "<title>t</title>",
+    "<link rel=\"stylesheet\" href=\"/assets/css/style.min.css?v=0123456789\">",
+    "<link href=\"/assets/css/site-design.css?v=abcdef0123\" rel=\"stylesheet\">",
+    "</head><body class=\"site-designed\">",
+    "<main><h1 id=\"top\">x</h1><picture><source type=\"image/webp\" srcset=\"/assets/img/h-0123456789ab.webp\"><img alt=\"\" fetchpriority=\"high\" src=\"/assets/img/h.png\"></picture></main>",
+    "</body></html>",
+    ""
+   ],
+   "tokens_sha256": "93f74e91c49064a1efc135e8ef2222c0d260f01ecf9e1923b3bfb8a4ad3ea676"
+  },
+  {
+   "name": "responsive hero preload",
+   "route": "obsidian/b/index.html",
+   "delivered": [
+    "<html lang=\"en\"><head>",
+    "<meta charset=\"utf-8\">",
+    "<meta name=\"viewport\" content=\"width=device-width\">",
+    "<link rel=\"preload\" as=\"image\" imagesrcset=\"/assets/img/h-860-0123456789ab.webp 860w, /assets/img/h-0123456789ab.webp 1720w\" imagesizes=\"(max-width: 767px) 100vw, 501px\" type=\"image/webp\" fetchpriority=\"high\" data-critical-css-hero=\"\">",
+    "<title>t</title>",
+    "<style data-critical-css=\"style.min.css\">",
+    "body{margin:0}",
+    "</style>",
+    "<link rel=\"stylesheet\" href=\"/assets/css/style.min.css?v=0123456789\" media=\"print\" onload=\"this.media='all'\"><noscript><link rel=\"stylesheet\" href=\"/assets/css/style.min.css?v=0123456789\"></noscript>",
+    "<script data-critical-css-fragment>(function(){/* scroll to the hash again */})()</script>",
+    "<style data-critical-css-defer>main .lp-section{content-visibility:auto}</style>",
+    "<script data-critical-css-defer>(function(){/* chapters off */})()</script>",
+    "</head><body class=\"site-designed\">",
+    "<main><h1 id=\"top\">x</h1><picture><source type=\"image/webp\" srcset=\"/assets/img/h-0123456789ab.webp\"><img alt=\"\" fetchpriority=\"high\" src=\"/assets/img/h.png\"></picture></main>",
+    "</body></html>",
+    ""
+   ],
+   "canonical": [
+    "<html lang=\"en\"><head>",
+    "<meta charset=\"utf-8\">",
+    "<meta name=\"viewport\" content=\"width=device-width\">",
+    "<title>t</title>",
+    "<link rel=\"stylesheet\" href=\"/assets/css/style.min.css?v=0123456789\">",
+    "</head><body class=\"site-designed\">",
+    "<main><h1 id=\"top\">x</h1><picture><source type=\"image/webp\" srcset=\"/assets/img/h-0123456789ab.webp\"><img alt=\"\" fetchpriority=\"high\" src=\"/assets/img/h.png\"></picture></main>",
+    "</body></html>",
+    ""
+   ],
+   "tokens_sha256": "93f74e91c49064a1efc135e8ef2222c0d260f01ecf9e1923b3bfb8a4ad3ea676"
+  },
+  {
+   "name": "first-paint CSS, install path and note flight on a right-to-left page",
+   "why": "The layers are removed in the reverse of the order in which they were added.",
+   "route": "ar/obsidian/a/index.html",
+   "delivered": [
+    "<html lang=\"ar\" dir=\"rtl\"><head>",
+    "<meta charset=\"utf-8\">",
+    "<meta name=\"viewport\" content=\"width=device-width\">",
+    "<title>t</title>",
+    "<style data-critical-css=\"style.min.css\">",
+    "body{margin:0}",
+    "</style>",
+    "<link rel=\"stylesheet\" href=\"/assets/css/style.min.css?v=0123456789\" media=\"print\" onload=\"this.media='all'\"><noscript><link rel=\"stylesheet\" href=\"/assets/css/style.min.css?v=0123456789\"></noscript>",
+    "<script data-critical-css-fragment>(function(){/* scroll to the hash again */})()</script>",
+    "<style data-critical-css-defer>main .lp-section{content-visibility:auto}</style>",
+    "<script data-critical-css-defer>(function(){/* chapters off */})()</script>",
+    "<style data-install-path=\"nav\">.global-nav__cta{display:inline-flex}</style>",
+    "<link data-note-flight=\"1\" rel=\"stylesheet\" href=\"/assets/css/note-flight.css?v=0a1b2c3d4e\" media=\"print\" onload=\"this.media='all'\"><noscript><link rel=\"stylesheet\" href=\"/assets/css/note-flight.css?v=0a1b2c3d4e\"></noscript>",
+    "<script defer src=\"/js/note-flight.js?v=0a1b2c3d4e\"></script>",
+    "</head><body class=\"site-designed\">",
+    "<nav class=\"global-nav\"><a data-install-link=\"guide\" class=\"global-nav__cta\" href=\"/ar/download/\" aria-label=\"x \u00b7 iPhone\">x</a><button type=\"button\" class=\"global-nav__hamburger\">x</button></nav>",
+    "<main><h1 id=\"top\">x</h1><aside data-install-path=\"next\"><div><strong>x</strong><small>y</small></div><a data-install-link=\"next\" href=\"/ar/download/\">z</a></aside>",
+    "</main>",
+    "<footer><div class=\"site-footer-intro\" lang=\"ar\" dir=\"rtl\"><div>x<a class=\"note-flight-link\" href=\"/ar/download/\">x<span aria-hidden=\"true\">\u2197</span></a></div></div></footer>",
+    "</body></html>",
+    ""
+   ],
+   "canonical": [
+    "<html lang=\"ar\" dir=\"rtl\"><head>",
+    "<meta charset=\"utf-8\">",
+    "<meta name=\"viewport\" content=\"width=device-width\">",
+    "<title>t</title>",
+    "<link rel=\"stylesheet\" href=\"/assets/css/style.min.css?v=0123456789\">",
+    "</head><body class=\"site-designed\">",
+    "<nav class=\"global-nav\"><button type=\"button\" class=\"global-nav__hamburger\">x</button></nav>",
+    "<main><h1 id=\"top\">x</h1></main>",
+    "<footer><div class=\"site-footer-intro\" lang=\"ar\" dir=\"rtl\"><div>x</div></div></footer>",
+    "</body></html>",
+    ""
+   ],
+   "tokens_sha256": "2ee3acffd7cf61b27fa587c0a78496ddbd2b80ef489f7e7fa13946b6ff01ad7d"
+  },
+  {
+   "name": "search-CSS profile page",
+   "why": "Such a page carries only the chapter deferral of critical_css.py; the profile blocks belong to search_css_profiles.py and stay.",
+   "route": "obsidian/pricing/index.html",
+   "delivered": [
+    "<html lang=\"en\"><head>",
+    "<meta charset=\"utf-8\">",
+    "<meta name=\"viewport\" content=\"width=device-width\">",
+    "<title>t</title>",
+    "<style data-search-css=\"style.min.css\">body{margin:0}</style>",
+    "<link rel=\"stylesheet\" href=\"/scripts/x-0123456789ab.css\" data-search-css=\"site-design.css\">",
+    "<style data-critical-css-defer>main .lp-section{content-visibility:auto}</style>",
+    "<script data-critical-css-defer>(function(){/* chapters off */})()</script>",
+    "</head><body class=\"site-designed\">",
+    "<main><h1 id=\"top\">x</h1></main>",
+    "</body></html>",
+    ""
+   ],
+   "canonical": [
+    "<html lang=\"en\"><head>",
+    "<meta charset=\"utf-8\">",
+    "<meta name=\"viewport\" content=\"width=device-width\">",
+    "<title>t</title>",
+    "<style data-search-css=\"style.min.css\">body{margin:0}</style>",
+    "<link rel=\"stylesheet\" href=\"/scripts/x-0123456789ab.css\" data-search-css=\"site-design.css\">",
+    "</head><body class=\"site-designed\">",
+    "<main><h1 id=\"top\">x</h1></main>",
+    "</body></html>",
+    ""
+   ],
+   "tokens_sha256": "57dfb17ff792940ecf8163e20b02a41fb3aad950545bcb3281755210ecdf889b"
+  },
+  {
+   "name": "inline page CSS in the three spellings",
+   "why": "data-form keeps the spelling of the link (page_css_inline.py).",
+   "route": "blog/b.html",
+   "delivered": [
+    "<html lang=\"en\"><head>",
+    "<meta charset=\"utf-8\">",
+    "<meta name=\"viewport\" content=\"width=device-width\">",
+    "<title>t</title>",
+    "<style data-inline-css=\"/assets/css/style.min.css?v=0123456789\" data-form=\"a\" data-names=\"lead\">.lead{margin:0}</style>",
+    "<style data-inline-css=\"/assets/css/site-design.css?v=abcdef0123\" data-form=\"b\" data-names=\"lead\">.lead{margin:0}</style>",
+    "<style data-inline-css=\"/assets/css/capture-content.css?v=bbbbbbbbbb\" data-form=\"c\" data-names=\"lead\">.lead{margin:0}</style>",
+    "</head><body class=\"site-designed\">",
+    "<main><h1 id=\"top\">x</h1></main>",
+    "</body></html>",
+    ""
+   ],
+   "canonical": [
+    "<html lang=\"en\"><head>",
+    "<meta charset=\"utf-8\">",
+    "<meta name=\"viewport\" content=\"width=device-width\">",
+    "<title>t</title>",
+    "<link rel=\"stylesheet\" href=\"/assets/css/style.min.css?v=0123456789\">",
+    "<link rel=\"stylesheet\" href=\"/assets/css/site-design.css?v=abcdef0123\"/>",
+    "<link href=\"/assets/css/capture-content.css?v=bbbbbbbbbb\" rel=\"stylesheet\"/>",
+    "</head><body class=\"site-designed\">",
+    "<main><h1 id=\"top\">x</h1></main>",
+    "</body></html>",
+    ""
+   ],
+   "tokens_sha256": "57dfb17ff792940ecf8163e20b02a41fb3aad950545bcb3281755210ecdf889b"
+  }
+ ]
+}

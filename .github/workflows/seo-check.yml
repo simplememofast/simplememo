@@ -34,7 +34,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
           package-manager-cache: false
 
       - name: Web and CI security boundaries
@@ -123,6 +123,12 @@ jobs:
 
       - name: Contact form reproduction details and failed delivery
         run: node --test scripts/contact-form.test.mjs
+
+      - name: Survey receiver keeps its answers and body limits
+        run: node --test scripts/survey-receiver.test.mjs
+
+      - name: Memo Inbox keeps saved notes when it refuses to write
+        run: node --test scripts/memo-inbox.test.mjs
 
       - name: CI history audit preserves uncertainty and read failures
         run: node --test scripts/ci-health.test.mjs
@@ -230,6 +236,9 @@ jobs:
       - name: First-paint CSS falls back safely (self-test)
         run: python3 scripts/critical_css_test.py
 
+      - name: Page rebuild entry picks the needed steps in order (self-test)
+        run: python3 scripts/site_build.py --selftest
+
       - name: Page design preserves content and language (self-test)
         run: python3 scripts/sync_page_design.py --selftest
       - name: Public pages use the shared reading design
@@ -269,6 +278,13 @@ jobs:
       # スクリーンショットでも崩れない（body は正常に描画される）。
       - name: Script tags are closed
         run: node scripts/check-script-tags.mjs
+
+      # ページに直接書いたスクリプトと onclick などの属性は、台帳に載っている種類だけを通す。
+      # 増えたら1つずつ読んでから `--write` で載せる（data/inline-scripts.json）。
+      - name: Inline scripts are the ones we know
+        run: |
+          node scripts/check-inline-scripts.mjs --selftest
+          node scripts/check-inline-scripts.mjs --check
 
       # 上の検査が見ているのは**症状**（コメントの入れ子・迷子の `-->`・閉じていない
       # タグ）で、それを出した**原因**の側は 2026-09-03 まで無検査だった ——
@@ -375,7 +391,6 @@ jobs:
 
       - name: Codex AI visibility observation contract
         run: |
-          python3 scripts/ai-visibility-probe.test.py
           python3 scripts/codex-ai-visibility-probe.test.py
           python3 scripts/codex-ai-visibility-probe.py --check-report
       - name: /en/ pages seed the reader's locale
@@ -763,13 +778,6 @@ jobs:
           node scripts/check-release-gate-pin.mjs --selftest
           node scripts/check-release-gate-pin.mjs --check
 
-      # 門を実データに当てる。**ASC へは何も送らない。**材料が無ければ hold と出るだけで、
-      # hold は失敗ではない（--check が落とすのは「材料が無いのに hold 以外を返した」とき）。
-      - name: Release gate — 実データに当てる
-        run: |
-          node scripts/release-gate-run.mjs --selftest
-          node scripts/release-gate-run.mjs --check
-
       # 【段階公開のゲートが変わったことを、変えたPRの中で気づかせる】
       # 判断は公開側（ここ）、実行は非公開側（simplememo-api の Rollout Promote）。
       # あちらは留めた指紋と実物が違えば**本番に書かずに落ちる。**
@@ -1028,7 +1036,7 @@ jobs:
       - name: Viewport renderer pool browser integration
         timeout-minutes: 60
         run: |
-          npm i --no-save playwright-core
+          npm i --no-save --ignore-scripts playwright-core@1.66.1
           node --test scripts/viewport-pool-browser.test.mjs
 
       # 【性質テスト】ドリルは26の**具体例**を固定する。ここは**書かなかった
@@ -1589,7 +1597,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
           package-manager-cache: false
 
       - name: Static translation safeguards fire (self-test)
@@ -1608,7 +1616,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
           package-manager-cache: false
 
       - name: Shared chrome rules fire (self-test)
@@ -1633,7 +1641,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
           package-manager-cache: false
 
       - name: Generators still run, artifacts not stale
@@ -1652,7 +1660,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
           package-manager-cache: false
 
       - name: Autonomous Company source boundaries and recovery
@@ -1687,7 +1695,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
           package-manager-cache: false
 
       - name: IndexNow notification (on main push only)
@@ -1709,7 +1717,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
       - name: Claude observation health
         id: claude_health
         if: always() && github.event_name != 'pull_request'

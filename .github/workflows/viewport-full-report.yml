@@ -29,7 +29,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
           package-manager-cache: false
 
       # 【描画側・報告のみ】判定にブラウザが要り、それを本番デプロイの門に乗せると
@@ -79,6 +79,6 @@ jobs:
         # Completion/coverage comes from SIMPLEMEMO_VIEWPORT_V1, not workflow success.
         timeout-minutes: 60
         run: |
-          npm i --no-save playwright-core
+          npm i --no-save --ignore-scripts playwright-core@1.66.1
           node scripts/check-viewport-overflow.mjs --selftest || true
           node scripts/check-viewport-overflow.mjs --report

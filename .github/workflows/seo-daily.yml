@@ -71,7 +71,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
       - name: Read Bing search and encrypt results
         env:
           BING_WEBMASTER_CLIENT_ID: ${{ secrets.BING_WEBMASTER_CLIENT_ID }}
@@ -90,7 +90,6 @@ jobs:
   measure:
     if: github.ref == 'refs/heads/main'
     env:
-      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GCP_SERVICE_ACCOUNT_JSON }}
       INPUT_DAYS: ${{ inputs.days || '28' }}
       INPUT_SNAPSHOT: ${{ inputs.snapshot || false }}
     runs-on: ubuntu-latest
@@ -115,7 +114,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
 
       # 資格情報が無い状態で走らせると BigQuery の認証エラーで落ちる。
       # それは「設定がまだ」であって「壊れた」ではないので、区別して止める。
@@ -125,6 +124,8 @@ jobs:
       # （authorized_user）でも動く。鍵を発行せずに済むので、そちらの方が
       # 手数が少ないことも多い。どちらも同じシークレットに入れる。
       - name: Credentials are configured
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GCP_SERVICE_ACCOUNT_JSON }}
         run: |
           if [ -z "${GOOGLE_SERVICE_ACCOUNT_JSON}" ]; then
             {
@@ -166,6 +167,8 @@ jobs:
       # 人が読んで判断していたのが、この経路が長く `nobody` だった理由。
       - name: Export preflight
         id: preflight
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GCP_SERVICE_ACCOUNT_JSON }}
         run: |
           {
             echo "## エクスポートの状態"
@@ -198,6 +201,7 @@ jobs:
       - name: Ingest today's window (not committed)
         id: ingest_daily
         env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GCP_SERVICE_ACCOUNT_JSON }}
           GROWTH_GSC_DIR: ${{ runner.temp }}/gsc
         run: |
           label="$(date -u +%Y-%m-%d)"
@@ -376,6 +380,8 @@ jobs:
       - name: Ingest snapshot of record
         if: steps.when.outputs.snapshot == 'true'
         id: snapshot
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GCP_SERVICE_ACCOUNT_JSON }}
         run: |
           label="$(date -u +%Y-%m-%d)"
           echo "label=$label" >> "$GITHUB_OUTPUT"

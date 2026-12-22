@@ -5,6 +5,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'functions/_middleware.js'
+      - 'functions/lib/route-decision.js'
       - '_redirects'
       - 'docs/seo/gsc-redirect-cases-2026-09-16.json'
       - 'scripts/gsc-redirect-*'
@@ -13,6 +14,7 @@ on:
     branches: [main]
     paths:
       - 'functions/_middleware.js'
+      - 'functions/lib/route-decision.js'
       - '_redirects'
       - 'docs/seo/gsc-redirect-cases-2026-09-16.json'
       - 'scripts/gsc-redirect-*'
@@ -33,7 +35,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
           package-manager-cache: false
       - name: Original URL regression suite and failure-injection tests
         run: |

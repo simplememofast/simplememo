@@ -3,6 +3,7 @@ import './admin-retirement.test.mjs';
 import './autopilot-act-publish.test.mjs';
 import './autopilot-act-reconcile.test.mjs';
 import './autopilot-act-prepare.test.mjs';
+import './lib/preflight.test.mjs';
 import './lib/refactor-behavior.test.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -57,6 +58,50 @@ test('unsupported commands are reported and never partially executed', () => {
   }
 });
 
+// Every session loads CLAUDE.md in full, so it holds only the rules that apply today.
+// History and measurements belong in docs/ops/ and docs/perf/ (it had grown to 57 KB by 2026-12-22).
+test('CLAUDE.md stays within 16 KB, keeps the headings other files cite and links to real files', () => {
+  const text = read('CLAUDE.md');
+  const size = Buffer.byteLength(text);
+  assert.ok(size <= 16 * 1024, `CLAUDE.md is ${size} bytes (limit 16384). Move history to docs/ops/ or docs/perf/ and link it`);
+  // auto-merge.yml, AUTOPILOT_RUNBOOK.md, devlog-syndication.mjs, routine-ci-scope.md and requirements-fonts.txt cite these.
+  const headings = text.split('\n').filter((line) => line.startsWith('#')).join('\n');
+  for (const cited of ['自動マージの挙動', '対外的な名乗り', '新しい種類の対外送信は、錠前ができるまで始めない',
+    '/autopilot/ の自律スコアは日付で動く', 'Homepage performance assets']) {
+    assert.ok(headings.includes(cited), `CLAUDE.md no longer has the cited heading: ${cited}`);
+  }
+  assert.ok(text.includes('反証条件'), 'auto-merge.yml cites the falsification condition');
+  const paths = [...text.matchAll(/`((?:docs|scripts|data|\.github)\/[\w./-]+\.(?:md|m?js|py|json|yml|txt))`/g)].map((m) => m[1]);
+  assert.ok(paths.length >= 10, 'path extraction found too little');
+  assert.deepEqual(paths.filter((rel) => !fs.existsSync(path.join(ROOT, rel))), []);
+});
+
+// docs/SECURITY_PROMISES.md says where each promise is kept and what guards it. A moved or renamed file
+// would leave the next editor unable to find the guard, so the table is checked against the code.
+test('SECURITY_PROMISES.md points at real files and names, and only at guards that CI runs', () => {
+  const text = read('docs/SECURITY_PROMISES.md');
+  // What SEO Validation runs: the scripts it names, and the test files those import.
+  const named = [...read('.github/workflows/seo-check.yml').matchAll(/scripts\/[\w./-]+\.m?js/g)].map((m) => m[0]);
+  const imported = named.filter((file) => file.endsWith('.test.mjs'))
+    .flatMap((file) => [...read(file).matchAll(/^import '\.\/([\w.-]+)';/gm)].map((m) => 'scripts/' + m[1]));
+  const ci = new Set([...named, ...imported]);
+  const rows = text.split('\n').filter((line) => line.startsWith('| ') && !line.startsWith('| 約束')).map((line) => line.slice(2, -2).split(' | '));
+  assert.ok(rows.length >= 14, 'the table was read');
+  const links = (cell) => [...cell.matchAll(/\[[^\]]+\]\((\.\.\/[^)#]+)\)(?: の `([^`]+)`(?: と `([^`]+)`)?)?/g)]
+    .map(([, target, ...names]) => ({ file: path.posix.join('docs', target), names: names.filter(Boolean) }));
+  for (const row of rows) {
+    assert.equal(row.length, 3, row[0]);
+    const guards = links(row[2]);
+    assert.ok(guards.length > 0, `${row[0]}: 見張りが無い`);
+    for (const { file } of guards) assert.ok(ci.has(file), `${file}: SEO Validation で回っていない`);
+    for (const { file, names } of [...links(row[1]), ...guards]) {
+      assert.ok(fs.existsSync(path.join(ROOT, file)), `${file} が無い。移した先に直す`);
+      for (const name of names) assert.ok(read(file).includes(name), `${file} に ${name} が無い`);
+    }
+  }
+  assert.equal(fs.readlinkSync(path.join(ROOT, 'AGENTS.md')), 'CLAUDE.md', 'AGENTS.md is a link, not a copy');
+});
+
 test('empty input does not produce checks', () => {
   for (const input of [null, undefined, '', '# node scripts/a.mjs']) {
     assert.deepEqual(extractCommands(input), []);
@@ -87,7 +132,7 @@ for (const args of [['--only'], ['--only', '--list'], ['--only', 'no-such-refact
 
 test('preflight CLI still selects and runs an existing check', () => {
   const result = spawnSync(process.execPath, ['scripts/preflight.mjs', '--only', 'check-css-version'], {
-    cwd: ROOT, encoding: 'utf8', timeout: 10000,
+    cwd: ROOT, encoding: 'utf8', timeout: 60000, // it reads every page; 10 s was too short beside other checks
   });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stdout, /1 本中 0 本失敗/);

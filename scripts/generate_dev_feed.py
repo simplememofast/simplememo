@@ -36,10 +36,7 @@ The output never depends on today's date (lastBuildDate is the newest
 dateModified among the items), so --check gives the same answer on any day.
 A page without a canonical URL or datePublished is an error, not a silent skip.
 
-This script is not wired into CI yet. Editing .github/workflows/seo-check.yml
-is left for a separate change, because CI wiring also needs an entry in
-data/check-selftests.json (scripts/check-selftests.mjs) and workflow edits
-have their own merge caveat (see CLAUDE.md).
+SEO Validation runs --selftest and --check (.github/workflows/seo-check.yml).
 """
 
 from __future__ import annotations
@@ -50,10 +47,12 @@ import json
 import re
 import sys
 import tempfile
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 from email.utils import format_datetime
 from pathlib import Path
 from xml.sax.saxutils import escape
+
+from sitemap_lastmod import JST
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FEED_PATH = REPO_ROOT / "en" / "devlog" / "feed.xml"
@@ -78,7 +77,6 @@ CHANNEL = {
     "language": "en",
 }
 
-JST = timezone(timedelta(hours=9))
 ARTICLE_TYPES = {"BlogPosting", "TechArticle", "Article"}
 
 LD_RE = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)

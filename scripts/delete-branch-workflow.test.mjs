@@ -190,7 +190,7 @@ test('a rename that main already has is still deleted', (t) => {
   assert.equal(r.remains, false);
 });
 
-for (const [label, file] of [['a non-ASCII path', 'docs/基本.md'], ['a path with a space', 'dl/My Note.md']]) {
+for (const [label, file] of [['a non-ASCII path', 'docs/基本.md'], ['a path with a space', 'dl/My Note.md'], ['a path that a shell word would change', ' lead\\back.md']]) {
   test(`an unmerged change in ${label} is kept, and the same change squashed into main is deleted`, (t) => {
     const f = fixture(t);
     f.git(f.work, 'checkout', '-q', '-b', 'claude/unmerged');

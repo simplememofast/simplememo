@@ -22,7 +22,6 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-from html.parser import HTMLParser
 from pathlib import Path
 from typing import Iterable
 
@@ -30,6 +29,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 from localization_registry import published_groups, page_url, indexed
+from site_build_lib.html_text import HeadParser
 
 from i18n_config import (  # noqa: E402
     TOP_CLUSTER,
@@ -236,39 +236,31 @@ def is_owned_comment(line: str) -> bool:
     return _matches_any(line, COMMENT_LINE_PATTERNS)
 
 
-class HeadInventory(HTMLParser):
+class HeadInventory(HeadParser):
     """Locate real head markup without treating script strings or comments as tags."""
     def __init__(self, text: str):
-        super().__init__(convert_charrefs=False)
-        self.text = text
-        self.line_offsets = [0]
-        for match in re.finditer(r"\n", text):
-            self.line_offsets.append(match.end())
+        super().__init__(text)
         self.in_head = False
         self.head_end = None
         self.html_range = None
         self.tags = []
         self.comments = []
-        self.feed(text)
-
-    def absolute_offset(self):
-        line, column = self.getpos()
-        return self.line_offsets[line - 1] + column
+        self.read()
 
     def region(self, length):
-        start = self.absolute_offset()
+        start = self.position()
         end = start + length
-        line_start = self.text.rfind("\n", 0, start) + 1
-        line_end = self.text.find("\n", end)
-        line_end = len(self.text) if line_end < 0 else line_end
-        if not self.text[line_start:start].strip() and not self.text[end:line_end].strip():
-            return line_start, min(line_end + 1, len(self.text))
+        line_start = self.source.rfind("\n", 0, start) + 1
+        line_end = self.source.find("\n", end)
+        line_end = len(self.source) if line_end < 0 else line_end
+        if not self.source[line_start:start].strip() and not self.source[end:line_end].strip():
+            return line_start, min(line_end + 1, len(self.source))
         return start, end
 
     def handle_starttag(self, tag, attrs):
         raw = self.get_starttag_text()
         if tag == "html" and self.html_range is None:
-            self.html_range = (self.absolute_offset(), self.absolute_offset() + len(raw))
+            self.html_range = (self.position(), self.position() + len(raw))
         if tag == "head":
             self.in_head = True
         if not self.in_head:
@@ -282,8 +274,9 @@ class HeadInventory(HTMLParser):
 
     def handle_endtag(self, tag):
         if tag == "head" and self.in_head:
-            self.head_end = self.absolute_offset()
+            self.head_end = self.position()
             self.in_head = False
+            self.head_closed()
 
     def handle_comment(self, data):
         raw = "<!--" + data + "-->"

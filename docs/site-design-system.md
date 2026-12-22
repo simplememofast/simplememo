@@ -3,9 +3,8 @@
 The Obsidian landing page establishes the shared palette, typography and real product imagery. Marketing, articles, references and local tools share these foundations while retaining layouts suited to their content.
 
 - Use `assets/css/site-design.css` for shared refinements. Existing capture layouts remain authoritative for their components.
-- Run `python3 scripts/sync_page_design.py --write` after adding public pages or changing the shared stylesheet. The dependency-free migration preserves original copy, scripts, destinations, form controls and code examples. It adds structure only to pages that have not yet adopted the reading design.
-- Run the same command with `--check` and `--selftest`, then `python3 scripts/sync_shared_chrome.py --write` and its `--check`.
-- Regenerate homepage performance assets and sitemap dates using the existing build tools. Keep the content hashes in HTML in sync with the files they load.
+- After adding or editing a public page, shared CSS or JavaScript, or a homepage, run `python3 scripts/site_build.py --write`. It runs the needed generators in the right order, from the page design to the sitemap dates, and checks the result. `--plan` shows them without running anything. The order is kept only in that file.
+- Its page-design step (`scripts/sync_page_design.py`) preserves original copy, scripts, destinations, form controls and code examples. It adds structure only to pages that have not yet adopted the reading design.
 - Keep existing campaign parameters and placement identities. A layout-only change must not create a new analytics history. Explicit `data-cta-position` is available when structural markup shifts the byte-based classifier across a boundary.
 - Preserve native tables in a labelled, keyboard-focusable viewport. Screenshots are evidence: keep their original pixels and identify their language when used on a different language page.
 - Review the whole page at mobile and desktop widths, including the final reading list and footer. Check readable contrast, focus, disclosure controls, reduced motion, print and JavaScript-disabled access. A screenshot of the hero alone is insufficient.

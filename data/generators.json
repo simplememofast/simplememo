@@ -54,6 +54,13 @@
       "deterministic_why": "子プロセスは同じチェックアウトの scripts/perf/verify_home.py による読み取り専用の整合性検査と隔離一時ディレクトリ内の自己テストだけ。ネット・時計・外部APIを参照せず、HTMLへの書き込みは引き続き資産内容のハッシュだけで決まる。"
     },
     {
+      "cmd": "scripts/check-inline-scripts.mjs --write",
+      "writes": [
+        "data/inline-scripts.json"
+      ],
+      "why": "ページに直接書いたスクリプトの種類の台帳。**増えた物を人が読んでから合わせる**物なので、台帳を書かずに増やした PR は --check が落とす。ここで回すのは、書く側と見る側の数え方がずれていないかを確かめるため"
+    },
+    {
       "cmd": "scripts/check-publication.mjs --write",
       "writes": [
         "_redirects",

@@ -311,6 +311,11 @@
       "ok_in_public_repo": "review",
       "public_repo_why": "攻撃面の自己申告と**残存リスク**が入る。入口そのものは公開ワークフローから推測できるので追加開示は小さいが、「まだ塞げていない」を明示する文書ではある。**公開したまま持つのは意図的な選択**（正直さが売りなので）。年1回は読み直す"
     },
+    "inline-scripts.json": {
+      "served_by_site": false,
+      "why": "ページに直接書いたスクリプトの種類の台帳。scripts/check-inline-scripts.mjs だけが読む。",
+      "ok_in_public_repo": "ok"
+    },
     "kpi-definitions.json": {
       "served_by_site": false,
       "why": "KPIの定義とハッシュ。内部運用",
@@ -534,6 +539,46 @@
       "ok_in_public_repo": "ok"
     }
   },
+  "other_data": {
+    "ai-visibility-history/": {
+      "served_by_site": true,
+      "why": "AI の回答での見え方を測った回ごとの記録（ai-visibility-probe.json の元）。公開質問への回答だけで、利用者情報や資格情報は入れない。ページからは参照していない。2026-12-22 に載せたとき、配信されていた状態をそのまま写した。",
+      "ok_in_public_repo": "ok",
+      "allow_unreferenced": true
+    },
+    "benchmark-2026.csv": {
+      "served_by_site": true,
+      "why": "計測の記事が配る表。scripts/export-benchmark-csv.mjs が書く。",
+      "ok_in_public_repo": "ok"
+    },
+    "decision-intents/": {
+      "served_by_site": true,
+      "why": "施策ごとの、始める前に書いた予告（指標・基準の値・期限）。運転の検査が読む。ページからは参照していない。2026-12-22 に載せたとき、配信されていた状態をそのまま写した。",
+      "ok_in_public_repo": "ok",
+      "allow_unreferenced": true
+    },
+    "decision-rejections/": {
+      "served_by_site": true,
+      "why": "見送った案と、その理由。運転の検査が読む。ページからは参照していない。2026-12-22 に載せたとき、配信されていた状態をそのまま写した。",
+      "ok_in_public_repo": "ok",
+      "allow_unreferenced": true
+    },
+    "i18n/": {
+      "served_by_site": false,
+      "why": "翻訳カタログ。生成の入力で、サイトが配るのは生成した HTML のほう。",
+      "ok_in_public_repo": "ok"
+    },
+    "voice-shift/": {
+      "served_by_site": true,
+      "why": "公開ページ（/data/voice-shift/）。",
+      "ok_in_public_repo": "ok"
+    }
+  },
+  "$other_data": [
+    "**data/ の中の、直下の JSON 以外。**フォルダは名前の末尾に `/` を付けて1件。書き方は files と同じ。",
+    "[2026-12-22] 検査が `data/*.json` しか見ていなかったので、フォルダや CSV は扱いを決めないまま配信できた。",
+    "遮断の実体は functions/_middleware.js の INTERNAL_PREFIXES。検査は middleware を実際に通して、宣言と比べる。"
+  ],
   "served_dirs": [
     ".well-known",
     "about",
@@ -606,5 +651,31 @@
     "[2026-11-10] 追跡されたドット始まりのディレクトリも検査の対象にした。以前は丸ごと除いていたので、",
     "2026-09-13 に足した .agents/ が分類されないまま配信されていた（Pages は .git 以外のドット始まりを除かない）。",
     ".github/ と .agents/ は遮断へ、.well-known/ は配信へ（apple-app-site-association。_headers が Content-Type を付けて配っている）。"
+  ],
+  "served_root_files": [
+    ".gitignore",
+    "404.html",
+    "_headers",
+    "_redirects",
+    "compose.html",
+    "contact.html",
+    "dda35fda390ffabbcce681394b3a57cc.txt",
+    "faq.html",
+    "favicon.ico",
+    "index.html",
+    "legal.html",
+    "llms.txt",
+    "privacy.html",
+    "robots.txt",
+    "sitemap-en.xml",
+    "sitemap-ja.xml",
+    "sitemap-locales.xml",
+    "sitemap.xml",
+    "terms.html",
+    "verify.html"
+  ],
+  "$served_root_files": [
+    "**サイトが配信する、リポジトリの一番上のファイル。**ここに無く、functions/_middleware.js の isUnservedPath も止めていないファイルを置くと、検査が落ちる。",
+    "`_headers` と `_redirects` は Pages が設定として読み、配信はしない（実測 404）。遮断しているのではないので、`functions/` と同じくこちら側に置いてある。"
   ]
 }

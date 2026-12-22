@@ -1,0 +1,44 @@
+"""Keep the content signatures of page versions between runs of generate_sitemap.py --cache on one machine.
+
+A committed version of a page never changes, and most of the time goes into reading old versions.
+Only a developer's run uses this (scripts/site_build.py). CI computes every signature each time.
+When the file is missing, damaged or made by other rules, all signatures are computed again.
+"""
+import hashlib
+import json
+import os
+import sys
+from pathlib import Path
+
+
+def place():
+    """Outside the repository, so that every worktree shares it and Git never sees it."""
+    return Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache') / 'simplememo-site' / 'page-signatures.json'
+
+
+def rules():
+    """What a signature depends on besides the page: how content is counted, and Python's HTML parser."""
+    return hashlib.sha256((Path(__file__).with_name('sitemap_lastmod.py')).read_bytes() + sys.version.encode()).hexdigest()
+
+
+def load(path):
+    """{Git blob id: signature} from an earlier run, or {}."""
+    try:
+        saved = json.loads(path.read_text(encoding='utf-8'))
+        signatures = saved['signatures']
+        if saved['rules'] == rules() and all(len(blob) == 40 and len(signature) == 64 for blob, signature in signatures.items()):
+            return signatures
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return {}
+
+
+def save(path, signatures):
+    """Write beside the file and rename, so that a run at the same time never reads half of it."""
+    draft = path.with_name(f'{path.name}.{os.getpid()}')
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        draft.write_text(json.dumps({'rules': rules(), 'signatures': signatures}), encoding='utf-8')
+        draft.replace(path)
+    except OSError as error:
+        print(f'signatures not kept for the next run: {error.strerror}', file=sys.stderr)

@@ -117,7 +117,13 @@ export function structureDefects(html) {
   const src = html.replace(/<!--[\s\S]*?-->/g, blank)
     .replace(/<script[\s\S]*?<\/script>/gi, blank)
     .replace(/<style[\s\S]*?<\/style>/gi, blank);
-  const lineAt = (i) => html.slice(0, i).split('\n').length;
+  // タグは前から順に見るので、改行は前回の続きから数える（毎回先頭から数えると、
+  // 1ページの長さの2乗に比例して遅くなる）。渡す位置は小さくならないこと
+  let line = 1; let newline = html.indexOf('\n');
+  const lineAt = (i) => {
+    for (; newline >= 0 && newline < i; newline = html.indexOf('\n', newline + 1)) line++;
+    return line;
+  };
   const stack = []; const out = []; let m;
   TAG_RE.lastIndex = 0;
   while ((m = TAG_RE.exec(src))) {
@@ -230,6 +236,20 @@ const SCENARIOS = [
       + '<!-- <div> --></div>';
     const d = structureDefects(html);
     if (d.length) throw new Error(JSON.stringify(d));
+  }],
+  ['**行番号は元の HTML の行**（コメントや script の中の改行も数える。CRLF でも同じ）', () => {
+    const lines = ['<main>', '<!-- 2行に', 'わたる --><section>', '<script>', 'x()</script><p><div>',
+      '</span>', '</section>', '', '<b><i>x</i>'];
+    const want = [
+      { kind: 'stray-end', tag: 'span', line: 6 },
+      { kind: 'implicit-close', tag: 'div', line: 5, by: 'section', byLine: 7 },
+      { kind: 'never-closed', tag: 'main', line: 1 },
+      { kind: 'never-closed', tag: 'b', line: 9 },
+    ];
+    for (const newline of ['\n', '\r\n']) {
+      const got = structureDefects(lines.join(newline));
+      if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(JSON.stringify(got));
+    }
   }],
   ['実データが検査を通る', () => {
     const found = scanFiles(collectHtmlFiles(ROOT, {

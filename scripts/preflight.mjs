@@ -2,8 +2,14 @@
 /**
  * Local checks derived from .github/workflows/seo-check.yml.
  *
- *   node scripts/preflight.mjs [--list] [--only <filter>]
+ *   node scripts/preflight.mjs [--list] [--only <filter>] [--jobs <n>] [--timings]
+ *   node scripts/preflight.mjs --changed [--base <ref>]   (plus the options above)
  *   node scripts/preflight.mjs --selftest
+ *
+ * --changed runs only the checks related to the files changed since <ref>
+ * (origin/main), including uncommitted ones, four at a time. With --list it
+ * prints them with the reason and runs nothing. lib/preflight-scope.mjs
+ * decides which ones; CI still runs all of them.
  *
  * Node, Python and grouped node --test commands retain their interpreter,
  * arguments and ordering. Conditional steps, shell compositions and variables
@@ -16,7 +22,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { runChecks } from './lib/preflight-runner.mjs';
+import { runChecks, runChecksParallel } from './lib/preflight-runner.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WORKFLOW = path.join(ROOT, '.github/workflows/seo-check.yml');
@@ -52,17 +58,17 @@ export function parseCommand(line) {
 
 /** Shared classification keeps extraction and audit in agreement. */
 function* workflowCommands(yamlText) {
-  let stepHasIf = false;
+  let condition = null;
   for (const raw of String(yamlText ?? '').split('\n')) {
     let line = raw.trim();
-    if (line.startsWith('- ')) { stepHasIf = false; line = line.slice(2).trim(); }
-    if (/^if:\s/.test(line)) { stepHasIf = true; continue; }
+    if (line.startsWith('- ')) { condition = null; line = line.slice(2).trim(); }
+    if (/^if:\s/.test(line)) { condition = line.slice(3).trim(); continue; }
     const inline = line.match(/^run:\s+(.+)$/);
     if (inline) line = inline[1].trim();
     if (!/^(node|python3|npx)(?:\s|$)/.test(line)) continue;
     if (/[|&;><]/.test(line)) { yield { kind: 'composed', line }; continue; }
     if (/\$|`/.test(line)) { yield { kind: 'variable', line }; continue; }
-    if (stepHasIf) { yield { kind: 'conditional', line }; continue; }
+    if (condition !== null) { yield { kind: 'conditional', line, condition }; continue; }
     const command = parseCommand(line);
     if (command) yield { kind: 'taken', line, command };
     else yield { kind: /^npx\s/.test(line) ? 'out_of_scope' : 'unknown', line };
@@ -91,6 +97,39 @@ export function auditExtraction(yamlText) {
     else dropped[entry.kind].push(entry.line);
   }
   return { taken, dropped };
+}
+
+/**
+ * 既定では回さない行のうち、PR の CI が必ず回す物。`--changed` だけが使う。
+ *   - `X || EXIT_CODE=$?`: 終了コード 1（警告だけ）を通す検査。seo-check.js の本体がこの形
+ *   - routine_scope の出力が条件の段: 変えたパスによって必須になる、台帳の鮮度の検査。
+ *     flags は、その出力の名前 → 真偽
+ */
+export function pullRequestCommands(yamlText, flags) {
+  const out = [];
+  for (const { kind, line, condition } of workflowCommands(yamlText)) {
+    const tolerant = kind === 'composed' && line.match(/^(.+?)\s*\|\|\s*EXIT_CODE=\$\?$/);
+    const flag = kind === 'conditional' && condition.match(/\bsteps\.routine_scope\.outputs\.(\w+) == 'true'/)?.[1];
+    if (!tolerant && !flags[flag]) continue;
+    const command = parseCommand(tolerant ? tolerant[1] : line);
+    if (!command) throw new Error(`ワークフローの行を読めない: ${line}`);
+    out.push(tolerant ? { ...command, passes: [0, 1] } : { ...command, required: true });
+  }
+  return out;
+}
+
+/** 分かれた所（base との合流点）から変わったファイルに関係する検査。検査 → 選んだ理由 の Map で返す。 */
+async function changedChecks(workflow, commands, base) {
+  const scope = await import('./lib/preflight-scope.mjs');
+  const { routineScopeForPaths } = await import('./lib/routine-ci-scope.mjs');
+  const { from, files, deleted } = scope.changesSince(ROOT, base);
+  if (files.length === 0) throw new Error(`${base} から変わったファイルが無い（--base を確かめる）`);
+  const routine = routineScopeForPaths(files, { deletedPaths: deleted });
+  const flags = { required: routine.required, waiting_required: routine.waitingRequired, page_required: routine.pageRequired };
+  const old = scope.textAt(ROOT, from, path.relative(ROOT, WORKFLOW));
+  const before = [...extractCommands(old), ...pullRequestCommands(old, flags)];
+  const chosen = scope.selectChecks([...commands, ...pullRequestCommands(workflow, flags)], { files, before }, scope.openRepository(ROOT, deleted));
+  return new Map(chosen.map(({ command, why }) => [command, why]));
 }
 
 // **import されたときに走らせない。**export しているものを import した側が
@@ -248,19 +287,21 @@ function selftest() {
       fs.writeFileSync(path.join(dir, '.github/workflows/seo-check.yml'),
         'run: node scripts/check-generators.mjs --run\nrun: node scripts/seo-check.js\n');
       fs.writeFileSync(path.join(dir, 'scripts/check-generators.mjs'),
-        'import fs from "node:fs"; fs.writeFileSync("generator-ran", "changed original tree");\n');
+        'import fs from "node:fs"; fs.writeFileSync("generator-ran", "changed original tree");\n'
+        + 'fs.appendFileSync("link.js", "// changed original tree\\n");\n');
       fs.writeFileSync(path.join(dir, 'scripts/seo-check.js'),
         'require("node:fs").writeFileSync("later-check-ran", "checked");\n');
       const run = () => spawnSync(process.execPath, ['scripts/preflight.mjs'], { cwd: dir, encoding: 'utf8' });
-      const refused = () => {
+      const refused = (reason) => {
         const result = run();
+        if (!result.stdout.includes(reason)) throw new Error(result.stdout + result.stderr);
         assertEq(fs.existsSync(path.join(dir, 'generator-ran')), false);
         assertEq(result.status, 1);
         if (!result.stdout.includes('2 本中 1 本失敗')) throw new Error(result.stdout + result.stderr);
         assertEq(fs.existsSync(path.join(dir, 'later-check-ran')), true);
         fs.unlinkSync(path.join(dir, 'later-check-ran'));
       };
-      refused(); // No Git repository: makeMirror cannot list the files.
+      refused('git ls-files failed'); // No Git repository: makeMirror cannot list the files.
       const git = args => {
         const result = spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
         assertEq(result.status, 0);
@@ -269,15 +310,87 @@ function selftest() {
       git(['add', '-A']);
       git(['-c', 'user.email=preflight@local', '-c', 'user.name=preflight', 'commit', '-qm', 'fixture']);
       fs.symlinkSync(path.join(dir, 'scripts'), path.join(dir, 'directory-link'), 'dir');
-      refused(); // The untracked directory symlink cannot be copied as a file.
+      refused('Cannot safely mirror non-regular file: directory-link'); // An untracked link to a directory.
       fs.unlinkSync(path.join(dir, 'directory-link'));
+      const link = path.join(dir, 'link.js');
+      const linked = path.join(dir, 'scripts/seo-check.js');
+      for (const target of [linked, '/scripts/seo-check.js', `../${path.basename(dir)}/scripts/seo-check.js`, 'scripts', 'missing.js']) {
+        fs.symlinkSync(target, link);
+        refused('Cannot safely mirror non-regular file: link.js'); // Absolute, out of the repository, a directory, or nothing there.
+        fs.unlinkSync(link);
+      }
+      fs.symlinkSync('scripts/seo-check.js', link); // Like AGENTS.md, which links to CLAUDE.md.
+      const before = fs.readFileSync(linked, 'utf8');
       const passed = run();
       assertEq(passed.status, 0);
       assertEq(fs.existsSync(path.join(dir, 'generator-ran')), false); // Ran only in the disposable mirror.
+      assertEq(fs.readFileSync(linked, 'utf8'), before); // The copied link leads to the copied file.
       assertEq(fs.existsSync(path.join(dir, 'later-check-ran')), true);
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   });
   // **見たことのない書き方は「たぶん要らない」ではなく「まだ分かっていない」。**
+  t('--changed: 変わったファイルごとに、関係する検査だけを選ぶ', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'preflight-changed-'));
+    const write = (name, text) => {
+      fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+      fs.writeFileSync(path.join(dir, name), text);
+    };
+    const git = (...args) => assertEq(spawnSync('git', ['-c', 'user.email=preflight@local', '-c', 'user.name=preflight',
+      '-c', 'core.hooksPath=/dev/null', ...args], { cwd: dir }).status, 0);
+    const cli = (...args) => spawnSync(process.execPath, ['scripts/preflight.mjs', '--changed', '--base', 'HEAD', ...args], { cwd: dir, encoding: 'utf8' });
+    /** そのファイルを変えたときに選ばれる検査。終わったら元に戻す。 */
+    const chosen = (name, text = 'changed\n') => {
+      write(name, text);
+      const { status, stdout, stderr } = cli('--list');
+      if (status !== 0) throw new Error(stdout + stderr);
+      git('stash', '-q', '--include-untracked');
+      return [...stdout.matchAll(/^node scripts\/(\S+)/gm)].map(([, script]) => script).join(' ');
+    };
+    const workflow = yaml('run: node scripts/by-name.mjs', 'run: node scripts/by-folder.mjs', 'run: node scripts/pages.mjs',
+      'run: node scripts/by-ledger.mjs', 'run: node scripts/by-import.mjs', 'run: node scripts/alone.mjs',
+      'node scripts/seo-check.js || EXIT_CODE=$?',
+      '- name: x', "if: github.event_name == 'pull_request' && steps.routine_scope.outputs.required == 'true'", 'run: node scripts/required.mjs --check', '');
+    try {
+      for (const name of ['preflight.mjs', 'lib/preflight-runner.mjs', 'lib/preflight-scope.mjs', 'lib/routine-ci-scope.mjs']) {
+        write(`scripts/${name}`, fs.readFileSync(path.join(ROOT, 'scripts', name), 'utf8'));
+      }
+      write('.github/workflows/seo-check.yml', workflow);
+      write('scripts/by-name.mjs', "import fs from 'node:fs'; fs.readFileSync('data/a.json');\n");
+      write('scripts/by-folder.mjs', "import fs from 'node:fs'; for (const dir of ['docs', 'growth/docs']) fs.readdirSync(dir).filter((f) => f.endsWith('.md'));\n");
+      write('scripts/pages.mjs', "import fs from 'node:fs'; fs.readdirSync('.').filter((f) => f.endsWith('.html'));\n");
+      write('scripts/by-ledger.mjs', "import fs from 'node:fs'; fs.readFileSync('data/list.json');\n");
+      write('data/list.json', '{ "tools": ["scripts/listed.py"] }\n');
+      write('scripts/by-import.mjs', "import './lib/shared.mjs';\n");
+      write('scripts/alone.mjs', '');
+      write('scripts/required.mjs', '');
+      write('scripts/seo-check.js', 'process.exit(1);\n'); // 1 は警告だけ。CI は通す
+      for (const name of ['data/a.json', 'docs/a.md', 'growth/docs/a.md', 'index.html', 'assets/a.css', 'scripts/listed.py', 'scripts/lib/shared.mjs', 'data/autopilot-runs.json']) write(name, '\n');
+      git('init', '-q'); git('add', '-A'); git('commit', '-qm', 'fixture');
+
+      assertEq(cli('--list').status, 2); // 何も変えていないのは、調べる元の間違い
+      assertEq(chosen('data/a.json'), 'by-name.mjs');
+      assertEq(chosen('docs/b.md'), 'by-folder.mjs');
+      assertEq(chosen('growth/docs/a.md'), 'by-folder.mjs');
+      assertEq(chosen('index.html'), 'pages.mjs');
+      assertEq(chosen('assets/a.css'), 'pages.mjs');
+      assertEq(chosen('scripts/listed.py'), 'by-ledger.mjs');
+      assertEq(chosen('scripts/lib/shared.mjs'), 'by-import.mjs');
+      assertEq(chosen('scripts/alone.mjs', '// changed\n'), 'alone.mjs');
+      assertEq(chosen('data/autopilot-runs.json'), 'required.mjs'); // CI が必須にする検査は、関係を調べずに選ぶ
+      assertEq(chosen('.github/workflows/seo-check.yml', `run: node scripts/new.mjs\n${workflow}`), 'new.mjs');
+      // 選び方そのものを変えたら、選ばずに全部
+      assertEq(chosen('scripts/lib/preflight-scope.mjs', `${fs.readFileSync(path.join(ROOT, 'scripts/lib/preflight-scope.mjs'), 'utf8')}\n`).split(' ').length, 7);
+
+      const run = (code) => {
+        write('scripts/seo-check.js', `process.exit(${code}); // changed\n`);
+        return cli();
+      };
+      assertEq(run(1).status, 0);
+      const failed = run(2);
+      assertEq(failed.status, 1);
+      if (!failed.stdout.includes('1 本中 1 本失敗')) throw new Error(failed.stdout + failed.stderr);
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
   // **見たことのない書き方は「たぶん要らない」ではなく「まだ分かっていない」。**
   // 既知の除外を広げすぎると、ここが構造的に到達不能になる（実際に一度そうした）。
   t('分類できない実行行は unknown に落ちる（＝緑にしない）', () => {
@@ -312,16 +425,22 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPat
 if (isMain) {
 const argv = process.argv.slice(2);
 if (argv.includes('--selftest')) process.exit(selftest());
-let only = null;
-for (let i = 0; i < argv.length; i++) {
-  if (argv[i] === '--list') continue;
-  if (argv[i] === '--only' && argv[i + 1] && !argv[i + 1].startsWith('--')) {
-    only = argv[++i];
-    continue;
-  }
-  console.error(`不正な引数: ${argv[i]} — --list / --only <filter> を指定してください`);
+const SWITCHES = ['--list', '--timings', '--changed'];
+const WITH_VALUE = ['--only', '--jobs', '--base'];
+const options = {};
+const refuse = (what) => {
+  console.error(`不正な引数: ${what} — --changed [--base <ref>] / --list / --only <filter> / --jobs <n> / --timings を指定してください`);
   process.exit(2);
+};
+for (let i = 0; i < argv.length; i++) {
+  if (SWITCHES.includes(argv[i])) options[argv[i]] = true;
+  else if (WITH_VALUE.includes(argv[i]) && argv[i + 1] && !argv[i + 1].startsWith('--')) options[argv[i]] = argv[++i];
+  else refuse(argv[i]);
 }
+const only = options['--only'] ?? null;
+const jobs = Number(options['--jobs'] ?? (options['--changed'] ? 4 : 1));
+if (!Number.isInteger(jobs) || jobs < 1) refuse(`--jobs ${options['--jobs']}`);
+if (options['--base'] && !options['--changed']) refuse('--base（--changed と一緒に使う）');
 
 let workflow;
 let cmds;
@@ -362,20 +481,38 @@ if (cmds.length === 0) {
     process.exit(2);
   }
 }
+let why = null; // --changed のとき: 検査 → 選んだ理由
+if (options['--changed']) {
+  const total = cmds.length;
+  try { why = await changedChecks(workflow, cmds, options['--base'] ?? 'origin/main'); }
+  catch (e) { console.error(`変わったファイルを調べられない: ${e.message}`); process.exit(2); }
+  cmds = [...why.keys()];
+  console.log(`変わった所に関係する検査: ${cmds.length} 本（全部で ${total} 本。CI は全部を回す）\n`);
+  if (cmds.length === 0) process.exit(0);
+}
 if (only !== null) cmds = cmds.filter((c) => `${c.script} ${c.args.join(' ')}`.includes(only));
 if (cmds.length === 0) {
   console.error(`条件に一致する検査がありません: ${only}`);
   process.exit(2);
 }
 
-if (argv.includes('--list')) {
-  for (const c of cmds) console.log(`${c.runner ?? 'node'} ${c.script} ${c.args.join(' ')}`.trim());
+if (options['--list']) {
+  for (const c of cmds) console.log(`${c.runner ?? 'node'} ${c.script} ${c.args.join(' ')}`.trim() + (why ? `\n    ${why.get(c)}` : ''));
   console.log(`\n${cmds.length} 本（.github/workflows/seo-check.yml から導出）`);
   process.exit(0);
 }
 
 console.log(`CI から導出した ${cmds.length} 本のローカル検査を回す\n`);
-const failed = runChecks(cmds, { root: ROOT });
+const times = [];
+const started = performance.now();
+const session = { root: ROOT, onDone: (time) => times.push(time) };
+let failed = jobs === 1 ? runChecks(cmds, session) : await runChecksParallel(cmds, { ...session, jobs });
+const elapsed = performance.now() - started;
+if (jobs > 1 && failed.length) {
+  // CI は1本ずつ回す。同時に回したせい（時間切れなど）で落ちた物を、壊れた物と区別する。
+  console.log(`\n同時に回して落ちた ${failed.length} 本を、1本ずつ回し直す（こちらの結果を採る）`);
+  failed = runChecks(failed.map(({ command }) => command), { root: ROOT });
+}
 
 console.log(`\n${cmds.length} 本中 ${failed.length} 本失敗`);
 for (const f of failed) {
@@ -387,5 +524,12 @@ if (failed.length) {
   console.log('手元では通らないが、**それを skip に分類して黙らせていない** ——');
   console.log('分類を持つと、本当に落ちたものがそこに紛れる。');
 }
-process.exit(failed.length ? 1 : 0);
+if (options['--timings']) {
+  const seconds = (ms) => `${(ms / 1000).toFixed(1)} 秒`;
+  console.log('\n所要時間（長い順）:');
+  for (const { label, ms } of times.toSorted((a, b) => b.ms - a.ms)) console.log(`${seconds(ms).padStart(10)}  ${label}`);
+  const sum = times.reduce((total, { ms }) => total + ms, 0);
+  console.log(`1本ごとの合計 ${seconds(sum)} / かかった時間 ${seconds(elapsed)}（同時に ${jobs} 本まで）`);
+}
+process.exitCode = failed.length ? 1 : 0;
 }

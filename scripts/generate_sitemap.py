@@ -17,7 +17,7 @@ Strategy:
     fallback for existing pages outside a registry group.
 
 Usage:
-    python3 scripts/generate_sitemap.py [--dry-run] [--check]
+    python3 scripts/generate_sitemap.py [--dry-run] [--check] [--cache]
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime
 from pathlib import Path
 from xml.sax.saxutils import escape
 from xml.etree import ElementTree as ET
@@ -34,7 +34,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 from localization_registry import published_groups, page_url, indexed, page_noindex
-from sitemap_lastmod import content_lastmods, git  # noqa: E402
+from sitemap_lastmod import JST, content_lastmods, git  # noqa: E402
+import sitemap_signatures  # noqa: E402
 
 from i18n_config import (  # noqa: E402
     SITE_URL,
@@ -54,7 +55,6 @@ SITEMAP_LOCALES_PATH = REPO_ROOT / "sitemap-locales.xml"
 MINOR_LOCALES = {"ar", "es", "id", "ko", "pt-BR", "tr", "zh", "zh-Hant"}
 # Unpublished content and changed child XML use a JST candidate date.
 # Committed pages use the dated content change in Git, never today's date.
-JST = timezone(timedelta(hours=9))
 TODAY = datetime.now(JST).date().isoformat()
 
 # URL -> (locale_for_html_lang, url_path)
@@ -422,13 +422,20 @@ def main() -> int:
         action="store_true",
         help="URL集合と内容履歴に基づくlastmodを検査。差があれば非ゼロ。書き込みはしない。",
     )
+    parser.add_argument(
+        "--cache", action="store_true",
+        help="前の回に読んだ過去の版の署名を使い回す（手元だけ。日付は変わらない。CI では付けない）",
+    )
     args = parser.parse_args()
 
     if args.selftest:
         return run_selftest()
 
     url_files = collect_urls()
-    history = content_lastmods(REPO_ROOT, list(url_files.values()))
+    signatures = sitemap_signatures.load(sitemap_signatures.place()) if args.cache else {}
+    history = content_lastmods(REPO_ROOT, list(url_files.values()), signatures=signatures)
+    if args.cache:
+        sitemap_signatures.save(sitemap_signatures.place(), signatures)
     entries: dict[str, list[tuple[str, str]]] = {"ja": [], "en": [], "locales": []}
     for url in sorted(url_files):
         rel = url_files[url].relative_to(REPO_ROOT).as_posix()

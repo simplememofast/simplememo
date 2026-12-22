@@ -4,19 +4,17 @@
 The migration adds layout wrappers around existing headings, never rewrites their
 contents, and leaves enhanced pages and interactive applications structurally intact.
 Run --write after adding a page; --check reports missing or outdated design assets.
+Name pages to limit the run to them (each page depends only on itself and on shared files).
 """
 from html import escape, unescape
-from html.parser import HTMLParser
-from search_css_profiles import apply as apply_search_css, normalize as normalize_search_css
 from pathlib import Path
+import shared_parts
+from site_build_lib.assets import asset_url
+from site_build_lib.html_text import VOID, SourceParser
 from site_locales import UI, unprefixed_file
-import argparse
-import hashlib
 import re
-import subprocess
 
 ROOT = Path(__file__).resolve().parent.parent
-VOID = set('area base br col embed hr img input link meta param source track wbr'.split())
 ASSETS = ['assets/css/capture-editorial.css', 'assets/css/capture-content.css', 'assets/css/site-design.css']
 
 class Node:
@@ -26,13 +24,11 @@ class Node:
     def has(self, name): return name in self.attrs.get('class','').split()
     def within(self, node): return node.start < self.start < node.end
 
-class Document(HTMLParser):
+class Document(SourceParser):
     def __init__(self, source):
-        super().__init__(convert_charrefs=False)
-        self.source, self.nodes, self.stack = source, [], []
-        self.lines = [0] + [m.end() for m in re.finditer('\n',source)]
+        super().__init__(source)
+        self.nodes, self.stack = [], []
         self.feed(source)
-    def position(self): return self.lines[self.getpos()[0]-1]+self.getpos()[1]
     def handle_starttag(self, tag, attrs):
         start=self.position(); parent=self.stack[-1] if self.stack else None
         n=Node(tag,attrs,start,start+len(self.get_starttag_text()),parent)
@@ -161,7 +157,7 @@ def transform(source,rel):
     else:
         needed=ASSETS if family in ['reading','home'] else [ASSETS[-1]]
     for asset in needed:
-        href='/'+asset+'?v='+hashlib.sha256((ROOT/asset).read_bytes()).hexdigest()[:10]
+        href=asset_url(ROOT,asset)
         existing=next((n for n in nodes if n.tag=='link' and n.attrs.get('href','').split('?')[0]=='/'+asset),None)
         if existing: attr(existing,'href',href)
         elif 'data-perf-source="/'+asset+'"' not in source: add(head.close,'<link rel="stylesheet" href="'+href+'">\n')
@@ -190,6 +186,7 @@ def selftest():
     from unittest.mock import patch
     import install_path
     import note_flight
+    from search_css_profiles import apply as apply_search_css, normalize as normalize_search_css
     class DesignTests(unittest.TestCase):
         def fixture(self, lang='en'):
             return '<html lang="'+lang+'"><head><link rel="alternate" hreflang="ja" href="/ja/"></head><body><main class="page-content"><div class="container"><div class="lp-hero"><h1>Original title</h1><a href="https://apps.apple.com/app?ct=original" data-cta-placement="hero"><img src="badge.svg" width="140"></a></div><section><h2>First section</h2><p>Original answer</p><section><h2>Nested section</h2><p>Still original</p></section></section><section><h2>Second section</h2><table><tr><td>Original cell</td></tr></table></section></div></main><script>const text = "<h2>not markup</h2>";</script></body></html>'
@@ -292,18 +289,12 @@ def selftest():
     return 0 if unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromTestCase(DesignTests)).wasSuccessful() else 1
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);group=parser.add_mutually_exclusive_group(required=True)
-    group.add_argument('--write',action='store_true');group.add_argument('--check',action='store_true');group.add_argument('--selftest',action='store_true')
-    args=parser.parse_args()
-    if args.selftest:return selftest()
-    changed=[]
-    for rel in subprocess.check_output(['git','ls-files','*.html'],cwd=ROOT,text=True).splitlines():
-        p=ROOT/rel;old=p.read_text();new=apply_search_css(transform(normalize_search_css(old,rel),rel),rel)
-        if old!=new:
-            changed.append(rel)
-            if args.write:p.write_text(new)
-    print(f'Page design: {len(changed)} '+('updated' if args.write else 'stale')+' pages')
-    if changed and not args.write:print('\n'.join(changed));return 1
-    return 0
+    args = shared_parts.options(__doc__)
+    if args.selftest: return selftest()
+    changed = []
+    for rel, new in shared_parts.outdated(transform, args):
+        changed.append(rel)
+        if args.write: (ROOT/rel).write_text(new)
+    return shared_parts.report('Page design', changed, args)
 
 if __name__=='__main__':raise SystemExit(main())

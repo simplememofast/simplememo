@@ -121,25 +121,40 @@ def git(root: Path, *args: str) -> str:
 
 
 class BlobSignatures:
-    def __init__(self, root: Path):
+    """Signatures of page versions by their Git blob id, each computed once. known: signatures from an earlier run."""
+
+    def __init__(self, root: Path, known: dict[str, str] | None = None):
         self.process = subprocess.Popen(["git", "cat-file", "--batch"], cwd=root,
                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        self.known = known or {}
         self.cache = {}
 
     def get(self, oid: str) -> str | None:
         if oid == ZERO:
             return None
         if oid not in self.cache:
-            self.process.stdin.write((oid + "\n").encode())
-            self.process.stdin.flush()
-            header = self.process.stdout.readline().decode().split()
-            if len(header) != 3 or header[1] != "blob":
-                raise ValueError("Missing HTML blob in Git history")
-            data = self.process.stdout.read(int(header[2]))
-            if self.process.stdout.read(1) != b"\n":
-                raise ValueError("Invalid Git blob response")
-            self.cache[oid] = content_signature(data.decode("utf-8", errors="replace"))
+            self.cache[oid] = self.known.get(oid) or content_signature(self.read(oid).decode("utf-8", errors="replace"))
         return self.cache[oid]
+
+    def of_file(self, path: Path) -> str:
+        """The signature of the file as it is now. An unchanged file has the blob id of its committed version."""
+        data = path.read_bytes()
+        html = data.decode("utf-8")
+        oid = hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
+        if oid not in self.cache:
+            self.cache[oid] = self.known.get(oid) or content_signature(html)
+        return self.cache[oid]
+
+    def read(self, oid: str) -> bytes:
+        self.process.stdin.write((oid + "\n").encode())
+        self.process.stdin.flush()
+        header = self.process.stdout.readline().decode().split()
+        if len(header) != 3 or header[1] != "blob":
+            raise ValueError("Missing HTML blob in Git history")
+        data = self.process.stdout.read(int(header[2]))
+        if self.process.stdout.read(1) != b"\n":
+            raise ValueError("Invalid Git blob response")
+        return data
 
     def close(self):
         self.process.stdin.close()
@@ -147,24 +162,29 @@ class BlobSignatures:
         self.process.wait()
 
 
-def content_lastmods(root: Path, files: list[Path], today: str | None = None) -> dict[str, dict]:
+def content_lastmods(root: Path, files: list[Path], today: str | None = None,
+                     signatures: dict[str, str] | None = None) -> dict[str, dict]:
     """Return source date + commit/blob provenance for each current HTML file.
 
     First-parent diffs include squash and ordinary merges, irrespective of the
     number of files. Missing history never falls back to today's date. A new
     or materially edited working file is explicitly marked as unpublished.
+
+    signatures: what an earlier run left here (scripts/sitemap_signatures.py), or empty.
+    It saves reading the same page versions again and is left with the ones this run used.
     """
     today = today or datetime.now(JST).date().isoformat()
     if git(root, "rev-parse", "--is-shallow-repository").strip() == "true":
         raise ValueError("Full Git history required; fetch full history before generating sitemaps")
-    current = {p.relative_to(root).as_posix(): content_signature(p.read_text(encoding="utf-8")) for p in files}
-    records = {}
-    pending = set(current)
+    signatures = {} if signatures is None else signatures
     out = git(root, "-c", "core.quotepath=false", "log", "--first-parent", "--diff-merges=first-parent", "--root", "--raw", "--no-renames", "--no-abbrev",
               "--format=%x1e%H%x09%ct", "--", "*.html")
-    blobs = BlobSignatures(root)
+    blobs = BlobSignatures(root, signatures)
+    records = {}
     seen = set()
     try:
+        current = {p.relative_to(root).as_posix(): blobs.of_file(p) for p in files}
+        pending = set(current)
         for chunk in out.split("\x1e"):
             lines = chunk.strip().splitlines()
             if not lines:
@@ -200,4 +220,6 @@ def content_lastmods(root: Path, files: list[Path], today: str | None = None) ->
                              "signature": current[name]}
     finally:
         blobs.close()
+    signatures.clear()
+    signatures.update(blobs.cache)
     return records

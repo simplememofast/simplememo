@@ -5,7 +5,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -138,13 +137,18 @@ export function checkWiring(primary, act, source) {
   return true;
 }
 
-function testPendingBranch(act) {
-  // The same tests are also part of refactor.test.mjs. They execute the real
-  // workflow shell with isolated commands and the actual reconciler against
-  // local Git remotes, including concurrent writes and fail-closed decisions.
-  assert.match(act, /node scripts\/autopilot-act-prepare\.mjs/);
-  execFileSync(process.execPath, ['--test', 'scripts/autopilot-act-prepare.test.mjs',
-    'scripts/autopilot-act-publish.test.mjs'], { cwd: ROOT, stdio: 'pipe' });
+/**
+ * The pending-branch tests execute the real workflow shell with isolated commands and the
+ * actual reconciler against local Git remotes, including concurrent writes and fail-closed
+ * decisions. refactor.test.mjs runs them once per CI; this requires that it still does.
+ */
+function checkPendingBranchTests(suite, seo) {
+  for (const name of ['prepare', 'publish']) {
+    assert.match(suite, new RegExp(`^import '\\./autopilot-act-${name}\\.test\\.mjs';$`, 'm'),
+      `refactor.test.mjs no longer runs autopilot-act-${name}.test.mjs`);
+  }
+  assert.match(seo, /\n {6}- name: [^\n]*\n {8}run: node --test scripts\/refactor\.test\.mjs\n\n/,
+    'CI no longer runs refactor.test.mjs on every change');
 }
 
 async function selftest() {
@@ -225,7 +229,9 @@ async function selftest() {
   const act = fs.readFileSync(path.join(ROOT, '.github/workflows/autopilot-act.yml'), 'utf8');
   const source = fs.readFileSync(path.join(ROOT, 'scripts/autopilot-act.mjs'), 'utf8');
   checkWiring(primary, act, source);
-  testPendingBranch(act);
+  const suite = fs.readFileSync(path.join(ROOT, 'scripts/refactor.test.mjs'), 'utf8');
+  const seo = fs.readFileSync(path.join(ROOT, '.github/workflows/seo-check.yml'), 'utf8');
+  checkPendingBranchTests(suite, seo);
   for (const mutated of [primary.replace('needs: [autopilot, publish]', 'needs: autopilot'),
     primary.replace('createDispatchEvent', 'getWorkflow'),
     primary.replace('github-token: ${{ github.token }}', 'github-token: ${{ secrets.GH_PAT }}'),
@@ -236,6 +242,11 @@ async function selftest() {
     act.replace('--force-with-lease=refs/heads/$DAY:$PREPARED_PENDING_SHA', '--force'),
     act.replace('autopilot-act-prepare.mjs --verify-history', 'missing-history-check')]) {
     assert.throws(() => checkWiring(primary, altered, source));
+  }
+  for (const [cutSuite, cutSeo] of [[suite.replace("import './autopilot-act-prepare.test.mjs';", ''), seo],
+    [suite.replace("import './autopilot-act-publish.test.mjs';", '// $&'), seo],
+    [suite, seo.replace('        run: node --test scripts/refactor.test.mjs', '        if: false\n$&')]]) {
+    assert.throws(() => checkPendingBranchTests(cutSuite, cutSeo));
   }
   console.log('autopilot-completion: provenance, bounded wait, primary job selection and disconnected wiring rejected');
 }

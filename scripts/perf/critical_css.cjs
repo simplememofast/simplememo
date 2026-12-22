@@ -4,9 +4,9 @@
  * (see scripts/critical_css.py for what is delivered and why).
  *
  *   node scripts/perf/critical_css.cjs ROUTE.html [ROUTE.html ...]   # add or regenerate routes
- *   node scripts/perf/critical_css.cjs --all                          # regenerate every listed route
+ *   node scripts/perf/critical_css.cjs --all                          # regenerate every listed route this tool may write
  *   node scripts/perf/critical_css.cjs --remove ROUTE.html            # stop delivering for a route
- *   then: python3 scripts/sync_shared_chrome.py --write && python3 scripts/build_site_translations.py --write
+ *   then: python3 scripts/site_build.py --write
  *
  * Needs `playwright` (as the other scripts/perf browser checks) and a Chromium.
  * CHROME=/path/to/chrome selects the browser binary.
@@ -20,12 +20,15 @@
  * stylesheet file, inside their original @media/@supports/@layer/@container.
  *
  * Search-CSS profile routes, the editorial homepage and pages without canonical shared
- * links are refused: they have their own delivery.
+ * links are refused: they have their own delivery. `--all` keeps the entry of such a
+ * route and says so. The canonical page and the digest of its tag, class and id names
+ * come from critical_css.py, so there is one copy of those two rules.
  */
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const crypto = require('crypto');
+const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '../..');
 const MANIFEST = path.join(ROOT, 'scripts/perf/critical-css.json');
@@ -39,19 +42,23 @@ const VIEWS = [
 ];
 const REFUSED = new Set(['index.html', 'zh/obsidian/shortcuts-not-working/index.html']);
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
-const RENDERED = /<style data-critical-css="[A-Za-z0-9._-]+">\n[^<]*\n<\/style>\n<link rel="stylesheet" href="(\/[^"<>\s]+)" media="print" onload="this\.media='all'"><noscript>(<link (?:rel="stylesheet" href="\1"|href="\1" rel="stylesheet")\/?>)<\/noscript>/g;
-// critical_css.py also adds one fragment re-scroll script, the offscreen-chapter block, a hero preload and the late-stylesheet loader; strip them too.
-const normalize = html => html.replace(/<script data-critical-css-fragment>[^<]*<\/script>\n/, '').replace(/<style data-critical-css-defer>[^<]*<\/style>\n<script data-critical-css-defer>[^<]*<\/script>\n/, '').replace(/<link rel="preload" as="image" (?:href="[^"<>]*"|imagesrcset="[^"<>]*" imagesizes="[^"<>]*") type="image\/webp" fetchpriority="high" data-critical-css-hero="">\n/, '').replace(/<script data-critical-css-late>[^<]*<\/script>/, '').replace(/<script type="text\/plain" data-critical-css-late-href="(\/[^"<>\s]+)"><\/script>/g, (_, href) => `<link rel="stylesheet" href="${href}" media="print" onload="this.media='all'">`).replace(RENDERED, (_, href, tag) => tag);
 
-/** Same token set as critical_css.structure_tokens (tag, class, id names). */
-function tokensDigest(html) {
-  let text = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
-  const tokens = new Set();
-  for (const m of text.matchAll(/<([A-Za-z][A-Za-z0-9-]*)/g)) tokens.add('tag:' + m[1].toLowerCase());
-  for (const m of text.matchAll(/\sclass="([^"]*)"/g)) for (const c of m[1].split(/\s+/)) if (c) tokens.add('class:' + c);
-  for (const m of text.matchAll(/\sid="([^"]*)"/g)) tokens.add('id:' + m[1]);
-  // Python sorts by code point; JS default sort of strings by UTF-16 unit matches for these ASCII-ish names.
-  return sha([...tokens].sort().join('\n'));
+/** Routes to work on. `kept`: listed routes that --all leaves alone, because something else delivers their CSS. */
+function selectRoutes(args, manifest, profiles) {
+  const refused = r => REFUSED.has(r) || Boolean(profiles[r]);
+  if (args[0] === '--all') {
+    const listed = Object.keys(manifest);
+    return { routes: listed.filter(r => !refused(r)), kept: listed.filter(refused) };
+  }
+  const own = args.find(refused);
+  if (own) throw new Error(`${own}: has its own CSS delivery`);
+  return { routes: args, kept: [] };
+}
+
+/** {route: {html, tokens_sha256}}: the canonical page and the digest the manifest stores. */
+function canonicalPages(routes) {
+  const script = path.join(ROOT, 'scripts/critical_css.py');
+  return JSON.parse(execFileSync('python3', ['-B', script, '--structure', ...routes], { encoding: 'utf8', maxBuffer: 2 ** 30 }));
 }
 
 /* ---------- minimal CSS splitter (strings, comments, nesting aware) ---------- */
@@ -177,21 +184,12 @@ async function main() {
   const args = process.argv.slice(2);
   const manifest = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 'utf8')) : {};
   if (args[0] === '--remove') { for (const r of args.slice(1)) delete manifest[r]; return write(manifest); }
-  const routes = args[0] === '--all' ? Object.keys(manifest) : args;
-  if (!routes.length) throw new Error('usage: critical_css.cjs ROUTE.html ... | --all | --remove ROUTE.html');
   const profiles = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/perf/search-css-profiles.json'), 'utf8'));
-  const overlay = new Map();
-  const canon = {};
-  for (const r of routes) {
-    if (REFUSED.has(r) || profiles[r]) throw new Error(`${r}: has its own CSS delivery`);
-    const source = fs.readFileSync(path.join(ROOT, r), 'utf8');
-    const canonical = /data-(?:install-path|note-flight)=/.test(source) ? require('node:child_process').execFileSync('python3', [
-      '-B', '-c', 'import install_path,note_flight,sys;route=sys.argv[1];sys.stdout.write(install_path.normalize(note_flight.normalize(sys.stdin.read(),route),route))', r,
-    ], { cwd: path.join(ROOT, 'scripts'), input: source, encoding: 'utf8' }) : source;
-    const html = normalize(canonical);
-    if (html.includes('data-critical-css')) throw new Error(`${r}: modified first-paint block`);
-    canon[r] = html; overlay.set(r, html);
-  }
+  const { routes, kept } = selectRoutes(args, manifest, profiles);
+  if (!routes.length) throw new Error('usage: critical_css.cjs ROUTE.html ... | --all | --remove ROUTE.html');
+  for (const r of kept) console.log(`${r}: entry kept, not refreshable (it has its own CSS delivery)`);
+  const pages = canonicalPages(routes);
+  const overlay = new Map(routes.map(r => [r, pages[r].html]));
   const server = serve(overlay); await new Promise(ok => server.listen(0, '127.0.0.1', ok));
   const base = `http://127.0.0.1:${server.address().port}`;
   const { chromium } = require('playwright');
@@ -200,7 +198,7 @@ async function main() {
   const failures = [];
   try {
     for (const r of routes) {
-      const head = canon[r].split('</head>')[0];
+      const head = pages[r].html.split('</head>')[0];
       const tags = [...head.matchAll(/<link (?:rel="stylesheet" href="\/(assets\/css\/[A-Za-z0-9._-]+\.css)\?v=([0-9a-f]{10})"|href="\/(assets\/css\/[A-Za-z0-9._-]+\.css)\?v=([0-9a-f]{10})" rel="stylesheet")\/?>/g)];
       if (!tags.length) { failures.push(`${r}: no canonical shared stylesheet`); continue; }
       const keep = {};
@@ -241,7 +239,7 @@ async function main() {
         sheets.push({ source: src, source_sha256: sourceSha, critical: rel, critical_sha256: critSha });
       }
       if (bad) { failures.push(`${r}: ${bad}`); delete manifest[r]; continue; }
-      manifest[r] = { tokens_sha256: tokensDigest(canon[r]), sheets };
+      manifest[r] = { tokens_sha256: pages[r].tokens_sha256, sheets };
       console.log(`${r}: ${sheets.length} stylesheets, ${sheets.reduce((n, s) => n + fs.statSync(path.join(ROOT, s.critical)).size, 0)} bytes inline`);
     }
   } finally { await browser.close(); server.close(); }
@@ -256,4 +254,5 @@ function write(manifest) {
   const dir = path.join(ROOT, OUT_DIR);
   if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (!used.has(`${OUT_DIR}/${f}`)) fs.unlinkSync(path.join(dir, f));
 }
-main().catch(e => { console.error(e.stack || e); process.exit(1); });
+if (require.main === module) main().catch(e => { console.error(e.stack || e); process.exit(1); });
+module.exports = { selectRoutes, canonicalPages };

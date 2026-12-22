@@ -6,6 +6,7 @@ on:
       - 'en/index.html'
       - 'assets/**'
       - 'scripts/perf/**'
+      - 'scripts/site_build_lib/**'
       - '.github/workflows/pagespeed-audit.yml'
   push:
     branches: [main]
@@ -14,6 +15,7 @@ on:
       - 'en/index.html'
       - 'assets/**'
       - 'scripts/perf/**'
+      - 'scripts/site_build_lib/**'
       - '.github/workflows/pagespeed-audit.yml'
   # 公開後の速度監査は main への push でしか走らなかった。auto-merge は
   # GITHUB_TOKEN でマージするため GitHub の再帰防止で push run が起きず、
@@ -52,7 +54,7 @@ jobs:
           python-version: '3.13'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.3'
+          node-version-file: .github/node-version
           package-manager-cache: false
       - name: Install Japanese system fallback for realistic browser screenshots
         timeout-minutes: 3
@@ -87,7 +89,7 @@ jobs:
           python scripts/perf/test_summarize.py
       - name: Install pinned browser measurement tools
         timeout-minutes: 2
-        run: npm install --prefix "$RUNNER_TEMP/perf-tools" --no-save lighthouse@12.8.2 chrome-launcher@1.2.2 playwright@1.55.0
+        run: npm install --prefix "$RUNNER_TEMP/perf-tools" --no-save --ignore-scripts lighthouse@12.8.2 chrome-launcher@1.2.2 playwright@1.55.0
       - name: Install and attest exact Chrome for Testing
         timeout-minutes: 3
         shell: bash

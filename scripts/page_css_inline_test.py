@@ -119,7 +119,7 @@ class PageCssInlineTest(unittest.TestCase):
         for route in ('memo-taking-tips/index.html', 'best-memo-app/index.html'):
             self.assertTrue(inline_css.eligible(route), route)
         # Reviewed first-paint CSS routes (scripts/critical_css.py) keep that instead.
-        for route in sorted(inline_css._first_paint(ROOT))[:20]:
+        for route in sorted(inline_css.first_paint(ROOT))[:20]:
             self.assertFalse(inline_css.eligible(route), route)
 
     def test_pages_whose_bytes_another_tool_owns_stay_links(self):

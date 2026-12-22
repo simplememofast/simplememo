@@ -46,7 +46,7 @@ jobs:
           set -euo pipefail
           case "$BRANCH" in
             claude/*) ;;
-            *) echo "::error::claude/ 配下だけを消す（指定: $BRANCH）"; exit 1 ;;
+            *) echo "::error::claude/ 配下だけを消す（指定: ${BRANCH}）"; exit 1 ;;
           esac
           if ! git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
             echo "既に無い: $BRANCH"
@@ -73,11 +73,10 @@ jobs:
             git diff --no-renames --name-only -z "$base" "origin/$BRANCH" > "$list"
             git log --no-renames --format= --name-only -z "$base..origin/$BRANCH" >> "$list"
             LC_ALL=C sort -zu -o "$list" "$list"
-            mapfile -d '' -t listed < "$list"
             files=()
-            for f in "${listed[@]}"; do
+            while IFS= read -r -d '' f || [ -n "$f" ]; do
               if [ -n "$f" ]; then files+=("$f"); fi
-            done
+            done < "$list"
             # diff --quiet は差分で 1、エラーで 128。! で受けるとどちらも「消さない」になる。
             if [ "${#files[@]}" -gt 0 ] && ! git --literal-pathspecs diff --quiet "origin/$BRANCH" origin/main -- "${files[@]}"; then
               echo "::error::main に無い差分がある — 消さない"
@@ -93,4 +92,4 @@ jobs:
             echo "::error::照合した後にブランチが動いた（か、削除の push が失敗した）— 消さない"
             exit 1
           fi
-          echo "削除した: \`$BRANCH\`（$sha）" >> "$GITHUB_STEP_SUMMARY"
+          echo "削除した: \`$BRANCH\`（${sha}）" >> "$GITHUB_STEP_SUMMARY"

@@ -3,9 +3,9 @@ on:
   # The bounded experiment is complete. Reopen manually after a new hypothesis
   # or source/parser change; do not keep funding the same comparison weekly.
   workflow_dispatch:
+# The pull request below is opened with its own token.
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 concurrency:
   group: radar-research
   cancel-in-progress: false
@@ -16,6 +16,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Validate experimental failure semantics
         run: python3 scripts/radar-research.test.py
       - name: Run bounded paired experiment

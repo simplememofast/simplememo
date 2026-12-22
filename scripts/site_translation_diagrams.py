@@ -13,7 +13,7 @@ import unicodedata
 from urllib.parse import urlsplit
 
 from localization_registry import ROOT
-from site_translation_units import Parser, all_nodes, unit, plain_unit
+from site_translation_units import Parser, all_nodes, document_nodes, unit, plain_unit
 from site_translation_validation import render
 
 
@@ -143,7 +143,7 @@ def mapped_path(value, paths):
 def localize_references(source, locale):
     _, paths = diagram_assets(locale)
     changes = []
-    for node in all_nodes(Parser(source).root):
+    for node in document_nodes(source):
         if node.tag not in ('img', 'a'):
             continue
         if node.tag == 'a' and 'download' in node.attrs:

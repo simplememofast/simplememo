@@ -1,12 +1,14 @@
 """First-paint CSS delivery: round trip and fail-safe fallbacks (no browser)."""
 import hashlib
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
 import critical_css as cc
 
+FIXTURE = cc.ROOT / 'scripts/perf/fixtures/first-paint-structure.json'
 CSS = 'body{margin:0}.hero{color:red}.far{color:blue}\n'
 CRIT = 'body{margin:0}\n.hero{color:red}'
 PAGE = ('<!DOCTYPE html><html><head><title>t</title>\n'
@@ -33,11 +35,11 @@ class FirstPaintCss(unittest.TestCase):
         self.write_manifest()
 
     def write_manifest(self):
-        (self.root / cc.MANIFEST).write_text(json.dumps(self.manifest))
-        cc._manifest.cache_clear()
+        (self.root / 'scripts/perf/critical-css.json').write_text(json.dumps(self.manifest))
+        cc.first_paint.cache_clear()
 
     def tearDown(self):
-        cc._manifest.cache_clear()
+        cc.first_paint.cache_clear()
         self.tmp.cleanup()
 
     def test_round_trip_keeps_position_and_url(self):
@@ -182,16 +184,21 @@ class FirstPaintCss(unittest.TestCase):
         self.assertEqual(cc.apply(out, 'p.html', self.root), out)
 
     def test_every_late_stylesheet_route_is_listed(self):
-        self.assertTrue(cc.LATE_CSS <= set(cc._manifest(cc.ROOT)))
+        self.assertTrue(cc.LATE_CSS <= set(cc.first_paint(cc.ROOT)))
 
     def test_every_hero_preload_route_is_listed(self):
-        self.assertTrue(cc.HERO_PRELOAD <= set(cc._manifest(cc.ROOT)))
+        self.assertTrue(cc.HERO_PRELOAD <= set(cc.first_paint(cc.ROOT)))
 
     def test_edited_fragment_script_is_replaced_by_the_reviewed_one(self):
         out = cc.apply(self.page, 'p.html', self.root)
         edited = out.replace('scrollIntoView(', 'scrollTo(')
         self.assertEqual(cc.normalize(edited, 'p.html', self.root), self.page)
         self.assertEqual(cc.apply(edited, 'p.html', self.root), out)
+
+    def test_structure_is_the_canonical_page_and_its_stored_digest(self):
+        (self.root / 'p.html').write_text(cc.apply(self.page, 'p.html', self.root))
+        self.assertEqual(cc.structure(['p.html'], self.root),
+                         {'p.html': {'html': self.page, 'tokens_sha256': self.manifest['p.html']['tokens_sha256']}})
 
     def test_unlisted_route_is_unchanged(self):
         self.assertEqual(cc.apply(self.page, 'other.html', self.root), self.page)
@@ -223,6 +230,54 @@ class FirstPaintCss(unittest.TestCase):
         self.manifest['p.html']['tokens_sha256'] = cc.tokens_digest(page)
         self.write_manifest()
         self.assertEqual(cc.apply(page, 'p.html', self.root), page)
+
+
+class FixedAnswers(unittest.TestCase):
+    """Fixed pages with answers written by hand in FIXTURE. Never compute an answer from the code."""
+
+    def cases(self, kind, at_least):
+        cases = json.loads(FIXTURE.read_text(encoding='utf-8'))[kind]
+        self.assertGreaterEqual(len(cases), at_least, f'{kind}: cases are added, not dropped')
+        return cases
+
+    def test_structure_names_and_digest(self):
+        for case in self.cases('structure', 23):
+            with self.subTest(case['name']):
+                self.assertEqual(sorted(cc.structure_tokens(case['html'])), case['tokens'])
+                self.assertEqual(cc.tokens_digest(case['html']), case['tokens_sha256'])
+
+    def test_delivered_page_comes_back_as_the_canonical_page(self):
+        for case in self.cases('restore', 6):
+            route = case['route']
+            delivered, canonical = ('\n'.join(case[key]) for key in ('delivered', 'canonical'))
+            with self.subTest(case['name']):
+                self.assertEqual(cc.canonical(delivered, route), canonical)
+                self.assertEqual(cc.canonical(canonical, route), canonical)
+                self.assertEqual(cc.tokens_digest(canonical), case['tokens_sha256'])
+
+
+class BrowserTool(unittest.TestCase):
+    """The parts of scripts/perf/critical_css.cjs that need no browser."""
+
+    def node(self, code):
+        run = subprocess.run(['node', '-e', "const tool = require('./scripts/perf/critical_css.cjs');" + code],
+                             cwd=cc.ROOT, capture_output=True, encoding='utf-8')
+        self.assertEqual(run.returncode, 0, run.stderr)
+        return json.loads(run.stdout)
+
+    def test_all_leaves_out_only_the_routes_it_refuses(self):
+        everything, named, *refused = self.node('''
+            const manifest = {'a.html': {}, 'index.html': {}, 'p.html': {}}, profiles = {'p.html': [{}]};
+            const choose = (...args) => { try { return tool.selectRoutes(args, manifest, profiles); } catch (e) { return e.message; } };
+            console.log(JSON.stringify([choose('--all'), choose('a.html', 'new.html'), choose('a.html', 'index.html'), choose('p.html')]));''')
+        self.assertEqual(everything, {'routes': ['a.html'], 'kept': ['index.html', 'p.html']})
+        self.assertEqual(named, {'routes': ['a.html', 'new.html'], 'kept': []})
+        self.assertEqual(refused, ['index.html: has its own CSS delivery', 'p.html: has its own CSS delivery'])
+
+    def test_page_and_digest_come_from_critical_css_py(self):
+        routes = sorted(cc.first_paint(cc.ROOT))[:2]
+        got = self.node(f'console.log(JSON.stringify(tool.canonicalPages({json.dumps(routes)})))')
+        self.assertEqual(got, cc.structure(routes))
 
 
 if __name__ == '__main__':

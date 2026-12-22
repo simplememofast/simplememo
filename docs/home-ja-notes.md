@@ -13,9 +13,9 @@
   料金と評価の根拠は既存台帳。運営情報の過去比較と採点条件は公開台帳の折りたたみに残す。
 - 日本語記事 `blog/obsidian-voice-input.html` は同じ基礎CSSと `article-editorial.css` を使う。
   8言語の記事は既存translation catalogから生成する。見出し・導線の変更後は翻訳も同期する。
-- CSS変更後は `node scripts/check-css-version.mjs --write`。ホーム変更後は専用のhash固定venvで
-  `python scripts/perf/build_home.py --write`、続いて `--check` と `test_editorial_home.py` を実行する。
-  共通ナビ、デザイン、CTA、CPP、sitewide app routesの生成結果も同じコミットへ含める。
+- ホームやCSSを変えた後は `python3 scripts/site_build.py --write`（要る生成器だけを正しい順に回し、
+  最後に確かめる）、続いて `test_editorial_home.py` を実行する。ホームの生成だけは専用のhash固定venvを使う。
+  変わったファイルは全部、同じコミットへ含める。
 - 新プロファイルは外部CSSのhash、画像source/preload、顔の切り抜き、CTAの遮蔽、FAQ操作を検査する。
   旧動画の台帳・asset integrity検査は残すが、日本語トップには非表示動画やVideoObjectを残さない。
 - 現行デザインは通常表示でsectionを遅延描画しない。Section Renderingのcontrolも同一で、
@@ -41,11 +41,11 @@ Lighthouse の模擬環境で3往復目に入り、FCP と LCP が約150ms 遅�
 
 ## どこを直しても必要なこと
 
-- **`index.html` を直したら `build_home.py --write` を回す。** `style.min.css` と
+- **`index.html` を直したら `site_build.py --write` を回す。** `style.min.css` と
   `site-design.css` は、このページで使うクラスと id だけに絞ってインラインにしてある。
   ページの文字やクラスが変わると絞り方が変わり、`verify_home.py` が「Stale inline …」で落ちる。
   `js/site-chrome.js`・`js/app-store-tracking.js`・`js/home-film.js` を変えたときも同じ。
-  フォントの検査があるので、専用の venv の Python で回す。
+  ホームの手順（`perf/build_home.py`）はフォントの検査があるので、専用の venv の Python で動く。
 - **JSON-LD に HTML の実体参照を書かない。** `<script type="application/ld+json">` の中は
   HTML として解釈されないので、`&nbsp;` はそのまま検索エンジンへ渡る（v3b で一度出た）。
   本文の改行止めの `&nbsp;` は、図解動画ブロック・script・属性には入れない。

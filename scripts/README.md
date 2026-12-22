@@ -23,6 +23,20 @@ Node・Python・複数ファイルの `node --test` 実行行を導出する。
 CI全体の成功を意味しない。対象の一覧は `--list`、
 絞り込みは `--only <文字列>`。不明な書式・不正な引数・0件の選択は失敗する。
 
+**作業の途中は `node scripts/preflight.mjs --changed`**。`origin/main` から変わった
+ファイル（未コミットも含む）に関係する検査だけを、4本ずつ同時に回す。
+`--changed --list` は、選んだ検査と理由を出すだけで何も回さない。
+検査ごとの担当表は無く、検査のコードを読んで毎回選ぶ（`lib/preflight-scope.mjs`）。
+広めに選ぶが、選び漏れはあり得る。CI は変えた所によらず全部を回す。
+
+**ページを直した後の作り直しは `python3 scripts/site_build.py --write`**（`--plan` で下見）。
+変えた物から、要る生成器だけを正しい順に回す。順番の表は、このファイルの `STEPS` だけに置く。
+
+**CI の Node を上げるときは `.github/node-version` の1行**。ワークフローはこのファイルを読む。
+別に数字を持つのは3つだけ: `autopilot-act.yml` と `obsidian-autopilot.yml`（触ると運転台帳の当日の行が
+要るので、その行がある PR で直す）、`perf/lighthouse_runtime.cjs`（計測の環境を固定する写し。試験と一緒に直す）。
+決まりは `ci-security.test.mjs` が見張る。
+
 隣接する `simplememo-api` / `simplememo-ios` がある場合、検査はその作業ツリーを
 参照する。古い checkout は根拠ファイルの欠落や収益データの旧形式を持つため、
 先に検証用の3リポジトリを最新の main に揃える。作業中の変更がある場合は、
@@ -53,6 +67,11 @@ CI全体の成功を意味しない。対象の一覧は `--list`、
 - `autopilot-gate.mjs` … ゲート判断の純関数核。5本の検査が import
 - `pr-hero-layout.mjs` … check-pr-hero が import
 - `i18n_config.py` … generate_sitemap.py / normalize_i18n_head.py が import
+- `site_build_lib/` … 公開ページを作る Python の道具が共有する部品（CSS の読み取り、タグの位置、`?v=` の
+  付け方、どのページに CSS をどの形で配るか、複数のプロセスでの分け方）。同じ計算を道具ごとに書かず、
+  ここへ足す。自己テストは `site_build.py --selftest` が一緒に回す
+- `shared_parts.py` … `sync_shared_chrome.py` と `sync_page_design.py` の共通の流れ（読む → 直す → 比べる）
+- `sitemap_signatures.py` … `generate_sitemap.py --cache` が、過去の版の署名を手元に残す所（CI は使わない）
 - `indexnow_content_changes.py` … indexnow-notify.js がパスで呼ぶ比較器（**名前を変えない**）。
   変更 .html のうち内容が変わったものを、sitemap_lastmod.py の content_signature で選ぶ。
   自己テストは indexnow-notify.js の `--selftest` が中から回す
@@ -61,7 +80,8 @@ CI全体の成功を意味しない。対象の一覧は `--list`、
 - `lib/` … selftest.mjs（自己テストの実行）、read-ledger.mjs（13本）、
   read-json.mjs、site-files.js、edge-middleware.mjs、blindspot-*（監査手法として
   data/check-blindspots.json / guard-shapes.json が言及）
-  と preflight-runner.mjs（一時コピー作成・検査実行・後片付け）
+  と preflight-runner.mjs（一時コピー作成・検査実行・後片付け）・
+  preflight-scope.mjs（`--changed` が検査を選ぶ決まり）
 
 `seo-check.js` は CLI とレポートの集約を持ち、ページ本文の検査は
 `lib/seo-page.js`、サイト全体の検査は `lib/seo-site.js` に分けている。
