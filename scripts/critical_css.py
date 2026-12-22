@@ -119,11 +119,13 @@ DEFER_ANY = re.compile(r'<style data-critical-css-defer>[^<]*</style>\n<script d
 # body 864 -> 624 ms, a comparison article 620 -> 476 ms; five pages with tables or
 # chapters within +-25 ms. Deferring every chapter and the first blocks too made a
 # page whose hero sits beside them slower (+268 ms), so the first screen stays out.
+# In the flat body only paragraphs, headings and <pre> are deferred: a deferred list
+# no longer lets its last item's margin collapse through it (+10 px per list).
 # Only on pages that have one of these, so the rest keep their bytes.
 LONG = (
     '<style data-critical-css-long>@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 300px)'
     '{@media screen{html:not(.cv-off) main .blog-grid>:nth-child(n+5):not(:focus-within),'
-    'html:not(.cv-off) main .page-content__body>:nth-child(n+6):not(:focus-within),'
+    'html:not(.cv-off) main .page-content__body>:is(p,h2,h3,h4,h5,h6,pre):nth-child(n+6):not(:focus-within),'
     'html:not(.cv-off) main .ce-chapter .table-scroll:not(:focus-within)'
     '{content-visibility:auto;contain-intrinsic-block-size:auto 300px}}}</style>\n'
 )
