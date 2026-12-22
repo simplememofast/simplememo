@@ -243,7 +243,28 @@ def inline(source, route, root=ROOT, previous=None, fresh=False, defer=None):
         source = source.replace(tag, _render(name, digest, form, kept, root), 1)
     if defer is None:  # keep the form on disk; a new page gets the deferral
         defer = previous is None or _has_defer(previous)
-    return _with_defer(source) if defer else source
+    return _with_defer(source) if defer and _deferrable(source) else source
+
+
+def _deferrable(source):
+    """Whether critical_css.DEFER finds anything to defer: three or more .lp-section in <main>,
+    three .ce-chapter on a .capture-editorial.capture-full or .sm-article page, or an .lpr
+    layout. Elsewhere the block only costs bytes and an inline script in the head; on
+    /autopilot/ (no chapters) production LCP went from 0.7 s to about 2 s with it, the
+    hero painting only when the parser finished. Checked against Chrome on all inlined
+    pages: this agrees with whether any element in <main> gets content-visibility:auto."""
+    body = source.split('<body', 1)[-1]
+    tag = re.match(r'[^>]*', body).group(0)
+    start, end = body.find('<main'), body.rfind('</main>')
+    main = body[start:end] if start >= 0 else ''
+    classes = [value.split() for value in re.findall(r'class="([^"]*)"', main)]
+    if sum('lp-section' in c for c in classes) >= 3:
+        return True
+    page = (re.search(r'class="([^"]*)"', tag) or [None, ''])[1].split()
+    article = {'capture-editorial', 'capture-full'} <= set(page) or any('sm-article' in c for c in classes)
+    if article and sum('ce-chapter' in c for c in classes) >= 3:
+        return True
+    return 'class="lpr' in main
 
 
 def _has_defer(source):

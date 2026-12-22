@@ -28,6 +28,9 @@ def version(css):
 CSS = 'img{max-width:100%}.used{color:red}.unused{color:blue}.status--error{color:red}'
 
 
+CHAPTERS = '<main>' + '<section class="lp-section"><p class="used">x</p></section>' * 3 + '</main>'
+
+
 def page(css=CSS, body='<p class="used">x</p>', form='<link rel="stylesheet" href="{href}">'):
     href = f'/assets/css/site-design.css?v={version(css)}'
     return f'<html><head>{form.format(href=href)}</head><body>{body}</body></html>'
@@ -59,18 +62,22 @@ class PageCssInlineTest(unittest.TestCase):
     def test_inlined_page_defers_offscreen_chapters_once(self):
         from critical_css import DEFER
         root = site(CSS, page())
-        out = inline_css.inline(page(), 'guide.html', root)
+        self.assertNotIn(DEFER, inline_css.inline(page(), 'guide.html', root))  # nothing to defer
+        self.assertNotIn(DEFER, inline_css.inline(page(body=CHAPTERS.replace('</section>' * 1, '</section>', 1)
+                                                         .replace('<section class="lp-section"><p class="used">x</p></section>', '', 1)),
+                                                  'guide.html', root))  # two chapters: still nothing
+        out = inline_css.inline(page(body=CHAPTERS), 'guide.html', root)
         self.assertEqual(out.count(DEFER), 1)
         self.assertIn('</style>' + DEFER + '</head>', out)  # right after the last inline block
         self.assertEqual(inline_css.inline(out, 'guide.html', root, previous=out), out)
-        self.assertEqual(inline_css.restore(out), page())
+        self.assertEqual(inline_css.restore(out), page(body=CHAPTERS))
         plain = '<html><head></head><body><p>x</p></body></html>'
         self.assertEqual(inline_css.inline(plain, 'guide.html', root), plain)  # nothing inlined
         self.assertEqual(inline_css.restore(plain + DEFER), plain + DEFER)  # not ours to remove
         without = out.replace(DEFER, '')  # a page converted before the deferral keeps its form
         self.assertEqual(inline_css.inline(without, 'guide.html', root, previous=without), without)
         self.assertEqual(inline_css.inline(without, 'guide.html', root, previous=without, defer=True), out)
-        own = page().replace('</head>', '<style>main section{content-visibility:auto}</style></head>')
+        own = page(body=CHAPTERS).replace('</head>', '<style>main section{content-visibility:auto}</style></head>')
         self.assertNotIn(DEFER, inline_css.inline(own, 'guide.html', root))  # the page's own rule wins
         shutil.rmtree(root)
 
