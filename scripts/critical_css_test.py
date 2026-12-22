@@ -82,6 +82,23 @@ class FirstPaintCss(unittest.TestCase):
         fallback = cc.apply(self.page, 'other.html', self.root)
         self.assertNotIn('data-critical-css-fragment', fallback)
 
+    def test_long_body_defer_only_where_the_page_has_one(self):
+        self.assertNotIn('data-critical-css-long', cc.apply(self.page, 'p.html', self.root))
+        long = self.page.replace('</body>', '<main><div class="blog-grid"><p>a</p></div></main></body>', 1)
+        self.manifest['p.html']['tokens_sha256'] = cc.tokens_digest(long)
+        self.write_manifest()
+        out = cc.apply(long, 'p.html', self.root)
+        self.assertEqual(out.count(cc.LONG), 1)
+        self.assertIn(cc.LONG + cc.FRAGMENT + cc.DEFER + '</head>', out)
+        self.assertEqual(cc.normalize(out, 'p.html', self.root), long)
+        self.assertEqual(cc.apply(out, 'p.html', self.root), out)
+
+    def test_long_selector_needs_the_exact_class(self):
+        self.assertTrue(cc._long('<main><div class="x table-scroll y"></div></main>'))
+        self.assertTrue(cc._long('<main><div class="page-content__body"></div></main>'))
+        self.assertFalse(cc._long('<main><div class="ce-table-scroll"></div></main>'))
+        self.assertFalse(cc._long('<div class="blog-grid"></div><main></main>'))
+
     def test_offscreen_defer_style_is_added_once_and_removed(self):
         out = cc.apply(self.page, 'p.html', self.root)
         self.assertEqual(out.count(cc.DEFER), 1)
