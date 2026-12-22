@@ -35,8 +35,7 @@ Use `python3 scripts/critical_css.py --report` to check any fallback.
 Derivatives use the existing `purge_unused` rules, with tokens collected from
 canonical HTML plus local scripts and the explicit dynamic tokens in
 `search_css_profiles.py`. Source with escapes/at-import/closing-style syntax
-and site-chrome.css is not selector-pruned. Voice-input derivatives are
-unminified selector selections. The other three profiles additionally use
+and site-chrome.css is not selector-pruned. Both profiles additionally use
 CSSO 5.0.5, `minify(selection, {restructure: false}).css`.
 Any new browser state introduced by a script needs the same visual review as new
 markup. All referenced CSS URLs are absolute/root-relative, fragment or data

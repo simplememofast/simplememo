@@ -146,26 +146,21 @@ def _long(rest):
 # 200 kB/s, 3 cold runs, -80 to -510 ms); on pages whose LCP is text, or whose head is
 # short, the extra early request cost 40-90 ms, so they are left out.
 HERO_PRELOAD = frozenset({
-    'obsidian/properties/index.html', 'en/obsidian/properties/index.html',
-    'ko/obsidian/properties/index.html', 'zh/obsidian/properties/index.html',
-    'zh-Hant/obsidian/properties/index.html', 'obsidian/troubleshooting/slow-startup/index.html',
-    'obsidian/compare/anytype/index.html', 'obsidian/plugins/quickadd/index.html',
+    'obsidian/troubleshooting/slow-startup/index.html',
+    'obsidian/compare/anytype/index.html',
     'obsidian/import/index.html',
     # Screenshot pages that gained first-paint CSS together with the preload
     # (cold -180 to -450 ms, warm -80 to -360 ms against blocking stylesheets).
-    'obsidian/templates/index.html', 'ko/obsidian/templates/index.html',
-    'zh-Hant/obsidian/templates/index.html', 'zh-Hant/obsidian/canvas/index.html',
-    'zh-Hant/obsidian/graph-view/index.html', 'zh/obsidian/plugins/quickadd/index.html',
-    'obsidian/daily-note-plugins/index.html', 'zh/obsidian/daily-note-plugins/index.html',
+    'zh-Hant/obsidian/canvas/index.html',
+    'zh-Hant/obsidian/graph-view/index.html',
     'zh/obsidian/import/index.html',
     'en/obsidian/compare/anytype/index.html', 'ko/obsidian/compare/anytype/index.html',
-    'zh-Hant/obsidian/compare/anytype/index.html', 'ko/obsidian/daily-note-plugins/index.html',
+    'zh-Hant/obsidian/compare/anytype/index.html',
     # The three Memos comparisons (lossless 49 KB hero; 756 -> 660, 764 -> 700 and
-    # 764 -> 696 ms) and the voice-memo article, whose plain <img> hero now comes
-    # after a deferred message runtime (624 -> 548 ms, first paint +8 ms). All four
-    # also wait for their stylesheets (LATE_CSS), so the preload no longer competes.
+    # 764 -> 696 ms). All three also wait for their stylesheets (LATE_CSS), so the
+    # preload no longer competes.
     'obsidian/compare/memos/index.html', 'zh/obsidian/compare/memos/index.html',
-    'zh-Hant/obsidian/compare/memos/index.html', 'blog/obsidian-iphone-memo.html',
+    'zh-Hant/obsidian/compare/memos/index.html',
 })
 HERO = re.compile(r'<picture><source type="image/webp" '
                   r'srcset="(/assets/img/[^"\s,<>]+\.webp(?: \d+w, /assets/img/[^"\s,<>]+\.webp \d+w)*)"'
@@ -198,20 +193,13 @@ PRELOAD_ANY = re.compile(r'<link rel="preload" as="image" (?:href="[^"<>]*"|imag
 # deferred: the earlier parse otherwise let the stylesheets crowd out the hero
 # (+30 to +330 ms). With both, LCP -16 to -68 ms and first paint about -260 ms.
 LATE_CSS = frozenset({
-    'obsidian/import/index.html', 'obsidian/properties/index.html',
-    'ko/obsidian/properties/index.html', 'zh/obsidian/properties/index.html',
-    'zh-Hant/obsidian/properties/index.html', 'obsidian/templates/index.html',
-    'obsidian/compare/anytype/index.html', 'obsidian/daily-note-plugins/index.html',
+    'obsidian/import/index.html',
+    'obsidian/compare/anytype/index.html',
     'zh-Hant/obsidian/canvas/index.html', 'zh-Hant/obsidian/graph-view/index.html',
-    'zh/obsidian/plugins/quickadd/index.html',
     'obsidian/compare/memos/index.html', 'zh/obsidian/compare/memos/index.html',
-    'zh-Hant/obsidian/compare/memos/index.html', 'blog/obsidian-iphone-memo.html',
-    'ko/obsidian/templates/index.html', 'zh-Hant/obsidian/templates/index.html',
+    'zh-Hant/obsidian/compare/memos/index.html',
     'en/obsidian/compare/anytype/index.html', 'ko/obsidian/compare/anytype/index.html',
-    'zh-Hant/obsidian/compare/anytype/index.html', 'ko/obsidian/daily-note-plugins/index.html',
-    'zh/obsidian/daily-note-plugins/index.html',
-    # Templater: its LCP is the hero screenshot (5 cold runs: 568 -> 520 ms).
-    'obsidian/plugins/templater/index.html',
+    'zh-Hant/obsidian/compare/anytype/index.html',
     # Home: its AVIF hero (18 KB) shares the line with six async stylesheets
     # (production lab: requested at 530 ms, done at 1070 ms). Over local HTTP/2
     # with brotli, 9 cold runs: 788 -> 596 ms; keeping home-editorial.css as a

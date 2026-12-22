@@ -21,8 +21,25 @@ ROOT = Path(__file__).resolve().parent.parent
 TABLES = ROOT / 'data/i18n/code'
 TAGS = ('pre', 'code', 'kbd', 'samp')
 # What a sample must keep for the program that reads it, whatever the language.
-FIXED = re.compile(r'\{\{.*?\}\}|<%.*?%>|\$\{.*?\}|https?://\S+|^\s*(?:```+\S*|---+|[-*+] \[.\]|[-*+]|\d+\.|#{1,6})(?=\s|$)|\[\[|\]\]', re.M)
+# A Japanese sentence goes on right after an address, without a space.
+FIXED = re.compile(r'\{\{.*?\}\}|<%.*?%>|\$\{.*?\}|https?://[^\s（）「」、。]+|^\s*(?:```+\S*|---+|[-*+] \[.\]|[-*+]|\d+\.|#{1,6})(?=\s|$)|\[\[|\]\]', re.M)
 JAPANESE = re.compile(r'[\u3040-\u30ff\u3400-\u9fff]')
+# {{date:YYYY年M月D日(ddd)}} is {{date:D [de] MMMM [de] YYYY (ddd)}} in Spanish: other words, same parts.
+WRITTEN_DATE = re.compile(r'(?:YYYY年|M{1,2}月|D{1,2}日)+(?:\(d{3,4}\))?')
+DATE_FORMAT = re.compile(r'(?:YYYY|M{1,4}|D{1,2}|d{3,4}|\[[^][{}<>"%]*\]|[ ,./()年月日년월일])+')
+
+
+def same_date(source, text):
+    """Is this the same placeholder, with its date written in the order and words of another language?"""
+    date = WRITTEN_DATE.search(source)
+    before, after = (source[:date.start()], source[date.end():]) if date else (source, '')
+    if not date or len(text) <= len(before) + len(after) or not (text.startswith(before) and text.endswith(after)):
+        return False
+    written = text[len(before):len(text) - len(after)]
+
+    def parts(value):   # Y, M, D and d, without the literal words in [ ]
+        return sorted(run[0] for run in re.findall(r'Y+|M+|D+|d+', re.sub(r'\[[^]]*\]', '', value)))
+    return bool(DATE_FORMAT.fullmatch(written)) and parts(written) == parts(date[0])
 
 
 def same_role(source, text):
@@ -33,8 +50,8 @@ def same_role(source, text):
     """
     if source == text or not JAPANESE.search(source):
         return source == text
-    if source.startswith('{{'):
-        return ':' in text and source.split(':')[0] == text.split(':')[0]
+    if source.startswith(('{{', '<%')):
+        return same_date(source, text)
     parts, others = source.split('/'), text.split('/')
     tails = [JAPANESE.split(part)[-1] for part in parts]   # the ".git" of リポジトリ名.git
     return len(parts) == len(others) and all(

@@ -3,26 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
-  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/plugins/templater/">
-  <title>Obsidian Templater 教學｜插入模板與設定每日筆記</title>
-  <meta name="description" content="用 Obsidian 外掛 Templater 填入日期與標題：分清插入模板與建立每日筆記時執行的設定，以及變數未被代換時該檢查哪裡。以 Linux 版 Obsidian 1.13.7、Templater 2.25.1 測試，iOS 與同步等未驗證。">
+  <script type="text/plain" data-ga4="lang-path-4"></script>
+  <title>Obsidian Templater 教學｜手動執行與每日筆記</title>
+  <meta name="description" content="Obsidian 的 Templater 教學：初始設定、日期星期標題寫法、每日筆記與資料夾自動套用。附畫面說明語法殘留、標題變「未命名」等解法。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="theme-color" content="#070b14">
-  <meta property="og:title" content="Templater的使用方法 — 執行方法和每日筆記的設定">
-  <meta property="og:description" content="用 Obsidian 外掛 Templater 填入日期與標題：分清插入模板與建立每日筆記時執行的設定，以及變數未被代換時該檢查哪裡。以 Linux 版 Obsidian 1.13.7、Templater 2.25.1 測試，iOS 與同步等未驗證。">
+  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/plugins/templater/">
   <meta property="og:type" content="article">
-  <meta property="article:published_time" content="2026-09-30T00:00:00+09:00">
+  <meta property="og:title" content="Obsidian Templater 教學｜手動執行與每日筆記">
+  <meta property="og:description" content="Obsidian 的 Templater 教學：初始設定、日期星期標題寫法、每日筆記與資料夾自動套用。附畫面說明語法殘留、標題變「未命名」等解法。">
   <meta property="og:url" content="https://simplememofast.com/zh-Hant/obsidian/plugins/templater/">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="Simple Memo - for Obsidian">
   <meta property="og:image" content="https://simplememofast.com/assets/img/og/obsidian-plugins-templater.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:site_name" content="Simple Memo - for Obsidian">
-  <meta property="og:locale" content="zh_TW">
+  <meta property="article:published_time" content="2026-09-30T00:00:00+09:00">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:site" content="@simplememofast">
-  <meta name="twitter:title" content="Templater的使用方法 — 執行方法和每日筆記的設定">
-  <meta name="twitter:description" content="用 Obsidian 外掛 Templater 填入日期與標題：分清插入模板與建立每日筆記時執行的設定，以及變數未被代換時該檢查哪裡。以 Linux 版 Obsidian 1.13.7、Templater 2.25.1 測試，iOS 與同步等未驗證。">
+  <meta name="twitter:title" content="Obsidian Templater 教學｜手動執行與每日筆記">
+  <meta name="twitter:description" content="Obsidian 的 Templater 教學：初始設定、日期星期標題寫法、每日筆記與資料夾自動套用。附畫面說明語法殘留、標題變「未命名」等解法。">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-plugins-templater.png">
+  <link rel="icon" href="/favicon.ico">
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
   <link rel="canonical" href="https://simplememofast.com/zh-Hant/obsidian/plugins/templater/">
   <link rel="alternate" hreflang="ja" href="https://simplememofast.com/obsidian/plugins/templater/">
@@ -36,107 +37,17 @@
   <link rel="alternate" hreflang="ar" href="https://simplememofast.com/ar/obsidian/plugins/templater/">
   <link rel="alternate" hreflang="tr" href="https://simplememofast.com/tr/obsidian/plugins/templater/">
   <link rel="alternate" hreflang="x-default" href="https://simplememofast.com/obsidian/plugins/templater/">
-  <link rel="icon" href="/favicon.ico">
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
-  <link rel="manifest" href="/assets/favicon/site.webmanifest">
-  <style data-critical-css="style.min.css">
-:root{color-scheme:dark;--bg:#070b14;--bg-secondary:#0a1020;--surface:rgba(148,178,255,0.05);--surface-elevated:rgba(155,185,255,0.08);--surface-raised:#121a2e;--border:rgba(148,178,230,0.14);--border-highlight:rgba(82,160,255,0.42);--border-strong:rgba(82,160,255,0.65);--text:#f2f6ff;--text-secondary:#dde5f7;--text-muted:#b9c6e2;--text-subtle:#93a2c1;--accent:#4da3ff;--accent-bright:#7cc4ff;--accent-neon:#22d3ee;--accent-violet:#8b7cff;--accent-warm:#f5a623;--glow:rgba(56,140,255,0.25);--glow-strong:rgba(56,140,255,0.45);--glow-neon:rgba(34,211,238,0.28);--grad-brand:linear-gradient(135deg,#22d3ee 0%,#4da3ff 45%,#8b7cff 100%);--grad-brand-soft:linear-gradient(135deg,rgba(34,211,238,0.18),rgba(77,163,255,0.12),rgba(139,124,255,0.10));--grad-cta:linear-gradient(135deg,#0a84ff 0%,#3b9eff 55%,#7c6cff 100%);--grad-text:linear-gradient(180deg,#ffffff 0%,#c4d6f7 100%);--grad-border:linear-gradient(135deg,rgba(76,196,255,0.55) 0%,rgba(124,108,255,0.32) 50%,rgba(139,124,255,0.22) 100%);--radius-xs:8px;--radius-sm:12px;--radius-md:14px;--radius-lg:18px;--radius-xl:22px;--radius-2xl:28px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;--space-16:64px;--space-20:80px;--space-24:96px;--text-xs:0.75rem;--text-sm:0.875rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.25rem;--text-2xl:1.5rem;--text-3xl:2rem;--text-4xl:2.5rem;--text-display:clamp(2.5rem,8vw,4.5rem);--text-display-sm:clamp(2rem,6vw,3rem);--blur:16px;--blur-strong:28px;--shadow-soft:0 8px 28px rgba(0,0,0,0.35);--shadow-card:0 10px 30px -10px rgba(0,0,0,0.5),0 2px 8px rgba(0,0,0,0.3);--shadow-lift:0 20px 50px -16px rgba(0,0,0,0.6),0 0 36px rgba(56,140,255,0.14);--shadow-glow:0 0 40px var(--glow);--transition:0.25s cubic-bezier(0.4,0,0.2,1);--transition-slow:0.5s cubic-bezier(0.4,0,0.2,1);--ease-out:cubic-bezier(0.22,1,0.36,1)}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Regular-ext.woff2?v=3aa6705943') format('woff2');font-weight:400;font-style:normal;font-display:optional;unicode-range:U+3400-4DBF,U+4E00-4E12,U+4E14-4E21,U+4E23-4E29,U+4E2B-4E33,U+4E35-4E39,U+4E3B-4E47,U+4E49-4E4A,U+4E4C-4E4D,U+4E4F-4E5E,U+4E60-4E65,U+4E67-4E7D,U+4E7F-4E8D,U+4E8F-4EA6,U+4EA8-4EBF,U+4EC1-4EC4,U+4EC6-4ECD,U+4ECF-4EEB,U+4EED-4F39,U+4F3B-4F5F,U+4F61-4F85,U+4F87-5008,U+500A-5010,U+5012-50A7,U+50A9-50B2,U+50B4,U+50B6-50C4,U+50C6-5131,U+5133-5145,U+5147-5166,U+5168-5172,U+5174-51DF,U+51E1-51FA,U+51FC-5263,U+5265-529D,U+529F-52A0,U+52A2-52A7,U+52A9-52DE,U+52E0-5322,U+5324-5338,U+533A-5346,U+5348-5354,U+5356-5383,U+5385,U+5387-53D0,U+53D2-53D7,U+53D9-53E5,U+53E7-53E8,U+53EB-540D,U+540F-5416,U+5418-542E,U+5430-54E9,U+54EB-5505,U+5507-555E,U+5560-55AD,U+55AF-55CD,U+55CF-5641,U+5643-565A,U+565C-56FD,U+56FF-5715,U+5717-5739,U+573B-573F,U+5741-57F8,U+57FA-5903,U+5905-5906,U+5908-590C,U+590E-5938,U+593A-593D,U+593F-5946,U+5948-59BA,U+59BC-5A91,U+5A93-5B77,U+5B79-5B82,U+5B84-5BEA,U+5BEC-5BF7,U+5BF9-5BFE,U+5C00-5C06,U+5C09,U+5C0B-5C6B,U+5C6D-5DF1,U+5DF3-5E2D,U+5E2F-5E6A,U+5E6C-5E75,U+5E77-5E7B,U+5E7D,U+5E7F-5E80,U+5E82-5E93,U+5E95-5EAC,U+5EAE-5EFF,U+5F01-5F26,U+5F28-5F51,U+5F53-5F54,U+5F56-5F6A,U+5F6C-5F9D,U+5F9F-6061,U+6063-609E,U+60A0-60F0,U+60F2-6190,U+6192-61B1,U+61B3-61C1,U+61C3-6215,U+6217-6236,U+6239-62A3,U+62A5-62D2,U+62D4-6376,U+6378-6388,U+638A-642B,U+642D-64D3,U+64D5-6535,U+6537-65BB,U+65BD-65DF,U+65E1-65E5,U+65E7-65F5,U+65F7-662E,U+6630-6659,U+665B-6681,U+6683-66A1,U+66A3-66A5,U+66A7-66AA,U+66AC-6702,U+6704-672C,U+672E-6741,U+6743-6780,U+6782-67AE,U+67B0-67B5,U+67B7-6806,U+6808-6836,U+6838-6862,U+6864-68B0,U+68B2-699B,U+699D-69DA,U+69DC-6A22,U+6A24-6A4A,U+6A4C-6A93,U+6A95-6ABA,U+6ABC-6B3D,U+6B3F-6B64,U+6B67-6B77,U+6B79-6BCE,U+6BD0-6C87,U+6C89-6C91,U+6C93-6CBA,U+6CBC-6DE7,U+6DE9-6E06,U+6E08-6F6F,U+6F71-7074,U+7076-70C7,U+70C9-7205,U+7207-72BF,U+72C1-72D8,U+72DA-7335,U+7337-73AF,U+73B1-740F,U+7411-7519,U+751B-756A,U+756C-7575,U+7577-7655,U+7657-7728,U+772A-7739,U+773B-786D,U+786F-796C,U+796E-79BA,U+79BC-7AD8,U+7ADA-7B13,U+7B15-7B7D,U+7B7F,U+7B81-7C3E,U+7C40-7C63,U+7C65-7C7A,U+7C7C-7C91,U+7C93-7CFF,U+7D01-7D2E,U+7D30-7D54,U+7D56-7D92,U+7D94-7EA5,U+7EA8-7EAE,U+7EB0-7EBE,U+7EC0-7ECE,U+7ED0-7ED2,U+7ED4-7ED8,U+7EDA-7EDB,U+7EDE,U+7EE0-7EE9,U+7EEB-7F50,U+7F52-7F6F,U+7F71-800B,U+800D-8053,U+8055-80AE,U+80B0-8119,U+811B-816F,U+8171-8206,U+8208-8265,U+8267-83EE,U+83F0-8654,U+8656-865E,U+8660-88C1,U+88C3-88DC,U+88DE-88E0,U+88E2-8985,U+8987-89C0,U+89C2-89F7,U+89F9-8A09,U+8A0B-8A86,U+8A88-8A94,U+8A96-8A9F,U+8AA1-8AA9,U+8AAB-8AE5,U+8AE7-8B7F,U+8B81-8B89,U+8B8B-8B92,U+8B94-8BA8,U+8BAA-8BAD,U+8BAF,U+8BB1-8BBD,U+8BBF-8BC3,U+8BC5-8BDC,U+8BDE-8BEC,U+8BEE-8BF3,U+8BF5-8BFA,U+8BFC-8CF3,U+8CF5-8D1E,U+8D20-8D25,U+8D27-8D2C,U+8D2E-8D38,U+8D3A-8D55,U+8D57-8DDE,U+8DE0-8F14,U+8F16-8F37,U+8F39-8F48,U+8F4A-8F65,U+8F67-8F6B,U+8F6D-8F7A,U+8F7C,U+8F7E-8F92,U+8F94-8FA5,U+8FA7-8FBD,U+8FC0-8FC6,U+8FC8-8FD7,U+8FDA,U+8FDD-9008,U+900A-9011,U+9013-9018,U+901A-9037,U+9039-9041,U+9043-9056,U+9058-9079,U+907B-90A2,U+90A4-90AD,U+90AF-90C9,U+90CB-91CB,U+91CD-925A,U+925C-9303,U+9305-94C0,U+94C2-952D,U+952F-95E7,U+95E9-95ED,U+95EF-95F3,U+95F5-9643,U+9645-9684,U+9686-9689,U+968B-968F,U+9691-96A6,U+96A9-96B0,U+96B2-96C6,U+96C8-96DB,U+96DD-96F5,U+96F7-9731,U+9733-9747,U+9749-9801,U+9803-9878,U+987A-9897,U+9899-989C,U+989E-9909,U+990B-9A5E,U+9A60-9AA3,U+9AA5-9AC3,U+9AC5-9AD3,U+9AD5-9B05,U+9B07-9EBB,U+9EBD-9EDD,U+9EDF-9FFF}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Bold-ext.woff2?v=72fd181895') format('woff2');font-weight:500 800;font-style:normal;font-display:optional;unicode-range:U+3400-4DBF,U+4E00-4E12,U+4E14-4E21,U+4E23-4E29,U+4E2B-4E33,U+4E35-4E39,U+4E3B-4E47,U+4E49-4E4A,U+4E4C-4E4D,U+4E4F-4E5E,U+4E60-4E65,U+4E67-4E7D,U+4E7F-4E8D,U+4E8F-4EA6,U+4EA8-4EBF,U+4EC1-4EC4,U+4EC6-4ECD,U+4ECF-4EEB,U+4EED-4F39,U+4F3B-4F5F,U+4F61-4F85,U+4F87-5008,U+500A-5010,U+5012-50A7,U+50A9-50B2,U+50B4,U+50B6-50C4,U+50C6-5131,U+5133-5145,U+5147-5166,U+5168-5172,U+5174-51DF,U+51E1-51FA,U+51FC-5263,U+5265-529D,U+529F-52A0,U+52A2-52A7,U+52A9-52DE,U+52E0-5322,U+5324-5338,U+533A-5346,U+5348-5354,U+5356-5383,U+5385,U+5387-53D0,U+53D2-53D7,U+53D9-53E5,U+53E7-53E8,U+53EB-540D,U+540F-5416,U+5418-542E,U+5430-54E9,U+54EB-5505,U+5507-555E,U+5560-55AD,U+55AF-55CD,U+55CF-5641,U+5643-565A,U+565C-56FD,U+56FF-5715,U+5717-5739,U+573B-573F,U+5741-57F8,U+57FA-5903,U+5905-5906,U+5908-590C,U+590E-5938,U+593A-593D,U+593F-5946,U+5948-59BA,U+59BC-5A91,U+5A93-5B77,U+5B79-5B82,U+5B84-5BEA,U+5BEC-5BF7,U+5BF9-5BFE,U+5C00-5C06,U+5C09,U+5C0B-5C6B,U+5C6D-5DF1,U+5DF3-5E2D,U+5E2F-5E6A,U+5E6C-5E75,U+5E77-5E7B,U+5E7D,U+5E7F-5E80,U+5E82-5E93,U+5E95-5EAC,U+5EAE-5EFF,U+5F01-5F26,U+5F28-5F51,U+5F53-5F54,U+5F56-5F6A,U+5F6C-5F9D,U+5F9F-6061,U+6063-609E,U+60A0-60F0,U+60F2-6190,U+6192-61B1,U+61B3-61C1,U+61C3-6215,U+6217-6236,U+6239-62A3,U+62A5-62D2,U+62D4-6376,U+6378-6388,U+638A-642B,U+642D-64D3,U+64D5-6535,U+6537-65BB,U+65BD-65DF,U+65E1-65E5,U+65E7-65F5,U+65F7-662E,U+6630-6659,U+665B-6681,U+6683-66A1,U+66A3-66A5,U+66A7-66AA,U+66AC-6702,U+6704-672C,U+672E-6741,U+6743-6780,U+6782-67AE,U+67B0-67B5,U+67B7-6806,U+6808-6836,U+6838-6862,U+6864-68B0,U+68B2-699B,U+699D-69DA,U+69DC-6A22,U+6A24-6A4A,U+6A4C-6A93,U+6A95-6ABA,U+6ABC-6B3D,U+6B3F-6B64,U+6B67-6B77,U+6B79-6BCE,U+6BD0-6C87,U+6C89-6C91,U+6C93-6CBA,U+6CBC-6DE7,U+6DE9-6E06,U+6E08-6F6F,U+6F71-7074,U+7076-70C7,U+70C9-7205,U+7207-72BF,U+72C1-72D8,U+72DA-7335,U+7337-73AF,U+73B1-740F,U+7411-7519,U+751B-756A,U+756C-7575,U+7577-7655,U+7657-7728,U+772A-7739,U+773B-786D,U+786F-796C,U+796E-79BA,U+79BC-7AD8,U+7ADA-7B13,U+7B15-7B7D,U+7B7F,U+7B81-7C3E,U+7C40-7C63,U+7C65-7C7A,U+7C7C-7C91,U+7C93-7CFF,U+7D01-7D2E,U+7D30-7D54,U+7D56-7D92,U+7D94-7EA5,U+7EA8-7EAE,U+7EB0-7EBE,U+7EC0-7ECE,U+7ED0-7ED2,U+7ED4-7ED8,U+7EDA-7EDB,U+7EDE,U+7EE0-7EE9,U+7EEB-7F50,U+7F52-7F6F,U+7F71-800B,U+800D-8053,U+8055-80AE,U+80B0-8119,U+811B-816F,U+8171-8206,U+8208-8265,U+8267-83EE,U+83F0-8654,U+8656-865E,U+8660-88C1,U+88C3-88DC,U+88DE-88E0,U+88E2-8985,U+8987-89C0,U+89C2-89F7,U+89F9-8A09,U+8A0B-8A86,U+8A88-8A94,U+8A96-8A9F,U+8AA1-8AA9,U+8AAB-8AE5,U+8AE7-8B7F,U+8B81-8B89,U+8B8B-8B92,U+8B94-8BA8,U+8BAA-8BAD,U+8BAF,U+8BB1-8BBD,U+8BBF-8BC3,U+8BC5-8BDC,U+8BDE-8BEC,U+8BEE-8BF3,U+8BF5-8BFA,U+8BFC-8CF3,U+8CF5-8D1E,U+8D20-8D25,U+8D27-8D2C,U+8D2E-8D38,U+8D3A-8D55,U+8D57-8DDE,U+8DE0-8F14,U+8F16-8F37,U+8F39-8F48,U+8F4A-8F65,U+8F67-8F6B,U+8F6D-8F7A,U+8F7C,U+8F7E-8F92,U+8F94-8FA5,U+8FA7-8FBD,U+8FC0-8FC6,U+8FC8-8FD7,U+8FDA,U+8FDD-9008,U+900A-9011,U+9013-9018,U+901A-9037,U+9039-9041,U+9043-9056,U+9058-9079,U+907B-90A2,U+90A4-90AD,U+90AF-90C9,U+90CB-91CB,U+91CD-925A,U+925C-9303,U+9305-94C0,U+94C2-952D,U+952F-95E7,U+95E9-95ED,U+95EF-95F3,U+95F5-9643,U+9645-9684,U+9686-9689,U+968B-968F,U+9691-96A6,U+96A9-96B0,U+96B2-96C6,U+96C8-96DB,U+96DD-96F5,U+96F7-9731,U+9733-9747,U+9749-9801,U+9803-9878,U+987A-9897,U+9899-989C,U+989E-9909,U+990B-9A5E,U+9A60-9AA3,U+9AA5-9AC3,U+9AC5-9AD3,U+9AD5-9B05,U+9B07-9EBB,U+9EBD-9EDD,U+9EDF-9FFF}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Regular-delta.woff2?v=978e976ab9') format('woff2');font-weight:400;font-style:normal;font-display:optional;unicode-range:U+4E08,U+4E0E,U+4E26,U+4E57,U+4E73,U+4E8C,U+4FEE,U+5199,U+5217,U+5230,U+523B,U+529F,U+52DD,U+534A,U+5375,U+5378,U+53E3,U+53F0,U+53F3,U+542B,U+547D,U+54C1,U+56E0,U+56E3,U+56F2,U+56FA,U+570F,U+57CB,U+57DF,U+5897,U+58F0,U+592B,U+592E,U+5951,U+5B09,U+5B85,U+5BA4,U+5BB3,U+5BDD,U+5BE9,U+5C71,U+5E03,U+5E33,U+5EAB,U+5F79,U+5F80,U+5F8B,U+5F93,U+6052,U+611B,U+6253,U+627F,U+629C,U+62BC,U+62C5,U+6355,U+636E,U+63A1-63A2,U+63B2,U+640D,U+653E,U+65BD,U+65E7,U+6620,U+666E-666F,U+6674,U+673A,U+6761,U+679A,U+67A0,U+67FB,U+6821,U+682A,U+68DA,U+6975,U+697D,U+6A29,U+6B04,U+6B32,U+6B69,U+6BCD,U+6CC1,U+6CE2,U+6D17,U+6DFB,U+6E21,U+6E80,U+7167,U+7248,U+725B,U+72AC,U+7389,U+754C,U+756A,U+75C7,U+767B,U+76E3-76E4,U+76F8,U+771F,U+795E,U+79C1,U+7A0E,U+7A2E,U+7A7A,U+7AF6,U+7B49,U+7BC0,U+7BC4,U+7C21,U+7CBE,U+7D14,U+7D1A,U+7D61,U+7DCF,U+7E3E,U+7E41,U+7FA4,U+805E,U+80B2,U+80CC,U+81F4,U+822C,U+8377,U+8535,U+88C5,U+88CF,U+88FD,U+89E6,U+8A55,U+8A5E,U+8A70,U+8AB0,U+8CAF,U+8CFC,U+8D70,U+8D85,U+8DB3,U+8DEF,U+8EAB,U+8FD1,U+9006,U+9053-9054,U+907F,U+9580,U+964D,U+969C,U+9759,U+97F3,U+9818,U+9996,U+99C5,U+99D0}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Bold-delta.woff2?v=4548bd5607') format('woff2');font-weight:500 800;font-style:normal;font-display:optional;unicode-range:U+4E08,U+4E0E,U+4E26,U+4E57,U+4E73,U+4E8C,U+4FEE,U+5199,U+5217,U+5230,U+523B,U+529F,U+52DD,U+534A,U+5375,U+5378,U+53E3,U+53F0,U+53F3,U+542B,U+547D,U+54C1,U+56E0,U+56E3,U+56F2,U+56FA,U+570F,U+57CB,U+57DF,U+5897,U+58F0,U+592B,U+592E,U+5951,U+5B09,U+5B85,U+5BA4,U+5BB3,U+5BDD,U+5BE9,U+5C71,U+5E03,U+5E33,U+5EAB,U+5F79,U+5F80,U+5F8B,U+5F93,U+6052,U+611B,U+6253,U+627F,U+629C,U+62BC,U+62C5,U+6355,U+636E,U+63A1-63A2,U+63B2,U+640D,U+653E,U+65BD,U+65E7,U+6620,U+666E-666F,U+6674,U+673A,U+6761,U+679A,U+67A0,U+67FB,U+6821,U+682A,U+68DA,U+6975,U+697D,U+6A29,U+6B04,U+6B32,U+6B69,U+6BCD,U+6CC1,U+6CE2,U+6D17,U+6DFB,U+6E21,U+6E80,U+7167,U+7248,U+725B,U+72AC,U+7389,U+754C,U+756A,U+75C7,U+767B,U+76E3-76E4,U+76F8,U+771F,U+795E,U+79C1,U+7A0E,U+7A2E,U+7A7A,U+7AF6,U+7B49,U+7BC0,U+7BC4,U+7C21,U+7CBE,U+7D14,U+7D1A,U+7D61,U+7DCF,U+7E3E,U+7E41,U+7FA4,U+805E,U+80B2,U+80CC,U+81F4,U+822C,U+8377,U+8535,U+88C5,U+88CF,U+88FD,U+89E6,U+8A55,U+8A5E,U+8A70,U+8AB0,U+8CAF,U+8CFC,U+8D70,U+8D85,U+8DB3,U+8DEF,U+8EAB,U+8FD1,U+9006,U+9053-9054,U+907F,U+9580,U+964D,U+969C,U+9759,U+97F3,U+9818,U+9996,U+99C5,U+99D0}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Regular-subset.woff2?v=a4c50a515e') format('woff2');font-weight:400;font-style:normal;font-display:optional}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Bold-subset.woff2?v=7c9688959a') format('woff2');font-weight:500 800;font-style:normal;font-display:optional}
-@font-face{font-family:'Noto Sans JP Fallback';src:local('Hiragino Sans'),local('Hiragino Kaku Gothic ProN'),local('sans-serif');size-adjust:100%;ascent-override:105%;descent-override:25%;line-gap-override:0%}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{font-size:16px;scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}
-*,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important}
-}
-body{font-family:'Noto Sans JP','Noto Sans JP Fallback',-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI','Hiragino Sans','Hiragino Kaku Gothic ProN',sans-serif;background:var(--bg);color:var(--text);font-weight:400;line-height:1.75;word-break:normal;word-break:auto-phrase;line-break:strict;overflow-wrap:break-word;-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto;font-feature-settings:"kern","liga","calt","ss01","palt";text-rendering:optimizeLegibility;min-height:100vh;overflow-x:hidden}
-h1,h2,h3,h4{word-break:normal;word-break:auto-phrase;overflow-wrap:break-word;text-wrap:balance}
-p,li,dd,dt,td,th,figcaption,summary,blockquote{text-wrap:pretty}
-body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 55% 45% at 18% 8%,rgba(40,120,255,0.16) 0%,transparent 55%),radial-gradient(ellipse 45% 40% at 82% 18%,rgba(124,108,255,0.13) 0%,transparent 55%),radial-gradient(ellipse 65% 50% at 48% 55%,rgba(34,211,238,0.05) 0%,transparent 55%),radial-gradient(ellipse 55% 40% at 25% 92%,rgba(60,90,220,0.10) 0%,transparent 55%);z-index:-2;pointer-events:none}
-body::after{content:'';position:fixed;inset:0;background-image:radial-gradient(rgba(170,200,255,0.07) 1px,transparent 1px);background-size:22px 22px;z-index:-1;pointer-events:none;mask-image:radial-gradient(ellipse 80% 60% at 50% 20%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 20%,#000 30%,transparent 80%)}
-:focus-visible{outline:2px solid var(--accent-bright);outline-offset:3px}
-@keyframes fadeInUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes scaleIn{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:scale(1)}}
-@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.container{width:100%;max-width:480px;margin:0 auto;padding:0 20px}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.6;transform:scale(0.85)}}
-@keyframes ctaHalo{0%,100%{box-shadow:0 0 22px rgba(56,140,255,0.30),0 0 0 0 rgba(56,140,255,0.0)}50%{box-shadow:0 0 40px rgba(56,140,255,0.55),0 0 70px rgba(124,108,255,0.22)}}
-section{padding:64px 0}
-.page-content{padding:45px 0 65px}
-@media (min-width:768px){.container{max-width:700px;padding:0 40px}
-section{padding:70px 0}
-}
-@media (min-width:1024px){.container{max-width:900px}
-section{padding:90px 0}
-}
-@media (min-width:1280px){.container{max-width:1000px}
-}
-.global-nav{background:rgba(7,11,20,0.78) !important;border-bottom:1px solid rgba(148,178,230,0.10) !important}
-.global-nav__logo{color:var(--text) !important}
-.global-nav__logo span{white-space:nowrap}
-@media (max-width:480px){.global-nav__logo{font-size:0.82rem !important}
-}
-@media (max-width:400px){.global-nav__logo{font-size:0.78rem !important}
-.global-nav__inner{padding:0 1rem !important}
-}
-.global-nav__logo img{box-shadow:0 0 0 1px rgba(148,178,230,0.18),0 2px 12px rgba(56,140,255,0.25) !important}
-.global-nav__links a{color:rgba(226,236,255,0.72) !important}
-.global-nav__links a:hover{color:#fff !important;background:rgba(148,178,255,0.07) !important}
-.global-nav__links a::after{background:var(--grad-brand) !important}
-.global-nav__hamburger{color:var(--text) !important}
-.global-nav__cta{background:var(--grad-cta) !important;color:#fff !important;box-shadow:0 1px 0 rgba(255,255,255,0.22) inset,0 6px 20px -4px rgba(40,120,255,0.55),0 2px 8px rgba(0,0,0,0.4) !important}
-.global-nav__cta:hover{box-shadow:0 1px 0 rgba(255,255,255,0.28) inset,0 10px 28px -4px rgba(40,120,255,0.7),0 4px 12px rgba(0,0,0,0.45) !important}
-[style*="rgba(15,20,30"],[style*="rgba(15,20,30"]{background:var(--surface) !important;color:var(--text-secondary) !important}
-::selection{background:rgba(77,163,255,0.35);color:#fff}
-p,li,dd,dt,td,th,blockquote,figcaption,.hero__subtitle,.entity-definition__text,.step__description,.feature-card__description,.faq-item__answer p,.faq-answer,.faq-answer p,.faq-summary,.page-content__body,.page-content__body p,.page-content__body li,.pricing-notes,.pricing-card__name,.pricing-card__limit,.footer__link,.footer__copyright,.lang-toggle__btn,.contact-info__label,.faq-preview .faq-summary,.faq-preview .faq-answer,.lp-hero__sub,.lp-hero__note,.reason-card__desc,.cta-box__desc,.tldr p,.spec-list,.spec-list dd,.compare-table th,.compare-table td,.lp-section__lead{font-weight:400;text-shadow:none}
-strong,b{font-weight:700;text-shadow:none}
-@keyframes heroRise{from{transform:translateY(28px)}to{transform:translateY(0)}}
-.nav-cta-mobile{display:none}
-@media (max-width:768px){.global-nav__cta{display:none!important}
-}
-body{overflow-wrap:break-word}
-@media (max-width:1099px){.global-nav__links:not(.open){display:none!important}
-.global-nav__hamburger{display:block!important}
-}
-.global-nav__logo{min-width:0;flex-shrink:1}
-.global-nav__logo>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:359px){.global-nav__logo{font-size:0!important;gap:0!important}
-.global-nav__logo img{width:28px;height:28px}
-}
-body{overflow-x:clip}
-</style>
-<link rel="stylesheet" href="/assets/css/style.min.css?v=aa4747a0f6" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/style.min.css?v=aa4747a0f6"></noscript>
-  <style>
-    .global-nav{position:sticky;top:0;z-index:1000;background:rgba(10,12,18,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(100,160,220,.1)}
-    .global-nav__inner{max-width:1200px;margin:auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px}
-    .global-nav__logo{display:flex;align-items:center;min-height:48px;gap:.5rem;text-decoration:none;color:#fff;font-weight:700}
-    .global-nav__logo img{border-radius:8px}.global-nav__links{display:flex;gap:.25rem;list-style:none;margin:0;padding:0}.global-nav__links a{color:rgba(255,255,255,.7);text-decoration:none;padding:.7rem;min-height:48px;display:inline-flex;align-items:center}.global-nav__cta{background:linear-gradient(135deg,#007aff,#5856d6);color:#fff!important;text-decoration:none;font-weight:700;padding:.55rem 1rem;border-radius:20px}.global-nav__hamburger{display:none}
-    .lp-hero{text-align:center;padding:4rem 0 3rem}.lp-hero__label{display:inline-block;font-size:.875rem;font-weight:700;color:var(--accent-bright);background:rgba(100,180,255,.08);border:1px solid rgba(100,180,255,.15);border-radius:20px;padding:.35rem 1rem;margin-bottom:1.5rem}.lp-hero__title{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.35;margin-bottom:1rem}.lp-hero__sub{font-size:1.02rem;color:var(--text-secondary);line-height:1.9;max-width:42rem;margin:0 auto 2rem}
-    .lp-section{padding:3rem 0}.lp-section__title{font-size:1.4rem;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}.lp-section__lead{color:var(--text-secondary);line-height:1.9;max-width:46rem}.tip-box{background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin:1rem 0;line-height:1.9}
-    .rt-table{width:100%;border-collapse:collapse;margin:1.25rem 0 2rem;font-size:.925rem}.rt-table th,.rt-table td{padding:.8rem .9rem;border:1px solid var(--border);text-align:left;line-height:1.75;vertical-align:top}.rt-table th{background:rgba(100,180,255,.06)}.rt-table tbody th{width:25%}
-    .steps-list{list-style:none;counter-reset:step;padding:0}.steps-list li{counter-increment:step;position:relative;padding:1.1rem 1.1rem 1.1rem 3.5rem;margin:.75rem 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);line-height:1.85}.steps-list li:before{content:counter(step);position:absolute;left:1rem;top:1.15rem;width:1.8rem;height:1.8rem;border-radius:50%;background:rgba(34,211,238,.12);color:#4fdcf0;display:flex;align-items:center;justify-content:center;font-weight:700}
-    .shot{margin:1.5rem 0 2rem}.shot img{width:100%;height:auto;border:1px solid var(--border);border-radius:var(--radius-sm);display:block}.shot figcaption{font-size:.85rem;color:var(--text-muted);line-height:1.7;margin-top:.6rem}.faq-item{border-bottom:1px solid var(--border)}.faq-summary{padding:1rem 0;font-weight:700;cursor:pointer}.faq-answer{padding:0 0 1rem;color:var(--text-secondary);line-height:1.9}.internal-links{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.5rem 0}.internal-links a{color:var(--accent-bright);text-decoration:none;padding:.55rem .9rem;border:1px solid rgba(100,180,255,.22);border-radius:8px;min-height:48px;display:inline-flex;align-items:center}
-    @media(max-width:700px){.lp-hero__sub{text-align:left}.global-nav__links,.global-nav__cta{display:none}.rt-table,.rt-table tbody,.rt-table tr,.rt-table td,.rt-table tbody th{display:block;width:auto}.rt-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.rt-table tr{border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:.75rem;padding:.25rem 0}.rt-table tbody th,.rt-table td{border:0;padding:.5rem 1rem}.rt-table td:before{content:attr(data-label);display:block;font-size:.7rem;font-weight:700;color:var(--text-muted)}}
-  </style>
-<style>.template-code{white-space:pre-wrap;overflow-wrap:anywhere;padding:1.2rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;line-height:1.8}.template-toc{display:flex;flex-wrap:wrap;gap:.8rem;margin:1rem 0}.lp-section p,.lp-section li{line-height:1.9}.lp-section ul,.lp-section ol{padding-left:1.5rem}.template-note{color:var(--text-secondary);font-size:.9rem}</style>
-<style>.lp-section code,.tip-box code,.faq-answer{overflow-wrap:anywhere}.template-code{max-width:100%;min-width:0;font-size:.9rem}.template-toc a{min-height:44px;display:inline-flex;align-items:center}.template-results{display:grid;gap:1rem}.template-results>div{min-width:0}.source-list a{overflow-wrap:anywhere}@media(min-width:701px){.template-results{grid-template-columns:1fr 1fr}}</style>
-<script type="application/ld+json">{
+  <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
   "@id": "https://simplememofast.com/zh-Hant/obsidian/plugins/templater/#article",
-  "inLanguage": "zh-Hant",
-  "headline": "Templater的使用方法 — 執行方法和每日筆記的設定",
-  "description": "用 Obsidian 外掛 Templater 填入日期與標題：分清插入模板與建立每日筆記時執行的設定，以及變數未被代換時該檢查哪裡。以 Linux 版 Obsidian 1.13.7、Templater 2.25.1 測試，iOS 與同步等未驗證。",
   "url": "https://simplememofast.com/zh-Hant/obsidian/plugins/templater/",
+  "mainEntityOfPage": "https://simplememofast.com/zh-Hant/obsidian/plugins/templater/",
+  "inLanguage": "zh-Hant",
+  "headline": "Obsidian Templater 教學｜手動執行與每日筆記",
+  "description": "Obsidian 的 Templater 教學：初始設定、日期星期標題寫法、每日筆記與資料夾自動套用。附畫面說明語法殘留、標題變「未命名」等解法。",
   "datePublished": "2026-09-30",
-  "dateModified": "2026-09-30",
+  "dateModified": "2026-12-23",
   "author": {
     "@type": "Person",
     "name": "SimpleMemo Developer",
@@ -144,16 +55,12 @@ body{overflow-x:clip}
   },
   "publisher": {
     "@type": "Organization",
-    "name": "SimpleMemo",
-    "url": "https://simplememofast.com/"
+    "@id": "https://simplememofast.com/#organization",
+    "name": "SimpleMemo"
   },
-  "image": "https://simplememofast.com/assets/img/og/obsidian-plugins-templater.png",
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://simplememofast.com/zh-Hant/obsidian/plugins/templater/"
-  }
+  "image": "https://simplememofast.com/assets/img/og/obsidian-plugins-templater.png"
 }</script>
-<script type="application/ld+json">{
+  <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
@@ -172,7 +79,7 @@ body{overflow-x:clip}
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "外掛入門",
+      "name": "外掛",
       "item": "https://simplememofast.com/zh-Hant/obsidian/plugins/"
     },
     {
@@ -183,7 +90,7 @@ body{overflow-x:clip}
     }
   ]
 }</script>
-<script type="application/ld+json">{
+  <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "@id": "https://simplememofast.com/zh-Hant/obsidian/plugins/templater/#faq",
@@ -191,38 +98,57 @@ body{overflow-x:clip}
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "儲存Templater的模板會自動執行嗎？",
+      "name": "可以和內建模板的 {{date}} 混用嗎？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "並不是僅僅儲存就能自動應用於所有筆記本。 將儲存的模板放入現在的筆記中時，使用“Templater: Open insert template modal”。 建立新檔案時的處理是“Trigger Templater on new file creation”的另一個設定。"
+        "text": "每日筆記的模板可以混用：內建功能先換掉 {{date}}，接著 Templater 換掉 <% %>。用 Templater 命令插入的模板，{{date}} 會原樣留下，所以只用 <% %> 寫。"
       }
     },
     {
       "@type": "Question",
-      "name": "每日筆記也需要Folder templates嗎？",
+      "name": "可以用 1 個按鍵插入模板嗎？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "在這次確認中，在core Daily notes中指定了Templates/Daily.md，Templater的Trigger是ON，Template matching mode是None，新的日期筆記中的命令展開了。 None是不自動分配模板的設定，但是會處理新正文中已有的Templater命令。"
+        "text": "可以。在 Templater 設定的 Template hotkeys 加入模板，就會多出像「Templater: Insert 會議記錄」的命令。再到設定的「快速鍵」為它指定按鍵。"
       }
     },
     {
       "@type": "Question",
-      "name": "開啟Trigger的話，現有的每日筆記本也能修好嗎？",
+      "name": "按 Alt+E 沒有任何反應",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "這次，在OFF製作的筆記ON後用Daily notes的命令重新開啟，儲存的內容也沒有改變。 在包含未展開命令的同一筆記中，可以用“Templater: Replace templates in the active file”展開。 這是這次設定的結果，啟動時開啟Daily note的設定和一次性處理沒有驗證。"
+        "text": "2026年10月的 2.26.0 版起，移除了 Windows 和 Linux 上原本預設的按鍵。到設定的「快速鍵」搜尋「insert template」，指定想用的按鍵。"
       }
     },
     {
       "@type": "Question",
-      "name": "iPhone也可以使用同樣的步驟嗎？",
+      "name": "iPhone 和 Android 也能用嗎？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Templater 2.25.1的官方manifest不是桌面專用的設定，但這次的實際操作確認只有Linux版Obsidian 1.13.7。 iPhone的畫面和模板展開、終端間同步、SimpleMemo的輸入沒有驗證。 在Trigger的設定畫面上，也顯示著每個終端的啟用設定。"
+        "text": "它不是僅限電腦版的外掛，手機版 Obsidian 也能安裝。自動設定是各裝置分別儲存的，手機上也要開啟。"
       }
     }
   ]
 }</script>
+  <style data-critical-css="safety-net.css">
+body {
+  overflow-x: clip;
+  overflow-wrap: break-word;   /* 折り返せない語（URL・英語の専門語）を箱から出さない */
+}
+.nav-cta-mobile { display: none; }
+@media (max-width: 768px){.global-nav__cta { display: none !important; }
+}
+@media (max-width: 1099px){.global-nav__links:not(.open) { display: none !important; }
+.global-nav__hamburger { display: block !important; }
+}
+.global-nav,
+.global-nav__inner {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.global-nav__logo { min-width: 0; flex-shrink: 1; }
+</style>
+<link rel="stylesheet" href="/assets/css/safety-net.css?v=b380c7e070" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/safety-net.css?v=b380c7e070"></noscript>
 <style data-critical-css="capture-editorial.css">
 body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5fd;--border-highlight:rgba(167,139,250,.5);--text:#e9e9f1;--text-secondary:#b5b5c7;--text-muted:#aaa7bd;--surface:#0d0e14;--border:rgba(255,255,255,.14);background:#07070b;color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;font-feature-settings:"palt" 0}
 .capture-editorial main,.capture-home main{--ce-line:rgba(255,255,255,.14);--ce-panel:#0d0e14;--ce-soft:#aaa7bd;--ce-purple:#c4b5fd;--ce-green:#7be2bd}
@@ -243,7 +169,8 @@ body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5f
 .capture-editorial main :is(.lp-section p,.lp-section__lead,.article-body p,.article-body li){font-size:17px;line-height:1.95;color:#c4c4d1;overflow-wrap:anywhere}
 .capture-editorial main :is(.lp-section p,.article-body p){margin:16px 0}
 .capture-editorial main :is(.lp-section strong,.article-body strong){color:#efe9f8}
-.capture-editorial main :is(.tip-box,.callout,.limitation-box){background:#191320;border:1px solid #59426f;border-left:3px solid #b08ade;border-radius:0 15px 15px 0;padding:22px;line-height:1.9;color:#d9cde8}
+.capture-editorial main :is(.lp-section ul,.lp-section ol){padding-left:1.5rem;line-height:1.9}
+.capture-editorial main :is(.lp-section li,.article-body li){margin:.55rem 0}
 .capture-editorial main code{overflow-wrap:anywhere;color:#d8c1f7}
 .capture-editorial main :is(img,video,svg){max-width:100%}
 @media(max-width:800px){.capture-editorial main>.container{padding:0 20px}
@@ -251,7 +178,6 @@ body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5f
 .capture-editorial main :is(.lp-hero__title,.page-content__title){font-size:clamp(29px,8.5vw,40px);line-height:1.24;margin-bottom:24px}
 .capture-editorial main .lp-section{padding:32px 0!important}
 .capture-editorial main :is(.lp-section p,.lp-section__lead,.article-body p,.article-body li){font-size:16px;line-height:1.9}
-.capture-editorial main :is(.tip-box,.callout,.limitation-box){padding:18px}
 }
 @media(prefers-reduced-motion:reduce){.capture-editorial main *,.capture-home main *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
@@ -285,16 +211,14 @@ body.capture-editorial::after,body.capture-home::after{opacity:.45}
 }
 .capture-full .ce-chapter__body { min-width:0; }
 .capture-full .ce-chapter__body>:first-child { margin-top:0!important; }
-.capture-full .ce-chapter__body>:last-child { margin-bottom:0!important; }
+.capture-editorial.capture-full main .ce-chapter--wide { grid-template-columns:minmax(0,1fr);gap:36px; }
+.capture-full .ce-chapter--wide .ce-chapter__head { max-width:820px; }
 .capture-editorial.capture-full main :is(.ce-chapter__body p,.ce-chapter__body li,.ce-lede) { font-size:17px;line-height:1.95;color:var(--reading-muted); }
 .capture-full .ce-chapter__body>p { max-width:780px; }
-.capture-full .ce-chapter__body a:not(.app-store-badge) { color:var(--reading-accent);text-decoration:underline;text-underline-offset:.25em; }
-.capture-editorial.capture-full main :is(.callout,.tip-box,.tldr,.limitation-box,.disclosure) {
-  padding:28px 32px;border:1px solid var(--reading-line);border-left:3px solid #a78bfa;border-radius:0 20px 20px 0;
-  background:linear-gradient(120deg,rgba(139,92,246,.08),transparent),var(--reading-panel);font-size:16px;line-height:1.95;color:var(--reading-muted);
-}
-@media(min-width:1100px){.capture-full .ce-chapter:not(.ce-chapter--wide)>.ce-chapter__head { position:sticky;top:110px; }
-}
+.capture-full .ce-chapter__body>ul,.capture-full .ce-chapter__body>ol { margin:24px 0;padding-left:1.5em; }
+.capture-full .ce-chapter__body li::marker { color:var(--reading-accent); }
+.capture-full main .cta-qr { margin:24px 0 0;justify-content:flex-start;text-align:left; }
+.capture-full main .cta-qr small { color:var(--reading-muted);font-size:12px; }
 @media(max-width:1099px){.capture-editorial.capture-full main .ce-chapter { grid-template-columns:minmax(0,1fr);gap:28px; }
 .capture-full .ce-chapter__head { max-width:780px; }
 }
@@ -302,7 +226,6 @@ body.capture-editorial::after,body.capture-home::after{opacity:.45}
 .capture-editorial.capture-full main .ce-chapter__head h2 { font-size:28px;line-height:1.45; }
 .capture-full main .ce-chapter__head h2[data-ce-number]::before { margin-bottom:18px;padding-bottom:12px;font-size:12px; }
 .capture-editorial.capture-full main :is(.ce-chapter__body p,.ce-chapter__body li) { font-size:16px;line-height:1.95; }
-.capture-editorial.capture-full main :is(.tip-box,.callout,.tldr,.limitation-box,.disclosure) { padding:24px;font-size:15px; }
 }
 @media(prefers-reduced-motion:reduce){.capture-full main * { scroll-behavior:auto!important; }
 }
@@ -356,10 +279,15 @@ body.site-designed {
 .site-reading main .ce-chapter { gap:64px;padding:64px 0!important;margin:0!important; }
 .site-reading main .ce-chapter__head h2 { text-align:start;font-weight:800; }
 .site-reading main .ce-chapter__body { min-width:0; }
-.site-reading main :is(.tip-card,.reason-card,.app-card,.scenario-box,.scenario-block,.comparison-card,.info-card,.use-case-card,.flow-card,.trouble-item,.answer-block,.callout,.tldr,.disclosure,.limitation-box,.note-box,.warning-box,.tip-box) { padding:28px 30px;border:1px solid var(--reading-line);border-radius:18px;background:var(--reading-panel);box-shadow:none;color:var(--reading-muted); }
-.site-reading main :is(.callout,.tldr,.disclosure,.answer-block,.limitation-box,.tip-box,.warning-box) { border-inline-start:3px solid #a78bfa;line-height:1.95; }
-.site-reading main :is(figure,.shot) { max-width:100%;margin:32px 0; }
-.site-reading main :is(figure,.shot) img { display:block;max-width:100%;height:auto;margin-inline:auto; }
+.site-reading main .sd-table { max-width:100%;overflow:auto;overscroll-behavior-inline:contain;margin:32px 0;border:1px solid var(--reading-line);border-radius:16px;background:var(--reading-panel); }
+.site-reading main .sd-table table { display:table;min-width:640px;width:100%;margin:0!important;border-collapse:separate;border-spacing:0;font-size:15px;line-height:1.8;table-layout:auto; }
+.site-reading main .sd-table :is(th,td) { display:table-cell;padding:20px 24px;white-space:normal;word-break:normal;text-align:start;vertical-align:top;border:0;border-bottom:1px solid var(--reading-line);color:var(--reading-muted);background:transparent; }
+.site-reading main .sd-table th { background:#1a1522;color:#eadff6;font-weight:650; }
+.site-reading main .sd-table thead { display:table-header-group;position:static;width:auto;height:auto;clip:auto;clip-path:none;overflow:visible; }
+.site-reading main .sd-table tbody { display:table-row-group; }
+.site-reading main .sd-table tr { display:table-row; }
+.site-reading main .sd-table td::before { display:none; }
+.site-reading main .sd-table tr:last-child>* { border-bottom:0; }
 @media(max-width:1099px){.site-reading main .sd-hero { gap:40px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); }
 .site-reading main .ce-chapter { gap:28px; }
 }
@@ -373,7 +301,7 @@ body.site-designed {
 .site-reading main :is(p,li) { font-size:16px;line-height:1.95; }
 .site-reading main .ce-chapter { padding:44px 0!important; }
 .site-reading main .ce-chapter__head h2 { font-size:27px;line-height:1.5; }
-.site-reading main :is(.tip-card,.reason-card,.app-card,.scenario-box,.scenario-block,.comparison-card,.info-card,.use-case-card,.flow-card,.trouble-item,.answer-block,.callout,.tldr,.disclosure,.limitation-box,.note-box,.warning-box,.tip-box,.hub-card,.tool-card,.guide-card,.article-card) { padding:24px 20px;border-radius:14px; }
+.site-reading main .sd-table :is(th,td) { padding:16px 18px; }
 }
 @media(prefers-reduced-motion:reduce){.site-designed { scroll-behavior:auto; }
 .site-reading main * { animation:none!important;transition:none!important; }
@@ -384,68 +312,33 @@ body.site-designed {
 .site-reading main .sd-hero,.site-reading main .ce-chapter { display:block!important; }
 .site-reading main .ce-chapter__head { position:static!important; }
 .site-reading main .sd-hero-index { display:none!important; }
+.site-reading main .sd-table { overflow:visible!important; }
+.site-reading main .sd-table table { min-width:0!important;table-layout:fixed; }
+.site-reading main .sd-table :is(td,th) { font-size:10pt;padding:8px; }
 }
 .site-reading main :not(pre)>code { background:#a78bfa12;color:#ddc4fa;border:1px solid #a78bfa24;border-radius:5px;padding:.1em .3em;font-size:.9em; }
 body.site-designed { --bg:#08070c;--panel:#100f17;--muted:#b7adbf; }
-.site-reading main figure { background:var(--reading-panel);border-color:var(--reading-line); }
 </style>
 <link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b"></noscript>
-<style data-critical-css="capture-eighth.css">
-body.capture-eighth { --ce8-line:#ffffff26;--ce8-soft:#bcb5cb;--ce8-accent:#d4bbfc; }
-body.capture-eighth.capture-full main .sd-hero { gap:48px;align-items:center;padding-block:56px 48px; }
-body.capture-eighth.capture-full main .sd-hero h1 { font-size:clamp(34px,3.7vw,56px);line-height:1.4;letter-spacing:-.045em;text-wrap:balance; }
-body.capture-eighth.capture-full main .sd-hero :is(.lp-hero__sub,.intro) { font-size:17px;line-height:1.95;max-width:36em; }
-body.capture-eighth.capture-full main .sd-hero .article-meta { color:var(--ce8-soft);font-size:13px;line-height:1.9;margin-top:24px; }
-body.capture-eighth.capture-full main .sd-hero .lp-hero__label { border:0;border-radius:0;background:none;padding:0;color:var(--ce8-accent);font-size:13px;letter-spacing:.08em; }
-body.capture-eighth.capture-full main .ce8-hero-media { grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); }
-body.capture-eighth.capture-full main .ce8-preview { margin:0;min-width:0;padding:10px;border:1px solid #a78bfa40;border-radius:18px;background:linear-gradient(145deg,#252130,#0d0d13);box-shadow:0 32px 80px #0007; }
-body.capture-eighth.capture-full main .ce8-preview-bar { display:flex;gap:5px;align-items:center;height:22px;padding:0 4px 10px; }
-body.capture-eighth.capture-full main .ce8-preview-bar i { width:5px;height:5px;border-radius:50%;background:#a397b5; }
-body.capture-eighth.capture-full main .ce8-preview img { display:block;width:100%;height:auto;max-height:none;aspect-ratio:4/3;object-fit:contain;border:0;border-radius:8px;background:#17151c;margin:0; }
-body.capture-eighth.capture-full main .ce8-hero-media .sd-hero-index { grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;align-self:stretch;margin-top:12px;padding:22px 0 0;border-top:1px solid var(--ce8-line); }
-body.capture-eighth.capture-full main .ce8-hero-media .sd-hero-index>p { grid-column:1/-1;margin:0 0 12px; }
-body.capture-eighth.capture-full main .sd-hero-index>a { gap:16px;padding:20px 0;border-bottom:1px solid var(--ce8-line);font-size:15px;line-height:1.75; }
-body.capture-eighth.capture-full main .sd-hero-index>a>span:first-child { font:500 13px/1.8 ui-monospace,monospace;color:var(--ce8-accent); }
-body.capture-eighth.capture-full main .sd-hero-index>a>span:last-child { color:var(--ce8-accent); }
-body.capture-eighth.capture-full main .sd-hero-index>a:hover { color:#fff;border-bottom-color:#c5a4f4; }
-body.capture-eighth.capture-full main .ce-chapter { grid-template-columns:minmax(0,.32fr) minmax(0,1fr);gap:56px;padding-block:64px; }
-body.capture-eighth.capture-full main .ce-chapter__head { position:sticky;top:124px;align-self:start; }
-body.capture-eighth.capture-full main .ce-chapter__head h2 { font-size:24px;line-height:1.65;text-wrap:balance; }
-body.capture-eighth.capture-full main .ce-chapter__body { min-width:0; }
-body.capture-eighth.capture-full main :is(.capture-note,.template-note,.source-note,.scope-note,.guide-note,.tip-box) { margin:28px 0;padding:22px 26px;border:1px solid #bfa1e333;border-inline-start:3px solid #a88ac8;border-radius:0 12px 12px 0;background:#15111e;color:#ccc1d8;font-size:15px;line-height:1.95; }
-body.capture-eighth.capture-full main :is(.capture-note,.template-note,.source-note,.scope-note,.guide-note,.tip-box)>:first-child { margin-top:0; }
-body.capture-eighth.capture-full main :is(.capture-note,.template-note,.source-note,.scope-note,.guide-note,.tip-box)>:last-child { margin-bottom:0; }
-body.capture-eighth.capture-full main :is(.capture-toc,.template-toc,.toc,.community-toc) { margin:28px 0;padding:24px 28px;border:1px solid var(--ce8-line);border-radius:16px;background:#100e17;font-size:15px;line-height:1.8; }
-body.capture-eighth.capture-full main :is(.capture-toc,.template-toc,.toc,.community-toc) a { display:inline-block;padding-block:7px; }
-body.capture-eighth.capture-full main :is(a,button,summary,pre):focus-visible { outline:3px solid #e9ccff;outline-offset:5px; }
-@media(min-width:1400px){body.capture-eighth.capture-full main :is(.container,.community-body) { max-width:1280px; }
-}
-@media(max-width:1000px){body.capture-eighth.capture-full main .ce-chapter { grid-template-columns:minmax(0,1fr);gap:24px; }
-body.capture-eighth.capture-full main .ce-chapter__head { position:static; }
-body.capture-eighth.capture-full main .ce-chapter__head h2 { max-width:32em; }
-body.capture-eighth.capture-full main .sd-hero { gap:32px; }
-}
-@media(max-width:767px){body.capture-eighth.capture-full main .sd-hero { grid-template-columns:minmax(0,1fr);padding-block:24px 40px;gap:28px; }
-body.capture-eighth.capture-full main .sd-hero h1 { font-size:34px;line-height:1.45;letter-spacing:-.04em; }
-body.capture-eighth.capture-full main .sd-hero :is(.lp-hero__sub,.intro) { font-size:16px;line-height:1.9; }
-body.capture-eighth.capture-full main .ce8-hero-media .sd-hero-index { grid-template-columns:minmax(0,1fr);margin:0;padding-top:20px; }
-body.capture-eighth.capture-full main .sd-hero-index>a { padding:15px 0; }
-body.capture-eighth.capture-full main .ce8-preview { padding:8px;border-radius:14px; }
-body.capture-eighth.capture-full main .ce8-preview img { aspect-ratio:auto;aspect-ratio:revert-layer; }
-body.capture-eighth.capture-full main .ce-chapter { padding-block:40px;gap:24px; }
-body.capture-eighth.capture-full main .ce-chapter__head h2 { font-size:25px;line-height:1.65; }
-body.capture-eighth.capture-full main :is(.capture-note,.template-note,.source-note,.scope-note,.guide-note,.tip-box,.capture-toc,.template-toc,.toc,.community-toc) { padding:20px; }
-}
-@media(prefers-reduced-motion:reduce){body.capture-eighth.capture-full main * { scroll-behavior:auto;transition:none!important; }
-}
-@media print{body.capture-eighth.capture-full main .ce8-preview { display:none; }
-body.capture-eighth.capture-full main .ce-chapter__head { position:static; }
-}
-body.capture-eighth [data-site-header][data-site-header] .global-nav__inner>.global-nav__cta { margin-inline-start:auto!important; }
-@media print{body.capture-eighth { --ce8-accent:#333;--ce8-soft:#333;--ce8-line:#999; }
-}
+
+  <style>
+.guide-crumb{font-size:.85rem;margin:0 0 .75rem}
+.guide-answer{border-left:3px solid var(--reading-accent,#d8c7ff);padding:1.1rem 1.25rem;margin:0 0 2rem;background:rgba(216,199,255,.06);border-radius:0 12px 12px 0}
+.guide-answer>:first-child{margin-top:0}.guide-answer>:last-child{margin-bottom:0}
+.site-reading main .guide-shot{margin:1.5rem 0;max-width:720px}.guide-shot img{width:100%;height:auto;border-radius:12px;border:1px solid rgba(255,255,255,.14);display:block}
+.guide-shot figcaption{font-size:.85rem;line-height:1.7;margin-top:.6rem;opacity:.82}
+.site-reading main figure:is(.guide-code,.guide-shot){background:none}
+.guide-code{position:relative;margin:1.25rem 0}.guide-code pre{margin:0;padding:1.1rem 1.1rem;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:#0d0c12;overflow:auto}
+.guide-code figcaption{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.85rem;margin-bottom:.5rem}
+.guide-copy{min-height:44px;min-width:88px;padding:0 1rem;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:inherit;font:inherit;font-size:.85rem;cursor:pointer}
+.guide-copy:focus-visible{outline:2px solid #d8c7ff;outline-offset:3px}
+.guide-note{font-size:.9rem;line-height:1.8;opacity:.86}
+.site-reading main .sd-table table:not(:has(tr>:nth-child(3))){min-width:0}
+@media(max-width:640px){.site-reading main .sd-table table:has(tr>:nth-child(3)):not(:has(tr>:nth-child(4))){min-width:0;table-layout:fixed;font-size:14px;line-height:1.65}.site-reading main .sd-table table:has(tr>:nth-child(3)):not(:has(tr>:nth-child(4))) :is(th,td){padding:12px 10px;overflow-wrap:anywhere}.site-reading main .sd-table table:has(tr>:nth-child(3)):not(:has(tr>:nth-child(4))) tr>:first-child{width:100px;padding-inline:8px;font-size:13.5px;hyphens:auto}}
+.site-reading main .cta-box__title:lang(ja){word-break:auto-phrase}
+.site-reading main :is(h1,h2,h3){word-break:auto-phrase}
+.cta-qr{display:none}@media(min-width:900px){.cta-qr{display:flex;flex-direction:column;align-items:center}}
 </style>
-<link rel="stylesheet" href="/assets/css/capture-eighth.css?v=45b683540d" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/capture-eighth.css?v=45b683540d"></noscript>
 <!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
 <style data-critical-css="site-chrome.css">
 body [data-site-header][data-site-header],body [data-site-footer][data-site-footer]{--sc-ink:#f3f0f8;--sc-muted:#b7b1c7;--sc-accent:#d1b8ff;--sc-line:#ffffff21;box-sizing:border-box!important;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif!important;color:var(--sc-ink)!important;font-feature-settings:"palt" 0!important;line-height:1.6!important;text-align:start!important}
@@ -463,6 +356,7 @@ body .site-brand strong{display:block!important;font-size:16px!important;font-we
 body [data-site-header][data-site-header] .site-quick-links{display:flex!important;align-items:center!important;gap:22px!important;margin-inline:auto!important;font-size:13px!important;font-weight:500!important}
 body [data-site-header][data-site-header] .site-quick-links a{min-height:44px!important;display:inline-flex!important;align-items:center!important;color:#d3ccdF!important}
 body [data-site-header][data-site-header] a:hover,body [data-site-footer][data-site-footer] a:hover{color:#fff!important;text-decoration:underline!important;text-underline-offset:5px!important}
+body [data-site-header][data-site-header] .global-nav__actions{display:flex!important;align-items:center!important;gap:16px!important;margin:0!important}
 body [data-site-header][data-site-header] .global-nav__cta{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:44px!important;padding:11px 18px!important;border:1px solid #f3eefb!important;border-radius:9px!important;background:#f3eefb!important;color:#17111f!important;font-size:12px!important;font-weight:700!important;line-height:1.4!important;white-space:nowrap!important;box-shadow:none!important}
 body [data-site-header][data-site-header] .global-nav__cta:hover{color:#17111f!important;background:#dfcaff!important;border-color:#dfcaff!important;text-decoration:none!important}
 body [data-site-header][data-site-header] .global-nav__hamburger{display:none!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:auto!important;min-width:44px!important;height:44px!important;margin:0!important;padding:10px 12px!important;background:#ffffff06!important;border:1px solid #665575!important;border-radius:9px!important;color:#f3eefb!important;font-family:inherit!important;font-size:12px!important;font-weight:500!important;line-height:1!important;cursor:pointer!important}
@@ -486,6 +380,7 @@ body [data-site-header][data-site-header] .site-brand{gap:9px!important}
 body [data-site-header][data-site-header] .site-brand img{width:30px!important;height:30px!important;border-radius:8px!important}
 body [data-site-header][data-site-header] .site-brand strong{font-size:14px!important}
 body [data-site-header][data-site-header] .site-brand small{font-size:9px!important}
+body [data-site-header][data-site-header] .global-nav__actions{gap:8px!important}
 body [data-site-header][data-site-header] .global-nav__cta{display:none!important}
 body [data-site-header][data-site-header] .global-nav__hamburger{padding:10px!important;width:44px!important}
 body [data-site-header][data-site-header] .global-nav__hamburger>span{display:none!important}
@@ -495,6 +390,7 @@ body [data-site-header][data-site-header] .global-nav__links a{font-size:13px!im
 body [data-site-header][data-site-header] .nav-cta-mobile a{width:100%!important;padding-inline:16px!important}
 }
 @media(max-width:359px){body [data-site-header][data-site-header]>.global-nav__inner{padding-inline:12px!important;gap:8px!important}
+body [data-site-header][data-site-header] .global-nav__actions{gap:4px!important}
 body [data-site-header][data-site-header] .site-brand strong{font-size:13px!important}
 body [data-site-header][data-site-header] .site-brand img{width:26px!important;height:26px!important}
 body [data-site-header][data-site-header] .site-brand{gap:6px!important}
@@ -550,92 +446,114 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 <script data-critical-css-fragment>(function(){var h=location.hash,m=0;if(!h)return;function u(){m=1}["wheel","touchstart","keydown","mousedown"].forEach(function(e){addEventListener(e,u,{once:true,passive:true})});addEventListener("load",function(){var t;try{t=document.getElementById(decodeURIComponent(h.slice(1)))}catch(e){}if(t&&!m&&location.hash===h)t.scrollIntoView({behavior:"instant"})})})()</script>
 <style data-critical-css-defer>@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 600px){@media screen{html:not(.cv-off) main .lp-section~.lp-section~.lp-section:not(:focus-within),html:not(.cv-off) .capture-editorial.capture-full main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) .sm-article main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) main .lpr>section~section~section:not(:focus-within){content-visibility:auto;contain-intrinsic-block-size:auto 600px}html:not(.cv-off) main .lpr>section~section~section:not(:focus-within):has(details){content-visibility:visible}.sm-article main .ce-chapter~.ce-chapter~.ce-chapter>.ce-chapter__body>:last-child{margin-bottom:0}}}</style>
 <script data-critical-css-defer>(function(){var d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];function off(){d.classList.add("cv-off");void d.offsetHeight}if(location.hash||(n&&n.type!=="navigate"))d.classList.add("cv-off");addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href*='#']");if(a&&a.hash&&a.pathname===location.pathname)off()},true);addEventListener("hashchange",off)})()</script>
-<style data-install-path="nav">@media screen{body nav[data-site-header][data-site-header] a.global-nav__cta{display:inline-flex!important;flex-direction:column!important;flex-shrink:0!important;gap:2px!important;min-height:46px!important;padding:6px 16px!important;border:0!important;border-radius:14px!important;background:#deceff!important;color:#221436!important;font-size:13px!important;line-height:1.25!important;}body nav[data-site-header][data-site-header] a.global-nav__cta::before{content:"App Store ↗"!important;display:block!important;direction:ltr;font-size:12px!important;font-weight:600!important;line-height:1.2!important;color:#523c73!important;letter-spacing:.02em!important;}body nav[data-site-header][data-site-header] a[data-install-link="guide"]::before{content:"iPhone"!important}body nav[data-site-header][data-site-header] .site-brand{min-height:44px!important}body nav[data-site-header][data-site-header] a.global-nav__cta:is(:hover,:focus-visible){background:#f1eaff!important;text-decoration:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta:active{background:#c6adff!important}}@media screen and (max-width:767px){body nav[data-site-header][data-site-header]>.global-nav__inner{min-height:64px!important;padding:11px 14px!important;gap:8px!important}body nav[data-site-header][data-site-header] .site-brand{margin-inline-end:auto!important;gap:8px!important}body nav[data-site-header][data-site-header] .global-nav__actions{gap:8px!important}body nav[data-site-header][data-site-header] .site-languages>summary{min-width:44px!important;min-height:44px!important;gap:3px!important;padding:8px 4px!important}body nav[data-site-header][data-site-header] .site-languages>summary>svg:first-child{display:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta{padding-inline:11px!important;min-width:86px!important}}@media screen and (max-width:399px){body nav[data-site-header][data-site-header]>.global-nav__inner{padding-inline:clamp(9px,calc(10vw - 23px),14px)!important;gap:5px!important}body nav[data-site-header][data-site-header] .global-nav__actions{gap:5px!important}body nav[data-site-header][data-site-header] .site-brand strong{font-size:13px!important}body nav[data-site-header][data-site-header] a.global-nav__cta{padding-inline:7px!important;min-width:90px!important}body nav[data-site-header][data-site-header] a.global-nav__cta::before{font-size:11px!important}}@media screen and (max-width:359px){body nav[data-site-header][data-site-header] .site-brand img{display:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta{font-size:12px!important}}@media screen{main aside[data-install-path="next"]{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;max-width:760px;width:calc(100% - 32px);margin:40px auto;padding:clamp(18px,4vw,30px);text-align:start;background:#1b1528;color:#faf6ff;border:1px solid #524163;border-radius:20px;line-height:1.55;}main aside[data-install-path="next"]>div{flex:1 1 310px;min-width:0}main aside[data-install-path="next"] strong{display:block;font-size:17px;font-weight:650;color:#faf6ff;text-wrap:pretty}main aside[data-install-path="next"] small{display:block;font-size:14px;margin-top:6px;color:#d2c6e6}main aside[data-install-path="next"] a[data-install-link]{display:inline-flex;align-items:center;justify-content:center;min-height:48px;box-sizing:border-box;padding:10px 19px;gap:10px;background:#deceff;color:#221436!important;border-radius:14px;font-size:14px;font-weight:700;text-decoration:none;}main aside[data-install-path="next"] a::after{content:"→"}html[dir="rtl"] main aside[data-install-path="next"] a::after{content:"←"}main aside[data-install-path="next"] a:is(:hover,:focus-visible){background:#f1eaff;outline:2px solid #deceff;outline-offset:4px}}@media screen and (max-width:540px){main aside[data-install-path="next"] a{width:100%}}@media print{aside[data-install-path="next"]{display:none}}</style>
+<style data-install-path="nav">@media screen{body nav[data-site-header][data-site-header] a.global-nav__cta{display:inline-flex!important;flex-direction:column!important;flex-shrink:0!important;gap:2px!important;min-height:46px!important;padding:6px 16px!important;border:0!important;border-radius:14px!important;background:#deceff!important;color:#221436!important;font-size:13px!important;line-height:1.25!important;}body nav[data-site-header][data-site-header] a.global-nav__cta::before{content:"App Store ↗"!important;display:block!important;direction:ltr;font-size:12px!important;font-weight:600!important;line-height:1.2!important;color:#523c73!important;letter-spacing:.02em!important;}body nav[data-site-header][data-site-header] a[data-install-link="guide"]::before{content:"iPhone"!important}body nav[data-site-header][data-site-header] .site-brand{min-height:44px!important}body nav[data-site-header][data-site-header] a.global-nav__cta:is(:hover,:focus-visible){background:#f1eaff!important;text-decoration:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta:active{background:#c6adff!important}}@media screen and (max-width:767px){body nav[data-site-header][data-site-header]>.global-nav__inner{min-height:64px!important;padding:11px 14px!important;gap:8px!important}body nav[data-site-header][data-site-header] .site-brand{margin-inline-end:auto!important;gap:8px!important}body nav[data-site-header][data-site-header] .global-nav__actions{gap:8px!important}body nav[data-site-header][data-site-header] .site-languages>summary{min-width:44px!important;min-height:44px!important;gap:3px!important;padding:8px 4px!important}body nav[data-site-header][data-site-header] .site-languages>summary>svg:first-child{display:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta{padding-inline:11px!important;min-width:86px!important}}@media screen and (max-width:399px){body nav[data-site-header][data-site-header]>.global-nav__inner{padding-inline:clamp(9px,calc(10vw - 23px),14px)!important;gap:5px!important}body nav[data-site-header][data-site-header] .global-nav__actions{gap:5px!important}body nav[data-site-header][data-site-header] .site-brand strong{font-size:13px!important}body nav[data-site-header][data-site-header] a.global-nav__cta{padding-inline:7px!important;min-width:90px!important}body nav[data-site-header][data-site-header] a.global-nav__cta::before{font-size:11px!important}}@media screen and (max-width:359px){body nav[data-site-header][data-site-header] .site-brand img{display:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta{font-size:12px!important}}</style>
 <link data-note-flight="1" rel="stylesheet" href="/assets/css/note-flight.css?v=4a1e251e16" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/note-flight.css?v=4a1e251e16"></noscript>
 <script defer src="/js/note-flight.js?v=6038aee134"></script>
 </head>
-<body class="capture-eighth site-designed capture-editorial capture-full site-reading" data-design-family="reading">
-<nav class="global-nav" aria-label="全站導覽" data-site-header=""><div class="global-nav__inner"><a class="global-nav__logo site-brand" href="/zh-Hant/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>Obsidian 整合</small><strong>Simple Memo</strong></span></a><!-- site-chrome:quick --><div class="site-quick-links"><a href="/zh-Hant/guides/">使用指南</a><a href="/zh-Hant/use-cases/">使用情境</a><a href="/zh-Hant/vs/">比較</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks"><li><a href="/zh-Hant/guides/">使用指南</a></li><li><a href="/zh-Hant/use-cases/">使用情境</a></li><li><a href="/zh-Hant/vs/">比較</a></li><li><a href="/zh-Hant/blog/">部落格</a></li><li><a href="/zh-Hant/about/">關於開發者</a></li><li class="nav-cta-mobile"><a data-cta-variant="v1" data-cta-cluster="obsidian" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">下載</a></li></ul><a class="global-nav__cta" data-cta-variant="v1" data-cta-cluster="obsidian" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">下載</a><details class="site-languages"><summary aria-label="繁體中文 · 選擇語言"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>繁中</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="zh-Hant" dir="ltr"><p class="site-language-title">選擇語言</p><div class="site-language-grid"><a href="/obsidian/plugins/templater/" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/obsidian/plugins/templater/" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/obsidian/plugins/templater/" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="zh-Hant" aria-current="page"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/ko/obsidian/plugins/templater/" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/obsidian/plugins/templater/" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/obsidian/plugins/templater/" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/obsidian/plugins/templater/" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/obsidian/plugins/templater/" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/obsidian/plugins/templater/" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details><button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="選單"><span>選單</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button></div></nav>
-<main class="page-content"><article class="container" style="max-width:880px">
-<header class="lp-hero sd-hero ce8-hero-media"><div class="sd-hero-copy"><div class="lp-hero__label">Obsidian · 模板的執行</div><h1 class="lp-hero__title">Templater 教學<br>執行方式與每日筆記設定</h1>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<nav aria-label="主要導覽" class="global-nav" data-site-header="">
+<div class="global-nav__inner">
+<a class="global-nav__logo site-brand" href="/zh-Hant/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>Obsidian 整合</small><strong>Simple Memo</strong></span></a>
+<!-- site-chrome:quick --><div class="site-quick-links"><a href="/zh-Hant/guides/">使用指南</a><a href="/zh-Hant/use-cases/">使用情境</a><a href="/zh-Hant/vs/">比較</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks">
+<li><a href="/zh-Hant/guides/">使用指南</a></li>
+<li><a href="/zh-Hant/use-cases/">使用情境</a></li>
+<li><a href="/zh-Hant/vs/">比較</a></li>
+<li><a href="/zh-Hant/methods/"><span>方法</span></a></li>
+<li><a href="/zh-Hant/blog/"><span>部落格</span></a></li>
+<li><a href="/zh-Hant/glossary/"><span>術語集</span></a></li>
+<li><a href="/zh-Hant/faq">常見問題</a></li>
+<li><a href="/zh-Hant/about/">關於開發者</a></li>
+<li><a href="/zh-Hant/devlog/">開發日誌</a></li>
+<li class="nav-cta-mobile"><a data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8"><span>下載</span></a></li>
+</ul>
+<div class="global-nav__actions"><details class="site-languages"><summary aria-label="繁體中文 · 選擇語言"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>繁中</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="zh-Hant" dir="ltr"><p class="site-language-title">選擇語言</p><div class="site-language-grid"><a href="/obsidian/plugins/templater/" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/obsidian/plugins/templater/" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/obsidian/plugins/templater/" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="zh-Hant" aria-current="page"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/ko/obsidian/plugins/templater/" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/obsidian/plugins/templater/" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/obsidian/plugins/templater/" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/obsidian/plugins/templater/" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/obsidian/plugins/templater/" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/obsidian/plugins/templater/" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details>
+<a class="global-nav__cta" data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">下載</a>
+<button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="選單"><span>選單</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button>
+</div>
+</div>
+</nav>
+<main class="page-content" id="main-content"><article class="container" style="max-width:880px">
+<header class="lp-hero sd-hero"><div class="sd-hero-copy"><p class="guide-crumb"><a href="/zh-Hant/obsidian/">Obsidian</a> / <a href="/zh-Hant/obsidian/plugins/">外掛</a></p><span class="lp-hero__label">Obsidian 外掛</span><h1 class="lp-hero__title">Templater 使用教學<br>自動填入日期與自動套用</h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">本頁面由日文原文機器翻譯而成。 <a href="/obsidian/plugins/templater/" hreflang="ja">閱讀日文原文</a></p>
-<p class="lp-hero__sub">Templater是執行筆記中的變數和函式，並將結果放入正文的外掛。 首先手動插入1張，然後進入製作每日筆記時的設定。 在這裡，用同一個模板確認了變數的剩餘狀態和設定後的結果。</p><p class="article-meta">作者: <a href="/zh-Hant/about/">SimpleMemo Developer</a> ・ 公開・驗證: <time datetime="2026-09-30">2026年9月30日</time></p></div><figure class="ce8-preview" aria-hidden="true"><div class="ce8-preview-bar"><i></i><i></i><i></i></div><picture><source type="image/webp" srcset="/assets/img/obsidian-templater/insert-template-b6e67a348053.webp"><img src="/assets/img/obsidian-templater/insert-template.png" width="1024" height="800" alt="" decoding="async" fetchpriority="high"></picture></figure><nav class="sd-hero-index" aria-label="本頁內容"><p>本頁內容</p><a href="#reading-01"><span aria-hidden="true">01</span><span>準備Templater，區分記法</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>首先，將模板插入當前的筆記本</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>用新的每日筆記，執行Templater</span><span aria-hidden="true">↗</span></a></nav></header>
-<aside class="tip-box"><strong>確認的環境：</strong>隔離的Linux版Obsidian 1.13.7和Templater 2.25.1。 包含2026年9月30日10:49~10:50 UTC（日本時間19:49~19:50）的每日筆記驗證。 iPhone、同期、SimpleMemo的到達和速度、語音質量尚未驗證。<a href="#evidence">確認方法和範圍</a>在報道末尾顯示。</aside>
-<nav class="template-toc" aria-label="本文目錄"><a href="#prepare">準備和記法</a><a href="#insert">手動插入</a><a href="#daily-note">每日筆記的設定</a><a href="#not-applied">不適用時</a><a href="#faq">常見問題</a><a href="#evidence">驗證和出處</a></nav>
-<section class="lp-section ce-chapter sd-chapter" id="prepare"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-01" data-ce-number="01">準備 Templater，並分清語法差異</h2></div><div class="ce-chapter__body"><p>在官方匯入指南中，在Obsidian的Community plugins中搜尋“Templater”進行安裝。 在這次驗證中，將官方2.25.1的分發檔案放入隔離Vault中，在設定畫面中啟用了外掛。 如果正在使用的Obsidian和Templater的版本不同，請在自己的環境中確認畫面名稱和行為。</p><p>Templater的<strong>Template folder location</strong>中，在示例中指定<code>Templates</code>。 命令以<code>&lt;%</code>開始，以<code>%&gt;</code>結束。 <code>tp.file.title</code>是目標筆記的標題，<code>tp.date.now("YYYY-MM-DD HH:mm")</code>是使用執行時的日期和時間的例子。 不要與用手寫日期的<a href="/zh-Hant/obsidian/journaling/#starter">日記的模板</a>和core Templates的<code>{{date}}</code>記法混淆。</p><p>如果想要確認核心Templates的標題、日期的替換和儲存結果，也請參考<a href="/zh-Hant/obsidian/templates/">全部10種實際插入並重新顯示的Markdown模板集</a>。</p><aside class="tip-box">Templater是一個還能執行JavaScript和系統命令的外掛。官方README建議只使用自己能理解、且來自可信來源的程式碼。本文的簡短範例不使用網路存取、使用者腳本或系統命令。</aside></div></section>
-<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="insert"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-02" data-ce-number="02">先把模板插入目前的筆記</h2></div><div class="ce-chapter__body"><p>用於驗證的<code>Templates/Simple.md</code>的原文如下。 英文備忘錄部分是不包含個人資訊的驗證用的虛構內容。</p>
-<pre class="template-code" tabindex="0"><code data-evidence="simple-template"># &lt;% tp.file.title %&gt;
+<p class="lp-hero__sub">這個外掛能計算並填入昨天或明天的日期，也能在建立新筆記時帶入模板。以下從初始設定開始依序說明。</p><p class="article-meta">作者：<a href="/zh-Hant/about/">SimpleMemo Developer</a> · 發布：<time datetime="2026-09-30">2026 年 9 月 30 日</time> · 更新：<time datetime="2026-12-23">2026 年 12 月 23 日</time></p></div><nav class="sd-hero-index" aria-label="本頁內容"><p>本頁內容</p><a href="#reading-01"><span aria-hidden="true">01</span><span>Templater 的安裝與初始設定</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>建立模板並插入筆記</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>日期、星期、標題的寫法（可複製的語法）</span><span aria-hidden="true">↗</span></a></nav></header>
+<div class="guide-answer" id="answer"><p>要使用 Templater，先在設定的<strong>「Template folder location」</strong>指定模板資料夾，再把寫有 <code>&lt;% tp.date.now("YYYY-MM-DD") %&gt;</code> 這類語法的筆記放進去。呼叫方式是按 ⌘P（Windows 為 Ctrl+P），選<strong>「Templater: Open insert template modal」</strong>。</p><p>要在每日筆記等地方自動帶入，還要開啟<strong>「Trigger Templater on new file creation」</strong>。如果只要今天的日期和標題，<a href="/zh-Hant/obsidian/templates/">內建模板</a>就夠了。</p></div>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="prepare"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-01" data-ce-number="01">Templater 的安裝與初始設定</h2></div><div class="ce-chapter__body"><ol><li>在<strong>「設定」</strong>→<strong>「第三方外掛程式」</strong>→<strong>「瀏覽」</strong>搜尋「Templater」，依序按<strong>「安裝」</strong>、<strong>「啟用」</strong>。第一次使用時，要先按<strong>「離開受限模式」</strong>。</li><li>在儲存庫裡建立「模板」資料夾。</li><li>在設定左欄打開 <strong>Templater</strong>，於 <strong>Template folder location</strong> 選「模板」。</li><li>開啟 <strong>Automatic jump to cursor</strong>。</li></ol><p>設定畫面是英文。會用到的項目只有以下 5 個。</p><div class="sd-table" tabindex="0" role="region" aria-label="可左右捲動的表格"><table class="rt-table"><thead><tr><th scope="col">設定名稱</th><th scope="col">要決定的項目</th><th scope="col">預設狀態</th></tr></thead><tbody><tr><th scope="row">Template folder location</th><td data-label="要決定的項目">放模板的資料夾</td><td data-label="預設狀態">空白。所有筆記都會列為候選</td></tr><tr><th scope="row">Automatic jump to cursor</th><td data-label="要決定的項目">插入後把游標移到指定位置</td><td data-label="預設狀態">關閉</td></tr><tr><th scope="row">Trigger Templater on new file creation</th><td data-label="要決定的項目">把新筆記裡的語法自動換成日期等內容</td><td data-label="預設狀態">關閉。每台裝置各自設定</td></tr><tr><th scope="row">Template matching mode</th><td data-label="要決定的項目">是否依資料夾自動帶入模板</td><td data-label="預設狀態">None（不帶入）</td></tr><tr><th scope="row">Template hotkeys</th><td data-label="要決定的項目">為各個模板指定按鍵</td><td data-label="預設狀態">無</td></tr></tbody></table></div><p>表中最後 3 項等需要時再設定即可。<strong>Template matching mode</strong> 要開啟自動設定後才會出現。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="insert"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-02" data-ce-number="02">建立模板並插入筆記</h2></div><div class="ce-chapter__body"><p>在「模板」資料夾裡建立名為「會議記錄」的筆記，貼上以下內容。</p><figure class="guide-code"><figcaption><span>會議記錄.md</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>複製</span><span hidden>已複製</span></button></figcaption><pre dir="ltr" tabindex="0"><code>- 日期: &lt;% tp.date.now("YYYY年M月D日(ddd)") %&gt;
 
-created: &lt;% tp.date.now(&quot;YYYY-MM-DD HH:mm&quot;) %&gt;
-result: templater-simple-expanded
+## 議題
+- &lt;% tp.file.cursor() %&gt;
 
-## Capture
-- Sample thought from isolated verification.
-</code></pre>
-<ol><li>準備<code>Templates/Simple.md</code>，開啟插入的筆記。</li><li>命令調色盤中選擇<strong>Templater: Open insert template modal</strong>，從列表中選擇<code>Simple</code>。</li><li>確認插入的標題和日期。在這次的<code>Normal</code>筆記中，<code>tp.file.title</code>展開為<code>Normal</code>，時間運算式展開為<code>2026-09-30 10:46</code>。</li></ol><p><code>result: templater-simple-expanded</code>是原文中的固定文字。 看不到這行不用於判斷成功。 <strong>確認<code>&lt;% … %&gt;</code>是否被替換為實際值</strong>。 日期和時間是這個Linux環境的UTC，日本時間是19:46。</p>
-<figure class="shot"><picture><source type="image/webp" srcset="/assets/img/obsidian-templater/insert-template-b6e67a348053.webp"><img src="/assets/img/obsidian-templater/insert-template.png" alt="在Linux版Obsidian的Normal筆記中，Simple模板的標題和日期展開的畫面" width="1024" height="800" loading="lazy"></picture><figcaption>2026年9月30日10:46 UTC（19:46 JST）。 從實際的模板選擇畫面中選擇了Simple，插入了現在的筆記中。</figcaption></figure>
-<p>展開已經貼上到正文中的Templater命令的<strong>Replace templates in the active file</strong>是另外的操作。 每日筆記中的恢復例子在<a href="#not-applied">後面的節</a>中顯示。</p></div></section>
-<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="daily-note"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03" data-ce-number="03">在新的每日筆記中執行 Templater</h2></div><div class="ce-chapter__body"><p>首先嚐試了core Daily notes放入模板正文，處理正文中的Templater命令的配置。 使用的<code>Templates/Daily.md</code>是以下原文。</p>
-<pre class="template-code" tabindex="0"><code data-evidence="daily-template"># Daily &lt;% tp.date.now(&quot;YYYY-MM-DD&quot;) %&gt;
+## 決定事項
+- 
 
-note-title: &lt;% tp.file.title %&gt;
-result: templater-daily-expanded
+## 下一步工作
+- [ ] </code></pre></figure><ol><li>建立一則會議筆記，取好名稱後打開。</li><li>按 ⌘P（Windows 為 Ctrl+P），輸入「insert template」。</li><li>選<strong>「Templater: Open insert template modal」</strong>。</li><li>在清單中選「會議記錄」。</li></ol><figure class="guide-shot"><img src="/assets/img/guides/obsidian-plugins-templater/insert.webp" width="1448" height="860" alt="筆記「1月例行會議」裡有日期 2026年12月23日(週三)、議題、決定事項、下一步工作，議題下方寫著「確認預算」" loading="lazy" decoding="async"><figcaption>插入後直接打字的畫面。游標已移到「議題」下方</figcaption></figure><p><code>&lt;% … %&gt;</code> 的部分換成日期就成功了。打開模板筆記時看到語法原樣顯示，是正常的。</p><p>如果想從建立筆記開始，就選<strong>「Templater: Create new note from template」</strong>。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="dates"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03" data-ce-number="03">日期、星期、標題的寫法（可複製的語法）</h2></div><div class="ce-chapter__body"><p>右欄是2026年12月23日（週三）在名為「12月例行會議」的筆記中使用的結果。</p><div class="sd-table" tabindex="0" role="region" aria-label="可左右捲動的表格"><table class="rt-table"><thead><tr><th scope="col">要填入的內容</th><th scope="col">語法</th><th scope="col">填入的文字</th></tr></thead><tbody><tr><th scope="row">今天的日期</th><td data-label="語法"><code>&lt;% tp.date.now("YYYY-MM-DD") %&gt;</code></td><td data-label="填入的文字">2026-12-23</td></tr><tr><th scope="row">附星期的日期</th><td data-label="語法"><code>&lt;% tp.date.now("YYYY年M月D日(ddd)") %&gt;</code></td><td data-label="填入的文字">2026年12月23日(週三)</td></tr><tr><th scope="row">昨天</th><td data-label="語法"><code>&lt;% tp.date.yesterday("YYYY-MM-DD") %&gt;</code></td><td data-label="填入的文字">2026-12-22</td></tr><tr><th scope="row">明天</th><td data-label="語法"><code>&lt;% tp.date.tomorrow("YYYY-MM-DD") %&gt;</code></td><td data-label="填入的文字">2026-12-24</td></tr><tr><th scope="row">7 天後</th><td data-label="語法"><code>&lt;% tp.date.now("YYYY-MM-DD", 7) %&gt;</code></td><td data-label="填入的文字">2026-12-30</td></tr><tr><th scope="row">1 個月前</th><td data-label="語法"><code>&lt;% tp.date.now("YYYY-MM-DD", "P-1M") %&gt;</code></td><td data-label="填入的文字">2026-11-23</td></tr><tr><th scope="row">本週一</th><td data-label="語法"><code>&lt;% moment().isoWeekday(1).format("YYYY-MM-DD") %&gt;</code></td><td data-label="填入的文字">2026-12-21</td></tr><tr><th scope="row">本月最後一天</th><td data-label="語法"><code>&lt;% moment().endOf("month").format("YYYY-MM-DD") %&gt;</code></td><td data-label="填入的文字">2026-12-31</td></tr><tr><th scope="row">現在時間</th><td data-label="語法"><code>&lt;% tp.date.now("HH:mm") %&gt;</code></td><td data-label="填入的文字">02:07</td></tr><tr><th scope="row">筆記標題</th><td data-label="語法"><code>&lt;% tp.file.title %&gt;</code></td><td data-label="填入的文字">12月例行會議</td></tr><tr><th scope="row">資料夾名稱</th><td data-label="語法"><code>&lt;% tp.file.folder() %&gt;</code></td><td data-label="填入的文字">會議</td></tr><tr><th scope="row">開始書寫的位置</th><td data-label="語法"><code>&lt;% tp.file.cursor() %&gt;</code></td><td data-label="填入的文字">不填入文字，只移動游標</td></tr></tbody></table></div><p>把 7 改成 -7，就是 7 天前。</p><p>「本週一」的語法從週一開始算一週。把 1 改成 5，就是本週五。<a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener noreferrer">官方範例</a>用的 <code>tp.date.weekday</code>，星期編號會隨介面語言而變。在一週從週日開始的日文介面下，週日是 0，週一是 1。照抄把週一當作 0 的範例，日期會差 1 天。</p><p>填入資料夾路徑或更新日期的語法，見<a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener noreferrer">檔案相關語法的官方清單</a>。引號要用半形的 <code>"</code>。如果變成全形的「”」，會出錯，什麼都填不進去。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="daily-note"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04" data-ce-number="04">讓每日筆記自動帶入 Templater 模板</h2></div><div class="ce-chapter__body"><p>帶入模板的是內建的「每日筆記」，把裡面的語法換成日期的是 Templater。兩邊都要設定。</p><ol><li>在「模板」資料夾裡建立名為「日記」的筆記，貼上下面的內容。</li><li>打開<strong>「設定」</strong>的<strong>「每日筆記」</strong>，在<strong>「模板檔案位置」</strong>選「日記」。</li><li>在 Templater 設定中開啟 <strong>Trigger Templater on new file creation</strong>。</li><li>在確認畫面勾選 <strong>I understand the risks</strong>，按 <strong>Enable</strong>。</li><li><strong>Template matching mode</strong> 維持 <strong>None</strong>。</li></ol><figure class="guide-shot"><img src="/assets/img/guides/obsidian-plugins-templater/trigger-confirm.webp" width="1140" height="620" alt="Trigger Templater on new file creation 的確認畫面，有 I understand the risks 勾選欄，以及 Enable 和取消按鈕" loading="lazy" decoding="async"><figcaption>開啟時出現的確認畫面：提醒只能在不會放入來路不明筆記的儲存庫使用</figcaption></figure><figure class="guide-code"><figcaption><span>日記.md</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>複製</span><span hidden>已複製</span></button></figcaption><pre dir="ltr" tabindex="0"><code># &lt;% tp.date.now("YYYY年M月D日(ddd)", 0, tp.file.title, "YYYY-MM-DD") %&gt;
 
-## Inbox
-- Sample daily capture.
-</code></pre>
-<p>這次的設定值如下。 分開確認core Daily notes和Templater的設定。</p><div class="sd-table" tabindex="0" role="region" aria-label="可左右捲動的表格"><table class="rt-table"><thead><tr><th>設定位置</th><th>顯示的專案</th><th>這次的數值</th></tr></thead><tbody><tr><th>核心每日筆記</th><td data-label="項目">日期格式</td><td data-label="值"><code>YYYY-MM-DD</code></td></tr><tr><th>核心每日筆記</th><td data-label="項目">新檔案位置</td><td data-label="值"><code>Daily</code></td></tr><tr><th>核心每日筆記</th><td data-label="項目">模板檔案位置</td><td data-label="值"><code>Templates/Daily.md</code></td></tr><tr><th>Templater</th><td data-label="項目">Template folder location</td><td data-label="值"><code>Templates</code></td></tr><tr><th>Templater</th><td data-label="項目">Trigger Templater on new file creation</td><td data-label="值">比較OFF和ON</td></tr><tr><th>Templater</th><td data-label="項目">Template matching mode</td><td data-label="值"><code>None</code></td></tr></tbody></table></div>
-<p><strong>開啟Trigger，Template matching mode設定為None</strong>的設定畫面。 <code>None</code>是不自動分配模板的設定，但是會處理新筆記正文中已有的Templater命令。 在這個例子中，因為Daily notes方面指定了模板，所以沒有新增Folder templates和File regex templates。</p>
-<figure class="shot"><img src="/assets/img/obsidian-templater/trigger-on-settings.png" alt="Templater的Trigger Templater on new file creation是ON，Template matching mode是None的設定畫面" width="900" height="700" loading="lazy"><figcaption>實際操作的Templater 2.25.1的設定。 Trigger只儲存在這個終端上，還顯示每個終端都需要啟用的註釋。</figcaption></figure>
-<p>用相同的模板、日期格式、<code>Daily/2026-09-30.md</code>的儲存地址，比較了新制作的筆記本。</p><div class="template-results"><div><h3>Trigger OFF：運算式未展開</h3>
-<pre class="template-code" tabindex="0"><code data-evidence="daily-off"># Daily &lt;% tp.date.now(&quot;YYYY-MM-DD&quot;) %&gt;
+[[&lt;% tp.date.now("YYYY-MM-DD", -1, tp.file.title, "YYYY-MM-DD") %&gt;|前一天]] · [[&lt;% tp.date.now("YYYY-MM-DD", 1, tp.file.title, "YYYY-MM-DD") %&gt;|後一天]]
 
-note-title: &lt;% tp.file.title %&gt;
-result: templater-daily-expanded
+## 今天要做的事
+- [ ] 
 
-## Inbox
-- Sample daily capture.
-</code></pre></div><div><h3>Trigger ON＋None：已展開為值</h3>
-<pre class="template-code" tabindex="0"><code data-evidence="daily-on"># Daily 2026-09-30
-
-note-title: 2026-09-30
-result: templater-daily-expanded
-
-## Inbox
-- Sample daily capture.
-</code></pre></div></div>
-<p>這裡<code>result: templater-daily-expanded</code>也是兩者的固定文字。 區別是，標題的<code>tp.date.now</code>和<code>note-title</code>的<code>tp.file.title</code>變成了數值。</p>
-<figure class="shot"><img src="/assets/img/obsidian-templater/daily-trigger-off.png" alt="在Trigger OFF建立的日期筆記中留下了tp.date.now和tp.file.title命令的畫面" width="1024" height="800" loading="lazy"><figcaption>OFF中加入了Daily notes的模板正文，但Templater的表示式沒有展開。</figcaption></figure><figure class="shot"><img src="/assets/img/obsidian-templater/daily-trigger-on.png" alt="用Trigger ON和None新建的Daily筆記上展開了日期和note-title的畫面" width="1024" height="800" loading="lazy"><figcaption>用ON+None在同一路徑上新建後，標題是Daily 2026-09-30，note-title是2026-09-30。</figcaption></figure>
-<aside class="tip-box"><strong>比較方法：</strong>為了確認ON的新制作，只刪除了隔離Vault的虛構的考試筆記，用同名重新制作了。 不是刪除讀者已記錄的每日筆記的程式。 自己嘗試時請使用驗證用Vault或副本，並留下現有的記錄。</aside></div></section>
-<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="not-applied"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04" data-ce-number="04">模板沒有套用時，該檢查什麼？</h2></div><div class="ce-chapter__body"><p><strong>區分沒有包含筆記正文的情況和只留下正文的Templater式的情況。 </strong>在這次的OFF筆記中，正文字身就進去了。 開啟Trigger後，用Daily notes的命令重新開啟相同的現有筆記，儲存內容的SHA256前後一致，公式仍然存在。</p><p>在開啟現有筆記的狀態下執行<strong>Templater: Replace templates in the active file</strong>，就可以展開日期和標題的公式了。 在包含記錄的筆記中，確認內容和模板的程式碼，複製後進行操作。 這是這次條件的結果。 啟動時開啟Daily note的設定等，沒有推廣到其他路徑。</p><div class="sd-table" tabindex="0" role="region" aria-label="可左右捲動的表格"><table class="rt-table"><thead><tr><th>看到的狀態</th><th>確認的專案</th><th>依據和範圍</th></tr></thead><tbody><tr><th>正文中留下公式</th><td data-label="確認">Trigger的ON/OFF，是新建還是現有筆記本</td><td data-label="依據">這次的OFF/ON對比，重新開啟現有的筆記本，透過手動Replace確認</td></tr><tr><th>沒有模板的正文</th><td data-label="確認">每日筆記的模板檔案位置</td><td data-label="依據">None不會自動選擇模板。 也確認輸入正文的一方的指定</td></tr><tr><th>在特定資料夾中無法執行</th><td data-label="確認">Excluded folders、模板原資料夾</td><td data-label="依據">官方2.25.1的規格。 排除資料夾和模板源從新建時的處理物件中退出。 這個箱子本身沒有實際測量</td></tr><tr><th>其他終端的設定不起作用</th><td data-label="確認">那個終端的Trigger設定</td><td data-label="依據">設定畫面的按終端儲存的註記。 這次，其他終端的動作和同步尚未驗證</td></tr><tr><th>沒有追記的筆記・不一樣</th><td data-label="確認">日期、儲存資料夾、建立檔案的路徑</td><td data-label="依據"><a href="/zh-Hant/obsidian/daily-note/#missing">現有的每日筆記補充問題</a>。 與Templar的展開分開確認</td></tr></tbody></table></div><p>僅透過Templater的設定，並不能完成外部輸入受理、其他應用程式的補充、終端間同步。 在這篇文章中確認了Obsidian內的模板處理。</p></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-05" data-ce-number="05">常見問題</h2></div><div class="ce-chapter__body">
-<details class="faq-item"><summary class="faq-summary">儲存Templater的模板會自動執行嗎？</summary><div class="faq-answer">並不是僅僅儲存就能自動應用於所有筆記本。 將儲存的模板放入現在的筆記中時，使用“Templater: Open insert template modal”。 建立新檔案時的處理是“Trigger Templater on new file creation”的另一個設定。</div></details>
-<details class="faq-item"><summary class="faq-summary">每日筆記也需要Folder templates嗎？</summary><div class="faq-answer">在這次確認中，在core Daily notes中指定了Templates/Daily.md，Templater的Trigger是ON，Template matching mode是None，新的日期筆記中的命令展開了。 None是不自動分配模板的設定，但是會處理新正文中已有的Templater命令。</div></details>
-<details class="faq-item"><summary class="faq-summary">開啟Trigger的話，現有的每日筆記本也能修好嗎？</summary><div class="faq-answer">這次，在OFF製作的筆記ON後用Daily notes的命令重新開啟，儲存的內容也沒有改變。 在包含未展開命令的同一筆記中，可以用“Templater: Replace templates in the active file”展開。 這是這次設定的結果，啟動時開啟Daily note的設定和一次性處理沒有驗證。</div></details>
-<details class="faq-item"><summary class="faq-summary">iPhone也可以使用同樣的步驟嗎？</summary><div class="faq-answer">Templater 2.25.1的官方manifest不是桌面專用的設定，但這次的實際操作確認只有Linux版Obsidian 1.13.7。 iPhone的畫面和模板展開、終端間同步、SimpleMemo的輸入沒有驗證。 在Trigger的設定畫面上，也顯示著每個終端的啟用設定。</div></details>
-</div></section><section class="lp-section ce-chapter sd-chapter" id="evidence"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-06" data-ce-number="06">測試環境與本文適用範圍</h2></div><div class="ce-chapter__body"><ul><li><strong>實際操作：</strong>Linux的隔離Vault、Obsidian 1.13.7、Templater 2.25.1。 操作設定畫面，透過應用程式上註冊的命令確認筆記的製作、展開。 手動插入時從GUI列表中選擇了模板。</li><li><strong>每日筆記對照：</strong>2026年9月30日10:49~10:50 UTC（19:49~19:50 JST）。 以相同的模板、儲存地址、日期形式比較OFF和ON+None的儲存Markdown。 還確認了現有的OFF筆記的重新開啟和明確的Replace的恢復。</li><li><strong>官方原件：</strong>2.25.1的分發檔案・manifest・官方docs/source確認。 manifest的最小Obsidian版是1.13.0。 這不是所有版本和終端的執行保證。</li><li><strong>未驗證：</strong>iPhone/Android/Mac，Obsidian關閉狀態和從外部建立檔案，啟動時Daily note，同步，SimpleMemo配合，速度·語音質量·Siri·Watch。</li></ul><p>這個Linux的桌面操作不是iOS Simulator或iPhone實機的確認。 僅限於影象中顯示的虛構備忘錄和儲存Markdown顯示的範圍，作為實際操作的結果進行記載。</p><p><a href="https://github.com/simplememofast/simplememo/blob/main/docs/obsidian/evidence/templater-20260930.md" target="_blank" rel="noopener">驗證記錄・原件和確認範圍</a></p><h3>官方資料</h3><ul class="source-list">
-<li><a href="https://github.com/SilentVoid13/Templater/blob/0ffe956a58360aee949df114ded2fd7431447ebb/docs/src/installation.md" target="_blank" rel="noopener">Templater的匯入方法</a> — 官方2.25.1原件</li>
-<li><a href="https://github.com/SilentVoid13/Templater/blob/0ffe956a58360aee949df114ded2fd7431447ebb/docs/src/settings.md" target="_blank" rel="noopener">設定：Trigger、None、排除資料夾</a> — 官方2.25.1原件</li>
-<li><a href="https://github.com/SilentVoid13/Templater/blob/0ffe956a58360aee949df114ded2fd7431447ebb/docs/src/syntax.md" target="_blank" rel="noopener">記法：命令和日期函式</a> — 官方2.25.1原件</li>
-<li><a href="https://github.com/SilentVoid13/Templater/blob/0ffe956a58360aee949df114ded2fd7431447ebb/README.md" target="_blank" rel="noopener">README：功能和程式碼執行的注意事項</a> — 官方2.25.1原件</li>
-<li><a href="https://github.com/SilentVoid13/Templater/blob/0ffe956a58360aee949df114ded2fd7431447ebb/manifest.json" target="_blank" rel="noopener">2.25.1的manifest</a> — 官方2.25.1原件</li>
-</ul><div class="internal-links"><a href="/zh-Hant/obsidian/plugins/">Obsidian的外掛一覽</a><a href="/zh-Hant/obsidian/daily-note/">每日筆記的補充</a><a href="/zh-Hant/obsidian/journaling/">日期筆記的記錄例子</a></div><p class="template-note">本網站由YURIKA, K.K.運營，介紹獨立應用程式“SimpleMemo”。 不是Obsidian官方的報道。</p></div></section>
-<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/zh-Hant/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">接下來閱讀</span><strong>確認Obsidian連線和儲存位置的設定</strong></a></aside>
-</article>    <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
+## 記錄
+- </code></pre></figure><figure class="guide-shot"><img src="/assets/img/guides/obsidian-plugins-templater/daily-on.webp" width="1448" height="860" alt="每日筆記 2026-12-23 中有標題「2026年12月23日(週三)」、前一天與後一天的連結、今天要做的事和記錄" loading="lazy" decoding="async"><figcaption>從命令面板選「開啟今天的每日筆記」後新建的筆記</figcaption></figure><p>這段語法的日期取自筆記名稱，而不是今天。即使建立未來日期的筆記，星期和前後連結也會正確。如果名稱是 <code>2026年12月23日</code> 這種格式，就把語法裡的 <code>YYYY-MM-DD</code> 全部換成 <code>YYYY年M月D日</code>。</p><p>之後新建的筆記才會套用。儲存位置和名稱格式的設定見<a href="/zh-Hant/obsidian/daily-note/">「每日筆記的設定」</a>，持續寫日記的方法見<a href="/zh-Hant/obsidian/journaling/">「用 Obsidian 寫日記的方法」</a>。</p></div></section>
+<div class="cta-box"><div class="cta-box__title">在外面想到的 1 行，也寫進今天的筆記</div><div class="cta-box__desc">可以從 iPhone 追加內容。下載和撰寫草稿免費。儲存或傳送須訂閱 Premium。</div><a data-cta-variant="v1" data-cta-cluster="obsidian" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8" class="app-store-badge" aria-label="從 App Store 下載"><img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="從 App Store 下載" loading="lazy"></a><div class="cta-qr"><img src="/assets/img/qr-obsidian-guides-ja.svg?v=9b7e862aeb" width="132" height="132" alt="App Store 下載 QR 碼" loading="lazy"><small>使用電腦時，請用手機掃描</small></div></div>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="folder"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-05" data-ce-number="05">依資料夾自動帶入不同模板</h2></div><div class="ce-chapter__body"><ol><li>開啟 <strong>Trigger Templater on new file creation</strong>。</li><li>把 <strong>Template matching mode</strong> 改成 <strong>Folder templates</strong>。</li><li>按下方出現的 <strong>Folder templates</strong> 那一列，再按右上角的「＋」。</li><li>在 <strong>Folder</strong> 選資料夾、在 <strong>Template</strong> 選模板，然後按 <strong>Done</strong>。</li></ol><figure class="guide-shot"><img src="/assets/img/guides/obsidian-plugins-templater/folder-rules.webp" width="1350" height="420" alt="Folder templates 畫面：會議指定模板/會議記錄.md，讀書指定模板/讀書筆記.md" loading="lazy" decoding="async"><figcaption>替「會議」指定會議記錄、替「讀書」指定讀書筆記的例子</figcaption></figure><p>「讀書」資料夾指定了開頭帶有欄位（屬性）的模板。</p><figure class="guide-code"><figcaption><span>讀書筆記.md</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>複製</span><span hidden>已複製</span></button></figcaption><pre dir="ltr" tabindex="0"><code>---
+date: &lt;% tp.date.now("YYYY-MM-DD") %&gt;
+書名: "&lt;% tp.file.title %&gt;"
+---
+## 重點
+- &lt;% tp.file.cursor() %&gt;</code></pre></figure><p>建立名為「小王子」的筆記後，date 會填入 2026-12-23，書名會填入「小王子」。欄位怎麼決定，整理在<a href="/zh-Hant/obsidian/properties/">「屬性的用法」</a>。</p><p>只套用在<a href="https://silentvoid13.github.io/Templater/settings.html" target="_blank" rel="noopener noreferrer">新建的空白筆記</a>。指定重疊時，以較內層資料夾的設定為準。把 Folder 設為 <code>/</code>，其餘所有資料夾都會套用。</p><p>可以和每日筆記的自動帶入同時使用。<strong>Only trigger for files matching a template rule</strong> 維持關閉。</p><h3>標題變成「未命名」時</h3><p>在資料夾上按右鍵選<strong>「新增筆記」</strong>，模板會在命名之前就帶入，所以 <code>&lt;% tp.file.title %&gt;</code> 會變成「未命名」。先寫一個像 <code>[[會議/1月例行會議]]</code> 的連結，點它來建立，就能填入正確標題。</p><p>也可以讓它每次建立時詢問名稱。在模板開頭加上下面 4 行。</p><figure class="guide-code"><figcaption><span>加在模板開頭</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>複製</span><span hidden>已複製</span></button></figcaption><pre dir="ltr" tabindex="0"><code>&lt;%*
+const name = await tp.system.prompt("筆記名稱");
+if (name) await tp.file.rename(name);
+-%&gt;</code></pre></figure><p>輸入的文字會成為筆記名稱。這個模板的下面幾行不要用 <code>tp.file.title</code>，因為會填入改名前的名稱。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="not-applied"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-06" data-ce-number="06">語法原樣留下、模板沒帶入時的解法</h2></div><div class="ce-chapter__body"><figure class="guide-shot"><img src="/assets/img/guides/obsidian-plugins-templater/daily-off.webp" width="1448" height="860" alt="每日筆記 2026-12-23 中，沒換成日期的 Templater 語法原樣排列著" loading="lazy" decoding="async"><figcaption>自動設定關閉時建立的每日筆記：模板帶入了，但語法沒換成日期</figcaption></figure><div class="sd-table" tabindex="0" role="region" aria-label="可左右捲動的表格"><table class="rt-table"><thead><tr><th scope="col">看到的狀態</th><th scope="col">解決方法</th></tr></thead><tbody><tr><th scope="row">新筆記裡留著 <code>&lt;% … %&gt;</code></th><td data-label="解決方法">開啟 <strong>Trigger Templater on new file creation</strong>。如果開著仍留下，關閉 <strong>Only trigger for files matching a template rule</strong></td></tr><tr><th scope="row">之前建立的筆記裡留有語法</th><td data-label="解決方法">打開該筆記，在命令面板選 <strong>Templater: Replace templates in the active file</strong></td></tr><tr><th scope="row">只剩 <code>&lt;% tp.file.cursor() %&gt;</code> 沒換掉</th><td data-label="解決方法">開啟 <strong>Automatic jump to cursor</strong>。已經留下的筆記，選 <strong>Templater: Jump to next cursor location</strong></td></tr><tr><th scope="row">出現 Template parsing error, aborting.</th><td data-label="解決方法">語法寫錯了。修正全形引號、沒閉合的括號</td></tr><tr><th scope="row">每日筆記仍是空白</th><td data-label="解決方法">檢查內建「每日筆記」的<strong>「模板檔案位置」</strong></td></tr><tr><th scope="row">資料夾指定沒生效</th><td data-label="解決方法">一開始就有文字的筆記不會套用。也看看是否在 <strong>Excluded folders</strong> 裡</td></tr><tr><th scope="row">只有部分筆記沒帶入</th><td data-label="解決方法">名稱或位置含有模板資料夾的名稱（例如「模板」）就會被排除。像「模板討論」這類名稱要改掉</td></tr><tr><th scope="row">在其他裝置上沒帶入</th><td data-label="解決方法">那台裝置也要開啟自動設定</td></tr></tbody></table></div><p>在已有內容的筆記上用 <strong>Replace templates</strong>，裡面的語法會全部執行。先複製一份筆記，就能復原。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="compare"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-07" data-ce-number="07">內建模板與 Templater 的差異</h2></div><div class="ce-chapter__body"><div class="sd-table" tabindex="0" role="region" aria-label="可左右捲動的表格"><table class="rt-table"><thead><tr><th scope="col">能做的事情</th><th scope="col">內建模板</th><th scope="col">Templater</th></tr></thead><tbody><tr><th scope="row">今天的日期、時間、標題</th><td data-label="內建模板">可以</td><td data-label="Templater">可以</td></tr><tr><th scope="row">昨天、明天、7 天後的日期</th><td data-label="內建模板">不行</td><td data-label="Templater">可以</td></tr><tr><th scope="row">自動帶入新筆記</th><td data-label="內建模板">僅每日筆記等特定種類</td><td data-label="Templater">可依資料夾指定</td></tr><tr><th scope="row">跳到開始書寫的位置</th><td data-label="內建模板">不行</td><td data-label="Templater">可以</td></tr><tr><th scope="row">準備</th><td data-label="內建模板">只需內建功能的設定</td><td data-label="Templater">需安裝外掛</td></tr></tbody></table></div><p>關於內建功能的說明，以2026年12月時的公開版（1.15.1）為準。可複製使用的模板見<a href="/zh-Hant/obsidian/templates/">「Obsidian 的 10 種模板」</a>。</p><p>Templater 模板<a href="https://github.com/SilentVoid13/Templater" target="_blank" rel="noopener noreferrer">也能執行 JavaScript 等程式</a>。網路上找到的長模板，只用看得懂內容的。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-08" data-ce-number="08">常見問題</h2></div><div class="ce-chapter__body"><div class="faq-item"><details class="faq-details"><summary class="faq-summary">可以和內建模板的 {{date}} 混用嗎？</summary><div class="faq-answer"><p>每日筆記的模板可以混用：內建功能先換掉 <code>{{date}}</code>，接著 Templater 換掉 <code>&lt;% %&gt;</code>。用 Templater 命令插入的模板，<code>{{date}}</code> 會原樣留下，所以只用 <code>&lt;% %&gt;</code> 寫。</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">可以用 1 個按鍵插入模板嗎？</summary><div class="faq-answer"><p>可以。在 Templater 設定的 <strong>Template hotkeys</strong> 加入模板，就會多出像「Templater: Insert 會議記錄」的命令。再到設定的<strong>「快速鍵」</strong>為它指定按鍵。</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">按 Alt+E 沒有任何反應</summary><div class="faq-answer"><p>2026年10月的 <a href="https://github.com/SilentVoid13/Templater/blob/2.27.0/CHANGELOG.md" target="_blank" rel="noopener noreferrer">2.26.0 版起，移除了 Windows 和 Linux 上原本預設的按鍵</a>。到設定的<strong>「快速鍵」</strong>搜尋「insert template」，指定想用的按鍵。</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">iPhone 和 Android 也能用嗎？</summary><div class="faq-answer"><p>它不是僅限電腦版的外掛，手機版 Obsidian 也能安裝。自動設定是各裝置分別儲存的，手機上也要開啟。</p></div></details></div></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="evidence"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-09" data-ce-number="09">確認環境與資料來源</h2></div><div class="ce-chapter__body"><p>2026年12月23日，在 Mac 版 Obsidian 1.15.1（日文介面）與 Templater 2.27.0 上，實際執行了語法表、每日筆記和依資料夾指定。解法表也在同一環境試過，只有「其他裝置」那一列依官方說明撰寫。未在 Windows 和手機上操作。</p><ul><li><a href="https://silentvoid13.github.io/Templater/settings.html" target="_blank" rel="noopener noreferrer">Templater 官方文件「Settings」</a></li><li><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener noreferrer">Templater 官方文件「Date Module」</a></li><li><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener noreferrer">Templater 官方文件「File Module」</a></li><li><a href="https://github.com/SilentVoid13/Templater/blob/2.27.0/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Templater 更新紀錄（至 2.27.0）</a></li><li><a href="https://obsidian.md/zh-TW/help/plugins/templates" target="_blank" rel="noopener noreferrer">Obsidian 說明「模板」</a></li><li><a href="https://obsidian.md/zh-TW/help/community-plugins" target="_blank" rel="noopener noreferrer">Obsidian 說明「社群外掛程式」</a></li></ul></div></section>
+<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/zh-Hant/obsidian/plugins/quickadd/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">接下來閱讀</span><strong>在固定筆記裡每次追加 1 行（QuickAdd）</strong></a></aside></article>
+    <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
       <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">相關內容</h3>
       <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
     <li><a href="/zh-Hant/obsidian/graph-view/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian 關聯圖教學</a></li>
-    <li><a href="/zh-Hant/obsidian/properties/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian 屬性教學</a></li>
     <li><a href="/zh-Hant/obsidian/task-management/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian 任務管理</a></li>
     <li><a href="/zh-Hant/obsidian/bases/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian Bases 用法</a></li>
+    <li><a href="/zh-Hant/obsidian/css/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian 外觀怎麼改</a></li>
     <li><a href="/zh-Hant/obsidian/kanban/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian Kanban 用法</a></li>
-    <li><a href="/zh-Hant/blog/obsidian-voice-input" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iPhone 語音輸入 Obsidian 的 4 種方法</a></li>
+    <li><a href="/zh-Hant/blog/obsidian-voice-input" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian 語音輸入方法</a></li>
   </ul>
     </section>
-<aside data-install-path="next"><div><strong>在 iPhone 上說出想法，傳到信箱和 Obsidian。</strong><small>Simple Memo 可免費下載。查看如何儲存第一則筆記並比較各方案。</small></div><a data-install-link="next" href="/zh-Hant/download/">查看 iPhone 版</a></aside>
 </main>
-<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="zh-Hant" dir="ltr"><a class="site-brand" href="/zh-Hant/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>Obsidian 整合</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">記下一點想法，邁出下一步。</p><p class="site-footer-description">從 iPhone 將筆記傳送至 Obsidian 和電子郵件。</p></div></div><!-- /site-chrome:intro --><div class="container"><nav class="footer__nav" aria-label="頁尾導覽"><div class="footer__col"><p class="footer__col-title">產品</p><a href="/zh-Hant/download/" class="footer__link">下載</a><a href="/zh-Hant/" class="footer__link">首頁</a><a href="/zh-Hant/obsidian/" class="footer__link">Obsidian 整合</a></div><div class="footer__col"><p class="footer__col-title">比較與遷移</p><a href="/zh-Hant/vs/" class="footer__link">比較</a><a href="/zh-Hant/obsidian/compare/" class="footer__link">Obsidian比較</a></div><div class="footer__col"><p class="footer__col-title">支援</p><a href="/zh-Hant/about/" class="footer__link">關於開發者</a><a href="/zh-Hant/faq" class="footer__link">常見問題</a><a href="/zh-Hant/privacy" class="footer__link">隱私</a></div></nav><p class="footer__copyright">© 2026 Simple Memo - for Obsidian / 營運：YURIKA, K.K.</p></div></footer>
-<script type="text/plain" data-ga4="lang-ja-2"></script>
-<script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
+<script src="/js/copy-code.js?v=35b64cc205" defer></script>
+<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="zh-Hant" dir="ltr"><a class="site-brand" href="/zh-Hant/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>Obsidian 整合</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">記下一點想法，邁出下一步。</p><p class="site-footer-description">從 iPhone 將筆記傳送至 Obsidian 和電子郵件。</p></div></div><!-- /site-chrome:intro --><div class="container"><nav aria-label="頁尾導覽" class="footer__nav capture-footer-wide">
+<div class="footer__col">
+<p class="footer__col-title">產品</p>
+<a class="footer__link" href="/zh-Hant/download/">下載</a>
+<a class="footer__link" href="/zh-Hant/">首頁</a>
+<a class="footer__link" href="/zh-Hant/use-cases/">使用情境</a>
+<a class="footer__link" href="/zh-Hant/guides/">使用指南</a>
+</div>
+<div class="footer__col">
+<p class="footer__col-title">比較與遷移</p>
+<a class="footer__link" href="/zh-Hant/captio-alternative/"><span>Captio替代</span></a>
+<a class="footer__link" href="/zh-Hant/note-to-email/">將筆記傳送至信箱</a>
+<a class="footer__link" href="/zh-Hant/vs/">比較</a>
+</div>
+<div class="footer__col">
+<p class="footer__col-title">文章</p>
+<a class="footer__link" href="/zh-Hant/blog/"><span>部落格</span></a>
+</div>
+<div class="footer__col">
+<p class="footer__col-title">支援</p>
+<a class="footer__link" href="/zh-Hant/roadmap/">公開路線圖</a>
+<a class="footer__link" href="/zh-Hant/devlog/">開發日誌</a>
+<a class="footer__link" href="/zh-Hant/about/">關於開發者</a>
+<a class="footer__link" href="/zh-Hant/faq">常見問題</a>
+<a class="footer__link" href="/zh-Hant/privacy">隱私</a>
+<a class="footer__link" href="/zh-Hant/contact">聯絡我們</a>
+</div>
+</nav><p class="footer__copyright"> © 2026 Simple Memo - for Obsidian / 營運：YURIKA, K.K.</p></div></footer>
+  <script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
 </body>
 </html>

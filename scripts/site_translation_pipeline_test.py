@@ -59,6 +59,30 @@ class TranslationPipelineTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(not code.problems({code.key(source): {'source': source, 'text': text}}), sound)
 
+    def test_a_date_inside_a_sample_is_written_as_in_the_language_of_the_page(self):
+        def sound(source, text):
+            return code.problems({code.key(source): {'source': source, 'text': text}}) == []
+        source = '# {{date:YYYY年M月D日(ddd)}}\n\n[[{{date:YYYY-MM-DD}}|前の日]]'
+        rest = '\n\n[[{{date:YYYY-MM-DD}}|x]]'
+        for written in ('YYYY年M月D日(ddd)', 'YYYY년 M월 D일(ddd)', 'MMMM D, YYYY (ddd)', 'D [de] MMMM [de] YYYY (ddd)', 'D MMMM YYYY (ddd)'):
+            with self.subTest(written=written):
+                self.assertTrue(sound(source, '# {{date:' + written + '}}' + rest))
+        for changed in ('# {{date:YYYY年M月(ddd)}}', '# {{date:M월 D일(ddd)}}', '# {{date:YYYY년 M월 D일}}', '# {{date:YYYY YYYY M D (ddd)}}',
+                        '# {{time:YYYY년 M월 D일(ddd)}}', '# {{date:YYYY년 M월 D일(ddd) 회의}}', '# {{date:}}', '# {{date:[YYYY M D ddd]}}'):
+            with self.subTest(changed=changed):
+                self.assertFalse(sound(source, changed + rest))
+        self.assertFalse(sound(source, '# {{date:YYYY年M月D日(ddd)}}\n\n[[{{date:YYYY.MM.DD}}|x]]'))
+        call = '<% tp.date.now("YYYY年M月D日(ddd)", 0, tp.file.title, "YYYY-MM-DD") %>'
+        self.assertTrue(sound(call, call.replace('YYYY年M月D日(ddd)', 'D MMMM YYYY (ddd)')))
+        self.assertFalse(sound(call, call.replace('YYYY年M月D日(ddd)', 'D MMMM YYYY (ddd)').replace('0,', '1,')))
+
+    def test_an_address_in_a_sample_ends_at_japanese_punctuation(self):
+        source = '根拠: https://obsidian.md/license（確認日: 　）'
+        entry = {code.key(source): {'source': source, 'text': 'Source: https://obsidian.md/license (checked on: )'}}
+        self.assertEqual(code.problems(entries=entry), [])
+        entry[code.key(source)]['text'] = 'Source: https://obsidian.md/licence (checked on: )'
+        self.assertTrue(code.problems(entry))
+
     def test_published_sample_translations_are_sound(self):
         for path in sorted(code.TABLES.glob('*.json')):
             with self.subTest(table=path.name):

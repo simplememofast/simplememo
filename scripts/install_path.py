@@ -75,29 +75,9 @@ EXAMPLES = {
         '声で残した一行が入るノートを確認する',
         'See which note receives a line of dictation',
     ),
-    'obsidian/templates/index.html': (
-        '今日のノートに追記する例を見る',
-        'See a saved daily note',
-    ),
-    'obsidian/journaling/index.html': (
-        '今日と明日のメモを見比べる',
-        'See a line of dictation for each day',
-    ),
     'obsidian/markdown-guide/index.html': (
         'Markdownに音声メモを追記する例',
         'See how dictated text is appended to a Markdown file',
-    ),
-    'obsidian/plugins/quickadd/index.html': (
-        '音声メモをInbox.mdに追記する例',
-        'See two dictated notes land in the same Inbox.md',
-    ),
-    'obsidian/plugins/templater/index.html': (
-        '日付ごとに分かれる保存例を見る',
-        'See two days of notes side by side',
-    ),
-    'obsidian/properties/index.html': (
-        '話した一行が本文に残る例を見る',
-        'See where a dictated line appears in the note body',
     ),
     'obsidian/troubleshooting/slow-startup/index.html': (
         '起動を待たずに一行残す例を見る',
@@ -106,10 +86,6 @@ EXAMPLES = {
     'obsidian/uri-scheme/index.html': (
         'URIを書かずに追記する例を見る',
         'See how to append a dictated line without building a URI',
-    ),
-    'obsidian/use-cases/index.html': (
-        '会議メモの保存先を2通り試す',
-        'Compare keeping meeting notes by date or in one inbox',
     ),
     'obsidian/zettelkasten/index.html': (
         'アイデアをInbox.mdに集める例',
@@ -130,13 +106,11 @@ ARTICLE_EXAMPLES = {
         'Preview the note after dictating with AirPods',
     ),
     'blog/obsidian-voice-input.html': (
-        'guide-section-1', 'reading-01',
-        '音声入力した一行がObsidianに残る例',
+        None, 'reading-01', None,
         'See where a dictated line goes in Obsidian',
     ),
     'blog/obsidian-iphone-memo.html': (
-        'capture-section-1', 'reading-01',
-        'iPhoneからInbox.mdとデイリーノートに追記する例',
+        None, 'reading-01', None,
         'Compare two places to save an iPhone note in Obsidian',
     ),
     'blog/fleeting-notes.html': (
@@ -155,8 +129,7 @@ ARTICLE_EXAMPLES = {
         'Preview a note saved to Obsidian without Shortcuts',
     ),
     'obsidian/daily-note/index.html': (
-        'capture-section-2', 'reading-02',
-        '今日と明日のメモを別々のファイルで見る',
+        None, 'reading-02', None,
         'See two days of dictation in separate daily notes',
     ),
     'obsidian/apple-watch-not-working/index.html': (
@@ -325,9 +298,9 @@ def insert_example(content, position, label, text, destination, qr=''):
     return content[:position] + example + content[position:]
 
 
-# These guides start with no store anchor. Keep the in-page note preview
+# This guide starts with no store anchor. Keep the in-page note preview
 # and pricing link separate from the direct download in the header.
-STORE_NAV = frozenset({'obsidian/use-cases/index.html', 'obsidian/uri-scheme/index.html'})
+STORE_NAV = frozenset({'obsidian/uri-scheme/index.html'})
 
 
 def obsidian_store_nav(root, locale):

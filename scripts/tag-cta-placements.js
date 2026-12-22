@@ -121,12 +121,12 @@ function expectedTranslatedHref(href, language) {
   return href;
 }
 
-// Two guides add their header action during delivery, after translation.
+// One guide adds its header action during delivery, after translation.
 // JP and US have direct campaign links. The other eight locales must have
 // one visible navigation slot leading to their own localized download page.
 // Never map an editorial anchor, another route or an arbitrary destination.
 function localizedGuideNav(urlPath, sourceFile, html, original) {
-  const route = urlPath.match(/^\/(ar|es|id|ko|pt-BR|tr|zh|zh-Hant)\/(obsidian\/(?:use-cases|uri-scheme)\/)$/);
+  const route = urlPath.match(/^\/(ar|es|id|ko|pt-BR|tr|zh|zh-Hant)\/(obsidian\/uri-scheme\/)$/);
   if (!route || sourceFile !== route[2] + 'index.html') return null;
   const source = classify(original).filter((a) => a.tag.includes('data-install-link="store"'));
   const markup = html.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>/gi, (m) => ' '.repeat(m.length));
@@ -283,15 +283,15 @@ if (SELFTEST) {
   const sourceButton = own(' data-install-link="store" class="global-nav__cta"');
   const navWrap = (link) => '<nav class="global-nav" data-site-header="">' + link + '</nav>';
   const guideButton = '<a data-install-link="guide" class="global-nav__cta" href="/ko/download/">Local</a>';
-  const localGuide = (html, source = navWrap(sourceButton), route = '/ko/obsidian/use-cases/') =>
-    localizedGuideNav(route, 'obsidian/use-cases/index.html', html, source);
+  const localGuide = (html, source = navWrap(sourceButton), route = '/ko/obsidian/uri-scheme/') =>
+    localizedGuideNav(route, 'obsidian/uri-scheme/index.html', html, source);
   t('Generated guide actions require the matching language and navigation slot',
     localGuide(navWrap(guideButton))?.tag === sourceButton.split('>')[0] + '>'
       && localGuide(navWrap(guideButton.replace('/ko/', '/es/'))) === false
       && localGuide(guideButton) === false && localGuide(navWrap(guideButton + guideButton)) === false
       && localGuide('<!--' + navWrap(guideButton) + '-->') === false
       && localGuide(navWrap(guideButton), sourceButton) === false
-      && localGuide(navWrap(guideButton), navWrap(sourceButton), '/en/obsidian/use-cases/') === null
+      && localGuide(navWrap(guideButton), navWrap(sourceButton), '/en/obsidian/uri-scheme/') === null
       && localGuide(navWrap(guideButton), navWrap(sourceButton), '/ko/obsidian/sync/') === null);
   t('日本語の自社ダウンロードは原文と同じパラメータで日本ストアを要求する',
     expectedTranslatedHref(usStore + campaign, 'ja') === usStore.replace('/us/', '/jp/') + campaign);
