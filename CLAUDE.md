@@ -1,5 +1,8 @@
 # SimpleMemo - Development Guide
 
+このファイルは毎回のセッションで読み込まれる。**いま守る決まりだけを書く**（上限 16 KB。`scripts/refactor.test.mjs` が見る）。
+経緯・実測・事故の記録は `docs/ops/` と `docs/perf/` に置いてリンクする。道具の入口は `scripts/README.md`。
+
 ## プロダクトビジョン（訴求を変える前に必ず読む）
 
 **`../simplememo-ios/docs/VISION.md` — Capture OS。**
