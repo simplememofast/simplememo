@@ -4,10 +4,19 @@
 Catalogs are keyed by source language and protected-text digest. Missing, stale,
 unbalanced or untranslated entries fail before any HTML is written. Extraction
 is deterministic and does not contact a translation service.
+
+  python3 scripts/build_site_translations.py --write                   # every page
+  python3 scripts/build_site_translations.py --check                   # the gate: is anything stale?
+  python3 scripts/build_site_translations.py --write --only faq.html   # look at one topic before the whole build
+
+How a page is made: plan() finds the content of every file, write() writes the ones
+that differ. translate_document() lists the steps for one page in one language,
+deliver() the steps that every page ends with. The parts are in site_translation_*.py.
 """
 import argparse
 import html
 import json
+import os
 import re
 import sys
 import subprocess
@@ -15,6 +24,8 @@ import site_translation_diagrams
 import sync_page_design
 import sync_shared_chrome
 from search_css_profiles import apply as apply_search_css, normalize as normalize_search_css
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 from pathlib import Path
 from dataclasses import dataclass
 from functools import lru_cache
@@ -397,29 +408,78 @@ def deliver(source, file):
     return apply_template_webp(compact_reviewed_inline_css(rendered, file), file)
 
 
-def translate_all():
-    """({file: content} of every page and script made here, [why a page cannot be made])."""
-    catalogs, output, errors, dynamic_assets = {}, {}, [], {}
-    routes = document_routes()
-    for group in groups():
-        for locale, file in group['pages'].items():
-            if locale in group['existing']:
-                continue
-            if locale not in catalogs:
-                path = CATALOGS / (locale + '.json')
-                catalogs[locale] = json.loads(path.read_text()) if path.exists() else {}
-                try:
-                    assets, paths, rows = locale_assets(locale, catalogs[locale])
-                    output.update(assets)
-                    dynamic_assets[locale] = (paths, rows)
-                except ValueError as error:
-                    errors.append(str(error))
-                    dynamic_assets[locale] = ({}, [])
-            try:
-                output[file] = translate_document(group, locale, catalogs[locale], routes, *dynamic_assets[locale])
-            except ValueError as error:
-                errors.append(str(error))
-    return output, errors
+@lru_cache(maxsize=None)
+def materials(locale):
+    """What every page in one language needs: (catalog, {file: content} of the translated scripts,
+    their addresses, approved text inside program code, why the scripts cannot be made)."""
+    path = CATALOGS / (locale + '.json')
+    catalog = json.loads(path.read_text()) if path.exists() else {}
+    try:
+        return (catalog, *locale_assets(locale, catalog), None)
+    except ValueError as error:
+        return catalog, {}, {}, [], str(error)
+
+
+def translate_topic(group):
+    """The pages of one topic that are made here: [(locale, file, content, dates left word for word, why it cannot be made)]."""
+    pages, routes = [], document_routes()
+    for locale, file in group['pages'].items():
+        if locale in group['existing']:
+            continue
+        catalog, _, script_paths, rows, _ = materials(locale)
+        try:
+            content = translate_document(group, locale, catalog, routes, script_paths, rows)
+        except ValueError as error:
+            pages.append((locale, file, None, [], str(error)))
+        else:
+            pages.append((locale, file, content, leftover_dates(content, locale), None))
+    return pages
+
+
+def in_order(work, *inputs, jobs, chunksize=1):
+    """map() in this many processes; one job stays in this process. Results always come in the order of the input."""
+    if jobs < 2:
+        yield from map(work, *inputs)
+        return
+    # spawn: a child starts clean and reads the tree itself, on macOS and in CI alike.
+    with ProcessPoolExecutor(jobs, mp_context=get_context('spawn')) as pool:
+        try:
+            yield from pool.map(work, *inputs, chunksize=chunksize)
+        except BaseException:
+            pool.shutdown(cancel_futures=True)  # show the error now, not after the remaining pages
+            raise
+
+
+def translate_all(topics, jobs=1):
+    """({file: content} of every page and script made for these topics, [why nothing may be written])."""
+    materials.cache_clear()  # what an earlier build in this process read
+    output, errors, leftovers, languages = {}, [], [], set()
+    for pages in in_order(translate_topic, topics, jobs=min(jobs, len(topics))):
+        for locale, file, content, dates, problem in pages:
+            if locale not in languages:
+                languages.add(locale)
+                _, scripts, _, _, missing = materials(locale)
+                output.update(scripts)
+                if missing:
+                    errors.append(missing)
+            if content is None:
+                errors.append(problem)
+            else:
+                output[file] = content
+                leftovers += [(file, literal) for literal in dates]
+    if errors:
+        return {}, errors[:20] + [f'{len(errors)} incomplete translations; no HTML written.']
+    # A date the engine rendered word for word ("2026 año 3 mes") must be
+    # corrected in data/i18n/overrides before the page is published again.
+    if leftovers:
+        return {}, [f'{file}: word-for-word date {literal!r}' for file, literal in leftovers[:20]] + [
+            f'{len(leftovers)} untranslated dates; no HTML written.']
+    # Resolve English breadcrumbs against this complete build, including pages
+    # not yet written to disk. The older English finalizer uses the same rule.
+    for file, source in list(output.items()):
+        if file.startswith('en/') and file.endswith('.html'):
+            output[file] = finish_breadcrumbs(source, ROOT, documents=output)
+    return output, []
 
 
 def maintained_pages(translated, files):
@@ -443,7 +503,15 @@ def maintained_pages(translated, files):
     return output
 
 
-def plan(files):
+def deliver_all(output, jobs=1):
+    """Finish every page of the build, in place."""
+    pages = [file for file in output if file.endswith('.html')]
+    finished = in_order(deliver, [output[file] for file in pages], pages, jobs=min(jobs, len(pages)), chunksize=8)
+    output.update(zip(pages, finished))
+    return output
+
+
+def plan(files, jobs=1):
     """({file: content} of everything this build makes, [why nothing may be written]).
 
     Reads the tree (files: its HTML files) and writes nothing.
@@ -451,27 +519,17 @@ def plan(files):
     problems = coverage_errors(ROOT, groups(), files)
     if problems:
         return {}, problems
-    output, errors = translate_all()
-    if errors:
-        return {}, errors[:20] + [f'{len(errors)} incomplete translations; no HTML written.']
-    # A date the engine rendered word for word ("2026 año 3 mes") must be
-    # corrected in data/i18n/overrides before the page is published again.
-    leftovers = [(file, literal) for group in groups() for locale, file in group['pages'].items()
-                 if locale not in group['existing'] and file in output
-                 for literal in leftover_dates(output[file], locale)]
-    if leftovers:
-        return {}, [f'{file}: word-for-word date {literal!r}' for file, literal in leftovers[:20]] + [
-            f'{len(leftovers)} untranslated dates; no HTML written.']
-    # Resolve English breadcrumbs against this complete build, including pages
-    # not yet written to disk. The older English finalizer uses the same rule.
-    for file, source in list(output.items()):
-        if file.startswith('en/') and file.endswith('.html'):
-            output[file] = finish_breadcrumbs(source, ROOT, documents=output)
+    output, problems = translate_all(groups(), jobs)
+    if problems:
+        return {}, problems
     output.update(maintained_pages(output, files))
-    for file, source in list(output.items()):
-        if file.endswith('.html'):
-            output[file] = deliver(source, file)
-    return output, []
+    return deliver_all(output, jobs), []
+
+
+def preview(page, jobs=1):
+    """Like plan, for the translations of one topic only. The other topics may be stale."""
+    output, problems = translate_all([group for group in groups() if page in group['pages'].values()], jobs)
+    return deliver_all(output, jobs), problems
 
 
 def write(output):
@@ -481,22 +539,47 @@ def write(output):
         path.write_text(content)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def default_jobs():
+    """One process per processor, at most 8: each one holds about 300 MB of catalogs.
+
+    The publish job of the Autopilot starts this script with python3 -E -s. It keeps
+    its one process there: more than one has not been tried in that job.
+    """
+    return 1 if sys.flags.ignore_environment else min(os.cpu_count() or 1, 8)
+
+
+def options():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--extract', type=Path)
     mode.add_argument('--write', action='store_true')
     mode.add_argument('--check', action='store_true')
     mode.add_argument('--selftest', action='store_true')
+    parser.add_argument('--jobs', type=int, default=default_jobs(), metavar='N',
+                        help='processes to use (default here: %(default)s). The result does not depend on it')
+    parser.add_argument('--only', metavar='PAGE.html',
+                        help="with --write: a preview that makes only the translations of this page's topic")
     args = parser.parse_args()
+    if args.only and not args.write:
+        parser.error('--only is a preview for --write; a check always covers every topic')
+    if args.only and not any(args.only in group['pages'].values() for group in groups()):
+        parser.error(args.only + ' is not in data/i18n/pages.json')
+    return args
+
+
+def main():
+    args = options()
     if args.selftest:
         from site_translation_selftest import selftest
         return selftest()
     if args.extract:
         args.extract.write_text(json.dumps(extract(), ensure_ascii=False, indent=2) + '\n')
         return 0
-    files = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '*.html'], cwd=ROOT, text=True).splitlines()
-    output, problems = plan(files)
+    if args.only:
+        output, problems = preview(args.only, args.jobs)
+    else:
+        files = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '*.html'], cwd=ROOT, text=True).splitlines()
+        output, problems = plan(files, args.jobs)
     if problems:
         print('\n'.join(problems), file=sys.stderr)
         return 1
@@ -504,6 +587,10 @@ def main():
              if not (ROOT / file).exists() or (ROOT / file).read_text() != content}
     if args.write:
         write(stale)
+    if args.only:
+        print(f'partial: wrote {len(stale)} of the {len(output)} files of one topic. '
+              'This is a preview; --check on the whole site decides.')
+        return 0
     # scripts/lib/translation-check.mjs reads this line and the two "no HTML written" lines above.
     print(f'{len(output)} translations; {len(stale)} ' + ('written' if args.write else 'stale'))
     return 1 if stale and args.check else 0
