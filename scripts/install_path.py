@@ -180,19 +180,13 @@ ARTICLE_EXAMPLES = {
         'Preview an Obsidian inbox for one-line ideas',
     ),
     'blog/best-memo-apps-2026.html': (
-        'reading-01', 'reading-01',
-        'Obsidianで日付別と同じノートへの追記を比べる',
+        None, 'reading-01', None,
         'Compare daily notes and a single inbox in Obsidian',
     ),
     'blog/meeting-memo-template.html': (
         'heading-template-standard', 'reading-01',
         '会議後の一行をObsidianに残す例',
         'See a meeting follow-up in an Obsidian daily note',
-    ),
-    'blog/iphone-memo-katsuyou.html': (
-        'heading-notes-quick', 'heading-notes-quick',
-        'iPhoneで話した一行をObsidianに追記する例',
-        'See where a line dictated on iPhone goes in Obsidian',
     ),
     'blog/memo-taking-tips.html': (
         'reading-03', 'reading-03',
@@ -213,7 +207,7 @@ ARTICLE_QR = {
     **dict.fromkeys((
         'blog/obsidian-iphone-memo.html', 'blog/fleeting-notes.html', 'blog/email-to-obsidian.html',
         'blog/google-keep-shutdown.html', 'captio/index.html', 'blog/meeting-memo-template.html',
-        'blog/iphone-memo-katsuyou.html', 'blog/memo-taking-tips.html',
+        'blog/memo-taking-tips.html',
     ), 'memo-examples'),
 }
 

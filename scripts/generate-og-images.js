@@ -62,10 +62,19 @@ function formatTitle(title, slug) {
       main: 'Captio式シンプルメモ',
       sub: '自分にメール送信するメモアプリ'
     },
-    // No separator in the page title, and an automatic break would split the list of services.
+    // No separator in the page title, and an automatic break would split a phrase.
     'obsidian-sync-google-drive': {
       main: 'Google DriveでObsidianを同期',
       sub: 'OneDrive・Dropboxの方法と注意点も'
+    },
+    'blog-google-keep-sharing': {
+      main: 'Google Keepは他人に見られる？',
+      sub: '共有相手の確認方法と外し方'
+    },
+    // The first half of the title is too long for one line and would break inside 「3つ」.
+    'blog-iphone-memo-mojisu': {
+      main: 'iPhoneのメモの文字数を数える',
+      sub: '3つの方法・貼って数える欄つき'
     },
   };
 
