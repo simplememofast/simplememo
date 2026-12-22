@@ -16,7 +16,6 @@ deliver() the steps that every page ends with. The parts are in site_translation
 import argparse
 import html
 import json
-import os
 import re
 import sys
 import subprocess
@@ -24,8 +23,6 @@ import site_translation_diagrams
 import sync_page_design
 import sync_shared_chrome
 from search_css_profiles import apply as apply_search_css, normalize as normalize_search_css
-from concurrent.futures import ProcessPoolExecutor
-from multiprocessing import get_context
 from pathlib import Path
 from dataclasses import dataclass
 from functools import lru_cache
@@ -33,6 +30,7 @@ from urllib.parse import urljoin, urlsplit
 from finalize_split_pages import finish_breadcrumbs
 from inject_locale_seed import transform as seed_english
 from localization_registry import ROOT, groups, page_url, indexed
+from site_build_lib.parallel import default_jobs, in_order
 from site_translation_units import collect, collect_extra, prepare_source, source_language, examples_for, Parser, all_nodes
 from site_translation_validation import render
 from editorial_titles import translation_source, localized_title
@@ -436,20 +434,6 @@ def translate_topic(group):
     return pages
 
 
-def in_order(work, *inputs, jobs, chunksize=1):
-    """map() in this many processes; one job stays in this process. Results always come in the order of the input."""
-    if jobs < 2:
-        yield from map(work, *inputs)
-        return
-    # spawn: a child starts clean and reads the tree itself, on macOS and in CI alike.
-    with ProcessPoolExecutor(jobs, mp_context=get_context('spawn')) as pool:
-        try:
-            yield from pool.map(work, *inputs, chunksize=chunksize)
-        except BaseException:
-            pool.shutdown(cancel_futures=True)  # show the error now, not after the remaining pages
-            raise
-
-
 def translate_all(topics, jobs=1):
     """({file: content} of every page and script made for these topics, [why nothing may be written])."""
     materials.cache_clear()  # what an earlier build in this process read
@@ -537,15 +521,6 @@ def write(output):
         path = ROOT / file
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content)
-
-
-def default_jobs():
-    """One process per processor, at most 8: each one holds about 300 MB of catalogs.
-
-    The publish job of the Autopilot starts this script with python3 -E -s. It keeps
-    its one process there: more than one has not been tried in that job.
-    """
-    return 1 if sys.flags.ignore_environment else min(os.cpu_count() or 1, 8)
 
 
 def options():
