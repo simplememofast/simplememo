@@ -31,14 +31,6 @@ GUIDE_LABEL = {
 # Each link opens the existing two-day example, without writing to a vault.
 # Keep topic-specific copy in the delivery layer and scope it by locale.
 EXAMPLES = {
-    'obsidian/backup/index.html': (
-        'バックアップに含めるMarkdownファイルを確認する',
-        'Preview the Markdown files to include in a backup',
-    ),
-    'obsidian/canvas/index.html': (
-        'Canvasで整理する前に、ひらめきをノートに残す例',
-        'Preview the notes you can bring into Canvas',
-    ),
     'obsidian/community/index.html': (
         '共有する前に、自分の保管庫に下書きを残す例',
         'See how a draft looks in your vault before you share it',
@@ -59,25 +51,9 @@ EXAMPLES = {
         '公開前のアイデアを手元のノートに残す例',
         'Preview a draft note before publishing',
     ),
-    'obsidian/second-brain/index.html': (
-        'あとで整理するアイデアを1か所に集める例',
-        'See two ideas collected in one inbox for later review',
-    ),
     'obsidian/troubleshooting/sync-conflict/index.html': (
         '同期前に、どのファイルに追記されるか確認する',
         'See which file a new note changes before sync',
-    ),
-    'obsidian/graph-view/index.html': (
-        '声で残した一行が入るノートを確認する',
-        'See which note receives a line of dictation',
-    ),
-    'obsidian/markdown-guide/index.html': (
-        'Markdownに音声メモを追記する例',
-        'See how dictated text is appended to a Markdown file',
-    ),
-    'obsidian/troubleshooting/slow-startup/index.html': (
-        '起動を待たずに一行残す例を見る',
-        'See how to capture a thought before opening Obsidian',
     ),
     'obsidian/uri-scheme/index.html': (
         'URIを書かずに追記する例を見る',

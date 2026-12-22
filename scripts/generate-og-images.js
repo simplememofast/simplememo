@@ -81,6 +81,16 @@ function formatTitle(title, slug) {
       main: 'Obsidianのウィジェット',
       sub: 'iPhone・Androidでのクイックキャプチャの設定'
     },
+    // No separator in the page title, and an automatic break would split 「とは」.
+    'methods-second-brain': {
+      main: 'セカンドブレインとは？',
+      sub: '作り方とアプリの選び方'
+    },
+    // The first half of the title is too long for one line and would break inside 「セカンドブレイン」.
+    'obsidian-second-brain': {
+      main: 'Obsidianで第二の脳を作る方法',
+      sub: 'セカンドブレイン・PARAの構成例'
+    },
     // The first half of the title is too long for one line and would break inside 「3つ」.
     'blog-iphone-memo-mojisu': {
       main: 'iPhoneのメモの文字数を数える',

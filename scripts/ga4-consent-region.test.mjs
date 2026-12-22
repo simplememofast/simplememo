@@ -321,7 +321,7 @@ const CASES = [
   ['/legal', 'legal.html'],
   ['/ar/faq', 'ar/faq.html'],
   ['/en/blog/ai-information-workflow', 'en/blog/ai-information-workflow.html'],
-  ['/ar/obsidian/backup/', 'ar/obsidian/backup/index.html'],
+  ['/ar/obsidian/compare/memos/', 'ar/obsidian/compare/memos/index.html'],
   ['/ar/blog/best-note-to-self-apps-2026', 'ar/blog/best-note-to-self-apps-2026.html'],
   ['/tiktok/', 'tiktok/index.html'],
 ];
