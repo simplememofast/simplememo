@@ -287,19 +287,21 @@ function selftest() {
       fs.writeFileSync(path.join(dir, '.github/workflows/seo-check.yml'),
         'run: node scripts/check-generators.mjs --run\nrun: node scripts/seo-check.js\n');
       fs.writeFileSync(path.join(dir, 'scripts/check-generators.mjs'),
-        'import fs from "node:fs"; fs.writeFileSync("generator-ran", "changed original tree");\n');
+        'import fs from "node:fs"; fs.writeFileSync("generator-ran", "changed original tree");\n'
+        + 'fs.appendFileSync("link.js", "// changed original tree\\n");\n');
       fs.writeFileSync(path.join(dir, 'scripts/seo-check.js'),
         'require("node:fs").writeFileSync("later-check-ran", "checked");\n');
       const run = () => spawnSync(process.execPath, ['scripts/preflight.mjs'], { cwd: dir, encoding: 'utf8' });
-      const refused = () => {
+      const refused = (reason) => {
         const result = run();
+        if (!result.stdout.includes(reason)) throw new Error(result.stdout + result.stderr);
         assertEq(fs.existsSync(path.join(dir, 'generator-ran')), false);
         assertEq(result.status, 1);
         if (!result.stdout.includes('2 本中 1 本失敗')) throw new Error(result.stdout + result.stderr);
         assertEq(fs.existsSync(path.join(dir, 'later-check-ran')), true);
         fs.unlinkSync(path.join(dir, 'later-check-ran'));
       };
-      refused(); // No Git repository: makeMirror cannot list the files.
+      refused('git ls-files failed'); // No Git repository: makeMirror cannot list the files.
       const git = args => {
         const result = spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
         assertEq(result.status, 0);
@@ -308,11 +310,21 @@ function selftest() {
       git(['add', '-A']);
       git(['-c', 'user.email=preflight@local', '-c', 'user.name=preflight', 'commit', '-qm', 'fixture']);
       fs.symlinkSync(path.join(dir, 'scripts'), path.join(dir, 'directory-link'), 'dir');
-      refused(); // The untracked directory symlink cannot be copied as a file.
+      refused('Cannot safely mirror non-regular file: directory-link'); // An untracked link to a directory.
       fs.unlinkSync(path.join(dir, 'directory-link'));
+      const link = path.join(dir, 'link.js');
+      const linked = path.join(dir, 'scripts/seo-check.js');
+      for (const target of [linked, '/scripts/seo-check.js', `../${path.basename(dir)}/scripts/seo-check.js`, 'scripts', 'missing.js']) {
+        fs.symlinkSync(target, link);
+        refused('Cannot safely mirror non-regular file: link.js'); // Absolute, out of the repository, a directory, or nothing there.
+        fs.unlinkSync(link);
+      }
+      fs.symlinkSync('scripts/seo-check.js', link); // Like AGENTS.md, which links to CLAUDE.md.
+      const before = fs.readFileSync(linked, 'utf8');
       const passed = run();
       assertEq(passed.status, 0);
       assertEq(fs.existsSync(path.join(dir, 'generator-ran')), false); // Ran only in the disposable mirror.
+      assertEq(fs.readFileSync(linked, 'utf8'), before); // The copied link leads to the copied file.
       assertEq(fs.existsSync(path.join(dir, 'later-check-ran')), true);
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   });

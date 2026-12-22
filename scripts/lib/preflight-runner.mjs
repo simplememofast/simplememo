@@ -12,6 +12,12 @@ export const GIT_REPOSITORY_ENV = [
   'GIT_SHALLOW_FILE', 'GIT_COMMON_DIR',
 ];
 
+/** Where the link points, if the same link stays inside the copy: a relative one to a file that is copied too (AGENTS.md). */
+function linkInside(root, rel, files) {
+  const link = fs.readlinkSync(path.join(root, rel));
+  return !path.isAbsolute(link) && files.has(path.join(path.dirname(rel), link)) ? link : null;
+}
+
 /** Make a disposable, committed copy beside the repo so sibling inputs remain visible. */
 export function makeMirror(root, { git = (args, cwd) => spawnSync('git', args, {
   cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
@@ -34,7 +40,8 @@ export function makeMirror(root, { git = (args, cwd) => spawnSync('git', args, {
   };
   try {
     directory = fs.mkdtempSync(path.join(path.dirname(root), '.preflight-mirror-'));
-    for (const rel of new Set([...tracked, ...untracked])) {
+    const files = new Set([...tracked, ...untracked]);
+    for (const rel of files) {
       const src = path.join(root, rel);
       let stat;
       try { stat = fs.lstatSync(src); }
@@ -43,10 +50,12 @@ export function makeMirror(root, { git = (args, cwd) => spawnSync('git', args, {
         throw e;
       }
       // Following a link can let a generator modify files outside its disposable copy.
-      if (!stat.isFile()) throw new Error(`Cannot safely mirror non-regular file: ${rel}`);
+      const link = stat.isSymbolicLink() ? linkInside(root, rel, files) : null;
+      if (!link && !stat.isFile()) throw new Error(`Cannot safely mirror non-regular file: ${rel}`);
       const dst = path.join(directory, rel);
       fs.mkdirSync(path.dirname(dst), { recursive: true });
-      fs.copyFileSync(src, dst);
+      if (link) fs.symlinkSync(link, dst);
+      else fs.copyFileSync(src, dst);
     }
     checkedGit(['-c', 'init.defaultBranch=main', 'init', '-q'], directory);
     checkedGit(['add', '-A'], directory);
