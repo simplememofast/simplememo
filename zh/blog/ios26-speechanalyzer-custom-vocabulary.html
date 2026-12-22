@@ -6,8 +6,8 @@
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
   <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/en/blog/ios26-speechanalyzer-custom-vocabulary">
   <script type="text/plain" data-ga4="lang-en-4"></script>
-  <title>iOS 26 语音分析器自定义词汇：使用正确的转录器</title>
-  <meta name="description" content="iOS 26 contextualStrings被记录为DictationTranscriber。 了解其局限性、setContext行为以及如何选择正确的语音模块。">
+  <title>iOS 26 SpeechAnalyzer 自定义词汇｜应使用 DictationTranscriber</title>
+  <meta name="description" content="iOS 26 的 contextualStrings 在官方文档中适用于 DictationTranscriber。了解其限制、setContext 行为以及如何选对语音模块。">
   <meta name="theme-color" content="#070b14">
   <meta property="og:title" content="iOS 26 语音分析器自定义词汇：使用正确的转录器">
   <meta property="og:description" content="Apple文档AnalysisContext.contextualStrings for DictationTranscriber。 以下是SpeechAnalyzer模块选择、限制和迁移的含义。">
@@ -43,7 +43,7 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "inLanguage": "zh-Hans",
-  "headline": "iOS 26没有杀死自定义词汇——您将其添加到错误的模块",
+  "headline": "iOS 26 并没有废掉自定义词汇——是你把它加错了模块",
   "description": "AnalysisContext.contextualStrings如何与DictationTranscriber配合使用，其限制，setContext替换语义，以及如何在iOS 26语音模块之间进行选择。",
   "image": "https://simplememofast.com/assets/img/og/blog.png",
   "url": "https://simplememofast.com/zh/blog/ios26-speechanalyzer-custom-vocabulary",
@@ -96,7 +96,7 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "iOS 26没有杀死自定义词汇——您将其添加到错误的模块",
+      "name": "iOS 26 并没有废掉自定义词汇——是你把它加错了模块",
       "item": "https://simplememofast.com/zh/blog/ios26-speechanalyzer-custom-vocabulary"
     }
   ]
@@ -331,7 +331,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <div class="global-nav__actions"><details class="site-languages"><summary aria-label="简体中文 · 选择语言"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>简中</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="zh-Hans" dir="ltr"><p class="site-language-title">选择语言</p><div class="site-language-grid"><a href="/blog/ios26-speechanalyzer-custom-vocabulary" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/blog/ios26-speechanalyzer-custom-vocabulary" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="zh-Hans" aria-current="page"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/zh-Hant/blog/ios26-speechanalyzer-custom-vocabulary" hreflang="zh-Hant" data-site-locale="zh-Hant"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ko/blog/ios26-speechanalyzer-custom-vocabulary" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/blog/ios26-speechanalyzer-custom-vocabulary" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/blog/ios26-speechanalyzer-custom-vocabulary" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/blog/ios26-speechanalyzer-custom-vocabulary" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/blog/ios26-speechanalyzer-custom-vocabulary" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/blog/ios26-speechanalyzer-custom-vocabulary" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details><a data-cta-variant="v1" data-cta-cluster="blog" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="global-nav__cta">下载</a><button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="菜单"><span>菜单</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button></div>
 </div></nav>
 <main class="page-content"><div class="container">
-<h1 class="page-content__title sd-title">iOS 26没有杀死自定义词汇——您将其添加到错误的模块</h1>
+<h1 class="page-content__title sd-title">iOS 26 并没有废掉自定义词汇——是你把它加错了模块</h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">本页面由英语原文机器翻译而成。 <a href="/en/blog/ios26-speechanalyzer-custom-vocabulary" hreflang="en">阅读英语原文</a></p>
 
 <p class="article-meta">作者：<a href="/zh/about/">SimpleMemo Developer</a> · 发布时间：9月18，2026</p>
@@ -399,12 +399,12 @@ try await analyzer.setContext(next)</code></pre>
 </div></div>    <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
       <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">相关内容</h3>
       <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
-    <li><a href="/zh/devlog/relay-api-design" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Relay API设计：Cloudflare Workers构建邮件发送基础</a></li>
-    <li><a href="/zh/devlog/outbox-architecture" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Outbox架构：为了不漏掉信息而设计</a></li>
+    <li><a href="/zh/devlog/relay-api-design" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">用 Cloudflare Workers 和 Resend 搭建邮件发送 API</a></li>
+    <li><a href="/zh/devlog/outbox-architecture" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Outbox 架构设计</a></li>
     <li><a href="/zh/devlog/uikit-vs-swiftui" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">UIKit 与 SwiftUI 对比</a></li>
-    <li><a href="/zh/devlog/privacy-first-design" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">隐私第一设计：备忘录应用程序中的偏执着</a></li>
-    <li><a href="/zh/devlog/day1" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">【开发日志 Day1】Captio太喜欢了，想再创造一次“那个体验”</a></li>
-    <li><a href="/zh/blog/fastest-memo-app-benchmark" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">最快的备忘录软件是哪一个？ 启动速度基准2026</a></li>
+    <li><a href="/zh/devlog/privacy-first-design" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">笔记 App 的隐私设计</a></li>
+    <li><a href="/zh/devlog/day1" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">因为太喜欢 Captio，我决定重现那种体验</a></li>
+    <li><a href="/zh/blog/fastest-memo-app-benchmark" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">哪款笔记软件启动最快？iPhone 实测 8 款从点开到可输入的用时</a></li>
   </ul>
     </section>
 </main>

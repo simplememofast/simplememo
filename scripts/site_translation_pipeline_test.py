@@ -1,5 +1,6 @@
 """Regression tests for translated links, FAQ data, program messages and output."""
 import hashlib
+import html
 import json
 from pathlib import Path
 import re
@@ -300,9 +301,37 @@ class TranslationPipelineTests(unittest.TestCase):
         group = {'pages': {'ar': 'ar/guides/index.html'}}
         routes = {'/guides/index.html': group}
         self.assertEqual(build.map_reference('../guides/index.html?mode=read#steps', 'blog/example.html', 'ar', routes, True), '/ar/guides/?mode=read#steps')
-        store = 'https://apps.apple.com/jp/app/id6758438948?ct=web_obsidian_v1&ppid=example'
+        store = 'https://apps.apple.com/jp/app/id6758438948?mt=8&uo=4'
         self.assertEqual(build.map_reference(store, 'blog/example.html', 'ar', routes, True), store)
         self.assertEqual(build.map_reference(store.replace('&','&amp;'), 'blog/example.html', 'ar', routes, True), store)
+
+    def test_vendor_help_opens_in_the_language_of_the_translated_page(self):
+        def mapped(url, locale, document=True):
+            return build.map_reference(url, 'obsidian/example.html', locale, {}, document=document)
+        cases = [
+            ('https://support.apple.com/ja-jp/guide/iphone/iph1ac0b3a2/ios',
+             {'en': 'https://support.apple.com/guide/iphone/iph1ac0b3a2/ios',
+              'ko': 'https://support.apple.com/ko-kr/guide/iphone/iph1ac0b3a2/ios',
+              'zh-Hans': 'https://support.apple.com/zh-cn/guide/iphone/iph1ac0b3a2/ios',
+              'ar': 'https://support.apple.com/ar-sa/guide/iphone/iph1ac0b3a2/ios'}),
+            ('https://support.google.com/mail/answer/7190?hl=ja&amp;co=GENIE.Platform%3DiOS',
+             {'en': 'https://support.google.com/mail/answer/7190?hl=en&co=GENIE.Platform%3DiOS',
+              'zh-Hant': 'https://support.google.com/mail/answer/7190?hl=zh-TW&co=GENIE.Platform%3DiOS',
+              'pt-BR': 'https://support.google.com/mail/answer/7190?hl=pt-BR&co=GENIE.Platform%3DiOS'}),
+            ('https://obsidian.md/ja/help/ios#URI',
+             {'en': 'https://obsidian.md/help/ios#URI', 'zh-Hans': 'https://obsidian.md/zh/help/ios#URI',
+              'zh-Hant': 'https://obsidian.md/zh-TW/help/ios#URI', 'es': 'https://obsidian.md/es/help/ios#URI'}),
+        ]
+        for url, expected in cases:
+            for locale, target in expected.items():
+                with self.subTest(url=url, locale=locale):
+                    self.assertEqual(mapped(url, locale), target)
+            self.assertEqual(mapped(url, 'ja'), html.unescape(url))
+            self.assertEqual(mapped(url, 'ko', document=False), html.unescape(url))
+        for url in ('https://support.apple.com/guide/iphone/iph1ac0b3a2/ios', 'https://support.apple.com/ja-jpx/1',
+                    'https://support.google.com/mail/answer/7190?hl=en', 'https://example.com/ja-jp/1?hl=ja',
+                    'https://github.com/obsidianmd/obsidian-help/tree/master/ja'):
+            self.assertEqual(mapped(url, 'ko'), url)
 
     def test_japanese_download_button_keeps_apple_campaign_and_product_page(self):
         store = 'https://apps.apple.com/us/app/id6758438948'
@@ -326,8 +355,18 @@ class TranslationPipelineTests(unittest.TestCase):
         self.assertEqual(mapped(store + campaign.replace('&', '&amp;')), expected)
         self.assertEqual(mapped(expected), expected)
         self.assertEqual(mapped(store + campaign, 'ja'), store + campaign)
-        self.assertEqual(mapped(store + campaign, 'ko'), store + campaign)
         self.assertEqual(mapped(store + campaign, document=False), store + campaign)
+
+        # The other eight languages send readers to the store their native
+        # homepage uses. Cited Japanese listings and other apps stay put.
+        for locale in ('ko', 'zh-Hans', 'zh-Hant', 'es', 'pt-BR', 'id', 'ar', 'tr'):
+            with self.subTest(locale=locale):
+                self.assertEqual(mapped(store + campaign, locale), expected)
+                self.assertEqual(mapped(expected, locale), expected)
+                self.assertEqual(mapped(store, locale), store)
+                self.assertEqual(mapped(store + '?mt=8', locale), store + '?mt=8')
+                competitor = store.replace('6758438948', '1468716847') + campaign
+                self.assertEqual(mapped(competitor, locale), competitor)
         for link in (store, store + '?mt=8', store + '?ct=&mt=8', store + '#reviews',
                      store.replace('/jp/', '/ca/') + campaign,
                      store.replace('6758438948', '1468716847') + campaign,

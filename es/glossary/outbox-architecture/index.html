@@ -6,8 +6,8 @@
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
   <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/glossary/outbox-architecture/">
   <script type="text/plain" data-ga4="lang-path-4"></script>
-  <title>Qué es la arquitectura de Outbox — Glosario SimpleMemo</title>
-  <meta name="description" content="La arquitectura de Outbox (patrón de Outbox) es un patrón de diseño que pone en cola los mensajes localmente y los transmite cuando se conecta a la red. Explicaremos la tecnología que admite la transmisión fuera de línea, desde los componentes de 3, la implementación en SimpleMemo y el ejemplo real de envío de notas en el metro.">
+  <title>Patrón Outbox: qué es y cómo evita perder mensajes</title>
+  <meta name="description" content="Arquitectura Outbox (patrón Outbox): cola local y envío al haber red. Sus 3 piezas, su uso en SimpleMemo y un ejemplo en el metro.">
   <meta name="theme-color" content="#070b14">
 
   <meta property="og:title" content="Qué es la arquitectura de Outbox — Glosario SimpleMemo">
@@ -658,10 +658,10 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
         <li><a href="/es/faq">Preguntas frecuentes</a></li>
         <li><a href="/es/about/">Sobre el desarrollador</a></li>
         <li><a href="/es/devlog/">Registro de desarrollo</a></li>
-        <li class="nav-cta-mobile"><a data-cta-variant="v1" data-cta-cluster="glossary" data-cta-placement="nav" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8"><span>Descargar</span></a></li>
+        <li class="nav-cta-mobile"><a data-cta-variant="v1" data-cta-cluster="glossary" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8"><span>Descargar</span></a></li>
       </ul>
       <div class="global-nav__actions"><details class="site-languages"><summary aria-label="Español · Elegir idioma"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>ES</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="es" dir="ltr"><p class="site-language-title">Elegir idioma</p><div class="site-language-grid"><a href="/glossary/outbox-architecture/" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/glossary/outbox-architecture/" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/glossary/outbox-architecture/" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh-Hant/glossary/outbox-architecture/" hreflang="zh-Hant" data-site-locale="zh-Hant"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ko/glossary/outbox-architecture/" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="es" aria-current="page"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/pt-BR/glossary/outbox-architecture/" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/glossary/outbox-architecture/" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/glossary/outbox-architecture/" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/glossary/outbox-architecture/" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details>
-        <a data-cta-variant="v1" data-cta-cluster="glossary" data-cta-placement="nav" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="global-nav__cta">Descargar</a>
+        <a data-cta-variant="v1" data-cta-cluster="glossary" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="global-nav__cta">Descargar</a>
         <button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="Menú"><span>Menú</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button>
       </div>
     </div>
@@ -673,7 +673,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
 
       <div class="lp-hero sd-hero"><div class="sd-hero-copy">
         <div class="lp-hero__label"><span>Glosario - Tecnología</span></div>
-        <h1 class="lp-hero__title"><span>¿Qué es la arquitectura de Outbox?</span></h1>
+        <h1 class="lp-hero__title"><span>¿Qué es la arquitectura Outbox?</span></h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Esta página es una traducción automática del original en japonés. <a href="/glossary/outbox-architecture/" hreflang="ja">Leer el original en japonés</a></p>
 
         <p class="lp-hero__sub"> <span>La arquitectura de Outbox (patrón de Outbox) es un patrón de diseño que pone en cola los mensajes localmente y los transmite automáticamente cuando se restablece la conexión de red. Con este mecanismo, SimpleMemo deja una nota en el terminal incluso en entornos fuera de línea como metros y en vuelo y los envía cuando está conectado. </span> </p>
@@ -695,7 +695,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
       </div></section>
 
       <section class="lp-section ce-chapter sd-chapter">
-        <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-02" data-ce-number="02"><span>Implementación de la Outbox de SimpleMemo</span></h2></div><div class="ce-chapter__body">
+        <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-02" data-ce-number="02"><span>Cómo implementa SimpleMemo el patrón Outbox</span></h2></div><div class="ce-chapter__body">
         <p class="lp-section__lead"> <span>Outbox de SimpleMemo no es solo una cola fuera de línea, sino que está diseñado para combinar seguridad y UX. Cifrar con AES-256-GCM al guardar notas, y descifrar solo al enviar. La nota enviada se eliminará de la Outbox. Cuando presionas el botón de envío sin conexión, se muestra "Sin conexión - Enviar cuando está conectado" y deja la nota en la Outbox. </span> </p>
       </div></section>
 
@@ -715,7 +715,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
       </div></section>
 
       <section class="lp-section ce-chapter sd-chapter">
-        <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04" data-ce-number="04"><span>Preguntas frecuentes (Arquitectura de la Outbox)</span></h2></div><div class="ce-chapter__body">
+        <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04" data-ce-number="04"><span>Preguntas frecuentes (arquitectura Outbox)</span></h2></div><div class="ce-chapter__body">
         <div>
           <div class="faq-item"><details class="faq-details"><summary class="faq-summary">¿Qué es la arquitectura de Outbox?</summary><div class="faq-answer"><p>Es un patrón de diseño que almacena mensajes en una cola local (caja de transmisión) y los transmite automáticamente cuando está conectado a la red. Mientras esté fuera de línea, se dejará en el terminal como esperando la transmisión, y cuando se restablezca la conexión, la transmisión se reanudará.</p></div></details></div>
           <div class="faq-item"><details class="faq-details"><summary class="faq-summary">¿Cómo funciona la Outbox de SimpleMemo?</summary><div class="faq-answer"><p>Si la red no está disponible al enviar una nota, cifre con AES-256-GCM y guárdela en la Outbox. Cuando se devuelva la conexión, envíe a Resend API a través de Cloudflare Workers tan pronto como la aplicación se esté ejecutando, y si está cerrada, actualice el fondo de iOS o la próxima vez que se abra la aplicación. Después de enviarlo, elimínelo de la Outbox.</p></div></details></div>
@@ -735,7 +735,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
       <div class="cta-box">
         <div class="cta-box__title"><span>Incluso sin conexión, las notas que escribas permanecerán en el terminal</span></div>
         <div class="cta-box__desc"><span>Con la arquitectura de Outbox + cifrado AES-256-GCM, deje una nota en el terminal, ya sea en el metro o en el avión, y envíela cuando esté conectado. La descarga es gratuita.</span></div>
-        <a data-cta-variant="v1" data-cta-cluster="glossary" data-cta-placement="mid" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="app-store-badge" aria-label="Descargar de App Store"><img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="Descargar de App Store" loading="lazy"></a>
+        <a data-cta-variant="v1" data-cta-cluster="glossary" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="app-store-badge" aria-label="Descargar de App Store"><img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="Descargar de App Store" loading="lazy"></a>
 
       </div>
 
@@ -745,7 +745,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
           <a href="/es/glossary/"><span> Top del glosario</span></a>
           <a href="/es/glossary/aes-gcm/"><span>¿Qué es el cifrado AES-GCM?</span></a>
           <a href="/es/glossary/e2e-encryption/"><span>¿Qué es el cifrado E2E?</span></a>
-          <a href="/es/glossary/smtp/"><span>Qué es SMTP/IMAP</span></a>
+          <a href="/es/glossary/smtp/"><span>Qué son SMTP e IMAP</span></a>
           <a href="/es/devlog/outbox-architecture"><span>Registro de desarrollo de la arquitectura de la Outbox</span></a>
         </div>
       </div></section>
@@ -763,12 +763,12 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
   <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;"> <span>Contenido relacionado</span> </h3>
   <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
-    <li><a href="/es/guides/gmail-star-todo/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Gmail: organiza tus notas como tareas con estrellas</a></li>
-    <li><a href="/es/guides/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Guías de SimpleMemo</a></li>
-    <li><a href="/es/guides/gmail/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Guía de configuración de Gmail</a></li>
-    <li><a href="/es/guides/icloud/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Guía de configuración de correo electrónico iCloud</a></li>
-    <li><a href="/es/guides/outlook/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Guía de configuración de Outlook</a></li>
-    <li><a href="/es/blog/email-management-tips" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Guía completa para la gestión del correo electrónico</a></li>
+    <li><a href="/es/guides/gmail-star-todo/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Cómo usar las estrellas de Gmail como lista de tareas</a></li>
+    <li><a href="/es/guides/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Guías de SimpleMemo: correo, uso diario y migración</a></li>
+    <li><a href="/es/guides/gmail/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Cómo recibir las notas de SimpleMemo en Gmail</a></li>
+    <li><a href="/es/guides/icloud/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Cómo recibir las notas de SimpleMemo en el correo de iCloud</a></li>
+    <li><a href="/es/guides/outlook/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Cómo recibir las notas de SimpleMemo en Outlook</a></li>
+    <li><a href="/es/blog/email-management-tips" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Gestión del correo electrónico: etiquetas, reglas y rutina</a></li>
   </ul>
 </section>
 </main>

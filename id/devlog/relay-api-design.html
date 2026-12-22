@@ -7,8 +7,8 @@
   <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/devlog/relay-api-design">
     <!-- Google tag (gtag.js) -->
   <script type="text/plain" data-ga4="lang-path-4"></script>
-  <title>Desain Relay API: Membangun platform pengiriman email dengan Pekerja Cloudflare | Jurnal Pengembangan SimpleMemo</title>
-  <meta name="description" content="Mengirim tanpa bergantung pada integrasi OAuth dari kotak surat. Pekerja Cloudflare + Resend Untuk platform pengiriman email komputasi tepi oleh API, kami akan menjelaskan penerapan verifikasi alamat email (metode kode digit 6), batas tarif multi-layer, dan kesetaraan daya untuk menghindari pengiriman memo yang sama dua kali.">
+  <title>Desain Relay API Email dengan Cloudflare Workers dan Resend</title>
+  <meta name="description" content="Kirim email tanpa OAuth kotak surat: Cloudflare Workers + Resend API di edge, verifikasi alamat (kode 6 digit), rate limit berlapis, idempotensi anti-ganda.">
   <meta name="theme-color" content="#070b14">
 
   <!-- SEO keywords targeting -->
@@ -768,10 +768,10 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <li><a href="/id/faq">Pertanyaan umum</a></li>
         <li><a href="/id/about/">Tentang pengembang</a></li>
         <li><a href="/id/devlog/">Catatan pengembangan</a></li>
-        <li class="nav-cta-mobile"><a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8"><span>Unduh</span></a></li>
+        <li class="nav-cta-mobile"><a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8"><span>Unduh</span></a></li>
       </ul>
       <div class="global-nav__actions"><details class="site-languages"><summary aria-label="Bahasa Indonesia · Pilih bahasa"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>ID</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="id" dir="ltr"><p class="site-language-title">Pilih bahasa</p><div class="site-language-grid"><a href="/devlog/relay-api-design" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/devlog/relay-api-design" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/devlog/relay-api-design" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh-Hant/devlog/relay-api-design" hreflang="zh-Hant" data-site-locale="zh-Hant"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ko/devlog/relay-api-design" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/devlog/relay-api-design" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/devlog/relay-api-design" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="id" aria-current="page"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/ar/devlog/relay-api-design" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/devlog/relay-api-design" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details>
-        <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="global-nav__cta">Unduh</a>
+        <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="global-nav__cta">Unduh</a>
         <button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="Menu"><span>Menu</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button>
       </div>
     </div>
@@ -783,7 +783,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <!-- Content -->
   <main class="page-content">
     <div class="container">
-      <h1 class="page-content__title sd-title"> <span>Desain Relay API: Membangun platform pengiriman email dengan Pekerja Cloudflare</span> </h1>
+      <h1 class="page-content__title sd-title"> <span>Desain API relay: membangun infrastruktur kirim email dengan Cloudflare Workers</span> </h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Halaman ini diterjemahkan secara otomatis dari bahasa Jepang. <a href="/devlog/relay-api-design" hreflang="ja">Baca versi asli berbahasa Jepang</a></p>
 
 
@@ -792,13 +792,13 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="article-meta">13 Februari 2026 dirilis</p>
         <div class="page-content__body">
 
-          <h2 id="reading-01">1. Mengapa Anda tidak menggunakan penyedia email eksternal API?</h2>
+          <h2 id="reading-01">1. Mengapa tidak memakai API penyedia email eksternal?</h2>
           <p>Saat membuat aplikasi yang mengirim catatan melalui email, hal pertama yang terlintas dalam pikiran adalah mengirim API dari penyedia email utama. Namun, untuk pengembang individu, rintangan ulasan Google OAuth sangat tinggi.</p>
           <p>Google Aplikasi yang belum lulus tinjauan OAuth akan menerima layar peringatan yang mengatakan "Aplikasi ini belum diverifikasi di Google". Peringatan ini berakibat fatal bagi aplikasi memo. Pengguna mengirimkan pemikiran dan informasi pribadi mereka sebagai memo. Jika pengalaman pertama mengatakan "tidak diverifikasi", siapa yang akan mempercayai aplikasi ini?</p>
           <p>Google OAuth Proses aplikasi untuk peninjauan adalah jalan yang sulit bagi pengembang individu. Persiapan kebijakan privasi, penjelasan legitimasi lingkup, evaluasi keamanan - terlepas dari apakah itu adalah tim perusahaan besar, biaya untuk membayar satu fungsi pengiriman email terlalu besar untuk aplikasi yang dikembangkan sendiri.</p>
           <p>Yang dibutuhkan adalah solusi yang dapat mengirim email tanpa kerumitan tinjauan OAuth tanpa merusak kepercayaan pengguna. Jawabannya adalah Relay API saya sendiri.</p>
 
-          <h2 id="reading-02">2. Cloudflare Pekerja + Resend API Arsitektur</h2>
+          <h2 id="reading-02">2. Arsitektur Cloudflare Workers + Resend API</h2>
           <p>Arsitektur Relay API sederhana dan kuat. Terima permintaan dari aplikasi iOS dan sampaikan ke layanan pengiriman email - ini dirancang khusus untuk itu.</p>
 
           <div class="arch-diagram" tabindex="0">
@@ -815,7 +815,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p><strong>Resend API</strong> adalah layanan pengiriman email modern. Sangat mudah untuk mengatur SPF/DKIM/DMARC dan dapat dengan mudah dipanggil dari TypeScript.</p>
           <p>Dalam hal biaya, paket gratis Pekerja Cloudflare dapat digunakan hingga 1 permintaan harian 100000, dan paket gratis Resend dapat digunakan hingga 1 hari 100 dan 3,000 per bulan (masing-masing halaman biaya perusahaan pada 2026 10). Ini adalah konfigurasi yang dapat dimulai dari yang kecil dan pindah ke paket berbayar sesuai dengan jumlah yang dikirim.</p>
 
-          <h2 id="reading-03">3 Verifikasi alamat email (metode kode digit 6)</h2>
+          <h2 id="reading-03">3. Verifikasi alamat email (kode 6 digit)</h2>
           <p>Relay API hanya mengirim catatan ke alamat email terverifikasi. Ini adalah lapisan pertahanan paling dasar untuk mencegah penyalahgunaan.</p>
           <p>Sebelum mulai mengirim memo, Anda memerlukan alur untuk memverifikasi alamat email tujuan.</p>
           <ul>
@@ -827,7 +827,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>Mekanisme ini mencegah catatan dikirim ke alamat email orang lain tanpa izin. Kode verifikasi akan dikirim ke kotak masuk alamat itu, jadi jika Anda tidak dapat melihat kotak masuk, Anda tidak dapat memeriksa alamat sebagai tujuan.</p>
           <p>Verifikasi hanya dilakukan satu kali per alamat email. Setelah verifikasi selesai, Anda dapat melanjutkan untuk mengirim catatan tanpa memasukkan kode.</p>
 
-          <h2 id="reading-04">4 Implementasi batas tarif multi-layer</h2>
+          <h2 id="reading-04">4. Penerapan pembatasan laju berlapis</h2>
           <p>Untuk mencegah penyalahgunaan pengiriman email API, kami telah menerapkan batas tarif pada beberapa lapisan.</p>
 
 <pre tabindex="0"><code><span class="code-keyword">const</span> <span class="code-type">RATE_LIMITS</span> = {
@@ -863,7 +863,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
           <p>Penghitung disimpan di Cloudflare KV dan diatur ulang untuk setiap jendela waktu. Saat melewati transmisi normal, itu menekan akses massal yang tidak sah.</p>
 
-          <h2 id="reading-05">5. Kesetaraan daya: Dirancang untuk tidak mengirim catatan yang sama dua kali</h2>
+          <h2 id="reading-05">5. Idempotensi: agar catatan yang sama tidak terkirim dua kali</h2>
           <p>Ketidakpastian tidak dapat dihindari dalam komunikasi jaringan. Komunikasi mungkin terganggu antara saat Anda menekan tombol kirim dan respons dikembalikan. Aplikasi menentukan bahwa itu adalah batas waktu dan mencoba mengirim ulang, tetapi sebenarnya permintaan pertama dikirimkan ke server - skenario umum.</p>
           <p>Untuk adegan ini, disiapkan dengan idempotensi.</p>
           <ul>
@@ -874,7 +874,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           </ul>
           <p>Dengan desain ini, bahkan jika jaringan tidak stabil dan percobaan ulang terjadi, memo yang sama tidak akan dikirim lagi selama waktu 24 (periode ketika Resend mengingat kuncinya). Dalam periode inilah duplikasi dapat dihentikan karena tidak mungkin untuk membedakan pengiriman ulang setelah itu.</p>
 
-          <h2 id="reading-06">6. Keuntungan dari komputasi tepi</h2>
+          <h2 id="reading-06">6. Keunggulan komputasi edge</h2>
           <p>Alasan terbesar untuk mengadopsi Pekerja Cloudflare sebagai basis pengiriman email adalah keuntungan yang melekat dari komputasi tepi.</p>
 
           <div class="info-card">
@@ -899,7 +899,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
           <div class="cta-box">
             <p>Silakan coba "SimpleMemo" yang dibangun di atas fondasi teknis ini.</p>
-            <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="mid" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" target="_blank" rel="noopener noreferrer">Unduh dengan App Store</a>
+            <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" target="_blank" rel="noopener noreferrer">Unduh dengan App Store</a>
           </div>
 
         </div>
@@ -979,12 +979,12 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">
   <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;"> <span>Konten terkait</span> </h3>
   <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
-    <li><a href="/id/blog/ios26-speechanalyzer-custom-vocabulary" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS 26 SpeechAnalyzer Kosakata Kustom: Gunakan Transkrip yang Tepat</a></li>
-    <li><a href="/id/blog/ios26-speechanalyzer-live-mic" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS 26 SpeechAnalyzer Live Mic: Pengaturan, Hasil, dan Penyelesaian Masalah</a></li>
-    <li><a href="/id/blog/foundation-models-choose-not-write" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Foundation Models dalam Praktek: Biarkan Model Memilih, Bukan Menulis</a></li>
-    <li><a href="/id/blog/engineer-code-snippets" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Manajemen memo potongan kode insinyur</a></li>
+    <li><a href="/id/blog/ios26-speechanalyzer-custom-vocabulary" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Kosakata Khusus di SpeechAnalyzer iOS 26</a></li>
+    <li><a href="/id/blog/ios26-speechanalyzer-live-mic" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Transkripsi Mikrofon Real-Time dengan SpeechAnalyzer iOS 26</a></li>
+    <li><a href="/id/blog/foundation-models-choose-not-write" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Foundation Models di iOS</a></li>
+    <li><a href="/id/blog/engineer-code-snippets" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Cara Mengelola Code Snippet</a></li>
     <li><a href="/id/glossary/aes-gcm/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Apa Itu Enkripsi AES-GCM dan Apa Bedanya dengan AES-CBC?</a></li>
-    <li><a href="/id/blog/fastest-memo-app-benchmark" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Aplikasi catatan tercepat? Benchmark waktu buka [2026]</a></li>
+    <li><a href="/id/blog/fastest-memo-app-benchmark" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Aplikasi Catatan Mana yang Tercepat? Uji 8 Aplikasi iPhone</a></li>
   </ul>
 </section>
 </main>
@@ -997,7 +997,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="footer__col-title">Produk</p>
         <a href="/id/download/" class="footer__link">Unduh</a>
         <a href="/id/" class="footer__link">Beranda</a>
-        <a href="/id/how-to/" class="footer__link"><span>Panduan</span> </a>
+        <a href="/id/how-to/" class="footer__link"><span>Cara memakai</span> </a>
         <a href="/id/templates/" class="footer__link"><span>Templat</span> </a>
       </div>
       <div class="footer__col">

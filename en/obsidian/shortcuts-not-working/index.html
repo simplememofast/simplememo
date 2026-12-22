@@ -543,7 +543,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <section class="lp-section" style="padding-top:1rem;">
 <div class="tip-box" style="font-size:.95rem;">
 <div class="tip-box__title"><span lang="en">SHORT ANSWER</span></div>
-<p><span lang="en">There are <strong>two routes</strong>. <strong>(1) Obsidian's built-in Shortcuts actions</strong> (mobile 1.11 and later; can append to a note without opening the app), and <strong>(2) the <code>obsidian://</code> URL scheme</strong> (called via "Open URL"; brings Obsidian to the foreground). <strong>Truncated text, unexpected new notes and wrong-vault writes are almost always route 2</strong> — URL construction problems. <strong>"The action doesn't appear" is route 1</strong>, usually just an outdated Obsidian. And <strong>"it fails from Apple Watch" can't be fixed on either route</strong>, because Obsidian has no watchOS app.</span></p>
+<p><span lang="en">There are <strong>two routes</strong>. <strong>(1) Obsidian's built-in Shortcuts actions</strong> (mobile 1.11 and later; can append to a note without opening the app), and <strong>(2) the <code>obsidian://</code> URL scheme</strong> (called via "Open URL"; brings Obsidian to the foreground). <strong>Truncated text, unexpected new notes and wrong-vault writes are almost always route 2</strong> — URL construction problems. <strong>"The action doesn't appear" is route 1</strong>, usually just an outdated Obsidian. And <strong>"it fails from Apple Watch" may not be fixable in settings</strong>: Obsidian has no watchOS app, and we found no official statement that its actions work from the watch.</span></p>
 </div>
 </section>
 <!-- Route split -->
@@ -591,7 +591,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 </tr>
 <tr>
 <th scope="row"><span lang="en">From Apple Watch</span></th>
-<td data-label="1. Built-in actions"><span lang="en">Not possible</span></td>
+<td data-label="1. Built-in actions"><span lang="en">No official statement</span></td>
 <td data-label="2. obsidian:// URL scheme"><span lang="en">Not possible</span></td>
 </tr>
 </tbody>
@@ -678,10 +678,10 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <p><span class="sx__tag sx__tag--fix">Fix</span><span lang="en">Always name the vault explicitly in the URL, and URL-encode that value as well. If you ever rename a vault, remember to update the shortcut — this is a classic silent breakage.</span></p>
 </div>
 <div class="sx" id="sx7">
-<div class="sx__route"><span lang="en">BOTH ROUTES · NOT FIXABLE IN SETTINGS</span></div>
+<div class="sx__route"><span lang="en">BOTH ROUTES · MAY NOT BE FIXABLE IN SETTINGS</span></div>
 <h3 class="sx__q"><span lang="en">It fails when run from Apple Watch</span></h3>
-<p><span class="sx__tag sx__tag--cause">Cause</span><span lang="en"><strong>Obsidian has no watchOS app.</strong> Neither the app nor your vault files exist on the watch. A shortcut running on the watch can't invoke actions from an app that isn't installed there, nor open a URL scheme aimed at it — so it fails even with your iPhone right next to you. <strong>This is structural, not a setting.</strong></span></p>
-<p><span class="sx__tag sx__tag--fix">Fix</span><span lang="en">There is currently no way to write to Obsidian from the watch alone. The workable path is an app that <strong>ships a watch app and does the vault write on the iPhone side</strong>. The reasoning and the alternatives are compared in <a href="/en/obsidian/apple-watch-not-working/" style="color:var(--accent);">why you can't send to Obsidian from Apple Watch</a>.</span></p>
+<p><span class="sx__tag sx__tag--cause">Cause</span><span lang="en"><strong>Obsidian has no watchOS app.</strong> Neither the app nor your vault files exist on the watch. An <code>obsidian://</code> URL can't be opened there, because no app on the watch can receive it. For the built-in actions, watchOS can try to run them on the paired iPhone, but this fails if the action has to open the app. We found no official statement that Obsidian's actions work from the watch.</span></p>
+<p><span class="sx__tag sx__tag--fix">Fix</span><span lang="en">Reports about home-made shortcuts started on the watch are mixed, so test yours with one line first. If you often capture from the wrist, use an app that <strong>ships a watch app and does the vault write on the iPhone side</strong>. The reasoning and the alternatives are compared in <a href="/en/obsidian/apple-watch-not-working/" style="color:var(--accent);">why you can't send to Obsidian from Apple Watch</a>.</span></p>
 </div>
 <div class="sx" id="sx8">
 <div class="sx__route"><span lang="en">BOTH ROUTES</span></div>
@@ -706,7 +706,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <div class="reason-cards">
 <div class="reason-card">
 <div class="reason-card__title">⌚ <span lang="en">Nothing from the wrist</span></div>
-<div class="reason-card__desc"><span lang="en">With no watchOS app, the watch can't be an entry point. Ideas that arrive while walking or cooking don't get captured on this route.</span></div>
+<div class="reason-card__desc"><span lang="en">Obsidian has no watchOS app, and there is no official statement that its actions work from the watch. Ideas that arrive while walking or cooking are hard to catch on this route.</span></div>
 </div>
 <div class="reason-card">
 <div class="reason-card__title">🔇 <span lang="en">Failures are silent</span></div>

@@ -568,7 +568,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <section class="lp-section" style="padding-top:1rem;">
 <div class="tip-box" style="font-size:.95rem;">
 <div class="tip-box__title"><span lang="ja">ひとことで言うと</span></div>
-<p><span lang="ja">ショートカットからObsidianに書く方法は<strong>2系統</strong>あります。<strong>①アプリ内蔵のショートカットアクション</strong>（Obsidianモバイル 1.11 以降。アプリを開かずにノートへ追記できる）と、<strong>②<code>obsidian://</code> URLスキーム</strong>（「URLを開く」で呼び出す従来の方法。実行するとObsidianが前面に開く）です。<strong>「本文が途中で切れる」「別のノートができる」「保管庫が違う」はほぼ②固有の症状</strong>で、URLの組み立てが原因です。<strong>「アクションが出てこない」は①固有</strong>で、多くはObsidianのバージョンが古いだけです。そして<strong>「Apple Watchから実行できない」だけは、どちらでも直りません</strong>——Obsidianに watchOS アプリがないためです。</span></p>
+<p><span lang="ja">ショートカットからObsidianに書く方法は<strong>2系統</strong>あります。<strong>①アプリ内蔵のショートカットアクション</strong>（Obsidianモバイル 1.11 以降。アプリを開かずにノートへ追記できる）と、<strong>②<code>obsidian://</code> URLスキーム</strong>（「URLを開く」で呼び出す従来の方法。実行するとObsidianが前面に開く）です。<strong>「本文が途中で切れる」「別のノートができる」「保管庫が違う」はほぼ②固有の症状</strong>で、URLの組み立てが原因です。<strong>「アクションが出てこない」は①固有</strong>で、多くはObsidianのバージョンが古いだけです。そして<strong>「Apple Watchから実行できない」は、設定では直せないことがあります</strong>——Obsidianに watchOS アプリがなく、Watchから動くという公式の案内も見つかっていないためです。</span></p>
 </div>
 </section>
 <!-- Route split -->
@@ -616,7 +616,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 </tr>
 <tr>
 <th scope="row"><span lang="ja">Apple Watchから</span></th>
-<td data-label="① 内蔵アクション"><span lang="ja">不可</span></td>
+<td data-label="① 内蔵アクション"><span lang="ja">公式の案内なし</span></td>
 <td data-label="② URLスキーム"><span lang="ja">不可</span></td>
 </tr>
 </tbody>
@@ -703,10 +703,10 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <p><span class="sx__tag sx__tag--fix">直し方</span><span lang="ja">URLに保管庫を指定するパラメータを<strong>必ず明示</strong>してください。保管庫名も含めてURLエンコードします。保管庫名を後から変更した場合は、ショートカット側の指定も忘れず直してください——これは静かに壊れる典型例です。</span></p>
 </div>
 <div class="sx" id="sx7">
-<div class="sx__route"><span lang="ja">経路①② 共通・設定では直らない</span></div>
+<div class="sx__route"><span lang="ja">経路①② 共通・設定では直せないことがある</span></div>
 <h3 class="sx__q"><span lang="ja">Apple Watchから実行すると失敗する</span></h3>
-<p><span class="sx__tag sx__tag--cause">原因</span><span lang="ja"><strong>Obsidianには watchOS 版アプリがありません。</strong>そのためApple Watch上には、アプリ本体も保管庫のファイルも存在しません。Watchのショートカットからは、Watchに入っていないアプリのアクションも、そのアプリに向けたURLスキームも呼び出せないため、iPhoneが手元にあっても実行はWatch側で試みられて失敗します。<strong>設定では直せない構造的な制約</strong>です。</span></p>
-<p><span class="sx__tag sx__tag--fix">直し方</span><span lang="ja">Watch単体でObsidianに書く方法は現時点で存在しません。手首から残したい場合は、<strong>Watchアプリを持ち、書き込み自体はiPhone側が担当する</strong>設計のアプリを経由するのが現実的な回避策です。理由と回避策の比較は<a href="/obsidian/apple-watch-not-working/" style="color:var(--accent);">Apple WatchからObsidianへ送れない理由</a>にまとめました。</span></p>
+<p><span class="sx__tag sx__tag--cause">原因</span><span lang="ja"><strong>Obsidianには watchOS 版アプリがありません。</strong>そのためApple Watch上には、アプリ本体も保管庫のファイルも存在しません。<code>obsidian://</code> のURLは、受け取れるアプリがWatchに無いので開けません。内蔵アクションは、watchOSがペアのiPhoneで実行を試みることがありますが、アプリを開く必要があると失敗します。Obsidianのアクションについて、Watchから動くという公式の案内は見つかっていません。</span></p>
+<p><span class="sx__tag sx__tag--fix">直し方</span><span lang="ja">Watchから動かす自作のショートカットには、動いたという報告と動かないという報告があります。使う場合は、まず1行だけで試してください。手首から残すことが多いなら、<strong>Watchアプリを持ち、書き込み自体はiPhone側が担当する</strong>設計のアプリを経由する方法があります。理由と回避策の比較は<a href="/obsidian/apple-watch-not-working/" style="color:var(--accent);">Apple WatchからObsidianへ送れない理由</a>にまとめました。</span></p>
 </div>
 <div class="sx" id="sx8">
 <div class="sx__route"><span lang="ja">経路①② 共通</span></div>
@@ -731,7 +731,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <div class="reason-cards">
 <div class="reason-card">
 <div class="reason-card__title">⌚ <span lang="ja">手首から送れない</span></div>
-<div class="reason-card__desc"><span lang="ja">Obsidianに watchOS アプリがない以上、Apple Watchを入口にはできません。歩きながら・料理しながらの思いつきは、この経路では拾えません。</span></div>
+<div class="reason-card__desc"><span lang="ja">Obsidianに watchOS アプリがなく、Apple Watchから動くという公式の案内もありません。歩きながら・料理しながらの思いつきは、この経路では拾いにくくなります。</span></div>
 </div>
 <div class="reason-card">
 <div class="reason-card__title">🔇 <span lang="ja">失敗が静かに起きる</span></div>

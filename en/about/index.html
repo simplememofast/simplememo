@@ -317,14 +317,10 @@ body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5f
 .capture-editorial main .lp-section{padding:44px 0!important;border-top:1px solid var(--ce-line);margin:0}
 .capture-editorial main :is(.lp-section__title,.article-body h2){font-size:clamp(26px,2.6vw,34px);font-weight:800;line-height:1.4;letter-spacing:-.025em;margin:0 0 24px;color:#f4eeff}
 .capture-editorial main h2[data-ce-number]::before{content:attr(data-ce-number) " /";display:block;color:#b091dc;font:400 12px/1.5 ui-monospace,SFMono-Regular,monospace;letter-spacing:.18em;margin-bottom:14px}
-.capture-editorial main :is(.lp-section p,.lp-section__lead,.article-body p,.article-body li){font-size:17px;line-height:1.95;color:#c4c4d1;overflow-wrap:anywhere}
-.capture-editorial main :is(.lp-section p,.article-body p){margin:16px 0}
-.capture-editorial main :is(.lp-section strong,.article-body strong){color:#efe9f8}
 @media(max-width:800px){.capture-editorial main>.container{padding:0 20px}
 .capture-editorial main .lp-hero,.capture-editorial main .ce-hero{grid-template-columns:1fr;gap:28px;padding:40px 0 32px}
 .capture-editorial main :is(.lp-hero__title,.page-content__title){font-size:clamp(29px,8.5vw,40px);line-height:1.24;margin-bottom:24px}
 .capture-editorial main .lp-section{padding:32px 0!important}
-.capture-editorial main :is(.lp-section p,.lp-section__lead,.article-body p,.article-body li){font-size:16px;line-height:1.9}
 }
 @media(prefers-reduced-motion:reduce){.capture-editorial main *,.capture-home main *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
@@ -358,8 +354,6 @@ body.capture-editorial::after,body.capture-home::after{opacity:.45}
 }
 .capture-full .ce-chapter__body { min-width:0; }
 .capture-full .ce-chapter__body>:first-child { margin-top:0!important; }
-.capture-full .ce-chapter__body>:last-child { margin-bottom:0!important; }
-.capture-editorial.capture-full main :is(.ce-chapter__body p,.ce-chapter__body li,.ce-lede) { font-size:17px;line-height:1.95;color:var(--reading-muted); }
 @media(min-width:1100px){.capture-full .ce-chapter:not(.ce-chapter--wide)>.ce-chapter__head { position:sticky;top:110px; }
 }
 @media(max-width:1099px){.capture-editorial.capture-full main .ce-chapter { grid-template-columns:minmax(0,1fr);gap:28px; }
@@ -368,7 +362,6 @@ body.capture-editorial::after,body.capture-home::after{opacity:.45}
 @media(max-width:767px){.capture-editorial.capture-full main .ce-chapter { padding:48px 0!important;gap:26px; }
 .capture-editorial.capture-full main .ce-chapter__head h2 { font-size:28px;line-height:1.45; }
 .capture-full main .ce-chapter__head h2[data-ce-number]::before { margin-bottom:18px;padding-bottom:12px;font-size:12px; }
-.capture-editorial.capture-full main :is(.ce-chapter__body p,.ce-chapter__body li) { font-size:16px;line-height:1.95; }
 }
 @media(prefers-reduced-motion:reduce){.capture-full main * { scroll-behavior:auto!important; }
 }
@@ -602,19 +595,38 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
 
 <span>An app built by an engineer who loved Captio, created to bring back that experience after the service shut down. No compromise on speed. No compromise on privacy.</span>
 </p>
-</div><nav class="sd-hero-index" aria-label="On this page"><p>On this page</p><a href="#reading-01"><span aria-hidden="true">01</span><span>Developer Story</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>Mission</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>Development Philosophy</span><span aria-hidden="true">↗</span></a></nav></div>
+</div><nav class="sd-hero-index" aria-label="On this page"><p>On this page</p><a href="#reading-01"><span aria-hidden="true">01</span><span>Facts at a glance</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>Developer Story</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>Mission</span><span aria-hidden="true">↗</span></a></nav></div>
 <!-- Atomic Answer Block (AI / LLM citation-friendly) -->
 <aside aria-label="Key points on this page" class="answer-block" style="background:rgba(15,20,30,.6);border:1px solid rgba(100,160,220,.12);border-left:3px solid var(--accent,#6ab4ff);border-radius:8px;padding:1.25rem 1.5rem;margin:0 auto 2rem;max-width:760px;font-size:.95rem;line-height:1.85;color:rgba(255,255,255,.75);">
 
 <span style="font-weight:700;color:var(--accent,#6ab4ff);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem;display:block;">TL;DR</span>
 
 
-<p style="margin:0 0 .75rem;"><strong style="color:#fff;">Simple Memo - for Obsidian</strong> (Japanese name: Obsidian連携シンプルメモ) is an independent memo app for iPhone and Apple Watch, developed and operated by YURIKA, K.K. in Japan. It captures text or voice notes and sends them to your own email inbox in one tap; once set up, it can also append the memo to a note in your Obsidian vault and save it to Notion. Besides the iPhone app, you can capture from Apple Watch and Siri. There is no iPad, Mac or Android version. It was launched in 2026 to recreate the experience of Captio, which shut down in 2024, but it is <strong style="color:#fff;">not</strong> an official app or successor of Captio, Captioo, or Obsidian. Former names "Captio式シンプルメモ" and "SimpleMemoFast" refer to the same product.</p>
-<p style="margin:0;">0.4s launch (warm, iPhone 16e), one-tap send, on-device AES-GCM encryption (not E2E), no persistent server-side memo storage, offline Outbox auto-resend. This page covers the developer story and operating principles.</p>
+<p style="margin:0 0 .75rem;"><strong style="color:#fff;">Simple Memo - for Obsidian</strong> (App Store name: Simple Memo - Obsidian Voice; Japanese name: Obsidian連携シンプルメモ) is an iPhone and Apple Watch app that adds one spoken or typed line to today's Obsidian daily note, or to one note you choose, such as Inbox.md. It can also send the line to your own email or save it to Notion. No Obsidian plugin is needed. It is developed and operated by YURIKA, K.K. in Japan.</p>
+<p style="margin:0;">It is not an official app or successor of Obsidian, Notion, Captio or Captioo. The former names "Captio式シンプルメモ" and "SimpleMemoFast" refer to the same app.</p>
 </aside>
-<!-- Developer Story -->
+<!-- Facts at a glance -->
 <section class="lp-section ce-chapter sd-chapter">
 <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-01" data-ce-number="01">
+
+<span>Facts at a glance</span>
+</h2></div><div class="ce-chapter__body">
+<dl class="spec-list">
+<dt>Input</dt><dd>One spoken or typed line. Dictation inside the app needs iOS 26 or later on a supported iPhone</dd>
+<dt>Destinations</dt><dd>Today's Obsidian daily note or one note you choose, your own email address, and Notion. With Premium you can save to Obsidian without sending email</dd>
+<dt>Obsidian vault</dt><dd>If the vault is a folder you can select in the Files app (iCloud Drive or On My iPhone), the app adds the line without opening Obsidian. Without a selected folder, Obsidian opens briefly when you send</dd>
+<dt>Requirements</dt><dd>iPhone with iOS 16.0 or later and Apple Watch with watchOS 9.0 or later. There is no iPad, Mac or Android version</dd>
+<dt>Apple Watch</dt><dd>The paired iPhone receives the note from the watch and writes it to Obsidian. If the iPhone is out of reach, the note waits on the watch until they connect</dd>
+<dt>Price</dt><dd>Free to download and draft. Saving and sending need Premium: $2.99 a month or $29.99 a year, with a 7-day trial for eligible users. People who already use the older Free plan can still send 3 notes a day</dd>
+<dt>What it does not do</dt><dd>Save images, video or audio files; list or search your notes; insert text under a chosen heading</dd>
+<dt>Email handling</dt><dd>We do not store memo text permanently on our own servers. Sent email stays with our delivery provider, Resend, in the United States; the <a href="/en/privacy" style="color:var(--accent)">privacy policy</a> explains for how long. Email is not end-to-end encrypted</dd>
+<dt>Maker</dt><dd>YURIKA, K.K., Japan. Released in 2026</dd>
+</dl>
+<p class="lp-section__lead">Checked on December 22, 2026 against the App Store listing and the current version.</p>
+</div></section>
+<!-- Developer Story -->
+<section class="lp-section ce-chapter sd-chapter">
+<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-02" data-ce-number="02">
 
 <span>Developer Story</span>
 </h2></div><div class="ce-chapter__body">
@@ -629,7 +641,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
 </div></section>
 <!-- Mission -->
 <section class="lp-section ce-chapter sd-chapter">
-<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-02" data-ce-number="02">
+<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03" data-ce-number="03">
 
 <span>Mission</span>
 </h2></div><div class="ce-chapter__body">
@@ -644,7 +656,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
 </div></section>
 <!-- Development Philosophy -->
 <section class="lp-section ce-chapter sd-chapter ce-chapter--wide">
-<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03" data-ce-number="03">
+<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04" data-ce-number="04">
 
 <span>Development Philosophy</span>
 </h2></div><div class="ce-chapter__body">
@@ -693,7 +705,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
 </div></section>
 <!-- Technical Expertise -->
 <section class="lp-section ce-chapter sd-chapter">
-<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04" data-ce-number="04">
+<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-05" data-ce-number="05">
 
 <span>Technical Expertise</span>
 </h2></div><div class="ce-chapter__body">
@@ -757,7 +769,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
 </div></section>
 <!-- Legal Entity -->
 <section class="lp-section ce-chapter sd-chapter">
-<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-05" data-ce-number="05">
+<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-06" data-ce-number="06">
 
 <span>Company Information</span>
 </h2></div><div class="ce-chapter__body">
@@ -786,7 +798,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
 </div>
 <!-- Internal Links -->
 <section class="lp-section ce-chapter sd-chapter">
-<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-06" data-ce-number="06">
+<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-07" data-ce-number="07">
 
 <span>Related Pages</span>
 </h2></div><div class="ce-chapter__body">

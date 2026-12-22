@@ -16,6 +16,30 @@ OG_LOCALES = {'ja': 'ja_JP', 'en': 'en_US', 'zh-Hans': 'zh_CN',
               'pt-BR': 'pt_BR', 'id': 'id_ID', 'ar': 'ar_SA', 'tr': 'tr_TR'}
 
 
+# How each help centre spells the site's languages in its addresses.
+# Checked 2026-12-22: every Japanese help page linked from this site (27 Apple
+# articles and guides, 6 Google answers, 3 Obsidian Help pages) also opens in
+# all nine other languages.
+APPLE_HELP = {'en': '', **{locale: '/' + code.replace('_', '-').lower()
+                           for locale, code in OG_LOCALES.items() if locale != 'en'}}
+GOOGLE_HELP = {'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW'}
+OBSIDIAN_HELP = {'en': '', 'zh-Hans': '/zh', 'zh-Hant': '/zh-TW'}
+
+
+def help_in_language(url, locale):
+    """Send a translated page's Japanese help link to the same help page in its own language."""
+    if url.scheme != 'https' or locale == 'ja':
+        return url
+    if url.netloc == 'support.apple.com' and url.path.startswith('/ja-jp/'):
+        return url._replace(path=APPLE_HELP[locale] + url.path[len('/ja-jp'):])
+    if url.netloc == 'obsidian.md' and url.path.startswith('/ja/help/'):
+        return url._replace(path=OBSIDIAN_HELP.get(locale, '/' + locale) + url.path[len('/ja'):])
+    if url.netloc in ('support.google.com', 'policies.google.com', 'tools.google.com'):
+        return url._replace(query=re.sub(r'(^|&)hl=ja(?=&|$)',
+                                         lambda m: m[1] + 'hl=' + GOOGLE_HELP.get(locale, locale), url.query))
+    return url
+
+
 def map_reference(value, source, locale, routes, document=False, decode=True):
     # Attribute values are entity-encoded and their callers escape the result
     # again. Raw text (a <style> element) is not decoded by browsers, so a
@@ -25,17 +49,22 @@ def map_reference(value, source, locale, routes, document=False, decode=True):
     if not value or value.startswith(('#', 'data:', 'mailto:', 'tel:', 'obsidian:', 'javascript:')):
         return value
     url = urlsplit(urljoin(SITE + '/' + source, value))
-    # A translated install button uses the same storefront as a native
-    # page in that language. Keep campaign and CPP parameters verbatim.
+    # A translated install button uses the same storefront as the native
+    # homepage in that language: Japan for Japanese, the US for every other
+    # language. The App Store listing itself is written in Japanese and English
+    # only, so on a computer the Japanese storefront showed those readers a
+    # Japanese page. Keep campaign and CPP parameters verbatim.
     # Cited listings, other apps and explicit regional choices stay put.
-    swap = {'ja': ('us', 'jp'), 'en': ('jp', 'us')}.get(locale)
-    if (document and swap and url.scheme == 'https' and url.netloc == 'apps.apple.com'
-            and url.path == f"/{swap[0]}/app/id{CONSTANTS['appStoreId']}" and 'ct' in parse_qs(url.query)):
-        return urlunsplit(url._replace(path=f"/{swap[1]}/app/id{CONSTANTS['appStoreId']}"))
+    source_store, target_store = ('us', 'jp') if locale == 'ja' else ('jp', 'us')
+    if (document and url.scheme == 'https' and url.netloc == 'apps.apple.com'
+            and url.path == f"/{source_store}/app/id{CONSTANTS['appStoreId']}" and 'ct' in parse_qs(url.query)):
+        return urlunsplit(url._replace(path=f"/{target_store}/app/id{CONSTANTS['appStoreId']}"))
     if (source == 'legal.html' and document and url.netloc == 'support.apple.com'
             and url.path in ('/ja-jp/118428', '/ja-jp/118212', '/ja-jp/118223')):
         support_locale = OG_LOCALES[locale].replace('_', '-').lower()
         return urlunsplit(url._replace(path=url.path.replace('/ja-jp/', '/' + support_locale + '/')))
+    if document and help_in_language(url, locale) != url:
+        return urlunsplit(help_in_language(url, locale))
     if url.netloc != 'simplememofast.com':
         return value
     path = url.path

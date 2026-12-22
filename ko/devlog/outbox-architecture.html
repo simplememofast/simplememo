@@ -7,8 +7,8 @@
   <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/devlog/outbox-architecture">
     <!-- Google tag (gtag.js) -->
   <script type="text/plain" data-ga4="lang-path-4"></script>
-  <title>Outbox 아키텍처: 메시지를 놓치지 않기 위한 설계 | SimpleMemo 개발 일지</title>
-  <meta name="description" content="전송 버튼을 누른 순간 UI가 클리어되지만, 전송되지 않은 메시지는 기기에 남아 재전송됩니다. Outbox 패턴의 설계 흐름, SendManager 구현, AES-GCM 암호화, 자동 재전송, NWPath Monitor에 의한 회선 복구 감지까지, 그 전면을 설명합니다.">
+  <title>iOS에서 Outbox 패턴 구현하기｜미전송 메모 자동 재전송</title>
+  <meta name="description" content="보내지 못한 메시지를 기기에 남겨 재전송하는 Outbox 패턴 구현기입니다. 전송 즉시 화면을 비우는 설계 흐름, SendManager 구현, AES-GCM 암호화, 자동 재전송, NWPathMonitor의 연결 복구 감지를 설명합니다.">
   <meta name="theme-color" content="#070b14">
   <!-- OGP -->
   <meta property="og:title" content="Outbox 아키텍처: 메시지를 놓치지 않기 위한 설계 | SimpleMemo 개발 일지">
@@ -515,10 +515,10 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <li><a href="/ko/faq">자주 묻는 질문</a></li>
         <li><a href="/ko/about/">개발자 소개</a></li>
         <li><a href="/ko/devlog/">개발 기록</a></li>
-        <li class="nav-cta-mobile"><a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8"><span>다운로드</span></a></li>
+        <li class="nav-cta-mobile"><a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8"><span>다운로드</span></a></li>
       </ul>
       <div class="global-nav__actions"><details class="site-languages"><summary aria-label="한국어 · 언어 선택"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>KO</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="ko" dir="ltr"><p class="site-language-title">언어 선택</p><div class="site-language-grid"><a href="/devlog/outbox-architecture" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/devlog/outbox-architecture" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/devlog/outbox-architecture" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh-Hant/devlog/outbox-architecture" hreflang="zh-Hant" data-site-locale="zh-Hant"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="ko" aria-current="page"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/es/devlog/outbox-architecture" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/devlog/outbox-architecture" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/devlog/outbox-architecture" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/devlog/outbox-architecture" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/devlog/outbox-architecture" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details>
-        <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="global-nav__cta">다운로드</a>
+        <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="global-nav__cta">다운로드</a>
         <button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="메뉴"><span>메뉴</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button>
       </div>
     </div>
@@ -689,7 +689,7 @@ func send(message: String, onSaved: () -&gt; Void,
           <p>자동으로 다시 전송합니다. 계기는 회선이 복구되었을 때, 앱을 열었을 때, 백그라운드 처리(BGTaskScheduler)입니다. 실행 시간은 iOS이 결정합니다. 보내지 못한 메모는 전송 대기 중에서 삭제하지 않고 다시 보내지만, 자동 재전송에는 횟수 제한이 있습니다.</p>
 
           <!-- Related Articles -->
-          <h2 id="reading-08" data-ce-number="08">관련 기사</h2>
+          <h2 id="reading-08" data-ce-number="08">관련 글</h2>
           <div class="related-grid">
             <a href="/ko/devlog/day1" class="related-card">
               <div class="related-card__title">【Day1】Captio를 너무 좋아해서, 다시 한 번 "그 체험"을 만들고 싶어졌습니다</div>
@@ -742,12 +742,12 @@ func send(message: String, onSaved: () -&gt; Void,
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">
   <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;"> <span>관련 콘텐츠</span> </h3>
   <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
-    <li><a href="/ko/blog/ios26-speechanalyzer-custom-vocabulary" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS 26 SpeechAnalyzer 맞춤 어휘: 올바른 전사기 사용</a></li>
-    <li><a href="/ko/blog/ios26-speechanalyzer-live-mic" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS 26 SpeechAnalyzer 라이브 마이크: 설정, 결과 및 문제 해결</a></li>
-    <li><a href="/ko/blog/foundation-models-choose-not-write" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Foundation Models 실전: 모델에게 작성을 맡기지 말고 선택하게 하세요</a></li>
-    <li><a href="/ko/blog/engineer-code-snippets" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">엔지니어의 코드 스니펫 메모 관리</a></li>
-    <li><a href="/ko/blog/fastest-memo-app-benchmark" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">가장 빠른 메모 앱은 어느 것인가요? 시동 속도 벤치마크 2026</a></li>
-    <li><a href="/ko/voice-input/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iPhone의 음성 입력 메모</a></li>
+    <li><a href="/ko/blog/ios26-speechanalyzer-custom-vocabulary" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS 26 SpeechAnalyzer 맞춤 어휘 적용 방법</a></li>
+    <li><a href="/ko/blog/ios26-speechanalyzer-live-mic" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS 26 SpeechAnalyzer 마이크 입력 구현 방법</a></li>
+    <li><a href="/ko/blog/foundation-models-choose-not-write" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Foundation Models 실전</a></li>
+    <li><a href="/ko/blog/engineer-code-snippets" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">코드 스니펫 관리 방법</a></li>
+    <li><a href="/ko/blog/fastest-memo-app-benchmark" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">실행이 빠른 메모 앱은? 아이폰에서 앱 8개 속도 실측</a></li>
+    <li><a href="/ko/voice-input/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">아이폰 음성 입력으로 메모하기</a></li>
   </ul>
 </section>
 </main>

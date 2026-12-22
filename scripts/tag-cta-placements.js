@@ -113,10 +113,9 @@ const jpStore = usStore.replace('/us/', '/jp/');
 function expectedTranslatedHref(href, language) {
   // Mirror map_reference for our own tagged buttons only. Compare the
   // complete query, including pt, ct and optional ppid, with its source.
-  const sourceStore = language === 'ja' ? usStore : language === 'en' ? jpStore : null;
-  if (sourceStore && href?.startsWith(sourceStore + '?')
+  const [sourceStore, targetStore] = language === 'ja' ? [usStore, jpStore] : [jpStore, usStore];
+  if (href?.startsWith(sourceStore + '?')
       && new URL(href.replaceAll('&amp;', '&')).searchParams.getAll('ct').some(Boolean)) {
-    const targetStore = language === 'ja' ? jpStore : usStore;
     return targetStore + href.slice(sourceStore.length);
   }
   return href;
@@ -296,7 +295,7 @@ if (SELFTEST) {
       && localGuide(navWrap(guideButton), navWrap(sourceButton), '/ko/obsidian/sync/') === null);
   t('日本語の自社ダウンロードは原文と同じパラメータで日本ストアを要求する',
     expectedTranslatedHref(usStore + campaign, 'ja') === usStore.replace('/us/', '/jp/') + campaign);
-  t('米国掲載の出典・他社へのリンク・他言語では元URLを要求する',
+  t('米国掲載の出典・他社へのリンクは元URLを要求し、日本語以外は米国ストアのままにする',
     expectedTranslatedHref(usStore + '#references', 'ja') === usStore + '#references'
       && expectedTranslatedHref(usStore.replace('6758438948', '123') + campaign, 'ja') === usStore.replace('6758438948', '123') + campaign
       && expectedTranslatedHref(usStore + campaign, 'ar') === usStore + campaign);
@@ -304,11 +303,13 @@ if (SELFTEST) {
   t('英語の入手ボタンは全パラメータを保ち米国ストアへ',
     expectedTranslatedHref(jp, 'en') === usStore + campaign
       && expectedTranslatedHref(usStore + campaign, 'en') === usStore + campaign);
-  t('日本の出典、他社リンク、空のct、他の言語は変更しない',
-    expectedTranslatedHref(jpStore + '?mt=8', 'en') === jpStore + '?mt=8'
-      && expectedTranslatedHref(jpStore + '?ct=', 'en') === jpStore + '?ct='
-      && expectedTranslatedHref(jp.replace('6758438948', '123'), 'en') === jp.replace('6758438948', '123')
-      && expectedTranslatedHref(jp, 'ko') === jp);
+  t('日本の出典、他社リンク、空のctは変更しない',
+    ['en', 'ko'].every((language) => expectedTranslatedHref(jpStore + '?mt=8', language) === jpStore + '?mt=8'
+      && expectedTranslatedHref(jpStore + '?ct=', language) === jpStore + '?ct='
+      && expectedTranslatedHref(jp.replace('6758438948', '123'), language) === jp.replace('6758438948', '123')));
+  t('日本語以外の8言語の入手ボタンも、各言語のトップページと同じ米国ストアへ',
+    ['ko', 'zh-Hans', 'zh-Hant', 'es', 'pt-BR', 'id', 'ar', 'tr']
+      .every((language) => expectedTranslatedHref(jp, language) === usStore + campaign));
   const jump = '<a data-cta-placement="nav" href="#app-store-regions">下載</a>';
   const preview = '<a class="vp-get vp-store" href="#app-store-regions">選擇 App Store 地區</a>';
   const pickerLinks = jump.repeat(2) + preview;
@@ -446,7 +447,7 @@ for (const file of collectHtmlFiles(ROOT_DIR, { skipDirs: SKIP_DIRS, skipFiles: 
     measured = retained.map((i) => measured[i]);
     sourceAnchors = retained.map((i) => sourceAnchors[i]);
   }
-  const language = html.match(/<html\b[^>]*\slang=["'](ja|en)["']/i)?.[1]?.toLowerCase();
+  const language = html.match(/<html\b[^>]*\slang=["']([\w-]+)["']/i)?.[1];
   const regional = urlPath === '/zh-Hant/download/' && sourceFile === 'download/index.html';
   const expected = regional ? regionalDownloadHrefs(sourceAnchors, html) : null;
   if (regional && expected.length) measured = expected.map(() => measured[2]);

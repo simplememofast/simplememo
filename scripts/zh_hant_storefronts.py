@@ -60,7 +60,8 @@ def localize_download(source):
             elif key == 'apple-itunes-app':
                 edits.append((n.start, n.stop, source[n.start:n.stop].replace('.com/download/', '.com/zh-Hant/download/')))
         if (n.tag == 'a' and n.attrs.get('data-cta-placement') == 'nav'
-                and n.attrs.get('href', '').startswith('https://apps.apple.com/jp/app/id6758438948?')):
+                and n.attrs.get('href', '').startswith(('https://apps.apple.com/jp/app/id6758438948?',
+                                                        'https://apps.apple.com/us/app/id6758438948?'))):
             edits.append((n.start, n.inner, source[n.start:n.inner].replace(
                 escape(n.attrs['href']), '#app-store-regions')))
 

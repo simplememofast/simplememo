@@ -7,8 +7,8 @@
   <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/devlog/relay-api-design">
     <!-- Google tag (gtag.js) -->
   <script type="text/plain" data-ga4="lang-path-4"></script>
-  <title>Diseño de relé API: Construyendo una infraestructura de transmisión de correo electrónico con trabajadores de Cloudflare | Diario de desarrollo de SimpleMemo</title>
-  <meta name="description" content="Envío sin depender de una conexión OAuth al buzón. Explicamos la plataforma de correo en el edge basada en Cloudflare Workers y la API de Resend: verificación de direcciones con un código de 6 dígitos, límites de frecuencia por capas e idempotencia para evitar envíos duplicados de la misma nota.">
+  <title>Relay API: envío de correo con Cloudflare Workers y Resend</title>
+  <meta name="description" content="Envío sin conectar tu buzón por OAuth: Cloudflare Workers y API de Resend, código de 6 dígitos, límites por capas e idempotencia contra duplicados.">
   <meta name="theme-color" content="#070b14">
 
   <!-- SEO keywords targeting -->
@@ -768,10 +768,10 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <li><a href="/es/faq">Preguntas frecuentes</a></li>
         <li><a href="/es/about/">Sobre el desarrollador</a></li>
         <li><a href="/es/devlog/">Registro de desarrollo</a></li>
-        <li class="nav-cta-mobile"><a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8"><span>Descargar</span></a></li>
+        <li class="nav-cta-mobile"><a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8"><span>Descargar</span></a></li>
       </ul>
       <div class="global-nav__actions"><details class="site-languages"><summary aria-label="Español · Elegir idioma"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>ES</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="es" dir="ltr"><p class="site-language-title">Elegir idioma</p><div class="site-language-grid"><a href="/devlog/relay-api-design" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/devlog/relay-api-design" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/devlog/relay-api-design" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh-Hant/devlog/relay-api-design" hreflang="zh-Hant" data-site-locale="zh-Hant"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ko/devlog/relay-api-design" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="es" aria-current="page"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/pt-BR/devlog/relay-api-design" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/devlog/relay-api-design" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/devlog/relay-api-design" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/devlog/relay-api-design" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details>
-        <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="global-nav__cta">Descargar</a>
+        <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="global-nav__cta">Descargar</a>
         <button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="Menú"><span>Menú</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button>
       </div>
     </div>
@@ -783,7 +783,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <!-- Content -->
   <main class="page-content">
     <div class="container">
-      <h1 class="page-content__title sd-title"> <span>Diseño de Relay API: Construye una plataforma de entrega de correo electrónico con los trabajadores de Cloudflare</span> </h1>
+      <h1 class="page-content__title sd-title"> <span>Diseño de Relay API: envío de correo con Cloudflare Workers</span> </h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Esta página es una traducción automática del original en japonés. <a href="/devlog/relay-api-design" hreflang="ja">Leer el original en japonés</a></p>
 
 
@@ -792,13 +792,13 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="article-meta">13 de febrero de 2026 público</p>
         <div class="page-content__body">
 
-          <h2 id="reading-01">1. ¿Por qué no usaste el proveedor de correo externo API?</h2>
+          <h2 id="reading-01">1. ¿Por qué no usamos la API de un proveedor de correo externo?</h2>
           <p>Al crear una aplicación para enviar notas por correo electrónico, lo primero que viene a la mente es el envío de API de un importante proveedor de correo electrónico. Sin embargo, para los desarrolladores individuales, el obstáculo de la revisión de Google OAuth fue extremadamente alto.</p>
           <p>Google OAuth Las aplicaciones que no han pasado la revisión recibirán una pantalla de advertencia que dice "Esta aplicación no ha sido verificada por Google". Esta advertencia es fatal para la aplicación de notas. Los usuarios envían sus pensamientos e información personal como una nota. Si la primera experiencia dice "no verificado", ¿quién confiaría en esta aplicación?</p>
           <p>Google OAuth El proceso de solicitud para la revisión es un camino difícil para los desarrolladores individuales. Preparación de políticas de privacidad, explicación de la legitimidad del alcance, evaluación de seguridad: independientemente de si se trata de un equipo de una gran empresa, el costo de pagar por una sola función de entrega de correo electrónico es demasiado grande para una aplicación que se desarrolla sola.</p>
           <p>Lo que se necesitaba era una solución que pudiera enviar correos electrónicos sin la complejidad de la revisión de OAuth y sin dañar la confianza del usuario. La respuesta es mi propio Relay API.</p>
 
-          <h2 id="reading-02">2. Arquitectura de Cloudflare Workers y la API de Resend</h2>
+          <h2 id="reading-02">2. Arquitectura con Cloudflare Workers y la API de Resend</h2>
           <p>La arquitectura del Relé API es simple y robusta. Reciba una solicitud de la aplicación iOS y transmita al servicio de envío de correo electrónico; está diseñada específicamente para eso.</p>
 
           <div class="arch-diagram" tabindex="0">
@@ -815,7 +815,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>La <strong>API de Resend</strong> es un servicio moderno de envío de correo. Facilita configurar SPF/DKIM/DMARC y se puede invocar fácilmente desde TypeScript.</p>
           <p>En términos de costos, el plan gratuito de Cloudflare Workers se puede usar hasta solicitudes de 100000 en 1, y el plan gratuito de Resend se puede usar hasta 1 100 y 3,000 por mes (página de precios de cada empresa a partir de 2026 10). Es una configuración que puede comenzar pequeña y pasar a un plan de pago de acuerdo con la cantidad enviada.</p>
 
-          <h2 id="reading-03">3 Verificación de la dirección de correo electrónico (método de código de dígitos 6)</h2>
+          <h2 id="reading-03">3. Verificación del correo electrónico (código de 6 dígitos)</h2>
           <p>Relay API envía notas solo a direcciones de correo electrónico verificadas. Esta es la capa de defensa más básica para prevenir el abuso.</p>
           <p>Antes de comenzar a enviar una nota, se requiere un flujo para verificar la dirección de correo electrónico del destino.</p>
           <ul>
@@ -827,7 +827,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>Este mecanismo evita que se envíen notas no autorizadas a las direcciones de correo electrónico de otras personas. El código de verificación se enviará a la bandeja de entrada de esa dirección, por lo que si no puede ver la bandeja de entrada, no puede verificar la dirección como destino.</p>
           <p>La verificación es solo una vez para cada dirección de correo electrónico. Una vez que se complete la verificación, puede continuar enviando notas sin ingresar el código.</p>
 
-          <h2 id="reading-04">4. Implementación de límites de velocidad multicapa</h2>
+          <h2 id="reading-04">4. Límites de frecuencia en varias capas</h2>
           <p>Para evitar el abuso del envío de correo electrónico API, hemos implementado límites de velocidad en múltiples capas.</p>
 
 <pre tabindex="0"><code><span class="code-keyword">const</span> <span class="code-type">RATE_LIMITS</span> = {
@@ -863,7 +863,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
           <p>se almacena en Cloudflare KV y se restablece para cada ventana de tiempo. Mientras pasa por la transmisión normal, suprime el acceso masivo no autorizado.</p>
 
-          <h2 id="reading-05">5 Igualdad de potencia: Diseñado para no enviar la misma nota dos veces</h2>
+          <h2 id="reading-05">5. Idempotencia: cómo evitar enviar dos veces la misma nota</h2>
           <p>La incertidumbre es inevitable en la comunicación en red. La comunicación puede interrumpirse entre el momento en que presiona el botón de enviar y se devuelve la respuesta. La aplicación determina que es un tiempo de espera e intenta reenviarlo, pero de hecho la primera solicitud se entregó al servidor, un escenario común.</p>
           <p>Para este escenario, nos prepararemos con idempotencia.</p>
           <ul>
@@ -874,7 +874,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           </ul>
           <p>Este diseño evita enviar la misma nota repetidamente durante 24 horas, aunque una red inestable provoque reintentos: es el periodo durante el que Resend recuerda la clave. Los reenvíos posteriores no se pueden distinguir, por lo que la protección contra duplicados se limita a ese periodo.</p>
 
-          <h2 id="reading-06">6. Ventajas de la computación de borde</h2>
+          <h2 id="reading-06">6. Ventajas del edge computing</h2>
           <p>La mayor razón para adoptar Cloudflare Workers como plataforma de entrega de correo electrónico son las ventajas inherentes de la computación de borde.</p>
 
           <div class="info-card">
@@ -899,7 +899,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
           <div class="cta-box">
             <p>Por favor, pruebe el "SimpleMemo" construido sobre esta base técnica.</p>
-            <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="mid" href="https://apps.apple.com/jp/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" target="_blank" rel="noopener noreferrer">Descargar con App Store</a>
+            <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" target="_blank" rel="noopener noreferrer">Descargar con App Store</a>
           </div>
 
         </div>
@@ -979,12 +979,12 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">
   <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;"> <span>Contenido relacionado</span> </h3>
   <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
-    <li><a href="/es/blog/ios26-speechanalyzer-custom-vocabulary" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS 26 Vocabulario personalizado de SpeechAnalyzer: Use el transcriptor correcto</a></li>
-    <li><a href="/es/blog/ios26-speechanalyzer-live-mic" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS 26 SpeechAnalyzer Live Mic: Configuración, resultados y solución de problemas</a></li>
-    <li><a href="/es/blog/foundation-models-choose-not-write" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Modelos de base en la práctica: deje que el modelo elija, no escriba</a></li>
-    <li><a href="/es/blog/engineer-code-snippets" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Gestión de notas de fragmentos de código del ingeniero</a></li>
+    <li><a href="/es/blog/ios26-speechanalyzer-custom-vocabulary" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">SpeechAnalyzer en iOS 26: vocabulario personalizado</a></li>
+    <li><a href="/es/blog/ios26-speechanalyzer-live-mic" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">SpeechAnalyzer en iOS 26: transcribir desde el micrófono</a></li>
+    <li><a href="/es/blog/foundation-models-choose-not-write" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Foundation Models de Apple: que el modelo elija, no escriba</a></li>
+    <li><a href="/es/blog/engineer-code-snippets" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Cómo guardar y organizar tus snippets de código</a></li>
     <li><a href="/es/glossary/aes-gcm/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">¿Cómo funciona AES-GCM y qué lo distingue de AES-CBC?</a></li>
-    <li><a href="/es/blog/fastest-memo-app-benchmark" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Velocidad de inicio de apps de notas: mediciones [2026]</a></li>
+    <li><a href="/es/blog/fastest-memo-app-benchmark" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">¿Qué app de notas abre más rápido? 8 apps medidas en iPhone</a></li>
   </ul>
 </section>
 </main>
