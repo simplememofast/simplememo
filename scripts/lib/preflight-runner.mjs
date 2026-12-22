@@ -90,9 +90,9 @@ function openSession(root, createMirror) {
   };
 }
 
-/** The output of a failed result as an error; nothing when the check passed. */
-function assertPassed(result) {
-  if (result.status === 0) return;
+/** The output of a failed result as an error; nothing when the check passed. `passes` lists the exit codes that count as passing. */
+function assertPassed(result, { passes = [0] }) {
+  if (passes.includes(result.status)) return;
   const details = [result.stdout, result.stderr, result.error?.message,
     result.signal && `signal: ${result.signal}`].filter(Boolean).join('\n').trim();
   throw new Error(details || `exit status: ${result.status}`);
@@ -108,7 +108,7 @@ export function runChecks(commands, { root, createMirror = makeMirror, execute =
       const label = labelOf(command);
       const started = performance.now();
       try {
-        assertPassed(execute(...session.prepare(command)));
+        assertPassed(execute(...session.prepare(command)), command);
         log(`  ok    ${label}`);
       } catch (e) {
         failed.push({ label, out: e.message });
@@ -152,7 +152,7 @@ export async function runChecksParallel(commands, { root, jobs, createMirror = m
         log(`  ${results[printed].out === undefined ? 'ok  ' : 'FAIL'}  ${results[printed].label}`);
       }
     };
-    const job = (async () => assertPassed(await execute(...session.prepare(command))))()
+    const job = (async () => assertPassed(await execute(...session.prepare(command)), command))()
       .then(() => settle({ command, label }), (e) => settle({ command, label, out: e.message }));
     running.add(job);
     return job;

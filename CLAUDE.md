@@ -70,10 +70,12 @@ awesome系リストのPR本文・外部サービスのプロフィール欄な�
 
 1. `claude/`プレフィックス（Codex は `Codex/`）のブランチで作業する
 2. ページ・訳・共有の CSS / JS・共有の枠を変えたら `python3 scripts/site_build.py --write`。要る生成器だけを
-   正しい順に回して確かめる（`--plan` で下見）。順番はこのファイルの `STEPS` だけにある。変更をコミットしてpushする
-3. PRを作成する
-4. SEO Validation が通ると auto-merge がマージする
-5. Cloudflare Pagesが自動でデプロイする
+   正しい順に回して確かめる（`--plan` で下見）。順番はこのファイルの `STEPS` だけにある
+3. 押す前に `node scripts/preflight.mjs --changed`。変えた所に関係する検査だけを手元で回す
+   （どれを選んだかは `--changed --list`。CI は全部を回す）。変更をコミットしてpushする
+4. PRを作成する
+5. SEO Validation が通ると auto-merge がマージする
+6. Cloudflare Pagesが自動でデプロイする
 
 ### 自動マージの挙動（.github/workflows/auto-merge.yml）
 

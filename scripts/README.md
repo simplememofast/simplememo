@@ -23,6 +23,12 @@ Node・Python・複数ファイルの `node --test` 実行行を導出する。
 CI全体の成功を意味しない。対象の一覧は `--list`、
 絞り込みは `--only <文字列>`。不明な書式・不正な引数・0件の選択は失敗する。
 
+**作業の途中は `node scripts/preflight.mjs --changed`**。`origin/main` から変わった
+ファイル（未コミットも含む）に関係する検査だけを、4本ずつ同時に回す。
+`--changed --list` は、選んだ検査と理由を出すだけで何も回さない。
+検査ごとの担当表は無く、検査のコードを読んで毎回選ぶ（`lib/preflight-scope.mjs`）。
+広めに選ぶが、選び漏れはあり得る。CI は変えた所によらず全部を回す。
+
 **ページを直した後の作り直しは `python3 scripts/site_build.py --write`**（`--plan` で下見）。
 変えた物から、要る生成器だけを正しい順に回す。順番の表は、このファイルの `STEPS` だけに置く。
 
@@ -69,7 +75,8 @@ CI全体の成功を意味しない。対象の一覧は `--list`、
 - `lib/` … selftest.mjs（自己テストの実行）、read-ledger.mjs（13本）、
   read-json.mjs、site-files.js、edge-middleware.mjs、blindspot-*（監査手法として
   data/check-blindspots.json / guard-shapes.json が言及）
-  と preflight-runner.mjs（一時コピー作成・検査実行・後片付け）
+  と preflight-runner.mjs（一時コピー作成・検査実行・後片付け）・
+  preflight-scope.mjs（`--changed` が検査を選ぶ決まり）
 
 `seo-check.js` は CLI とレポートの集約を持ち、ページ本文の検査は
 `lib/seo-page.js`、サイト全体の検査は `lib/seo-site.js` に分けている。
