@@ -69,18 +69,75 @@ test('SEO manual days are shell data: valid values work; substitutions and range
   }
 });
 
-test('security-sensitive actions use immutable revisions and supported Node; audit is blocking', () => {
-  for (const name of ['seo-check.yml', 'seo-daily.yml', 'devlog-syndication.yml', 'devlog-syndication-platform.yml', 'auto-merge.yml']) {
-    const src = read('.github/workflows/' + name);
+const workflowNames = fs.readdirSync(new URL('../.github/workflows/', import.meta.url)).filter((name) => name.endsWith('.yml'));
+const eachWorkflow = (visit) => { for (const name of workflowNames) visit(name, read('.github/workflows/' + name)); };
+/** The text of every step that uses `action`, up to the next step or job. */
+const stepsUsing = (src, action) => src.split(/\n(?= {6}- | {2}\w)/)
+  .filter((step) => step.includes(`uses: ${action}@`));
+const countIn = (src, action) => src.split(`uses: ${action}@`).length - 1;
+
+test('every workflow states its permissions and runs actions at one immutable revision', () => {
+  assert.ok(workflowNames.length >= 29, 'the workflow directory was read');
+  eachWorkflow((name, src) => {
+    assert.match(src, /^permissions:/m, `${name}: top-level permissions`);
     for (const m of src.matchAll(/uses: ([^\s#]+)/g)) {
       if (m[1].startsWith('./')) continue;
       assert.match(m[1], /@[a-f0-9]{40}$/, name + ': ' + m[1]);
     }
-    assert.doesNotMatch(src, /node-version: ['"]?(?:20|22)['"]?\s*$/m);
-  }
+  });
   const check = read('.github/workflows/seo-check.yml');
   assert.match(check, /permissions:\n  contents: read/);
   assert.match(check, /npm ci --ignore-scripts --no-audit\n          npm audit --omit=dev --audit-level=moderate/);
+});
+
+// .github/node-version is the one place that names the Node release. The two routine workflows still carry the
+// number: a change to them needs a current routine observation (scripts/lib/routine-ci-scope.mjs), so they are
+// updated together with one. Lighthouse freezes its own copy (scripts/perf/lighthouse_runtime.cjs).
+test('Node comes from .github/node-version', () => {
+  assert.match(read('.github/node-version'), /^24\.\d+\.\d+\n$/);
+  const own = new Map([['autopilot-act.yml', 2], ['obsidian-autopilot.yml', 3]]);
+  eachWorkflow((name, src) => {
+    const steps = stepsUsing(src, 'actions/setup-node');
+    assert.equal(steps.length, countIn(src, 'actions/setup-node'), `${name}: every setup-node step was found`);
+    const fromFile = steps.filter((step) => /\n {10}node-version-file: (?:candidate\/)?\.github\/node-version(?:\n|$)/.test(step));
+    assert.equal(steps.length - fromFile.length, own.get(name) ?? 0, `${name}: use node-version-file: .github/node-version`);
+  });
+});
+
+// A checkout keeps no token for the steps after it, unless the job itself pushes with that token.
+test('checkouts leave no credential behind, except in the jobs that push', () => {
+  const pushes = new Map([['autopilot-act.yml', 3], ['decision-monitor.yml', 1], ['delete-branch.yml', 1], ['seo-daily.yml', 1]]);
+  eachWorkflow((name, src) => {
+    const steps = stepsUsing(src, 'actions/checkout');
+    assert.equal(steps.length, countIn(src, 'actions/checkout'), `${name}: every checkout step was found`);
+    const kept = steps.filter((step) => !/\n {10}persist-credentials: false(?:\n|$)/.test(step));
+    assert.equal(kept.length, pushes.get(name) ?? 0, `${name}: set persist-credentials: false`);
+  });
+});
+
+// A tool that is not in a lockfile is installed at one exact version and runs nothing while it is installed.
+test('npm installs outside the lockfile name exact versions and skip install scripts', () => {
+  let installs = 0;
+  eachWorkflow((name, src) => {
+    for (const [line, words] of src.matchAll(/^(?!\s*#).*\bnpm (?:i|install)\b([^\n]*)$/gm)) {
+      if (!/--no-save/.test(line)) { assert.fail(`${name}: ${line.trim()}`); }
+      installs++;
+      assert.match(words, /--ignore-scripts/, `${name}: ${line.trim()}`);
+      const packages = words.replace(/--prefix\s+\S+/, '').split(/\s+/).filter((word) => word && !word.startsWith('--'));
+      assert.ok(packages.length && packages.every((word) => /^(?:@[\w.-]+\/)?[\w.-]+@\d+\.\d+\.\d+$/.test(word)), `${name}: ${line.trim()}`);
+    }
+  });
+  assert.equal(installs, 7, 'the ad hoc installs were read');
+});
+
+test('the BigQuery credential of the daily measurement reaches only the steps that query', () => {
+  const measure = read('.github/workflows/seo-daily.yml').split('\n  measure:\n')[1];
+  const credential = 'GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GCP_SERVICE_ACCOUNT_JSON }}';
+  const [head, ...steps] = measure.split(/\n(?= {6}- )/);
+  assert.ok(!head.includes(credential), 'not for the whole job');
+  assert.deepEqual(steps.filter((step) => step.includes(credential)).map((step) => step.match(/- name: ([^\n]+)/)[1]), [
+    'Credentials are configured', 'Export preflight', "Ingest today's window (not committed)", 'Ingest snapshot of record',
+  ]);
 });
 
 // SEO Validation decides the production merge, and a version pin alone lets PyPI add a new file to that
