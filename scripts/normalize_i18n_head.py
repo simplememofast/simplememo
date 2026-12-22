@@ -29,7 +29,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 from localization_registry import published_groups, page_url, indexed
-from site_build_lib.html_text import SourceParser
+from site_build_lib.html_text import HeadParser
 
 from i18n_config import (  # noqa: E402
     TOP_CLUSTER,
@@ -236,7 +236,7 @@ def is_owned_comment(line: str) -> bool:
     return _matches_any(line, COMMENT_LINE_PATTERNS)
 
 
-class HeadInventory(SourceParser):
+class HeadInventory(HeadParser):
     """Locate real head markup without treating script strings or comments as tags."""
     def __init__(self, text: str):
         super().__init__(text)
@@ -245,7 +245,7 @@ class HeadInventory(SourceParser):
         self.html_range = None
         self.tags = []
         self.comments = []
-        self.feed(text)
+        self.read()
 
     def region(self, length):
         start = self.position()
@@ -276,6 +276,7 @@ class HeadInventory(SourceParser):
         if tag == "head" and self.in_head:
             self.head_end = self.position()
             self.in_head = False
+            self.head_closed()
 
     def handle_comment(self, data):
         raw = "<!--" + data + "-->"

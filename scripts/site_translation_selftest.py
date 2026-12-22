@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 import build_site_translations as build
 from localization_registry import ROOT
+from site_translation_units import Parser, all_nodes, document_nodes
 from site_translation_images import (
     LOSSLESS_WEBP, RESPONSIVE_WEBP, TEMPLATE_PICTURE, TEMPLATE_PNG, apply_template_webp, strip_template_webp,
 )
@@ -123,6 +124,17 @@ class BuildTests(unittest.TestCase):
                          [group['source'] + ' → ' + locale for group in broken for locale in group['pages'] if locale not in group['existing']])
         self.assertEqual(problems[-1], '4 incomplete translations; no HTML written.')
         self.assertEqual(build.translate_all(topics, jobs=3), (output, problems))
+
+    def test_steps_in_a_row_read_the_same_text_once(self):
+        source, other, third = '<h1>A &amp; b</h1><!-- c -->', '<h1>2</h1>', '<h1>3</h1>'
+        with patch('site_translation_units.Parser', side_effect=Parser) as read:
+            nodes = document_nodes(source)
+            document_nodes(other)
+            self.assertIs(document_nodes(''.join(['<h1>A &amp; b', '</h1><!-- c -->'])), nodes)
+            self.assertEqual(read.call_count, 2)
+            document_nodes(third), document_nodes(other)
+            self.assertEqual(read.call_count, 4, 'only the last two texts are kept')
+        self.assertEqual(nodes, tuple(all_nodes(Parser(source).root)))
 
     def test_a_build_reads_the_catalogs_again(self):
         guide = [topic('memo-inbox/guide.html')]

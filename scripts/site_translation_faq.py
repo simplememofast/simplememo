@@ -7,7 +7,7 @@ import json
 import re
 from functools import lru_cache
 from faq_question_audit import Document, Element, compact, faq_nodes, question_elements
-from site_translation_units import Parser, all_nodes
+from site_translation_units import document_nodes
 from json_script import json_for_script
 from inject_faq_schema import (MANAGED_MARKER, FAQ_DETAILS_RE, extract_faqs, build_faqpage,
                                replace_or_insert)
@@ -51,7 +51,7 @@ def synchronize(original, translated, url, locale):
         return translated
     source_nodes, indexes, questions, by_text = source_layout(original)
     target_nodes = list(Document(translated).root.walk())
-    target_elements = [node for node in all_nodes(Parser(translated).root)
+    target_elements = [node for node in document_nodes(translated)
                        if not node.tag.startswith('#')]
     if len(source_nodes) != len(target_nodes):
         raise ValueError('Translation changed FAQ document structure')
@@ -112,9 +112,9 @@ def synchronize(original, translated, url, locale):
         return text(translated_question), translated_answer
 
     replacements = []
-    source_scripts = [n for n in all_nodes(Parser(original).root)
+    source_scripts = [n for n in document_nodes(original)
                       if n.tag == 'script' and n.attrs.get('type') == 'application/ld+json']
-    target_scripts = [n for n in all_nodes(Parser(translated).root)
+    target_scripts = [n for n in document_nodes(translated)
                       if n.tag == 'script' and n.attrs.get('type') == 'application/ld+json']
     for before, after in zip(source_scripts, target_scripts):
         old = json.loads(original[before.inner:before.end])

@@ -5,6 +5,7 @@ translation must preserve those markers and the balanced inline element tree.
 Public HTML is generated only from a complete, validated catalog.
 """
 from dataclasses import dataclass, field
+from functools import lru_cache
 from html import unescape, escape
 from pathlib import Path
 import json, re, hashlib, sys
@@ -110,6 +111,13 @@ def collect(s,verbatim=()):
 def all_nodes(n):
  yield n
  for c in n.children:yield from all_nodes(c)
+
+@lru_cache(maxsize=2)
+def document_nodes(source):
+ """Every node of a document, in its order. The steps of a build often read the text that the step before
+ them read, so the last two texts are kept. The nodes are shared: read them, never change them."""
+ return tuple(all_nodes(Parser(source).root))
+
 def plain_unit(text,kind,extra,verbatim=()):
  u=unit(Node('#text',0,0,len(text),len(text)),text,verbatim)
  if not u:return None

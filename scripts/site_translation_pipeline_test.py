@@ -27,7 +27,7 @@ class TranslationPipelineTests(unittest.TestCase):
         for language, route in group['pages'].items():
             with self.subTest(route=route):
                 source = (build.ROOT / route).read_text()
-                nodes = list(build.all_nodes(build.Parser(source).root))
+                nodes = build.document_nodes(source)
                 def single(class_name):
                     node, = [n for n in nodes if class_name in n.attrs.get('class', '').split()]
                     return node
@@ -65,7 +65,7 @@ class TranslationPipelineTests(unittest.TestCase):
                 self.assertIn(STYLE, source)
                 for slot in slots:
                     self.assertIn(' '.join(picker(link, cluster, slot).split()), ' '.join(source.split()))
-                payloads = [json.loads(source[n.inner:n.end]) for n in build.all_nodes(build.Parser(source).root)
+                payloads = [json.loads(source[n.inner:n.end]) for n in build.document_nodes(source)
                             if n.tag == 'script' and n.attrs.get('type') == 'application/ld+json']
                 app, = [p for p in payloads if isinstance(p, dict) and p.get('@type') == 'SoftwareApplication']
                 self.assertEqual(app['downloadUrl'], PICKER_URL)
@@ -168,7 +168,7 @@ class TranslationPipelineTests(unittest.TestCase):
 
     def test_inline_no_binding_fast_path_does_not_parse(self):
         source = '<html><script>const x = "unchanged";</script><p>Content</p></html>'
-        with patch.object(dynamic, 'Parser', side_effect=AssertionError('unnecessary parse')):
+        with patch.object(dynamic, 'document_nodes', side_effect=AssertionError('unnecessary parse')):
             self.assertEqual(dynamic.inline_code(source, 'source.html', []), source)
             self.assertEqual(dynamic.inline_code(source, 'source.html', [{'file': 'other.html'}]), source)
 

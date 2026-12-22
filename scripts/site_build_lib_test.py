@@ -104,6 +104,16 @@ class ActiveHeadTest(unittest.TestCase):
             # Not valid HTML, but a second head was always read too.
             self.assertEqual(active_stylesheets(page + '<HEAD\n><style>b</style></HEAD>'), {'<style>a</style>', '<style>b</style>'})
 
+    def test_the_language_tags_are_read_from_the_head_only(self):
+        from normalize_i18n_head import HeadInventory
+        link = '<link rel="canonical" href="/a">'
+        page = f'<html lang="ja"><head>{link}<!-- </head> --></head><body>{link}<p>text</p></body></html>'
+        with patch.object(HeadInventory, 'handle_starttag', autospec=True, side_effect=HeadInventory.handle_starttag) as read:
+            head = HeadInventory(page)
+        self.assertEqual([call.args[1] for call in read.call_args_list], ['html', 'head', 'link'])
+        self.assertEqual((head.head_end, head.tags), (page.index('</head><body>'), [(page.index(link), page.index(link) + len(link))]))
+        self.assertEqual(HeadInventory(page + '<head></head>').head_end, len(page) + len('<head>'))
+
 
 class PositionTest(unittest.TestCase):
     """HTMLParser reports lines and columns; the generators need the place in the source to edit it.
