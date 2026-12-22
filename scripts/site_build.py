@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """公開ページを作り直す入口。変えた物から、要る手順だけを正しい順に回す。
 
-  python3.13 scripts/site_build.py --plan    # 要る手順と理由を見る（何も動かさない）
-  python3.13 scripts/site_build.py --write   # 要る手順を順に回し、最後に崩れていないかを確かめる
-  python3.13 scripts/site_build.py --check   # 要る手順が古くないかだけを見る（書かない）
+  python3 scripts/site_build.py --plan    # 要る手順と理由を見る（何も動かさない）
+  python3 scripts/site_build.py --write   # 要る手順を順に回し、最後に崩れていないかを確かめる
+  python3 scripts/site_build.py --check   # 要る手順が古くないかだけを見る（書かない）
+
+macOS の python3（3.9）で起動しても、python3.13 か 3.12 で動かし直す。
 
 「変えた物」は、origin/main から分かれた後のコミットと、まだコミットしていない変更。
 --base で比べる相手を変える。--all は、変えた物にかかわらず全部の手順を選ぶ。
@@ -250,9 +252,13 @@ class Build:
 
     def stale(self, steps):
         """確かめて、通らなかった手順を (手順, 出力) で返す。確かめる形は書かないので、同時に回す。"""
+        def one(step):
+            passed, output, took = self.run(step, 'check')
+            print(f'  {"✓" if passed else "✗ 古い"} {step.name}（{took:.0f}秒）', flush=True)
+            return passed, output
         with ThreadPoolExecutor(self.jobs) as pool:
-            results = list(pool.map(lambda step: self.run(step, 'check'), steps))
-        return [(step, output) for step, (passed, output, _) in zip(steps, results) if not passed]
+            results = list(pool.map(one, steps))
+        return [(step, output) for step, (passed, output) in zip(steps, results) if not passed]
 
     def check(self, steps):
         """古い手順があれば、その出力を見せて False。"""
@@ -269,6 +275,8 @@ class Build:
         """
         files = Files(self.root)
         quick = [step for step in self.needed() if self.seconds(step) <= QUICK]
+        if quick:
+            print('▶ 短い手順は、先に確かめる', flush=True)
         fresh = set(quick) - {step for step, _ in self.stale(quick)}
         for step in self.all_steps:
             if step in fresh or step not in self.needed():
@@ -287,7 +295,7 @@ class Build:
             print(f'  {took:.0f}秒。変わったファイル: {summary(changed)}')
         again = [step for step in self.needed() if step not in fresh]
         if again:
-            print('▶ 最後に確かめる: ' + '、'.join(step.name for step in again), flush=True)
+            print('▶ 最後に確かめる', flush=True)
         return self.check(again)
 
     def first_paint_lost(self):

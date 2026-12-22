@@ -3,8 +3,9 @@
 手順の表が CI と食い違わないこと、変えた物から選ぶ手順、回す順番を確かめる。
 回す側は、小さな見本の道具とページを置いた一時リポジトリで試す（このリポジトリのページは書かない）。
 
-  python3.13 scripts/site_build.py --selftest
+  python3 scripts/site_build.py --selftest
 """
+import ast
 import contextlib
 import io
 import json
@@ -54,6 +55,10 @@ class Table(unittest.TestCase):
                 for flag in flags:
                     self.assertIn(flag, source, command)
             self.assertNotEqual(step.write, step.check, step.name)
+
+    def test_old_python_can_read_the_entry_and_switch_to_a_new_one(self):
+        # macOS の python3 は 3.9。読めなければ、新しい版で起動し直す所まで届かない
+        ast.parse((sb.ROOT / 'scripts/site_build.py').read_text(encoding='utf-8'), feature_version=(3, 9))
 
     def test_order_that_must_hold(self):
         names = [step.name for step in sb.STEPS]
