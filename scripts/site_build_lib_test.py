@@ -1,8 +1,10 @@
 """Fixed answers for the parts in scripts/site_build_lib/. Run by: python3 scripts/site_build.py --selftest"""
+import re
 import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from site_build_lib.css_text import css_blocks, css_selectors, page_tokens, prunable, purge_unused, required_names
 from site_build_lib.html_text import active_stylesheets
@@ -128,3 +130,38 @@ class PositionTest(unittest.TestCase):
         before = '<p>公式\u2028</p>\r\n\x0b\n<p> '
         label, english = next(iter(finalize_split_pages.EN_TEXT.items()))
         self.assertEqual(finalize_split_pages.finish_text_labels(f'{before}{label} </p>'), f'{before}{english} </p>')
+
+
+class AssetAddressTest(unittest.TestCase):
+    """Browsers keep CSS, scripts and images for days without asking again (see _headers), so a changed
+    file needs a new address. Two tools that write different addresses would load one file twice."""
+
+    def test_every_tool_adds_the_first_10_digits_of_the_content_hash(self):
+        import install_path
+        import note_flight
+        import page_css_inline
+        import sync_page_design
+        import sync_shared_chrome
+
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root)
+
+        def put(path, text):
+            (root / path).parent.mkdir(parents=True, exist_ok=True)
+            (root / path).write_text(text)
+
+        files = {'/assets/css/site-design.css', '/assets/css/site-chrome.css', '/assets/css/memo-inbox-header.css',
+                 '/assets/css/note-flight.css', '/assets/img/qr-obsidian-guides-en.svg',
+                 '/js/site-chrome.js', '/js/memo-inbox-header.js'}
+        for file in files:
+            put(file[1:], 'a{color:red}\n')
+        route = 'memo-inbox/index.html'
+        put('scripts/note-flight-pages.txt', route + '\n')
+        page = '<html lang="en"><head></head><body><main>x</main></body></html>'
+        with patch.object(sync_page_design, 'ROOT', root), patch.object(sync_shared_chrome, 'ROOT', root):
+            page = sync_shared_chrome.transform(sync_page_design.transform(page, route), route)
+        page = page_css_inline.inline(page, route, root)  # stops when a link does not carry the current version
+        self.assertTrue(page_css_inline.is_inlined(page))
+        page = note_flight.apply(page, route, root) + install_path.guide_qr(root, 'en')
+        # printf 'a{color:red}\n' | shasum -a 256
+        self.assertEqual(set(re.findall(r'(/[\w./-]+)\?v=(\w+)', page)), {(file, 'f1efdae771') for file in files})
