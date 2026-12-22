@@ -132,9 +132,9 @@ class TranslationTests(unittest.TestCase):
             self.assertEqual(render(digest,digest['text']),'0037828ebe1eeec1…')
         query=collect('<p>FROM "記録"とstatus = "進行中"を使います。</p>',examples_for('obsidian/properties/index.html'))[0]
         self.assertEqual(render(query,'Use ZXQ0000 and ZXQ0001.'),'Use FROM "記録" and status = "進行中".')
-        canvas=collect('<p>「本文を確認」というラベルです。画像の本文を確認できます。</p>',examples_for('obsidian/canvas/index.html'))[0]
-        self.assertEqual([token['value'] for token in canvas['tokens'].values()],['本文を確認'])
-        self.assertIn('本文を確認できます',canvas['text'])
+        graph=collect('<p>検索の欄にpath:研究と書くと、研究で始まる物だけが残ります。</p>',examples_for('obsidian/graph-view/index.html'))[0]
+        self.assertEqual([token['value'] for token in graph['tokens'].values()],['path:研究'])
+        self.assertIn('研究で始まる物',graph['text'])
 
     def test_adjacent_product_version_stays_a_separate_protected_value(self):
         unit=collect('<p>Obsidian1.12とiOS26で確認しました。</p>')[0]

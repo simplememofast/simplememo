@@ -3,26 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
-  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/canvas/">
-  <title>Obsidian 白板（Canvas）怎么用？新建卡片、连线并标注关系</title>
-  <meta name="description" content="三张卡片上手 Obsidian Canvas：Linux 版 1.13.7 实测短文卡、现有 Markdown、连线标签、移动与保存重开，附截图和练习 ZIP。">
+  <script type="text/plain" data-ga4="lang-path-4"></script>
+  <title>Obsidian Canvas 用法｜用线连接卡片并加文字</title>
+  <meta name="description" content="用 Obsidian Canvas（白板）做出第 1 张卡片并连线。含思维导图写法、放置 PDF 和图片、导出 PNG、手机与 iPad 操作、按键一览（日语界面）。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="theme-color" content="#070b14">
-  <meta property="og:title" content="Obsidian的Canvas — 排列卡片连接的使用方法">
-  <meta property="og:description" content="三张卡片上手 Obsidian Canvas：Linux 版 1.13.7 实测短文卡、现有 Markdown、连线标签、移动与保存重开，附截图和练习 ZIP。">
+  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/canvas/">
   <meta property="og:type" content="article">
-  <meta property="article:published_time" content="2026-10-01">
+  <meta property="og:title" content="Obsidian Canvas 用法｜用线连接卡片并加文字">
+  <meta property="og:description" content="用 Obsidian Canvas（白板）做出第 1 张卡片并连线。含思维导图写法、放置 PDF 和图片、导出 PNG、手机与 iPad 操作、按键一览（日语界面）。">
   <meta property="og:url" content="https://simplememofast.com/zh/obsidian/canvas/">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="Simple Memo - for Obsidian">
   <meta property="og:image" content="https://simplememofast.com/assets/img/og/obsidian-canvas.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:site_name" content="Simple Memo - for Obsidian">
-  <meta property="og:locale" content="zh_CN">
+  <meta property="article:published_time" content="2026-10-01T00:00:00+09:00">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:site" content="@simplememofast">
-  <meta name="twitter:title" content="Obsidian的Canvas — 排列卡片连接的使用方法">
-  <meta name="twitter:description" content="三张卡片上手 Obsidian Canvas：Linux 版 1.13.7 实测短文卡、现有 Markdown、连线标签、移动与保存重开，附截图和练习 ZIP。">
+  <meta name="twitter:title" content="Obsidian Canvas 用法｜用线连接卡片并加文字">
+  <meta name="twitter:description" content="用 Obsidian Canvas（白板）做出第 1 张卡片并连线。含思维导图写法、放置 PDF 和图片、导出 PNG、手机与 iPad 操作、按键一览（日语界面）。">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-canvas.png">
+  <link rel="icon" href="/favicon.ico">
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
   <link rel="canonical" href="https://simplememofast.com/zh/obsidian/canvas/">
   <link rel="alternate" hreflang="ja" href="https://simplememofast.com/obsidian/canvas/">
@@ -36,114 +37,17 @@
   <link rel="alternate" hreflang="ar" href="https://simplememofast.com/ar/obsidian/canvas/">
   <link rel="alternate" hreflang="tr" href="https://simplememofast.com/tr/obsidian/canvas/">
   <link rel="alternate" hreflang="x-default" href="https://simplememofast.com/obsidian/canvas/">
-  <link rel="icon" href="/favicon.ico">
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
-  <link rel="manifest" href="/assets/favicon/site.webmanifest">
-  <style data-critical-css="style.min.css">
-:root{color-scheme:dark;--bg:#070b14;--bg-secondary:#0a1020;--surface:rgba(148,178,255,0.05);--surface-elevated:rgba(155,185,255,0.08);--surface-raised:#121a2e;--border:rgba(148,178,230,0.14);--border-highlight:rgba(82,160,255,0.42);--border-strong:rgba(82,160,255,0.65);--text:#f2f6ff;--text-secondary:#dde5f7;--text-muted:#b9c6e2;--text-subtle:#93a2c1;--accent:#4da3ff;--accent-bright:#7cc4ff;--accent-neon:#22d3ee;--accent-violet:#8b7cff;--accent-warm:#f5a623;--glow:rgba(56,140,255,0.25);--glow-strong:rgba(56,140,255,0.45);--glow-neon:rgba(34,211,238,0.28);--grad-brand:linear-gradient(135deg,#22d3ee 0%,#4da3ff 45%,#8b7cff 100%);--grad-brand-soft:linear-gradient(135deg,rgba(34,211,238,0.18),rgba(77,163,255,0.12),rgba(139,124,255,0.10));--grad-cta:linear-gradient(135deg,#0a84ff 0%,#3b9eff 55%,#7c6cff 100%);--grad-text:linear-gradient(180deg,#ffffff 0%,#c4d6f7 100%);--grad-border:linear-gradient(135deg,rgba(76,196,255,0.55) 0%,rgba(124,108,255,0.32) 50%,rgba(139,124,255,0.22) 100%);--radius-xs:8px;--radius-sm:12px;--radius-md:14px;--radius-lg:18px;--radius-xl:22px;--radius-2xl:28px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;--space-16:64px;--space-20:80px;--space-24:96px;--text-xs:0.75rem;--text-sm:0.875rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.25rem;--text-2xl:1.5rem;--text-3xl:2rem;--text-4xl:2.5rem;--text-display:clamp(2.5rem,8vw,4.5rem);--text-display-sm:clamp(2rem,6vw,3rem);--blur:16px;--blur-strong:28px;--shadow-soft:0 8px 28px rgba(0,0,0,0.35);--shadow-card:0 10px 30px -10px rgba(0,0,0,0.5),0 2px 8px rgba(0,0,0,0.3);--shadow-lift:0 20px 50px -16px rgba(0,0,0,0.6),0 0 36px rgba(56,140,255,0.14);--shadow-glow:0 0 40px var(--glow);--transition:0.25s cubic-bezier(0.4,0,0.2,1);--transition-slow:0.5s cubic-bezier(0.4,0,0.2,1);--ease-out:cubic-bezier(0.22,1,0.36,1)}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Regular-ext.woff2?v=3aa6705943') format('woff2');font-weight:400;font-style:normal;font-display:optional;unicode-range:U+3400-4DBF,U+4E00-4E12,U+4E14-4E21,U+4E23-4E29,U+4E2B-4E33,U+4E35-4E39,U+4E3B-4E47,U+4E49-4E4A,U+4E4C-4E4D,U+4E4F-4E5E,U+4E60-4E65,U+4E67-4E7D,U+4E7F-4E8D,U+4E8F-4EA6,U+4EA8-4EBF,U+4EC1-4EC4,U+4EC6-4ECD,U+4ECF-4EEB,U+4EED-4F39,U+4F3B-4F5F,U+4F61-4F85,U+4F87-5008,U+500A-5010,U+5012-50A7,U+50A9-50B2,U+50B4,U+50B6-50C4,U+50C6-5131,U+5133-5145,U+5147-5166,U+5168-5172,U+5174-51DF,U+51E1-51FA,U+51FC-5263,U+5265-529D,U+529F-52A0,U+52A2-52A7,U+52A9-52DE,U+52E0-5322,U+5324-5338,U+533A-5346,U+5348-5354,U+5356-5383,U+5385,U+5387-53D0,U+53D2-53D7,U+53D9-53E5,U+53E7-53E8,U+53EB-540D,U+540F-5416,U+5418-542E,U+5430-54E9,U+54EB-5505,U+5507-555E,U+5560-55AD,U+55AF-55CD,U+55CF-5641,U+5643-565A,U+565C-56FD,U+56FF-5715,U+5717-5739,U+573B-573F,U+5741-57F8,U+57FA-5903,U+5905-5906,U+5908-590C,U+590E-5938,U+593A-593D,U+593F-5946,U+5948-59BA,U+59BC-5A91,U+5A93-5B77,U+5B79-5B82,U+5B84-5BEA,U+5BEC-5BF7,U+5BF9-5BFE,U+5C00-5C06,U+5C09,U+5C0B-5C6B,U+5C6D-5DF1,U+5DF3-5E2D,U+5E2F-5E6A,U+5E6C-5E75,U+5E77-5E7B,U+5E7D,U+5E7F-5E80,U+5E82-5E93,U+5E95-5EAC,U+5EAE-5EFF,U+5F01-5F26,U+5F28-5F51,U+5F53-5F54,U+5F56-5F6A,U+5F6C-5F9D,U+5F9F-6061,U+6063-609E,U+60A0-60F0,U+60F2-6190,U+6192-61B1,U+61B3-61C1,U+61C3-6215,U+6217-6236,U+6239-62A3,U+62A5-62D2,U+62D4-6376,U+6378-6388,U+638A-642B,U+642D-64D3,U+64D5-6535,U+6537-65BB,U+65BD-65DF,U+65E1-65E5,U+65E7-65F5,U+65F7-662E,U+6630-6659,U+665B-6681,U+6683-66A1,U+66A3-66A5,U+66A7-66AA,U+66AC-6702,U+6704-672C,U+672E-6741,U+6743-6780,U+6782-67AE,U+67B0-67B5,U+67B7-6806,U+6808-6836,U+6838-6862,U+6864-68B0,U+68B2-699B,U+699D-69DA,U+69DC-6A22,U+6A24-6A4A,U+6A4C-6A93,U+6A95-6ABA,U+6ABC-6B3D,U+6B3F-6B64,U+6B67-6B77,U+6B79-6BCE,U+6BD0-6C87,U+6C89-6C91,U+6C93-6CBA,U+6CBC-6DE7,U+6DE9-6E06,U+6E08-6F6F,U+6F71-7074,U+7076-70C7,U+70C9-7205,U+7207-72BF,U+72C1-72D8,U+72DA-7335,U+7337-73AF,U+73B1-740F,U+7411-7519,U+751B-756A,U+756C-7575,U+7577-7655,U+7657-7728,U+772A-7739,U+773B-786D,U+786F-796C,U+796E-79BA,U+79BC-7AD8,U+7ADA-7B13,U+7B15-7B7D,U+7B7F,U+7B81-7C3E,U+7C40-7C63,U+7C65-7C7A,U+7C7C-7C91,U+7C93-7CFF,U+7D01-7D2E,U+7D30-7D54,U+7D56-7D92,U+7D94-7EA5,U+7EA8-7EAE,U+7EB0-7EBE,U+7EC0-7ECE,U+7ED0-7ED2,U+7ED4-7ED8,U+7EDA-7EDB,U+7EDE,U+7EE0-7EE9,U+7EEB-7F50,U+7F52-7F6F,U+7F71-800B,U+800D-8053,U+8055-80AE,U+80B0-8119,U+811B-816F,U+8171-8206,U+8208-8265,U+8267-83EE,U+83F0-8654,U+8656-865E,U+8660-88C1,U+88C3-88DC,U+88DE-88E0,U+88E2-8985,U+8987-89C0,U+89C2-89F7,U+89F9-8A09,U+8A0B-8A86,U+8A88-8A94,U+8A96-8A9F,U+8AA1-8AA9,U+8AAB-8AE5,U+8AE7-8B7F,U+8B81-8B89,U+8B8B-8B92,U+8B94-8BA8,U+8BAA-8BAD,U+8BAF,U+8BB1-8BBD,U+8BBF-8BC3,U+8BC5-8BDC,U+8BDE-8BEC,U+8BEE-8BF3,U+8BF5-8BFA,U+8BFC-8CF3,U+8CF5-8D1E,U+8D20-8D25,U+8D27-8D2C,U+8D2E-8D38,U+8D3A-8D55,U+8D57-8DDE,U+8DE0-8F14,U+8F16-8F37,U+8F39-8F48,U+8F4A-8F65,U+8F67-8F6B,U+8F6D-8F7A,U+8F7C,U+8F7E-8F92,U+8F94-8FA5,U+8FA7-8FBD,U+8FC0-8FC6,U+8FC8-8FD7,U+8FDA,U+8FDD-9008,U+900A-9011,U+9013-9018,U+901A-9037,U+9039-9041,U+9043-9056,U+9058-9079,U+907B-90A2,U+90A4-90AD,U+90AF-90C9,U+90CB-91CB,U+91CD-925A,U+925C-9303,U+9305-94C0,U+94C2-952D,U+952F-95E7,U+95E9-95ED,U+95EF-95F3,U+95F5-9643,U+9645-9684,U+9686-9689,U+968B-968F,U+9691-96A6,U+96A9-96B0,U+96B2-96C6,U+96C8-96DB,U+96DD-96F5,U+96F7-9731,U+9733-9747,U+9749-9801,U+9803-9878,U+987A-9897,U+9899-989C,U+989E-9909,U+990B-9A5E,U+9A60-9AA3,U+9AA5-9AC3,U+9AC5-9AD3,U+9AD5-9B05,U+9B07-9EBB,U+9EBD-9EDD,U+9EDF-9FFF}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Bold-ext.woff2?v=72fd181895') format('woff2');font-weight:500 800;font-style:normal;font-display:optional;unicode-range:U+3400-4DBF,U+4E00-4E12,U+4E14-4E21,U+4E23-4E29,U+4E2B-4E33,U+4E35-4E39,U+4E3B-4E47,U+4E49-4E4A,U+4E4C-4E4D,U+4E4F-4E5E,U+4E60-4E65,U+4E67-4E7D,U+4E7F-4E8D,U+4E8F-4EA6,U+4EA8-4EBF,U+4EC1-4EC4,U+4EC6-4ECD,U+4ECF-4EEB,U+4EED-4F39,U+4F3B-4F5F,U+4F61-4F85,U+4F87-5008,U+500A-5010,U+5012-50A7,U+50A9-50B2,U+50B4,U+50B6-50C4,U+50C6-5131,U+5133-5145,U+5147-5166,U+5168-5172,U+5174-51DF,U+51E1-51FA,U+51FC-5263,U+5265-529D,U+529F-52A0,U+52A2-52A7,U+52A9-52DE,U+52E0-5322,U+5324-5338,U+533A-5346,U+5348-5354,U+5356-5383,U+5385,U+5387-53D0,U+53D2-53D7,U+53D9-53E5,U+53E7-53E8,U+53EB-540D,U+540F-5416,U+5418-542E,U+5430-54E9,U+54EB-5505,U+5507-555E,U+5560-55AD,U+55AF-55CD,U+55CF-5641,U+5643-565A,U+565C-56FD,U+56FF-5715,U+5717-5739,U+573B-573F,U+5741-57F8,U+57FA-5903,U+5905-5906,U+5908-590C,U+590E-5938,U+593A-593D,U+593F-5946,U+5948-59BA,U+59BC-5A91,U+5A93-5B77,U+5B79-5B82,U+5B84-5BEA,U+5BEC-5BF7,U+5BF9-5BFE,U+5C00-5C06,U+5C09,U+5C0B-5C6B,U+5C6D-5DF1,U+5DF3-5E2D,U+5E2F-5E6A,U+5E6C-5E75,U+5E77-5E7B,U+5E7D,U+5E7F-5E80,U+5E82-5E93,U+5E95-5EAC,U+5EAE-5EFF,U+5F01-5F26,U+5F28-5F51,U+5F53-5F54,U+5F56-5F6A,U+5F6C-5F9D,U+5F9F-6061,U+6063-609E,U+60A0-60F0,U+60F2-6190,U+6192-61B1,U+61B3-61C1,U+61C3-6215,U+6217-6236,U+6239-62A3,U+62A5-62D2,U+62D4-6376,U+6378-6388,U+638A-642B,U+642D-64D3,U+64D5-6535,U+6537-65BB,U+65BD-65DF,U+65E1-65E5,U+65E7-65F5,U+65F7-662E,U+6630-6659,U+665B-6681,U+6683-66A1,U+66A3-66A5,U+66A7-66AA,U+66AC-6702,U+6704-672C,U+672E-6741,U+6743-6780,U+6782-67AE,U+67B0-67B5,U+67B7-6806,U+6808-6836,U+6838-6862,U+6864-68B0,U+68B2-699B,U+699D-69DA,U+69DC-6A22,U+6A24-6A4A,U+6A4C-6A93,U+6A95-6ABA,U+6ABC-6B3D,U+6B3F-6B64,U+6B67-6B77,U+6B79-6BCE,U+6BD0-6C87,U+6C89-6C91,U+6C93-6CBA,U+6CBC-6DE7,U+6DE9-6E06,U+6E08-6F6F,U+6F71-7074,U+7076-70C7,U+70C9-7205,U+7207-72BF,U+72C1-72D8,U+72DA-7335,U+7337-73AF,U+73B1-740F,U+7411-7519,U+751B-756A,U+756C-7575,U+7577-7655,U+7657-7728,U+772A-7739,U+773B-786D,U+786F-796C,U+796E-79BA,U+79BC-7AD8,U+7ADA-7B13,U+7B15-7B7D,U+7B7F,U+7B81-7C3E,U+7C40-7C63,U+7C65-7C7A,U+7C7C-7C91,U+7C93-7CFF,U+7D01-7D2E,U+7D30-7D54,U+7D56-7D92,U+7D94-7EA5,U+7EA8-7EAE,U+7EB0-7EBE,U+7EC0-7ECE,U+7ED0-7ED2,U+7ED4-7ED8,U+7EDA-7EDB,U+7EDE,U+7EE0-7EE9,U+7EEB-7F50,U+7F52-7F6F,U+7F71-800B,U+800D-8053,U+8055-80AE,U+80B0-8119,U+811B-816F,U+8171-8206,U+8208-8265,U+8267-83EE,U+83F0-8654,U+8656-865E,U+8660-88C1,U+88C3-88DC,U+88DE-88E0,U+88E2-8985,U+8987-89C0,U+89C2-89F7,U+89F9-8A09,U+8A0B-8A86,U+8A88-8A94,U+8A96-8A9F,U+8AA1-8AA9,U+8AAB-8AE5,U+8AE7-8B7F,U+8B81-8B89,U+8B8B-8B92,U+8B94-8BA8,U+8BAA-8BAD,U+8BAF,U+8BB1-8BBD,U+8BBF-8BC3,U+8BC5-8BDC,U+8BDE-8BEC,U+8BEE-8BF3,U+8BF5-8BFA,U+8BFC-8CF3,U+8CF5-8D1E,U+8D20-8D25,U+8D27-8D2C,U+8D2E-8D38,U+8D3A-8D55,U+8D57-8DDE,U+8DE0-8F14,U+8F16-8F37,U+8F39-8F48,U+8F4A-8F65,U+8F67-8F6B,U+8F6D-8F7A,U+8F7C,U+8F7E-8F92,U+8F94-8FA5,U+8FA7-8FBD,U+8FC0-8FC6,U+8FC8-8FD7,U+8FDA,U+8FDD-9008,U+900A-9011,U+9013-9018,U+901A-9037,U+9039-9041,U+9043-9056,U+9058-9079,U+907B-90A2,U+90A4-90AD,U+90AF-90C9,U+90CB-91CB,U+91CD-925A,U+925C-9303,U+9305-94C0,U+94C2-952D,U+952F-95E7,U+95E9-95ED,U+95EF-95F3,U+95F5-9643,U+9645-9684,U+9686-9689,U+968B-968F,U+9691-96A6,U+96A9-96B0,U+96B2-96C6,U+96C8-96DB,U+96DD-96F5,U+96F7-9731,U+9733-9747,U+9749-9801,U+9803-9878,U+987A-9897,U+9899-989C,U+989E-9909,U+990B-9A5E,U+9A60-9AA3,U+9AA5-9AC3,U+9AC5-9AD3,U+9AD5-9B05,U+9B07-9EBB,U+9EBD-9EDD,U+9EDF-9FFF}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Regular-delta.woff2?v=978e976ab9') format('woff2');font-weight:400;font-style:normal;font-display:optional;unicode-range:U+4E08,U+4E0E,U+4E26,U+4E57,U+4E73,U+4E8C,U+4FEE,U+5199,U+5217,U+5230,U+523B,U+529F,U+52DD,U+534A,U+5375,U+5378,U+53E3,U+53F0,U+53F3,U+542B,U+547D,U+54C1,U+56E0,U+56E3,U+56F2,U+56FA,U+570F,U+57CB,U+57DF,U+5897,U+58F0,U+592B,U+592E,U+5951,U+5B09,U+5B85,U+5BA4,U+5BB3,U+5BDD,U+5BE9,U+5C71,U+5E03,U+5E33,U+5EAB,U+5F79,U+5F80,U+5F8B,U+5F93,U+6052,U+611B,U+6253,U+627F,U+629C,U+62BC,U+62C5,U+6355,U+636E,U+63A1-63A2,U+63B2,U+640D,U+653E,U+65BD,U+65E7,U+6620,U+666E-666F,U+6674,U+673A,U+6761,U+679A,U+67A0,U+67FB,U+6821,U+682A,U+68DA,U+6975,U+697D,U+6A29,U+6B04,U+6B32,U+6B69,U+6BCD,U+6CC1,U+6CE2,U+6D17,U+6DFB,U+6E21,U+6E80,U+7167,U+7248,U+725B,U+72AC,U+7389,U+754C,U+756A,U+75C7,U+767B,U+76E3-76E4,U+76F8,U+771F,U+795E,U+79C1,U+7A0E,U+7A2E,U+7A7A,U+7AF6,U+7B49,U+7BC0,U+7BC4,U+7C21,U+7CBE,U+7D14,U+7D1A,U+7D61,U+7DCF,U+7E3E,U+7E41,U+7FA4,U+805E,U+80B2,U+80CC,U+81F4,U+822C,U+8377,U+8535,U+88C5,U+88CF,U+88FD,U+89E6,U+8A55,U+8A5E,U+8A70,U+8AB0,U+8CAF,U+8CFC,U+8D70,U+8D85,U+8DB3,U+8DEF,U+8EAB,U+8FD1,U+9006,U+9053-9054,U+907F,U+9580,U+964D,U+969C,U+9759,U+97F3,U+9818,U+9996,U+99C5,U+99D0}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Bold-delta.woff2?v=4548bd5607') format('woff2');font-weight:500 800;font-style:normal;font-display:optional;unicode-range:U+4E08,U+4E0E,U+4E26,U+4E57,U+4E73,U+4E8C,U+4FEE,U+5199,U+5217,U+5230,U+523B,U+529F,U+52DD,U+534A,U+5375,U+5378,U+53E3,U+53F0,U+53F3,U+542B,U+547D,U+54C1,U+56E0,U+56E3,U+56F2,U+56FA,U+570F,U+57CB,U+57DF,U+5897,U+58F0,U+592B,U+592E,U+5951,U+5B09,U+5B85,U+5BA4,U+5BB3,U+5BDD,U+5BE9,U+5C71,U+5E03,U+5E33,U+5EAB,U+5F79,U+5F80,U+5F8B,U+5F93,U+6052,U+611B,U+6253,U+627F,U+629C,U+62BC,U+62C5,U+6355,U+636E,U+63A1-63A2,U+63B2,U+640D,U+653E,U+65BD,U+65E7,U+6620,U+666E-666F,U+6674,U+673A,U+6761,U+679A,U+67A0,U+67FB,U+6821,U+682A,U+68DA,U+6975,U+697D,U+6A29,U+6B04,U+6B32,U+6B69,U+6BCD,U+6CC1,U+6CE2,U+6D17,U+6DFB,U+6E21,U+6E80,U+7167,U+7248,U+725B,U+72AC,U+7389,U+754C,U+756A,U+75C7,U+767B,U+76E3-76E4,U+76F8,U+771F,U+795E,U+79C1,U+7A0E,U+7A2E,U+7A7A,U+7AF6,U+7B49,U+7BC0,U+7BC4,U+7C21,U+7CBE,U+7D14,U+7D1A,U+7D61,U+7DCF,U+7E3E,U+7E41,U+7FA4,U+805E,U+80B2,U+80CC,U+81F4,U+822C,U+8377,U+8535,U+88C5,U+88CF,U+88FD,U+89E6,U+8A55,U+8A5E,U+8A70,U+8AB0,U+8CAF,U+8CFC,U+8D70,U+8D85,U+8DB3,U+8DEF,U+8EAB,U+8FD1,U+9006,U+9053-9054,U+907F,U+9580,U+964D,U+969C,U+9759,U+97F3,U+9818,U+9996,U+99C5,U+99D0}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Regular-subset.woff2?v=a4c50a515e') format('woff2');font-weight:400;font-style:normal;font-display:optional}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Bold-subset.woff2?v=7c9688959a') format('woff2');font-weight:500 800;font-style:normal;font-display:optional}
-@font-face{font-family:'Noto Sans JP Fallback';src:local('Hiragino Sans'),local('Hiragino Kaku Gothic ProN'),local('sans-serif');size-adjust:100%;ascent-override:105%;descent-override:25%;line-gap-override:0%}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{font-size:16px;scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}
-*,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important}
-}
-body{font-family:'Noto Sans JP','Noto Sans JP Fallback',-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI','Hiragino Sans','Hiragino Kaku Gothic ProN',sans-serif;background:var(--bg);color:var(--text);font-weight:400;line-height:1.75;word-break:normal;word-break:auto-phrase;line-break:strict;overflow-wrap:break-word;-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto;font-feature-settings:"kern","liga","calt","ss01","palt";text-rendering:optimizeLegibility;min-height:100vh;overflow-x:hidden}
-h1,h2,h3,h4{word-break:normal;word-break:auto-phrase;overflow-wrap:break-word;text-wrap:balance}
-p,li,dd,dt,td,th,figcaption,summary,blockquote{text-wrap:pretty}
-body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 55% 45% at 18% 8%,rgba(40,120,255,0.16) 0%,transparent 55%),radial-gradient(ellipse 45% 40% at 82% 18%,rgba(124,108,255,0.13) 0%,transparent 55%),radial-gradient(ellipse 65% 50% at 48% 55%,rgba(34,211,238,0.05) 0%,transparent 55%),radial-gradient(ellipse 55% 40% at 25% 92%,rgba(60,90,220,0.10) 0%,transparent 55%);z-index:-2;pointer-events:none}
-body::after{content:'';position:fixed;inset:0;background-image:radial-gradient(rgba(170,200,255,0.07) 1px,transparent 1px);background-size:22px 22px;z-index:-1;pointer-events:none;mask-image:radial-gradient(ellipse 80% 60% at 50% 20%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 20%,#000 30%,transparent 80%)}
-:focus-visible{outline:2px solid var(--accent-bright);outline-offset:3px}
-@keyframes fadeInUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes scaleIn{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:scale(1)}}
-@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.container{width:100%;max-width:480px;margin:0 auto;padding:0 20px}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.6;transform:scale(0.85)}}
-@keyframes ctaHalo{0%,100%{box-shadow:0 0 22px rgba(56,140,255,0.30),0 0 0 0 rgba(56,140,255,0.0)}50%{box-shadow:0 0 40px rgba(56,140,255,0.55),0 0 70px rgba(124,108,255,0.22)}}
-section{padding:64px 0}
-.page-content{padding:45px 0 65px}
-@media (min-width:768px){.container{max-width:700px;padding:0 40px}
-section{padding:70px 0}
-}
-@media (min-width:1024px){.container{max-width:900px}
-section{padding:90px 0}
-}
-@media (min-width:1280px){.container{max-width:1000px}
-}
-.global-nav{background:rgba(7,11,20,0.78) !important;border-bottom:1px solid rgba(148,178,230,0.10) !important}
-.global-nav__logo{color:var(--text) !important}
-.global-nav__logo span{white-space:nowrap}
-@media (max-width:480px){.global-nav__logo{font-size:0.82rem !important}
-}
-@media (max-width:400px){.global-nav__logo{font-size:0.78rem !important}
-.global-nav__inner{padding:0 1rem !important}
-}
-.global-nav__logo img{box-shadow:0 0 0 1px rgba(148,178,230,0.18),0 2px 12px rgba(56,140,255,0.25) !important}
-.global-nav__links a{color:rgba(226,236,255,0.72) !important}
-.global-nav__links a:hover{color:#fff !important;background:rgba(148,178,255,0.07) !important}
-.global-nav__links a::after{background:var(--grad-brand) !important}
-.global-nav__hamburger{color:var(--text) !important}
-.global-nav__cta{background:var(--grad-cta) !important;color:#fff !important;box-shadow:0 1px 0 rgba(255,255,255,0.22) inset,0 6px 20px -4px rgba(40,120,255,0.55),0 2px 8px rgba(0,0,0,0.4) !important}
-.global-nav__cta:hover{box-shadow:0 1px 0 rgba(255,255,255,0.28) inset,0 10px 28px -4px rgba(40,120,255,0.7),0 4px 12px rgba(0,0,0,0.45) !important}
-[style*="rgba(15,20,30"],[style*="rgba(15,20,30"]{background:var(--surface) !important;color:var(--text-secondary) !important}
-::selection{background:rgba(77,163,255,0.35);color:#fff}
-p,li,dd,dt,td,th,blockquote,figcaption,.hero__subtitle,.entity-definition__text,.step__description,.feature-card__description,.faq-item__answer p,.faq-answer,.faq-answer p,.faq-summary,.page-content__body,.page-content__body p,.page-content__body li,.pricing-notes,.pricing-card__name,.pricing-card__limit,.footer__link,.footer__copyright,.lang-toggle__btn,.contact-info__label,.faq-preview .faq-summary,.faq-preview .faq-answer,.lp-hero__sub,.lp-hero__note,.reason-card__desc,.cta-box__desc,.tldr p,.spec-list,.spec-list dd,.compare-table th,.compare-table td,.lp-section__lead{font-weight:400;text-shadow:none}
-strong,b{font-weight:700;text-shadow:none}
-@keyframes heroRise{from{transform:translateY(28px)}to{transform:translateY(0)}}
-.nav-cta-mobile{display:none}
-@media (max-width:768px){.global-nav__cta{display:none!important}
-}
-body{overflow-wrap:break-word}
-@media (max-width:1099px){.global-nav__links:not(.open){display:none!important}
-.global-nav__hamburger{display:block!important}
-}
-.global-nav__logo{min-width:0;flex-shrink:1}
-.global-nav__logo>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:359px){.global-nav__logo{font-size:0!important;gap:0!important}
-.global-nav__logo img{width:28px;height:28px}
-}
-body{overflow-x:clip}
-</style>
-<link rel="stylesheet" href="/assets/css/style.min.css?v=aa4747a0f6" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/style.min.css?v=aa4747a0f6"></noscript>
-  <style>
-    .global-nav{position:sticky;top:0;z-index:1000;background:rgba(10,12,18,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(100,160,220,.1)}
-    .global-nav__inner{max-width:1200px;margin:auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px}
-    .global-nav__logo{display:flex;align-items:center;min-height:48px;gap:.5rem;text-decoration:none;color:#fff;font-weight:700}
-    .global-nav__logo img{border-radius:8px}.global-nav__links{display:flex;gap:.25rem;list-style:none;margin:0;padding:0}.global-nav__links a{color:rgba(255,255,255,.7);text-decoration:none;padding:.7rem;min-height:48px;display:inline-flex;align-items:center}.global-nav__cta{background:linear-gradient(135deg,#007aff,#5856d6);color:#fff!important;text-decoration:none;font-weight:700;padding:.55rem 1rem;border-radius:20px}.global-nav__hamburger{display:none}
-    .lp-hero{text-align:center;padding:4rem 0 3rem}.lp-hero__label{display:inline-block;font-size:.875rem;font-weight:700;color:var(--accent-bright);background:rgba(100,180,255,.08);border:1px solid rgba(100,180,255,.15);border-radius:20px;padding:.35rem 1rem;margin-bottom:1.5rem}.lp-hero__title{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.35;margin-bottom:1rem}.lp-hero__sub{font-size:1.02rem;color:var(--text-secondary);line-height:1.9;max-width:42rem;margin:0 auto 2rem}
-    .lp-section{padding:3rem 0}.lp-section__title{font-size:1.4rem;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}.lp-section__lead{color:var(--text-secondary);line-height:1.9;max-width:46rem}.tip-box{background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin:1rem 0;line-height:1.9}
-    .rt-table{width:100%;border-collapse:collapse;margin:1.25rem 0 2rem;font-size:.925rem}.rt-table th,.rt-table td{padding:.8rem .9rem;border:1px solid var(--border);text-align:left;line-height:1.75;vertical-align:top}.rt-table th{background:rgba(100,180,255,.06)}.rt-table tbody th{width:25%}
-    .steps-list{list-style:none;counter-reset:step;padding:0}.steps-list li{counter-increment:step;position:relative;padding:1.1rem 1.1rem 1.1rem 3.5rem;margin:.75rem 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);line-height:1.85}.steps-list li:before{content:counter(step);position:absolute;left:1rem;top:1.15rem;width:1.8rem;height:1.8rem;border-radius:50%;background:rgba(34,211,238,.12);color:#4fdcf0;display:flex;align-items:center;justify-content:center;font-weight:700}
-    .shot{margin:1.5rem 0 2rem}.shot img{width:100%;height:auto;border:1px solid var(--border);border-radius:var(--radius-sm);display:block}.shot figcaption{font-size:.85rem;color:var(--text-muted);line-height:1.7;margin-top:.6rem}.faq-item{border-bottom:1px solid var(--border)}.faq-summary{padding:1rem 0;font-weight:700;cursor:pointer}.faq-answer{padding:0 0 1rem;color:var(--text-secondary);line-height:1.9}.internal-links{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.5rem 0}.internal-links a{color:var(--accent-bright);text-decoration:none;padding:.55rem .9rem;border:1px solid rgba(100,180,255,.22);border-radius:8px;min-height:48px;display:inline-flex;align-items:center}
-    @media(max-width:700px){.lp-hero__sub{text-align:left}.global-nav__links,.global-nav__cta{display:none}.rt-table,.rt-table tbody,.rt-table tr,.rt-table td,.rt-table tbody th{display:block;width:auto}.rt-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.rt-table tr{border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:.75rem;padding:.25rem 0}.rt-table tbody th,.rt-table td{border:0;padding:.5rem 1rem}.rt-table td:before{content:attr(data-label);display:block;font-size:.7rem;font-weight:700;color:var(--text-muted)}}
-  </style>
-<style>.capture-code{white-space:pre-wrap;overflow-wrap:anywhere;padding:1.2rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;line-height:1.8}.capture-toc{display:flex;flex-wrap:wrap;gap:.8rem;margin:1rem 0}.lp-section p,.lp-section li{line-height:1.9}.lp-section ul,.lp-section ol{padding-left:1.5rem}.capture-note{color:var(--text-secondary);font-size:.9rem}</style>
-<style>.lp-section code,.tip-box code,.faq-answer{overflow-wrap:anywhere}.capture-code{max-width:100%;min-width:0;font-size:.9rem}.capture-toc a{min-height:44px;display:inline-flex;align-items:center}.capture-results{display:grid;gap:1rem}.capture-results>div{min-width:0}.source-list a{overflow-wrap:anywhere}@media(min-width:701px){.capture-results{grid-template-columns:1fr 1fr}}</style>
-<style>
-.capture-code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}.capture-toc a{padding:.4rem .2rem;min-height:44px}.article-meta{font-size:.9rem;line-height:1.8;color:var(--text-secondary)}.shot a{display:block}.shot figcaption a{display:inline}.lp-section code,.tip-box code{overflow-wrap:anywhere}.settings-table tbody th{width:32%}.role-map{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.5rem 0}.role-route{min-width:0;padding:1.25rem;border:1px solid var(--border);border-radius:12px;background:var(--surface)}.role-route h3{font-size:1.1rem;line-height:1.6;margin:0 0 1rem}.role-route ol{list-style:none!important;margin:0;padding:0!important}.role-route li{margin:0;padding:.75rem 1rem;line-height:1.75;background:rgba(100,180,255,.06);border-radius:8px}.role-route li+li{margin-top:1.35rem;position:relative}.role-route li+li:before{content:"↓";position:absolute;top:-1.5rem;left:calc(50% - .4rem);color:var(--accent-bright)}.role-caption{font-size:.875rem;color:var(--text-secondary);line-height:1.8}.capture-checks{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.capture-checks>div{min-width:0;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:8px}.capture-checks h3{font-size:1rem;margin:0 0 .5rem}.capture-checks p{margin:.5rem 0}.source-list a{overflow-wrap:anywhere}.quickadd-crumb{font-size:.875rem;line-height:1.8;margin-bottom:1rem}.quickadd-crumb a{color:var(--accent-bright)}
-@media(max-width:700px){.role-map,.capture-checks{grid-template-columns:1fr}.role-route{padding:1rem}.settings-table tbody th{width:auto}.global-nav__inner{padding:0 1rem}.global-nav__logo{min-width:0;font-size:.82rem}.global-nav__logo img{flex-shrink:0}.lp-hero{padding-top:2.25rem}.lp-section{padding:2rem 0}.capture-toc{gap:.4rem .9rem}.shot{margin:1.25rem 0}.role-caption{text-align:left}}
-</style>
-
-<style>.canvas-guide .sample-code{max-width:100%;padding:1rem 1.15rem;border:1px solid var(--border);border-radius:8px;background:var(--surface);white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem;line-height:1.9}.canvas-guide :not(pre)>code{white-space:normal;overflow-wrap:anywhere}.canvas-guide .note-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin:1.5rem 0}.canvas-guide .note-flow>div{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1rem;line-height:1.8}.canvas-guide .note-flow strong{display:block;color:var(--accent-bright);margin-bottom:.5rem}.canvas-guide .source-note{font-size:.85rem;color:var(--text-muted);line-height:1.8}.canvas-guide .raw-link{display:inline-block;padding:.5rem 0;min-height:44px}.canvas-guide h2,.canvas-guide h3{scroll-margin-top:76px}@media(max-width:720px){.canvas-guide .note-flow{grid-template-columns:1fr}.canvas-guide .sample-code{padding:.85rem;font-size:.85rem}}</style>
-<style>.canvas-guide .source-note{font-size:.85rem;line-height:1.8;color:var(--text-muted)}.canvas-guide .raw-link{display:inline-flex;align-items:center;min-height:44px;padding:.4rem 0}.canvas-guide .rt-table code{overflow-wrap:anywhere}.canvas-guide h2,.canvas-guide h3{scroll-margin-top:76px}.canvas-guide ol{padding-left:1.5rem}.canvas-guide .raw-json summary{cursor:pointer;min-height:44px;padding:.65rem 0}.canvas-guide .raw-json pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:2}</style>
-<script type="application/ld+json">{
+  <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
   "@id": "https://simplememofast.com/zh/obsidian/canvas/#article",
-  "inLanguage": "zh-Hans",
-  "headline": "Obsidian的Canvas — 排列卡片连接的使用方法",
-  "description": "三张卡片上手 Obsidian Canvas：Linux 版 1.13.7 实测短文卡、现有 Markdown、连线标签、移动与保存重开，附截图和练习 ZIP。",
   "url": "https://simplememofast.com/zh/obsidian/canvas/",
+  "mainEntityOfPage": "https://simplememofast.com/zh/obsidian/canvas/",
+  "inLanguage": "zh-Hans",
+  "headline": "Obsidian Canvas 用法｜用线连接卡片并加文字",
+  "description": "用 Obsidian Canvas（白板）做出第 1 张卡片并连线。含思维导图写法、放置 PDF 和图片、导出 PNG、手机与 iPad 操作、按键一览（日语界面）。",
   "datePublished": "2026-10-01",
-  "dateModified": "2026-10-01",
+  "dateModified": "2026-12-23",
   "author": {
     "@type": "Person",
     "name": "SimpleMemo Developer",
@@ -151,16 +55,12 @@ body{overflow-x:clip}
   },
   "publisher": {
     "@type": "Organization",
-    "name": "SimpleMemo",
-    "url": "https://simplememofast.com/"
+    "@id": "https://simplememofast.com/#organization",
+    "name": "SimpleMemo"
   },
-  "image": "https://simplememofast.com/assets/img/og/obsidian-canvas.png",
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://simplememofast.com/zh/obsidian/canvas/"
-  }
+  "image": "https://simplememofast.com/assets/img/og/obsidian-canvas.png"
 }</script>
-<script type="application/ld+json">{
+  <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
@@ -184,7 +84,7 @@ body{overflow-x:clip}
     }
   ]
 }</script>
-<script type="application/ld+json">{
+  <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "@id": "https://simplememofast.com/zh/obsidian/canvas/#faq",
@@ -192,38 +92,65 @@ body{overflow-x:clip}
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Canvas的课本卡和笔记本的卡片有什么不同？",
+      "name": "Canvas 可以免费使用吗？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "这次文本卡的文章保存在.canvas内的text字段中，笔记的卡片在file字段中参考資料/参照メモ.md。 没有尝试过将文本卡转换为其他Markdown的操作和反向链接的动作。"
+        "text": "可以。它是 Obsidian 自带的功能，不需要额外付费，也不用装插件。如果菜单里没有，请到设置→核心插件中开启白板。"
       }
     },
     {
       "@type": "Question",
-      "name": "如何将卡片相互连接，在线上命名？",
+      "name": "Canvas 和 Excalidraw 该用哪个？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "将指针放在卡片的边缘，将出现的圆圈拖到另一张卡片上。 双击线，输入标签，用Esc完成编辑。 这次连接了两张课本卡，保存了本文を確認的标签。"
+        "text": "想把笔记和 PDF 摆在一起看关系，用 Canvas；想画图形或手绘，用 Excalidraw。Excalidraw 是需要另外安装的社区插件。"
       }
     },
     {
       "@type": "Question",
-      "name": "下载的Canvas也需要参考备忘录吗？",
+      "name": "它和关系图谱有什么区别？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "这个例子的文件卡参考了名为資料/参照メモ.md的相对路径。 不仅是Untitled.canvas，在同一保管库内的資料 文件夹中配置参照メモ.md的构成。 还准备了保留两个文件的原始相对路径的ZIP。 读者方面的导入和其他保管库尚未验证。"
+        "text": "关系图谱根据笔记之间的链接自动生成图。Canvas 里的位置和连线都由自己决定。想看链接的整体情况，请看关系图谱的用法。"
       }
     },
     {
       "@type": "Question",
-      "name": "重新打开保存的Canvas，画面也会完全相同吗？",
+      "name": "其他应用也能打开吗？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "这次，在同一应用内移动到其他笔记本重新打开Canvas，保存的612 bytes和SHA256一致。 另一方面，画面的显示位置和文本卡内的滚动位置发生了变化。 应用程序整体重启后，没有确认其他终端、同步、速度和生产力。"
+        "text": ".canvas 文件采用名为 JSON Canvas 的公开格式。支持这一格式的应用都能打开。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "能按列移动卡片来查看工作进度吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "那是 Obsidian 看板的工作。Canvas 的卡片移动以后，“已完成”之类的状态并不会改变。"
       }
     }
   ]
 }</script>
+  <style data-critical-css="safety-net.css">
+body {
+  overflow-x: clip;
+  overflow-wrap: break-word;   /* 折り返せない語（URL・英語の専門語）を箱から出さない */
+}
+.nav-cta-mobile { display: none; }
+@media (max-width: 768px){.global-nav__cta { display: none !important; }
+}
+@media (max-width: 1099px){.global-nav__links:not(.open) { display: none !important; }
+.global-nav__hamburger { display: block !important; }
+}
+.global-nav,
+.global-nav__inner {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.global-nav__logo { min-width: 0; flex-shrink: 1; }
+</style>
+<link rel="stylesheet" href="/assets/css/safety-net.css?v=b380c7e070" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/safety-net.css?v=b380c7e070"></noscript>
 <style data-critical-css="capture-editorial.css">
 body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5fd;--border-highlight:rgba(167,139,250,.5);--text:#e9e9f1;--text-secondary:#b5b5c7;--text-muted:#aaa7bd;--surface:#0d0e14;--border:rgba(255,255,255,.14);background:#07070b;color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;font-feature-settings:"palt" 0}
 .capture-editorial main,.capture-home main{--ce-line:rgba(255,255,255,.14);--ce-panel:#0d0e14;--ce-soft:#aaa7bd;--ce-purple:#c4b5fd;--ce-green:#7be2bd}
@@ -244,6 +171,8 @@ body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5f
 .capture-editorial main :is(.lp-section p,.lp-section__lead,.article-body p,.article-body li){font-size:17px;line-height:1.95;color:#c4c4d1;overflow-wrap:anywhere}
 .capture-editorial main :is(.lp-section p,.article-body p){margin:16px 0}
 .capture-editorial main :is(.lp-section strong,.article-body strong){color:#efe9f8}
+.capture-editorial main :is(.lp-section ul,.lp-section ol){padding-left:1.5rem;line-height:1.9}
+.capture-editorial main :is(.lp-section li,.article-body li){margin:.55rem 0}
 .capture-editorial main code{overflow-wrap:anywhere;color:#d8c1f7}
 .capture-editorial main :is(img,video,svg){max-width:100%}
 @media(max-width:800px){.capture-editorial main>.container{padding:0 20px}
@@ -287,7 +216,10 @@ body.capture-editorial::after,body.capture-home::after{opacity:.45}
 .capture-full .ce-chapter__body>:last-child { margin-bottom:0!important; }
 .capture-editorial.capture-full main :is(.ce-chapter__body p,.ce-chapter__body li,.ce-lede) { font-size:17px;line-height:1.95;color:var(--reading-muted); }
 .capture-full .ce-chapter__body>p { max-width:780px; }
-.capture-full .ce-chapter__body a:not(.app-store-badge) { color:var(--reading-accent);text-decoration:underline;text-underline-offset:.25em; }
+.capture-full .ce-chapter__body>ul,.capture-full .ce-chapter__body>ol { margin:24px 0;padding-left:1.5em; }
+.capture-full .ce-chapter__body li::marker { color:var(--reading-accent); }
+.capture-full main .cta-qr { margin:24px 0 0;justify-content:flex-start;text-align:left; }
+.capture-full main .cta-qr small { color:var(--reading-muted);font-size:12px; }
 @media(min-width:1100px){.capture-full .ce-chapter:not(.ce-chapter--wide)>.ce-chapter__head { position:sticky;top:110px; }
 }
 @media(max-width:1099px){.capture-editorial.capture-full main .ce-chapter { grid-template-columns:minmax(0,1fr);gap:28px; }
@@ -350,8 +282,6 @@ body.site-designed {
 .site-reading main .ce-chapter { gap:64px;padding:64px 0!important;margin:0!important; }
 .site-reading main .ce-chapter__head h2 { text-align:start;font-weight:800; }
 .site-reading main .ce-chapter__body { min-width:0; }
-.site-reading main :is(figure,.shot) { max-width:100%;margin:32px 0; }
-.site-reading main :is(figure,.shot) img { display:block;max-width:100%;height:auto;margin-inline:auto; }
 @media(max-width:1099px){.site-reading main .sd-hero { gap:40px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); }
 .site-reading main .ce-chapter { gap:28px; }
 }
@@ -378,63 +308,27 @@ body.site-designed {
 }
 .site-reading main :not(pre)>code { background:#a78bfa12;color:#ddc4fa;border:1px solid #a78bfa24;border-radius:5px;padding:.1em .3em;font-size:.9em; }
 body.site-designed { --bg:#08070c;--panel:#100f17;--muted:#b7adbf; }
-.site-reading main figure { background:var(--reading-panel);border-color:var(--reading-line); }
 </style>
 <link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b"></noscript>
-<style data-critical-css="capture-eighth.css">
-body.capture-eighth { --ce8-line:#ffffff26;--ce8-soft:#bcb5cb;--ce8-accent:#d4bbfc; }
-body.capture-eighth.capture-full main .sd-hero { gap:48px;align-items:center;padding-block:56px 48px; }
-body.capture-eighth.capture-full main .sd-hero h1 { font-size:clamp(34px,3.7vw,56px);line-height:1.4;letter-spacing:-.045em;text-wrap:balance; }
-body.capture-eighth.capture-full main .sd-hero :is(.lp-hero__sub,.intro) { font-size:17px;line-height:1.95;max-width:36em; }
-body.capture-eighth.capture-full main .sd-hero .article-meta { color:var(--ce8-soft);font-size:13px;line-height:1.9;margin-top:24px; }
-body.capture-eighth.capture-full main .sd-hero .lp-hero__label { border:0;border-radius:0;background:none;padding:0;color:var(--ce8-accent);font-size:13px;letter-spacing:.08em; }
-body.capture-eighth.capture-full main .ce8-hero-media { grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); }
-body.capture-eighth.capture-full main .ce8-preview { margin:0;min-width:0;padding:10px;border:1px solid #a78bfa40;border-radius:18px;background:linear-gradient(145deg,#252130,#0d0d13);box-shadow:0 32px 80px #0007; }
-body.capture-eighth.capture-full main .ce8-preview-bar { display:flex;gap:5px;align-items:center;height:22px;padding:0 4px 10px; }
-body.capture-eighth.capture-full main .ce8-preview-bar i { width:5px;height:5px;border-radius:50%;background:#a397b5; }
-body.capture-eighth.capture-full main .ce8-preview img { display:block;width:100%;height:auto;max-height:none;aspect-ratio:4/3;object-fit:contain;border:0;border-radius:8px;background:#17151c;margin:0; }
-body.capture-eighth.capture-full main .ce8-hero-media .sd-hero-index { grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;align-self:stretch;margin-top:12px;padding:22px 0 0;border-top:1px solid var(--ce8-line); }
-body.capture-eighth.capture-full main .ce8-hero-media .sd-hero-index>p { grid-column:1/-1;margin:0 0 12px; }
-body.capture-eighth.capture-full main .sd-hero-index>a { gap:16px;padding:20px 0;border-bottom:1px solid var(--ce8-line);font-size:15px;line-height:1.75; }
-body.capture-eighth.capture-full main .sd-hero-index>a>span:first-child { font:500 13px/1.8 ui-monospace,monospace;color:var(--ce8-accent); }
-body.capture-eighth.capture-full main .sd-hero-index>a>span:last-child { color:var(--ce8-accent); }
-body.capture-eighth.capture-full main .sd-hero-index>a:hover { color:#fff;border-bottom-color:#c5a4f4; }
-body.capture-eighth.capture-full main .ce-chapter { grid-template-columns:minmax(0,.32fr) minmax(0,1fr);gap:56px;padding-block:64px; }
-body.capture-eighth.capture-full main .ce-chapter__head { position:sticky;top:124px;align-self:start; }
-body.capture-eighth.capture-full main .ce-chapter__head h2 { font-size:24px;line-height:1.65;text-wrap:balance; }
-body.capture-eighth.capture-full main .ce-chapter__body { min-width:0; }
-body.capture-eighth.capture-full main :is(.capture-note,.template-note,.source-note,.scope-note,.guide-note,.tip-box) { margin:28px 0;padding:22px 26px;border:1px solid #bfa1e333;border-inline-start:3px solid #a88ac8;border-radius:0 12px 12px 0;background:#15111e;color:#ccc1d8;font-size:15px;line-height:1.95; }
-body.capture-eighth.capture-full main :is(.capture-toc,.template-toc,.toc,.community-toc) { margin:28px 0;padding:24px 28px;border:1px solid var(--ce8-line);border-radius:16px;background:#100e17;font-size:15px;line-height:1.8; }
-body.capture-eighth.capture-full main :is(.capture-toc,.template-toc,.toc,.community-toc) a { display:inline-block;padding-block:7px; }
-body.capture-eighth.capture-full main :is(a,button,summary,pre):focus-visible { outline:3px solid #e9ccff;outline-offset:5px; }
-@media(min-width:1400px){body.capture-eighth.capture-full main :is(.container,.community-body) { max-width:1280px; }
-}
-@media(max-width:1000px){body.capture-eighth.capture-full main .ce-chapter { grid-template-columns:minmax(0,1fr);gap:24px; }
-body.capture-eighth.capture-full main .ce-chapter__head { position:static; }
-body.capture-eighth.capture-full main .ce-chapter__head h2 { max-width:32em; }
-body.capture-eighth.capture-full main .sd-hero { gap:32px; }
-}
-@media(max-width:767px){body.capture-eighth.capture-full main .sd-hero { grid-template-columns:minmax(0,1fr);padding-block:24px 40px;gap:28px; }
-body.capture-eighth.capture-full main .sd-hero h1 { font-size:34px;line-height:1.45;letter-spacing:-.04em; }
-body.capture-eighth.capture-full main .sd-hero :is(.lp-hero__sub,.intro) { font-size:16px;line-height:1.9; }
-body.capture-eighth.capture-full main .ce8-hero-media .sd-hero-index { grid-template-columns:minmax(0,1fr);margin:0;padding-top:20px; }
-body.capture-eighth.capture-full main .sd-hero-index>a { padding:15px 0; }
-body.capture-eighth.capture-full main .ce8-preview { padding:8px;border-radius:14px; }
-body.capture-eighth.capture-full main .ce8-preview img { aspect-ratio:auto;aspect-ratio:revert-layer; }
-body.capture-eighth.capture-full main .ce-chapter { padding-block:40px;gap:24px; }
-body.capture-eighth.capture-full main .ce-chapter__head h2 { font-size:25px;line-height:1.65; }
-body.capture-eighth.capture-full main :is(.capture-note,.template-note,.source-note,.scope-note,.guide-note,.tip-box,.capture-toc,.template-toc,.toc,.community-toc) { padding:20px; }
-}
-@media(prefers-reduced-motion:reduce){body.capture-eighth.capture-full main * { scroll-behavior:auto;transition:none!important; }
-}
-@media print{body.capture-eighth.capture-full main .ce8-preview { display:none; }
-body.capture-eighth.capture-full main .ce-chapter__head { position:static; }
-}
-body.capture-eighth [data-site-header][data-site-header] .global-nav__inner>.global-nav__cta { margin-inline-start:auto!important; }
-@media print{body.capture-eighth { --ce8-accent:#333;--ce8-soft:#333;--ce8-line:#999; }
-}
+
+  <style>
+.guide-crumb{font-size:.85rem;margin:0 0 .75rem}
+.guide-answer{border-left:3px solid var(--reading-accent,#d8c7ff);padding:1.1rem 1.25rem;margin:0 0 2rem;background:rgba(216,199,255,.06);border-radius:0 12px 12px 0}
+.guide-answer>:first-child{margin-top:0}.guide-answer>:last-child{margin-bottom:0}
+.site-reading main .guide-shot{margin:1.5rem 0;max-width:720px}.guide-shot img{width:100%;height:auto;border-radius:12px;border:1px solid rgba(255,255,255,.14);display:block}
+.guide-shot figcaption{font-size:.85rem;line-height:1.7;margin-top:.6rem;opacity:.82}
+.site-reading main figure:is(.guide-code,.guide-shot){background:none}
+.guide-code{position:relative;margin:1.25rem 0}.guide-code pre{margin:0;padding:1.1rem 1.1rem;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:#0d0c12;overflow:auto}
+.guide-code figcaption{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.85rem;margin-bottom:.5rem}
+.guide-copy{min-height:44px;min-width:88px;padding:0 1rem;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:inherit;font:inherit;font-size:.85rem;cursor:pointer}
+.guide-copy:focus-visible{outline:2px solid #d8c7ff;outline-offset:3px}
+.guide-note{font-size:.9rem;line-height:1.8;opacity:.86}
+.site-reading main .sd-table table:not(:has(tr>:nth-child(3))){min-width:0}
+@media(max-width:640px){.site-reading main .sd-table table:has(tr>:nth-child(3)):not(:has(tr>:nth-child(4))){min-width:0;table-layout:fixed;font-size:14px;line-height:1.65}.site-reading main .sd-table table:has(tr>:nth-child(3)):not(:has(tr>:nth-child(4))) :is(th,td){padding:12px 10px;overflow-wrap:anywhere}.site-reading main .sd-table table:has(tr>:nth-child(3)):not(:has(tr>:nth-child(4))) tr>:first-child{width:100px;padding-inline:8px;font-size:13.5px;hyphens:auto}}
+.site-reading main .cta-box__title:lang(ja){word-break:auto-phrase}
+.site-reading main :is(h1,h2,h3){word-break:auto-phrase}
+.cta-qr{display:none}@media(min-width:900px){.cta-qr{display:flex;flex-direction:column;align-items:center}}
 </style>
-<link rel="stylesheet" href="/assets/css/capture-eighth.css?v=45b683540d" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/capture-eighth.css?v=45b683540d"></noscript>
 <!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
 <style data-critical-css="site-chrome.css">
 body [data-site-header][data-site-header],body [data-site-footer][data-site-footer]{--sc-ink:#f3f0f8;--sc-muted:#b7b1c7;--sc-accent:#d1b8ff;--sc-line:#ffffff21;box-sizing:border-box!important;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif!important;color:var(--sc-ink)!important;font-feature-settings:"palt" 0!important;line-height:1.6!important;text-align:start!important}
@@ -452,6 +346,7 @@ body .site-brand strong{display:block!important;font-size:16px!important;font-we
 body [data-site-header][data-site-header] .site-quick-links{display:flex!important;align-items:center!important;gap:22px!important;margin-inline:auto!important;font-size:13px!important;font-weight:500!important}
 body [data-site-header][data-site-header] .site-quick-links a{min-height:44px!important;display:inline-flex!important;align-items:center!important;color:#d3ccdF!important}
 body [data-site-header][data-site-header] a:hover,body [data-site-footer][data-site-footer] a:hover{color:#fff!important;text-decoration:underline!important;text-underline-offset:5px!important}
+body [data-site-header][data-site-header] .global-nav__actions{display:flex!important;align-items:center!important;gap:16px!important;margin:0!important}
 body [data-site-header][data-site-header] .global-nav__cta{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:44px!important;padding:11px 18px!important;border:1px solid #f3eefb!important;border-radius:9px!important;background:#f3eefb!important;color:#17111f!important;font-size:12px!important;font-weight:700!important;line-height:1.4!important;white-space:nowrap!important;box-shadow:none!important}
 body [data-site-header][data-site-header] .global-nav__cta:hover{color:#17111f!important;background:#dfcaff!important;border-color:#dfcaff!important;text-decoration:none!important}
 body [data-site-header][data-site-header] .global-nav__hamburger{display:none!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:auto!important;min-width:44px!important;height:44px!important;margin:0!important;padding:10px 12px!important;background:#ffffff06!important;border:1px solid #665575!important;border-radius:9px!important;color:#f3eefb!important;font-family:inherit!important;font-size:12px!important;font-weight:500!important;line-height:1!important;cursor:pointer!important}
@@ -475,6 +370,7 @@ body [data-site-header][data-site-header] .site-brand{gap:9px!important}
 body [data-site-header][data-site-header] .site-brand img{width:30px!important;height:30px!important;border-radius:8px!important}
 body [data-site-header][data-site-header] .site-brand strong{font-size:14px!important}
 body [data-site-header][data-site-header] .site-brand small{font-size:9px!important}
+body [data-site-header][data-site-header] .global-nav__actions{gap:8px!important}
 body [data-site-header][data-site-header] .global-nav__cta{display:none!important}
 body [data-site-header][data-site-header] .global-nav__hamburger{padding:10px!important;width:44px!important}
 body [data-site-header][data-site-header] .global-nav__hamburger>span{display:none!important}
@@ -484,6 +380,7 @@ body [data-site-header][data-site-header] .global-nav__links a{font-size:13px!im
 body [data-site-header][data-site-header] .nav-cta-mobile a{width:100%!important;padding-inline:16px!important}
 }
 @media(max-width:359px){body [data-site-header][data-site-header]>.global-nav__inner{padding-inline:12px!important;gap:8px!important}
+body [data-site-header][data-site-header] .global-nav__actions{gap:4px!important}
 body [data-site-header][data-site-header] .site-brand strong{font-size:13px!important}
 body [data-site-header][data-site-header] .site-brand img{width:26px!important;height:26px!important}
 body [data-site-header][data-site-header] .site-brand{gap:6px!important}
@@ -539,59 +436,102 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 <script data-critical-css-fragment>(function(){var h=location.hash,m=0;if(!h)return;function u(){m=1}["wheel","touchstart","keydown","mousedown"].forEach(function(e){addEventListener(e,u,{once:true,passive:true})});addEventListener("load",function(){var t;try{t=document.getElementById(decodeURIComponent(h.slice(1)))}catch(e){}if(t&&!m&&location.hash===h)t.scrollIntoView({behavior:"instant"})})})()</script>
 <style data-critical-css-defer>@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 600px){@media screen{html:not(.cv-off) main .lp-section~.lp-section~.lp-section:not(:focus-within),html:not(.cv-off) .capture-editorial.capture-full main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) .sm-article main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) main .lpr>section~section~section:not(:focus-within){content-visibility:auto;contain-intrinsic-block-size:auto 600px}html:not(.cv-off) main .lpr>section~section~section:not(:focus-within):has(details){content-visibility:visible}.sm-article main .ce-chapter~.ce-chapter~.ce-chapter>.ce-chapter__body>:last-child{margin-bottom:0}}}</style>
 <script data-critical-css-defer>(function(){var d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];function off(){d.classList.add("cv-off");void d.offsetHeight}if(location.hash||(n&&n.type!=="navigate"))d.classList.add("cv-off");addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href*='#']");if(a&&a.hash&&a.pathname===location.pathname)off()},true);addEventListener("hashchange",off)})()</script>
-<style data-install-path="nav">@media screen{body nav[data-site-header][data-site-header] a.global-nav__cta{display:inline-flex!important;flex-direction:column!important;flex-shrink:0!important;gap:2px!important;min-height:46px!important;padding:6px 16px!important;border:0!important;border-radius:14px!important;background:#deceff!important;color:#221436!important;font-size:13px!important;line-height:1.25!important;}body nav[data-site-header][data-site-header] a.global-nav__cta::before{content:"App Store ↗"!important;display:block!important;direction:ltr;font-size:12px!important;font-weight:600!important;line-height:1.2!important;color:#523c73!important;letter-spacing:.02em!important;}body nav[data-site-header][data-site-header] a[data-install-link="guide"]::before{content:"iPhone"!important}body nav[data-site-header][data-site-header] .site-brand{min-height:44px!important}body nav[data-site-header][data-site-header] a.global-nav__cta:is(:hover,:focus-visible){background:#f1eaff!important;text-decoration:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta:active{background:#c6adff!important}}@media screen and (max-width:767px){body nav[data-site-header][data-site-header]>.global-nav__inner{min-height:64px!important;padding:11px 14px!important;gap:8px!important}body nav[data-site-header][data-site-header] .site-brand{margin-inline-end:auto!important;gap:8px!important}body nav[data-site-header][data-site-header] .global-nav__actions{gap:8px!important}body nav[data-site-header][data-site-header] .site-languages>summary{min-width:44px!important;min-height:44px!important;gap:3px!important;padding:8px 4px!important}body nav[data-site-header][data-site-header] .site-languages>summary>svg:first-child{display:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta{padding-inline:11px!important;min-width:86px!important}}@media screen and (max-width:399px){body nav[data-site-header][data-site-header]>.global-nav__inner{padding-inline:clamp(9px,calc(10vw - 23px),14px)!important;gap:5px!important}body nav[data-site-header][data-site-header] .global-nav__actions{gap:5px!important}body nav[data-site-header][data-site-header] .site-brand strong{font-size:13px!important}body nav[data-site-header][data-site-header] a.global-nav__cta{padding-inline:7px!important;min-width:90px!important}body nav[data-site-header][data-site-header] a.global-nav__cta::before{font-size:11px!important}}@media screen and (max-width:359px){body nav[data-site-header][data-site-header] .site-brand img{display:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta{font-size:12px!important}}@media screen{main aside[data-install-path="next"]{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;max-width:760px;width:calc(100% - 32px);margin:40px auto;padding:clamp(18px,4vw,30px);text-align:start;background:#1b1528;color:#faf6ff;border:1px solid #524163;border-radius:20px;line-height:1.55;}main aside[data-install-path="next"]>div{flex:1 1 310px;min-width:0}main aside[data-install-path="next"] strong{display:block;font-size:17px;font-weight:650;color:#faf6ff;text-wrap:pretty}main aside[data-install-path="next"] small{display:block;font-size:14px;margin-top:6px;color:#d2c6e6}main aside[data-install-path="next"] a[data-install-link]{display:inline-flex;align-items:center;justify-content:center;min-height:48px;box-sizing:border-box;padding:10px 19px;gap:10px;background:#deceff;color:#221436!important;border-radius:14px;font-size:14px;font-weight:700;text-decoration:none;}main aside[data-install-path="next"] a::after{content:"→"}html[dir="rtl"] main aside[data-install-path="next"] a::after{content:"←"}main aside[data-install-path="next"] a:is(:hover,:focus-visible){background:#f1eaff;outline:2px solid #deceff;outline-offset:4px}}@media screen and (max-width:540px){main aside[data-install-path="next"] a{width:100%}}@media print{aside[data-install-path="next"]{display:none}}</style>
+<style data-install-path="nav">@media screen{body nav[data-site-header][data-site-header] a.global-nav__cta{display:inline-flex!important;flex-direction:column!important;flex-shrink:0!important;gap:2px!important;min-height:46px!important;padding:6px 16px!important;border:0!important;border-radius:14px!important;background:#deceff!important;color:#221436!important;font-size:13px!important;line-height:1.25!important;}body nav[data-site-header][data-site-header] a.global-nav__cta::before{content:"App Store ↗"!important;display:block!important;direction:ltr;font-size:12px!important;font-weight:600!important;line-height:1.2!important;color:#523c73!important;letter-spacing:.02em!important;}body nav[data-site-header][data-site-header] a[data-install-link="guide"]::before{content:"iPhone"!important}body nav[data-site-header][data-site-header] .site-brand{min-height:44px!important}body nav[data-site-header][data-site-header] a.global-nav__cta:is(:hover,:focus-visible){background:#f1eaff!important;text-decoration:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta:active{background:#c6adff!important}}@media screen and (max-width:767px){body nav[data-site-header][data-site-header]>.global-nav__inner{min-height:64px!important;padding:11px 14px!important;gap:8px!important}body nav[data-site-header][data-site-header] .site-brand{margin-inline-end:auto!important;gap:8px!important}body nav[data-site-header][data-site-header] .global-nav__actions{gap:8px!important}body nav[data-site-header][data-site-header] .site-languages>summary{min-width:44px!important;min-height:44px!important;gap:3px!important;padding:8px 4px!important}body nav[data-site-header][data-site-header] .site-languages>summary>svg:first-child{display:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta{padding-inline:11px!important;min-width:86px!important}}@media screen and (max-width:399px){body nav[data-site-header][data-site-header]>.global-nav__inner{padding-inline:clamp(9px,calc(10vw - 23px),14px)!important;gap:5px!important}body nav[data-site-header][data-site-header] .global-nav__actions{gap:5px!important}body nav[data-site-header][data-site-header] .site-brand strong{font-size:13px!important}body nav[data-site-header][data-site-header] a.global-nav__cta{padding-inline:7px!important;min-width:90px!important}body nav[data-site-header][data-site-header] a.global-nav__cta::before{font-size:11px!important}}@media screen and (max-width:359px){body nav[data-site-header][data-site-header] .site-brand img{display:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta{font-size:12px!important}}</style>
 <link data-note-flight="1" rel="stylesheet" href="/assets/css/note-flight.css?v=4a1e251e16" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/note-flight.css?v=4a1e251e16"></noscript>
 <script defer src="/js/note-flight.js?v=6038aee134"></script>
 </head>
-<body class="capture-eighth canvas-guide site-designed capture-editorial capture-full site-reading" data-design-family="reading">
-<nav class="global-nav" aria-label="全站导航" data-site-header=""><div class="global-nav__inner"><a class="global-nav__logo site-brand" href="/zh/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>Obsidian 集成</small><strong>Simple Memo</strong></span></a><!-- site-chrome:quick --><div class="site-quick-links"><a href="/zh/guides/">使用指南</a><a href="/zh/use-cases/">使用场景</a><a href="/zh/vs/">对比</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks"><li><a href="/zh/guides/">使用指南</a></li><li><a href="/zh/use-cases/">使用场景</a></li><li><a href="/zh/vs/">对比</a></li><li><a href="/zh/blog/">博客</a></li><li><a href="/zh/about/">关于开发者</a></li><li class="nav-cta-mobile"><a data-cta-variant="v1" data-cta-cluster="obsidian" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">下载</a></li></ul><a class="global-nav__cta" data-cta-variant="v1" data-cta-cluster="obsidian" data-cta-placement="nav" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">下载</a><details class="site-languages"><summary aria-label="简体中文 · 选择语言"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>简中</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="zh-Hans" dir="ltr"><p class="site-language-title">选择语言</p><div class="site-language-grid"><a href="/obsidian/canvas/" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/obsidian/canvas/" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="zh-Hans" aria-current="page"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/zh-Hant/obsidian/canvas/" hreflang="zh-Hant" data-site-locale="zh-Hant"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ko/obsidian/canvas/" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/obsidian/canvas/" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/obsidian/canvas/" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/obsidian/canvas/" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/obsidian/canvas/" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/obsidian/canvas/" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details><button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="菜单"><span>菜单</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button></div></nav>
-<main class="page-content"><article class="canvas-guide container">
-<header class="lp-hero sd-hero ce8-hero-media"><div class="sd-hero-copy"><p class="quickadd-crumb"><a href="/zh/obsidian/">Obsidian</a>/帆布</p><span class="lp-hero__label">用小卡片，确认保存内容</span><h1 class="lp-hero__title">使用 Obsidian 的 Canvas<br>摆放卡片，给连线命名</h1>
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<nav aria-label="主导航" class="global-nav" data-site-header="">
+<div class="global-nav__inner">
+<a class="global-nav__logo site-brand" href="/zh/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>Obsidian 集成</small><strong>Simple Memo</strong></span></a>
+<!-- site-chrome:quick --><div class="site-quick-links"><a href="/zh/guides/">使用指南</a><a href="/zh/use-cases/">使用场景</a><a href="/zh/vs/">对比</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks">
+<li><a href="/zh/guides/">使用指南</a></li>
+<li><a href="/zh/use-cases/">使用场景</a></li>
+<li><a href="/zh/vs/">对比</a></li>
+<li><a href="/zh/methods/"><span>方法</span></a></li>
+<li><a href="/zh/blog/"><span>博客</span></a></li>
+<li><a href="/zh/glossary/"><span>术语集</span></a></li>
+<li><a href="/zh/faq">常见问题</a></li>
+<li><a href="/zh/about/">关于开发者</a></li>
+<li><a href="/zh/devlog/">开发日志</a></li>
+<li class="nav-cta-mobile"><a data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8"><span>下载</span></a></li>
+</ul>
+<div class="global-nav__actions"><details class="site-languages"><summary aria-label="简体中文 · 选择语言"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>简中</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="zh-Hans" dir="ltr"><p class="site-language-title">选择语言</p><div class="site-language-grid"><a href="/obsidian/canvas/" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/obsidian/canvas/" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="zh-Hans" aria-current="page"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/zh-Hant/obsidian/canvas/" hreflang="zh-Hant" data-site-locale="zh-Hant"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ko/obsidian/canvas/" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/obsidian/canvas/" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/obsidian/canvas/" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/obsidian/canvas/" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/obsidian/canvas/" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/obsidian/canvas/" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details>
+<a class="global-nav__cta" data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">下载</a>
+<button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="菜单"><span>菜单</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button>
+</div>
+</div>
+</nav>
+<main class="page-content" id="main-content"><article class="container" style="max-width:880px">
+<header class="lp-hero sd-hero"><div class="sd-hero-copy"><p class="guide-crumb"><a href="/zh/obsidian/">Obsidian</a></p><span class="lp-hero__label">白板</span><h1 class="lp-hero__title">Obsidian Canvas 使用方法<br>思维导图与导出图片</h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">本页面由日语原文机器翻译而成。 <a href="/obsidian/canvas/" hreflang="ja">阅读日语原文</a></p>
-<p class="lp-hero__sub">制作空的Canvas，放置两篇短文和一张现有笔记本，保存线条和标签的练习。 使用Linux版的实画面和保存文件，确认了卡片的移动和重新打开。</p><p class="article-meta">作者: <a href="/zh/about/">SimpleMemo Developer</a> · 实际操作确认: <time datetime="2026-10-01">2026年10月1日（日本时间）</time> · Linux版Obsidian 1.13.7</p></div><figure class="ce8-preview" aria-hidden="true"><div class="ce8-preview-bar"><i></i><i></i><i></i></div><picture><source type="image/webp" srcset="/assets/img/obsidian-canvas/connected-labeled-b106e72ab00b.webp"><img src="/assets/img/obsidian-canvas/connected-labeled.png" width="1720" height="1000" alt="" decoding="async" fetchpriority="high"></picture></figure><nav class="sd-hero-index" aria-label="本页内容"><p>本页内容</p><a href="#reading-01"><span aria-hidden="true">01</span><span>放置文章，参考笔记，用线连接</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>1。 从命令调色板中创建空的Canvas</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>2。 放两篇短文和一张现有的笔记本</span><span aria-hidden="true">↗</span></a></nav></header>
-<section class="lp-section ce-chapter sd-chapter" id="answer"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-01" data-ce-number="01">放入文字、引用笔记、用线连接</h2></div><div class="ce-chapter__body"><p><strong>Canvas是Obsidian的核心插件，将文本卡和笔记本卡放置在平面上。 </strong>首先只排列三张，用线连接两张，将关系留在标签上。 确认是否保存了本文和参考的笔记。</p><nav class="capture-toc" aria-label="这篇报道的步骤"><a href="#create">新建</a><a href="#cards">放卡</a><a href="#connect">线和标签</a><a href="#move">移动卡片</a><a href="#reopen">保存和重新显示</a><a href="#raw">练习用文件</a></nav><p class="source-note">卡片上的文章和参考备忘录是作者编写的短文。 不是实际使用者的记录。 图的排列是手动排列的，不是衡量知识的正确性和生产力的结果。</p></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="create"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-02">1. 从命令面板新建空白 Canvas</h2></div><div class="ce-chapter__body"><p>在这次的环境下，激活了Canvas和命令调色板。 在<code>Ctrl＋P</code>中打开命令调色板，选择<strong>Canvas: Create new canvas</strong>。 左边的文件列表的名字是<code>Untitled.canvas</code>。 以空状态保存的原始文件是<code>{}</code>的2 bytes。</p><p>接下来要放的卡片文章是虚构的观察和确认指南。 参考用的<code>資料/参照メモ.md</code>，在应用程序启动前就准备好了。 添加卡片的操作是在实际的Canvas上进行的。</p></div></section>
-<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="cards"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03">2. 放入两张短文卡片和一篇现有笔记</h2></div><div class="ce-chapter__body"><p>双击Canvas的空白部分，输入文本。 在另一个空白部分也做了同样的操作，制作了两张文本卡。 保存的全文如下。</p><div class="role-map"><div><h3>课本卡A</h3><pre class="capture-code" tabindex="0"><code># 観察カード
-
-著者作成の短文を並べます。</code></pre></div><div><h3>课本卡B</h3><pre class="capture-code" tabindex="0"><code># 次の確認
-
-参照メモを開いて本文を確認します。</code></pre></div></div><figure class="shot"><a href="/assets/img/obsidian-canvas/two-text-cards.png" target="_blank" rel="noopener"><img src="/assets/img/obsidian-canvas/two-text-cards.png" width="1720" height="1000" loading="lazy" decoding="async" alt="在Canvas中输入两个文本卡的真实画面"></a><figcaption>两张短文卡片。 高度60，可以看到显示中的部分和滚动条。 <a href="/assets/img/obsidian-canvas/two-text-cards.png" target="_blank" rel="noopener">打开原始图像</a></figcaption></figure><p>接着，将文件一览表的<code>資料/参照メモ.md</code>拖到Canvas。 第三张是参考Markdown的文件卡。 在这次的保存数据中，两张是<code>type: text</code>，一张是<code>type: file</code>。</p><p class="tip-box">短文卡的高度是60，没有一次性显示全文。 图像的卡片内有滚动条，看到的部分不一样。 仅通过卡片内的显示不判断全文，还确认正文和保存内容。</p></div></section>
-<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="connect"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04">3. 连接两张卡片，在线上写“本文を確認”</h2></div><div class="ce-chapter__body"><ol><li>将指针放在观察卡的右端，从出现的圆圈拖到下一个确认卡的左端。</li><li>双击制作的线。</li><li><strong>本文を確認</strong>，用<code>Esc</code>完成标签的编辑。</li></ol><figure class="shot"><a href="/assets/img/obsidian-canvas/connected-labeled.png" target="_blank" rel="noopener"><picture><source type="image/webp" srcset="/assets/img/obsidian-canvas/connected-labeled-b106e72ab00b.webp"><img src="/assets/img/obsidian-canvas/connected-labeled.png" width="1720" height="1000" loading="lazy" decoding="async" alt="两个文本卡之间显示名为本文を確認的连接标签和参考备忘录的实际画面"></picture></a><figcaption>将两张用线连接起来，加上“本文を確認”的实画面。 第三张是现有的Markdown的文件卡。 <a href="/assets/img/obsidian-canvas/connected-labeled.png" target="_blank" rel="noopener">打开原始图像</a></figcaption></figure><p>保存的连接，从观察卡的右侧到下一个确认卡的左侧，标签是<code>本文を確認</code>。 在第三张的参考备忘录中，这个例子没有连接线。 在图像中，可以确认两张之间的标签和参考备忘录的正文。</p></div></section>
-<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="move"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-05">4. 选中卡片，拖动内部移动位置</h2></div><div class="ce-chapter__body"><p>选择参考备忘录的文件卡，从内部拖动移动。 在最初的操作中抓住了边界，无意中改变了尺寸。 记录那个状态后，用<code>Ctrl＋Z</code>恢复，重新拖动内部。</p><figure class="shot"><a href="/assets/img/obsidian-canvas/file-card-moved.png" target="_blank" rel="noopener"><img src="/assets/img/obsidian-canvas/file-card-moved.png" width="1720" height="1000" loading="lazy" decoding="async" alt="通过内部拖动移动参考备忘录的文件卡的实际画面"></a><figcaption>Undo后，通过内部拖动只移动文件卡的画面。 连接和标签被保存了。 <a href="/assets/img/obsidian-canvas/file-card-moved.png" target="_blank" rel="noopener">打开原始图像</a></figcaption></figure><p>在最终的保存数据中，只有文件卡的坐标从<code>x=-32, y=61</code>变为<code>x=-160, y=-60</code>，400×400的大小、参考目的地、ID是一样的。 和其他两张正文的连接意义是一样的。</p><p class="source-note">这是确认一张内部拖拽的记录。 不是经过尺寸变更功能验证的操作。 坐标是保存内容的比较，并不是表示所需时间和效率的值。</p></div></section>
-<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="reopen"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-06">5. 保存后从另一篇笔记重新打开 Canvas</h2></div><div class="ce-chapter__body"><p>用<code>Ctrl＋S</code>保存，从文件一览表中打开另一个Markdown，之后回到<code>Untitled.canvas</code>。 正在确认已保存的三张卡、一连接、标签。</p><figure class="shot"><a href="/assets/img/obsidian-canvas/reopened-canvas.png" target="_blank" rel="noopener"><img src="/assets/img/obsidian-canvas/reopened-canvas.png" width="1720" height="1000" loading="lazy" decoding="async" alt="从另一个Markdown重新打开Canvas，显示三张卡片和连接标签的实画面"></a><figcaption>在同一应用内重新打开Canvas的真实画面。 保存bytes是一样的，显示位置和卡内的滚动是不同的。 <a href="/assets/img/obsidian-canvas/reopened-canvas.png" target="_blank" rel="noopener">打开原图</a></figcaption></figure><p>移动后、重新显示后、应用程序结束后的Canvas原件，都是612 bytes与SHA256一致。 另一方面，Canvas的显示位置和文本卡内的滚动位置发生了变化。 保存文件的一致和画面显示完全相同是另外的确认。</p><p>这次在同一应用程序的进程中重新打开了。 结束整个应用程序重启后的恢复，没有尝试其他终端和同步。 最后在General设置中实际显示app/installer 1.13.7，自己的应用程序和显示用过程正常结束。</p></div></section>
-<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="raw"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-07" data-ce-number="07">保存练习用 Canvas 和参考笔记</h2></div><div class="ce-chapter__body"><p>接下来的两个文件，与实际操作后保存的原件是相同的bytes。 也保留Canvas参考的<code>資料/参照メモ.md</code>的相对路径。 单独保存时，在同一保管库内配合以下配置。</p><pre class="capture-code" tabindex="0"><code>Untitled.canvas
-資料/
-  参照メモ.md</code></pre><div class="sd-table" tabindex="0" role="region" aria-label="可左右滚动的表格"><table class="rt-table"><thead><tr><th scope="col">保管库内的相对路径</th><th scope="col">原始文件</th></tr></thead><tbody><tr><th scope="row"><code>Untitled.canvas</code></th><td data-label="原始文件"><a class="raw-link" data-source-path="Untitled.canvas" href="/assets/downloads/obsidian-canvas/Untitled.canvas" download="Untitled.canvas">保存Untitled.canvas（612 bytes）</a></td></tr><tr><th scope="row"><code>資料/参照メモ.md</code></th><td data-label="原始文件"><a class="raw-link" data-source-path="資料/参照メモ.md" href="/assets/downloads/obsidian-canvas/%E8%B3%87%E6%96%99/%E5%8F%82%E7%85%A7%E3%83%A1%E3%83%A2.md" download="参照メモ.md">保存参照メモ.md（214 bytes）</a></td></tr></tbody></table></div><p><a class="raw-link" href="/assets/downloads/obsidian-canvas/canvas-practice-fixture.zip" download="canvas-practice-fixture.zip" data-download-kind="zip">将两个文件汇总保存（ZIP）</a></p><p class="source-note">ZIP是准备报道时制作的新的分发用软件包，保留两个文件的正文和相对路径。 展开后的通行证・SHA256与原件进行了核对。 读者方面的导入、其他保管库、公开服务器的配送尚未验证。</p><details class="raw-json"><summary>查看保存的Canvas全文（612 bytes）</summary><pre class="capture-code" data-evidence="Untitled.canvas" tabindex="0"><code>{
-	&quot;nodes&quot;:[
-		{&quot;id&quot;:&quot;3f4ab2bb724d8e0a&quot;,&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;# 観察カード\n\n著者作成の短文を並べます。&quot;,&quot;x&quot;:-507,&quot;y&quot;:-289,&quot;width&quot;:250,&quot;height&quot;:60},
-		{&quot;id&quot;:&quot;e3670f8ddf28da4b&quot;,&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;# 次の確認\n\n参照メモを開いて本文を確認します。&quot;,&quot;x&quot;:73,&quot;y&quot;:-289,&quot;width&quot;:250,&quot;height&quot;:60},
-		{&quot;id&quot;:&quot;678949267c596805&quot;,&quot;type&quot;:&quot;file&quot;,&quot;file&quot;:&quot;資料/参照メモ.md&quot;,&quot;x&quot;:-160,&quot;y&quot;:-60,&quot;width&quot;:400,&quot;height&quot;:400}
-	],
-	&quot;edges&quot;:[
-		{&quot;id&quot;:&quot;ddb0f48d2fcb7657&quot;,&quot;fromNode&quot;:&quot;3f4ab2bb724d8e0a&quot;,&quot;fromSide&quot;:&quot;right&quot;,&quot;toNode&quot;:&quot;e3670f8ddf28da4b&quot;,&quot;toSide&quot;:&quot;left&quot;,&quot;label&quot;:&quot;本文を確認&quot;}
-	]
-}</code></pre></details></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-08" data-ce-number="08">常见问题</h2></div><div class="ce-chapter__body"><details class="faq-item"><summary class="faq-summary">Canvas的课本卡和笔记本的卡片有什么不同？</summary><div class="faq-answer">这次文本卡的文章保存在.canvas内的text字段中，笔记的卡片在file字段中参考資料/参照メモ.md。 没有尝试过将文本卡转换为其他Markdown的操作和反向链接的动作。</div></details>
-<details class="faq-item"><summary class="faq-summary">如何将卡片相互连接，在线上命名？</summary><div class="faq-answer">将指针放在卡片的边缘，将出现的圆圈拖到另一张卡片上。 双击线，输入标签，用Esc完成编辑。 这次连接了两张课本卡，保存了本文を確認的标签。</div></details>
-<details class="faq-item"><summary class="faq-summary">下载的Canvas也需要参考备忘录吗？</summary><div class="faq-answer">这个例子的文件卡参考了名为資料/参照メモ.md的相对路径。 不仅是Untitled.canvas，在同一保管库内的資料 文件夹中配置参照メモ.md的构成。 还准备了保留两个文件的原始相对路径的ZIP。 读者方面的导入和其他保管库尚未验证。</div></details>
-<details class="faq-item"><summary class="faq-summary">重新打开保存的Canvas，画面也会完全相同吗？</summary><div class="faq-answer">这次，在同一应用内移动到其他笔记本重新打开Canvas，保存的612 bytes和SHA256一致。 另一方面，画面的显示位置和文本卡内的滚动位置发生了变化。 应用程序整体重启后，没有确认其他终端、同步、速度和生产力。</div></details></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="evidence"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-09" data-ce-number="09">验证环境与确认范围</h2></div><div class="ce-chapter__body"><ul><li><strong>环境：</strong>Linux版Obsidian 1.13.7，安装程序1.13.7，无社区插件。 作者制作的小型日语保管库。</li><li><strong>实GUI：</strong>命令选择，新Canvas，文本输入，从文件列表拖动，连接和标签，Undo和内部拖动，保存，通过其他笔记重新显示，General设置，正常结束。</li><li><strong>辅助：</strong>初期Markdown的准备、保存原始文件、readonly的Canvas数据、active view、DOM位置的读取。 卡片的生成、连接、移动没有在应用程序API上进行。</li><li><strong>原图：</strong>未加工真实画面的PNG刊登。 短文卡的全文不能一次性看到，重新显示时的显示位置也不相同。</li><li><strong>未验证：</strong>group，颜色，图像·语音·Web嵌入，转换，全尺寸变更，全应用程序重启，大Canvas，正式的JSON Canvas规格符合，iOS/Android/Windows/macOS，Sync，SimpleMemo，速度·生产力·流入效果。</li></ul><p>实际操作是2026年10月1日（日本时间），记录UTC是2026年9月30日。 初期准备失败和恢复、原始图像、保存文件的对应总结为<a href="https://github.com/simplememofast/simplememo/blob/main/docs/obsidian/evidence/canvas-20260930.md" target="_blank" rel="noopener">验证记录</a>。</p><h3>官方说明的确认地址</h3><ul class="source-list"><li><a href="https://github.com/obsidianmd/obsidian-help/blob/9cf8c2913e56830e75c13f33ba198d7e70b6d9ef/en/Plugins/Canvas.md" target="_blank" rel="noopener">Obsidian官方帮助：Canvas</a> — 新建、卡片、连接、标签、移动说明。 固定了commit确认了。</li></ul><p class="source-note">官方说明中，也包含了这个例子中没有尝试过的功能。 本网站是独立应用程序“SimpleMemo”的开发者网站，不是Obsidian的官方报道。</p></div></section>
-<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/zh/obsidian/zettelkasten/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">接下来阅读</span><strong>在笔记的正文中，留下链接和理由的练习</strong></a></aside>
-</article>    <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
+<p class="lp-hero__sub">从摆放卡片、用线连接的基础操作讲起，依次说明思维导图的做法、放置 PDF、导出图片和手机上的操作。</p><p class="article-meta">撰写：<a href="/zh/about/">SimpleMemo Developer</a> · 发布：<time datetime="2026-10-01">2026年10月1日</time> · 更新：<time datetime="2026-12-23">2026年12月23日</time></p></div><nav class="sd-hero-index" aria-label="本页内容"><p>本页内容</p><a href="#reading-01"><span aria-hidden="true">01</span> <span>在白板里做出第 1 张卡片</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span> <span>用线连接卡片，给连线加文字</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span> <span>用 Obsidian Canvas 做思维导图</span><span aria-hidden="true">↗</span></a></nav></header>
+<div class="guide-answer" id="answer"><p>Obsidian Canvas（应用里叫“白板”）是一项内置功能：把文字、笔记、图片和 PDF 做成卡片摆在大画布上，再用线连起来。在命令面板中选择<strong>新建白板</strong>，双击空白处，就能做出第一张卡片。</p><p>把卡片边缘出现的圆点拖到空白处松开，就能添加一张用线相连的新卡片。反复这样做，就成了思维导图。</p></div>
+<section class="lp-section ce-chapter sd-chapter" id="create"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-01" data-ce-number="01">在白板里做出第 1 张卡片</h2></div><div class="ce-chapter__body"><ol><li>按 <kbd>Ctrl</kbd>+<kbd>P</kbd>（Mac 为 <kbd>⌘</kbd>+<kbd>P</kbd>）打开命令面板，选择<strong>新建白板</strong>。</li><li>名称栏处于选中状态，直接输入名称，按 <kbd>Enter</kbd>。</li><li>双击空白处输入文字，按 <kbd>Esc</kbd>。这就是第 1 张卡片。</li><li>在别处再做 1 张。</li></ol><p>也可以在文件列表中右键点击文件夹，选择<strong>新建白板</strong>。内容会自动保存。1 张图就是 1 个 <code>.canvas</code> 文件。</p><p>移动卡片时，抓住中间拖动；抓住边缘则是调整大小。做错了可以按 <kbd>Ctrl</kbd>+<kbd>Z</kbd>（Mac 为 <kbd>⌘</kbd>+<kbd>Z</kbd>）撤销。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="connect"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-02" data-ce-number="02">用线连接卡片，给连线加文字</h2></div><div class="ce-chapter__body"><ol><li>把鼠标移到卡片边缘，等圆点出现。</li><li>把圆点拖到另一张卡片的边缘后松开。</li><li>双击连线，写上说明关系的话，比如“11月内”，然后按 <kbd>Esc</kbd>。</li></ol><p>点击连线 1 次，附近会出现一排小按钮。用<strong>直线方向</strong>把箭头设为<strong>无方向</strong>、<strong>单向</strong>或<strong>双向</strong>，用<strong>设置颜色</strong>换颜色。只想删掉连线时，选中它再点<strong>移除</strong>。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="mindmap"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03" data-ce-number="03">用 Obsidian Canvas 做思维导图</h2></div><div class="ce-chapter__body"><ol><li>做 1 张写着中心主题的卡片。</li><li>把卡片边缘的圆点拖到空白处松开，选择<strong>添加文本</strong>。</li><li>直接输入文字，按 <kbd>Esc</kbd>。重复第 2 步和第 3 步，增加分支。</li><li>按住 <kbd>Shift</kbd> 选中同一列的卡片，用<strong>对齐</strong>→<strong>左对齐</strong>让左边缘对齐。</li><li>按分支选中卡片，用<strong>设置颜色</strong>上色。</li></ol><figure class="guide-shot"><img src="/assets/img/guides/obsidian-canvas/add-branch.webp" width="1720" height="860" alt="从“搬家准备”卡片向空白处拉线，弹出“添加文本”“添加笔记”菜单的画面" loading="lazy" decoding="async"><figcaption>在空白处松开，会弹出菜单，让你选择要添加什么。</figcaption></figure><p>在第 2 步选择<strong>添加笔记</strong>，就能把以前写的笔记接成分支。从笔记卡片拉线时，菜单里还会列出这篇笔记链接到的笔记名称。</p><figure class="guide-shot"><img src="/assets/img/guides/obsidian-canvas/mindmap.webp" width="2048" height="1540" alt="完成后的思维导图。从“搬家准备”分出“打包”“办手续”“搬家公司报价”几条分支，各分支用绿色和青色区分" loading="lazy" decoding="async"><figcaption>“搬家公司报价”这张卡片，是把仓库里已有的笔记放了上来。</figcaption></figure><p><strong>对齐</strong>里的<strong>按列排列</strong>会把选中的卡片等间距竖向排列。分支多了、摆得凌乱时就用它。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="mermaid"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04" data-ce-number="04">在笔记里写一张分支自动排列的思维导图</h2></div><div class="ce-chapter__body"><p>白板没有自动重排分支的按钮。不想花时间摆位置时，可以在笔记里按下面的格式写。缩进的深度就是分支的层级。</p><figure class="guide-code"><figcaption><span>笔记</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>复制</span><span hidden>已复制</span></button></figcaption><pre dir="ltr" tabindex="0"><code>```mermaid
+mindmap
+  root((搬家准备))
+    打包
+      书装进小箱子
+      冬装先打包
+    办手续
+      停掉电和燃气
+      提交地址变更
+    搬家公司报价
+```</code></pre></figure><figure class="guide-shot"><img src="/assets/img/guides/obsidian-canvas/mermaid.webp" width="1400" height="300" alt="由笔记中的文字绘出的思维导图。中央的圆向左右两边伸出颜色各异的分支" loading="lazy" decoding="async"><figcaption>把光标移出代码框，或切换到阅读视图，文字就会变成图。</figcaption></figure><p>这是 Obsidian 自带的 <a href="https://mermaid.js.org/syntax/mindmap.html" target="_blank" rel="noopener noreferrer">Mermaid 的“mindmap”</a>写法，不需要插件。修改写下的文字，图也会跟着变。想自己决定摆放位置的图用白板，想把列表马上变成图时用这种写法。</p></div></section>
+<div class="cta-box"><div class="cta-box__title">排列之前，先把 1 行记下来</div><div class="cta-box__desc">从 iPhone 或 Apple Watch 记到 Obsidian 的每日笔记或 Inbox。下载和写草稿免费。保存和发送需要开通高级版。</div><a data-cta-variant="v1" data-cta-cluster="obsidian" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8" class="app-store-badge" aria-label="从 App Store 下载"><img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="从 App Store 下载" loading="lazy"></a><div class="cta-qr"><img src="/assets/img/qr-obsidian-guides-ja.svg?v=9b7e862aeb" width="132" height="132" alt="App Store 下载二维码" loading="lazy"><small>使用电脑时，请用手机扫描</small></div></div>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="cards"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-05" data-ce-number="05">放置笔记、图片、PDF 和网页</h2></div><div class="ce-chapter__body"><div class="sd-table" tabindex="0" role="region" aria-label="可左右滚动的表格"><table class="rt-table"><thead><tr><th scope="col">要放的内容</th><th scope="col">做法</th></tr></thead><tbody><tr><th scope="row">文字</th><td data-label="做法">双击空白处</td></tr><tr><th scope="row">笔记</th><td data-label="做法">从文件列表拖过来，或右键点击空白处→<strong>添加笔记</strong></td></tr><tr><th scope="row">图片、PDF</th><td data-label="做法">右键→<strong>添加媒体文件</strong>。也可以从电脑的文件夹拖进来</td></tr><tr><th scope="row">网页</th><td data-label="做法">右键→<strong>添加网页</strong>，粘贴 URL</td></tr><tr><th scope="row">表格、看板（Bases，应用里叫“数据库”）</th><td data-label="做法">从文件列表把 <code>.base</code> 文件拖进来</td></tr><tr><th scope="row">整个文件夹的内容</th><td data-label="做法">从文件列表把文件夹拖进来</td></tr></tbody></table></div><p>PDF 会在卡片里显示页面，可以翻页和放大。长笔记可以右键点击卡片→<strong>缩小至标题…</strong>，只显示需要的部分。</p><p>要把几张卡片框在一起，选中后右键→<strong>创建分组</strong>。上方的分组名可以双击修改。移动分组时，里面的卡片也一起移动。想放列表形式的表格，先按 <a href="/zh/obsidian/bases/">Obsidian Bases 的用法</a>做好表。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="export"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-06" data-ce-number="06">把白板导出为图片（PNG）或 PDF</h2></div><div class="ce-chapter__body"><ol><li>打开白板，在命令面板中选择<strong>导出图片</strong>。</li><li>在<strong>导出范围</strong>中，要整张图就选<strong>整个白板</strong>，只要看得见的部分就选<strong>仅当前部分</strong>。</li><li>想让细小的文字更清楚，就调高<strong>缩放</strong>。</li><li>点击<strong>保存</strong>，选择保存位置。</li></ol><figure class="guide-shot"><img src="/assets/img/guides/obsidian-canvas/export.webp" width="1168" height="968" alt="“导出图片”画面。列有导出范围、缩放、显示水印、隐私模式等设置和保存按钮" loading="lazy" decoding="async"><figcaption>“显示水印”默认是开启的。不需要的话，保存前关掉。</figcaption></figure><p>开启<strong>隐私模式</strong>后，卡片上的文字会变模糊。只想给别人看结构时用它。</p><p>没有直接导出 PDF 的命令。先导出 PNG，再用电脑上图片应用的打印功能做成 PDF。手机版连图片导出也用不了。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="mobile"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-07" data-ce-number="07">在手机和 iPad 上使用白板</h2></div><div class="ce-chapter__body"><p>手机和平板上的操作如下（<a href="https://obsidian.md/zh/help/plugins/canvas" target="_blank" rel="noopener noreferrer">官方帮助《Canvas》的移动端说明</a>）。</p><div class="sd-table" tabindex="0" role="region" aria-label="可左右滚动的表格"><table class="rt-table"><thead><tr><th scope="col">想做的事</th><th scope="col">操作</th></tr></thead><tbody><tr><th scope="row">移动、缩放画面</th><td data-label="操作">1 根手指拖动；2 根手指张开</td></tr><tr><th scope="row">添加卡片</th><td data-label="操作">长按空白处，选择<strong>添加文本</strong></td></tr><tr><th scope="row">修改卡片文字</th><td data-label="操作">点 1 次选中，接着快速点 2 次</td></tr><tr><th scope="row">移动卡片</th><td data-label="操作">点 1 次选中，长按后拖动</td></tr><tr><th scope="row">用线连接</th><td data-label="操作">点卡片 1 次选中，把边缘的圆点拖到另一张卡片上。在空白处松开，可以选择要添加的卡片</td></tr></tbody></table></div><p>官方帮助里没有用手指或 Apple Pencil 直接手绘的说明。想手绘的话，可以考虑社区插件 <a href="https://community.obsidian.md/plugins/obsidian-excalidraw-plugin" target="_blank" rel="noopener noreferrer">Excalidraw</a>。安装前要确认的事项见 <a href="/zh/obsidian/plugins/">Obsidian 插件的挑选方法</a>。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="keys"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-08" data-ce-number="08">电脑上的操作按键</h2></div><div class="ce-chapter__body"><div class="sd-table" tabindex="0" role="region" aria-label="可左右滚动的表格"><table class="rt-table"><thead><tr><th scope="col">想做的事</th><th scope="col">Windows</th><th scope="col">Mac</th></tr></thead><tbody><tr><th scope="row">移动画面</th><td data-label="Windows"><kbd>Space</kbd>+拖动</td><td data-label="Mac"><kbd>Space</kbd>+拖动</td></tr><tr><th scope="row">放大、缩小</th><td data-label="Windows"><kbd>Ctrl</kbd>+滚轮</td><td data-label="Mac"><kbd>⌘</kbd>+滚轮</td></tr><tr><th scope="row">查看整张图</th><td data-label="Windows"><kbd>Shift</kbd>+<kbd>1</kbd></td><td data-label="Mac"><kbd>Shift</kbd>+<kbd>1</kbd></td></tr><tr><th scope="row">放大查看所选内容</th><td data-label="Windows"><kbd>Shift</kbd>+<kbd>2</kbd></td><td data-label="Mac"><kbd>Shift</kbd>+<kbd>2</kbd></td></tr><tr><th scope="row">复制出一张卡片</th><td data-label="Windows"><kbd>Alt</kbd>+拖动</td><td data-label="Mac"><kbd>Option</kbd>+拖动</td></tr><tr><th scope="row">沿直线移动卡片</th><td data-label="Windows"><kbd>Shift</kbd>+拖动</td><td data-label="Mac"><kbd>Shift</kbd>+拖动</td></tr><tr><th scope="row">选中全部卡片</th><td data-label="Windows"><kbd>Ctrl</kbd>+<kbd>A</kbd></td><td data-label="Mac"><kbd>⌘</kbd>+<kbd>A</kbd></td></tr></tbody></table></div><p>点击白板画面上的“？”（<strong>帮助</strong>），会显示同样的列表。写笔记时用的按键整理在 <a href="/zh/obsidian/keyboard-shortcuts/">Obsidian 快捷键一览</a>里。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="reopen"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-09" data-ce-number="09">白板遇到问题时</h2></div><div class="ce-chapter__body"><div class="sd-table" tabindex="0" role="region" aria-label="可左右滚动的表格"><table class="rt-table"><thead><tr><th scope="col">遇到的问题</th><th scope="col">原因与解决方法</th></tr></thead><tbody><tr><th scope="row">找不到卡片</th><td data-label="原因与解决方法">按 <kbd>Shift</kbd>+<kbd>1</kbd> 显示整张图</td></tr><tr><th scope="row">移动时会吸附到固定位置</th><td data-label="原因与解决方法">齿轮（<strong>白板设定</strong>）→关闭<strong>对齐网格</strong>和<strong>对齐物体</strong></td></tr><tr><th scope="row">卡片移不动</th><td data-label="原因与解决方法">齿轮→看看<strong>只读</strong>是不是开着</td></tr><tr><th scope="row">缩小后文字消失</th><td data-label="原因与解决方法">设置→<strong>白板</strong>→调高<strong>隐藏卡片内容的缩放阈值</strong></td></tr><tr><th scope="row">大图很卡</th><td data-label="原因与解决方法">调低<strong>隐藏卡片内容的缩放阈值</strong>。1.15.1 版<a href="https://obsidian.md/changelog/2026-11-12-desktop-v1.15.1/" target="_blank" rel="noopener noreferrer">加快了大型白板的显示</a>，旧版本请更新</td></tr><tr><th scope="row">在笔记里写 <code>![[图.canvas]]</code>，只出现没有文字的方框</th><td data-label="原因与解决方法"><a href="https://obsidian.md/zh/help/embeds" target="_blank" rel="noopener noreferrer">按设计只显示外形</a>。想让文字也能看到，就贴上导出的 PNG</td></tr><tr><th scope="row">想把卡片文字变成普通笔记</th><td data-label="原因与解决方法">右键点击卡片→选择<strong>转换为笔记…</strong></td></tr></tbody></table></div></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="raw"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-10" data-ce-number="10">下载练习用白板</h2></div><div class="ce-chapter__body"><p>这是一套日语的小样本，放了 2 张文字卡片和 1 张笔记卡片。解压<a href="/assets/downloads/obsidian-canvas/canvas-practice-fixture.zip">白板与笔记套装（ZIP）</a>，把里面的内容放进同一个仓库，再打开 <code>Untitled.canvas</code>。</p><p>逐个下载（一次 1 个）的话，要下的是 <a href="/assets/downloads/obsidian-canvas/Untitled.canvas">Untitled.canvas</a> 和<a href="/assets/downloads/obsidian-canvas/資料/参照メモ.md">資料/参照メモ.md</a>。笔记要放进“資料”文件夹。位置不对的话，卡片里不会显示笔记内容。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-11" data-ce-number="11">常见问题</h2></div><div class="ce-chapter__body"><div class="faq-item"><details class="faq-details"><summary class="faq-summary">Canvas 可以免费使用吗？</summary><div class="faq-answer"><p>可以。它是 Obsidian 自带的功能，不需要额外付费，也不用装插件。如果菜单里没有，请到设置→<strong>核心插件</strong>中开启<strong>白板</strong>。</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">Canvas 和 Excalidraw 该用哪个？</summary><div class="faq-answer"><p>想把笔记和 PDF 摆在一起看关系，用 Canvas；想画图形或手绘，用 Excalidraw。Excalidraw 是需要另外安装的社区插件。</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">它和关系图谱有什么区别？</summary><div class="faq-answer"><p>关系图谱根据笔记之间的链接自动生成图。Canvas 里的位置和连线都由自己决定。想看链接的整体情况，请看<a href="/zh/obsidian/graph-view/">关系图谱的用法</a>。</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">其他应用也能打开吗？</summary><div class="faq-answer"><p><code>.canvas</code> 文件采用名为 <a href="https://jsoncanvas.org/" target="_blank" rel="noopener noreferrer">JSON Canvas</a> 的公开格式。支持这一格式的应用都能打开。</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">能按列移动卡片来查看工作进度吗？</summary><div class="faq-answer"><p>那是 <a href="/zh/obsidian/kanban/">Obsidian 看板</a>的工作。Canvas 的卡片移动以后，“已完成”之类的状态并不会改变。</p></div></details></div></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="evidence"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-12" data-ce-number="12">确认环境与来源</h2></div><div class="ce-chapter__body"><p>2026年12月23日用 Mac 版 Obsidian 1.15.1 的日语界面做了确认。卡片的创建与连接、连线文字、对齐、配色、分组和导出图片，都是在这个环境里实际操作的结果。放置笔记、PDF、Bases 文件和文件夹，以及 Mermaid 图，也是如此。放置网页的方法、手机和 iPad 的操作依据官方帮助。Windows 界面和 Excalidraw 没有实际操作过。</p><ul><li><a href="https://obsidian.md/zh/help/plugins/canvas" target="_blank" rel="noopener noreferrer">Obsidian 帮助《Canvas》</a></li><li><a href="https://obsidian.md/zh/help/embeds" target="_blank" rel="noopener noreferrer">Obsidian 帮助《嵌入文件》</a></li><li><a href="https://obsidian.md/changelog/2026-11-12-desktop-v1.15.1/" target="_blank" rel="noopener noreferrer">Obsidian 1.15.1（桌面版）更新日志（英文）</a></li><li><a href="https://mermaid.js.org/syntax/mindmap.html" target="_blank" rel="noopener noreferrer">Mermaid《Mindmap》（英文）</a></li><li><a href="https://jsoncanvas.org/" target="_blank" rel="noopener noreferrer">JSON Canvas（英文）</a></li></ul></div></section>
+<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/zh/obsidian/graph-view/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">下一篇</span><strong>看看由链接自动生成的图</strong></a></aside></article>
+    <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
       <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">相关内容</h3>
       <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
-    <li><a href="/zh/obsidian/graph-view/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian 关系图谱（Graph View）用法</a></li>
     <li><a href="/zh/obsidian/plugins/templater/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian Templater 用法</a></li>
-    <li><a href="/zh/obsidian/plugins/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian 推荐插件：用途与热门前10【2026年12月】</a></li>
     <li><a href="/zh/obsidian/plugins/quickadd/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian QuickAdd 用法</a></li>
     <li><a href="/zh/obsidian/properties/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian 属性用法</a></li>
+    <li><a href="/zh/obsidian/plugins/dataview/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian Dataview：4 种查询示例与 JS 要点</a></li>
+    <li><a href="/zh/obsidian/daily-note-plugins/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">在 Obsidian 里显示日历</a></li>
     <li><a href="/zh/obsidian/journaling/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">用 Obsidian 开始写日记</a></li>
   </ul>
     </section>
-<aside data-install-path="next"><div><strong>在 iPhone 上说出想法，发送到邮箱和 Obsidian。</strong><small>Simple Memo 可免费下载。查看如何保存第一条笔记并比较各方案。</small></div><a data-install-link="next" href="/zh/download/">查看 iPhone 版</a></aside>
 </main>
-<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="zh-Hans" dir="ltr"><a class="site-brand" href="/zh/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>Obsidian 集成</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">记下一点想法，迈出下一步。</p><p class="site-footer-description">从 iPhone 向 Obsidian 和电子邮件发送笔记。</p></div></div><!-- /site-chrome:intro --><div class="container"><nav class="footer__nav" aria-label="页脚导航"><div class="footer__col"><p class="footer__col-title">产品</p><a href="/zh/download/" class="footer__link">下载</a><a href="/zh/" class="footer__link">首页</a><a href="/zh/obsidian/" class="footer__link">Obsidian 集成</a></div><div class="footer__col"><p class="footer__col-title">比较与迁移</p><a href="/zh/vs/" class="footer__link">对比</a><a href="/zh/obsidian/compare/" class="footer__link">Obsidian比较</a></div><div class="footer__col"><p class="footer__col-title">支持</p><a href="/zh/about/" class="footer__link">关于开发者</a><a href="/zh/faq" class="footer__link">常见问题</a><a href="/zh/privacy" class="footer__link">隐私</a></div></nav><p class="footer__copyright">© 2026 Simple Memo - for Obsidian / 运营：YURIKA, K.K.</p></div></footer>
-<script type="text/plain" data-ga4="lang-ja-2"></script>
-<script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
+<script src="/js/copy-code.js?v=35b64cc205" defer></script>
+<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="zh-Hans" dir="ltr"><a class="site-brand" href="/zh/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>Obsidian 集成</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">记下一点想法，迈出下一步。</p><p class="site-footer-description">从 iPhone 向 Obsidian 和电子邮件发送笔记。</p></div></div><!-- /site-chrome:intro --><div class="container"><nav aria-label="页脚导航" class="footer__nav capture-footer-wide">
+<div class="footer__col">
+<p class="footer__col-title">产品</p>
+<a class="footer__link" href="/zh/download/">下载</a>
+<a class="footer__link" href="/zh/">首页</a>
+<a class="footer__link" href="/zh/use-cases/">使用场景</a>
+<a class="footer__link" href="/zh/guides/">使用指南</a>
+</div>
+<div class="footer__col">
+<p class="footer__col-title">比较与迁移</p>
+<a class="footer__link" href="/zh/captio-alternative/"><span>Captio替代</span></a>
+<a class="footer__link" href="/zh/note-to-email/">将笔记发送到邮箱</a>
+<a class="footer__link" href="/zh/vs/">对比</a>
+</div>
+<div class="footer__col">
+<p class="footer__col-title">文章</p>
+<a class="footer__link" href="/zh/blog/"><span>博客</span></a>
+</div>
+<div class="footer__col">
+<p class="footer__col-title">支持</p>
+<a class="footer__link" href="/zh/roadmap/">公开路线图</a>
+<a class="footer__link" href="/zh/devlog/">开发日志</a>
+<a class="footer__link" href="/zh/about/">关于开发者</a>
+<a class="footer__link" href="/zh/faq">常见问题</a>
+<a class="footer__link" href="/zh/privacy">隐私</a>
+<a class="footer__link" href="/zh/contact">联系我们</a>
+</div>
+</nav><p class="footer__copyright"> © 2026 Simple Memo - for Obsidian / 运营：YURIKA, K.K.</p></div></footer>
+  <script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
 </body>
 </html>

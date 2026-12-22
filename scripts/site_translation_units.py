@@ -55,13 +55,11 @@ def skip(n):return n.tag in SKIP or 'site-languages' in (n.attrs.get('class') or
 def inlines(n):return all(c.tag.startswith('#') or (c.tag in INLINE and inlines(c)) for c in n.children)
 def unit(n,s,verbatim=()):
  tags={};tokens={}
- # The Canvas example label also occurs in an ordinary sentence ending in
- # "can check the text"; only the actual label should remain literal.
  def literal_pattern(value):
   escaped=re.escape(value)
   if re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]*',value):
    return r'(?<![A-Za-z0-9_])'+escaped+r'(?![A-Za-z0-9_])'
-  return escaped+(r'(?!できます)' if value=='本文を確認' else '')
+  return escaped
  pattern=re.compile('|'.join(literal_pattern(x) for x in sorted(verbatim,key=len,reverse=True))+'|'+RX.pattern) if verbatim else RX
  def token(raw,value=None):
   k=f'ZXQ{len(tokens):04d}';tokens[k]={'raw':raw,'value':quantity_value(value if value is not None else raw)}
@@ -174,18 +172,14 @@ def examples_for(rel):
   return ('verification',)
  if rel=='obsidian/properties/index.html':
   return ('FROM "記録"','status = "進行中"','Text / 進行中','未着手→進行中','status = 進行中')
- if rel=='obsidian/canvas/index.html':
-  return ('本文を確認',)
  if rel=='obsidian/troubleshooting/sync-conflict/index.html':
   return ('作業メモ.md',)
  if rel in ('obsidian/uri-scheme/index.html','obsidian/uri-scheme/results/index.html','resources/obsidian-uri/index.html'):
   return ('^著者block','open','new','daily','unique','search','choose-vault','hook-get-address','vault','name','file','path','paneType','content','clipboard','silent','prepend','append','overwrite','x-success','x-error','split','window','tab','query','url','.md')
  if rel=='notion/index.html':
   return ('Captured',)
- if rel=='obsidian/troubleshooting/slow-startup/index.html':
-  return ('起動確認',)
  if rel=='obsidian/graph-view/index.html':
-  return ('tag:#研究','path:"研究/"')
+  return ('tag:#研究','path:研究')
  if rel=='obsidian/templates/index.html':
   return ('01-日次メモ.md','適用01-日次メモ.md','適用01-日次メモ')
  if rel in ('siri/index.html','siri/iphone/index.html','obsidian/index.html'):
