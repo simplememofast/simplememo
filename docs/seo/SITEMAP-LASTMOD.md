@@ -24,6 +24,8 @@ python3 scripts/generate_sitemap.py --selftest
 python3 scripts/generate_sitemap.py --check
 ```
 
+`--cache` を付けると、過去の版の署名をリポジトリの外（`~/.cache/simplememo-site/`）に残し、次の回から読み直さない。手元の `site_build.py` だけが付ける。日付の決め方は同じで、CIは毎回すべて計算する。
+
 HTMLの実質変更がある場合は、生成されたXMLを同じコミットへ含める。コミット・マージをまたいでJSTの日付が変わった場合も再検証する。CSSだけの変更で日付が変わった場合は、実際の差分を調べてから修正する。
 
 `--check` はURL集合に加え、欠けた日付、古すぎる日付、水増しした日付、未来・不正な暦日、重複URL、壊れたXMLを検出する。XMLに手で新しい日付を書いても履歴との不一致で失敗する。CIも完全履歴を取得して同じ検査を実行する。
