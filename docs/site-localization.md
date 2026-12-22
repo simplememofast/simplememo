@@ -39,6 +39,14 @@ maps the same section to its actual ID in each locale. Shared-page metadata
    prices, Free plan limits, filenames and instructions. Machine translation
    and a structurally valid catalog do not establish linguistic correctness.
 
+   While you correct one topic, you can write only its pages and look at them:
+
+   ```sh
+   python3 scripts/build_site_translations.py --write --only guides/index.html
+   ```
+
+   This is a preview. It does not look at the other topics, so step 5 is still needed.
+
 5. Generate the complete site:
 
    ```sh

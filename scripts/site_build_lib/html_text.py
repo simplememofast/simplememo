@@ -21,11 +21,6 @@ class SourceParser(HTMLParser):
         return self.line_starts[line - 1] + column
 
 
-def active_stylesheets(source):
-    """The stylesheet links and style blocks of the head that take effect, exactly as written."""
-    return _ActiveHead(source).resources
-
-
 HEAD_TAG = re.compile(r'<head(?![^\t\n\r\f />])', re.I)
 
 
@@ -33,7 +28,27 @@ class _HeadRead(Exception):
     """The head is over and no other one follows: the body cannot add anything."""
 
 
-class _ActiveHead(SourceParser):
+class HeadParser(SourceParser):
+    """A SourceParser for what is in the head. A subclass calls head_closed() at </head>, and read() stops there."""
+
+    def read(self):
+        try:
+            self.feed(self.source)
+            self.close()
+        except _HeadRead:
+            pass
+
+    def head_closed(self):
+        if not HEAD_TAG.search(self.source, self.position()):  # a second head is not valid HTML, but it is read too
+            raise _HeadRead
+
+
+def active_stylesheets(source):
+    """The stylesheet links and style blocks of the head that take effect, exactly as written."""
+    return _ActiveHead(source).resources
+
+
+class _ActiveHead(HeadParser):
     """Collect real active stylesheet spans, not matches in text or comments."""
 
     def __init__(self, source):
@@ -42,11 +57,7 @@ class _ActiveHead(SourceParser):
         self.inert = []
         self.style = None
         self.resources = set()
-        try:
-            self.feed(source)
-            self.close()
-        except _HeadRead:
-            pass
+        self.read()
 
     def handle_starttag(self, tag, attrs):
         if tag == 'head':
@@ -76,5 +87,4 @@ class _ActiveHead(SourceParser):
             self.style = None
         if tag == 'head':
             self.in_head = False
-            if not HEAD_TAG.search(self.source, self.position()):
-                raise _HeadRead
+            self.head_closed()

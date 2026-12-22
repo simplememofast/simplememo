@@ -7,7 +7,7 @@ how it was made and gives readers the authoritative wording. Editorial pages
 """
 from html import escape
 from localization_registry import page_url
-from site_translation_units import Parser, all_nodes
+from site_translation_units import document_nodes
 
 # {source language} → sentence and link label in the page's own language.
 NOTES = {
@@ -45,7 +45,7 @@ def add_machine_translation_note(source, group, locale):
     """Insert the note after the page's first main heading (or main start)."""
     if locale in group.get('existing', {}) or MARKER in source:
         return source
-    nodes = list(all_nodes(Parser(source).root))
+    nodes = document_nodes(source)
     heading = next((node for node in nodes if node.tag == 'h1'), None)
     if heading is not None:
         return source[:heading.stop] + note_html(group, locale) + source[heading.stop:]

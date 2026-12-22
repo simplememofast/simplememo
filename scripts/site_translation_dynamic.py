@@ -6,7 +6,7 @@ import posixpath
 import re
 from pathlib import Path
 from localization_registry import ROOT
-from site_translation_units import collect, source_language, Parser, all_nodes
+from site_translation_units import collect, document_nodes, source_language
 from site_translation_validation import validate, render
 
 
@@ -71,7 +71,7 @@ def initial_demo_note(source, file, locale, catalog, rows):
     # translation of pre/code samples or user-created notes.
     if file != 'ai-tags/index.html':
         return source
-    notes = [node for node in all_nodes(Parser(source).root)
+    notes = [node for node in document_nodes(source)
              if node.tag == 'pre' and node.attrs.get('id') == 'demo-note']
     if len(notes) != 1:
         raise ValueError('Expected one initial AI-tags demo note: ' + file)
@@ -126,7 +126,7 @@ def inline_code(source, file, rows):
         return source
     changes = []
     count = 0
-    for node in all_nodes(Parser(source).root):
+    for node in document_nodes(source):
         if node.tag != 'script' or node.attrs.get('src') or node.attrs.get('type') in ('application/json', 'application/ld+json'):
             continue
         code = source[node.inner:node.end]

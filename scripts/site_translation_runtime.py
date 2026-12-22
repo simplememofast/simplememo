@@ -1,7 +1,7 @@
 """When a translated page may load its message runtime with defer."""
 import hashlib
 import re
-from site_translation_units import Parser, all_nodes
+from site_translation_units import document_nodes
 
 # The message runtime only defines globalThis.SimpleMemoI18n, but as the first
 # classic script in <head> it held back the first paint of every translated
@@ -32,7 +32,7 @@ def runtime_user_digest(body):
 
 def runtime_can_defer(source, localized_scripts=()):
     localized = set(localized_scripts)
-    for node in all_nodes(Parser(source).root):
+    for node in document_nodes(source):
         if node.tag != 'script':
             continue
         src = node.attrs.get('src')

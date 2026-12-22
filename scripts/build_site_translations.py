@@ -31,7 +31,7 @@ from finalize_split_pages import finish_breadcrumbs
 from inject_locale_seed import transform as seed_english
 from localization_registry import ROOT, groups, page_url, indexed
 from site_build_lib.parallel import add_jobs_option, in_order
-from site_translation_units import collect, collect_extra, prepare_source, source_language, examples_for, Parser, all_nodes
+from site_translation_units import collect, collect_extra, document_nodes, prepare_source, source_language, examples_for
 from site_translation_validation import render
 from editorial_titles import translation_source, localized_title
 from json_script import json_for_script
@@ -217,7 +217,7 @@ def structured_data(page, source, payloads):
     """Edits that write each JSON-LD block for this page. payloads: the blocks that already got translated text."""
     # URL-only schemas still need the target language and page URLs, even
     # when they contain no prose for the translation catalog.
-    for node in all_nodes(Parser(source).root):
+    for node in document_nodes(source):
         if node.tag == 'script' and node.attrs.get('type') == 'application/ld+json':
             if (node.inner, node.end) not in payloads:
                 payloads[node.inner, node.end] = json.loads(source[node.inner:node.end])
@@ -287,7 +287,7 @@ def localize_addresses(page, source):
         'og:site_name': CONSTANTS['appNameJa' if page.locale == 'ja' else 'appNameEn'],
     }
     references = []
-    for node in all_nodes(Parser(source).root):
+    for node in document_nodes(source):
         if node.tag.startswith('#'):
             continue
         raw = source[node.start:node.inner]
@@ -331,7 +331,7 @@ def keeps_its_language(page, node, raw):
 
 def localize_style_elements(page, source):
     changes = []
-    for node in all_nodes(Parser(source).root):
+    for node in document_nodes(source):
         if node.tag == 'style':
             css = source[node.inner:node.end]
             mapped = map_style_element(css, page.source_file, page.locale, page.routes)
@@ -374,7 +374,7 @@ def localize_head(page, source):
 
 def list_languages(page, source):
     """Fill the language menu from the registry, so that it also lists pages that are not on disk yet."""
-    nodes = list(all_nodes(Parser(source).root))
+    nodes = document_nodes(source)
     menu = next(node for node in nodes
                 if 'site-languages' in (node.attrs.get('class') or '').split())
     editorial = any(node.tag == 'body' and 'sm-editorial' in
@@ -386,7 +386,7 @@ def list_languages(page, source):
 
 def load_runtime(page, source):
     """Load the message runtime as the first script of the head."""
-    head = next(node for node in all_nodes(Parser(source).root) if node.tag == 'head')
+    head = next(node for node in document_nodes(source) if node.tag == 'head')
     defer = ' defer' if runtime_can_defer(source, page.scripts.values()) else ''
     return source[:head.inner] + '\n<script' + defer + ' src="' + page.scripts['runtime'] + '"></script>' + source[head.inner:]
 
