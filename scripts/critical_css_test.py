@@ -6,7 +6,11 @@ import unittest
 from pathlib import Path
 
 import critical_css as cc
+import install_path
+import note_flight
+import page_css_inline
 
+FIXTURE = cc.ROOT / 'scripts/perf/fixtures/first-paint-structure.json'
 CSS = 'body{margin:0}.hero{color:red}.far{color:blue}\n'
 CRIT = 'body{margin:0}\n.hero{color:red}'
 PAGE = ('<!DOCTYPE html><html><head><title>t</title>\n'
@@ -223,6 +227,32 @@ class FirstPaintCss(unittest.TestCase):
         self.manifest['p.html']['tokens_sha256'] = cc.tokens_digest(page)
         self.write_manifest()
         self.assertEqual(cc.apply(page, 'p.html', self.root), page)
+
+
+class FixedAnswers(unittest.TestCase):
+    """Fixed pages with answers written by hand in FIXTURE. Never compute an answer from the code."""
+
+    def cases(self, kind, at_least):
+        cases = json.loads(FIXTURE.read_text(encoding='utf-8'))[kind]
+        self.assertGreaterEqual(len(cases), at_least, f'{kind}: cases are added, not dropped')
+        return cases
+
+    def test_structure_names_and_digest(self):
+        for case in self.cases('structure', 23):
+            with self.subTest(case['name']):
+                self.assertEqual(sorted(cc.structure_tokens(case['html'])), case['tokens'])
+                self.assertEqual(cc.tokens_digest(case['html']), case['tokens_sha256'])
+
+    def test_delivered_page_comes_back_as_the_canonical_page(self):
+        for case in self.cases('restore', 6):
+            route = case['route']
+            delivered, canonical = ('\n'.join(case[key]) for key in ('delivered', 'canonical'))
+            with self.subTest(case['name']):
+                restored = install_path.normalize(note_flight.normalize(page_css_inline.restore(delivered), route), route)
+                restored = cc.normalize(restored, route)
+                self.assertEqual(restored, canonical)
+                self.assertEqual(cc.normalize(restored, route), restored)
+                self.assertEqual(cc.tokens_digest(restored), case['tokens_sha256'])
 
 
 if __name__ == '__main__':
