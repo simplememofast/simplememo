@@ -127,6 +127,9 @@ jobs:
       - name: Survey receiver keeps its answers and body limits
         run: node --test scripts/survey-receiver.test.mjs
 
+      - name: Memo Inbox keeps saved notes when it refuses to write
+        run: node --test scripts/memo-inbox.test.mjs
+
       - name: CI history audit preserves uncertainty and read failures
         run: node --test scripts/ci-health.test.mjs
 
