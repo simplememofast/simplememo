@@ -24,20 +24,28 @@ MEMO_INBOX_HEADER = "assets/css/memo-inbox-header.css"
 MEMO_INBOX_HEADER_JS = "js/memo-inbox-header.js"
 JS = "js/site-chrome.js"
 
+class Enough(Exception):
+    """The element that was asked for is closed: the rest of the page is not needed."""
+
 class Elements(SourceParser):
-    def __init__(self, source):
+    """.elements: (tag, attributes, start, start of its content, end) in the order in which they close.
+
+    until(element): read no further than the first element for which it is true.
+    """
+    def __init__(self, source, until=lambda element: False):
         super().__init__(source)
-        self.stack, self.elements = [], []
-        self.feed(source)
+        self.stack, self.elements, self.until = [], [], until
+        try: self.feed(source)
+        except Enough: pass
     def handle_starttag(self, tag, attrs):
-        start = self.position()
         if tag in {"html", "head", "body", "nav", "header", "footer", "a", "button", "script", "ul", "div", "details"}:
+            start = self.position()
             self.stack.append((tag, dict(attrs), start, start+len(self.get_starttag_text())))
     def handle_endtag(self, tag):
-        end = self.position() + len(tag)+3
         for i in range(len(self.stack)-1, -1, -1):
             if self.stack[i][0] == tag:
-                self.elements.append((*self.stack.pop(i), end))
+                self.elements.append((*self.stack.pop(i), self.position()+len(tag)+3))
+                if self.until(self.elements[-1]): raise Enough
                 break
 
 def has(el, cls): return cls in el[1].get("class", "").split()
@@ -55,16 +63,14 @@ def intro(home, locale):
     return f'<div class="site-footer-intro" lang="{locale}" dir="{"rtl" if locale == "ar" else "ltr"}">{brand(home,locale,True)}<div><p class="site-footer-title">{heading}</p><p class="site-footer-description">{copy}</p></div></div>'
 
 def before_close(source, tag, snippet):
-    element=next(e for e in Elements(source).elements if e[0]==tag)
+    element=next(e for e in Elements(source, until=lambda e: e[0]==tag).elements if e[0]==tag)
     pos=element[4]-len(tag)-3
     return source[:pos].rstrip()+"\n"+snippet+"\n"+source[pos:]
 
-def sync_languages(source, rel):
-    els = Elements(source).elements
-    html = next(e for e in els if e[0] == "html")
-    locale = html[1].get("lang", "ja")
+def sync_languages(source, rel, locale):
     if locale not in LABELS: raise ValueError(f"Unknown page language: {rel}")
     snippet = language_menu(rel, locale)
+    els = Elements(source, until=lambda e: "data-site-header" in e[1]).elements
     header = next((e for e in els if "data-site-header" in e[1]), None)
     if header is None:
         # Utility routes get the same language navigation without changing
@@ -146,7 +152,7 @@ def editorial_chrome(source, rel):
 
 def transform(source, rel):
     if rel.startswith(("fixtures/", "admin/", "docs/")): return source
-    body = next((e for e in Elements(source).elements if e[0] == "body"), None)
+    body = next((e for e in Elements(source).elements if e[0] == "body"), None) if "sm-editorial" in source else None
     if body and has(body, "sm-editorial"):
         return editorial_chrome(source, rel)
     base_rel = unprefixed_file(rel)
@@ -174,9 +180,9 @@ def transform(source, rel):
             continue
         if any(has(element, cls) for cls in ("global-nav__logo", "resource-brand", "site-brand", "brand")):
             continue
-        label=label_for(element[1].get("href", ""), locale)
-        if label and "data-cta-placement" not in element[1] and "data-site-locale" not in element[1]:
-            label_changes.append((element[3], element[4]-4, escape(label)))
+        label=escape(label_for(element[1].get("href", ""), locale) or "")
+        if label and "data-cta-placement" not in element[1] and "data-site-locale" not in element[1] and source[element[3]:element[4]-4]!=label:
+            label_changes.append((element[3], element[4]-4, label))
     if label_changes:
         for start,end,value in sorted(label_changes,reverse=True): source=source[:start]+value+source[end:]
         els=Elements(source).elements
@@ -223,7 +229,7 @@ def transform(source, rel):
             if (has(e,"capture-footer-brand") or has(e,"lpr-footer-brand")) and footer[2]<e[2]<footer[4]: changes.append((e[2],e[4],""))
         changes.append((footer[3],footer[3],'<!-- site-chrome:intro -->'+intro(home,locale)+'<!-- /site-chrome:intro -->'))
     for start,end,value in sorted(changes,reverse=True): source=source[:start]+value+source[end:]
-    source = sync_languages(source, rel)
+    source = sync_languages(source, rel, locale)
     assets=f'<link rel="stylesheet" href="{asset(CSS)}">'
     if base_rel == "memo-inbox/index.html":
         assets += f'\n<link rel="stylesheet" href="{asset(MEMO_INBOX_HEADER)}">'
@@ -249,6 +255,19 @@ def selftest():
         def test_idempotence(self):
             once=transform(self.fixture(),"index.html")
             self.assertEqual(once,transform(once,"index.html"))
+        def test_reading_no_further_than_needed_finds_the_same_elements(self):
+            page=transform(self.fixture(),"index.html"); all_elements=Elements(page).elements
+            for wanted in (lambda e: e[0]=="head", lambda e: "data-site-header" in e[1]):
+                last=next(i for i,e in enumerate(all_elements) if wanted(e))
+                self.assertLess(last,len(all_elements)-1)
+                self.assertEqual(Elements(page,until=wanted).elements,all_elements[:last+1])
+            self.assertEqual(Elements(page,until=lambda e: e[0]=="table").elements,all_elements)
+        def test_a_current_page_is_read_to_its_end_once(self):
+            from unittest.mock import patch
+            page=transform(self.fixture(),"index.html")
+            with patch(__name__+'.Elements',side_effect=Elements) as read:
+                self.assertEqual(transform(page,"index.html"),page)
+            self.assertEqual(sum('until' not in call.kwargs for call in read.call_args_list),1)
         def test_logo_href_is_escaped(self):
             # The parser decodes attribute values, so the existing logo href
             # must be re-encoded in both the header logo and the footer intro.
