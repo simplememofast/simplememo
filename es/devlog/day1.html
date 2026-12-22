@@ -736,10 +736,10 @@ func enqueue(message: OutboxMessage) throws {
 
 <pre tabindex="0"><code>// Cloudflare Worker - Rate Limit Configuration
 const RATE_LIMITS = {
-  devicePerMinute: 30,    // 1デバイスあたり1分30回
-  devicePerDay: 200,      // 1デバイスあたり1日200回
-  ipPerHour: 120,         // 1IPあたり1時間120回
-  globalPerDay: 300       // サービス全体で1日300回（調整可能）
+  devicePerMinute: 30,    // 30 por minuto por dispositivo
+  devicePerDay: 200,      // 200 al día por dispositivo
+  ipPerHour: 120,         // 120 por hora por IP
+  globalPerDay: 300       // 300 al día en todo el servicio (ajustable)
 };</code></pre>
 
             <p>Al limitar la velocidad en la capa 3 en un dispositivo, IP y global, puede bloquear fugas y ataques de botnet en un solo dispositivo.</p>
@@ -766,7 +766,7 @@ const RATE_LIMITS = {
             </ul>
 
             <h3>Corrección del área de toque del icono de la estrella</h3>
-            <p>Apple Las directrices de interfaz humana recomiendan que el tamaño mínimo del objetivo táctil sea 44x44pt. El área de toque del icono de la estrella no cumpía con este estándar, por lo que se corrigió.</p>
+            <p>Las Human Interface Guidelines de Apple recomiendan que el área táctil mida como mínimo 44x44 pt. La zona pulsable del icono de estrella no cumplía este criterio, así que se corrigió.</p>
 
 <pre tabindex="0"><code>// StarRatingView.swift
 private func createStarButton() -> UIButton {
@@ -799,10 +799,10 @@ private func createStarButton() -> UIButton {
             <p>La corrección fue sencilla y clara. Se cambió la búsqueda basada en texto a <strong>Actualización de estado basada en ID</strong>. A cada mensaje se le asigna un UUID al guardar la Outbox, así que use este ID para actualizar el estado del historial.</p>
 
 <pre tabindex="0"><code>// HistoryManager.swift
-// Before: テキストベースの検索（バグの原因）
+// Before: búsqueda por texto (causa del error)
 // func updateStatus(forText text: String, status: SendStatus)
 
-// After: IDベースのステータス更新
+// After: actualización del estado por ID
 func updateStatus(forMessageId id: UUID, status: SendStatus) {
     guard let index = entries.firstIndex(where: { $0.messageId == id }) else {
         return
@@ -827,8 +827,8 @@ func updateStatus(forMessageId id: UUID, status: SendStatus) {
             <h3>Sesión URL efímera</h3>
             <p>La sesión de URL normal almacena caché, cookies e información de autenticación en el disco. Al usar `URLSessionConfiguration.ephemeral`, nos aseguramos de que esta información no permanezca en el disco en absoluto. Esto es para evitar que el contenido de la nota permanezca en el almacenamiento como una caché de comunicación.</p>
 
-            <h3>Tracos inofensivos</h3>
-            <p>Tenga cuidado con la depuración de registros bajo desarrollo. " El proceso aparentemente inofensivo de "proportar el contenido de la nota enviada al registro" puede ser un agujero de seguridad. Nuestra política es clara:</p>
+            <h3>Saneamiento de los registros</h3>
+            <p>Hay que tener cuidado con los registros de depuración durante el desarrollo. Una operación aparentemente inofensiva como «escribir en el log el contenido de la nota enviada» puede convertirse en un agujero de seguridad. Nuestra política es clara:</p>
             <ul>
               <li>El contenido de la nota <strong>no está registrado en absoluto, incluso si es una compilación de DEBUG</strong></li>
               <li>El registro de errores no utiliza `localizedDescription`, solo se registra <strong>`type(of: error)`</strong></li>
@@ -836,10 +836,10 @@ func updateStatus(forMessageId id: UUID, status: SendStatus) {
             </ul>
 
 <pre tabindex="0"><code>// NetworkManager.swift
-// BAD: エラーの詳細をログに出力
+// BAD: registrar los detalles del error en el log
 // Logger.error("Send failed: \(error.localizedDescription)")
 
-// GOOD: エラーの型のみをログに出力
+// GOOD: registrar solo el tipo de error en el log
 Logger.error("Send failed: \(type(of: error))")</code></pre>
 
             <p>Puede parecer paranoico. Sin embargo, creo que este grado de paranoia es necesario para confiar y usar la aplicación de notas.</p>
@@ -852,12 +852,12 @@ Logger.error("Send failed: \(type(of: error))")</code></pre>
 
             <p>Idiomas admitidos: japonés, inglés, español, francés, alemán, italiano, portugués, coreano, chino (simplificado), árabe.</p>
 
-            <p><strong>2026-09 Epospítula: </strong> En la notación actual App Store, los idiomas admitidos son japonés, inglés, español, francés, alemán, portugués, ruso, chino (simplificado), chino (tradicional) y árabe 10. Los italianos y coreanos de la lista anterior no están incluidos en la notación actual.</p>
+            <p><strong>Nota añadida en 2026-09:</strong> según lo que indica hoy App Store, hay 10 idiomas disponibles: japonés, inglés, español, francés, alemán, portugués, ruso, chino (simplificado), chino (tradicional) y árabe. El italiano y el coreano de la lista anterior no figuran en la indicación actual.</p>
 
             <p>Especialmente <strong>El soporte árabe de RTL (de derecha a izquierda)</strong> fue un desafío técnico. No solo la dirección del texto, sino también todo el diseño de la interfaz de usuario debe reflejarse. Al utilizar constantemente la restricción "liderar"/`trailing" de Auto Layout, se da cuenta de un diseño natural incluso en un entorno RTL.</p>
 
             <h3>Cambio de idioma en la aplicación</h3>
-            <p>Además del cambio de idioma en la aplicación después de iOS 16, también implementa su propio mecanismo de cambio de idioma. Cuando se cambia el idioma, el ViewController se reemplaza con la transición `cross-dislove` para proporcionar una experiencia de cambio fluida.</p>
+            <p>Además del cambio de idioma dentro de la app a partir de iOS 16, también hemos implementado un mecanismo propio para cambiar de idioma. Cuando cambia el idioma, el ViewController se sustituye con una transición `cross-dissolve` para ofrecer un cambio fluido.</p>
 
 <pre tabindex="0"><code>// LanguageManager.swift
 func applyLanguageChange() {
@@ -934,7 +934,7 @@ func applyLanguageChange() {
           </a>
           <a href="/es/devlog/outbox-architecture" class="related-card">
             <div class="related-card__title">
-              <span>Arquitectura de la Outbox: diseño para evitar derrames</span>
+              <span>Arquitectura de Outbox: un diseño para no perder notas</span>
 
             </div>
             <div class="related-card__desc">
@@ -944,7 +944,7 @@ func applyLanguageChange() {
           </a>
           <a href="/es/devlog/relay-api-design" class="related-card">
             <div class="related-card__title">
-              <span>Relay API: Construye una plataforma de entrega de correo electrónico con los trabajadores de Cloudflare</span>
+              <span>Relay API: la base de envío de correo construida con Cloudflare Workers</span>
 
             </div>
             <div class="related-card__desc">
@@ -1027,11 +1027,11 @@ func applyLanguageChange() {
         <a href="/es/download/" class="footer__link">Descargar</a>
         <a href="/es/" class="footer__link">Inicio</a>
         <a href="/es/how-to/" class="footer__link"><span>Guías</span> </a>
-        <a href="/es/templates/" class="footer__link"><span>Templo</span> </a>
+        <a href="/es/templates/" class="footer__link"><span>Plantillas</span> </a>
       </div>
       <div class="footer__col">
         <p class="footer__col-title">Comparar y cambiar</p>
-        <a href="/es/captio/" class="footer__link"><span>Fúrmula Captio</span> </a>
+        <a href="/es/captio/" class="footer__link"><span>Método Captio</span> </a>
       </div>
       <div class="footer__col">
         <p class="footer__col-title">Lecturas</p>

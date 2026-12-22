@@ -56,7 +56,7 @@
   "@type": "WebPage",
   "@id": "https://simplememofast.com/zh/devlog/outbox-architecture#webpage",
   "inLanguage": "zh-Hans",
-  "name": "Outbox架构：防止溢出的设计",
+  "name": "Outbox 架构：不漏掉笔记的设计",
   "isPartOf": {
     "@id": "https://simplememofast.com/zh/#website"
   },
@@ -274,7 +274,7 @@
     {
       "@type": "ListItem",
       "position": 1,
-      "name": "主页",
+      "name": "首页",
       "item": "https://simplememofast.com/zh/"
     },
     {
@@ -563,11 +563,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <!-- Section 3 -->
           <h2 id="reading-03" data-ce-number="03">SendManager的代码</h2>
           <p>SendManager的<code>send()</code>函数是Outbox模式的入口点。 首先保存在Outbox，没有网络连接就排队，有连接就立即执行发送。</p>
-<pre tabindex="0"><code>// 保存完了と送信結果を分ける説明用の簡略API
+<pre tabindex="0"><code>// 简化版 API，用于说明如何区分“保存完成”与“发送结果”
 @MainActor
 func send(message: String, onSaved: () -&gt; Void,
           completion: @escaping (SendResult) -&gt; Void) {
-    // まずOutboxに保存（クラッシュや圏外で失わないように）
+    // 先保存到 Outbox（避免因崩溃或没有信号而丢失）
     let outboxMessage: OutboxMessage
     do {
         outboxMessage = try OutboxManager.shared.add(body: message)
@@ -576,17 +576,17 @@ func send(message: String, onSaved: () -&gt; Void,
         return
     }
 
-    // 同期保存に成功した場合だけ、メインスレッドでUIへ通知する
+    // 只有同步保存成功时，才在主线程通知 UI
     onSaved()
 
-    // ネットワーク接続がない場合はキューに入れたことを通知
+    // 没有网络连接时，通知已加入队列
     guard NetworkMonitor.shared.isConnected else {
         BackgroundTaskManager.shared.scheduleRetryTask()
         DispatchQueue.main.async { completion(.queued) }
         return
     }
 
-    // 送信処理を実行
+    // 执行发送
     performSend(message: message, outboxId: outboxMessage.id, ...)
 }</code></pre>
           <p>重要的一点是，<code>OutboxManager.shared.add(body:)</code>同步写入永久存储。 这个调用成功的时候，信息会安全地保存在终端上。 无论网络发送结果如何，信息都会一直留在Outbox。</p>
@@ -648,10 +648,10 @@ func send(message: String, onSaved: () -&gt; Void,
     sendBarButton.isEnabled = false
 
     SendManager.shared.send(message: message, onSaved: { [weak self] in
-        // 端末への保存成功後にだけ消す。ネットワーク応答は待たない。
+        // 只有成功保存到设备后才清空。不等待网络响应。
         self?.performSendAnimation { [weak self] in
             guard let self = self else { return }
-            // アニメーション中に編集された入力は残す。
+            // 动画期间编辑过的输入予以保留。
             if self.textView.text == message {
                 self.clearTextView()
             }
@@ -768,7 +768,7 @@ func send(message: String, onSaved: () -&gt; Void,
         <a href="/zh/captio/" class="footer__link"><span>Captio式</span> </a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">读物</p>
+        <p class="footer__col-title">文章</p>
         <a href="/zh/devlog/" class="footer__link">开发日志</a>
       </div>
       <div class="footer__col">

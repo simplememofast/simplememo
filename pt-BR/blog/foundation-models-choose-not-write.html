@@ -84,7 +84,7 @@
     {
       "@type": "ListItem",
       "position": 1,
-      "name": "Casa",
+      "name": "Início",
       "item": "https://simplememofast.com/pt-BR/"
     },
     {
@@ -419,7 +419,7 @@ struct SourceLayout {
 <li>Uma pergunta que já foi feita é substituída por um ângulo não solicitado, ou a troca termina.</li>
 </ul>
 <p>O prompt também lista ângulos que parecem não solicitados para o tipo de nota: um problema, uma razão ou um primeiro teste para uma ideia de produto; uma impressão, um exemplo ou uma lição para uma reflexão. Estes vêm de verificações simples de palavras-chave, então o prompt as apresenta como dicas. O modelo ainda pode terminar quando o usuário já cobriu um ângulo em palavras diferentes.</p>
-<p>Dois limites rígidos mantêm o loop pequeno: no máximo seis perguntas e um limite de transcrição de 3,600 caracteres. Passado o limite, o caminho do modelo para e o texto permanece no editor.</p>
+<p>Dois limites rígidos mantêm o loop pequeno: no máximo seis perguntas e um limite de transcrição de 3.600 caracteres. Passado o limite, o caminho do modelo para e o texto permanece no editor.</p>
 
 <h2 id="reading-05" data-ce-number="05">Caminhos de disponibilidade e falhas</h2>
 <pre tabindex="0"><code>switch SystemLanguageModel.default.availability {
@@ -442,7 +442,7 @@ let supported = SystemLanguageModel.default
 <h2 id="reading-06" data-ce-number="06">A metade da voz, brevemente</h2>
 <ul>
 <li><strong>Uma sessão de áudio para toda a troca.</strong> O Dialog mantém uma sessão <code>.playAndRecord</code> em prompts e respostas em vez de reconfigurá-la a cada turno.</li>
-<li><strong>Renderize a fala antes de reproduzi-la.</strong> <code>AVSpeechSynthesizer.write(_:toBufferCallback:)</code> preenche os buffers PCM na memória. Nós os copiamos, os convertemos em Float32 não intercalado e os reproduzimos como um único buffer em um <code>AVAudioPlayerNode</code>, com um pouco de silêncio real na frente: 0.24 segundos antes do primeiro prompt e 0.06 segundos depois disso. Um atraso de pré-enutação espera, mas não abre o fluxo de saída, e o início da nossa pergunta de abertura pode ser cortado. Nenhum discurso é gravado no disco.</li>
+<li><strong>Gere a fala antes de reproduzi-la.</strong> <code>AVSpeechSynthesizer.write(_:toBufferCallback:)</code> preenche buffers PCM na memória. Nós os copiamos, convertemos em Float32 não intercalado e os reproduzimos como um único buffer em um <code>AVAudioPlayerNode</code>, com um pouco de silêncio real na frente: 0.24 segundo antes do primeiro prompt e 0.06 segundo depois disso. Um atraso de pré-enunciação espera, mas não abre o fluxo de saída, e o início da nossa pergunta de abertura poderia ser cortado. Nenhuma fala é gravada no disco.</li>
 <li><strong>Algumas vozes enviam mais de um buffer final vazio.</strong> O primeiro buffer vazio sela a renderização, portanto, uma duplicata não pode reiniciar a reprodução.</li>
 <li><strong>Ouça depois que o áudio for realmente reproduzido.</strong> O microfone começa a partir da conclusão do <code>.dataPlayedBack</code>. Uma mudança na configuração do motor ou uma interrupção conta como uma falha, não como o final da pergunta. Um cão de guarda falha na curva se o microfone ligar, mas não fornecer áudio dentro de cinco segundos.</li>
 <li><strong>Resultados mais rápidos, ainda editáveis.</strong> Apenas para diálogo, a opção de relatório <code>fastResults</code> do transcritor está ativada. Apple o descreve como mais rápido, mas menos preciso, para que as palavras reconhecidas permaneçam editáveis e o envio continue sendo uma etapa explícita.</li>
@@ -468,7 +468,7 @@ let supported = SystemLanguageModel.default
 <ul>
 <li><a href="https://developer.apple.com/documentation/foundationmodels" rel="noopener noreferrer">Apple: Modelos de Fundação</a></li>
 <li><a href="https://developer.apple.com/documentation/foundationmodels/generating-swift-data-structures-with-guided-generation" rel="noopener noreferrer">Apple: Gerando estruturas de dados Swift com geração guiada</a></li>
-<li><a href="https://developer.apple.com/documentation/foundationmodels/generable" rel="noopener noreferrer">Apple: Generável</a></li>
+<li><a href="https://developer.apple.com/documentation/foundationmodels/generable" rel="noopener noreferrer">Apple: Generable</a></li>
 <li><a href="https://developer.apple.com/documentation/foundationmodels/generationoptions" rel="noopener noreferrer">Apple: Opções de Geração</a></li>
 <li><a href="https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel/availability-swift.enum" rel="noopener noreferrer">Apple: Modelo de Linguagem do Sistema.Disponibilidade</a></li>
 <li><a href="https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel/supportslocale(_:)" rel="noopener noreferrer">Apple: suportaLocal(_:)</a></li>
@@ -491,7 +491,7 @@ let supported = SystemLanguageModel.default
 <footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="pt-BR" dir="ltr"><a class="site-brand" href="/pt-BR/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>para Obsidian</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">Uma pequena nota. Um próximo passo.</p><p class="site-footer-description">Envie notas do seu iPhone para o Obsidian e por e-mail.</p></div></div><!-- /site-chrome:intro --><div class="container">
 <nav class="footer__nav" aria-label="Navegação do rodapé">
 <div class="footer__col"><p class="footer__col-title">Produto</p><a href="/pt-BR/download/" class="footer__link">Baixar</a><a href="/pt-BR/use-cases/" class="footer__link">Casos de uso</a><a href="/pt-BR/guides/" class="footer__link">Guias</a></div>
-<div class="footer__col"><p class="footer__col-title">Comparar e Trocar</p><a href="/pt-BR/captio-alternative/" class="footer__link">Captio Alternativa</a><a href="/pt-BR/vs/" class="footer__link">Comparar</a></div>
+<div class="footer__col"><p class="footer__col-title">Comparar e migrar</p><a href="/pt-BR/captio-alternative/" class="footer__link">Alternativa ao Captio</a><a href="/pt-BR/vs/" class="footer__link">Comparar</a></div>
 <div class="footer__col"><p class="footer__col-title">Ler</p><a href="/pt-BR/about/" class="footer__link">Sobre o desenvolvedor</a><a href="/pt-BR/devlog/" class="footer__link">Registro de desenvolvimento</a><a href="/pt-BR/blog/" class="footer__link">Blog</a></div>
 <div class="footer__col"><p class="footer__col-title">Suporte</p><a href="/pt-BR/terms" class="footer__link">Termos</a><a href="/pt-BR/privacy" class="footer__link">Privacidade</a><a href="/pt-BR/faq" class="footer__link">Perguntas frequentes</a><a href="/pt-BR/contact" class="footer__link">Contato</a></div>
 </nav>

@@ -710,7 +710,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>Na fonte de 5.8.17 confirmado, <code>sceneWillResignActive</code> e <code>sceneDidEnterBackground</code> salvam o rascunho e não chamam o processo de exibição de sobreposição de privacidade. A função de exibição anterior permanece, mas não é um caminho que funcione como uma proteção válida.</p>
           <p><strong>As notas exibidas podem permanecer na imagem do switcher de aplicativos. </strong>Criptografar Outbox não oculta a imagem da tela. Corrija a explicação de "sempre oculte o conteúdo do memorando" na versão antiga deste artigo.</p>
 
-          <h2 id="reading-03">3. URLFêmera Sessão: Reduza o armazenamento em disco em caches de comunicação</h2>
+          <h2 id="reading-03">3. URLSession efêmera: menos gravação em disco do cache de comunicação</h2>
           <p>O padrão <code>URLSession</code> armazena cache, cookies e informações de autenticação no disco. Este é um recurso útil para aplicativos gerais, mas é desnecessário para aplicativos de memorando e pode ser um risco.</p>
           <p>O fato de o cache de comunicação permanecer no terminal significa que há vestígios no disco do qual URL foi acessado e quando. Se um cookie for salvo, isso significa que as informações da sessão permanecerão no terminal.</p>
           <p>Este aplicativo usa <code>URLSessionConfiguration.ephemeral</code>.</p>
@@ -794,11 +794,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
                 <div class="related-card__desc">SimpleMemo registro de decisão técnica.</div>
               </a>
               <a href="/pt-BR/devlog/outbox-architecture" class="related-card">
-                <div class="related-card__title">Outbox Arquitetura: Design para evitar derramamentos</div>
+                <div class="related-card__title">Arquitetura do Outbox: um design para não perder notas</div>
                 <div class="related-card__desc">Explicação da fila que gerencia notas de espera a serem enviadas e o design Outbox que criptografa com AES-GCM.</div>
               </a>
               <a href="/pt-BR/devlog/relay-api-design" class="related-card">
-                <div class="related-card__title">Relay API: Construa uma plataforma de transmissão de e-mail com trabalhadores Cloudflare</div>
+                <div class="related-card__title">Relay API: a base de envio de e-mail feita com Cloudflare Workers</div>
                 <div class="related-card__desc">Uma explicação da plataforma de transmissão de e-mail usando Cloudflare Workers e o design que retransmite o texto.</div>
               </a>
             </div>

@@ -708,9 +708,9 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>Apple enfatiza a evolução do SwiftUI em sua WWDC anual, e a conveniência da UI declarativa não é mais duvidosa.</p>
           <p>No entanto, este aplicativo tem <strong>requisitos de inflexão</strong>. É para fazer <strong>Time-to-Text (tempo desde a inicialização até a entrada de texto) para 500ms ou menos</strong>.</p>
           <p>No SwiftUI, existem sobrecargas declarativas específicas da estrutura da interface do usuário, como inicialização do <code>@StateObject</code>, reavaliação do <code>body</code> e controle de tempo do <code>.onAppear</code>. Estes podem ser ignorados em aplicativos gerais, mas não podem ser ignorados em situações em que a otimização é realizada em milissegundos.</p>
-          <p>Por outro lado, o caminho que chama <code>becomeFirstResponder()</code> de <code>viewDidAppear</code> no UIKit é <strong>determinísticamente rápido</strong>. O ciclo de vida do ViewController é claro e você pode controlar com precisão quando o teclado é exibido.</p>
+          <p>Já o caminho do UIKit que chama <code>becomeFirstResponder()</code> em <code>viewDidAppear</code> é <strong>rápido de forma determinística</strong>. O ciclo de vida do ViewController é claro, e dá para controlar com precisão quando o teclado aparece.</p>
           <div class="metric-highlight">
-            <strong>Ajulgamento do projeto:</strong>O UIKit é usado para atender aos requisitos não funcionais do Time-to-Text 500ms ou menos. </div>
+            <strong>Decisão de projeto:</strong>O UIKit é usado para atender aos requisitos não funcionais do Time-to-Text 500ms ou menos. </div>
 
           <h2 id="reading-02">2. A razão para eliminar completamente o Storyboard</h2>
           <p>Não é suficiente escolher o UIKit. O storyboard também tem sobrecarga que afeta o desempenho da inicialização.</p>
@@ -731,7 +731,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
     window.makeKeyAndVisible()
     PerformanceLogger.shared.signpostEnd(name: "SceneConnect")
 }</code></pre>
-          <p>Esta abordagem atinge <strong>Zero Persing time para Storyboard e zero tempo de resolução Segui</strong>. Ao gerar o ComposeViewController diretamente do SceneDelegate, o processamento desnecessário foi completamente eliminado do caminho de inicialização.</p>
+          <p>Com essa abordagem, obtemos <strong>zero tempo de análise de Storyboard e zero tempo de resolução de Segue</strong>. Ao criar o ComposeViewController diretamente a partir do SceneDelegate, eliminamos por completo o processamento desnecessário do caminho de inicialização.</p>
 
           <h2 id="reading-03">3. A linha de visão 1DidAppear completa tudo</h2>
           <p>A maior força do UIKit é que o Ciclo de Vida do ViewController é claramente definido. Quando <code>viewDidAppear(_:)</code> é chamado, a visualização é totalmente exibida na tela. Ao ligar para <code>becomeFirstResponder()</code> neste determinado horário, você pode minimizar o atraso até que o teclado seja exibido.</p>
@@ -751,7 +751,7 @@ private func activateTextInput() {
           <h2 id="reading-04">4. Mecanismo de medição de desempenho</h2>
           <p>Os julgamentos de design são feitos com base em dados quantitativos, não no julgamento sensorial de "rápido".</p>
           <ul>
-            <li><strong>PerformanceLogger:</strong>Loger personalizado embrulhado com <code>os_signpost</code>. Meça cada fase de inicialização, transmissão e atualização da interface do usuário</li>
+            <li><strong>PerformanceLogger:</strong> um logger próprio que encapsula <code>os_signpost</code>. Mede cada fase de inicialização, envio e atualização da interface</li>
             <li><strong>Colaboração de instrumentos:</strong>O rastreamento de precisão de nanossegundos é possível com o instrumento os_signpost do Xcode</li>
             <li><strong>Principais métricas:</strong>Time-to-Text (início → entrada), Enviar-to-Reset (botão enviar → inicialização da interface do usuário)</li>
             <li><strong>Monitoramento contínuo:</strong>Medição de desempenho em todas as construções em desenvolvimento e detecção instantânea de regressão</li>
@@ -806,11 +806,11 @@ private func activateTextInput() {
                 <div class="related-card__desc">SimpleMemo registro de decisão técnica.</div>
               </a>
               <a href="/pt-BR/devlog/outbox-architecture" class="related-card">
-                <div class="related-card__title">Outbox Arquitetura: Design para evitar derramamentos</div>
+                <div class="related-card__title">Arquitetura do Outbox: um design para não perder notas</div>
                 <div class="related-card__desc">A interface do usuário é limpa assim que é enviada, mas a mensagem não enviada permanece no terminal e é reenviada. A imagem completa do padrão de criptografia AES-GCM Outbox.</div>
               </a>
               <a href="/pt-BR/devlog/relay-api-design" class="related-card">
-                <div class="related-card__title">Relay API: Construa uma plataforma de transmissão de e-mail com trabalhadores Cloudflare</div>
+                <div class="related-card__title">Relay API: a base de envio de e-mail feita com Cloudflare Workers</div>
                 <div class="related-card__desc">Envie sem depender da integração OAuth da caixa de correio. Envie com Resend do relé API (Cloudflare Trabalhadores) que se move na borda.</div>
               </a>
             </div>

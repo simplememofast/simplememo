@@ -20,6 +20,7 @@ import re
 import sys
 import subprocess
 import related_links
+import site_translation_code
 import site_translation_diagrams
 import sync_page_design
 import sync_shared_chrome
@@ -160,6 +161,7 @@ def translate_document(group, locale, catalog, routes, script_paths=None, dynami
     page = Page(group, locale, catalog, routes, script_paths or {}, dynamic_rows or [])
     original, units = units_for(group)
     source = translate_text(page, original, units)
+    source = site_translation_code.localize(source, locale)
     source = synchronize_faq(original, source, page.canonical, locale)
     source = add_notice(source, page.source_file, locale)
     source = localize_addresses(page, source)

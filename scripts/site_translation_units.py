@@ -188,8 +188,6 @@ def examples_for(rel):
   return ('tag:#研究','path:"研究/"')
  if rel=='obsidian/templates/index.html':
   return ('01-日次メモ.md','適用01-日次メモ.md','適用01-日次メモ')
- if rel=='obsidian/daily-note-plugins/index.html':
-  return ('日誌/','週誌/','テンプレート/日.md','テンプレート/週.md')
  if rel in ('siri/index.html','siri/iphone/index.html','obsidian/index.html'):
   return ('Hey Siri、シンプルメモで残す','シンプルメモで残す','シンプルメモで音声メモ','シンプルメモに送信','シンプルメモにメモ','シンプルメモに声でメモ','声でメモ','〜で残す','で残す')
  if rel in SPOKEN_PAGES:
@@ -218,10 +216,6 @@ def annotate_examples(s,rel):
 
 def prepare_source(s,locale,rel=None):
  s=annotate_examples(s,rel)
- if rel=='obsidian/daily-note-plugins/index.html':
-  # These are the literal folder names in the downloadable Japanese example.
-  for name in ('日誌','週誌','テンプレート'):
-   s=s.replace('<strong>'+name+'</strong>','<strong translate="no">'+name+'</strong>')
  if rel in ('compose.html','verify.html'):
   # These legacy utility pages contain a second, unmarked English UI. New
   # localized documents use one UI while retaining the shared code display.

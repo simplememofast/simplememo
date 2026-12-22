@@ -31,10 +31,6 @@ GUIDE_LABEL = {
 # Each link opens the existing two-day example, without writing to a vault.
 # Keep topic-specific copy in the delivery layer and scope it by locale.
 EXAMPLES = {
-    'obsidian/ai-plugins/index.html': (
-        'AIに渡す前のメモをInbox.mdに集める例',
-        'See how to collect ideas in Inbox.md before using an AI plugin',
-    ),
     'obsidian/backup/index.html': (
         'バックアップに含めるMarkdownファイルを確認する',
         'Preview the Markdown files to include in a backup',
@@ -82,10 +78,6 @@ EXAMPLES = {
     'obsidian/templates/index.html': (
         '今日のノートに追記する例を見る',
         'See a saved daily note',
-    ),
-    'obsidian/daily-note-plugins/index.html': (
-        '2日分のファイルを見比べる',
-        'See how two days of notes look in separate files',
     ),
     'obsidian/journaling/index.html': (
         '今日と明日のメモを見比べる',

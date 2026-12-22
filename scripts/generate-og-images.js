@@ -62,6 +62,11 @@ function formatTitle(title, slug) {
       main: 'Captio式シンプルメモ',
       sub: '自分にメール送信するメモアプリ'
     },
+    // No separator in the page title, and an automatic break would split the list of services.
+    'obsidian-sync-google-drive': {
+      main: 'Google DriveでObsidianを同期',
+      sub: 'OneDrive・Dropboxの方法と注意点も'
+    },
   };
 
   if (specialTitles[slug]) return specialTitles[slug];

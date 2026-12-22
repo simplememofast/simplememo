@@ -127,7 +127,7 @@
   "@type": "WebPage",
   "@id": "https://simplememofast.com/ar/devlog/relay-api-design#webpage",
   "inLanguage": "ar",
-  "name": "Relay API: بناء منصة تسليم البريد الإلكتروني مع Cloudflare Workers",
+  "name": "Relay API: بناء منظومة إرسال البريد باستخدام Cloudflare Workers",
   "isPartOf": {
     "@id": "https://simplememofast.com/ar/#website"
   },
@@ -755,7 +755,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 </head>
 <body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
   <!-- Global Navigation -->
-  <nav class="global-nav" aria-label="الملاحة الرئيسية" data-site-header="">
+  <nav class="global-nav" aria-label="التنقل الرئيسي" data-site-header="">
     <div class="global-nav__inner">
       <a class="global-nav__logo site-brand" href="/ar/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>مع Obsidian</small><strong>Simple Memo</strong></span></a>
       <!-- site-chrome:quick --><div class="site-quick-links"><a href="/ar/guides/">أدلة الاستخدام</a><a href="/ar/use-cases/">حالات الاستخدام</a><a href="/ar/vs/">المقارنة</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks">
@@ -764,7 +764,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <li><a href="/ar/vs/">المقارنة</a></li>
         <li><a href="/ar/methods/"><span>الطريقة</span></a></li>
         <li><a href="/ar/blog/"><span>مدونة</span></a></li>
-        <li><a href="/ar/glossary/"><span> مسرد</span></a></li>
+        <li><a href="/ar/glossary/"><span>مسرد المصطلحات</span></a></li>
         <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
         <li><a href="/ar/about/">عن المطوّر</a></li>
         <li><a href="/ar/devlog/">سجل التطوير</a></li>
@@ -813,7 +813,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
           <p><strong>Cloudflare Workers</strong> هي منصة بدون خادم تنفذ رمز TypeScript في مواقع الحافة في جميع أنحاء العالم. وفقا لوصف Cloudflare، لا توجد بداية باردة تحدث في جهاز افتراضي بدون خادم لأنه يقوم بتشغيل التعليمات البرمجية في بيئة تنفيذ خفيفة تسمى العزل.</p>
           <p><strong>Resend API</strong> هي خدمة حديثة لإرسال البريد الإلكتروني. من السهل إعداد SPF/DKIM/DMARC ويمكن استدعاؤه بسهولة من TypeScript.</p>
-          <p>من حيث التكلفة، يمكن استخدام الخطة المجانية لعمال Cloudflare حتى طلبات 100000 على 1، ويمكن استخدام الخطة المجانية ل Resend حتى 100 على 1 و3,000 شهريا (صفحة رسوم كل شركة اعتبارا من 2026 10). إنه تكوين يمكن أن يبدأ صغيرا وينتقل إلى خطة مدفوعة وفقا للمبلغ المرسل.</p>
+          <p>من حيث التكلفة، يمكن استخدام الخطة المجانية لعمال Cloudflare حتى طلبات 100,000 على 1، ويمكن استخدام الخطة المجانية ل Resend حتى 100 على 1 و3,000 شهريا (صفحة رسوم كل شركة اعتبارا من 2026 10). إنه تكوين يمكن أن يبدأ صغيرا وينتقل إلى خطة مدفوعة وفقا للمبلغ المرسل.</p>
 
           <h2 id="reading-03">3 التحقق من عنوان البريد الإلكتروني (طريقة رمز الرقم 6)</h2>
           <p>Relay API يرسل ملاحظات فقط إلى عناوين البريد الإلكتروني التي تم التحقق منها. هذه هي الطبقة الأساسية للدفاع لمنع إساءة الاستخدام.</p>
@@ -940,7 +940,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
               <div class="cross-links__item-desc">صفحة قائمة بجميع سجلات التطوير والموضوعات الفنية.</div>
             </a>
             <a href="/ar/devlog/outbox-architecture" class="cross-links__item">
-              <div class="cross-links__item-title">هندسة Outbox: تصميم لمنع الانسكاب</div>
+              <div class="cross-links__item-title">بنية Outbox: تصميم يمنع ضياع الملاحظات</div>
               <div class="cross-links__item-desc">يتم مسح واجهة المستخدم بمجرد إرسالها، ولكن تظل الرسالة غير المرسلة على الجهاز ويتم إعادة إرسالها. الحجم الكامل لنمط Outbox المشفر AES-GCM.</div>
             </a>
             <a href="/ar/devlog/uikit-vs-swiftui" class="cross-links__item">
@@ -994,18 +994,18 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
     <div class="container">
       <nav class="footer__nav" aria-label="روابط التذييل">
       <div class="footer__col">
-        <p class="footer__col-title">المنتجات</p>
+        <p class="footer__col-title">المنتج</p>
         <a href="/ar/download/" class="footer__link">تنزيل</a>
         <a href="/ar/" class="footer__link">الرئيسية</a>
         <a href="/ar/how-to/" class="footer__link"><span>كيفية الاستخدام</span> </a>
         <a href="/ar/templates/" class="footer__link"><span>القوالب</span> </a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">المقارنة والنقل</p>
-        <a href="/ar/captio/" class="footer__link"><span>نوع Captio</span> </a>
+        <p class="footer__col-title">المقارنة والانتقال</p>
+        <a href="/ar/captio/" class="footer__link"><span>طريقة Captio</span> </a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">القراءة</p>
+        <p class="footer__col-title">مقالات</p>
         <a href="/ar/devlog/" class="footer__link">سجل التطوير</a>
       </div>
       <div class="footer__col">

@@ -56,7 +56,7 @@
   "@type": "WebPage",
   "@id": "https://simplememofast.com/ko/devlog/outbox-architecture#webpage",
   "inLanguage": "ko",
-  "name": "Outbox 아키텍처: 누수 방지 설계",
+  "name": "Outbox 아키텍처: 메모를 놓치지 않는 설계",
   "isPartOf": {
     "@id": "https://simplememofast.com/ko/#website"
   },
@@ -563,11 +563,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <!-- Section 3 -->
           <h2 id="reading-03" data-ce-number="03">SendManager의 코드</h2>
           <p>SendManager의 <code>send()</code> 함수는 Outbox 패턴의 진입점입니다. 먼저 Outbox에 저장하고, 네트워크 연결이 없으면 대기열을 하며, 연결이 있으면 즉시 전송을 실행합니다.</p>
-<pre tabindex="0"><code>// 保存完了と送信結果を分ける説明用の簡略API
+<pre tabindex="0"><code>// 저장 완료와 전송 결과를 구분해 보여 주는 설명용 간략 API
 @MainActor
 func send(message: String, onSaved: () -&gt; Void,
           completion: @escaping (SendResult) -&gt; Void) {
-    // まずOutboxに保存（クラッシュや圏外で失わないように）
+    // 먼저 Outbox에 저장(앱이 비정상 종료되거나 통신이 끊겨도 잃지 않도록)
     let outboxMessage: OutboxMessage
     do {
         outboxMessage = try OutboxManager.shared.add(body: message)
@@ -576,17 +576,17 @@ func send(message: String, onSaved: () -&gt; Void,
         return
     }
 
-    // 同期保存に成功した場合だけ、メインスレッドでUIへ通知する
+    // 동기 저장에 성공했을 때만 메인 스레드에서 UI에 알림
     onSaved()
 
-    // ネットワーク接続がない場合はキューに入れたことを通知
+    // 네트워크에 연결되어 있지 않으면 대기열에 넣었다고 알림
     guard NetworkMonitor.shared.isConnected else {
         BackgroundTaskManager.shared.scheduleRetryTask()
         DispatchQueue.main.async { completion(.queued) }
         return
     }
 
-    // 送信処理を実行
+    // 전송 처리 실행
     performSend(message: message, outboxId: outboxMessage.id, ...)
 }</code></pre>
           <p>중요한 포인트는 <code>OutboxManager.shared.add(body:)</code>이 동기식으로 영구 스토리지에 기록하는 것입니다. 이 호출이 성공한 시점에, 메시지는 단말기에 안전하게 저장되어 있습니다. 네트워크 전송이 어떤 결과가 나오더라도, 메시지는 Outbox에 계속 남아 있습니다.</p>
@@ -648,10 +648,10 @@ func send(message: String, onSaved: () -&gt; Void,
     sendBarButton.isEnabled = false
 
     SendManager.shared.send(message: message, onSaved: { [weak self] in
-        // 端末への保存成功後にだけ消す。ネットワーク応答は待たない。
+        // 기기 저장에 성공한 뒤에만 지운다. 네트워크 응답은 기다리지 않는다.
         self?.performSendAnimation { [weak self] in
             guard let self = self else { return }
-            // アニメーション中に編集された入力は残す。
+            // 애니메이션 도중에 수정된 입력은 남긴다.
             if self.textView.text == message {
                 self.clearTextView()
             }
@@ -757,7 +757,7 @@ func send(message: String, onSaved: () -&gt; Void,
     <div class="container">
       <nav class="footer__nav" aria-label="푸터 탐색 메뉴">
       <div class="footer__col">
-        <p class="footer__col-title">프로덕트</p>
+        <p class="footer__col-title">제품</p>
         <a href="/ko/download/" class="footer__link">다운로드</a>
         <a href="/ko/" class="footer__link">홈</a>
         <a href="/ko/how-to/" class="footer__link"><span>사용 방법</span> </a>

@@ -1,33 +1,29 @@
-<!DOCTYPE html><html lang="zh-Hans"><head>
-<script defer src="/js/i18n/zh-Hans/messages.36449d4cba55.js"></script>
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
   <meta charset="utf-8">
-<link rel="preload" as="image" href="/assets/img/obsidian-daily-note-plugins/daily-0ba81318e111.webp" type="image/webp" fetchpriority="high" data-critical-css-hero="">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
-  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/daily-note-plugins/">
   <script type="text/plain" data-ga4="lang-path-4"></script>
-  <title>Obsidian 日记与周记插件｜搭配使用 Calendar 和 Periodic Notes</title>
-  <meta name="description" content="根据Calendar的日期和周号，制作Periodic Notes设置的日志、周刊的方法。 在Linux版Obsidian中确认每日和每周的制作、模板反映、保存、重新打开。 刊登设定值、原始画面、输入Markdown和实际保存的例子。">
+  <title>在 Obsidian 里显示日历｜插件选择与设置</title>
+  <meta name="description" content="按用途介绍在 Obsidian 里显示日历的方法：点日期开日记、看日本节假日、按月排截止日期这 3 种。还有排错、圆点含义、周一起始、手机和周记设置。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="theme-color" content="#070b14">
-
-  <!-- OGP -->
-  <meta property="og:title" content="强化每日笔记的插件 — Calendar/Periodic Notes | SimpleMemo">
-  <meta property="og:description" content="根据Calendar的日期和周号，制作Periodic Notes设置的日志、周刊的方法。 在Linux版Obsidian中确认每日和每周的制作、模板反映、保存、重新打开。 刊登设定值、原始画面、输入Markdown和实际保存的例子。">
+  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/daily-note-plugins/">
   <meta property="og:type" content="article">
-  <meta property="article:published_time" content="2026-10-01">
+  <meta property="og:title" content="在 Obsidian 里显示日历｜插件选择与设置">
+  <meta property="og:description" content="按用途介绍在 Obsidian 里显示日历的方法：点日期开日记、看日本节假日、按月排截止日期这 3 种。还有排错、圆点含义、周一起始、手机和周记设置。">
   <meta property="og:url" content="https://simplememofast.com/zh/obsidian/daily-note-plugins/">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="Simple Memo - for Obsidian">
   <meta property="og:image" content="https://simplememofast.com/assets/img/og/obsidian-daily-note-plugins.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:site_name" content="Simple Memo - for Obsidian">
-  <meta property="og:locale" content="zh_CN">
-
-  <!-- Twitter Card -->
+  <meta property="article:published_time" content="2026-10-01T00:00:00+09:00">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:site" content="@simplememofast">
-  <meta name="twitter:title" content="强化每日笔记的插件 — Calendar/Periodic Notes | SimpleMemo">
-  <meta name="twitter:description" content="根据Calendar的日期和周号，制作Periodic Notes设置的日志、周刊的方法。 在Linux版Obsidian中确认每日和每周的制作、模板反映、保存、重新打开。 刊登设定值、原始画面、输入Markdown和实际保存的例子。">
+  <meta name="twitter:title" content="在 Obsidian 里显示日历｜插件选择与设置">
+  <meta name="twitter:description" content="按用途介绍在 Obsidian 里显示日历的方法：点日期开日记、看日本节假日、按月排截止日期这 3 种。还有排错、圆点含义、周一起始、手机和周记设置。">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-daily-note-plugins.png">
+  <link rel="icon" href="/favicon.ico">
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
   <link rel="canonical" href="https://simplememofast.com/zh/obsidian/daily-note-plugins/">
   <link rel="alternate" hreflang="ja" href="https://simplememofast.com/obsidian/daily-note-plugins/">
@@ -41,441 +37,120 @@
   <link rel="alternate" hreflang="ar" href="https://simplememofast.com/ar/obsidian/daily-note-plugins/">
   <link rel="alternate" hreflang="tr" href="https://simplememofast.com/tr/obsidian/daily-note-plugins/">
   <link rel="alternate" hreflang="x-default" href="https://simplememofast.com/obsidian/daily-note-plugins/">
-  <!-- Favicon -->
-  <link rel="icon" href="/favicon.ico">
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
-  <link rel="manifest" href="/assets/favicon/site.webmanifest">
-
-  <!-- JSON-LD: BreadcrumbList -->
-  
-
-  <!-- JSON-LD: Article -->
-  
-
-  <!-- JSON-LD: FAQPage -->
-
-  <!-- JSON-LD: WebPage with Speakable -->
-  
-  <style data-critical-css="style.min.css">
-:root{color-scheme:dark;--bg:#070b14;--bg-secondary:#0a1020;--surface:rgba(148,178,255,0.05);--surface-elevated:rgba(155,185,255,0.08);--surface-raised:#121a2e;--border:rgba(148,178,230,0.14);--border-highlight:rgba(82,160,255,0.42);--border-strong:rgba(82,160,255,0.65);--text:#f2f6ff;--text-secondary:#dde5f7;--text-muted:#b9c6e2;--text-subtle:#93a2c1;--accent:#4da3ff;--accent-bright:#7cc4ff;--accent-neon:#22d3ee;--accent-violet:#8b7cff;--accent-warm:#f5a623;--glow:rgba(56,140,255,0.25);--glow-strong:rgba(56,140,255,0.45);--glow-neon:rgba(34,211,238,0.28);--grad-brand:linear-gradient(135deg,#22d3ee 0%,#4da3ff 45%,#8b7cff 100%);--grad-brand-soft:linear-gradient(135deg,rgba(34,211,238,0.18),rgba(77,163,255,0.12),rgba(139,124,255,0.10));--grad-cta:linear-gradient(135deg,#0a84ff 0%,#3b9eff 55%,#7c6cff 100%);--grad-text:linear-gradient(180deg,#ffffff 0%,#c4d6f7 100%);--grad-border:linear-gradient(135deg,rgba(76,196,255,0.55) 0%,rgba(124,108,255,0.32) 50%,rgba(139,124,255,0.22) 100%);--radius-xs:8px;--radius-sm:12px;--radius-md:14px;--radius-lg:18px;--radius-xl:22px;--radius-2xl:28px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;--space-16:64px;--space-20:80px;--space-24:96px;--text-xs:0.75rem;--text-sm:0.875rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.25rem;--text-2xl:1.5rem;--text-3xl:2rem;--text-4xl:2.5rem;--text-display:clamp(2.5rem,8vw,4.5rem);--text-display-sm:clamp(2rem,6vw,3rem);--blur:16px;--blur-strong:28px;--shadow-soft:0 8px 28px rgba(0,0,0,0.35);--shadow-card:0 10px 30px -10px rgba(0,0,0,0.5),0 2px 8px rgba(0,0,0,0.3);--shadow-lift:0 20px 50px -16px rgba(0,0,0,0.6),0 0 36px rgba(56,140,255,0.14);--shadow-glow:0 0 40px var(--glow);--transition:0.25s cubic-bezier(0.4,0,0.2,1);--transition-slow:0.5s cubic-bezier(0.4,0,0.2,1);--ease-out:cubic-bezier(0.22,1,0.36,1)}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Regular-ext.woff2?v=3aa6705943') format('woff2');font-weight:400;font-style:normal;font-display:optional;unicode-range:U+3400-4DBF,U+4E00-4E12,U+4E14-4E21,U+4E23-4E29,U+4E2B-4E33,U+4E35-4E39,U+4E3B-4E47,U+4E49-4E4A,U+4E4C-4E4D,U+4E4F-4E5E,U+4E60-4E65,U+4E67-4E7D,U+4E7F-4E8D,U+4E8F-4EA6,U+4EA8-4EBF,U+4EC1-4EC4,U+4EC6-4ECD,U+4ECF-4EEB,U+4EED-4F39,U+4F3B-4F5F,U+4F61-4F85,U+4F87-5008,U+500A-5010,U+5012-50A7,U+50A9-50B2,U+50B4,U+50B6-50C4,U+50C6-5131,U+5133-5145,U+5147-5166,U+5168-5172,U+5174-51DF,U+51E1-51FA,U+51FC-5263,U+5265-529D,U+529F-52A0,U+52A2-52A7,U+52A9-52DE,U+52E0-5322,U+5324-5338,U+533A-5346,U+5348-5354,U+5356-5383,U+5385,U+5387-53D0,U+53D2-53D7,U+53D9-53E5,U+53E7-53E8,U+53EB-540D,U+540F-5416,U+5418-542E,U+5430-54E9,U+54EB-5505,U+5507-555E,U+5560-55AD,U+55AF-55CD,U+55CF-5641,U+5643-565A,U+565C-56FD,U+56FF-5715,U+5717-5739,U+573B-573F,U+5741-57F8,U+57FA-5903,U+5905-5906,U+5908-590C,U+590E-5938,U+593A-593D,U+593F-5946,U+5948-59BA,U+59BC-5A91,U+5A93-5B77,U+5B79-5B82,U+5B84-5BEA,U+5BEC-5BF7,U+5BF9-5BFE,U+5C00-5C06,U+5C09,U+5C0B-5C6B,U+5C6D-5DF1,U+5DF3-5E2D,U+5E2F-5E6A,U+5E6C-5E75,U+5E77-5E7B,U+5E7D,U+5E7F-5E80,U+5E82-5E93,U+5E95-5EAC,U+5EAE-5EFF,U+5F01-5F26,U+5F28-5F51,U+5F53-5F54,U+5F56-5F6A,U+5F6C-5F9D,U+5F9F-6061,U+6063-609E,U+60A0-60F0,U+60F2-6190,U+6192-61B1,U+61B3-61C1,U+61C3-6215,U+6217-6236,U+6239-62A3,U+62A5-62D2,U+62D4-6376,U+6378-6388,U+638A-642B,U+642D-64D3,U+64D5-6535,U+6537-65BB,U+65BD-65DF,U+65E1-65E5,U+65E7-65F5,U+65F7-662E,U+6630-6659,U+665B-6681,U+6683-66A1,U+66A3-66A5,U+66A7-66AA,U+66AC-6702,U+6704-672C,U+672E-6741,U+6743-6780,U+6782-67AE,U+67B0-67B5,U+67B7-6806,U+6808-6836,U+6838-6862,U+6864-68B0,U+68B2-699B,U+699D-69DA,U+69DC-6A22,U+6A24-6A4A,U+6A4C-6A93,U+6A95-6ABA,U+6ABC-6B3D,U+6B3F-6B64,U+6B67-6B77,U+6B79-6BCE,U+6BD0-6C87,U+6C89-6C91,U+6C93-6CBA,U+6CBC-6DE7,U+6DE9-6E06,U+6E08-6F6F,U+6F71-7074,U+7076-70C7,U+70C9-7205,U+7207-72BF,U+72C1-72D8,U+72DA-7335,U+7337-73AF,U+73B1-740F,U+7411-7519,U+751B-756A,U+756C-7575,U+7577-7655,U+7657-7728,U+772A-7739,U+773B-786D,U+786F-796C,U+796E-79BA,U+79BC-7AD8,U+7ADA-7B13,U+7B15-7B7D,U+7B7F,U+7B81-7C3E,U+7C40-7C63,U+7C65-7C7A,U+7C7C-7C91,U+7C93-7CFF,U+7D01-7D2E,U+7D30-7D54,U+7D56-7D92,U+7D94-7EA5,U+7EA8-7EAE,U+7EB0-7EBE,U+7EC0-7ECE,U+7ED0-7ED2,U+7ED4-7ED8,U+7EDA-7EDB,U+7EDE,U+7EE0-7EE9,U+7EEB-7F50,U+7F52-7F6F,U+7F71-800B,U+800D-8053,U+8055-80AE,U+80B0-8119,U+811B-816F,U+8171-8206,U+8208-8265,U+8267-83EE,U+83F0-8654,U+8656-865E,U+8660-88C1,U+88C3-88DC,U+88DE-88E0,U+88E2-8985,U+8987-89C0,U+89C2-89F7,U+89F9-8A09,U+8A0B-8A86,U+8A88-8A94,U+8A96-8A9F,U+8AA1-8AA9,U+8AAB-8AE5,U+8AE7-8B7F,U+8B81-8B89,U+8B8B-8B92,U+8B94-8BA8,U+8BAA-8BAD,U+8BAF,U+8BB1-8BBD,U+8BBF-8BC3,U+8BC5-8BDC,U+8BDE-8BEC,U+8BEE-8BF3,U+8BF5-8BFA,U+8BFC-8CF3,U+8CF5-8D1E,U+8D20-8D25,U+8D27-8D2C,U+8D2E-8D38,U+8D3A-8D55,U+8D57-8DDE,U+8DE0-8F14,U+8F16-8F37,U+8F39-8F48,U+8F4A-8F65,U+8F67-8F6B,U+8F6D-8F7A,U+8F7C,U+8F7E-8F92,U+8F94-8FA5,U+8FA7-8FBD,U+8FC0-8FC6,U+8FC8-8FD7,U+8FDA,U+8FDD-9008,U+900A-9011,U+9013-9018,U+901A-9037,U+9039-9041,U+9043-9056,U+9058-9079,U+907B-90A2,U+90A4-90AD,U+90AF-90C9,U+90CB-91CB,U+91CD-925A,U+925C-9303,U+9305-94C0,U+94C2-952D,U+952F-95E7,U+95E9-95ED,U+95EF-95F3,U+95F5-9643,U+9645-9684,U+9686-9689,U+968B-968F,U+9691-96A6,U+96A9-96B0,U+96B2-96C6,U+96C8-96DB,U+96DD-96F5,U+96F7-9731,U+9733-9747,U+9749-9801,U+9803-9878,U+987A-9897,U+9899-989C,U+989E-9909,U+990B-9A5E,U+9A60-9AA3,U+9AA5-9AC3,U+9AC5-9AD3,U+9AD5-9B05,U+9B07-9EBB,U+9EBD-9EDD,U+9EDF-9FFF}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Bold-ext.woff2?v=72fd181895') format('woff2');font-weight:500 800;font-style:normal;font-display:optional;unicode-range:U+3400-4DBF,U+4E00-4E12,U+4E14-4E21,U+4E23-4E29,U+4E2B-4E33,U+4E35-4E39,U+4E3B-4E47,U+4E49-4E4A,U+4E4C-4E4D,U+4E4F-4E5E,U+4E60-4E65,U+4E67-4E7D,U+4E7F-4E8D,U+4E8F-4EA6,U+4EA8-4EBF,U+4EC1-4EC4,U+4EC6-4ECD,U+4ECF-4EEB,U+4EED-4F39,U+4F3B-4F5F,U+4F61-4F85,U+4F87-5008,U+500A-5010,U+5012-50A7,U+50A9-50B2,U+50B4,U+50B6-50C4,U+50C6-5131,U+5133-5145,U+5147-5166,U+5168-5172,U+5174-51DF,U+51E1-51FA,U+51FC-5263,U+5265-529D,U+529F-52A0,U+52A2-52A7,U+52A9-52DE,U+52E0-5322,U+5324-5338,U+533A-5346,U+5348-5354,U+5356-5383,U+5385,U+5387-53D0,U+53D2-53D7,U+53D9-53E5,U+53E7-53E8,U+53EB-540D,U+540F-5416,U+5418-542E,U+5430-54E9,U+54EB-5505,U+5507-555E,U+5560-55AD,U+55AF-55CD,U+55CF-5641,U+5643-565A,U+565C-56FD,U+56FF-5715,U+5717-5739,U+573B-573F,U+5741-57F8,U+57FA-5903,U+5905-5906,U+5908-590C,U+590E-5938,U+593A-593D,U+593F-5946,U+5948-59BA,U+59BC-5A91,U+5A93-5B77,U+5B79-5B82,U+5B84-5BEA,U+5BEC-5BF7,U+5BF9-5BFE,U+5C00-5C06,U+5C09,U+5C0B-5C6B,U+5C6D-5DF1,U+5DF3-5E2D,U+5E2F-5E6A,U+5E6C-5E75,U+5E77-5E7B,U+5E7D,U+5E7F-5E80,U+5E82-5E93,U+5E95-5EAC,U+5EAE-5EFF,U+5F01-5F26,U+5F28-5F51,U+5F53-5F54,U+5F56-5F6A,U+5F6C-5F9D,U+5F9F-6061,U+6063-609E,U+60A0-60F0,U+60F2-6190,U+6192-61B1,U+61B3-61C1,U+61C3-6215,U+6217-6236,U+6239-62A3,U+62A5-62D2,U+62D4-6376,U+6378-6388,U+638A-642B,U+642D-64D3,U+64D5-6535,U+6537-65BB,U+65BD-65DF,U+65E1-65E5,U+65E7-65F5,U+65F7-662E,U+6630-6659,U+665B-6681,U+6683-66A1,U+66A3-66A5,U+66A7-66AA,U+66AC-6702,U+6704-672C,U+672E-6741,U+6743-6780,U+6782-67AE,U+67B0-67B5,U+67B7-6806,U+6808-6836,U+6838-6862,U+6864-68B0,U+68B2-699B,U+699D-69DA,U+69DC-6A22,U+6A24-6A4A,U+6A4C-6A93,U+6A95-6ABA,U+6ABC-6B3D,U+6B3F-6B64,U+6B67-6B77,U+6B79-6BCE,U+6BD0-6C87,U+6C89-6C91,U+6C93-6CBA,U+6CBC-6DE7,U+6DE9-6E06,U+6E08-6F6F,U+6F71-7074,U+7076-70C7,U+70C9-7205,U+7207-72BF,U+72C1-72D8,U+72DA-7335,U+7337-73AF,U+73B1-740F,U+7411-7519,U+751B-756A,U+756C-7575,U+7577-7655,U+7657-7728,U+772A-7739,U+773B-786D,U+786F-796C,U+796E-79BA,U+79BC-7AD8,U+7ADA-7B13,U+7B15-7B7D,U+7B7F,U+7B81-7C3E,U+7C40-7C63,U+7C65-7C7A,U+7C7C-7C91,U+7C93-7CFF,U+7D01-7D2E,U+7D30-7D54,U+7D56-7D92,U+7D94-7EA5,U+7EA8-7EAE,U+7EB0-7EBE,U+7EC0-7ECE,U+7ED0-7ED2,U+7ED4-7ED8,U+7EDA-7EDB,U+7EDE,U+7EE0-7EE9,U+7EEB-7F50,U+7F52-7F6F,U+7F71-800B,U+800D-8053,U+8055-80AE,U+80B0-8119,U+811B-816F,U+8171-8206,U+8208-8265,U+8267-83EE,U+83F0-8654,U+8656-865E,U+8660-88C1,U+88C3-88DC,U+88DE-88E0,U+88E2-8985,U+8987-89C0,U+89C2-89F7,U+89F9-8A09,U+8A0B-8A86,U+8A88-8A94,U+8A96-8A9F,U+8AA1-8AA9,U+8AAB-8AE5,U+8AE7-8B7F,U+8B81-8B89,U+8B8B-8B92,U+8B94-8BA8,U+8BAA-8BAD,U+8BAF,U+8BB1-8BBD,U+8BBF-8BC3,U+8BC5-8BDC,U+8BDE-8BEC,U+8BEE-8BF3,U+8BF5-8BFA,U+8BFC-8CF3,U+8CF5-8D1E,U+8D20-8D25,U+8D27-8D2C,U+8D2E-8D38,U+8D3A-8D55,U+8D57-8DDE,U+8DE0-8F14,U+8F16-8F37,U+8F39-8F48,U+8F4A-8F65,U+8F67-8F6B,U+8F6D-8F7A,U+8F7C,U+8F7E-8F92,U+8F94-8FA5,U+8FA7-8FBD,U+8FC0-8FC6,U+8FC8-8FD7,U+8FDA,U+8FDD-9008,U+900A-9011,U+9013-9018,U+901A-9037,U+9039-9041,U+9043-9056,U+9058-9079,U+907B-90A2,U+90A4-90AD,U+90AF-90C9,U+90CB-91CB,U+91CD-925A,U+925C-9303,U+9305-94C0,U+94C2-952D,U+952F-95E7,U+95E9-95ED,U+95EF-95F3,U+95F5-9643,U+9645-9684,U+9686-9689,U+968B-968F,U+9691-96A6,U+96A9-96B0,U+96B2-96C6,U+96C8-96DB,U+96DD-96F5,U+96F7-9731,U+9733-9747,U+9749-9801,U+9803-9878,U+987A-9897,U+9899-989C,U+989E-9909,U+990B-9A5E,U+9A60-9AA3,U+9AA5-9AC3,U+9AC5-9AD3,U+9AD5-9B05,U+9B07-9EBB,U+9EBD-9EDD,U+9EDF-9FFF}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Regular-delta.woff2?v=978e976ab9') format('woff2');font-weight:400;font-style:normal;font-display:optional;unicode-range:U+4E08,U+4E0E,U+4E26,U+4E57,U+4E73,U+4E8C,U+4FEE,U+5199,U+5217,U+5230,U+523B,U+529F,U+52DD,U+534A,U+5375,U+5378,U+53E3,U+53F0,U+53F3,U+542B,U+547D,U+54C1,U+56E0,U+56E3,U+56F2,U+56FA,U+570F,U+57CB,U+57DF,U+5897,U+58F0,U+592B,U+592E,U+5951,U+5B09,U+5B85,U+5BA4,U+5BB3,U+5BDD,U+5BE9,U+5C71,U+5E03,U+5E33,U+5EAB,U+5F79,U+5F80,U+5F8B,U+5F93,U+6052,U+611B,U+6253,U+627F,U+629C,U+62BC,U+62C5,U+6355,U+636E,U+63A1-63A2,U+63B2,U+640D,U+653E,U+65BD,U+65E7,U+6620,U+666E-666F,U+6674,U+673A,U+6761,U+679A,U+67A0,U+67FB,U+6821,U+682A,U+68DA,U+6975,U+697D,U+6A29,U+6B04,U+6B32,U+6B69,U+6BCD,U+6CC1,U+6CE2,U+6D17,U+6DFB,U+6E21,U+6E80,U+7167,U+7248,U+725B,U+72AC,U+7389,U+754C,U+756A,U+75C7,U+767B,U+76E3-76E4,U+76F8,U+771F,U+795E,U+79C1,U+7A0E,U+7A2E,U+7A7A,U+7AF6,U+7B49,U+7BC0,U+7BC4,U+7C21,U+7CBE,U+7D14,U+7D1A,U+7D61,U+7DCF,U+7E3E,U+7E41,U+7FA4,U+805E,U+80B2,U+80CC,U+81F4,U+822C,U+8377,U+8535,U+88C5,U+88CF,U+88FD,U+89E6,U+8A55,U+8A5E,U+8A70,U+8AB0,U+8CAF,U+8CFC,U+8D70,U+8D85,U+8DB3,U+8DEF,U+8EAB,U+8FD1,U+9006,U+9053-9054,U+907F,U+9580,U+964D,U+969C,U+9759,U+97F3,U+9818,U+9996,U+99C5,U+99D0}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Bold-delta.woff2?v=4548bd5607') format('woff2');font-weight:500 800;font-style:normal;font-display:optional;unicode-range:U+4E08,U+4E0E,U+4E26,U+4E57,U+4E73,U+4E8C,U+4FEE,U+5199,U+5217,U+5230,U+523B,U+529F,U+52DD,U+534A,U+5375,U+5378,U+53E3,U+53F0,U+53F3,U+542B,U+547D,U+54C1,U+56E0,U+56E3,U+56F2,U+56FA,U+570F,U+57CB,U+57DF,U+5897,U+58F0,U+592B,U+592E,U+5951,U+5B09,U+5B85,U+5BA4,U+5BB3,U+5BDD,U+5BE9,U+5C71,U+5E03,U+5E33,U+5EAB,U+5F79,U+5F80,U+5F8B,U+5F93,U+6052,U+611B,U+6253,U+627F,U+629C,U+62BC,U+62C5,U+6355,U+636E,U+63A1-63A2,U+63B2,U+640D,U+653E,U+65BD,U+65E7,U+6620,U+666E-666F,U+6674,U+673A,U+6761,U+679A,U+67A0,U+67FB,U+6821,U+682A,U+68DA,U+6975,U+697D,U+6A29,U+6B04,U+6B32,U+6B69,U+6BCD,U+6CC1,U+6CE2,U+6D17,U+6DFB,U+6E21,U+6E80,U+7167,U+7248,U+725B,U+72AC,U+7389,U+754C,U+756A,U+75C7,U+767B,U+76E3-76E4,U+76F8,U+771F,U+795E,U+79C1,U+7A0E,U+7A2E,U+7A7A,U+7AF6,U+7B49,U+7BC0,U+7BC4,U+7C21,U+7CBE,U+7D14,U+7D1A,U+7D61,U+7DCF,U+7E3E,U+7E41,U+7FA4,U+805E,U+80B2,U+80CC,U+81F4,U+822C,U+8377,U+8535,U+88C5,U+88CF,U+88FD,U+89E6,U+8A55,U+8A5E,U+8A70,U+8AB0,U+8CAF,U+8CFC,U+8D70,U+8D85,U+8DB3,U+8DEF,U+8EAB,U+8FD1,U+9006,U+9053-9054,U+907F,U+9580,U+964D,U+969C,U+9759,U+97F3,U+9818,U+9996,U+99C5,U+99D0}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Regular-subset.woff2?v=a4c50a515e') format('woff2');font-weight:400;font-style:normal;font-display:optional}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Bold-subset.woff2?v=7c9688959a') format('woff2');font-weight:500 800;font-style:normal;font-display:optional}
-@font-face{font-family:'Noto Sans JP Fallback';src:local('Hiragino Sans'),local('Hiragino Kaku Gothic ProN'),local('sans-serif');size-adjust:100%;ascent-override:105%;descent-override:25%;line-gap-override:0%}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{font-size:16px;scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}
-*,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important}
-}
-body{font-family:'Noto Sans JP','Noto Sans JP Fallback',-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI','Hiragino Sans','Hiragino Kaku Gothic ProN',sans-serif;background:var(--bg);color:var(--text);font-weight:400;line-height:1.75;word-break:normal;word-break:auto-phrase;line-break:strict;overflow-wrap:break-word;-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto;font-feature-settings:"kern","liga","calt","ss01","palt";text-rendering:optimizeLegibility;min-height:100vh;overflow-x:hidden}
-h1,h2,h3,h4{word-break:normal;word-break:auto-phrase;overflow-wrap:break-word;text-wrap:balance}
-p,li,dd,dt,td,th,figcaption,summary,blockquote{text-wrap:pretty}
-body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 55% 45% at 18% 8%,rgba(40,120,255,0.16) 0%,transparent 55%),radial-gradient(ellipse 45% 40% at 82% 18%,rgba(124,108,255,0.13) 0%,transparent 55%),radial-gradient(ellipse 65% 50% at 48% 55%,rgba(34,211,238,0.05) 0%,transparent 55%),radial-gradient(ellipse 55% 40% at 25% 92%,rgba(60,90,220,0.10) 0%,transparent 55%);z-index:-2;pointer-events:none}
-body::after{content:'';position:fixed;inset:0;background-image:radial-gradient(rgba(170,200,255,0.07) 1px,transparent 1px);background-size:22px 22px;z-index:-1;pointer-events:none;mask-image:radial-gradient(ellipse 80% 60% at 50% 20%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 20%,#000 30%,transparent 80%)}
-:focus-visible{outline:2px solid var(--accent-bright);outline-offset:3px}
-@keyframes fadeInUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes scaleIn{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:scale(1)}}
-@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.container{width:100%;max-width:480px;margin:0 auto;padding:0 20px}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.6;transform:scale(0.85)}}
-@keyframes ctaHalo{0%,100%{box-shadow:0 0 22px rgba(56,140,255,0.30),0 0 0 0 rgba(56,140,255,0.0)}50%{box-shadow:0 0 40px rgba(56,140,255,0.55),0 0 70px rgba(124,108,255,0.22)}}
-section{padding:64px 0}
-.page-content{padding:45px 0 65px}
-@media (min-width:768px){.container{max-width:700px;padding:0 40px}
-section{padding:70px 0}
-}
-@media (min-width:1024px){.container{max-width:900px}
-section{padding:90px 0}
-}
-@media (min-width:1280px){.container{max-width:1000px}
-}
-.global-nav{background:rgba(7,11,20,0.78) !important;border-bottom:1px solid rgba(148,178,230,0.10) !important}
-.global-nav__logo{color:var(--text) !important}
-.global-nav__logo span{white-space:nowrap}
-@media (max-width:480px){.global-nav__logo{font-size:0.82rem !important}
-}
-@media (max-width:400px){.global-nav__logo{font-size:0.78rem !important}
-.global-nav__inner{padding:0 1rem !important}
-}
-.global-nav__logo img{box-shadow:0 0 0 1px rgba(148,178,230,0.18),0 2px 12px rgba(56,140,255,0.25) !important}
-.global-nav__links a{color:rgba(226,236,255,0.72) !important}
-.global-nav__links a:hover{color:#fff !important;background:rgba(148,178,255,0.07) !important}
-.global-nav__links a::after{background:var(--grad-brand) !important}
-.global-nav__hamburger{color:var(--text) !important}
-.global-nav__cta{background:var(--grad-cta) !important;color:#fff !important;box-shadow:0 1px 0 rgba(255,255,255,0.22) inset,0 6px 20px -4px rgba(40,120,255,0.55),0 2px 8px rgba(0,0,0,0.4) !important}
-.global-nav__cta:hover{box-shadow:0 1px 0 rgba(255,255,255,0.28) inset,0 10px 28px -4px rgba(40,120,255,0.7),0 4px 12px rgba(0,0,0,0.45) !important}
-[style*="rgba(15,20,30"],[style*="rgba(15,20,30"]{background:var(--surface) !important;color:var(--text-secondary) !important}
-::selection{background:rgba(77,163,255,0.35);color:#fff}
-p,li,dd,dt,td,th,blockquote,figcaption,.hero__subtitle,.entity-definition__text,.step__description,.feature-card__description,.faq-item__answer p,.faq-answer,.faq-answer p,.faq-summary,.page-content__body,.page-content__body p,.page-content__body li,.pricing-notes,.pricing-card__name,.pricing-card__limit,.footer__link,.footer__copyright,.lang-toggle__btn,.contact-info__label,.faq-preview .faq-summary,.faq-preview .faq-answer,.lp-hero__sub,.lp-hero__note,.reason-card__desc,.cta-box__desc,.tldr p,.spec-list,.spec-list dd,.compare-table th,.compare-table td,.lp-section__lead{font-weight:400;text-shadow:none}
-strong,b{font-weight:700;text-shadow:none}
-@keyframes heroRise{from{transform:translateY(28px)}to{transform:translateY(0)}}
-table th[scope=row]{background:transparent;color:var(--text);font-weight:600;text-transform:none;letter-spacing:normal;text-align:left}
-.nav-cta-mobile{display:none}
-@media (max-width:768px){.global-nav__cta{display:none!important}
-}
-body{overflow-wrap:break-word}
-@media (max-width:1099px){.global-nav__links:not(.open){display:none!important}
-.global-nav__hamburger{display:block!important}
-}
-.global-nav__logo{min-width:0;flex-shrink:1}
-.global-nav__logo>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:359px){.global-nav__logo{font-size:0!important;gap:0!important}
-.global-nav__logo img{width:28px;height:28px}
-}
-body{overflow-x:clip}
-</style>
-<script type="text/plain" data-critical-css-late-href="/assets/css/style.min.css?v=aa4747a0f6"></script><noscript><link rel="stylesheet" href="/assets/css/style.min.css?v=aa4747a0f6"></noscript>
-  <style>
-    .lang-switcher-container{display:flex;justify-content:flex-end;padding:1.25rem 0}
-    .lang-switcher{display:inline-flex;background:rgba(15,20,30,.6);border:1px solid rgba(100,160,220,.12);border-radius:22px;padding:3px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.2)}
-    .lang-switcher__btn{background:transparent;border:none;color:rgba(255,255,255,.5);padding:.75rem 1.1rem;min-height:48px;border-radius:19px;cursor:pointer;font-size:.875rem;font-weight:400;transition:all .25s cubic-bezier(.4,0,.2,1);letter-spacing:.02em}
-    .lang-switcher__btn:hover{color:rgba(255,255,255,.85)}
-    .lang-switcher__btn:focus-visible{outline:2px solid #6ab4ff;outline-offset:2px}
-    .lang-switcher__btn.active{background:rgba(100,180,255,.12);border:1px solid rgba(100,180,255,.2);color:#fff;box-shadow:0 0 12px rgba(100,180,255,.1)}
-
-    .lp-hero{text-align:center;padding:4rem 0 3rem}
-    .lp-hero__label{display:inline-block;font-size:.875rem;font-weight:700;color:var(--accent-bright);background:rgba(100,180,255,.08);border:1px solid rgba(100,180,255,.15);border-radius:20px;padding:.35rem 1rem;margin-bottom:1.5rem;letter-spacing:.03em}
-    .lp-hero__title{font-size:clamp(1.8rem,5vw,2.6rem);font-weight:700;line-height:1.35;margin-bottom:1rem}
-    /* 中央揃えの和文は行頭が毎行ずれて読みにくい。狭い画面では左揃えにし、
-       行が2〜3行に収まる広い画面だけ中央のままにする。 */
-    .lp-hero__sub{font-size:1.02rem;color:var(--text-secondary);line-height:1.9;max-width:38rem;margin:0 auto 2rem;text-align:left}
-    @media(min-width:721px){.lp-hero__sub{text-align:center}}
-
-    .lp-section{padding:3rem 0}
-    .lp-section__title{font-size:1.4rem;font-weight:700;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}
-    .lp-section__lead{font-size:1rem;color:var(--text-secondary);line-height:1.9;margin-bottom:2rem;max-width:44rem}
-
-    .steps-list{list-style:none;counter-reset:step;margin:1.5rem 0 2rem;padding-left:0}
-    .steps-list li{counter-increment:step;position:relative;padding:1.1rem 1.1rem 1.1rem 3.5rem;margin-bottom:.75rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.95rem;line-height:1.85}
-    .steps-list li strong{display:inline-block;margin-bottom:.15rem}
-    .steps-list li::before{content:counter(step);position:absolute;left:1rem;top:1.15rem;width:1.8rem;height:1.8rem;border-radius:50%;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);color:#4fdcf0;font-size:.875rem;font-weight:700;display:flex;align-items:center;justify-content:center}
-
-    .reason-cards{display:grid;grid-template-columns:1fr;gap:1rem;margin:1.5rem 0 2rem}
-    @media(min-width:720px){.reason-cards{grid-template-columns:repeat(2,1fr);gap:1.25rem}}
-    .reason-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.5rem}
-    .reason-card__title{font-size:1.05rem;font-weight:700;margin-bottom:.5rem;line-height:1.5}
-    .reason-card__desc{font-size:.95rem;color:var(--text-secondary);line-height:1.85}
-
-    .faq-item{border-bottom:1px solid var(--border)}
-    .faq-details{padding:0}
-    .faq-summary{padding:1rem 0;font-size:.98rem;font-weight:700;line-height:1.6;cursor:pointer;list-style:none;display:flex;gap:1rem;justify-content:space-between;align-items:flex-start}
-    .faq-summary::after{content:'+';flex:none;font-size:1.2rem;line-height:1.4;color:var(--accent-bright);transition:transform .2s}
-    .faq-details[open] .faq-summary::after{transform:rotate(45deg)}
-    .faq-answer{padding:0 0 1rem;font-size:.95rem;color:var(--text-secondary);line-height:1.9}
-
-    .cta-box{text-align:center;padding:2.5rem 1.5rem;margin:2rem 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg)}
-    .cta-box__title{font-size:1.25rem;font-weight:700;margin-bottom:.75rem;line-height:1.5}
-    .cta-box__desc{font-size:.95rem;color:var(--text-secondary);line-height:1.8;margin:0 auto 1.5rem;max-width:32rem}
-
-    .tip-box{background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin:1rem 0;font-size:.95rem;line-height:1.9}
-    .tip-box__title{font-weight:700;color:#4fdcf0;margin-bottom:.4rem;font-size:.8rem;letter-spacing:.06em}
-
-    .internal-links{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.5rem 0}
-    .internal-links a{font-size:.9rem;color:var(--accent-bright);text-decoration:none;padding:.4rem .9rem;border:1px solid rgba(100,180,255,.22);border-radius:8px;transition:border-color .2s,background .2s;min-height:48px;display:inline-flex;align-items:center}
-    .internal-links a:hover{border-color:var(--accent);background:rgba(100,180,255,.07)}
-
-    /* ── 「開かず」の段階 ──────────────────────────────
-       この記事の骨子。読者が言う「開かず」と記事が指す「開かず」は
-       ずれていることが多いので、先に3段階へ分解して合意を取る。 */
-    .lv{display:grid;grid-template-columns:auto 1fr;gap:0 1.1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.3rem 1.3rem;margin:.85rem 0}
-    .lv__n{grid-row:1/3;width:2.6rem;height:2.6rem;border-radius:50%;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);color:#4fdcf0;font-size:.82rem;font-weight:700;display:flex;align-items:center;justify-content:center;align-self:start}
-    .lv__t{font-size:1.05rem;font-weight:700;line-height:1.55;margin:0 0 .4rem}
-    .lv__d{font-size:.95rem;line-height:1.9;color:var(--text-secondary);margin:0}
-    @media(max-width:520px){
-      .lv{grid-template-columns:1fr;gap:.6rem}
-      .lv__n{grid-row:auto}
-    }
-
-    /* 原因ブロック */
-    .cz{background:var(--surface);border:1px solid var(--border);border-left:3px solid rgba(255,183,52,.55);border-radius:var(--radius-sm);padding:1.35rem 1.3rem;margin:1rem 0}
-    .cz__n{font-size:.72rem;font-weight:700;letter-spacing:.08em;color:#ffc76b;margin-bottom:.4rem}
-    .cz__t{font-size:1.05rem;font-weight:700;line-height:1.6;margin:0 0 .55rem}
-    .cz p{font-size:.95rem;line-height:1.9;color:var(--text-secondary);margin:0 0 .7rem}
-    .cz p:last-child{margin-bottom:0}
-    .cz ol,.cz ul{margin:.2rem 0 .7rem;padding-left:1.35rem;font-size:.95rem;line-height:1.9;color:var(--text-secondary)}
-    .cz li{margin-bottom:.3rem}
-
-    code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:rgba(100,180,255,.09);border:1px solid rgba(100,180,255,.16);border-radius:5px;padding:.1rem .35rem;word-break:break-all}
-    pre.note-sample{background:rgba(10,14,22,.7);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;margin:1.25rem 0;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85rem;line-height:1.95;color:var(--text-secondary)}
-    pre.note-sample code{background:none;border:0;padding:0;font-size:1em}
-
-    /* ── 比較表 ────────────────────────────────────────
-       狭い画面で列を縦に割ると見出し列が語中で折り返して読めなくなる
-       ので、行ごとのカードに組み替えて全幅を使わせる（/siri/ と同じ流儀）。 */
-    .rt-table{width:100%;border-collapse:collapse;margin:1.25rem 0 2rem;font-size:.925rem}
-    .rt-table th,.rt-table td{padding:.8rem .9rem;border:1px solid var(--border);text-align:left;line-height:1.75;vertical-align:top}
-    .rt-table th{background:rgba(100,180,255,.06);font-weight:700}
-    .rt-table thead th{white-space:nowrap}
-    .rt-table tbody th{width:26%;font-weight:700}
-    .mk-yes{color:#54cf68;font-weight:700}
-    .mk-no{color:#ff7089;font-weight:700}
-    .mk-part{color:#ffb734;font-weight:700}
-    @media(max-width:700px){
-      .rt-table,.rt-table tbody,.rt-table tr,.rt-table td,.rt-table tbody th{display:block;width:auto}
-      .rt-table{border-collapse:separate;border-spacing:0}
-      .rt-table thead{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-      .rt-table tr{border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);margin-bottom:.75rem;padding:.25rem 0}
-      .rt-table tbody th{border:0;padding:.55rem 1rem .15rem;font-size:1rem;background:none}
-      .rt-table td{border:0;padding:.5rem 1rem;color:var(--text-secondary)}
-      .rt-table td::before{content:attr(data-label);display:block;font-size:.68rem;font-weight:700;letter-spacing:.06em;color:var(--text-muted);margin-bottom:.15rem}
-    }
-    @media(prefers-reduced-motion:reduce){.lang-switcher__btn{transition:none}}
-
-    /* Global Navigation */
-    .global-nav {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background: rgba(10, 12, 18, 0.85);
-      -webkit-backdrop-filter: blur(20px);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(100, 160, 220, 0.1);
-    }
-    .global-nav__inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 56px;
-    }
-    .global-nav__logo {
-      display: flex;
-      align-items: center;
-      min-height: 48px;
-      gap: 0.5rem;
-      text-decoration: none;
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.95rem;
-      letter-spacing: -0.01em;
-    }
-    .global-nav__logo img {
-      border-radius: 8px;
-    }
-    .global-nav__links {
-      display: flex;
-      align-items: center;
-      gap: 0.25rem;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-    .global-nav__links a {
-      color: rgba(255,255,255,0.65);
-      text-decoration: none;
-      font-size: 0.875rem;
-      font-weight: 400;
-      padding: 0.4rem 0.7rem;
-      border-radius: 8px;
-      transition: color 0.2s, background 0.2s;
-      min-height: 48px;
-      display: inline-flex;
-      align-items: center;
-    }
-    .global-nav__links a:hover {
-      color: #fff;
-      background: rgba(100,180,255,0.08);
-    }
-    .global-nav__actions {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .global-nav__cta {
-      background: linear-gradient(135deg, #007AFF, #5856D6);
-      color: #fff !important;
-      text-decoration: none;
-      font-size: 0.875rem;
-      font-weight: 700;
-      padding: 0.45rem 1rem;
-      border-radius: 20px;
-      transition: opacity 0.2s;
-      min-height: 48px;
-      display: inline-flex;
-      align-items: center;
-    }
-    .global-nav__cta:hover { opacity: 0.85; }
-    .nav-cta-mobile { display: none; }
-    .global-nav__hamburger {
-      display: none;
-      background: none;
-      border: none;
-      color: #fff;
-      font-size: 1.5rem;
-      cursor: pointer;
-      min-width: 48px;
-      min-height: 48px;
-      padding: 0.5rem;
-      line-height: 1;
-    }
-    @media (max-width: 768px) {
-      .global-nav__links { display: none; }
-      .global-nav__cta { display: none; }
-      .global-nav__hamburger { display: block; }
-      .global-nav__links.open {
-        display: flex;
-        flex-direction: column;
-        position: absolute;
-        top: 56px;
-        left: 0;
-        right: 0;
-        background: rgba(10,12,18,0.95);
-        backdrop-filter: blur(20px);
-        padding: 0.5rem 1rem 1rem;
-        border-bottom: 1px solid rgba(100,160,220,0.1);
-        gap: 0.5rem;
-      }
-      .global-nav__links.open a { color: rgba(255,255,255,0.9);
-        padding: 0.7rem 1rem;
-        font-size: 0.9rem;
-        min-height: 48px;
-        display: flex;
-        align-items: center;
-      }
-      .global-nav__links.open .nav-cta-mobile {
-        display: block;
-        text-align: center;
-        margin-top: 0.5rem;
-        background: linear-gradient(135deg, #007AFF, #5856D6);
-        color: #fff;
-        border-radius: 12px;
-        padding: 0.8rem;
-        font-weight: 700;
-      }
-    }
-
-  </style>
-  <script type="text/plain" data-ahrefs="async"></script>
-  <!-- faq-schema: managed by scripts/inject_faq_schema.py -->
-  
-<style>.plugin-answer{font-size:1.06rem;line-height:1.9;border-left:3px solid #65d6e8;padding-left:1.1rem}.hero-graphic{width:100%;height:auto;display:block;border-radius:14px;margin:1.7rem auto 0;max-width:54rem}.shot{margin:1.5rem 0;border:1px solid var(--border);background:var(--surface);border-radius:12px;overflow:hidden}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:.9rem 1rem;color:var(--text-secondary);font-size:.9rem;line-height:1.8}.shot figcaption a{display:inline-flex;min-height:44px;align-items:center;color:var(--accent-bright)}.plugin-table{width:100%;border-collapse:collapse;margin:1.2rem 0;font-size:.95rem}.plugin-table th,.plugin-table td{border:1px solid var(--border);padding:.8rem;text-align:left;vertical-align:top;line-height:1.8;overflow-wrap:anywhere}.plugin-table th{background:var(--surface)}.capture-code{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1525;border:1px solid var(--border);border-radius:10px;padding:1.1rem;line-height:1.8;font-size:.92rem;box-sizing:border-box;max-width:100%}.capture-code code{background:none;border:0;padding:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:1em}.code-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;margin-top:1.2rem}.copy-button{min-height:44px;border-radius:8px;padding:.55rem .9rem;border:1px solid #4589d6;color:#fff;background:#165bac;font:inherit;cursor:pointer}.download-row{display:flex;gap:.65rem;flex-wrap:wrap;margin:1rem 0}.download-row a{min-height:44px;display:inline-flex;align-items:center;padding:.45rem .8rem;color:var(--accent-bright);border:1px solid var(--border);border-radius:8px;font-size:.9rem;overflow-wrap:anywhere}.scope-note{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem;line-height:1.85}.proof-details{margin:1rem 0;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:10px}.proof-details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}.proof-details p{line-height:1.85}.faq-item summary{min-height:44px}.source-list li{line-height:1.85;margin:.65rem 0}.receipt-line{overflow-wrap:anywhere;color:var(--text-secondary);font-size:.88rem}.toc-links{display:flex;flex-wrap:wrap;gap:.8rem;margin:1.2rem 0}.toc-links a{min-height:44px;display:inline-flex;align-items:center;color:var(--accent-bright)}@media(max-width:600px){.plugin-table,.plugin-table tbody,.plugin-table tr,.plugin-table th,.plugin-table td{display:block;width:auto}.plugin-table thead{display:none}.plugin-table tr{margin-bottom:1rem}.plugin-table td:before{content:attr(data-label);display:block;font-size:.82rem;color:var(--text-secondary);font-weight:700}.capture-code{font-size:.85rem;padding:.8rem}.lp-hero{padding-top:2.3rem}.lp-hero__title{font-size:1.85rem}}.lp-section{scroll-margin-top:72px}</style><script type="application/ld+json">{
+  <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
   "@id": "https://simplememofast.com/zh/obsidian/daily-note-plugins/#article",
-  "headline": "强化每日笔记的插件 — Calendar/Periodic Notes",
-  "description": "根据Calendar的日期和周号，制作Periodic Notes设置的日志、周刊的方法。 在Linux版Obsidian中确认每日和每周的制作、模板反映、保存、重新打开。 刊登设定值、原始画面、输入Markdown和实际保存的例子。",
   "url": "https://simplememofast.com/zh/obsidian/daily-note-plugins/",
   "mainEntityOfPage": "https://simplememofast.com/zh/obsidian/daily-note-plugins/",
-  "image": "https://simplememofast.com/assets/img/og/obsidian-daily-note-plugins.png",
   "inLanguage": "zh-Hans",
+  "headline": "在 Obsidian 里显示日历｜插件选择与设置",
+  "description": "按用途介绍在 Obsidian 里显示日历的方法：点日期开日记、看日本节假日、按月排截止日期这 3 种。还有排错、圆点含义、周一起始、手机和周记设置。",
   "datePublished": "2026-10-01",
-  "dateModified": "2026-10-01",
+  "dateModified": "2026-12-23",
   "author": {
     "@type": "Person",
-    "@id": "https://simplememofast.com/about/#person",
     "name": "SimpleMemo Developer",
     "url": "https://simplememofast.com/about/"
   },
   "publisher": {
     "@type": "Organization",
     "@id": "https://simplememofast.com/#organization",
-    "name": "SimpleMemo",
-    "url": "https://simplememofast.com/",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://simplememofast.com/assets/img/app-icon-256.png",
-      "width": 256,
-      "height": 256
-    }
-  }
-}</script><script type="application/ld+json">{
+    "name": "SimpleMemo"
+  },
+  "image": "https://simplememofast.com/assets/img/og/obsidian-daily-note-plugins.png"
+}</script>
+  <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
     {
       "@type": "ListItem",
       "position": 1,
-      "name": "主页",
+      "name": "首页",
       "item": "https://simplememofast.com/zh/"
     },
     {
       "@type": "ListItem",
       "position": 2,
-      "name": "每日笔记",
-      "item": "https://simplememofast.com/zh/obsidian/daily-note/"
+      "name": "Obsidian",
+      "item": "https://simplememofast.com/zh/obsidian/"
     },
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "日历/月报",
+      "name": "日历",
       "item": "https://simplememofast.com/zh/obsidian/daily-note-plugins/"
     }
   ]
-}</script><script type="application/ld+json">{
+}</script>
+  <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "FAQPage",
+  "@id": "https://simplememofast.com/zh/obsidian/daily-note-plugins/#faq",
+  "inLanguage": "zh-Hans",
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Calendar和Periodic Notes，两者都需要吗？",
+      "name": "Obsidian 有内置日历吗？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "想要结合选择日期的入口和每日、每周笔记的设置时，使用这两个例子。 Calendar是日历的入口，Periodic Notes是设置Daily/Weekly的文件夹、格式、模板的一方。 如果想知道每日的标准设置，可以从父母报道的每日笔记解说开始。"
+        "text": "在官方路线图上，Bases 的日历视图列在计划中（Planned）一栏，没有写时间。抢先体验版 1.16 增加的，是一个用于选择日期属性的小日历。"
       }
     },
     {
       "@type": "Question",
-      "name": "周号不显示的时候呢？",
+      "name": "Calendar 从 2021 年起就没有更新，还能放心用吗？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "在这次的Calendar1.5.10中，打开Settings的Calendar中的Show week number后，左端会显示周号列。 仅打开右侧侧边栏可能会选择Backlinks等其他标签，请选择Calendar标签。"
+        "text": "在 Mac 版 1.15.1 上，创建每日笔记和周记都能正常运行。官方列表标注它为不定期维护。即使哪天不能用了，每日笔记也仍是普通笔记，会保留下来。"
       }
     },
     {
       "@type": "Question",
-      "name": "点击日期也无法进入正文时？",
+      "name": "日历插件会与外部通信吗？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "这次，New Daily Note和New Weekly Note的制作确认，不是显示在主画面上，而是显示在打开的Settings的另一个窗口中。 看着两个画面，确认目标文件名，选择确认画面的Create。 确认前多次按同一日期的结果没有验证。"
+        "text": "官方列表的 Scorecard 显示了自动检查的结果（并注明可能有误）。截至 2026年12月22日的显示，未发现 Calendar 有通信行为。Calendar Bases 和 Periodic Notes 则被标为可能与 1 个外部地址通信。"
       }
     },
     {
       "@type": "Question",
-      "name": "每周的格式是YYYY还是gggg？",
+      "name": "日历能放大显示吗？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "这个固定例子中使用的值是gggg-[W]ww，在2026-09-30的环境下制作了2026-W40。 表示周年份的格式和日期的年份在边界上可能不一致，所以不要混合格式，也要确认应用程序的周开始日期和地点。 所有年界、区域、时区的结果都未经验证。"
+        "text": "电脑上可以把日历图标拖到笔记标签页那一排，日历就会在正文区域打开。宽度变大了，但文字大小不变。"
       }
     },
     {
       "@type": "Question",
-      "name": "模板变量和Templater也在使用吗？",
+      "name": "不装插件，能跳到前一天的每日笔记吗？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "每日输入使用Obsidian的原生{{date:YYYY-MM-DD}}，在实际制作中确认了2026-09-30的替换。 每周是作者的静态正文。 Templater、JavaScript、任意变量和所有格式令牌的执行，不包括在这个例子中。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "iPhone、SimpleMemo，同步也能同样运行吗？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "确认实际操作的是Linux版Obsidian1.13.7的作者Vault。 与iOS、Android、其他OS、Obsidian Sync、SimpleMemo的配合、终端间同步、速度、生产力、流入的效果，在这个记录中没有验证。 从iPhone到日志的补充路线，请参考其他每日笔记报道。"
+        "text": "可以。用内置命令“打开前一天的日记”和“打开后一天的日记”。经常用的话，可以给它们设置快捷键。"
       }
     }
-  ],
-  "inLanguage": "zh-Hans",
-  "@id": "https://simplememofast.com/zh/obsidian/daily-note-plugins/#faq"
-}</script><script type="application/ld+json">{
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  "@id": "https://simplememofast.com/zh/obsidian/daily-note-plugins/#webpage",
-  "name": "强化每日笔记的插件 — Calendar/Periodic Notes",
-  "url": "https://simplememofast.com/zh/obsidian/daily-note-plugins/",
-  "inLanguage": "zh-Hans",
-  "isPartOf": {
-    "@id": "https://simplememofast.com/zh/#website"
-  }
+  ]
 }</script>
+  <style data-critical-css="safety-net.css">
+body {
+  overflow-x: clip;
+  overflow-wrap: break-word;   /* 折り返せない語（URL・英語の専門語）を箱から出さない */
+}
+.nav-cta-mobile { display: none; }
+@media (max-width: 768px){.global-nav__cta { display: none !important; }
+}
+@media (max-width: 1099px){.global-nav__links:not(.open) { display: none !important; }
+.global-nav__hamburger { display: block !important; }
+}
+.global-nav,
+.global-nav__inner {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.global-nav__logo { min-width: 0; flex-shrink: 1; }
+</style>
+<link rel="stylesheet" href="/assets/css/safety-net.css?v=b380c7e070" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/safety-net.css?v=b380c7e070"></noscript>
 <style data-critical-css="capture-editorial.css">
 body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5fd;--border-highlight:rgba(167,139,250,.5);--text:#e9e9f1;--text-secondary:#b5b5c7;--text-muted:#aaa7bd;--surface:#0d0e14;--border:rgba(255,255,255,.14);background:#07070b;color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;font-feature-settings:"palt" 0}
 .capture-editorial main,.capture-home main{--ce-line:rgba(255,255,255,.14);--ce-panel:#0d0e14;--ce-soft:#aaa7bd;--ce-purple:#c4b5fd;--ce-green:#7be2bd}
@@ -489,22 +164,12 @@ body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5f
 .capture-editorial .lp-hero__label,.capture-editorial .ce-eyebrow{display:inline-block;width:fit-content;font-size:12px;letter-spacing:.1em;line-height:1.7;color:var(--ce-purple);border:1px solid rgba(139,92,246,.35);border-radius:100px;padding:6px 12px;background:rgba(139,92,246,.08);margin:0 0 22px}
 .capture-editorial main :is(.lp-hero__title,.page-content__title){font-size:clamp(36px,4vw,56px);font-weight:900;line-height:1.22;letter-spacing:-.035em;color:#fff;background:none;-webkit-text-fill-color:currentColor;margin:0 0 24px;text-wrap:pretty;overflow-wrap:anywhere;text-align:left}
 .capture-editorial main :is(.lp-hero__sub,.ce-hero-sub){font-size:17px;line-height:1.85;margin:0 0 22px;color:#b5b5c7;max-width:none;text-align:left}
+.capture-editorial main .article-meta{font-size:12px!important;line-height:1.9;color:var(--ce-soft)!important;margin:20px 0 0!important}
 .capture-editorial main .lp-section{padding:44px 0!important;border-top:1px solid var(--ce-line);margin:0}
 .capture-editorial main :is(.lp-section__title,.article-body h2){font-size:clamp(26px,2.6vw,34px);font-weight:800;line-height:1.4;letter-spacing:-.025em;margin:0 0 24px;color:#f4eeff}
 .capture-editorial main h2[data-ce-number]::before{content:attr(data-ce-number) " /";display:block;color:#b091dc;font:400 12px/1.5 ui-monospace,SFMono-Regular,monospace;letter-spacing:.18em;margin-bottom:14px}
 .capture-editorial main :is(.lp-section p,.lp-section__lead,.article-body p,.article-body li){font-size:17px;line-height:1.95;color:#c4c4d1;overflow-wrap:anywhere}
 .capture-editorial main :is(.lp-section p,.article-body p){margin:16px 0}
-.capture-editorial main :is(.lp-section strong,.article-body strong){color:#efe9f8}
-.capture-editorial .ce-table-scroll{max-width:100%;overflow-x:auto;border:1px solid #493757;border-radius:14px;margin:24px 0;overscroll-behavior-x:contain}
-.capture-editorial .ce-table-scroll table{display:table;overflow:visible;margin:0!important;width:100%;min-width:560px;border-collapse:collapse;font-size:14px;line-height:1.8;background:#100e17}
-.capture-editorial .ce-table-scroll thead{display:table-header-group;position:static;width:auto;height:auto;margin:0;padding:0;overflow:visible;clip:auto;clip-path:none;white-space:normal}
-.capture-editorial .ce-table-scroll tbody{display:table-row-group}
-.capture-editorial .ce-table-scroll tr{display:table-row}
-.capture-editorial .ce-table-scroll :is(th,td){display:table-cell}
-.capture-editorial .ce-table-scroll td::before{display:none}
-.capture-editorial .ce-table-scroll :is(th,td){padding:15px 18px;text-align:left;border-color:#382c45;color:#cec5dc;vertical-align:top}
-.capture-editorial .ce-table-scroll th{background:#241830;color:#ede0fc;font-weight:600}
-.capture-editorial .ce-table-scroll tr:nth-child(even) td{background:#ffffff03}
 .capture-editorial main :is(img,video,svg){max-width:100%}
 @media(max-width:800px){.capture-editorial main>.container{padding:0 20px}
 .capture-editorial main .lp-hero,.capture-editorial main .ce-hero{grid-template-columns:1fr;gap:28px;padding:40px 0 32px}
@@ -519,7 +184,7 @@ body.capture-editorial::after,body.capture-home::after{opacity:.45}
 @media(max-width:800px){.capture-editorial main :is(.lp-hero__sub,.ce-hero-sub){font-size:16px;line-height:1.85}
 }
 </style>
-<script type="text/plain" data-critical-css-late-href="/assets/css/capture-editorial.css?v=c5d88c68f2"></script><noscript><link rel="stylesheet" href="/assets/css/capture-editorial.css?v=c5d88c68f2"></noscript>
+<link rel="stylesheet" href="/assets/css/capture-editorial.css?v=c5d88c68f2" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/capture-editorial.css?v=c5d88c68f2"></noscript>
 <style data-critical-css="capture-content.css">
 .capture-full {
   --reading-ink:#e9e9f1; --reading-muted:#b5b5c7; --reading-accent:#c4b5fd;
@@ -544,19 +209,13 @@ body.capture-editorial::after,body.capture-home::after{opacity:.45}
 }
 .capture-full .ce-chapter__body { min-width:0; }
 .capture-full .ce-chapter__body>:first-child { margin-top:0!important; }
-.capture-full .ce-chapter__body>:last-child { margin-bottom:0!important; }
 .capture-editorial.capture-full main .ce-chapter--wide { grid-template-columns:minmax(0,1fr);gap:36px; }
 .capture-full .ce-chapter--wide .ce-chapter__head { max-width:820px; }
 .capture-editorial.capture-full main :is(.ce-chapter__body p,.ce-chapter__body li,.ce-lede) { font-size:17px;line-height:1.95;color:var(--reading-muted); }
 .capture-full .ce-chapter__body>p { max-width:780px; }
 .capture-full .ce-chapter__body a:not(.app-store-badge) { color:var(--reading-accent);text-decoration:underline;text-underline-offset:.25em; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) { max-width:100%;border:1px solid var(--reading-line);border-radius:16px;overflow:auto;margin:28px 0;background:var(--reading-panel);overscroll-behavior-x:contain; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) table { min-width:680px;width:100%;border-collapse:separate;border-spacing:0;display:table;font-size:15px;line-height:1.8;background:var(--reading-panel);margin:0!important; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) :is(th,td) { padding:20px 24px;vertical-align:top;text-align:left;border:0;border-bottom:1px solid var(--reading-line);color:var(--reading-muted);background:transparent; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) th { background:#191520;color:#f1eaff;font-weight:650; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) :is(thead tr:first-child,tr:first-child) th { font-size:13px;color:var(--reading-accent);letter-spacing:.02em; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) tr:last-child :is(th,td) { border-bottom:0; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) tr:nth-child(even) td { background:rgba(255,255,255,.015); }
+.capture-full main .cta-qr { margin:24px 0 0;justify-content:flex-start;text-align:left; }
+.capture-full main .cta-qr small { color:var(--reading-muted);font-size:12px; }
 @media(max-width:1099px){.capture-editorial.capture-full main .ce-chapter { grid-template-columns:minmax(0,1fr);gap:28px; }
 .capture-full .ce-chapter__head { max-width:780px; }
 }
@@ -564,8 +223,6 @@ body.capture-editorial::after,body.capture-home::after{opacity:.45}
 .capture-editorial.capture-full main .ce-chapter__head h2 { font-size:28px;line-height:1.45; }
 .capture-full main .ce-chapter__head h2[data-ce-number]::before { margin-bottom:18px;padding-bottom:12px;font-size:12px; }
 .capture-editorial.capture-full main :is(.ce-chapter__body p,.ce-chapter__body li) { font-size:16px;line-height:1.95; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) :is(th,td) { padding:16px 18px; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) :is(th,td):first-child { position:sticky;left:0;z-index:1;background:#17141f;box-shadow:1px 0 0 #ffffff24; }
 }
 @media(prefers-reduced-motion:reduce){.capture-full main * { scroll-behavior:auto!important; }
 }
@@ -574,14 +231,10 @@ body.capture-full::before,body.capture-full::after { display:none!important; }
 .capture-full main,.capture-full main * { color:#111!important;-webkit-text-fill-color:currentColor!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;border-color:#aaa!important; }
 .capture-full .ce-chapter__head { position:static!important; }
 .capture-full main :is(.ce-chapter,.ce-spotlight-panel) { display:block!important; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll,.ce-screen-gallery) { overflow:visible!important; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) table { min-width:0!important;width:100%!important;table-layout:fixed!important;font-size:10pt!important; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) :is(th,td):first-child { position:static!important; }
-.capture-full main :is(.ce-table-scroll,.pricing-scroll) :is(th,td) { padding:8px 10px!important;overflow-wrap:anywhere!important;white-space:normal!important; }
 }
 }
 </style>
-<script type="text/plain" data-critical-css-late-href="/assets/css/capture-content.css?v=308eef75be"></script><noscript><link rel="stylesheet" href="/assets/css/capture-content.css?v=308eef75be"></noscript>
+<link rel="stylesheet" href="/assets/css/capture-content.css?v=308eef75be" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/capture-content.css?v=308eef75be"></noscript>
 <style data-critical-css="site-design.css">
 body.site-designed {
   --accent:#c4b5fd;--accent-bright:#ddd0ff;--accent-glow:rgba(167,139,250,.12);
@@ -603,7 +256,6 @@ body.site-designed {
 .site-reading main { padding:0 0 64px;max-width:none; }
 .site-reading main>.container,.site-reading main>article.container { width:100%;max-width:1200px!important;padding:0 40px;margin:0 auto; }
 .site-reading main p,.site-reading main li { font-size:17px;line-height:1.95;color:var(--reading-muted);overflow-wrap:anywhere; }
-.site-reading main strong { color:var(--reading-ink); }
 .site-reading main a { color:var(--reading-accent); }
 .site-reading main :is(h1,h2,h3) { color:#f8f5fd;-webkit-text-fill-color:currentColor;letter-spacing:-.03em; }
 .site-reading main h2 { font-size:clamp(27px,2.8vw,36px);line-height:1.5; }
@@ -612,9 +264,13 @@ body.site-designed {
 .site-reading main :is(.sd-hero h1,.sd-title) { font-size:clamp(34px,4vw,58px);font-weight:850;line-height:1.28;letter-spacing:-.04em;max-width:100%;margin:0 0 28px;text-align:start;background:none; }
 .site-reading main .lp-hero__label { display:inline-flex;max-width:100%;padding:7px 12px;margin:0 0 24px;border:1px solid #a78bfa40;border-radius:100px;background:#a78bfa0a;color:#d0baf2;font-size:12px;line-height:1.6;letter-spacing:.06em; }
 .site-reading main .lp-hero__sub { max-width:48em;margin:0 0 24px;font-size:17px;line-height:1.95;color:var(--reading-muted);text-align:start; }
+.site-reading main .article-meta { font-size:12px!important;color:var(--text-muted)!important;line-height:1.9;margin:24px 0!important; }
+.site-reading main .article-meta a { text-decoration:underline!important; }
 .site-reading main .sd-hero-index { min-width:0;border-top:1px solid #a78bfa75;padding:0 0 8px;align-self:center; }
 .site-reading main .sd-hero-index>p { font-size:11px;letter-spacing:.12em;color:#c5b2de;margin:22px 0 8px; }
 .site-reading main .sd-hero-index a { display:grid;grid-template-columns:24px minmax(0,1fr) 16px;align-items:start;gap:16px;padding:23px 0;border-bottom:1px solid var(--reading-line);color:#eee7f7;text-decoration:none;font-size:16px;font-weight:550;line-height:1.8; }
+.site-reading main .sd-hero-index a>span:first-child { font:12px/2.4 ui-monospace,SFMono-Regular,monospace;color:#bea4df; }
+.site-reading main .sd-hero-index a>span:last-child { color:#bea4df; }
 .site-reading main .sd-hero-index a:hover { color:#d5baff; }
 .site-reading main .ce-chapter { gap:64px;padding:64px 0!important;margin:0!important; }
 .site-reading main .ce-chapter__head h2 { text-align:start;font-weight:800; }
@@ -658,97 +314,26 @@ body.site-designed {
 }
 body.site-designed { --bg:#08070c;--panel:#100f17;--muted:#b7adbf; }
 </style>
-<script type="text/plain" data-critical-css-late-href="/assets/css/site-design.css?v=84e8e2a31b"></script><noscript><link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b"></noscript>
-<style data-critical-css="capture-eighth.css">
-body.capture-eighth { --ce8-line:#ffffff26;--ce8-soft:#bcb5cb;--ce8-accent:#d4bbfc; }
-body.capture-eighth.capture-full main .sd-hero { gap:48px;align-items:center;padding-block:56px 48px; }
-body.capture-eighth.capture-full main .sd-hero h1 { font-size:clamp(34px,3.7vw,56px);line-height:1.4;letter-spacing:-.045em;text-wrap:balance; }
-body.capture-eighth.capture-full main .sd-hero :is(.lp-hero__sub,.intro) { font-size:17px;line-height:1.95;max-width:36em; }
-body.capture-eighth.capture-full main .sd-hero .lp-hero__label { border:0;border-radius:0;background:none;padding:0;color:var(--ce8-accent);font-size:13px;letter-spacing:.08em; }
-body.capture-eighth.capture-full main .ce8-hero-media { grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); }
-body.capture-eighth.capture-full main .ce8-preview { margin:0;min-width:0;padding:10px;border:1px solid #a78bfa40;border-radius:18px;background:linear-gradient(145deg,#252130,#0d0d13);box-shadow:0 32px 80px #0007; }
-body.capture-eighth.capture-full main .ce8-preview-bar { display:flex;gap:5px;align-items:center;height:22px;padding:0 4px 10px; }
-body.capture-eighth.capture-full main .ce8-preview-bar i { width:5px;height:5px;border-radius:50%;background:#a397b5; }
-body.capture-eighth.capture-full main .ce8-preview img { display:block;width:100%;height:auto;max-height:none;aspect-ratio:4/3;object-fit:contain;border:0;border-radius:8px;background:#17151c;margin:0; }
-body.capture-eighth.capture-full main .ce8-hero-media .sd-hero-index { grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;align-self:stretch;margin-top:12px;padding:22px 0 0;border-top:1px solid var(--ce8-line); }
-body.capture-eighth.capture-full main .ce8-hero-media .sd-hero-index>p { grid-column:1/-1;margin:0 0 12px; }
-body.capture-eighth.capture-full main .sd-hero-index>a { gap:16px;padding:20px 0;border-bottom:1px solid var(--ce8-line);font-size:15px;line-height:1.75; }
-body.capture-eighth.capture-full main .sd-hero-index>a:hover { color:#fff;border-bottom-color:#c5a4f4; }
-body.capture-eighth.capture-full main .ce-chapter { grid-template-columns:minmax(0,.32fr) minmax(0,1fr);gap:56px;padding-block:64px; }
-body.capture-eighth.capture-full main .ce-chapter__head { position:sticky;top:124px;align-self:start; }
-body.capture-eighth.capture-full main .ce-chapter__head h2 { font-size:24px;line-height:1.65;text-wrap:balance; }
-body.capture-eighth.capture-full main .ce-chapter__body { min-width:0; }
-body.capture-eighth.capture-full main :is(.capture-note,.template-note,.source-note,.scope-note,.guide-note,.tip-box) { margin:28px 0;padding:22px 26px;border:1px solid #bfa1e333;border-inline-start:3px solid #a88ac8;border-radius:0 12px 12px 0;background:#15111e;color:#ccc1d8;font-size:15px;line-height:1.95; }
-body.capture-eighth.capture-full main :is(a,button,summary,pre):focus-visible { outline:3px solid #e9ccff;outline-offset:5px; }
-body.capture-eighth.capture-full main .ce-table-scroll { border-color:#ffffff30;border-radius:14px; }
-body.capture-eighth.capture-full main .ce-table-scroll :is(th,td) { padding:20px 22px;font-size:15px;line-height:1.85; }
-body.capture-eighth.capture-full main .ce-table-scroll th { color:#e7d7fa;background:#19121f; }
-@media(min-width:1400px){body.capture-eighth.capture-full main :is(.container,.community-body) { max-width:1280px; }
-}
-@media(max-width:1000px){body.capture-eighth.capture-full main .ce-chapter { grid-template-columns:minmax(0,1fr);gap:24px; }
-body.capture-eighth.capture-full main .ce-chapter__head { position:static; }
-body.capture-eighth.capture-full main .ce-chapter__head h2 { max-width:32em; }
-body.capture-eighth.capture-full main .sd-hero { gap:32px; }
-}
-@media(max-width:767px){body.capture-eighth.capture-full main .sd-hero { grid-template-columns:minmax(0,1fr);padding-block:24px 40px;gap:28px; }
-body.capture-eighth.capture-full main .sd-hero h1 { font-size:34px;line-height:1.45;letter-spacing:-.04em; }
-body.capture-eighth.capture-full main .sd-hero :is(.lp-hero__sub,.intro) { font-size:16px;line-height:1.9; }
-body.capture-eighth.capture-full main .ce8-hero-media .sd-hero-index { grid-template-columns:minmax(0,1fr);margin:0;padding-top:20px; }
-body.capture-eighth.capture-full main .sd-hero-index>a { padding:15px 0; }
-body.capture-eighth.capture-full main .ce8-preview { padding:8px;border-radius:14px; }
-body.capture-eighth.capture-full main .ce8-preview img { aspect-ratio:auto;aspect-ratio:revert-layer; }
-body.capture-eighth.capture-full main .ce-chapter { padding-block:40px;gap:24px; }
-body.capture-eighth.capture-full main .ce-chapter__head h2 { font-size:25px;line-height:1.65; }
-body.capture-eighth.capture-full main :is(.capture-note,.template-note,.source-note,.scope-note,.guide-note,.tip-box,.capture-toc,.template-toc,.toc,.community-toc) { padding:20px; }
-body.capture-eighth.capture-full main .ce-table-scroll :is(th,td) { padding:16px;font-size:14px; }
-}
-@media(prefers-reduced-motion:reduce){body.capture-eighth.capture-full main * { scroll-behavior:auto;transition:none!important; }
-}
-@media print{body.capture-eighth.capture-full main .ce8-preview { display:none; }
-body.capture-eighth.capture-full main .ce-chapter__head { position:static; }
-}
-body.capture-eighth.capture-full main .ce-chapter--wide { grid-template-columns:minmax(0,1fr); }
-body.capture-eighth.capture-full main .ce-chapter--wide .ce-chapter__head { position:static; }
-@media print{body.capture-eighth { --ce8-accent:#333;--ce8-soft:#333;--ce8-line:#999; }
-}
+<link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b"></noscript>
+
+  <style>
+.guide-crumb{font-size:.85rem;margin:0 0 .75rem}
+.guide-answer{border-left:3px solid var(--reading-accent,#d8c7ff);padding:1.1rem 1.25rem;margin:0 0 2rem;background:rgba(216,199,255,.06);border-radius:0 12px 12px 0}
+.guide-answer>:first-child{margin-top:0}.guide-answer>:last-child{margin-bottom:0}
+.site-reading main .guide-shot{margin:1.5rem 0;max-width:720px}.guide-shot img{width:100%;height:auto;border-radius:12px;border:1px solid rgba(255,255,255,.14);display:block}
+.guide-shot figcaption{font-size:.85rem;line-height:1.7;margin-top:.6rem;opacity:.82}
+.site-reading main figure:is(.guide-code,.guide-shot){background:none}
+.guide-code{position:relative;margin:1.25rem 0}.guide-code pre{margin:0;padding:1.1rem 1.1rem;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:#0d0c12;overflow:auto}
+.guide-code figcaption{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.85rem;margin-bottom:.5rem}
+.guide-copy{min-height:44px;min-width:88px;padding:0 1rem;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:inherit;font:inherit;font-size:.85rem;cursor:pointer}
+.guide-copy:focus-visible{outline:2px solid #d8c7ff;outline-offset:3px}
+.guide-note{font-size:.9rem;line-height:1.8;opacity:.86}
+.site-reading main .sd-table table:not(:has(tr>:nth-child(3))){min-width:0}
+@media(max-width:640px){.site-reading main .sd-table table:has(tr>:nth-child(3)):not(:has(tr>:nth-child(4))){min-width:0;table-layout:fixed;font-size:14px;line-height:1.65}.site-reading main .sd-table table:has(tr>:nth-child(3)):not(:has(tr>:nth-child(4))) :is(th,td){padding:12px 10px;overflow-wrap:anywhere}.site-reading main .sd-table table:has(tr>:nth-child(3)):not(:has(tr>:nth-child(4))) tr>:first-child{width:100px;padding-inline:8px;font-size:13.5px;hyphens:auto}}
+.site-reading main .cta-box__title:lang(ja){word-break:auto-phrase}
+.site-reading main :is(h1,h2,h3){word-break:auto-phrase}
+.cta-qr{display:none}@media(min-width:900px){.cta-qr{display:flex;flex-direction:column;align-items:center}}
 </style>
-<script type="text/plain" data-critical-css-late-href="/assets/css/capture-eighth.css?v=45b683540d"></script><noscript><link rel="stylesheet" href="/assets/css/capture-eighth.css?v=45b683540d"></noscript>
-<style data-critical-css="capture-ninth.css">
-body.capture-ninth { --bg:#07070b;--panel:#121018;--border:#ffffff26;--muted:#bcb5cb;--accent:#d4bbfc; }
-body.capture-ninth.capture-full main :is(.sd-hero,.hero) { max-width:none;margin-block:0!important;padding-block:52px 48px!important;text-align:start;background:none;border:0; }
-body.capture-ninth.capture-full main .sd-hero h1 { max-width:none;padding:0;border:0;font-size:clamp(30px,3.2vw,48px); }
-body.capture-ninth.capture-full main .sd-hero :is(.lead,.lp-hero__sub) { margin-inline:0;text-align:start; }
-body.capture-ninth.capture-full main .sd-hero :is(.eyebrow,.lp-hero__label) { display:block;margin-bottom:24px;color:#d4bbfc; }
-body.capture-ninth.capture-full main .sd-hero-copy>p:not(.lead,.lp-hero__sub,.eyebrow,.quickadd-crumb) { font-size:13px;line-height:1.9;color:#bcb5cb; }
-body.capture-ninth.capture-full main .sd-hero-index { counter-reset:none; }
-body.capture-ninth.capture-full main .sd-hero-index>a { grid-template-columns:24px minmax(0,1fr) 20px; }
-body.capture-ninth.capture-full main .sd-hero-index>a.ce9-index-link::before { content:attr(data-ce-link) / "";color:#d4bbfc;font:500 13px/1.8 ui-monospace,monospace; }
-body.capture-ninth.capture-full main .sd-hero-index>a.ce9-index-link::after { content:'↗' / "";color:#d4bbfc;font-size:16px; }
-body.capture-ninth.capture-full main .ce8-preview img { aspect-ratio:auto;aspect-ratio:revert-layer;max-height:480px; }
-body.capture-ninth.capture-full main .ce-chapter { margin:0; }
-body.capture-ninth.capture-full main .ce-chapter__head h2 { border:0;padding:0;margin:0; }
-body.capture-ninth.capture-full main .ce-chapter__body { overflow-wrap:anywhere; }
-body.capture-ninth.capture-full main .ce-chapter__body>p { max-width:48em; }
-body.capture-ninth.capture-full main :is(.scope,.note,.source-note,.scope-note,.tip-box) { margin-block:28px;padding:24px 28px;border:1px solid #bfa1e333;border-inline-start:3px solid #a88ac8;border-radius:0 12px 12px 0;background:#15111e;color:#d2c7de;font-size:15px;line-height:1.9; }
-body.capture-ninth.capture-full main .plugin-answer { padding:28px 32px;border:1px solid #b398d14d;border-radius:16px;background:#16111e; }
-body.capture-ninth.capture-full main .toc-links { display:flex;flex-wrap:wrap;gap:12px 24px;padding-block:20px;border-block:1px solid #ffffff26; }
-body.capture-ninth.capture-full main .ce-table-scroll { margin-block:28px;background:#0d0b12; }
-body.capture-ninth.capture-full main .ce-table-scroll table { margin:0;min-width:640px; }
-body.capture-ninth.capture-full main .ce-table-scroll :is(th,td) { text-align:start;border-color:#ffffff24; }
-body.capture-ninth.capture-full main .ce-table-scroll tbody tr:last-child td { border-bottom:0; }
-body.capture-ninth.capture-full main .ce8-preview { pointer-events:none; }
-@media(max-width:767px){body.capture-ninth.capture-full main :is(.sd-hero,.hero) { padding-block:24px 36px!important; }
-body.capture-ninth.capture-full main :is(.scope,.note,.source-note,.scope-note,.tip-box,.plugin-answer,.source-excerpt) { padding:20px; }
-}
-@media print{body.capture-ninth.capture-full main :is(.scope,.note,.source-note,.source-excerpt,.version-list,.plugin-answer,.proof-card,.role-nav a,.route,.next,.tag,.gap) { background:#fff!important;color:#111!important;border-color:#888!important;box-shadow:none; }
-body.capture-ninth.capture-full main :is(.scope,.note,.source-note,.source-excerpt,.version-list,.plugin-answer,.proof-card,.role-nav a,.route,.next,.tag,.gap) * { background:transparent!important;color:#111!important; }
-body.capture-ninth.capture-full main .ce-table-scroll { overflow:visible;border:0; }
-body.capture-ninth.capture-full main .ce-table-scroll table { min-width:0; }
-body.capture-ninth.capture-full main .ce-table-scroll :is(th,td,code) { color:#111!important;background:#fff!important; }
-body.capture-ninth.capture-full main .ce-table-scroll td::before { color:#111!important;-webkit-text-fill-color:#111!important; }
-}
-</style>
-<script type="text/plain" data-critical-css-late-href="/assets/css/capture-ninth.css?v=6013ab9c18"></script><noscript><link rel="stylesheet" href="/assets/css/capture-ninth.css?v=6013ab9c18"></noscript>
 <!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
 <style data-critical-css="site-chrome.css">
 body [data-site-header][data-site-header],body [data-site-footer][data-site-footer]{--sc-ink:#f3f0f8;--sc-muted:#b7b1c7;--sc-accent:#d1b8ff;--sc-line:#ffffff21;box-sizing:border-box!important;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif!important;color:var(--sc-ink)!important;font-feature-settings:"palt" 0!important;line-height:1.6!important;text-align:start!important}
@@ -851,18 +436,17 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
   font-family:var(--site-script-font)!important;
 }
 </style>
-<script type="text/plain" data-critical-css-late-href="/assets/css/site-chrome.css?v=1b96511de3"></script><noscript><link rel="stylesheet" href="/assets/css/site-chrome.css?v=1b96511de3"></noscript>
+<link rel="stylesheet" href="/assets/css/site-chrome.css?v=1b96511de3" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/site-chrome.css?v=1b96511de3"></noscript>
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
 <script data-critical-css-fragment>(function(){var h=location.hash,m=0;if(!h)return;function u(){m=1}["wheel","touchstart","keydown","mousedown"].forEach(function(e){addEventListener(e,u,{once:true,passive:true})});addEventListener("load",function(){var t;try{t=document.getElementById(decodeURIComponent(h.slice(1)))}catch(e){}if(t&&!m&&location.hash===h)t.scrollIntoView({behavior:"instant"})})})()</script>
 <style data-critical-css-defer>@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 600px){@media screen{html:not(.cv-off) main .lp-section~.lp-section~.lp-section:not(:focus-within),html:not(.cv-off) .capture-editorial.capture-full main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) .sm-article main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) main .lpr>section~section~section:not(:focus-within){content-visibility:auto;contain-intrinsic-block-size:auto 600px}html:not(.cv-off) main .lpr>section~section~section:not(:focus-within):has(details){content-visibility:visible}.sm-article main .ce-chapter~.ce-chapter~.ce-chapter>.ce-chapter__body>:last-child{margin-bottom:0}}}</style>
 <script data-critical-css-defer>(function(){var d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];function off(){d.classList.add("cv-off");void d.offsetHeight}if(location.hash||(n&&n.type!=="navigate"))d.classList.add("cv-off");addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href*='#']");if(a&&a.hash&&a.pathname===location.pathname)off()},true);addEventListener("hashchange",off)})()</script>
-<style data-install-path="nav">@media screen{body nav[data-site-header][data-site-header] a.global-nav__cta{display:inline-flex!important;flex-direction:column!important;flex-shrink:0!important;gap:2px!important;min-height:46px!important;padding:6px 16px!important;border:0!important;border-radius:14px!important;background:#deceff!important;color:#221436!important;font-size:13px!important;line-height:1.25!important;}body nav[data-site-header][data-site-header] a.global-nav__cta::before{content:"App Store ↗"!important;display:block!important;direction:ltr;font-size:12px!important;font-weight:600!important;line-height:1.2!important;color:#523c73!important;letter-spacing:.02em!important;}body nav[data-site-header][data-site-header] a[data-install-link="guide"]::before{content:"iPhone"!important}body nav[data-site-header][data-site-header] .site-brand{min-height:44px!important}body nav[data-site-header][data-site-header] a.global-nav__cta:is(:hover,:focus-visible){background:#f1eaff!important;text-decoration:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta:active{background:#c6adff!important}}@media screen and (max-width:767px){body nav[data-site-header][data-site-header]>.global-nav__inner{min-height:64px!important;padding:11px 14px!important;gap:8px!important}body nav[data-site-header][data-site-header] .site-brand{margin-inline-end:auto!important;gap:8px!important}body nav[data-site-header][data-site-header] .global-nav__actions{gap:8px!important}body nav[data-site-header][data-site-header] .site-languages>summary{min-width:44px!important;min-height:44px!important;gap:3px!important;padding:8px 4px!important}body nav[data-site-header][data-site-header] .site-languages>summary>svg:first-child{display:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta{padding-inline:11px!important;min-width:86px!important}}@media screen and (max-width:399px){body nav[data-site-header][data-site-header]>.global-nav__inner{padding-inline:clamp(9px,calc(10vw - 23px),14px)!important;gap:5px!important}body nav[data-site-header][data-site-header] .global-nav__actions{gap:5px!important}body nav[data-site-header][data-site-header] .site-brand strong{font-size:13px!important}body nav[data-site-header][data-site-header] a.global-nav__cta{padding-inline:7px!important;min-width:90px!important}body nav[data-site-header][data-site-header] a.global-nav__cta::before{font-size:11px!important}}@media screen and (max-width:359px){body nav[data-site-header][data-site-header] .site-brand img{display:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta{font-size:12px!important}}@media screen{main aside[data-install-path="next"]{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;max-width:760px;width:calc(100% - 32px);margin:40px auto;padding:clamp(18px,4vw,30px);text-align:start;background:#1b1528;color:#faf6ff;border:1px solid #524163;border-radius:20px;line-height:1.55;}main aside[data-install-path="next"]>div{flex:1 1 310px;min-width:0}main aside[data-install-path="next"] strong{display:block;font-size:17px;font-weight:650;color:#faf6ff;text-wrap:pretty}main aside[data-install-path="next"] small{display:block;font-size:14px;margin-top:6px;color:#d2c6e6}main aside[data-install-path="next"] a[data-install-link]{display:inline-flex;align-items:center;justify-content:center;min-height:48px;box-sizing:border-box;padding:10px 19px;gap:10px;background:#deceff;color:#221436!important;border-radius:14px;font-size:14px;font-weight:700;text-decoration:none;}main aside[data-install-path="next"] a::after{content:"→"}html[dir="rtl"] main aside[data-install-path="next"] a::after{content:"←"}main aside[data-install-path="next"] a:is(:hover,:focus-visible){background:#f1eaff;outline:2px solid #deceff;outline-offset:4px}}@media screen and (max-width:540px){main aside[data-install-path="next"] a{width:100%}}@media print{aside[data-install-path="next"]{display:none}}</style>
+<style data-install-path="nav">@media screen{body nav[data-site-header][data-site-header] a.global-nav__cta{display:inline-flex!important;flex-direction:column!important;flex-shrink:0!important;gap:2px!important;min-height:46px!important;padding:6px 16px!important;border:0!important;border-radius:14px!important;background:#deceff!important;color:#221436!important;font-size:13px!important;line-height:1.25!important;}body nav[data-site-header][data-site-header] a.global-nav__cta::before{content:"App Store ↗"!important;display:block!important;direction:ltr;font-size:12px!important;font-weight:600!important;line-height:1.2!important;color:#523c73!important;letter-spacing:.02em!important;}body nav[data-site-header][data-site-header] a[data-install-link="guide"]::before{content:"iPhone"!important}body nav[data-site-header][data-site-header] .site-brand{min-height:44px!important}body nav[data-site-header][data-site-header] a.global-nav__cta:is(:hover,:focus-visible){background:#f1eaff!important;text-decoration:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta:active{background:#c6adff!important}}@media screen and (max-width:767px){body nav[data-site-header][data-site-header]>.global-nav__inner{min-height:64px!important;padding:11px 14px!important;gap:8px!important}body nav[data-site-header][data-site-header] .site-brand{margin-inline-end:auto!important;gap:8px!important}body nav[data-site-header][data-site-header] .global-nav__actions{gap:8px!important}body nav[data-site-header][data-site-header] .site-languages>summary{min-width:44px!important;min-height:44px!important;gap:3px!important;padding:8px 4px!important}body nav[data-site-header][data-site-header] .site-languages>summary>svg:first-child{display:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta{padding-inline:11px!important;min-width:86px!important}}@media screen and (max-width:399px){body nav[data-site-header][data-site-header]>.global-nav__inner{padding-inline:clamp(9px,calc(10vw - 23px),14px)!important;gap:5px!important}body nav[data-site-header][data-site-header] .global-nav__actions{gap:5px!important}body nav[data-site-header][data-site-header] .site-brand strong{font-size:13px!important}body nav[data-site-header][data-site-header] a.global-nav__cta{padding-inline:7px!important;min-width:90px!important}body nav[data-site-header][data-site-header] a.global-nav__cta::before{font-size:11px!important}}@media screen and (max-width:359px){body nav[data-site-header][data-site-header] .site-brand img{display:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta{font-size:12px!important}}</style>
 <link data-note-flight="1" rel="stylesheet" href="/assets/css/note-flight.css?v=4a1e251e16" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/note-flight.css?v=4a1e251e16"></noscript>
 <script defer src="/js/note-flight.js?v=6038aee134"></script>
 </head>
-<body class="site-designed capture-editorial capture-full site-reading capture-eighth capture-ninth" data-design-family="reading">
-  <!-- Global Navigation -->
-  <nav aria-label="主导航" class="global-nav" data-site-header="">
+<body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
+<nav aria-label="主导航" class="global-nav" data-site-header="">
 <div class="global-nav__inner">
 <a class="global-nav__logo site-brand" href="/zh/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>Obsidian 集成</small><strong>Simple Memo</strong></span></a>
 <!-- site-chrome:quick --><div class="site-quick-links"><a href="/zh/guides/">使用指南</a><a href="/zh/use-cases/">使用场景</a><a href="/zh/vs/">对比</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks">
@@ -883,119 +467,73 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 </div>
 </div>
 </nav>
-
-<main class="page-content"><article class="container"><header class="lp-hero sd-hero ce8-hero-media"><div class="sd-hero-copy"><p class="lp-hero__label">Obsidian · 日次和周次的笔记</p><h1 class="lp-hero__title">强化每日笔记的插件 — Calendar/Periodic Notes</h1>
+<main class="page-content" id="main-content"><article class="container" style="max-width:880px">
+<header class="lp-hero sd-hero"><div class="sd-hero-copy"><p class="guide-crumb"><a href="/zh/obsidian/">Obsidian</a></p><span class="lp-hero__label">显示日历</span><h1 class="lp-hero__title">在 Obsidian 里显示日历<br>按每日笔记、节假日、截止日期来选</h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">本页面由日语原文机器翻译而成。 <a href="/obsidian/daily-note-plugins/" hreflang="ja">阅读日语原文</a></p>
-<p class="lp-hero__sub">根据日期和周号，准备打开想回顾的笔记本的入口。 Calendar和Periodic Notes组合，创建、保存日志和周刊，在同一应用程序内再次打开的实例。</p><p>验证日期：2026年9月30日（UTC） · Linux版 Obsidian 1.13.7</p></div><div aria-hidden="true" class="ce8-preview"><div class="ce8-preview-bar"><i></i><i></i><i></i></div><picture><source type="image/webp" srcset="/assets/img/obsidian-daily-note-plugins/daily-0ba81318e111.webp"><img alt="" decoding="async" fetchpriority="high" height="1000" loading="eager" src="/assets/img/obsidian-daily-note-plugins/daily.png" width="1720"/></picture><script data-critical-css-late>(function(){var d=document,g=0;function go(){if(g)return;g=1;d.querySelectorAll("script[data-critical-css-late-href]").forEach(function(s){var l=d.createElement("link");l.rel="stylesheet";l.media="print";l.onload=function(){l.media="all"};l.href=s.getAttribute("data-critical-css-late-href");s.parentNode.insertBefore(l,s)})}var p=d.currentScript&&d.currentScript.previousElementSibling,i=p&&(p.tagName=="IMG"?p:p.querySelector("img"));if(i&&!i.complete){i.addEventListener("load",go);i.addEventListener("error",go);setTimeout(go,2500)}else go()})()</script></div><nav aria-label="本页内容" class="sd-hero-index"><p>本页内容</p><a class="ce9-index-link" data-ce-link="01" href="#reading-01">把两个角色分开的话，容易设置</a><a class="ce9-index-link" data-ce-link="02" href="#reading-02">准备验证版，并生效</a><a class="ce9-index-link" data-ce-link="03" href="#reading-03">先整理日志和周刊的保存地址</a></nav></header>
-<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="choose"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="01" id="reading-01">把两个角色分开的话，容易设置</h2></div><div class="ce-chapter__body"><p class="plugin-answer"><strong>Calendar是“什么时候打开笔记本”的入口，Periodic Notes是“去哪里，用什么名字和正文制作”的设定。 </strong>这次制作了日次的2026-09-30和周次的2026-W40，在模板的正文中添加了作者的确认文并保存了。</p><p>Obsidian标准的Daily notes和从iPhone到日志的备忘录的路线在<a href="/zh/obsidian/daily-note/">每日笔记的父报道</a>中处理。 这篇报道将缩小到桌面的日历操作和每日、每周的设置。</p>
-<div aria-label="可以横向滚动的表格" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="plugin-table"><thead><tr><th>功能</th><th>角色</th><th>通过这个例子确认的范围</th></tr></thead><tbody>
-<tr><th scope="row">核心每日笔记</th><td data-label="角色">Obsidian标准的每日笔记功能。</td><td data-label="确认的范围">用实际GUI激活。 与只使用标准功能的每日制作分开，结合了以下两个。</td></tr>
-<tr><th scope="row">日历1.5.10</th><td data-label="角色">从日期和周号进入笔记本的侧边栏。</td><td data-label="确认的范围">日期30，周号40，制作确认，上月和当月的移动。</td></tr>
-<tr><th scope="row">期票0.0.17</th><td data-label="角色">Daily/Weekly的保存地址、格式、模板。</td><td data-label="确认的范围">日志和周刊的设置，实际的制作正文，保存，在同一应用程序内重新打开。</td></tr></tbody></table></div>
-<p class="scope-note">这里使用的版本是从官方的非beta标签中选择的Calendar 1.5.10和Periodic Notes 0.0.17。 不是保证最新、现在的推荐版或其他版本会有相同结果的记录。 操作的UI版本也在下面的原画面上确认。</p>
-<nav aria-label="这篇报道的目录" class="toc-links"><a href="#setup">版本和激活</a><a href="#settings">设定值</a><a href="#daily">制作日记</a><a href="#weekly">制作周刊</a><a href="#faq">绊倒和FAQ</a><a href="#next">下一步</a></nav></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="setup"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="02" id="reading-02">准备验证版，并生效</h2></div><div class="ce-chapter__body"><p>在这个实例中，将官方发布的文件手动放置在隔离的作者Vault中，之后的激活和操作从GUI进行。 不是点击Community plugins的Browse → Install导入的验证。</p><ol class="steps-list"><li>在练习用的Vault上，准备空的<strong translate="no">日誌</strong>、<strong translate="no">週誌</strong>、<strong translate="no">テンプレート</strong>文件夹。 这个例子的输入使用的是下面的Markdown。</li><li><a href="https://github.com/liamcain/obsidian-calendar-plugin/releases/tag/1.5.10" rel="noopener" target="_blank">Calendar 1.5.10的官方发布</a>和<a href="https://github.com/liamcain/obsidian-periodic-notes/releases/tag/0.0.17" rel="noopener" target="_blank">Periodic Notes 0.0.17的官方发布</a>，可以确认这个例子中使用的文件。 手动配置的构成如下所示。</li><li>Settings → Core plugins打开Daily notes。 在这次的操作中，Command palette也确认了ON，Quick switcher也确认了ON的状态。</li><li>确认自己准备的Vault的Trust后，在Settings → Community plugins中打开Periodic Notes和Calendar。 下面的原始画面是这两个实际生效后的显示。</li><li>打开右侧侧边栏，选择<strong>Calendar的标签</strong>。 保留Backlinks等其他标签的话，看不到日期的画面。</li></ol>
-<pre class="capture-code" tabindex="0"><code>.obsidian/plugins/calendar/
-  manifest.json
-  main.js
-.obsidian/plugins/periodic-notes/
-  manifest.json
-  main.js
-  styles.css</code></pre><p>在Calendar的这次发布中，样式包含在main.js中，没有获取其他styles.css。 上面是实际放置的文件的构成。 插件本体不包含在本页面的分发ZIP中。</p><figure class="shot"><a aria-label="以原来的大小打开Calendar和Periodic Notes的实际版本显示和ON的设置画面" href="/assets/img/obsidian-daily-note-plugins/plugins.png" rel="noopener" target="_blank"><img alt="Calendar和Periodic Notes的实际版本显示和ON的设置画面" decoding="async" height="700" loading="lazy" src="/assets/img/obsidian-daily-note-plugins/plugins.png" width="900"/></a><figcaption>用新作者Vault激活的实画面。 观测了Calendar v1.5.10、Periodic Notes v0.0.17的显示和ON。 <a href="/assets/img/obsidian-daily-note-plugins/plugins.png" rel="noopener" target="_blank">打开原始图像</a></figcaption></figure></div></section>
-<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="settings"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="03" id="reading-03">先整理日志和周刊的保存地址</h2></div><div class="ce-chapter__body"><p>Settings → Periodic Notes打开Daily Notes和Weekly Notes，输入以下值。 文件夹和模板，提前准备Vault内。 这次的设置输入是核对实际GUI的显示和保存JSON。</p>
-<div aria-label="可以横向滚动的表格" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="plugin-table"><thead><tr><th>设置</th><th>每日笔记</th><th>每周笔记</th></tr></thead><tbody>
-<tr><th scope="row">格式</th><td data-label="每日笔记"><code>YYYY-MM-DD</code></td><td data-label="每周笔记"><code>gggg-[W]ww</code></td></tr>
-<tr><th scope="row">备注文件夹</th><td data-label="每日笔记"><code>日誌</code></td><td data-label="每周笔记"><code>週誌</code></td></tr>
-<tr><th scope="row">备注模板</th><td data-label="每日笔记"><code>テンプレート/日</code></td><td data-label="每周笔记"><code>テンプレート/週</code></td></tr></tbody></table></div>
-<p>Settings → Calendar中打开了<strong>Show week number</strong>和<strong>Confirm before creating new note</strong>。 这次一周的开始日期是Locale default（Sunday），应用程序的区域是en，环境的时区是UTC。 不是验证所有周边界和地点组合的结果。</p><figure class="shot"><a aria-label="Periodic Notes的实际GUI设置，以原来的大小打开Daily和Weekly的文件夹格式模板" href="/assets/img/obsidian-daily-note-plugins/settings.png" rel="noopener" target="_blank"><img alt="Periodic Notes的实际GUI设置，Daily和Weekly的文件夹格式模板" decoding="async" height="700" loading="lazy" src="/assets/img/obsidian-daily-note-plugins/settings.png" width="900"/></a><figcaption>打开日次、周次，从实际GUI输入固定值之前的独立尝试的原始画面。 将这个保存JSON作为相同的bytes移交给新的制作验证。 <a href="/assets/img/obsidian-daily-note-plugins/settings.png" rel="noopener" target="_blank">打开原始图像</a></figcaption></figure><details class="proof-details"><summary>Calendar的周号设置的原始画面</summary><figure class="shot"><a aria-label="打开Calendar的Show week number的实GUI以原来的大小打开" href="/assets/img/obsidian-daily-note-plugins/week-number.png" rel="noopener" target="_blank"><img alt="打开Calendar的Show week number的实GUI" decoding="async" height="700" loading="lazy" src="/assets/img/obsidian-daily-note-plugins/week-number.png" width="900"/></a><figcaption>用实GUI打开Show week number的原画面。 在制作尝试中也继承了同样的保存设置。 <a href="/assets/img/obsidian-daily-note-plugins/week-number.png" rel="noopener" target="_blank">打开原始图像</a></figcaption></figure></details></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="daily"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="04" id="reading-04">从日期30开始，制作日志重新打开</h2></div><div class="ce-chapter__body"><p>将每日输入保存到<strong>テンプレート/日.md</strong>。 这里使用的日期变量是Obsidian的原生格式。</p><div class="code-heading"><strong>每日模板的输入全文</strong><button class="copy-button" data-copy="daily-template" type="button">复制正文</button></div><pre class="capture-code" tabindex="0"><code data-code="daily-template"># {{date:YYYY-MM-DD}}
+<p class="lp-hero__sub">点日期打开每日笔记、查看日本节假日、把截止日期排进月历。按你想做的事，介绍要装的插件、设置方法，以及日历不显示时的解决办法。</p><p class="article-meta">撰写：<a href="/zh/about/">SimpleMemo Developer</a> · 发布：<time datetime="2026-10-01">2026年10月1日</time> · 更新：<time datetime="2026-12-23">2026年12月23日</time></p></div><nav class="sd-hero-index" aria-label="本页内容"><p>本页内容</p><a href="#reading-01"><span aria-hidden="true">01</span><span>按用途选日历插件</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>安装 Calendar，显示在右侧</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>日历不显示时</span><span aria-hidden="true">↗</span></a></nav></header>
+<div class="guide-answer" id="answer"><p>要在 Obsidian 里显示日历，需要安装第三方插件（社区插件）。内置功能目前还没有月历（截至 2026年12月）。想从日期打开每日笔记，就启用“Calendar”，打开右侧边栏，点边上的日历图标。</p><p>还想看日本节假日，就用“Japanese Holiday Calendar”。想把笔记的截止日期排进月历，就装“Calendar Bases”。</p></div>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="choose"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-01" data-ce-number="01">按用途选日历插件</h2></div><div class="ce-chapter__body"><p>用来打开每日笔记的日历和用来排列截止日期的日历是两种东西。先确定自己需要哪一种。</p><div class="sd-table" tabindex="0" role="region" aria-label="可左右滚动的表格"><table class="rt-table"><thead><tr><th scope="col">想做的事</th><th scope="col">要装的插件</th><th scope="col">最后更新／下载量</th></tr></thead><tbody><tr><th scope="row">点日期打开每日笔记</th><td data-label="要装的插件"><a href="https://community.obsidian.md/plugins/calendar" target="_blank" rel="noopener noreferrer">Calendar</a></td><td data-label="最后更新／下载量">2021年4月／约 337万 次</td></tr><tr><th scope="row">还要看日本节假日</th><td data-label="要装的插件"><a href="https://community.obsidian.md/plugins/japanese-holiday-calendar" target="_blank" rel="noopener noreferrer">Japanese Holiday Calendar</a></td><td data-label="最后更新／下载量">2026年9月／约 820 次</td></tr><tr><th scope="row">还要看六曜、吉日和年视图</th><td data-label="要装的插件"><a href="https://community.obsidian.md/plugins/japanese-calendar" target="_blank" rel="noopener noreferrer">Japanese Calendar</a></td><td data-label="最后更新／下载量">2026年11月／约 8,500 次</td></tr><tr><th scope="row">把笔记的截止日期排进月历</th><td data-label="要装的插件"><a href="https://community.obsidian.md/plugins/calendar-bases" target="_blank" rel="noopener noreferrer">Calendar Bases</a></td><td data-label="最后更新／下载量">2026年4月／约 14万 次</td></tr><tr><th scope="row">按周号创建周记</th><td data-label="要装的插件">Calendar 和 <a href="https://community.obsidian.md/plugins/periodic-notes" target="_blank" rel="noopener noreferrer">Periodic Notes</a></td><td data-label="最后更新／下载量">2021年9月／约 83万 次</td></tr><tr><th scope="row">把 Google 等的日程抄进每日笔记</th><td data-label="要装的插件"><a href="https://community.obsidian.md/plugins/ics" target="_blank" rel="noopener noreferrer">ICS Calendar</a></td><td data-label="最后更新／下载量">2026年9月／约 3.5万 次</td></tr></tbody></table></div><p class="guide-note">更新时间指正式版的发布日期。两列数据都是 2026年12月22日在官方列表和发布页上确认的。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="setup"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-02" data-ce-number="02">安装 Calendar，显示在右侧</h2></div><div class="ce-chapter__body"><ol><li>打开<strong>设置</strong>里的“<strong>第三方插件</strong>”。第一次使用的话，点“<strong>退出受限模式</strong>”。</li><li>点“<strong>浏览</strong>”搜索 Calendar，选开发者为 Liam Cain 的那个。</li><li>点“<strong>安装</strong>”，再点“<strong>启用</strong>”，然后关闭设置。</li><li>用窗口右上角的按钮打开右侧边栏。</li><li>在顶部的一排图标里，点最右边的日历图标。</li></ol><p>刚装好时侧边栏是收起的，看上去好像什么都没多出来。打开后先显示的是“反向链接”，点图标切换过去。</p><figure class="guide-shot"><img src="/assets/img/guides/obsidian-daily-note-plugins/calendar.webp" width="1280" height="660" alt="右侧边栏顶部最右边的图标处于选中状态，显示 2026年12月的日历；左侧打开着 12月20日的每日笔记" loading="lazy" decoding="async"><figcaption>右侧顶部那排图标里，最靠边的就是日历。图为点 20 日打开每日笔记后的画面</figcaption></figure></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="missing"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03" data-ce-number="03">日历不显示时</h2></div><div class="ce-chapter__body"><div class="sd-table" tabindex="0" role="region" aria-label="可左右滚动的表格"><table class="rt-table"><thead><tr><th scope="col">现象</th><th scope="col">处理办法</th></tr></thead><tbody><tr><th scope="row">右侧什么都没有</th><td data-label="处理办法">在命令面板（⌘P，Windows 为 Ctrl+P）里选“<strong>折叠/展开右侧边栏</strong>”</td></tr><tr><th scope="row">没有图标</th><td data-label="处理办法">在命令面板里选 <code>Calendar: Open view</code></td></tr><tr><th scope="row">没有这条命令</th><td data-label="处理办法">说明它已经打开了，请依次查看左右侧边栏的标签页。还是没有，就确认插件是否已启用</td></tr><tr><th scope="row">点日期没有反应</th><td data-label="处理办法">关掉设置窗口。窗口开着时，是否创建笔记的确认框会弹在那一边</td></tr><tr><th scope="row">有每日笔记的日期没有圆点</th><td data-label="处理办法">让每日笔记的名称与“<strong>日期格式</strong>”一致。按 <code>YYYY-MM-DD</code> 设置时，<code>2026年12月10日</code> 不会被当作每日笔记</td></tr><tr><th scope="row">改了也没变化</th><td data-label="处理办法">用命令“<strong>重新加载 Obsidian（不保存当前编辑内容）</strong>”重新载入</td></tr></tbody></table></div></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="daily"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04" data-ce-number="04">点日期打开或新建每日笔记</h2></div><div class="ce-chapter__body"><p>点有每日笔记的日期，就会打开那篇笔记。没有的日期会询问是否创建，点 <strong>Create</strong>。</p><p>名称和存放位置沿用内置插件<a href="https://obsidian.md/help/plugins/daily-notes" target="_blank" rel="noopener noreferrer">每日笔记</a>（应用里叫“日记”）的设置。为了避免建到和现有每日笔记不同的地方，请在设置的“<strong>日记</strong>”里确认 3 项。</p><ul><li><strong>日期格式</strong>：如果是 <code>YYYY-MM-DD</code>，名称就是 2026-12-22。</li><li><strong>新笔记的存放位置</strong>：每日笔记所在文件夹的名称，例如 <code>日记</code>。</li><li><strong>日记模板位置</strong>：一篇写好小标题等内容的笔记，新建每日笔记时会套用。内容示例见 <a href="/zh/obsidian/templates/">Obsidian 模板集</a>。</li></ul><p>日期下方的实心点表示有每日笔记，空心圆环表示里面还有未完成的复选框。</p><p>实心点会随写入量增加，最多 5 个。不过它按空格分隔的单词计数，所以用日语写了 3,000 字，仍然只有 1 个。</p></div></section>
+<div class="cta-box"><div class="cta-box__title">在 iPhone 上给今天的日记加 1 行</div><div class="cta-box__desc">不用打开日历就能记下来。下载和写草稿免费。保存和发送需要订阅 Premium。</div><a data-cta-variant="v1" data-cta-cluster="obsidian" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8" class="app-store-badge" aria-label="从 App Store 下载"><img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="从 App Store 下载" loading="lazy"></a><div class="cta-qr"><img src="/assets/img/qr-obsidian-guides-ja.svg?v=9b7e862aeb" width="132" height="132" alt="App Store 下载二维码" loading="lazy"><small>使用电脑时，请用手机扫描</small></div></div>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="settings"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-05" data-ce-number="05">修改周一起始、周号和创建确认</h2></div><div class="ce-chapter__body"><p>在设置左侧栏里打开 Calendar。项目名称是英语，星期则可以用日语选。</p><div class="sd-table" tabindex="0" role="region" aria-label="可左右滚动的表格"><table class="rt-table"><thead><tr><th scope="col">想做的事</th><th scope="col">要改的项目</th></tr></thead><tbody><tr><th scope="row">让一周从周一开始</th><td data-label="要改的项目">把 <code>Start week on</code> 设为“星期一”</td></tr><tr><th scope="row">显示周号列</th><td data-label="要改的项目">打开 <code>Show week number</code></td></tr><tr><th scope="row">创建每日笔记时不再确认</th><td data-label="要改的项目">关闭 <code>Confirm before creating new note</code></td></tr><tr><th scope="row">去掉实心点</th><td data-label="要改的项目">把 <code>Words per dot</code> 设为 0</td></tr></tbody></table></div><p>刚改成周一起始时，只有星期那一行移动了，看起来和日期错位。翻到下个月再翻回来就正常了。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="holidays"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-06" data-ce-number="06">显示日本节假日和和历</h2></div><div class="ce-chapter__body"><p>如果已经在写每日笔记，Japanese Holiday Calendar 更容易配合，它会从内置插件的设置里读取每日笔记的名称和存放位置。如果还想看六曜和年视图，就选 Japanese Calendar。</p><div class="sd-table" tabindex="0" role="region" aria-label="可左右滚动的表格"><table class="rt-table"><thead><tr><th scope="col">比较项目</th><th scope="col">Japanese Holiday Calendar</th><th scope="col">Japanese Calendar</th></tr></thead><tbody><tr><th scope="row">打开用的命令</th><td data-label="Japanese Holiday Calendar"><code>Japanese Holiday Calendar: Open calendar</code></td><td data-label="Japanese Calendar"><code>Japanese Calendar: カレンダーを開く</code></td></tr><tr><th scope="row">显示内容</th><td data-label="Japanese Holiday Calendar">节假日、补休日、和历年份</td><td data-label="Japanese Calendar">节假日、和历年份、一粒万倍日等吉日。六曜需在设置里开启</td></tr><tr><th scope="row">显示范围</th><td data-label="Japanese Holiday Calendar">1 个月</td><td data-label="Japanese Calendar">1、2、6 个月，以及 1 年</td></tr><tr><th scope="row">每日笔记的位置</th><td data-label="Japanese Holiday Calendar">沿用内置插件的设置</td><td data-label="Japanese Calendar">在插件设置里重新填写</td></tr><tr><th scope="row">设置界面</th><td data-label="Japanese Holiday Calendar">英语</td><td data-label="Japanese Calendar">日语</td></tr><tr><th scope="row">所需 Obsidian 版本</th><td data-label="Japanese Holiday Calendar">1.13.0 及以上</td><td data-label="Japanese Calendar">1.8.7 及以上</td></tr></tbody></table></div><p>这两个插件不装 Calendar 也都能运行。点没有每日笔记的日期，会不经确认直接创建。2027 年的节假日和休息日共 17 天，2 个插件显示的日期都与<a href="https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html" target="_blank" rel="noopener noreferrer">日本内阁府的列表</a>一致。</p><figure class="guide-shot"><img src="/assets/img/guides/obsidian-daily-note-plugins/holidays.webp" width="904" height="864" alt="2027年1月的视图。元旦和 11 日的成人节标红，日期下方显示名称" loading="lazy" decoding="async"><figcaption>Japanese Holiday Calendar 中的 2027年1月。显示节假日名称和和历年份</figcaption></figure><figure class="guide-shot"><img src="/assets/img/guides/obsidian-daily-note-plugins/japanese-calendar.webp" width="904" height="900" alt="2027年1月的视图。除元旦和成人节外，日期下方还列出一粒万倍日、巳日、寅日、不成就日等" loading="lazy" decoding="async"><figcaption>Japanese Calendar 中的 2027年1月。吉日默认显示，不需要的话在设置里关掉</figcaption></figure><p>使用 Japanese Calendar 时，点日期之前先改设置里的“<strong>每日笔记保存文件夹</strong>”（该插件界面为日语）。默认值是 <code>Daily Notes</code>。不改就点的话，即使别的文件夹里已有当天的每日笔记，也会再建 1 篇。</p><p>模板要像 <code>模板/日记.md</code> 这样，写到 .md 为止。日期写 <code>{{date}}</code> 会被自动填入，但 <code>{{date:YYYY-MM-DD}}</code> 会原样保留。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="deadline"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-07" data-ce-number="07">把截止日期排进月历</h2></div><div class="ce-chapter__body"><p>Calendar Bases 插件为内置功能 Bases（应用里叫“数据库”，把笔记列成表格）增加月视图。排进去的是写在笔记开头的日期。</p><figure class="guide-code"><figcaption><span>报价单.md 的开头</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>复制</span><span hidden>已复制</span></button></figcaption><pre dir="ltr" tabindex="0"><code>---
+due: 2026-12-25
+---</code></pre></figure><ol><li>在有截止日期的笔记里写上面这 3 行。所有笔记都用同一个属性名。</li><li>安装第三方插件 Calendar Bases 并启用。</li><li>右键点击文件夹，选“<strong>新建数据库</strong>”。输入名称，按 Enter。</li><li>依次点左上角的“<strong>视图</strong>”→“<strong>添加视图</strong>”，把“<strong>布局</strong>”设为 Calendar。</li><li>打开 <strong>Date properties</strong>，在 <strong>Start date</strong> 里选 <code>due</code>。</li></ol><figure class="guide-shot"><img src="/assets/img/guides/obsidian-daily-note-plugins/deadlines.webp" width="1200" height="1064" alt="2026年12月的月视图，显示着 24 日贺年卡、25 日报价单、28 日账单、1月8日会场备选" loading="lazy" decoding="async"><figcaption>只有带 due 的笔记会出现在对应日期的格子里。月份和星期以英语显示</figcaption></figure><p>把日程拖到别的日期，笔记里的 <code>due</code> 也会跟着改。点它就打开那篇笔记。表格的做法见 <a href="/zh/obsidian/bases/">Obsidian Bases 用法</a>。</p><p>在正文里用 <code>📅 2026-12-25</code> 写的 1 行待办，不会出现在这里。1 行的待办，可以用 <a href="/zh/obsidian/task-management/">Tasks 插件的查询</a>按日期排列。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="weekly"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-08" data-ce-number="08">按周号创建周记（Periodic Notes）</h2></div><div class="ce-chapter__body"><p>先建一篇笔记，用作周记模板。</p><figure class="guide-code"><figcaption><span>“模板”文件夹里的“周”</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>复制</span><span hidden>已复制</span></button></figcaption><pre dir="ltr" tabindex="0"><code># {{monday:M月D日}}起的一周
 
-これは著者作成のデイリーノート用テンプレートです。
+## 完成的事
+- 
 
-## 確認
-
-- [ ] 保存した本文をもう一度開く
-- [[索引]]
-</code></pre><div class="download-row"><a class="md-download" data-file="daily-template" download="daily-template.md" href="/assets/downloads/obsidian-daily-note-plugins/daily-template.md">获取Markdown（170 bytes）</a></div><ol class="steps-list"><li>选择Calendar的2026年9月30日。 这次，确认画面出现在打开的Settings的另一个窗口。</li><li><strong>New Daily Note</strong>中确认目标的2026-09-30，选择该画面的<strong>Create</strong>。 在主画面的编辑器中打开了日誌/2026-09-30.md。</li><li>标题被替换为2026-09-30的正文中添加一行确认文，用Ctrl+S保存。</li><li>选择索引转到其他正文，从左边的文件列表中重新选择了日誌/2026-09-30.md。 保存的235 bytes的正文，重新打开后也一致。</li></ol><figure class="shot"><a aria-label="从Calendar的日期开始创建的日志重新打开后的实际画面以原来的大小打开" href="/assets/img/obsidian-daily-note-plugins/daily.png" rel="noopener" target="_blank"><picture><source type="image/webp" srcset="/assets/img/obsidian-daily-note-plugins/daily-0ba81318e111.webp"><img alt="从Calendar的日期开始创建的日志重新打开后的实际画面" decoding="async" height="1000" loading="lazy" src="/assets/img/obsidian-daily-note-plugins/daily.png" width="1720"/></picture></a><figcaption>从点击日期开始创建，保存作者的确认文后，从文件一览表中再次打开相同的笔记的原画面。 日期标题和正文与保存文件进行了核对。 <a href="/assets/img/obsidian-daily-note-plugins/daily.png" rel="noopener" target="_blank">打开原始图像</a></figcaption></figure><details class="proof-details"><summary>日志的实际保存全文和制作确认画面</summary><div class="code-heading"><strong>在GUI中保存，再次打开的每日正文全文</strong><button class="copy-button" data-copy="daily-saved" type="button">复制正文</button></div><pre class="capture-code" tabindex="0"><code data-code="daily-saved"># 2026-09-30
-
-これは著者作成のデイリーノート用テンプレートです。
-
-## 確認
-
-- [ ] 保存した本文をもう一度開く
-- [[索引]]
-
-著者確認: Calendarの日付クリックで開いた本文を保存。</code></pre><div class="download-row"><a class="md-download" data-file="daily-saved" download="daily-saved.md" href="/assets/downloads/obsidian-daily-note-plugins/daily-saved.md">获取Markdown（235 bytes）</a></div><figure class="shot"><a aria-label="在New Daily Note中以原来的大小打开Create2026-09-30的实际确认画面" href="/assets/img/obsidian-daily-note-plugins/daily-confirm.png" rel="noopener" target="_blank"><img alt="用New Daily Note创建2026-09-30的实际确认画面" decoding="async" height="700" loading="lazy" src="/assets/img/obsidian-daily-note-plugins/daily-confirm.png" width="900"/></a><figcaption>与主窗口不同的Settings窗口显示的实际制作确认。 选择了那个Create，制作了日志。 <a href="/assets/img/obsidian-daily-note-plugins/daily-confirm.png" rel="noopener" target="_blank">打开原始图像</a></figcaption></figure></details></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="weekly"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="05" id="reading-05">从周号40开始，制作周刊重新打开</h2></div><div class="ce-chapter__body"><p>每周输入保存到<strong>テンプレート/週.md</strong>。 每周的正文是静态的作者模板。 不作为任意周变量被替换的例子来处理。</p><div class="code-heading"><strong>每周模板的输入全文</strong><button class="copy-button" data-copy="weekly-template" type="button">复制正文</button></div><pre class="capture-code" tabindex="0"><code data-code="weekly-template"># 週の確認
-
-これは著者作成の週間ノート用テンプレートです。
-
-## 確認
-
-- [ ] 一週間の対象を記録する
-- [[索引]]
-</code></pre><div class="download-row"><a class="md-download" data-file="weekly-template" download="weekly-template.md" href="/assets/downloads/obsidian-daily-note-plugins/weekly-template.md">获取Markdown（151 bytes）</a></div><ol class="steps-list"><li>在显示周号列的Calendar中选择<strong>40</strong>。 在这个环境中，对象的名字是2026-W40。</li><li>Settings的另一个窗口出现的<strong>New Weekly Note</strong>的2026-W40，选择实际的<strong>Create</strong>。</li><li>在週誌/2026-W40.md打开的正文中添加了一行确认文，用Ctrl+S保存了。 这是在原来的静态每周模板上，添加这一行的结果。</li><li>索引，从左边的文件一览表中重新选择了週誌/2026-W40.md。 保存的219 bytes的正文，再次打开后也一致。</li></ol><figure class="shot"><a aria-label="从Calendar的周号40创建的周刊重新打开后的实际画面以原来的大小打开" href="/assets/img/obsidian-daily-note-plugins/weekly.png" rel="noopener" target="_blank"><img alt="从Calendar的周号40制作的周刊重新打开后的实际画面" decoding="async" height="1000" loading="lazy" src="/assets/img/obsidian-daily-note-plugins/weekly.png" width="1720"/></a><figcaption>从周号开始制作，保存作者的确认文后，从文件一览表中再次打开的原画面。 观测了周号40和静态的正文、追加的确认文。 <a href="/assets/img/obsidian-daily-note-plugins/weekly.png" rel="noopener" target="_blank">打开原始图像</a></figcaption></figure><details class="proof-details"><summary>周刊的实际保存全文和制作确认画面</summary><div class="code-heading"><strong>在GUI中保存，再次打开的每周正文全文</strong><button class="copy-button" data-copy="weekly-saved" type="button">复制正文</button></div><pre class="capture-code" tabindex="0"><code data-code="weekly-saved"># 週の確認
-
-これは著者作成の週間ノート用テンプレートです。
-
-## 確認
-
-- [ ] 一週間の対象を記録する
-- [[索引]]
-
-著者確認: Calendarの週番号から開いた本文を保存。</code></pre><div class="download-row"><a class="md-download" data-file="weekly-saved" download="weekly-saved.md" href="/assets/downloads/obsidian-daily-note-plugins/weekly-saved.md">获取Markdown（219 bytes）</a></div><figure class="shot"><a aria-label="在New Weekly Note中以原来的大小打开创建2026-W40的实际确认画面" href="/assets/img/obsidian-daily-note-plugins/weekly-confirm.png" rel="noopener" target="_blank"><img alt="用New Weekly Note创建2026-W40的实际确认画面" decoding="async" height="700" loading="lazy" src="/assets/img/obsidian-daily-note-plugins/weekly-confirm.png" width="900"/></a><figcaption>确认与日次不同的一次实际点击出现的周次制作。 对象是2026-W40。 <a href="/assets/img/obsidian-daily-note-plugins/weekly-confirm.png" rel="noopener" target="_blank">打开原始图像</a></figcaption></figure></details>
-<details class="proof-details"><summary>移动到上个月，回到当月的原画面</summary><p>在另一个固定试验中，选择了Calendar的Previous Month从Sep 2026转移到Aug 2026，选择了Next Month回到了Sep 2026。 不是确认所有月、年边界操作的结果。</p><figure class="shot"><a aria-label="在Calendar上显示上个月的2026年8月的原始画面以原来的大小打开" href="/assets/img/obsidian-daily-note-plugins/august.png" rel="noopener" target="_blank"><img alt="在Calendar上显示上月2026年8月的原始画面" decoding="async" height="1000" loading="lazy" src="/assets/img/obsidian-daily-note-plugins/august.png" width="1720"/></a><figcaption>上个月移动一次的实际画面标题是Aug 2026。 <a href="/assets/img/obsidian-daily-note-plugins/august.png" rel="noopener" target="_blank">打开原始图像</a></figcaption></figure><figure class="shot"><a aria-label="在Calendar中以原来的大小打开当月的2026年9月的原画面" href="/assets/img/obsidian-daily-note-plugins/september.png" rel="noopener" target="_blank"><img alt="在Calendar中回到当月2026年9月的原始画面" decoding="async" height="1000" loading="lazy" src="/assets/img/obsidian-daily-note-plugins/september.png" width="1720"/></a><figcaption>移动到下个月返回的实画面标题是Sep 2026。 <a href="/assets/img/obsidian-daily-note-plugins/september.png" rel="noopener" target="_blank">打开原始图像</a></figcaption></figure></details></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="downloads"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="06" id="reading-06">获取练习用的输入和实际保存的例子</h2></div><div class="ce-chapter__body"><p>输入的索引和模板3件，用GUI制作的保存例2件分开。 不包括插件本体和设置JSON。 为了不覆盖现有的笔记，将输入放在自己的练习用Vault上。 读者对Vault的导入操作尚未验证。</p><div class="download-row"><a class="md-download" data-file="index" download="index.md" href="/assets/downloads/obsidian-daily-note-plugins/index.md">输入索引Markdown（214 bytes）</a><a class="zip-download" download="author-inputs-and-saved-examples.zip" href="/assets/downloads/obsidian-daily-note-plugins/author-inputs-and-saved-examples.zip">输入3件+实际保存例2件ZIP</a></div></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="07" id="reading-07">绊倒时的确认和FAQ</h2></div><div class="ce-chapter__body"><details class="faq-item"><summary class="faq-summary">Calendar和Periodic Notes，两者都需要吗？</summary><div class="faq-answer">想要结合选择日期的入口和每日、每周笔记的设置时，使用这两个例子。 Calendar是日历的入口，Periodic Notes是设置Daily/Weekly的文件夹、格式、模板的一方。 如果想知道每日的标准设置，可以从父母报道的每日笔记解说开始。</div></details><details class="faq-item"><summary class="faq-summary">周号不显示的时候呢？</summary><div class="faq-answer">在这次的Calendar1.5.10中，打开Settings的Calendar中的Show week number后，左端会显示周号列。 仅打开右侧侧边栏可能会选择Backlinks等其他标签，请选择Calendar标签。</div></details><details class="faq-item"><summary class="faq-summary">点击日期也无法进入正文时？</summary><div class="faq-answer">这次，New Daily Note和New Weekly Note的制作确认，不是显示在主画面上，而是显示在打开的Settings的另一个窗口中。 看着两个画面，确认目标文件名，选择确认画面的Create。 确认前多次按同一日期的结果没有验证。</div></details><details class="faq-item"><summary class="faq-summary">每周的格式是YYYY还是gggg？</summary><div class="faq-answer">这个固定例子中使用的值是gggg-[W]ww，在2026-09-30的环境下制作了2026-W40。 表示周年份的格式和日期的年份在边界上可能不一致，所以不要混合格式，也要确认应用程序的周开始日期和地点。 所有年界、区域、时区的结果都未经验证。</div></details><details class="faq-item"><summary class="faq-summary">模板变量和Templater也在使用吗？</summary><div class="faq-answer">每日输入使用Obsidian的原生{{date:YYYY-MM-DD}}，在实际制作中确认了2026-09-30的替换。 每周是作者的静态正文。 Templater、JavaScript、任意变量和所有格式令牌的执行，不包括在这个例子中。</div></details><details class="faq-item"><summary class="faq-summary">iPhone、SimpleMemo，同步也能同样运行吗？</summary><div class="faq-answer">确认实际操作的是Linux版Obsidian1.13.7的作者Vault。 与iOS、Android、其他OS、Obsidian Sync、SimpleMemo的配合、终端间同步、速度、生产力、流入的效果，在这个记录中没有验证。 从iPhone到日志的补充路线，请参考其他每日笔记报道。</div></details></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="evidence"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="08" id="reading-08">实际确认的范围和官方资料</h2></div><div class="ce-chapter__body"><ul><li>官方Linux版Obsidian 1.13.7/Installer 1.13.7，英语UI。 Calendar 1.5.10/Periodic Notes 0.0.17的实际版本显示。</li><li>作者Vault的实GUI设置，日次和周次各一个的制作确认・正文・保存・在同一应用程序内重新打开。 月移动通过另外的固定试验确认了。</li><li>插件的官方release assets是手动配置。 辅助代码用于初始环境的准备和状态、保存文件的读取、原件复制。 笔记本的制作、编辑、保存、重新打开没有用API代替。</li><li>公开的PNG和Markdown保留了原始文件的bytes。 iOS、其他OS、SimpleMemo、Sync、所有日期、周、月、时间、时区、生产力、流入的效果尚未验证。</li></ul>
-<p>准备阶段的启动停止、beta版的画面和保存设置不一致、点击隐藏标签、忽略其他窗口的确认画面的失败，都保留为原来的失败。 这篇报道的制作、保存例子是基于其他固定的尝试。 Ctrl+O无法观测Quick switcher画面，从同一保存地址的文件列表中实际点击后第一次重新打开。 详细和原始文件的对应汇总到<a href="https://github.com/simplememofast/simplememo/blob/main/docs/obsidian/evidence/daily-note-plugins-20260930.md" rel="noopener" target="_blank">验证记录</a>。</p>
-<details class="proof-details"><summary>实际的General版本画面</summary><figure class="shot"><a aria-label="在General上显示的实Obsidian版1.13.7和Installer版1.13.7以原来的大小打开" href="/assets/img/obsidian-daily-note-plugins/version.png" rel="noopener" target="_blank"><img alt="General上显示的实Obsidian版1.13.7和Installer版1.13.7" decoding="async" height="700" loading="lazy" src="/assets/img/obsidian-daily-note-plugins/version.png" width="900"/></a><figcaption>处理了留在另一个窗口的制作确认后，从实际GUI中选择了一次General，观测了app和installer的1.13.7。 <a href="/assets/img/obsidian-daily-note-plugins/version.png" rel="noopener" target="_blank">打开原始图像</a></figcaption></figure></details>
-<ul class="source-list"><li><a href="https://github.com/liamcain/obsidian-calendar-plugin/blob/7d2aebda7f4a280bedc6da6d25f4da611d1625ef/README.md" rel="noopener" target="_blank">Calendar 1.5.10的固定commit・官方README</a></li><li><a href="https://github.com/liamcain/obsidian-calendar-plugin/blob/7d2aebda7f4a280bedc6da6d25f4da611d1625ef/src/settings.ts" rel="noopener" target="_blank">日历的固定设置source</a></li><li><a href="https://github.com/liamcain/obsidian-periodic-notes/blob/5b96e4f14130b0c024edb5ddb7871d01d61d9522/README.md" rel="noopener" target="_blank">Periodic Notes 0.0.17的固定commit・官方README</a></li><li><a href="https://github.com/liamcain/obsidian-periodic-notes/blob/5b96e4f14130b0c024edb5ddb7871d01d61d9522/src/settings/SettingsTab.svelte" rel="noopener" target="_blank">Periodic Notes的固定设置UI source</a></li></ul>
-<p class="receipt-line">原件、设置和实际操作的记录是分开核对的。 官方release的文件和source的同一构建再现都没有验证。</p></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="next"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="09" id="reading-09">接下来，决定在日记中留下备忘录的入口</h2></div><div class="ce-chapter__body"><p>从日期、周号开始准备打开的形状后，可以选择从哪里添加每天的简短备忘录。 从iPhone到Obsidian的日志追加的路线、标准的每日笔记和日期格式的确认，在家长报道中处理。</p><div class="internal-links"><a data-next-step="daily-note" href="/zh/obsidian/daily-note/">每日笔记的家长报道</a><a href="/zh/obsidian/plugins/templater/">Templater的使用方法</a><a href="/zh/obsidian/templates/">Obsidian 模板集——可直接复制粘贴的 10 个实用模板</a></div></div></section></article>    <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
+## 下周要做的事
+- [ ] </code></pre></figure><ol><li>在 Calendar 的设置里打开 <strong>Show week number</strong>。</li><li>安装第三方插件 Periodic Notes 并启用。</li><li>在设置的 Periodic Notes 里只打开 <strong>Weekly Notes</strong>。</li><li>在 <strong>Weekly Note Template</strong> 里填 <code>模板/周</code>，在 <strong>Note Folder</strong> 里填 <code>周记</code>。</li><li>点日历最左侧的周号，再点 <strong>Create</strong>。</li></ol><p>点 12月21日那一周的周号 52，就会生成 <code>周记/2026-W52.md</code>。每日笔记仍按内置插件的设置运行，不必点 <strong>Migrate</strong>。</p><p>跨年的那一周，名称会随 <strong>Format</strong> 的写法而不同。如果公司按 ISO 编周号（包含 1月4日的那一周为第 1 周），请把日历设为周一起始，并填下面一行的格式。</p><div class="sd-table" tabindex="0" role="region" aria-label="可左右滚动的表格"><table class="rt-table"><thead><tr><th scope="col">Format 里填的值</th><th scope="col">12月28日那一周</th><th scope="col">1月4日那一周</th></tr></thead><tbody><tr><th scope="row"><code>gggg-[W]ww</code>（默认值）</th><td data-label="12月28日那一周">2027-W01</td><td data-label="1月4日那一周">2027-W02</td></tr><tr><th scope="row"><code>GGGG-[W]WW</code>（ISO）</th><td data-label="12月28日那一周">2026-W53</td><td data-label="1月4日那一周">2027-W01</td></tr></tbody></table></div><p>日历上看到的编号，用哪种格式都仍是 1 和 2。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="phone"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-09" data-ce-number="09">手机上的打开方式和 Google 日历的日程</h2></div><div class="ce-chapter__body"><p>开头表格里的插件，在官方列表中都标明支持手机。在手机上<a href="https://obsidian.md/help/sidebar" target="_blank" rel="noopener noreferrer">左右滑动即可拉出侧边栏</a>，也可以用命令“<strong>折叠/展开右侧边栏</strong>”打开。</p><p>如果只是往今天的日记里加 1 行，不需要日历。步骤见<a href="/zh/obsidian/daily-note/">从 iPhone 追加到每日笔记的方法</a>。</p><p>Google 日历的日程可以用 ICS Calendar 抄进每日笔记。把 <a href="https://support.google.com/calendar/answer/37648?hl=zh-CN" target="_blank" rel="noopener noreferrer">Google“集成日历”里的“iCal 格式的私密地址 URL”</a>粘贴到插件设置中。拿到这个 URL 就能看到你的日程，所以不要给别人。</p><p>要抄写时，打开当天的每日笔记，选择命令 <code>ICS Calendar: Import events</code>。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-10" data-ce-number="10">常见问题</h2></div><div class="ce-chapter__body"><div class="faq-item"><details class="faq-details"><summary class="faq-summary">Obsidian 有内置日历吗？</summary><div class="faq-answer"><p>在<a href="https://obsidian.md/roadmap/" target="_blank" rel="noopener noreferrer">官方路线图</a>上，Bases 的日历视图列在计划中（Planned）一栏，没有写时间。抢先体验版 1.16 增加的，是一个用于选择日期属性的小日历。</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">Calendar 从 2021 年起就没有更新，还能放心用吗？</summary><div class="faq-answer"><p>在 Mac 版 1.15.1 上，创建每日笔记和周记都能正常运行。官方列表标注它为不定期维护。即使哪天不能用了，每日笔记也仍是普通笔记，会保留下来。</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">日历插件会与外部通信吗？</summary><div class="faq-answer"><p>官方列表的 Scorecard 显示了自动检查的结果（并注明可能有误）。截至 2026年12月22日的显示，未发现 Calendar 有通信行为。Calendar Bases 和 Periodic Notes 则被标为可能与 1 个外部地址通信。</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">日历能放大显示吗？</summary><div class="faq-answer"><p>电脑上可以把日历图标拖到笔记标签页那一排，日历就会在正文区域打开。宽度变大了，但文字大小不变。</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">不装插件，能跳到前一天的每日笔记吗？</summary><div class="faq-answer"><p>可以。用内置命令“<strong>打开前一天的日记</strong>”和“<strong>打开后一天的日记</strong>”。经常用的话，可以给它们设置快捷键。</p></div></details></div></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="evidence"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-11" data-ce-number="11">确认环境与来源</h2></div><div class="ce-chapter__body"><p>2026年12月22日，在 Mac 版 Obsidian 1.15.1（日语界面）的练习用仓库里做了确认。插件版本为 Calendar 1.5.10、Periodic Notes 0.0.17、Calendar Bases 0.2.8；面向日本的是 Japanese Holiday Calendar 1.0.2 和 Japanese Calendar 1.3.12。ICS Calendar 和手机界面没有实际操作，是根据官方说明撰写的。</p><ul><li><a href="https://obsidian.md/roadmap/" target="_blank" rel="noopener noreferrer">Obsidian 路线图</a></li><li><a href="https://obsidian.md/changelog/" target="_blank" rel="noopener noreferrer">Obsidian 更新日志（1.16.0）</a></li><li><a href="https://obsidian.md/help/plugins/daily-notes" target="_blank" rel="noopener noreferrer">Obsidian 帮助“Daily notes”</a></li><li><a href="https://obsidian.md/help/sidebar" target="_blank" rel="noopener noreferrer">Obsidian 帮助“Sidebar”</a></li><li><a href="https://github.com/liamcain/obsidian-calendar-plugin" target="_blank" rel="noopener noreferrer">Calendar 说明（发布页）</a></li><li><a href="https://github.com/liamcain/obsidian-periodic-notes" target="_blank" rel="noopener noreferrer">Periodic Notes 说明（发布页）</a></li><li><a href="https://github.com/e8dev-note/japanese-holiday-calendar" target="_blank" rel="noopener noreferrer">Japanese Holiday Calendar 说明（发布页）</a></li><li><a href="https://github.com/dualyze-ai/obsidian-japanese-calendar" target="_blank" rel="noopener noreferrer">Japanese Calendar 说明（发布页）</a></li><li><a href="https://github.com/edrickleong/obsidian-calendar-bases" target="_blank" rel="noopener noreferrer">Calendar Bases 说明（发布页）</a></li><li><a href="https://github.com/open-horizon-labs/obsidian-ics" target="_blank" rel="noopener noreferrer">ICS Calendar 说明（发布页）</a></li><li><a href="https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html" target="_blank" rel="noopener noreferrer">日本内阁府“关于国民节日”</a></li></ul></div></section>
+<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/zh/obsidian/task-management/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">接下来阅读</span><strong>把写在每日笔记里的待办，只汇总今天的部分</strong></a></aside></article>
+    <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
       <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">相关内容</h3>
       <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
     <li><a href="/zh/obsidian/graph-view/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian 关系图谱（Graph View）用法</a></li>
-    <li><a href="/zh/obsidian/ai-plugins/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian AI 插件对比</a></li>
+    <li><a href="/zh/obsidian/plugins/templater/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian Templater 使用教程</a></li>
     <li><a href="/zh/obsidian/canvas/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian 白板（Canvas）怎么用？新建卡片、连线并标注关系</a></li>
     <li><a href="/zh/obsidian/plugins/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian 插件怎么选？2026 年下载量前 10 名与安装前须知</a></li>
     <li><a href="/zh/obsidian/plugins/quickadd/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian QuickAdd 使用教程</a></li>
-    <li><a href="/zh/obsidian/journaling/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian 日记模板与示例</a></li>
+    <li><a href="/zh/obsidian/sync/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian同步方式对比</a></li>
   </ul>
     </section>
-<aside data-install-path="next"><div><strong>在 iPhone 上说出想法，发送到邮箱和 Obsidian。</strong><small>Simple Memo 可免费下载。查看如何保存第一条笔记并比较各方案。</small></div><a data-install-link="next" href="/zh/download/">查看 iPhone 版</a></aside>
-</main><script>document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',async function(){var k=b.getAttribute('data-copy'),e=document.querySelector('[data-code="'+k+'"]');try{await navigator.clipboard.writeText(e.textContent);b.textContent=globalThis.SimpleMemoI18n.text("コピーしました");setTimeout(function(){b.textContent=globalThis.SimpleMemoI18n.text("本文をコピー")},1600)}catch(err){b.textContent=globalThis.SimpleMemoI18n.text("コピーできませんでした")}})});</script><footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="zh-Hans" dir="ltr"><a class="site-brand" href="/zh/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>Obsidian 集成</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">记下一点想法，迈出下一步。</p><p class="site-footer-description">从 iPhone 向 Obsidian 和电子邮件发送笔记。</p></div></div><!-- /site-chrome:intro -->
-    <div class="container">
-      <nav class="footer__nav" aria-label="页脚导航">
-      <div class="footer__col">
-        <p class="footer__col-title">产品</p>
-        <a href="/zh/download/" class="footer__link">下载</a>
-        <a href="/zh/" class="footer__link">首页</a>
-        <a href="/zh/apple-watch/" class="footer__link">Apple Watch</a>
-        <a href="/zh/obsidian/" class="footer__link">Obsidian 集成</a>
-        <a href="/zh/use-cases/" class="footer__link">使用场景</a>
-        <a href="/zh/guides/" class="footer__link">使用指南</a>
-      </div>
-      <div class="footer__col">
-        <p class="footer__col-title">比较与迁移</p>
-        <a href="/zh/note-to-email/" class="footer__link">将笔记发送到邮箱</a>
-        <a href="/zh/vs/" class="footer__link">对比</a>
-      </div>
-      <div class="footer__col">
-        <p class="footer__col-title">支持</p>
-        <a href="/zh/roadmap/" class="footer__link">公开路线图</a>
-        <a href="/zh/devlog/" class="footer__link">开发日志</a>
-        <a href="/zh/about/" class="footer__link">关于开发者</a>
-        <a href="/zh/faq" class="footer__link">常见问题</a>
-        <a href="/zh/privacy" class="footer__link">隐私</a>
-        <a href="/zh/contact" class="footer__link">联系我们</a>
-      </div>
-      </nav>
-      <p class="footer__copyright"> © 2026 Simple Memo - for Obsidian / 运营：YURIKA, K.K.</p>
-    </div>
-  </footer>
-
-
+</main>
+<script src="/js/copy-code.js?v=35b64cc205" defer></script>
+<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="zh-Hans" dir="ltr"><a class="site-brand" href="/zh/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>Obsidian 集成</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">记下一点想法，迈出下一步。</p><p class="site-footer-description">从 iPhone 向 Obsidian 和电子邮件发送笔记。</p></div></div><!-- /site-chrome:intro --><div class="container"><nav aria-label="页脚导航" class="footer__nav capture-footer-wide">
+<div class="footer__col">
+<p class="footer__col-title">产品</p>
+<a class="footer__link" href="/zh/download/">下载</a>
+<a class="footer__link" href="/zh/">首页</a>
+<a class="footer__link" href="/zh/use-cases/">使用场景</a>
+<a class="footer__link" href="/zh/guides/">使用指南</a>
+</div>
+<div class="footer__col">
+<p class="footer__col-title">比较与迁移</p>
+<a class="footer__link" href="/zh/captio-alternative/"><span>Captio替代</span></a>
+<a class="footer__link" href="/zh/note-to-email/">将笔记发送到邮箱</a>
+<a class="footer__link" href="/zh/vs/">对比</a>
+</div>
+<div class="footer__col">
+<p class="footer__col-title">文章</p>
+<a class="footer__link" href="/zh/blog/"><span>博客</span></a>
+</div>
+<div class="footer__col">
+<p class="footer__col-title">支持</p>
+<a class="footer__link" href="/zh/roadmap/">公开路线图</a>
+<a class="footer__link" href="/zh/devlog/">开发日志</a>
+<a class="footer__link" href="/zh/about/">关于开发者</a>
+<a class="footer__link" href="/zh/faq">常见问题</a>
+<a class="footer__link" href="/zh/privacy">隐私</a>
+<a class="footer__link" href="/zh/contact">联系我们</a>
+</div>
+</nav><p class="footer__copyright"> © 2026 Simple Memo - for Obsidian / 运营：YURIKA, K.K.</p></div></footer>
   <script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
 </body>
 </html>

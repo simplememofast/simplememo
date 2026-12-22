@@ -109,7 +109,7 @@
     {
       "@type": "ListItem",
       "position": 1,
-      "name": "主頁",
+      "name": "首頁",
       "item": "https://simplememofast.com/zh-Hant/"
     },
     {
@@ -512,7 +512,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 </head>
 <body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
   <!-- Global Navigation -->
-  <nav class="global-nav" aria-label="主導航" data-site-header="">
+  <nav class="global-nav" aria-label="主要導覽" data-site-header="">
     <div class="global-nav__inner">
       <a class="global-nav__logo site-brand" href="/zh-Hant/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>Obsidian 整合</small><strong>Simple Memo</strong></span></a>
       <!-- site-chrome:quick --><div class="site-quick-links"><a href="/zh-Hant/guides/">使用指南</a><a href="/zh-Hant/use-cases/">使用情境</a><a href="/zh-Hant/vs/">比較</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks">
@@ -736,10 +736,10 @@ func enqueue(message: OutboxMessage) throws {
 
 <pre tabindex="0"><code>// Cloudflare Worker - Rate Limit Configuration
 const RATE_LIMITS = {
-  devicePerMinute: 30,    // 1デバイスあたり1分30回
-  devicePerDay: 200,      // 1デバイスあたり1日200回
-  ipPerHour: 120,         // 1IPあたり1時間120回
-  globalPerDay: 300       // サービス全体で1日300回（調整可能）
+  devicePerMinute: 30,    // 每台裝置每分鐘 30 次
+  devicePerDay: 200,      // 每台裝置每天 200 次
+  ipPerHour: 120,         // 每個 IP 每小時 120 次
+  globalPerDay: 300       // 整個服務每天 300 次（可調整）
 };</code></pre>
 
             <p>透過以裝置單位、IP單位、全球單位的3層進行速率限制，可以阻止單一裝置的暴走和殭屍網路攻擊。</p>
@@ -799,10 +799,10 @@ private func createStarButton() -> UIButton {
             <p>修正簡單明瞭。 將基於文字的搜尋改為<strong>基於ID的狀態更新</strong>。 每個資訊在Outbox儲存時都分配了UUID，所以使用這個ID更新History的狀態。</p>
 
 <pre tabindex="0"><code>// HistoryManager.swift
-// Before: テキストベースの検索（バグの原因）
+// Before: 依文字內容搜尋（Bug 的原因）
 // func updateStatus(forText text: String, status: SendStatus)
 
-// After: IDベースのステータス更新
+// After: 依 ID 更新狀態
 func updateStatus(forMessageId id: UUID, status: SendStatus) {
     guard let index = entries.firstIndex(where: { $0.messageId == id }) else {
         return
@@ -836,10 +836,10 @@ func updateStatus(forMessageId id: UUID, status: SendStatus) {
             </ul>
 
 <pre tabindex="0"><code>// NetworkManager.swift
-// BAD: エラーの詳細をログに出力
+// BAD: 把錯誤細節寫進記錄檔
 // Logger.error("Send failed: \(error.localizedDescription)")
 
-// GOOD: エラーの型のみをログに出力
+// GOOD: 記錄檔只寫入錯誤的型別
 Logger.error("Send failed: \(type(of: error))")</code></pre>
 
             <p>可能看起來偏執。 但是，為了讓大家信任並使用備忘錄軟體，我認為這種程度的偏執是必要的。</p>
@@ -934,7 +934,7 @@ func applyLanguageChange() {
           </a>
           <a href="/zh-Hant/devlog/outbox-architecture" class="related-card">
             <div class="related-card__title">
-              <span>Outbox架構：防止溢位的設計</span>
+              <span>Outbox 架構：不漏掉筆記的設計</span>
 
             </div>
             <div class="related-card__desc">
@@ -1021,7 +1021,7 @@ func applyLanguageChange() {
 
   <footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="zh-Hant" dir="ltr"><a class="site-brand" href="/zh-Hant/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>Obsidian 整合</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">記下一點想法，邁出下一步。</p><p class="site-footer-description">從 iPhone 將筆記傳送至 Obsidian 和電子郵件。</p></div></div><!-- /site-chrome:intro -->
     <div class="container">
-      <nav class="footer__nav" aria-label="頁尾導航">
+      <nav class="footer__nav" aria-label="頁尾導覽">
       <div class="footer__col">
         <p class="footer__col-title">產品</p>
         <a href="/zh-Hant/download/" class="footer__link">下載</a>
@@ -1034,7 +1034,7 @@ func applyLanguageChange() {
         <a href="/zh-Hant/captio/" class="footer__link"><span>Captio式</span> </a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">讀物</p>
+        <p class="footer__col-title">文章</p>
         <a href="/zh-Hant/devlog/" class="footer__link">開發日誌</a>
       </div>
       <div class="footer__col">

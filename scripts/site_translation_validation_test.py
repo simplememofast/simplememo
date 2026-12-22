@@ -51,7 +51,27 @@ class TranslationTests(unittest.TestCase):
         unit=collect('<p>2万文字、6000万ユーザー、480万5,635件、99.3万件。</p>')[0]
         self.assertEqual([v['value'] for v in unit['tokens'].values()],['20000','60000000','4805635','993000'])
         self.assertEqual(render(unit,'ZXQ0000 characters; ZXQ0001 users; ZXQ0002 items; ZXQ0003 items.'),
-                         '20000 characters; 60000000 users; 4805635 items; 993000 items.')
+                         '20,000 characters; 60,000,000 users; 4,805,635 items; 993,000 items.')
+
+    def test_large_numbers_use_each_languages_separators_or_counting_units(self):
+        unit=collect('<p>約337万回、1万2,500件、3,000字、12,026個、1.5億円。</p>')[0]
+        expected={
+            'en':'3,370,000|12,500|3,000|12,026|150,000,000','ar':'3,370,000|12,500|3,000|12,026|150,000,000',
+            'pt-BR':'3.370.000|12.500|3.000|12.026|150.000.000','id':'3.370.000|12.500|3.000|12.026|150.000.000',
+            'tr':'3.370.000|12.500|3.000|12.026|150.000.000',
+            'es':'3\u202f370\u202f000|12\u202f500|3000|12\u202f026|150\u202f000\u202f000',
+            'ko':'337만|1만2,500|3,000|12,026|1.5억','zh-Hans':'337万|1万2,500|3,000|12,026|1.5亿',
+            'zh-Hant':'337萬|1萬2,500|3,000|12,026|1.5億'}
+        shape='|'.join(unit['tokens'])
+        for locale,text in expected.items():
+            filled=shape
+            for mark,token in unit['tokens'].items():
+                filled=filled.replace(mark,token['locales'][locale])
+            self.assertEqual(filled,text,locale)
+
+    def test_versions_dates_and_identifiers_are_never_regrouped(self):
+        unit=collect('<p>版は1.15.1、日付は2026-12-22、番号は10190、時刻は9:30、注は104,81です。</p>')[0]
+        self.assertFalse([token for token in unit['tokens'].values() if 'locales' in token])
 
     def test_korean_particles_follow_restored_product_pronunciation(self):
         unit=collect('<p>SimpleMemoとObsidianとGmailを使います。</p>')[0]

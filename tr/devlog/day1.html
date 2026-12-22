@@ -560,7 +560,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
             <li><a href="#ja-section5">Röle API: Posta kutusunun OAuth bağlantısına güvenmeden gönderme</a></li>
             <li><a href="#ja-section6">Bugün yaptığım şey: Küçük rahatsızlığı tek tek sil</a></li>
             <li><a href="#ja-section7">Geçmiş ekran durumu tutarsızlığı çözüldü</a></li>
-            <li><a href="#ja-section8">Mahremiyete karşı panoid takıntısı</a></li>
+            <li><a href="#ja-section8">Gizlilik konusunda takıntılı titizlik</a></li>
             <li><a href="#ja-section9">10 dil desteği: Dünyanın dört bir yanındaki Captio kullanıcılarına teslimat yapmak istiyorum</a></li>
             <li><a href="#ja-section10">Bugünün öğrenmesi: Ürün bir "güvenlik duygusu" tasarımıdır</a></li>
             <li><a href="#ja-section11">Bir Dahaki sefere (Day2) Bildirimi</a></li>
@@ -736,10 +736,10 @@ func enqueue(message: OutboxMessage) throws {
 
 <pre tabindex="0"><code>// Cloudflare Worker - Rate Limit Configuration
 const RATE_LIMITS = {
-  devicePerMinute: 30,    // 1デバイスあたり1分30回
-  devicePerDay: 200,      // 1デバイスあたり1日200回
-  ipPerHour: 120,         // 1IPあたり1時間120回
-  globalPerDay: 300       // サービス全体で1日300回（調整可能）
+  devicePerMinute: 30,    // Cihaz başına dakikada 30 istek
+  devicePerDay: 200,      // Cihaz başına günde 200 istek
+  ipPerHour: 120,         // IP başına saatte 120 istek
+  globalPerDay: 300       // Tüm hizmette günde 300 istek (ayarlanabilir)
 };</code></pre>
 
             <p>3 katmanına cihaz birimi, IP birimi ve genel birime göre hız limitleri uygulayarak, tek bir cihazda kaçak ve botnet saldırılarını engelleyebilirsiniz.</p>
@@ -799,10 +799,10 @@ private func createStarButton() -> UIButton {
             <p>Düzeltme basit ve netti. Metin tabanlı arama <strong>Kimlik tabanlı durum güncellemesi</strong> olarak değiştirildi. Outbox kaydedilirken her mesaja bir UUID atanır, bu nedenle Geçmiş'in durumunu güncellemek için bu kimliği kullanın.</p>
 
 <pre tabindex="0"><code>// HistoryManager.swift
-// Before: テキストベースの検索（バグの原因）
+// Before: metne dayalı arama (hatanın nedeni)
 // func updateStatus(forText text: String, status: SendStatus)
 
-// After: IDベースのステータス更新
+// After: ID'ye dayalı durum güncellemesi
 func updateStatus(forMessageId id: UUID, status: SendStatus) {
     guard let index = entries.firstIndex(where: { $0.messageId == id }) else {
         return
@@ -816,7 +816,7 @@ func updateStatus(forMessageId id: UUID, status: SendStatus) {
 
           <!-- Section 8 -->
           <section id="ja-section8" class="ce-chapter sd-chapter ce-chapter--wide">
-            <div class="ce-chapter__head"><h2 id="reading-08">8. Gizlilikle ilgili panoid takıntısı</h2></div><div class="ce-chapter__body">
+            <div class="ce-chapter__head"><h2 id="reading-08">8. Gizlilik konusunda takıntılı titizlik</h2></div><div class="ce-chapter__body">
             <p>Özel bilgiler not uygulamasına yazılır. Şifreler, kişisel endişeler, iş fikirleri - kullanıcıların ne yazacağını tahmin etmek imkansızdır. Bu nedenle gizlilik koruması "yeterli" değil, ancak "aşırı" tam olarak doğru.</p>
 
             <h3>App switcher'da gizlilik katmanı</h3>
@@ -836,10 +836,10 @@ func updateStatus(forMessageId id: UUID, status: SendStatus) {
             </ul>
 
 <pre tabindex="0"><code>// NetworkManager.swift
-// BAD: エラーの詳細をログに出力
+// BAD: hatanın ayrıntısını günlüğe yazmak
 // Logger.error("Send failed: \(error.localizedDescription)")
 
-// GOOD: エラーの型のみをログに出力
+// GOOD: günlüğe yalnızca hata türünü yazmak
 Logger.error("Send failed: \(type(of: error))")</code></pre>
 
             <p>Paranoyak görünebilir. Ancak, memo uygulamasına güvenmek ve kullanmak için bu derecede paranoyanın gerekli olduğunu düşünüyorum.</p>
@@ -934,7 +934,7 @@ func applyLanguageChange() {
           </a>
           <a href="/tr/devlog/outbox-architecture" class="related-card">
             <div class="related-card__title">
-              <span>Outbox mimarisi: dökülmeyi önlemek için tasarım</span>
+              <span>Outbox mimarisi: not kaybını önleyen tasarım</span>
 
             </div>
             <div class="related-card__desc">
@@ -944,7 +944,7 @@ func applyLanguageChange() {
           </a>
           <a href="/tr/devlog/relay-api-design" class="related-card">
             <div class="related-card__title">
-              <span>Röle API: Cloudflare Çalışanları ile bir e-posta dağıtım üssü oluşturun</span>
+              <span>Relay API: Cloudflare Workers ile e-posta gönderim altyapısı kurmak</span>
 
             </div>
             <div class="related-card__desc">
@@ -1030,7 +1030,7 @@ func applyLanguageChange() {
         <a href="/tr/templates/" class="footer__link"><span>Şablonlar</span> </a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">Karşılaştırmalar ve geçiş</p>
+        <p class="footer__col-title">Karşılaştırma ve geçiş</p>
         <a href="/tr/captio/" class="footer__link"><span>Captio yöntemi</span> </a>
       </div>
       <div class="footer__col">

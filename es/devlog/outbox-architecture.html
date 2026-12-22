@@ -56,7 +56,7 @@
   "@type": "WebPage",
   "@id": "https://simplememofast.com/es/devlog/outbox-architecture#webpage",
   "inLanguage": "es",
-  "name": "Arquitectura de la Outbox: diseño para evitar derrames",
+  "name": "Arquitectura de Outbox: un diseño para no perder notas",
   "isPartOf": {
     "@id": "https://simplememofast.com/es/#website"
   },
@@ -563,11 +563,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <!-- Section 3 -->
           <h2 id="reading-03" data-ce-number="03">El código de SendManager</h2>
           <p>La función <code>send()</code> de SendManager es el punto de entrada del patrón de Outbox. Primero, guárdelo en la Outbox, cola sin una conexión de red y envíelo inmediatamente si hay una conexión.</p>
-<pre tabindex="0"><code>// 保存完了と送信結果を分ける説明用の簡略API
+<pre tabindex="0"><code>// API simplificada para explicar la separación entre guardado y resultado del envío
 @MainActor
 func send(message: String, onSaved: () -&gt; Void,
           completion: @escaping (SendResult) -&gt; Void) {
-    // まずOutboxに保存（クラッシュや圏外で失わないように）
+    // Primero se guarda en el Outbox (para no perderlo si la app falla o no hay cobertura)
     let outboxMessage: OutboxMessage
     do {
         outboxMessage = try OutboxManager.shared.add(body: message)
@@ -576,17 +576,17 @@ func send(message: String, onSaved: () -&gt; Void,
         return
     }
 
-    // 同期保存に成功した場合だけ、メインスレッドでUIへ通知する
+    // Solo si el guardado síncrono tiene éxito, se avisa a la UI en el hilo principal
     onSaved()
 
-    // ネットワーク接続がない場合はキューに入れたことを通知
+    // Si no hay conexión de red, se avisa de que quedó en la cola
     guard NetworkMonitor.shared.isConnected else {
         BackgroundTaskManager.shared.scheduleRetryTask()
         DispatchQueue.main.async { completion(.queued) }
         return
     }
 
-    // 送信処理を実行
+    // Ejecutar el envío
     performSend(message: message, outboxId: outboxMessage.id, ...)
 }</code></pre>
           <p>El punto importante es que <code>OutboxManager.shared.add(body:)</code> escribe en el almacenamiento persistente de forma sincrónica. Cuando esta llamada es exitosa, el mensaje se almacena de forma segura en el terminal. No importa cuál sea el resultado de la transmisión de red, el mensaje permanecerá en la Outbox.</p>
@@ -648,10 +648,10 @@ func send(message: String, onSaved: () -&gt; Void,
     sendBarButton.isEnabled = false
 
     SendManager.shared.send(message: message, onSaved: { [weak self] in
-        // 端末への保存成功後にだけ消す。ネットワーク応答は待たない。
+        // Borrar solo tras guardar en el dispositivo. No se espera a la red.
         self?.performSendAnimation { [weak self] in
             guard let self = self else { return }
-            // アニメーション中に編集された入力は残す。
+            // Conservar lo editado durante la animación.
             if self.textView.text == message {
                 self.clearTextView()
             }
@@ -704,7 +704,7 @@ func send(message: String, onSaved: () -&gt; Void,
               <div class="related-card__desc">La razón por la que elegí UIKit en 2026. Diseño de arquitectura dirigido a Time-to-Text 500ms o menos.</div>
             </a>
             <a href="/es/devlog/relay-api-design" class="related-card">
-              <div class="related-card__title">Relay API: Construye una plataforma de entrega de correo electrónico con los trabajadores de Cloudflare</div>
+              <div class="related-card__title">Relay API: la base de envío de correo construida con Cloudflare Workers</div>
               <div class="related-card__desc">Envío sin depender de una conexión OAuth al buzón. Una API de retransmisión en el edge, en Cloudflare Workers, envía mediante Resend.</div>
             </a>
             <a href="/es/devlog/privacy-first-design" class="related-card">
@@ -761,11 +761,11 @@ func send(message: String, onSaved: () -&gt; Void,
         <a href="/es/download/" class="footer__link">Descargar</a>
         <a href="/es/" class="footer__link">Inicio</a>
         <a href="/es/how-to/" class="footer__link"><span>Guías</span> </a>
-        <a href="/es/templates/" class="footer__link"><span>Templo</span> </a>
+        <a href="/es/templates/" class="footer__link"><span>Plantillas</span> </a>
       </div>
       <div class="footer__col">
         <p class="footer__col-title">Comparar y cambiar</p>
-        <a href="/es/captio/" class="footer__link"><span>Fúrmula Captio</span> </a>
+        <a href="/es/captio/" class="footer__link"><span>Método Captio</span> </a>
       </div>
       <div class="footer__col">
         <p class="footer__col-title">Lecturas</p>

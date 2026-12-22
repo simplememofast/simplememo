@@ -95,7 +95,7 @@
     },
     {
       "@type": "Thing",
-      "name": "KonuşmaTranskriptörü"
+      "name": "SpeechTranscriber"
     },
     {
       "@type": "Thing",
@@ -146,7 +146,7 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "SpeathAnalyzer çevrimdışı çalışıyor mu?",
+      "name": "SpeechAnalyzer çevrimdışı çalışır mı?",
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "SpeechTranscriber cihazda ses işler, ancak gerekli modeli mevcut olmalıdır. Varlıklar, uygulamanızın ilk başlatılmasından önce zaten mevcut olabilir. Çevrimdışı bir oturumdan önce bunları kontrol edin ve hazırlayın; her ilk başlatmanın indirilmesi gerektiğini veya önceden yüklenmiş bir modelin her zaman mevcut kalacağını varsaymayın."
@@ -700,7 +700,7 @@ try await analyzer.setContext(context)</code></pre>
 <p>Kendi uygulamanız için cihazı, işletim sistemini, yerel ayarı, ses rotasını, model hazırlığını ve tam zamanlama sınırlarını kaydedin. İlk uçucu metni, ilk son metni ve normal durdurma tamamlamayı ayrı ayrı ölçün. Hazır varlıklara sahip bir oturumu, hazırlık gerektiren bir oturumla karşılaştırın. Sabit, hassas olmayan bir ifadeyi tekrarlayın ve eksik veya yinelenen son kelimeleri ve hızı inceleyin. Bir zamanlama sonucundan Neural Engine davranışını veya donanım sınırını çıkarmayın.</p>
 <p>Apple Watch'de, uygulamanıza uyuyorsa ayrı bir sistem metin giriş akışı kullanın. <a href="https://developer.apple.com/documentation/swiftui/textfieldlink" rel="noopener"><code>TextFieldLink</code></a> sistem arayüzünü açar; diktenin zaten kaydedildiğini belirlemez. SpeechAnalyzer watchOS'te kullanılamıyor ve iOS paketi bir Watch mikrofon uygulaması değil.</p></div></section>
 <section id="speech-faq" class="ce-chapter sd-chapter"><div class="ce-chapter__head"><h2 id="reading-08" data-ce-number="08">Sık sorulan sorular</h2></div><div class="ce-chapter__body">
-<details class="speech-faq-item"><summary>SpeathAnalyzer çevrimdışı çalışıyor mu?</summary><p>SpeechTranscriber cihazda ses işler, ancak gerekli modeli mevcut olmalıdır. Varlıklar, uygulamanızın ilk başlatılmasından önce zaten mevcut olabilir. Çevrimdışı bir oturumdan önce bunları kontrol edin ve hazırlayın; her ilk başlatmanın indirilmesi gerektiğini veya önceden yüklenmiş bir modelin her zaman mevcut kalacağını varsaymayın.</p></details>
+<details class="speech-faq-item"><summary>SpeechAnalyzer çevrimdışı çalışır mı?</summary><p>SpeechTranscriber cihazda ses işler, ancak gerekli modeli mevcut olmalıdır. Varlıklar, uygulamanızın ilk başlatılmasından önce zaten mevcut olabilir. Çevrimdışı bir oturumdan önce bunları kontrol edin ve hazırlayın; her ilk başlatmanın indirilmesi gerektiğini veya önceden yüklenmiş bir modelin her zaman mevcut kalacağını varsaymayın.</p></details>
 <details class="speech-faq-item"><summary>Özel kelime ekleyebilir miyim?</summary><p>Apple, DictationTranscriber için AnalysisContext.contextualStrings'i belgeler ve bu modül ayrıca özelleştirilmiş bir dil içerik ipucunu da ortaya çıkarır. Bu, SpeechTranscriber için aynı özelliğin dokümantasyonu değildir. Modülü bilerek seçin ve ihtiyacınız olan kelimeleri ve yereli test edin.</p></details>
 <details class="speech-faq-item"><summary>Neden uygulama kayıt yapıyor ancak metin göstermiyor?</summary><p>Cihaz ve yerel ayar desteğini, varlık durumunu, mikrofon girişini, isteğe bağlı analizör formatını, dönüştürücü çıkışını, giriş sırasını ve sonuç tüketiciyi kontrol edin. Her boş sonucu bir biçim sorunu olarak ele almak yerine gerçek hatayı ortaya çıkarın.</p></details>
 <details class="speech-faq-item"><summary>Dururken son sözleri nasıl tutarım?</summary><p>Ses üretmeyi bırakın, giriş devamını tamamlayın ve analizörün girişin sonuna kadar sonuçlanmasına izin verin. Nihai sonuçları almak için sonuç tüketicisini canlı tutun. İptal, normal tamamlamanın yerine değil, ayrı bir atma yoludur.</p></details>
@@ -738,12 +738,12 @@ try await analyzer.setContext(context)</code></pre>
         <p class="footer__col-title">Ürün</p>
         <a href="/tr/download/" class="footer__link">İndir</a>
         <a href="/tr/" class="footer__link">Ana sayfa</a>
-        <a href="/tr/send-email-to-yourself/" class="footer__link">Kendinize E-posta Uygulamaları</a>
+        <a href="/tr/send-email-to-yourself/" class="footer__link">Kendinize e-posta gönderme uygulamaları</a>
         <a href="/tr/use-cases/" class="footer__link">Kullanım örnekleri</a>
         <a href="/tr/guides/" class="footer__link">Kılavuzlar</a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">Karşılaştır ve Değiştir</p>
+        <p class="footer__col-title">Karşılaştırma ve geçiş</p>
         <a href="/tr/captio-alternative/" class="footer__link">Captio Alternatif</a>
         <a href="/tr/note-to-email/" class="footer__link">E-postaya not gönderme</a>
         <a href="/tr/vs/" class="footer__link">Karşılaştır</a>

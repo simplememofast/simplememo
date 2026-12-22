@@ -56,7 +56,7 @@
   "@type": "WebPage",
   "@id": "https://simplememofast.com/pt-BR/devlog/outbox-architecture#webpage",
   "inLanguage": "pt-BR",
-  "name": "Outbox Arquitetura: Design para evitar derramamentos",
+  "name": "Arquitetura do Outbox: um design para não perder notas",
   "isPartOf": {
     "@id": "https://simplememofast.com/pt-BR/#website"
   },
@@ -553,7 +553,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>O seguinte é todo o fluxo desde tocar no botão enviar até que a mensagem seja enviada.</p>
           <ol class="flow-list">
             <li><strong>Toque em transmissão → Primeiro, criptografe AES-GCM para Outbox e salve-o permanentemente</strong><br> No momento em que o usuário toca no botão enviar, a mensagem é criptografada com AES-GCM 256bit e armazenada permanentemente no armazenamento local do dispositivo. A interface do usuário não será apagada até que esta etapa seja concluída. Em outras palavras, o armazenamento Outbox será o primeiro quebra-mar a evitar derramamentos.</li>
-            <li><strong>Limpe a interface do usuário imediatamente (o usuário pode começar a escrever a seguinte nota)</strong><br>Outbox Quando o salvamento for bem-sucedido, limpe a visualização de texto e reproduza a animação de transmissão. Do ponto de vista do usuário, é sinônimo de "envisado". Não estou esperando por nenhuma resposta da rede. O objetivo do Send-to-Reset é ser curto sem sentir espera (0.25 segundos, incluindo animação).</li>
+            <li><strong>Limpar a interface imediatamente (o usuário já pode escrever a próxima nota)</strong><br>Assim que o salvamento na Outbox é concluído, a área de texto é limpa e a animação de envio é reproduzida. Para o usuário, isso equivale a "enviado". Não há nenhuma espera pela resposta da rede. O objetivo do Send-to-Reset é ser tão curto que não se percebe espera (0.25 segundo, já com a animação).</li>
             <li><strong>Envie um e-mail via Relay API em segundo plano</strong>Em paralelo com a limpeza <br>UI, o SendManager envia uma solicitação HTTP para o Relay API em Trabalhadores Cloudflare. Este processo é completamente assíncrono e não bloqueia o segmento principal.</li>
             <li><strong>Se for bem-sucedido, exclua do Outbox</strong><br>Relay Se você receber uma resposta 200 do API, exclua com segurança a mensagem correspondente do Outbox. Isso completa o ciclo de vida da mensagem.</li>
             <li><strong>Se falhar, será reenviado automaticamente</strong><br> No caso de um erro de rede ou erro de servidor, deixe-o aguardando transmissão, quando a linha for retornada, quando o aplicativo for aberto, processamento em segundo plano (BGTaskScheduler. O momento da execução é decidido por iOS) e reenviá-lo. Há um limite superior no número de vezes para reenviar automaticamente.</li>
@@ -563,11 +563,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <!-- Section 3 -->
           <h2 id="reading-03" data-ce-number="03">Código do Gerenciador de envio</h2>
           <p>A função <code>send()</code> do SendManager é o ponto de entrada do padrão Outbox. Primeiro, salve-o no Outbox, faça fila se não houver conexão de rede e execute a transmissão imediatamente se houver uma conexão.</p>
-<pre tabindex="0"><code>// 保存完了と送信結果を分ける説明用の簡略API
+<pre tabindex="0"><code>// API simplificada para explicar a separação entre salvar e enviar
 @MainActor
 func send(message: String, onSaved: () -&gt; Void,
           completion: @escaping (SendResult) -&gt; Void) {
-    // まずOutboxに保存（クラッシュや圏外で失わないように）
+    // Primeiro salva na Outbox (para não perder em caso de falha ou sem sinal)
     let outboxMessage: OutboxMessage
     do {
         outboxMessage = try OutboxManager.shared.add(body: message)
@@ -576,17 +576,17 @@ func send(message: String, onSaved: () -&gt; Void,
         return
     }
 
-    // 同期保存に成功した場合だけ、メインスレッドでUIへ通知する
+    // Só avisa a interface, na thread principal, se o salvamento síncrono der certo
     onSaved()
 
-    // ネットワーク接続がない場合はキューに入れたことを通知
+    // Sem conexão de rede, avisa que a mensagem entrou na fila
     guard NetworkMonitor.shared.isConnected else {
         BackgroundTaskManager.shared.scheduleRetryTask()
         DispatchQueue.main.async { completion(.queued) }
         return
     }
 
-    // 送信処理を実行
+    // Executa o envio
     performSend(message: message, outboxId: outboxMessage.id, ...)
 }</code></pre>
           <p>O ponto importante é que o <code>OutboxManager.shared.add(body:)</code> grava no armazenamento persistente de forma síncrona. Quando esta chamada é bem-sucedida, a mensagem é armazenada com segurança no terminal. Não importa qual seja o resultado da transmissão de rede, a mensagem permanecerá no Outbox.</p>
@@ -629,7 +629,7 @@ func send(message: String, onSaved: () -&gt; Void,
           <ul>
             <li><strong>CryptoKit</strong> — Criptografia AES-GCM. Nenhuma biblioteca de criptografia de terceiros é necessária.</li>
             <li><strong>Network.framework</strong> — Monitoramento do status da linha com o NWPathMonitor. A biblioteca Reachability não é necessária.</li>
-            <li><strong>BackgroundTasks</strong> — Retentação de fundo por BGTaskScheduler.</li>
+            <li><strong>BackgroundTasks</strong> — novas tentativas em segundo plano com o BGTaskScheduler.</li>
           </ul>
           <p>O fato de não haver biblioteca externa no caminho de espera tem os seguintes significados.</p>
           <ul>
@@ -648,10 +648,10 @@ func send(message: String, onSaved: () -&gt; Void,
     sendBarButton.isEnabled = false
 
     SendManager.shared.send(message: message, onSaved: { [weak self] in
-        // 端末への保存成功後にだけ消す。ネットワーク応答は待たない。
+        // Apaga só depois de salvar no aparelho. Não espera a resposta da rede.
         self?.performSendAnimation { [weak self] in
             guard let self = self else { return }
-            // アニメーション中に編集された入力は残す。
+            // Mantém o texto editado durante a animação.
             if self.textView.text == message {
                 self.clearTextView()
             }
@@ -671,7 +671,7 @@ func send(message: String, onSaved: () -&gt; Void,
     }
 }</code></pre>
           <p>Neste exemplo simplificado, <code>onSaved</code> é chamado somente após salvar com sucesso no dispositivo; a partir daí, a animação é executada e o texto digitado é apagado. Se o salvamento falhar, o texto é mantido. <code>completion</code> é uma notificação separada sobre o resultado do envio ou a inclusão na fila; a limpeza da interface não espera uma resposta da rede.</p>
-          <p>O objetivo do Send-to-Reset é <strong>shortness que não parece esperar</strong>. 0.25 segundos incluindo animação. Imediatamente após tocar no botão enviar, o usuário pode começar a escrever a próxima nota. Este é o estilo Captio UX.</p>
+          <p>O objetivo do Send-to-Reset é uma <strong>duração tão curta que não se percebe espera</strong>: 0.25 segundo, já com a animação. Logo após tocar no botão de enviar, o usuário pode começar a escrever a próxima nota. Essa é a UX no estilo Captio.</p>
 
           <!-- FAQ -->
           <h2 id="reading-07" data-ce-number="07">Perguntas frequentes</h2>
@@ -704,12 +704,12 @@ func send(message: String, onSaved: () -&gt; Void,
               <div class="related-card__desc">A razão pela qual escolhi o UIKit no 2026. Projeto de arquitetura voltado para Time-to-Text 500ms ou menos.</div>
             </a>
             <a href="/pt-BR/devlog/relay-api-design" class="related-card">
-              <div class="related-card__title">Relay API: Construa uma plataforma de transmissão de e-mail com trabalhadores Cloudflare</div>
+              <div class="related-card__title">Relay API: a base de envio de e-mail feita com Cloudflare Workers</div>
               <div class="related-card__desc">Envie sem depender da integração OAuth da caixa de correio. Envie com Resend do relé API (Cloudflare Trabalhadores) que se move na borda.</div>
             </a>
             <a href="/pt-BR/devlog/privacy-first-design" class="related-card">
               <div class="related-card__title">Design de Privacidade em Primeiro Lugar: Compromisso Paranóico</div>
-              <div class="related-card__desc">URLFêmera Sessão, manipulação de log, especificações atuais do switcher de aplicativos.</div>
+              <div class="related-card__desc">URLSession efêmera, tratamento de logs e comportamento atual do seletor de apps.</div>
             </a>
           </div>
         </div>

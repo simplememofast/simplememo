@@ -480,7 +480,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 </head>
 <body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
   <!-- Global Navigation -->
-  <nav class="global-nav" aria-label="الملاحة الرئيسية" data-site-header="">
+  <nav class="global-nav" aria-label="التنقل الرئيسي" data-site-header="">
     <div class="global-nav__inner">
       <a class="global-nav__logo site-brand" href="/ar/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>مع Obsidian</small><strong>Simple Memo</strong></span></a>
       <!-- site-chrome:quick --><div class="site-quick-links"><a href="/ar/guides/">أدلة الاستخدام</a><a href="/ar/use-cases/">حالات الاستخدام</a><a href="/ar/vs/">المقارنة</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks">
@@ -489,7 +489,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <li><a href="/ar/vs/">المقارنة</a></li>
         <li><a href="/ar/methods/"><span>الطريقة</span></a></li>
         <li><a href="/ar/blog/"><span>مدونة</span></a></li>
-        <li><a href="/ar/glossary/"><span> مسرد</span></a></li>
+        <li><a href="/ar/glossary/"><span>مسرد المصطلحات</span></a></li>
         <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
         <li><a href="/ar/about/">عن المطوّر</a></li>
         <li><a href="/ar/devlog/">سجل التطوير</a></li>
@@ -584,20 +584,20 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
     <section class="lp-section ce-chapter sd-chapter ce-chapter--wide">
       <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03" data-ce-number="03"><span>جدول مقارنة: ملاحظات AI مقابل SimpleMemo</span></h2></div><div class="ce-chapter__body">
       <div>
-        <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="الجدول الذي يمكن تمريره أفقيا">
+        <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="جدول يمكن تمريره أفقيًا">
           <table class="compare-table">
           <thead>
             <tr><th scope="col">العنصر</th><th scope="col">تطبيق مذكرة الذكاء الاصطناعي (على سبيل المثال منشور المذكرة)</th><th scope="col">SimpleMemo (نوع Captio)</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">سرعة بدء التشغيل</th><td>لم يتم قياسه</td><td class="highlight">0.4 ثانية (القياس الفعلي للتنشيط الدافئ)</td></tr>
+            <tr><th scope="row">سرعة الفتح</th><td>لم يتم قياسه</td><td class="highlight">0.4 ثانية (القياس الفعلي للتنشيط الدافئ)</td></tr>
                         <tr><th scope="row">ملخص الذكاء الاصطناعي</th><td class="highlight">نعم</td><td>لا (يمكن استبداله بالذكاء الاصطناعي لعميل البريد الإلكتروني)</td></tr>
             <tr><th scope="row">التصنيف التلقائي</th><td class="highlight">نعم</td><td>إضافة الوسوم تلقائيًا على الجهاز (عند تفعيل الإعداد مع الربط بـObsidian)</td></tr>
             <tr><th scope="row">الخصوصية</th><td>يتم إرسال محتويات المذكرة إلى خادم الذكاء الاصطناعي</td><td class="highlight">إرسال البريد الإلكتروني فقط، تشفير AES-GCM</td></tr>
-            <tr><th scope="row">متصل</th><td>لا يمكن أن تكون وظيفة الذكاء الاصطناعي للسحابة غير متصلة بالإنترنت</td><td class="highlight">يدعم Outbox دون اتصال</td></tr>
-            <tr><th scope="row">الرسوم</th><td>شهري 500~2,000 ين</td><td class="highlight">المسودات مجانية. 500 ين شهريًا أو 5,000 ين سنويًا.</td></tr>
+            <tr><th scope="row">بلا اتصال</th><td>لا يمكن أن تكون وظيفة الذكاء الاصطناعي للسحابة غير متصلة بالإنترنت</td><td class="highlight">يدعم Outbox دون اتصال</td></tr>
+            <tr><th scope="row">السعر</th><td>شهري 500~2,000 ين</td><td class="highlight">المسودات مجانية. 500 ين شهريًا أو 5,000 ين سنويًا.</td></tr>
             <tr><th scope="row">تكلفة التعلم</th><td>متوسط إلى مرتفع</td><td class="highlight">صفر تقريبا</td></tr>
-            <tr><th scope="row">الحساب</th><td>ضروري</td><td class="highlight">لا حاجة</td></tr>
+            <tr><th scope="row">الحساب</th><td>مطلوب</td><td class="highlight">لا حاجة</td></tr>
           </tbody>
         </table>
         </div>
@@ -668,7 +668,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <div class="compare-card">
           <div class="compare-card__desc">
             <p>الخطر الذي تميل تطبيقات مذكرات الذكاء الاصطناعي إلى التغاضي عنه هو <strong>الخصوصية</strong>.</p>
-            <p style="margin-top:.75rem">لكي يلخص الذكاء الاصطناعي ويصنف، يجب إرسال محتويات المذكرة إلى خادم LLM في السحابة. بعبارة أخرى، سيتم إرسال محتوى اجتماعك وأفكارك وأفكارك الشخصية إلى خادم تابع لجهة خارجية.</p>
+            <p style="margin-top:.75rem">عندما تطلب من ذكاء اصطناعي يعمل في السحابة تلخيص ملاحظاتك أو تصنيفها، يُرسَل محتواها إلى خوادم مزوّد الخدمة. ويشمل ذلك ما دار في الاجتماعات والأفكار وآراءك الشخصية. أما الذكاء الاصطناعي الذي يعمل داخل الجهاز، فيستطيع بعضه معالجتها دون إرسالها إلى الخارج.</p>
             <p style="margin-top:.75rem"><strong>تصميم خصوصية SimpleMemo:</strong></p>
             <ul style="margin-top:.5rem;padding-left:1.2rem">
               <li>المذكرات هي <strong> نقل البريد فقط عبر Cloudflare Workers + Resend API</strong></li>
@@ -726,7 +726,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
   <div class="internal-links">
     <a href="/ar/blog/best-memo-apps-2026"> <span>[2026 years] تطبيق المذكرة الموصى به 10 اختيار مقارنة شاملة حسب الغرض</span> </a>
     <a href="/ar/blog/how-to-choose-memo-app"> <span>كيفية اختيار تطبيق المذكرة الدليل الكامل 5 لا تفشل بمعيارين</span> </a>
-    <a href="/ar/blog/free-memo-apps-ranking"> <span>ترتيب تطبيق مذكرة مجاني 2026</span> </a>
+    <a href="/ar/blog/free-memo-apps-ranking"> <span>ترتيب 2026 تطبيقات ملاحظات مجانية</span> </a>
   </div>
 </div></section>
 
@@ -745,8 +745,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <a href="/ar/about/"><span>ما هو SimpleMemo</span></a>
         <a href="/ar/blog/memo-app-privacy"><span>مقارنة خصوصية تطبيق المذكرة</span></a>
         <a href="/ar/blog/how-to-choose-memo-app"><span>كيفية اختيار تطبيق مذكرة</span></a>
-        <a href="/ar/blog/best-memo-apps-2026"><span>اختيار تطبيق المذكرة الموصى به 20</span></a>
-        <a href="/ar/blog/"><span>قائمة المدونات</span></a>
+        <a href="/ar/blog/best-memo-apps-2026"><span>20 تطبيقات ملاحظات موصى بها</span></a>
+        <a href="/ar/blog/"><span>كل مقالات المدونة</span></a>
       </div>
     </div></section>
 
@@ -764,8 +764,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
   <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
     <li><a href="/ar/blog/chatgpt-memo-workflow" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">هل ما زال تدوين الملاحظات مفيدًا في عصر ChatGPT؟</a></li>
     <li><a href="/ar/blog/ai-information-workflow" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">تنظيم ملاحظاتك باستخدام GPT</a></li>
+    <li><a href="/ar/obsidian/ai-plugins/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">مقارنة 5 إضافات AI في Obsidian: Copilot أم Claudian؟</a></li>
     <li><a href="/ar/blog/obsidian-voice-input" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">الكتابة بالصوت في Obsidian على iPhone</a></li>
-    <li><a href="/ar/obsidian/ai-plugins/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">إضافات Obsidian للذكاء الاصطناعي</a></li>
   </ul>
 </section>
 <!-- Author Bio -->
@@ -793,20 +793,20 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
     <footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="ar" dir="rtl"><a class="site-brand" href="/ar/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>مع Obsidian</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">ملاحظة صغيرة. خطوة تالية.</p><p class="site-footer-description">أرسل الملاحظات من iPhone إلى Obsidian والبريد الإلكتروني.</p></div></div><!-- /site-chrome:intro --><div class="container"><nav class="footer__nav" aria-label="روابط التذييل">
       <div class="footer__col">
-        <p class="footer__col-title">المنتجات</p>
+        <p class="footer__col-title">المنتج</p>
         <a href="/ar/download/" class="footer__link">تنزيل</a>
         <a href="/ar/" class="footer__link">الرئيسية</a>
         <a href="/ar/use-cases/" class="footer__link">حالات الاستخدام</a>
         <a href="/ar/guides/" class="footer__link">أدلة الاستخدام</a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">المقارنة والنقل</p>
+        <p class="footer__col-title">المقارنة والانتقال</p>
         <a href="/ar/captio-alternative/" class="footer__link"><span>بديل Captio</span></a>
         <a href="/ar/note-to-email/" class="footer__link">الملاحظات عبر البريد</a>
         <a href="/ar/vs/" class="footer__link">المقارنة</a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">القراءة</p>
+        <p class="footer__col-title">مقالات</p>
         <a href="/ar/blog/" class="footer__link"><span>المدونة</span></a>
       </div>
       <div class="footer__col">

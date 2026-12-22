@@ -111,7 +111,7 @@
     {
       "@type": "ListItem",
       "position": 1,
-      "name": "Casa",
+      "name": "Início",
       "item": "https://simplememofast.com/pt-BR/"
     },
     {
@@ -157,7 +157,7 @@
       "name": "Posso adicionar vocabulário personalizado?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Apple documenta AnalysisContext.contextualStrings para DitctationTranscriber, e esse módulo também expõe uma dica de conteúdo de linguagem personalizada. Esta não é a documentação do mesmo recurso para SpeechTranscriber. Escolha o módulo deliberadamente e teste as palavras e o local que você precisa."
+        "text": "A Apple documenta AnalysisContext.contextualStrings para o DictationTranscriber, e esse módulo também expõe uma dica de conteúdo para linguagem personalizada. Isso não é documentação do mesmo recurso para o SpeechTranscriber. Escolha o módulo de forma consciente e teste as palavras e o local de que você precisa."
       }
     },
     {
@@ -674,7 +674,7 @@ public func prepareSpeechAnalyzer(
 <p>Em Swift 6, capturar variáveis locais não prova por si só que um pipeline é seguro para threads. O conversor da amostra atual tem um contrato de thread de processamento único e um suporte <code>@unchecked Sendable</code> protegido por bloqueio privado para um retorno de chamada do conversor. Isso não torna todos os buffers PCM ou o conversor geralmente seguros para compartilhar entre threads. Leia esse contrato antes de adaptar a amostra.</p></div></section>
 <section id="speech-finish" class="ce-chapter sd-chapter"><div class="ce-chapter__head"><h2 id="reading-04" data-ce-number="04">Substitua resultados voláteis; termine a entrada antes de finalizar</h2></div><div class="ce-chapter__body">
 <p>Com resultados progressivos ativados, um resultado volátil pode revisar o texto para um intervalo de áudio. Não anexe todos os resultados parciais como uma nova frase. A amostra simples mantém o texto finalizado e uma cauda volátil substituível. Para uma edição mais rica, alinhe as atualizações com os intervalos de áudio e preserve os segmentos finais separadamente. Apple descreve esse comportamento na parte <a href="https://developer.apple.com/videos/play/wwdc2025/277/" rel="noopener">resultados da sessão da WWDC</a>.</p>
-<ol class="speech-stop-steps"><li>Em uma ação de parada normal, pare de produzir um novo áudio do microfone e remova o toque uma vez.</li><li>Termine a continuação de entrada <code>AsyncStream</code> para que o analisador possa ver o final da entrada.</li><li>Aguarde <code>finalizeAndFinishThroughEndOfInput()</code>, enquanto a tarefa do consumidor de resultados permanece viva.</li><li>Adera a conclusão do consumo do resultado, depois confirme o texto final e libere os recursos da sessão.</li></ol>
+<ol class="speech-stop-steps"><li>Em uma ação de parada normal, pare de produzir um novo áudio do microfone e remova o toque uma vez.</li><li>Termine a continuação de entrada <code>AsyncStream</code> para que o analisador possa ver o final da entrada.</li><li>Aguarde <code>finalizeAndFinishThroughEndOfInput()</code>, enquanto a tarefa do consumidor de resultados permanece viva.</li><li>Aguarde a conclusão do consumo dos resultados, depois confirme o texto final e libere os recursos da sessão.</li></ol>
 <p><a href="https://developer.apple.com/documentation/speech/speechanalyzer/finalizeandfinishthroughendofinput()" rel="noopener">A finalização aguarda o término e o consumo de entrada</a>. Chamá-lo enquanto o produtor nunca termina pode sair Pare de esperar. Cancelar a tarefa de resultado imediatamente também pode perder a cauda que você pretendia salvar. Uma ação de cancelamento que descarta um enunciado deve usar um caminho de cancelamento deliberado em vez de fingir que era um resultado finalizado normal.</p>
 <p>O pacote público continua sendo uma amostra de aprendizado. Seu <code>stop()</code> atual finaliza e, em seguida, cancela o consumidor; ele não expõe um reconhecimento separado de conclusão do consumidor. Se reter todos os resultados finais é importante, adapte esse ciclo de vida e teste-o. Também teste Stop enquanto a preparação está em andamento, toques repetidos, visualização de demissão, interrupção e reinicialização após um erro.</p></div></section>
 <section id="speech-vocabulary" class="ce-chapter sd-chapter ce-chapter--wide"><div class="ce-chapter__head"><h2 id="reading-05" data-ce-number="05">O suporte ao vocabulário depende do módulo transcritor</h2></div><div class="ce-chapter__body">
@@ -701,7 +701,7 @@ try await analyzer.setContext(context)</code></pre>
 <p>No Apple Watch, use um fluxo de entrada de texto do sistema separado se ele se encaixar no seu aplicativo. <a href="https://developer.apple.com/documentation/swiftui/textfieldlink" rel="noopener"><code>TextFieldLink</code></a> abre a interface do sistema; ele não estabelece que o ditado já está sendo gravado. O SpeechAnalyzer não está disponível no watchOS, e o pacote iOS não é uma implementação de microfone Watch.</p></div></section>
 <section id="speech-faq" class="ce-chapter sd-chapter"><div class="ce-chapter__head"><h2 id="reading-08" data-ce-number="08">Perguntas frequentes</h2></div><div class="ce-chapter__body">
 <details class="speech-faq-item"><summary>O SpeechAnalyzer funciona offline?</summary><p>SpeechTranscriber processa áudio no dispositivo, mas o modelo necessário deve estar disponível. Os ativos já podem estar presentes antes do primeiro lançamento do seu aplicativo. Verifique e prepare-os antes de uma sessão offline; não assuma que cada primeiro lançamento deve ser baixado ou que um modelo instalado anteriormente permanecerá sempre disponível.</p></details>
-<details class="speech-faq-item"><summary>Posso adicionar vocabulário personalizado?</summary><p>Apple documenta AnalysisContext.contextualStrings para DitctationTranscriber, e esse módulo também expõe uma dica de conteúdo de linguagem personalizada. Esta não é a documentação do mesmo recurso para SpeechTranscriber. Escolha o módulo deliberadamente e teste as palavras e o local que você precisa.</p></details>
+<details class="speech-faq-item"><summary>Posso adicionar vocabulário personalizado?</summary><p>A Apple documenta AnalysisContext.contextualStrings para o DictationTranscriber, e esse módulo também expõe uma dica de conteúdo para linguagem personalizada. Isso não é documentação do mesmo recurso para o SpeechTranscriber. Escolha o módulo de forma consciente e teste as palavras e o local de que você precisa.</p></details>
 <details class="speech-faq-item"><summary>Por que o aplicativo grava, mas não mostra texto?</summary><p>Verifique o suporte ao dispositivo e à localidade, o status do ativo, a entrada do microfone, o formato do analisador opcional, a saída do conversor, a sequência de entrada e o consumidor do resultado. Mostre o erro real em vez de tratar todos os resultados vazios como um problema de formato.</p></details>
 <details class="speech-faq-item"><summary>Como faço para manter as últimas palavras ao parar?</summary><p>Pare de produzir áudio, termine a continuação de entrada e deixe o analisador finalizar até o final da entrada. Mantenha o consumidor do resultado vivo para receber os resultados finais. O cancelamento é um caminho de descarte separado, não um substituto para a conclusão normal.</p></details>
 <details class="speech-faq-item"><summary>Esta amostra é executada no Apple Watch?</summary><p>Não. A sessão de microfone vinculada é um exemplo iOS 26, e o SpeechAnalyzer não está disponível no watchOS. Um aplicativo Watch pode usar a entrada de texto do sistema, como o TextFieldLink; que apresenta uma interface de entrada do sistema e não prova que a gravação do ditado começou.</p></details>
@@ -738,13 +738,13 @@ try await analyzer.setContext(context)</code></pre>
         <p class="footer__col-title">Produto</p>
         <a href="/pt-BR/download/" class="footer__link">Baixar</a>
         <a href="/pt-BR/" class="footer__link">Início</a>
-        <a href="/pt-BR/send-email-to-yourself/" class="footer__link">Aplicativos de e-mail para si mesmo</a>
+        <a href="/pt-BR/send-email-to-yourself/" class="footer__link">Apps para enviar notas ao próprio e-mail</a>
         <a href="/pt-BR/use-cases/" class="footer__link">Casos de uso</a>
         <a href="/pt-BR/guides/" class="footer__link">Guias</a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">Comparar e Trocar</p>
-        <a href="/pt-BR/captio-alternative/" class="footer__link">Captio Alternativa</a>
+        <p class="footer__col-title">Comparar e migrar</p>
+        <a href="/pt-BR/captio-alternative/" class="footer__link">Alternativa ao Captio</a>
         <a href="/pt-BR/note-to-email/" class="footer__link">Notas por e-mail</a>
         <a href="/pt-BR/vs/" class="footer__link">Comparar</a>
       </div>
