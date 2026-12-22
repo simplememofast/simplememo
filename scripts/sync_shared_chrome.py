@@ -4,6 +4,7 @@
 Run --write after adding pages, or --check in CI. Page links, analytics
 identities and footer link groups remain intact. Language navigation is
 generated from the same translation registry as the SEO alternates.
+Name pages to limit the run to them (each page depends only on itself and on shared files).
 """
 from search_css_profiles import apply as apply_search_css, normalize as normalize_search_css
 from pathlib import Path
@@ -378,9 +379,10 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     mode=parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write",action="store_true"); mode.add_argument("--check",action="store_true"); mode.add_argument("--selftest",action="store_true")
+    parser.add_argument("pages",nargs="*",metavar="PAGE.html")
     args=parser.parse_args()
     if args.selftest: return selftest()
-    files=subprocess.check_output(["git","ls-files","*.html"],cwd=ROOT,text=True).splitlines()
+    files=args.pages or subprocess.check_output(["git","ls-files","*.html"],cwd=ROOT,text=True).splitlines()
     changed=[]
     for rel in files:
         path=ROOT/rel; old=path.read_text(); new=apply_search_css(transform(normalize_search_css(old,rel),rel),rel)

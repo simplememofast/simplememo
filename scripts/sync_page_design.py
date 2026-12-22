@@ -4,6 +4,7 @@
 The migration adds layout wrappers around existing headings, never rewrites their
 contents, and leaves enhanced pages and interactive applications structurally intact.
 Run --write after adding a page; --check reports missing or outdated design assets.
+Name pages to limit the run to them (each page depends only on itself and on shared files).
 """
 from html import escape, unescape
 from html.parser import HTMLParser
@@ -294,10 +295,11 @@ def selftest():
 def main():
     parser=argparse.ArgumentParser(description=__doc__);group=parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--write',action='store_true');group.add_argument('--check',action='store_true');group.add_argument('--selftest',action='store_true')
+    parser.add_argument('pages',nargs='*',metavar='PAGE.html')
     args=parser.parse_args()
     if args.selftest:return selftest()
     changed=[]
-    for rel in subprocess.check_output(['git','ls-files','*.html'],cwd=ROOT,text=True).splitlines():
+    for rel in args.pages or subprocess.check_output(['git','ls-files','*.html'],cwd=ROOT,text=True).splitlines():
         p=ROOT/rel;old=p.read_text();new=apply_search_css(transform(normalize_search_css(old,rel),rel),rel)
         if old!=new:
             changed.append(rel)
