@@ -18,7 +18,7 @@
  * Exit 0 = all pass, 1 = failures.
  */
 
-import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync, statSync, lstatSync, readlinkSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEdgeMiddleware, edgeResult } from "./lib/edge-middleware.mjs";
@@ -403,6 +403,15 @@ await notFound("/data/i18n/pages.json");
 await notFound("/data/i18n/translations/en.json");
 await notFound("/tools/");
 await notFound("/CLAUDE.md");
+await notFound("/AGENTS.md");
+await notFound(PAGES_ALIAS + "/AGENTS.md");
+// AGENTS.md must stay a link: a copy goes stale, and the agents that read it
+// would then miss the current rules (naming, no new outbound channels, deploys).
+checked++;
+if (!lstatSync(path.join(ROOT, "AGENTS.md"), { throwIfNoEntry: false })?.isSymbolicLink()
+  || readlinkSync(path.join(ROOT, "AGENTS.md")) !== "CLAUDE.md") {
+  fail("AGENTS.md は CLAUDE.md へのリンクのままにする（写しにすると、直した決めごとが届かない）");
+}
 await notFound("/README.md");
 // growth/ carries committed GSC snapshots and App Store exports. Pages deploys
 // every tracked file, so without the block these are click, impression and

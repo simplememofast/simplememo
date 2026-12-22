@@ -34,6 +34,14 @@ const UPSTREAM = 'https://api.simplememofast.com/v1/survey/response';
 const MAX_BODY_BYTES = 16 * 1024;
 
 /**
+ * The most bytes a body inside the limit can occupy. The check after reading
+ * counts UTF-16 units; UTF-8 needs at most 3 bytes for one of them, and
+ * decoding drops a leading byte order mark (3 more). A longer body is over the
+ * limit whatever it contains, so readText() stops there.
+ */
+const MAX_READ_BYTES = 3 * MAX_BODY_BYTES + 3;
+
+/**
  * Upstream error codes the page has its own wording for. Anything outside this
  * set is collapsed to `survey_unavailable` rather than reaching the reader as
  * an unexplained failure — see the note at the bottom of onRequestPost.
@@ -55,6 +63,26 @@ function json(payload, status = 200) {
   return new Response(JSON.stringify(payload), { status, headers: JSON_HEADERS });
 }
 
+/** `request.text()`, except that it stops and gives null past MAX_READ_BYTES. */
+async function readText(request) {
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (let part = await reader.read(); !part.done; part = await reader.read()) {
+    size += part.value.byteLength;
+    if (size > MAX_READ_BYTES) {
+      // Not awaited: the answer does not depend on the sender stopping.
+      reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(part.value);
+  }
+  // The runtime's own text() decodes, so byte order marks and malformed bytes
+  // come out the same as when it reads the request directly.
+  return new Response(new Blob(chunks)).text();
+}
+
 export async function onRequestPost(context) {
   const { request } = context;
 
@@ -73,11 +101,11 @@ export async function onRequestPost(context) {
 
   let raw;
   try {
-    raw = await request.text();
+    raw = await readText(request);
   } catch {
     return json({ ok: false, error: 'bad_body' }, 400);
   }
-  if (raw.length > MAX_BODY_BYTES) {
+  if (raw === null || raw.length > MAX_BODY_BYTES) {
     return json({ ok: false, error: 'too_large' }, 413);
   }
 
