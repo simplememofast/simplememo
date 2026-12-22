@@ -114,10 +114,7 @@ def variants(route, root=ROOT):
 
 def normalize(source, route, root=ROOT):
     """Restore authoring tags without hiding modified or duplicate variants."""
-    source = page_css_inline.restore(source)
-    source = note_flight.normalize(source, route)
-    source = install_path.normalize(source, route)
-    source = critical_css.normalize(source, route, root)
+    source = critical_css.canonical(source, route, root)
     if route in _manifest(root):
         source = critical_css.DEFER_ANY.sub('', source, count=1)
     if route not in _manifest(root):
