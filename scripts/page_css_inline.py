@@ -37,7 +37,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from perf.build_home import css_blocks, css_selectors, purge_unused, required_names  # noqa: E402
+from site_build_lib.css_text import css_blocks, css_selectors, purge_unused, required_names  # noqa: E402
 
 ATTR = 'data-inline-css'
 # Stylesheets shared across article pages. Home page styles are built by

@@ -6,8 +6,9 @@ import unittest
 from pathlib import Path
 
 import page_css_inline as inline_css
-from perf.build_home import css_blocks, css_selectors, page_tokens, purge_unused, required_names
-from search_css_profiles import _ActiveHead, apply, normalize
+from search_css_profiles import apply, normalize
+from site_build_lib.css_text import css_blocks, css_selectors, page_tokens, purge_unused, required_names
+from site_build_lib.html_text import _ActiveHead
 
 ROOT = inline_css.ROOT
 

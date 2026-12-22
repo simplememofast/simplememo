@@ -1,0 +1,52 @@
+"""HTML read as text, for tools that must keep every other byte."""
+import re
+from html.parser import HTMLParser
+
+
+class _ActiveHead(HTMLParser):
+    """Collect real active stylesheet spans, not matches in text or comments."""
+
+    def __init__(self, source):
+        super().__init__(convert_charrefs=False)
+        self.source = source
+        self.offsets = [0]
+        self.offsets.extend(match.end() for match in re.finditer(r'\n', source))
+        self.in_head = False
+        self.inert = []
+        self.style = None
+        self.resources = set()
+        self.feed(source)
+        self.close()
+
+    def position(self):
+        line, col = self.getpos()
+        return self.offsets[line - 1] + col
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'head':
+            self.in_head = True
+        if not self.in_head:
+            return
+        if tag in ('noscript', 'template'):
+            self.inert.append(tag)
+        if self.inert:
+            return
+        if tag == 'link' and dict(attrs).get('rel') == 'stylesheet':
+            self.resources.add(self.get_starttag_text())
+        if tag == 'style':
+            self.style = self.position()
+
+    def handle_endtag(self, tag):
+        if not self.in_head:
+            return
+        if self.inert and tag == self.inert[-1]:
+            self.inert.pop()
+            return
+        if self.inert:
+            return
+        if tag == 'style' and self.style is not None:
+            end = self.source.index('>', self.position()) + 1
+            self.resources.add(self.source[self.style:end])
+            self.style = None
+        if tag == 'head':
+            self.in_head = False

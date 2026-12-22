@@ -10,13 +10,13 @@ import json
 import re
 from functools import lru_cache
 from pathlib import Path
-from html.parser import HTMLParser
 
-from perf.build_home import page_tokens, purge_unused
 import critical_css
 import page_css_inline
 import install_path
 import note_flight
+from site_build_lib.css_text import page_tokens, purge_unused
+from site_build_lib.html_text import _ActiveHead
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = 'data-search-css='
@@ -25,55 +25,6 @@ DYNAMIC = frozenset('''
     copy-error is-active site-chrome-js site-ready in-view is-visible
     is-current is-open focused disabled
 '''.split())
-
-
-class _ActiveHead(HTMLParser):
-    """Collect real active stylesheet spans, not matches in text or comments."""
-
-    def __init__(self, source):
-        super().__init__(convert_charrefs=False)
-        self.source = source
-        self.offsets = [0]
-        self.offsets.extend(match.end() for match in re.finditer(r'\n', source))
-        self.in_head = False
-        self.inert = []
-        self.style = None
-        self.resources = set()
-        self.feed(source)
-        self.close()
-
-    def position(self):
-        line, col = self.getpos()
-        return self.offsets[line - 1] + col
-
-    def handle_starttag(self, tag, attrs):
-        if tag == 'head':
-            self.in_head = True
-        if not self.in_head:
-            return
-        if tag in ('noscript', 'template'):
-            self.inert.append(tag)
-        if self.inert:
-            return
-        if tag == 'link' and dict(attrs).get('rel') == 'stylesheet':
-            self.resources.add(self.get_starttag_text())
-        if tag == 'style':
-            self.style = self.position()
-
-    def handle_endtag(self, tag):
-        if not self.in_head:
-            return
-        if self.inert and tag == self.inert[-1]:
-            self.inert.pop()
-            return
-        if self.inert:
-            return
-        if tag == 'style' and self.style is not None:
-            end = self.source.index('>', self.position()) + 1
-            self.resources.add(self.source[self.style:end])
-            self.style = None
-        if tag == 'head':
-            self.in_head = False
 
 
 @lru_cache(maxsize=4)
