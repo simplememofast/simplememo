@@ -50,10 +50,12 @@ import json
 import re
 import sys
 import tempfile
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 from email.utils import format_datetime
 from pathlib import Path
 from xml.sax.saxutils import escape
+
+from sitemap_lastmod import JST
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FEED_PATH = REPO_ROOT / "en" / "devlog" / "feed.xml"
@@ -78,7 +80,6 @@ CHANNEL = {
     "language": "en",
 }
 
-JST = timezone(timedelta(hours=9))
 ARTICLE_TYPES = {"BlogPosting", "TechArticle", "Article"}
 
 LD_RE = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)

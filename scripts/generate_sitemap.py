@@ -25,7 +25,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime
 from pathlib import Path
 from xml.sax.saxutils import escape
 from xml.etree import ElementTree as ET
@@ -34,7 +34,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 from localization_registry import published_groups, page_url, indexed, page_noindex
-from sitemap_lastmod import content_lastmods, git  # noqa: E402
+from sitemap_lastmod import JST, content_lastmods, git  # noqa: E402
 
 from i18n_config import (  # noqa: E402
     SITE_URL,
@@ -54,7 +54,6 @@ SITEMAP_LOCALES_PATH = REPO_ROOT / "sitemap-locales.xml"
 MINOR_LOCALES = {"ar", "es", "id", "ko", "pt-BR", "tr", "zh", "zh-Hant"}
 # Unpublished content and changed child XML use a JST candidate date.
 # Committed pages use the dated content change in Git, never today's date.
-JST = timezone(timedelta(hours=9))
 TODAY = datetime.now(JST).date().isoformat()
 
 # URL -> (locale_for_html_lang, url_path)
