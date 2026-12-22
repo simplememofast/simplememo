@@ -71,6 +71,11 @@ function formatTitle(title, slug) {
       main: 'Google Keepは他人に見られる？',
       sub: '共有相手の確認方法と外し方'
     },
+    // The first half of the title is too long for one line and would break inside 「キャプチャ」.
+    'obsidian-quick-capture': {
+      main: 'Obsidianのウィジェット',
+      sub: 'iPhone・Androidでのクイックキャプチャの設定'
+    },
     // The first half of the title is too long for one line and would break inside 「3つ」.
     'blog-iphone-memo-mojisu': {
       main: 'iPhoneのメモの文字数を数える',

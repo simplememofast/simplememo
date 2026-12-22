@@ -44,7 +44,7 @@ class SearchCssProfilesTest(unittest.TestCase):
                         self.assertEqual(destination.read_text().count(f'id="{fragment}"'), 1)
 
     def test_store_nav_keeps_guide_preview_pricing_and_apple_attribution(self):
-        expected = {'obsidian/use-cases/index.html', 'obsidian/uri-scheme/index.html'}
+        expected = {'obsidian/uri-scheme/index.html'}
         self.assertEqual(install_path.STORE_NAV, expected)
         for route in expected:
             for prefix, region in [('', 'jp'), ('en/', 'us')]:
@@ -145,7 +145,7 @@ class SearchCssProfilesTest(unittest.TestCase):
                     self.assertLess(main.index(link), main.index('<h2'))
                 self.assertNotIn('data-install-link="example"', normalize(delivered, route))
         self.assertEqual(actual, expected)
-        route = 'obsidian/plugins/templater/index.html'
+        route = 'obsidian/compare/memos/index.html'
         original = normalize((ROOT / route).read_text(), route)
         with self.assertRaisesRegex(ValueError, 'introduction'):
             install_path.apply(original.replace('lp-hero__sub', 'missing-intro'), route, ROOT)
