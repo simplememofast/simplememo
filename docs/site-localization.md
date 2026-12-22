@@ -39,22 +39,19 @@ maps the same section to its actual ID in each locale. Shared-page metadata
    prices, Free plan limits, filenames and instructions. Machine translation
    and a structurally valid catalog do not establish linguistic correctness.
 
-5. Generate the complete site, then run the existing shared-content and SEO
-   checks:
+5. Generate the complete site:
 
    ```sh
    python3 scripts/build_site_translations.py --selftest
-   python3 scripts/build_site_translations.py --write
-   python3 scripts/normalize_i18n_head.py
-   python3 scripts/sync_shared_chrome.py --write
-   python3 scripts/inject_faq_schema.py
-   python3 scripts/generate_sitemap.py
-   python3 scripts/build_site_translations.py --check
+   python3 scripts/site_build.py --write
    ```
 
-   The builder collects all missing or invalid translations before writing
-   public HTML. An unregistered public page also fails the build. Re-run the
-   full repository validation and check the deployed pages after merging.
+   `site_build.py` runs the generators that your changes need, in the right
+   order, and checks the result (`--plan` shows them first). The order is kept
+   only in that file. The translation builder collects all missing or invalid
+   translations before writing public HTML. An unregistered public page also
+   fails the build. Re-run the full repository validation and check the
+   deployed pages after merging.
 
 ## Protected content
 
@@ -72,8 +69,7 @@ to other languages. Existing editorial pages are checked against their plans
 too. Missing or ambiguous context, unsafe placement, self-links, repeated or
 already-linked destinations, and more than five new links per page fail closed.
 When editing a planned passage, review and update its context and offsets rather
-than disabling the check. Run the translation self-tests and complete `--check`,
-then regenerate the content-derived sitemaps before publishing.
+than disabling the check. Then repeat step 5 before publishing.
 
 ### Translation protections
 

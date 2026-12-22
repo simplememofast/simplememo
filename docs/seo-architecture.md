@@ -72,8 +72,7 @@
 
 | スクリプト | 用途 | タイミング |
 |-----------|------|-----------|
-| `scripts/generate_sitemap.py` | sitemap.xml生成 | デプロイ前 |
-| `scripts/add-hreflang.js` | hreflangタグ一括追加 | 新ページ追加時 |
+| `scripts/site_build.py` | hreflang・共有の枠・訳のページ・sitemap などの作り直し | ページを足した・直した後 |
 | `scripts/add-internal-links.js` | 関連リンク一括追加 | 新ページ追加時 |
 | `scripts/seo-check.js` | SEO検証 | CI (push時自動) |
 | `scripts/indexnow-notify.js` | IndexNow通知 | デプロイ後 (CI自動) |
@@ -81,9 +80,9 @@
 ## 新規ページ追加フロー
 
 1. HTMLファイルを作成 (canonical, meta, OG, JSON-LD含む)
-2. `node scripts/add-hreflang.js` → hreflangタグ追加
-3. `node scripts/add-internal-links.js` → 関連リンク追加
-4. `python3 scripts/generate_sitemap.py` → sitemap更新
+2. `node scripts/add-internal-links.js` → 関連リンク追加
+3. 訳を足す（[site-localization.md](site-localization.md) の 1〜4）
+4. `git add` してから `python3 scripts/site_build.py --write` → hreflang・共有の枠・訳のページ・sitemap まで正しい順に作る
 5. `node scripts/seo-check.js` → 検証
 6. git commit & push → CI自動実行 → Cloudflare Pagesデプロイ
 7. CI: IndexNow自動通知

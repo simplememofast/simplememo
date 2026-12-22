@@ -28,7 +28,7 @@ to a grid after the first paint.
 
 To change the route set, edit the list, regenerate the affected first-paint
 selections with `node scripts/perf/critical_css.cjs ROUTE.html` when needed,
-then run `python3 scripts/sync_shared_chrome.py --write`. Test the controls
+then run `python3 scripts/site_build.py --write`. Test the controls
 at 320, 375, 390 and desktop widths, including RTL and long translated labels.
 Use `python3 scripts/critical_css.py --report` to check any fallback.
 
@@ -72,8 +72,6 @@ Local guard checks:
 ```sh
 python3 scripts/search_css_profiles_test.py
 node --test scripts/perf/search_css_safety.test.mjs
-python3 scripts/sync_shared_chrome.py --check
-python3 scripts/sync_page_design.py --check
-python3 scripts/build_site_translations.py --check
+python3 scripts/site_build.py --check
 node scripts/check-viewport-overflow.mjs --static
 ```

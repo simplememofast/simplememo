@@ -6,7 +6,7 @@
  *   node scripts/perf/critical_css.cjs ROUTE.html [ROUTE.html ...]   # add or regenerate routes
  *   node scripts/perf/critical_css.cjs --all                          # regenerate every listed route this tool may write
  *   node scripts/perf/critical_css.cjs --remove ROUTE.html            # stop delivering for a route
- *   then: python3 scripts/sync_shared_chrome.py --write && python3 scripts/build_site_translations.py --write
+ *   then: python3 scripts/site_build.py --write
  *
  * Needs `playwright` (as the other scripts/perf browser checks) and a Chromium.
  * CHROME=/path/to/chrome selects the browser binary.
