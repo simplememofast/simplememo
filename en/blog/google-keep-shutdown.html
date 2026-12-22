@@ -401,13 +401,6 @@ body.site-designed {
 .site-reading main :is(.tldr,.disclosure,.answer-block) { margin:24px 0 40px; }
 .site-reading main :is(.tldr,.disclosure,.answer-block)>:first-child { margin-top:0; }
 .site-reading main :is(.tldr,.disclosure,.answer-block)>:last-child { margin-bottom:0; }
-.site-reading main .sd-table { max-width:100%;overflow:auto;overscroll-behavior-inline:contain;margin:32px 0;border:1px solid var(--reading-line);border-radius:16px;background:var(--reading-panel); }
-.site-reading main .sd-table table { display:table;min-width:640px;width:100%;margin:0!important;border-collapse:separate;border-spacing:0;font-size:15px;line-height:1.8;table-layout:auto; }
-.site-reading main .sd-table :is(th,td) { display:table-cell;padding:20px 24px;white-space:normal;word-break:normal;text-align:start;vertical-align:top;border:0;border-bottom:1px solid var(--reading-line);color:var(--reading-muted);background:transparent; }
-.site-reading main .sd-table th { background:#1a1522;color:#eadff6;font-weight:650; }
-.site-reading main .sd-table thead { display:table-header-group;position:static;width:auto;height:auto;clip:auto;clip-path:none;overflow:visible; }
-.site-reading main .sd-table tr { display:table-row; }
-.site-reading main .sd-table tr:last-child>* { border-bottom:0; }
 @media(max-width:1099px){.site-reading main .sd-hero { gap:40px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); }
 .site-reading main .ce-chapter { gap:28px; }
 }
@@ -422,7 +415,6 @@ body.site-designed {
 .site-reading main .ce-chapter { padding:44px 0!important; }
 .site-reading main .ce-chapter__head h2 { font-size:27px;line-height:1.5; }
 .site-reading main :is(.tip-card,.reason-card,.app-card,.scenario-box,.scenario-block,.comparison-card,.info-card,.use-case-card,.flow-card,.trouble-item,.answer-block,.callout,.tldr,.disclosure,.limitation-box,.note-box,.warning-box,.tip-box,.hub-card,.tool-card,.guide-card,.article-card) { padding:24px 20px;border-radius:14px; }
-.site-reading main .sd-table :is(th,td) { padding:16px 18px; }
 }
 @media(prefers-reduced-motion:reduce){.site-designed { scroll-behavior:auto; }
 .site-reading main * { animation:none!important;transition:none!important; }
@@ -433,9 +425,6 @@ body.site-designed {
 .site-reading main .sd-hero,.site-reading main .ce-chapter { display:block!important; }
 .site-reading main .ce-chapter__head { position:static!important; }
 .site-reading main .sd-hero-index { display:none!important; }
-.site-reading main .sd-table { overflow:visible!important; }
-.site-reading main .sd-table table { min-width:0!important;table-layout:fixed; }
-.site-reading main .sd-table :is(td,th) { font-size:10pt;padding:8px; }
 }
 body.site-designed { --bg:#08070c;--panel:#100f17;--muted:#b7adbf; }
 </style>
@@ -593,6 +582,17 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
 <section class="lp-section keep-guide ce-chapter sd-chapter" id="keep-related"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-09" data-ce-number="09"><span lang="en">Related reading</span></h2></div><div class="ce-chapter__body"><div lang="en"><div class="internal-links"><a href="/en/blog/line-keep-alternative">LINE Keep and Keep Memo</a><a href="/en/blog/free-memo-apps-ranking">Free app conditions</a><a href="/en/vs/google-keep/">Using Google Keep and Simple Memo</a></div></div></div></section>
 <section class="lp-section keep-guide ce-chapter sd-chapter" id="keep-sources"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-10" data-ce-number="10"><span lang="en">Sources</span></h2></div><div class="ce-chapter__body"><div lang="en"><p>Checked September 9, 2026. The table uses official sources. The sample checks and trial migration workflow are this guide’s recommendations.</p><ul><li><a href="https://blog.google/products-and-platforms/products/workspace/voice-features-gmail-docs-keep/" rel="noopener noreferrer" target="_blank">Keep Live rollout (2026-09-03)</a></li><li><a href="https://support.google.com/keep/answer/10183819?hl=en" rel="noopener noreferrer" target="_blank">Migration from the Keep Chrome app</a></li><li><a href="https://developers.line.biz/ja/news/tags/social-plugins/1/" rel="noopener noreferrer" target="_blank">LINE changes following the Keep shutdown</a></li><li><a href="https://support.google.com/tasks/answer/16540694?hl=en" rel="noopener noreferrer" target="_blank">Keep reminders in Tasks</a></li><li><a href="https://workspaceupdates.googleblog.com/2025/10/google-keep-reminders-now-saved-to-tasks.html" rel="noopener noreferrer" target="_blank">Migration rollout notice (2025-10)</a></li><li><a href="https://support.google.com/keep/answer/10017039?hl=en" rel="noopener noreferrer" target="_blank">Keep export contents</a></li><li><a href="https://support.google.com/accounts/answer/3024190?hl=en" rel="noopener noreferrer" target="_blank">Takeout steps, frequency, and expiry</a></li></ul></div></div></section>
 </div>
+    <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">Related Content</h3>
+      <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
+    <li><a href="/en/blog/open-source-memo-apps" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">6 Open-Source Note-Taking Apps Compared</a></li>
+    <li><a href="/en/comparison/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Memo app comparison guide</a></li>
+    <li><a href="/en/blog/memo-app-hikaku-matome" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Compare note-taking apps and tools in 2026: a table of 7 criteria</a></li>
+    <li><a href="/en/blog/business-memo-apps-2026" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">10 Business Memo Apps Compared for Security and Sharing</a></li>
+    <li><a href="/en/blog/student-memo-app" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Memo App Guide for College Students</a></li>
+    <li><a href="/en/blog/obsidian-iphone-memo" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">6 Ways to Capture Notes in Obsidian on iPhone</a></li>
+  </ul>
+    </section>
 </main>
 <footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="en" dir="ltr"><a class="site-brand" href="/en/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>for Obsidian</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">A small note. A next step.</p><p class="site-footer-description">Send notes from your iPhone to Obsidian and email.</p></div></div><!-- /site-chrome:intro --><div class="container"><nav aria-label="Footer navigation" class="footer__nav">
 <div class="footer__col">

@@ -1,0 +1,2063 @@
+{
+  "$comment": [
+    "ページの下の「関連コンテンツ」の欄を、話題ごとに決めるデータ。欄を作る道具は scripts/related_links.py。",
+    "ページの名前は、日本語のファイル名（data/i18n/pages.json の pages.ja）で書く。",
+    "",
+    "【clusters】話題。pages は、よく読まれていて、伸ばしたい順に並べる。先頭の3つが、同じ話題のすべてのページから",
+    "リンクを受け取る。1つのページは、1つの話題にだけ入れる。lead は、よく読まれるページが日本語と違う言語の先頭3つ",
+    "（Search Console の28日間、2026-11-22〜12-19 の表示回数から決めた）。",
+    "next は、読み終えた人が次に読む別の話題のページ。1ページにつき1本、順番に使う。",
+    "",
+    "【next_only】next のうち、書いた言語の欄だけで使うページ（LINE は、日本語と繁体字のほかではほとんど探されていない）。",
+    "",
+    "【without_block】欄を足さないページ。一覧のページ、手で選んだ関連リンクがあるページ、ほかの道具が丸ごと書くページ。",
+    "ここに無い話題のページには、欄が自動で付く。",
+    "",
+    "【labels】日本語と英語のリンクの名前。タイトルを写したものから始めたが、タイトルを直しても自動では変わらない",
+    "（変わると、リンク元の何十ページも、いっしょに書き換わるため）。ずれは --report で見る。",
+    "ほかの言語の名前は、そのページのタイトルから作る。変えたいときは data/i18n/editorial-titles.json を直す。",
+    "",
+    "【hold】測定の途中のページ。リンクを増やさず、そのページの欄も変えない。値は growth/experiments/experiments.json の id。",
+    "判定が終わったら、その行を消して scripts/site_build.py --write を回す。"
+  ],
+  "version": 1,
+  "clusters": [
+    {
+      "id": "line-keep",
+      "name": "LINEのKeepメモ",
+      "pages": [
+        "blog/line-keep-alternative.html",
+        "vs/line-keep-memo/index.html",
+        "line-keep/index.html"
+      ],
+      "next": [
+        "blog/iphone-memo-katsuyou.html",
+        "blog/email-yourself-memo.html",
+        "blog/free-memo-apps-ranking.html",
+        "blog/google-keep-shutdown.html"
+      ]
+    },
+    {
+      "id": "memo-app-choice",
+      "name": "メモアプリの選び方",
+      "pages": [
+        "blog/free-memo-apps-ranking.html",
+        "blog/offline-memo-apps.html",
+        "blog/best-memo-apps-2026.html",
+        "blog/google-keep-shutdown.html",
+        "blog/memo-app-hikaku-matome.html",
+        "blog/business-memo-apps-2026.html",
+        "vs/google-keep/index.html",
+        "blog/open-source-memo-apps.html",
+        "blog/student-memo-app.html",
+        "comparison/index.html",
+        "blog/offline-first-comparison.html",
+        "blog/how-to-choose-memo-app.html",
+        "blog/which-memo-app-flowchart.html",
+        "vs/index.html"
+      ],
+      "next": [
+        "blog/iphone-memo-katsuyou.html",
+        "blog/line-keep-alternative.html",
+        "voice-input/index.html",
+        "blog/memo-app-encryption-comparison.html",
+        "blog/obsidian-iphone-memo.html"
+      ],
+      "lead": {
+        "en": [
+          "blog/best-memo-apps-2026.html",
+          "blog/open-source-memo-apps.html",
+          "comparison/index.html"
+        ],
+        "ko": [
+          "blog/best-memo-apps-2026.html",
+          "blog/free-memo-apps-ranking.html",
+          "blog/memo-app-hikaku-matome.html"
+        ],
+        "zh-Hant": [
+          "blog/free-memo-apps-ranking.html",
+          "blog/google-keep-shutdown.html",
+          "blog/memo-app-hikaku-matome.html"
+        ],
+        "zh-Hans": [
+          "blog/open-source-memo-apps.html",
+          "blog/memo-app-hikaku-matome.html",
+          "blog/free-memo-apps-ranking.html"
+        ],
+        "es": [
+          "blog/google-keep-shutdown.html",
+          "vs/google-keep/index.html",
+          "blog/best-memo-apps-2026.html"
+        ],
+        "pt-BR": [
+          "vs/google-keep/index.html",
+          "comparison/index.html",
+          "blog/google-keep-shutdown.html"
+        ],
+        "id": [
+          "blog/google-keep-shutdown.html",
+          "blog/free-memo-apps-ranking.html",
+          "blog/offline-memo-apps.html"
+        ],
+        "tr": [
+          "blog/open-source-memo-apps.html",
+          "blog/free-memo-apps-ranking.html",
+          "blog/offline-memo-apps.html"
+        ]
+      }
+    },
+    {
+      "id": "iphone-notes",
+      "name": "iPhoneのメモ",
+      "pages": [
+        "blog/iphone-memo-katsuyou.html",
+        "vs/google-keep-vs-apple-notes/index.html",
+        "blog/iphone-memo-tips.html",
+        "vs/apple-notes/index.html"
+      ],
+      "next": [
+        "blog/line-keep-alternative.html",
+        "voice-input/index.html",
+        "blog/free-memo-apps-ranking.html",
+        "siri/iphone/index.html",
+        "vs/ios-reminders/index.html"
+      ]
+    },
+    {
+      "id": "memo-speed",
+      "name": "すぐに書けるメモ",
+      "pages": [
+        "blog/fastest-memo-app-benchmark.html",
+        "fastest-voice-memo/index.html",
+        "blog/ios-quick-capture-comparison.html",
+        "blog/iphone-memo-app-fast.html",
+        "blog/instant-capture-workflow.html",
+        "blog/memo-app-speed-test-2026.html",
+        "blog/benchmark-methodology.html",
+        "blog/fastest-note-app-iphone-2026.html"
+      ],
+      "next": [
+        "blog/iphone-memo-katsuyou.html",
+        "apple-watch/index.html",
+        "blog/line-keep-alternative.html",
+        "voice-input/index.html",
+        "blog/offline-memo-apps.html"
+      ]
+    },
+    {
+      "id": "memo-security",
+      "name": "メモの安全と保存",
+      "pages": [
+        "blog/memo-app-encryption-comparison.html",
+        "glossary/aes-gcm/index.html",
+        "blog/memo-app-security-comparison.html",
+        "blog/memo-app-service-shutdown-risk.html",
+        "blog/memo-app-privacy.html",
+        "glossary/e2e-encryption/index.html",
+        "privacy-architecture/index.html"
+      ],
+      "next": [
+        "blog/line-keep-alternative.html",
+        "blog/offline-memo-apps.html",
+        "blog/google-keep-shutdown.html",
+        "obsidian/backup/index.html"
+      ],
+      "lead": {
+        "ko": [
+          "glossary/aes-gcm/index.html",
+          "glossary/e2e-encryption/index.html",
+          "blog/memo-app-encryption-comparison.html"
+        ],
+        "zh-Hant": [
+          "glossary/aes-gcm/index.html",
+          "glossary/e2e-encryption/index.html",
+          "blog/memo-app-security-comparison.html"
+        ],
+        "es": [
+          "glossary/aes-gcm/index.html",
+          "glossary/e2e-encryption/index.html",
+          "blog/memo-app-encryption-comparison.html"
+        ],
+        "pt-BR": [
+          "glossary/aes-gcm/index.html",
+          "glossary/e2e-encryption/index.html",
+          "blog/memo-app-encryption-comparison.html"
+        ],
+        "id": [
+          "glossary/aes-gcm/index.html",
+          "glossary/e2e-encryption/index.html",
+          "blog/memo-app-encryption-comparison.html"
+        ],
+        "tr": [
+          "glossary/e2e-encryption/index.html",
+          "glossary/aes-gcm/index.html",
+          "blog/memo-app-encryption-comparison.html"
+        ]
+      }
+    },
+    {
+      "id": "email-to-self",
+      "name": "自分にメールを送る",
+      "pages": [
+        "note-to-email/index.html",
+        "blog/email-yourself-memo.html",
+        "iphone-shortcuts-email-guide/index.html",
+        "blog/email-yourself-app-comparison.html",
+        "blog/email-self-task-management.html",
+        "blog/how-to-email-yourself-note-iphone.html",
+        "send-email-to-yourself/index.html",
+        "blog/email-management-tips.html",
+        "vs/note-to-self-mail/index.html",
+        "vs/ios-shortcuts/index.html",
+        "vs/mail-to-self/index.html",
+        "vs/email-me-app/index.html",
+        "vs/memo-post/index.html",
+        "vs/moca/index.html",
+        "blog/best-note-to-self-apps-2026.html"
+      ],
+      "next": [
+        "blog/line-keep-alternative.html",
+        "blog/email-to-obsidian.html",
+        "siri/iphone/index.html",
+        "apple-watch/index.html"
+      ],
+      "lead": {
+        "en": [
+          "iphone-shortcuts-email-guide/index.html",
+          "note-to-email/index.html",
+          "blog/how-to-email-yourself-note-iphone.html"
+        ],
+        "es": [
+          "note-to-email/index.html",
+          "blog/email-self-task-management.html",
+          "iphone-shortcuts-email-guide/index.html"
+        ],
+        "pt-BR": [
+          "blog/email-self-task-management.html",
+          "note-to-email/index.html",
+          "blog/email-yourself-memo.html"
+        ],
+        "id": [
+          "note-to-email/index.html",
+          "blog/how-to-email-yourself-note-iphone.html",
+          "blog/email-yourself-memo.html"
+        ]
+      }
+    },
+    {
+      "id": "email-setup",
+      "name": "メールの設定",
+      "pages": [
+        "guides/gmail/index.html",
+        "guides/icloud/index.html",
+        "guides/outlook/index.html",
+        "guides/proton-mail/index.html",
+        "guides/custom-domain/index.html",
+        "guides/yahoo-mail/index.html",
+        "guides/gmail-star-todo/index.html",
+        "guides/draft-autosave/index.html",
+        "guides/inbox-memo-organization/index.html",
+        "glossary/smtp/index.html",
+        "glossary/outbox-architecture/index.html",
+        "guides/index.html"
+      ],
+      "next": [
+        "blog/email-yourself-memo.html",
+        "blog/email-management-tips.html",
+        "blog/email-self-task-management.html"
+      ],
+      "lead": {
+        "en": [
+          "guides/proton-mail/index.html",
+          "guides/gmail/index.html",
+          "guides/icloud/index.html"
+        ],
+        "ko": [
+          "guides/index.html",
+          "glossary/outbox-architecture/index.html",
+          "guides/yahoo-mail/index.html"
+        ],
+        "zh-Hant": [
+          "glossary/outbox-architecture/index.html",
+          "guides/proton-mail/index.html",
+          "guides/gmail/index.html"
+        ],
+        "zh-Hans": [
+          "glossary/outbox-architecture/index.html",
+          "guides/gmail/index.html",
+          "guides/icloud/index.html"
+        ],
+        "es": [
+          "glossary/outbox-architecture/index.html",
+          "glossary/smtp/index.html",
+          "guides/gmail-star-todo/index.html"
+        ],
+        "pt-BR": [
+          "glossary/outbox-architecture/index.html",
+          "guides/yahoo-mail/index.html",
+          "guides/custom-domain/index.html"
+        ],
+        "id": [
+          "guides/icloud/index.html",
+          "glossary/outbox-architecture/index.html",
+          "guides/yahoo-mail/index.html"
+        ],
+        "ar": [
+          "guides/icloud/index.html",
+          "guides/yahoo-mail/index.html",
+          "glossary/smtp/index.html"
+        ],
+        "tr": [
+          "guides/outlook/index.html",
+          "guides/yahoo-mail/index.html",
+          "guides/proton-mail/index.html"
+        ]
+      }
+    },
+    {
+      "id": "captio",
+      "name": "Captioの代わり",
+      "pages": [
+        "captio-alternative/index.html",
+        "blog/captio-discontinued.html",
+        "blog/captioo-alternative.html",
+        "captio/index.html",
+        "vs/captioo/index.html",
+        "captio-migration-guide/index.html",
+        "glossary/captio-method/index.html",
+        "blog/gen-z-memo.html",
+        "blog/captio-shutdown-alternatives.html"
+      ],
+      "next": [
+        "blog/email-yourself-app-comparison.html",
+        "blog/line-keep-alternative.html",
+        "blog/email-yourself-memo.html",
+        "iphone-shortcuts-email-guide/index.html"
+      ]
+    },
+    {
+      "id": "voice",
+      "name": "音声入力とApple Watch",
+      "pages": [
+        "blog/obsidian-voice-input.html",
+        "apple-watch/index.html",
+        "siri/iphone/index.html",
+        "hands-free/index.html",
+        "siri/index.html",
+        "voice-input/index.html",
+        "apple-watch-obsidian/index.html",
+        "blog/obsidian-voice-fastest-route.html",
+        "obsidian/airpods/index.html",
+        "obsidian/apple-watch-not-working/index.html"
+      ],
+      "next": [
+        "blog/obsidian-iphone-memo.html",
+        "obsidian/daily-note/index.html",
+        "fastest-voice-memo/index.html"
+      ],
+      "lead": {
+        "en": [
+          "apple-watch-obsidian/index.html",
+          "siri/index.html",
+          "voice-input/index.html"
+        ],
+        "ko": [
+          "voice-input/index.html",
+          "blog/obsidian-voice-input.html",
+          "apple-watch/index.html"
+        ],
+        "zh-Hant": [
+          "apple-watch/index.html",
+          "voice-input/index.html",
+          "blog/obsidian-voice-input.html"
+        ],
+        "zh-Hans": [
+          "blog/obsidian-voice-input.html",
+          "voice-input/index.html",
+          "apple-watch/index.html"
+        ],
+        "id": [
+          "voice-input/index.html",
+          "apple-watch/index.html",
+          "blog/obsidian-voice-input.html"
+        ]
+      }
+    },
+    {
+      "id": "business",
+      "name": "仕事のメモと議事録",
+      "pages": [
+        "blog/meeting-memo-template.html",
+        "blog/memo-taking-tips.html",
+        "blog/sales-meeting-notes.html",
+        "use-cases/work-tasks/index.html",
+        "templates/index.html",
+        "blog/freelance-memo-management.html",
+        "blog/business-memo-kakikata.html",
+        "use-cases/meeting-notes/index.html",
+        "use-cases/managers/index.html",
+        "blog/work-efficiency-memo.html",
+        "blog/remote-work-memo.html",
+        "use-cases/freelancers/index.html",
+        "use-cases/entrepreneurs/index.html"
+      ],
+      "next": [
+        "obsidian/templates/index.html",
+        "blog/business-memo-apps-2026.html",
+        "voice-input/index.html",
+        "blog/email-self-task-management.html",
+        "blog/iphone-memo-katsuyou.html"
+      ],
+      "lead": {
+        "zh-Hans": [
+          "blog/business-memo-kakikata.html",
+          "blog/memo-taking-tips.html",
+          "blog/meeting-memo-template.html"
+        ],
+        "es": [
+          "blog/meeting-memo-template.html",
+          "blog/memo-taking-tips.html",
+          "templates/index.html"
+        ],
+        "pt-BR": [
+          "blog/business-memo-kakikata.html",
+          "templates/index.html",
+          "blog/meeting-memo-template.html"
+        ]
+      }
+    },
+    {
+      "id": "memo-technique",
+      "name": "メモの取り方と続け方",
+      "pages": [
+        "blog/digital-vs-handwritten-notes.html",
+        "blog/brain-science-memo.html",
+        "blog/morning-memo-routine.html",
+        "blog/minimalist-digital-memo.html",
+        "blog/idea-memo-organization.html",
+        "blog/information-organization-guide.html",
+        "blog/memo-habit.html",
+        "blog/journaling-for-beginners.html",
+        "use-cases/ideas/index.html",
+        "use-cases/journaling/index.html",
+        "glossary/cornell-notes/index.html",
+        "glossary/mind-map/index.html",
+        "glossary/spaced-repetition/index.html"
+      ],
+      "next": [
+        "blog/memo-taking-tips.html",
+        "blog/iphone-memo-katsuyou.html",
+        "obsidian/journaling/index.html",
+        "blog/fleeting-notes.html",
+        "blog/free-memo-apps-ranking.html"
+      ],
+      "lead": {
+        "en": [
+          "blog/digital-vs-handwritten-notes.html",
+          "glossary/cornell-notes/index.html",
+          "blog/brain-science-memo.html"
+        ],
+        "ko": [
+          "glossary/spaced-repetition/index.html",
+          "glossary/cornell-notes/index.html",
+          "blog/digital-vs-handwritten-notes.html"
+        ],
+        "zh-Hant": [
+          "glossary/spaced-repetition/index.html",
+          "blog/digital-vs-handwritten-notes.html",
+          "blog/brain-science-memo.html"
+        ],
+        "zh-Hans": [
+          "blog/journaling-for-beginners.html",
+          "blog/brain-science-memo.html",
+          "blog/digital-vs-handwritten-notes.html"
+        ],
+        "es": [
+          "glossary/mind-map/index.html",
+          "glossary/spaced-repetition/index.html",
+          "blog/journaling-for-beginners.html"
+        ],
+        "pt-BR": [
+          "glossary/spaced-repetition/index.html",
+          "blog/journaling-for-beginners.html",
+          "blog/idea-memo-organization.html"
+        ],
+        "ar": [
+          "blog/journaling-for-beginners.html",
+          "glossary/mind-map/index.html",
+          "glossary/cornell-notes/index.html"
+        ],
+        "tr": [
+          "blog/journaling-for-beginners.html",
+          "blog/digital-vs-handwritten-notes.html",
+          "blog/brain-science-memo.html"
+        ]
+      }
+    },
+    {
+      "id": "productivity",
+      "name": "時間とタスクの管理",
+      "pages": [
+        "glossary/timeboxing/index.html",
+        "glossary/deep-work/index.html",
+        "methods/gtd/index.html",
+        "blog/productivity-methods-comparison.html",
+        "blog/inbox-zero-workflow-tips-2026.html",
+        "methods/bullet-journal/index.html",
+        "methods/pomodoro/index.html",
+        "methods/inbox-zero/index.html",
+        "glossary/gtd/index.html",
+        "glossary/pomodoro/index.html",
+        "glossary/eisenhower-matrix/index.html",
+        "glossary/kanban/index.html",
+        "glossary/inbox-zero/index.html",
+        "glossary/digital-detox/index.html",
+        "methods/index.html",
+        "glossary/index.html"
+      ],
+      "next": [
+        "blog/email-self-task-management.html",
+        "use-cases/work-tasks/index.html",
+        "blog/memo-taking-tips.html",
+        "blog/obsidian-unfinished-tasks.html"
+      ],
+      "lead": {
+        "en": [
+          "glossary/gtd/index.html",
+          "blog/productivity-methods-comparison.html",
+          "glossary/pomodoro/index.html"
+        ],
+        "ko": [
+          "glossary/eisenhower-matrix/index.html",
+          "glossary/kanban/index.html",
+          "glossary/gtd/index.html"
+        ],
+        "zh-Hant": [
+          "glossary/pomodoro/index.html",
+          "glossary/timeboxing/index.html",
+          "glossary/deep-work/index.html"
+        ],
+        "zh-Hans": [
+          "glossary/eisenhower-matrix/index.html",
+          "glossary/timeboxing/index.html",
+          "glossary/deep-work/index.html"
+        ],
+        "es": [
+          "glossary/eisenhower-matrix/index.html",
+          "glossary/pomodoro/index.html",
+          "glossary/timeboxing/index.html"
+        ],
+        "pt-BR": [
+          "glossary/eisenhower-matrix/index.html",
+          "glossary/timeboxing/index.html",
+          "glossary/deep-work/index.html"
+        ],
+        "id": [
+          "glossary/gtd/index.html",
+          "glossary/kanban/index.html",
+          "glossary/timeboxing/index.html"
+        ],
+        "ar": [
+          "glossary/pomodoro/index.html",
+          "glossary/gtd/index.html",
+          "glossary/eisenhower-matrix/index.html"
+        ],
+        "tr": [
+          "glossary/gtd/index.html",
+          "blog/productivity-methods-comparison.html",
+          "glossary/timeboxing/index.html"
+        ]
+      }
+    },
+    {
+      "id": "knowledge",
+      "name": "知識の管理とZettelkasten",
+      "pages": [
+        "glossary/pkm/index.html",
+        "obsidian/zettelkasten/index.html",
+        "blog/fleeting-notes.html",
+        "methods/second-brain/index.html",
+        "glossary/zettelkasten/index.html",
+        "methods/zettelkasten/index.html",
+        "blog/second-brain-capture-first.html",
+        "obsidian/second-brain/index.html",
+        "glossary/second-brain/index.html"
+      ],
+      "next": [
+        "obsidian/templates/index.html",
+        "obsidian/use-cases/index.html",
+        "blog/obsidian-iphone-memo.html",
+        "obsidian/graph-view/index.html",
+        "obsidian/sync/index.html"
+      ],
+      "lead": {
+        "en": [
+          "obsidian/zettelkasten/index.html",
+          "obsidian/second-brain/index.html",
+          "glossary/pkm/index.html"
+        ],
+        "ko": [
+          "glossary/second-brain/index.html",
+          "glossary/pkm/index.html",
+          "obsidian/zettelkasten/index.html"
+        ],
+        "zh-Hant": [
+          "glossary/second-brain/index.html",
+          "glossary/pkm/index.html",
+          "obsidian/zettelkasten/index.html"
+        ],
+        "zh-Hans": [
+          "glossary/pkm/index.html",
+          "glossary/second-brain/index.html",
+          "obsidian/zettelkasten/index.html"
+        ],
+        "es": [
+          "glossary/pkm/index.html",
+          "glossary/second-brain/index.html",
+          "obsidian/zettelkasten/index.html"
+        ],
+        "pt-BR": [
+          "glossary/second-brain/index.html",
+          "obsidian/zettelkasten/index.html",
+          "obsidian/second-brain/index.html"
+        ],
+        "tr": [
+          "glossary/pkm/index.html",
+          "methods/second-brain/index.html",
+          "glossary/second-brain/index.html"
+        ]
+      }
+    },
+    {
+      "id": "obsidian-start",
+      "name": "Obsidianの始め方",
+      "pages": [
+        "obsidian/getting-started/index.html",
+        "obsidian/what-is-vault/index.html",
+        "obsidian/pricing/index.html",
+        "blog/obsidian-iphone-memo.html",
+        "obsidian/use-cases/index.html",
+        "obsidian/import/index.html",
+        "obsidian/markdown-guide/index.html",
+        "how-to/index.html",
+        "glossary/markdown/index.html",
+        "obsidian/community/index.html",
+        "obsidian/index.html"
+      ],
+      "next": [
+        "obsidian/templates/index.html",
+        "obsidian/sync/icloud/index.html",
+        "obsidian/plugins/index.html",
+        "obsidian/sync/official-sync/index.html"
+      ],
+      "lead": {
+        "en": [
+          "obsidian/pricing/index.html",
+          "obsidian/getting-started/index.html",
+          "obsidian/use-cases/index.html"
+        ],
+        "ko": [
+          "obsidian/pricing/index.html",
+          "obsidian/what-is-vault/index.html",
+          "obsidian/use-cases/index.html"
+        ],
+        "es": [
+          "obsidian/pricing/index.html",
+          "obsidian/getting-started/index.html",
+          "obsidian/import/index.html"
+        ],
+        "id": [
+          "obsidian/what-is-vault/index.html",
+          "glossary/markdown/index.html",
+          "obsidian/pricing/index.html"
+        ]
+      }
+    },
+    {
+      "id": "obsidian-sync",
+      "name": "Obsidianの同期と保護",
+      "pages": [
+        "obsidian/sync/icloud/index.html",
+        "obsidian/sync/index.html",
+        "obsidian/publish/index.html",
+        "obsidian/troubleshooting/slow-startup/index.html",
+        "obsidian/troubleshooting/sync-conflict/index.html",
+        "obsidian/backup/index.html",
+        "obsidian/sync/official-sync/index.html"
+      ],
+      "next": [
+        "blog/obsidian-iphone-memo.html",
+        "obsidian/templates/index.html",
+        "obsidian/daily-note/index.html"
+      ],
+      "lead": {
+        "en": [
+          "obsidian/sync/index.html",
+          "obsidian/sync/official-sync/index.html",
+          "obsidian/sync/icloud/index.html"
+        ],
+        "ko": [
+          "obsidian/sync/index.html",
+          "obsidian/sync/icloud/index.html",
+          "obsidian/troubleshooting/slow-startup/index.html"
+        ],
+        "zh-Hant": [
+          "obsidian/sync/index.html",
+          "obsidian/sync/icloud/index.html",
+          "obsidian/sync/official-sync/index.html"
+        ],
+        "zh-Hans": [
+          "obsidian/sync/icloud/index.html",
+          "obsidian/sync/index.html",
+          "obsidian/sync/official-sync/index.html"
+        ],
+        "es": [
+          "obsidian/sync/official-sync/index.html",
+          "obsidian/sync/icloud/index.html",
+          "obsidian/sync/index.html"
+        ],
+        "pt-BR": [
+          "obsidian/sync/official-sync/index.html",
+          "obsidian/sync/index.html",
+          "obsidian/sync/icloud/index.html"
+        ],
+        "id": [
+          "obsidian/sync/official-sync/index.html",
+          "obsidian/sync/icloud/index.html",
+          "obsidian/sync/index.html"
+        ],
+        "tr": [
+          "obsidian/sync/index.html",
+          "obsidian/backup/index.html",
+          "obsidian/sync/icloud/index.html"
+        ]
+      }
+    },
+    {
+      "id": "obsidian-plugins",
+      "name": "Obsidianのプラグイン",
+      "pages": [
+        "obsidian/plugins/templater/index.html",
+        "obsidian/plugins/index.html",
+        "obsidian/plugins/quickadd/index.html",
+        "obsidian/properties/index.html",
+        "obsidian/plugins/dataview/index.html",
+        "obsidian/graph-view/index.html",
+        "obsidian/daily-note-plugins/index.html",
+        "obsidian/ai-plugins/index.html",
+        "obsidian/canvas/index.html"
+      ],
+      "next": [
+        "obsidian/templates/index.html",
+        "obsidian/journaling/index.html",
+        "blog/obsidian-voice-input.html",
+        "obsidian/sync/index.html",
+        "obsidian/pricing/index.html"
+      ],
+      "lead": {
+        "en": [
+          "obsidian/properties/index.html",
+          "obsidian/canvas/index.html",
+          "obsidian/plugins/index.html"
+        ],
+        "ko": [
+          "obsidian/graph-view/index.html",
+          "obsidian/plugins/dataview/index.html",
+          "obsidian/plugins/templater/index.html"
+        ],
+        "zh-Hant": [
+          "obsidian/graph-view/index.html",
+          "obsidian/properties/index.html",
+          "obsidian/plugins/templater/index.html"
+        ],
+        "zh-Hans": [
+          "obsidian/graph-view/index.html",
+          "obsidian/ai-plugins/index.html",
+          "obsidian/plugins/templater/index.html"
+        ],
+        "es": [
+          "obsidian/graph-view/index.html",
+          "obsidian/plugins/templater/index.html",
+          "obsidian/properties/index.html"
+        ],
+        "pt-BR": [
+          "obsidian/plugins/quickadd/index.html",
+          "obsidian/properties/index.html",
+          "obsidian/plugins/dataview/index.html"
+        ],
+        "tr": [
+          "obsidian/graph-view/index.html",
+          "obsidian/plugins/quickadd/index.html",
+          "obsidian/ai-plugins/index.html"
+        ]
+      }
+    },
+    {
+      "id": "obsidian-notes",
+      "name": "Obsidianにノートを残す",
+      "pages": [
+        "obsidian/templates/index.html",
+        "obsidian/journaling/index.html",
+        "obsidian/daily-note/index.html",
+        "blog/email-to-obsidian.html",
+        "blog/obsidian-unfinished-tasks.html",
+        "obsidian/uri-scheme/index.html",
+        "resources/obsidian-uri/index.html",
+        "obsidian/shortcuts-not-working/index.html",
+        "vs/obsidian-share-sheet/index.html",
+        "vs/obsidian/index.html",
+        "resources/obsidian-inbox/index.html",
+        "notion/index.html"
+      ],
+      "next": [
+        "blog/obsidian-voice-input.html",
+        "blog/obsidian-iphone-memo.html",
+        "apple-watch-obsidian/index.html",
+        "obsidian/plugins/templater/index.html",
+        "obsidian/sync/index.html",
+        "obsidian/pricing/index.html"
+      ],
+      "lead": {
+        "en": [
+          "obsidian/uri-scheme/index.html",
+          "blog/email-to-obsidian.html",
+          "obsidian/templates/index.html"
+        ]
+      }
+    },
+    {
+      "id": "obsidian-compare",
+      "name": "Obsidianと他のアプリ",
+      "pages": [
+        "obsidian/compare/logseq/index.html",
+        "obsidian/compare/memos/index.html",
+        "obsidian/compare/anytype/index.html",
+        "vs/notion-vs-obsidian/index.html",
+        "obsidian/compare/index.html",
+        "obsidian/compare/capacities/index.html"
+      ],
+      "next": [
+        "obsidian/import/index.html",
+        "obsidian/use-cases/index.html",
+        "obsidian/sync/index.html",
+        "obsidian/pricing/index.html"
+      ],
+      "lead": {
+        "en": [
+          "obsidian/compare/logseq/index.html",
+          "obsidian/compare/index.html",
+          "obsidian/compare/anytype/index.html"
+        ],
+        "ko": [
+          "vs/notion-vs-obsidian/index.html",
+          "obsidian/compare/logseq/index.html",
+          "obsidian/compare/memos/index.html"
+        ],
+        "es": [
+          "vs/notion-vs-obsidian/index.html",
+          "obsidian/compare/index.html",
+          "obsidian/compare/memos/index.html"
+        ],
+        "pt-BR": [
+          "obsidian/compare/index.html",
+          "obsidian/compare/logseq/index.html",
+          "obsidian/compare/capacities/index.html"
+        ],
+        "id": [
+          "vs/notion-vs-obsidian/index.html",
+          "obsidian/compare/logseq/index.html",
+          "obsidian/compare/memos/index.html"
+        ],
+        "ar": [
+          "vs/notion-vs-obsidian/index.html",
+          "obsidian/compare/logseq/index.html",
+          "obsidian/compare/memos/index.html"
+        ],
+        "tr": [
+          "vs/notion-vs-obsidian/index.html",
+          "obsidian/compare/logseq/index.html",
+          "obsidian/compare/memos/index.html"
+        ]
+      }
+    },
+    {
+      "id": "app-notes",
+      "name": "ノートアプリの比較",
+      "pages": [
+        "vs/upnote/index.html",
+        "vs/notion-vs-evernote/index.html",
+        "vs/simplenote/index.html",
+        "vs/craft/index.html",
+        "vs/day-one/index.html",
+        "vs/bear/index.html",
+        "vs/joplin/index.html",
+        "vs/notion/index.html",
+        "vs/drafts/index.html",
+        "vs/standard-notes/index.html",
+        "vs/evernote/index.html",
+        "vs/goodnotes/index.html",
+        "vs/onenote/index.html",
+        "vs/stock/index.html"
+      ],
+      "next": [
+        "blog/iphone-memo-katsuyou.html",
+        "blog/line-keep-alternative.html",
+        "blog/memo-app-hikaku-matome.html",
+        "vs/google-keep-vs-apple-notes/index.html",
+        "blog/free-memo-apps-ranking.html",
+        "blog/google-keep-shutdown.html"
+      ],
+      "lead": {
+        "en": [
+          "vs/day-one/index.html",
+          "vs/joplin/index.html",
+          "vs/standard-notes/index.html"
+        ],
+        "ko": [
+          "vs/standard-notes/index.html",
+          "vs/upnote/index.html",
+          "vs/notion-vs-evernote/index.html"
+        ]
+      }
+    },
+    {
+      "id": "app-outliners",
+      "name": "つなげて整理するアプリの比較",
+      "pages": [
+        "vs/dynalist/index.html",
+        "vs/capacities/index.html",
+        "vs/anytype/index.html",
+        "vs/logseq/index.html",
+        "vs/roam-research/index.html",
+        "vs/tana/index.html",
+        "vs/heptabase/index.html"
+      ],
+      "next": [
+        "obsidian/compare/logseq/index.html",
+        "glossary/pkm/index.html",
+        "blog/best-memo-apps-2026.html",
+        "obsidian/pricing/index.html"
+      ],
+      "lead": {
+        "en": [
+          "vs/roam-research/index.html",
+          "vs/dynalist/index.html",
+          "vs/capacities/index.html"
+        ]
+      }
+    },
+    {
+      "id": "app-tasks",
+      "name": "タスク管理アプリの比較",
+      "pages": [
+        "vs/ios-reminders/index.html",
+        "vs/ticktick/index.html",
+        "vs/todoist/index.html"
+      ],
+      "next": [
+        "use-cases/work-tasks/index.html",
+        "blog/email-self-task-management.html",
+        "blog/obsidian-unfinished-tasks.html",
+        "blog/iphone-memo-katsuyou.html"
+      ]
+    },
+    {
+      "id": "daily-life",
+      "name": "暮らしのメモ",
+      "pages": [
+        "blog/travel-planning-memo.html",
+        "use-cases/commute/index.html",
+        "use-cases/health/index.html",
+        "use-cases/reading-notes/index.html",
+        "blog/reading-notes-guide.html",
+        "use-cases/cooking/index.html",
+        "use-cases/parents/index.html",
+        "use-cases/moving/index.html",
+        "use-cases/shopping-lists/index.html",
+        "use-cases/pet-care/index.html",
+        "use-cases/index.html"
+      ],
+      "next": [
+        "blog/iphone-memo-katsuyou.html",
+        "voice-input/index.html",
+        "blog/line-keep-alternative.html",
+        "obsidian/journaling/index.html",
+        "blog/free-memo-apps-ranking.html"
+      ],
+      "lead": {
+        "es": [
+          "blog/reading-notes-guide.html",
+          "blog/travel-planning-memo.html",
+          "use-cases/commute/index.html"
+        ]
+      }
+    },
+    {
+      "id": "study-creative",
+      "name": "学びと創作のメモ",
+      "pages": [
+        "use-cases/students/index.html",
+        "use-cases/job-hunting/index.html",
+        "use-cases/teachers/index.html",
+        "use-cases/researchers/index.html",
+        "use-cases/writers/index.html",
+        "use-cases/designers/index.html"
+      ],
+      "next": [
+        "blog/digital-vs-handwritten-notes.html",
+        "blog/iphone-memo-katsuyou.html",
+        "blog/student-memo-app.html",
+        "blog/reading-notes-guide.html",
+        "obsidian/use-cases/index.html"
+      ]
+    },
+    {
+      "id": "ai-notes",
+      "name": "AIとメモ",
+      "pages": [
+        "ai-tags/index.html",
+        "blog/ai-vs-simple-memo.html",
+        "blog/chatgpt-memo-workflow.html",
+        "blog/ai-information-workflow.html"
+      ],
+      "next": [
+        "obsidian/ai-plugins/index.html",
+        "blog/memo-app-privacy.html",
+        "blog/obsidian-voice-input.html"
+      ],
+      "lead": {
+        "zh-Hant": [
+          "blog/ai-information-workflow.html",
+          "ai-tags/index.html",
+          "blog/ai-vs-simple-memo.html"
+        ]
+      }
+    },
+    {
+      "id": "engineering",
+      "name": "開発の記録",
+      "pages": [
+        "devlog/relay-api-design.html",
+        "blog/ios26-speechanalyzer-custom-vocabulary.html",
+        "blog/ios26-speechanalyzer-live-mic.html",
+        "devlog/outbox-architecture.html",
+        "devlog/uikit-vs-swiftui.html",
+        "devlog/privacy-first-design.html",
+        "devlog/day1.html",
+        "blog/foundation-models-choose-not-write.html",
+        "blog/engineer-code-snippets.html",
+        "devlog/index.html"
+      ],
+      "next": [
+        "glossary/aes-gcm/index.html",
+        "blog/fastest-memo-app-benchmark.html",
+        "voice-input/index.html"
+      ],
+      "lead": {
+        "en": [
+          "blog/ios26-speechanalyzer-live-mic.html",
+          "blog/ios26-speechanalyzer-custom-vocabulary.html",
+          "devlog/relay-api-design.html"
+        ]
+      }
+    },
+    {
+      "id": "product-help",
+      "name": "使い方の質問",
+      "pages": [
+        "faq.html"
+      ],
+      "next": [
+        "blog/email-yourself-memo.html",
+        "blog/line-keep-alternative.html",
+        "obsidian/templates/index.html",
+        "blog/offline-memo-apps.html",
+        "blog/iphone-memo-katsuyou.html",
+        "blog/obsidian-voice-input.html",
+        "blog/google-keep-shutdown.html"
+      ]
+    }
+  ],
+  "next_only": {
+    "blog/line-keep-alternative.html": [
+      "ja",
+      "zh-Hant"
+    ]
+  },
+  "without_block": [
+    "guides/index.html",
+    "vs/index.html",
+    "use-cases/index.html",
+    "comparison/index.html",
+    "devlog/index.html",
+    "glossary/index.html",
+    "methods/index.html",
+    "templates/index.html",
+    "captio-alternative/index.html",
+    "note-to-email/index.html",
+    "captio/index.html",
+    "line-keep/index.html",
+    "how-to/index.html",
+    "ai-tags/index.html",
+    "siri/iphone/index.html",
+    "notion/index.html",
+    "guides/inbox-memo-organization/index.html",
+    "vs/capacities/index.html",
+    "blog/captioo-alternative.html",
+    "blog/memo-app-service-shutdown-risk.html",
+    "obsidian/airpods/index.html",
+    "obsidian/compare/capacities/index.html",
+    "obsidian/compare/memos/index.html",
+    "resources/obsidian-inbox/index.html"
+  ],
+  "labels": {
+    "ai-tags/index.html": {
+      "ja": "メモをAIで自動タグ付け",
+      "en": "AI Tagging for Obsidian Voice Notes With Simple Memo"
+    },
+    "apple-watch-obsidian/index.html": {
+      "ja": "Apple WatchからObsidianへ音声メモを送る方法",
+      "en": "Send Apple Watch Dictation to Obsidian via iPhone"
+    },
+    "apple-watch/index.html": {
+      "ja": "Apple Watchでメモを音声入力して自分にメールで送る方法",
+      "en": "Email Voice Notes From Apple Watch With Simple Memo"
+    },
+    "blog/ai-information-workflow.html": {
+      "ja": "AI時代の情報整理術：メモ→メール→GPTワークフロー",
+      "en": "AI-Era Information Workflow: Memo to Email to GPT"
+    },
+    "blog/ai-vs-simple-memo.html": {
+      "ja": "AIメモアプリの要約・自動分類は必要？シンプルメモとの使い分け",
+      "en": "AI Memo Apps vs Simple Memo"
+    },
+    "blog/benchmark-methodology.html": {
+      "ja": "計測方法の透明性",
+      "en": "Benchmark Transparency"
+    },
+    "blog/best-memo-apps-2026.html": {
+      "ja": "メモアプリおすすめ20選",
+      "en": "20 Memo Apps Compared by Free Features and Sharing Options"
+    },
+    "blog/best-note-to-self-apps-2026.html": {
+      "ja": "iPhone向け自分宛てメモアプリおすすめ8選（2026）",
+      "en": "Best Note-to-Self Apps for iPhone (2026): 8 Apps Compared"
+    },
+    "blog/brain-science-memo.html": {
+      "ja": "手書きメモは記憶に残る？忘却曲線とタイピングの研究からわかること",
+      "en": "What Memory Research Says About Taking Notes"
+    },
+    "blog/business-memo-apps-2026.html": {
+      "ja": "仕事で使うメモアプリおすすめ7選",
+      "en": "10 Business Memo Apps Compared for Security and Sharing"
+    },
+    "blog/business-memo-kakikata.html": {
+      "ja": "ビジネスメモの書き方",
+      "en": "Better business notes: 5 frameworks for faster work (2026)"
+    },
+    "blog/captio-discontinued.html": {
+      "ja": "Captioが使えなくなった理由と代替アプリ",
+      "en": "Why Captio Was Discontinued and What to Use Instead"
+    },
+    "blog/captio-shutdown-alternatives.html": {
+      "ja": "Captioのサービス終了：経緯と今使える代替アプリ",
+      "en": "Captio shut down: what happened and what to use now"
+    },
+    "blog/captioo-alternative.html": {
+      "ja": "CaptiooとObsidian連携シンプルメモの違い",
+      "en": "Captioo vs Simple Memo"
+    },
+    "blog/chatgpt-memo-workflow.html": {
+      "ja": "ChatGPT時代にメモを取る意味はあるのか？",
+      "en": "Is Memo-Taking Still Meaningful in the ChatGPT Era?"
+    },
+    "blog/digital-vs-handwritten-notes.html": {
+      "ja": "手書きメモとデジタルノートを比較",
+      "en": "Digital vs Handwritten Notes for Learning and Recall"
+    },
+    "blog/email-management-tips.html": {
+      "ja": "メール管理のコツ",
+      "en": "Email Management Guide"
+    },
+    "blog/email-self-task-management.html": {
+      "ja": "自分宛てメールでタスク管理",
+      "en": "Email yourself to capture tasks"
+    },
+    "blog/email-to-obsidian.html": {
+      "ja": "メールをObsidianに保存する方法",
+      "en": "Email to Obsidian for New Notes vs Received Email"
+    },
+    "blog/email-yourself-app-comparison.html": {
+      "ja": "自分にメールを送るiPhoneアプリ5選",
+      "en": "5 Apps to Email Yourself Notes Compared by Cost and Privacy"
+    },
+    "blog/email-yourself-memo.html": {
+      "ja": "iPhoneで自分にメールを送る方法",
+      "en": "How to email yourself memos with Gmail and Outlook"
+    },
+    "blog/engineer-code-snippets.html": {
+      "ja": "コードスニペットの管理方法",
+      "en": "Code Snippet Memo Management for Engineers"
+    },
+    "blog/fastest-memo-app-benchmark.html": {
+      "ja": "起動が速いメモアプリはどれ？iPhoneで8アプリの入力開始までを実測",
+      "en": "Which Memo App Is Fastest? Launch Speed Benchmark 2026"
+    },
+    "blog/fastest-note-app-iphone-2026.html": {
+      "ja": "iPhone向けメモアプリの速さを比較（2026）：速度ベンチマーク",
+      "en": "Fastest Note-Taking Apps for iPhone 2026: Speed Benchmarks"
+    },
+    "blog/fleeting-notes.html": {
+      "ja": "フリーティングノートとは？一時メモの書き方と永久ノートに育てる手順",
+      "en": "How to Write and Process Fleeting Notes in a Zettelkasten"
+    },
+    "blog/foundation-models-choose-not-write.html": {
+      "ja": "Foundation Modelsの実践：文章を書かせず、選択を任せる",
+      "en": "Foundation Models in Practice: Let the Model Choose, Not Write"
+    },
+    "blog/free-memo-apps-ranking.html": {
+      "ja": "無料メモアプリおすすめ5選",
+      "en": "5 Free Memo Apps: Workflows and Limits (2026)"
+    },
+    "blog/freelance-memo-management.html": {
+      "ja": "フリーランスの請求書と経費の管理方法",
+      "en": "Freelance Invoice & Expense Memo Management"
+    },
+    "blog/gen-z-memo.html": {
+      "ja": "Z世代のメモ術：書いてすぐ送るCaptio式とは",
+      "en": "Gen Z Memo Methods: Write and Send, Captio-Style"
+    },
+    "blog/google-keep-shutdown.html": {
+      "ja": "Google Keepはサービス終了？旧ChromeアプリとWeb版の違い",
+      "en": "Is Google Keep Being Discontinued? 3 Backup Checks"
+    },
+    "blog/how-to-choose-memo-app.html": {
+      "ja": "メモアプリの選び方 完全ガイド",
+      "en": "How to choose a memo app"
+    },
+    "blog/how-to-email-yourself-note-iphone.html": {
+      "ja": "iPhoneで自分にメモを送る3つの方法",
+      "en": "3 Ways to Email Yourself Notes From Your iPhone"
+    },
+    "blog/idea-memo-organization.html": {
+      "ja": "アイデアメモの整理術",
+      "en": "Idea Memo Organization: Turn Scattered Notes into Gold"
+    },
+    "blog/inbox-zero-workflow-tips-2026.html": {
+      "ja": "Inbox Zeroのやり方",
+      "en": "Inbox Zero Email Workflow Tips 2026: Achieve Email Mastery"
+    },
+    "blog/information-organization-guide.html": {
+      "ja": "情報整理の方法を比較",
+      "en": "Information Organization Guide"
+    },
+    "blog/instant-capture-workflow.html": {
+      "ja": "思いついた瞬間にメモを残す方法",
+      "en": "Instant Capture Workflow: Save Ideas the Moment They Strike"
+    },
+    "blog/ios-quick-capture-comparison.html": {
+      "ja": "iPhoneで素早くメモを取るには？Drafts・Appleメモ・シンプルメモを比較",
+      "en": "6 iOS Quick Capture Apps Including Drafts and Simple Memo"
+    },
+    "blog/ios26-speechanalyzer-custom-vocabulary.html": {
+      "ja": "iOS 26 SpeechAnalyzerのカスタム語彙：文字起こしモジュールを正しく選ぶ",
+      "en": "iOS 26 SpeechAnalyzer Vocabulary With DictationTranscriber"
+    },
+    "blog/ios26-speechanalyzer-live-mic.html": {
+      "ja": "iOS 26 SpeechAnalyzerのマイク入力：準備・結果処理・問題の切り分け",
+      "en": "Live Microphone Transcription With iOS 26 SpeechAnalyzer"
+    },
+    "blog/iphone-memo-app-fast.html": {
+      "ja": "iPhoneのメモアプリ5つを速度比較",
+      "en": "iPhone note-app speed: time-to-input measurements for 5 apps (2026)"
+    },
+    "blog/iphone-memo-katsuyou.html": {
+      "ja": "初心者向けiPhoneメモの使い方9選",
+      "en": "9 ways to use Notes on iPhone: scanning, tags, recording, and export"
+    },
+    "blog/iphone-memo-tips.html": {
+      "ja": "iPhoneでメモをすぐ取る方法8選",
+      "en": "8 tips for taking notes faster on iPhone"
+    },
+    "blog/journaling-for-beginners.html": {
+      "ja": "ジャーナリングの始め方",
+      "en": "Journaling for Beginners"
+    },
+    "blog/line-keep-alternative.html": {
+      "ja": "LINEのKeepメモはどこ？開き方・保存期間と終了したKeepとの違い",
+      "en": "Is LINE Keep Memo still available?"
+    },
+    "blog/meeting-memo-template.html": {
+      "ja": "議事メモのフォーマット5選",
+      "en": "5 Meeting Note Templates to Copy or Download as Markdown"
+    },
+    "blog/memo-app-encryption-comparison.html": {
+      "ja": "メモアプリのセキュリティ比較",
+      "en": "Memo App Encryption Comparison 2026"
+    },
+    "blog/memo-app-hikaku-matome.html": {
+      "ja": "メモツール10選を一覧で比較",
+      "en": "Compare note-taking apps and tools in 2026: a table of 7 criteria"
+    },
+    "blog/memo-app-privacy.html": {
+      "ja": "メモアプリ7種のプライバシー比較",
+      "en": "Note App Privacy: AI Use, Storage, and Deletion"
+    },
+    "blog/memo-app-security-comparison.html": {
+      "ja": "メモアプリの安全性を比較",
+      "en": "Note App Security: Sharing, Locks, and Recovery"
+    },
+    "blog/memo-app-service-shutdown-risk.html": {
+      "ja": "メモアプリのサービス終了に備えるには？リスクの見分け方とデータの守り方",
+      "en": "When note apps shut down: risks and ways to protect your data (2026 guide)"
+    },
+    "blog/memo-app-speed-test-2026.html": {
+      "ja": "メモアプリ速度比較2026",
+      "en": "Memo App Speed Test 2026: Separate Typing, Saving and Sending"
+    },
+    "blog/memo-habit.html": {
+      "ja": "メモが続かない人の習慣化ガイド",
+      "en": "Complete Guide to Building a Memo Habit"
+    },
+    "blog/memo-taking-tips.html": {
+      "ja": "メモの取り方のコツ10選",
+      "en": "10 Note-Taking Tips for Effective Memos"
+    },
+    "blog/minimalist-digital-memo.html": {
+      "ja": "ミニマリストのデジタルメモ術",
+      "en": "Minimalist Digital Memo Methods"
+    },
+    "blog/morning-memo-routine.html": {
+      "ja": "朝のメモ習慣の始め方",
+      "en": "Morning Memo Routine: Set Your Day's Priorities"
+    },
+    "blog/obsidian-iphone-memo.html": {
+      "ja": "iPhoneでのObsidianの使い方",
+      "en": "6 Ways to Capture Notes in Obsidian on iPhone"
+    },
+    "blog/obsidian-unfinished-tasks.html": {
+      "ja": "Obsidianで未完了タスクを探す方法",
+      "en": "Find unfinished tasks in Obsidian across daily notes"
+    },
+    "blog/obsidian-voice-fastest-route.html": {
+      "ja": "Obsidianに音声で挿す5つの経路",
+      "en": "Obsidian voice: 5 routes by screens and taps (2026)"
+    },
+    "blog/obsidian-voice-input.html": {
+      "ja": "Obsidianの音声入力4選",
+      "en": "4 Ways to Capture Voice Notes for Obsidian on iPhone"
+    },
+    "blog/offline-first-comparison.html": {
+      "ja": "オフライン優先メモアプリ 2026",
+      "en": "Offline-First Memo Apps 2026"
+    },
+    "blog/offline-memo-apps.html": {
+      "ja": "オフラインで使えるメモアプリ5選",
+      "en": "Best Offline Memo Apps 2026"
+    },
+    "blog/open-source-memo-apps.html": {
+      "ja": "オープンソースのメモアプリ6選",
+      "en": "6 Open-Source Note-Taking Apps Compared"
+    },
+    "blog/productivity-methods-comparison.html": {
+      "ja": "GTD・Inbox Zero・Zettelkastenを比較",
+      "en": "Productivity Methods Comparison"
+    },
+    "blog/reading-notes-guide.html": {
+      "ja": "読書メモの取り方",
+      "en": "Effective Reading Notes: Turn Books into Knowledge"
+    },
+    "blog/remote-work-memo.html": {
+      "ja": "リモートワーク メモ管理術",
+      "en": "Memo management for remote work"
+    },
+    "blog/sales-meeting-notes.html": {
+      "ja": "商談メモの書き方とテンプレート",
+      "en": "Sales Meeting Note Techniques"
+    },
+    "blog/second-brain-capture-first.html": {
+      "ja": "セカンドブレインの使い方",
+      "en": "A second brain starts with capture: why recording comes before organizing"
+    },
+    "blog/student-memo-app.html": {
+      "ja": "大学生のメモアプリ活用術",
+      "en": "Memo App Guide for College Students"
+    },
+    "blog/travel-planning-memo.html": {
+      "ja": "旅行計画メモの作り方",
+      "en": "How to Create Travel Planning Memos"
+    },
+    "blog/which-memo-app-flowchart.html": {
+      "ja": "あなたに合うメモアプリ診断2026",
+      "en": "Which Memo App Is Right for You? A 2026 Decision Flowchart"
+    },
+    "blog/work-efficiency-memo.html": {
+      "ja": "仕事効率化 メモ術 7選",
+      "en": "7 Memo Techniques for Work Productivity"
+    },
+    "captio-alternative/index.html": {
+      "ja": "Captio終了後の代替アプリ",
+      "en": "Captio Alternative 2026: Email Capture Apps Compared"
+    },
+    "captio-migration-guide/index.html": {
+      "ja": "Captioからの移行方法：7ステップの設定ガイド（2026）",
+      "en": "How to Migrate from Captio: 7-Step Setup Guide (2026)"
+    },
+    "captio/index.html": {
+      "ja": "Captio式メモ術とは？定義・メリット・失敗例を3分で",
+      "en": "Captio notes: benefits and pitfalls in 3 minutes"
+    },
+    "comparison/index.html": {
+      "ja": "メモアプリ比較ガイド",
+      "en": "Memo app comparison guide"
+    },
+    "devlog/day1.html": {
+      "ja": "【開発日誌 Day1】Captioが好きすぎて、もう一度\"あの体験\"を作りたくなった",
+      "en": "Dev log day 1: rebuilding what I loved about Captio"
+    },
+    "devlog/index.html": {
+      "ja": "開発日誌",
+      "en": "Dev Log"
+    },
+    "devlog/outbox-architecture.html": {
+      "ja": "Outboxアーキテクチャ：メッセージを取りこぼさないための設計",
+      "en": "Outbox Architecture: Designing Against Message Loss"
+    },
+    "devlog/privacy-first-design.html": {
+      "ja": "プライバシーファースト設計：メモアプリにおける偏執的なこだわり",
+      "en": "Privacy-First Design: Obsessive Attention to Detail in a Memo App"
+    },
+    "devlog/relay-api-design.html": {
+      "ja": "Cloudflare WorkersとResendでメール送信APIを作る",
+      "en": "Relay API Design: Building Email Infrastructure on Cloudflare Workers"
+    },
+    "devlog/uikit-vs-swiftui.html": {
+      "ja": "UIKit vs SwiftUI：起動速度のためにUIKitを選んだ理由",
+      "en": "UIKit vs SwiftUI: Why We Chose UIKit for Launch Speed"
+    },
+    "fastest-voice-memo/index.html": {
+      "ja": "iPhoneのアクションボタンで音声メモを始める方法",
+      "en": "Open a Voice Memo with the iPhone Action Button"
+    },
+    "glossary/aes-gcm/index.html": {
+      "ja": "AES-GCMとは？暗号化と改ざん検出の仕組み、AES-CBCとの違い",
+      "en": "What Is AES-GCM? Nonces, Tags and a Tamper Detection Demo"
+    },
+    "glossary/captio-method/index.html": {
+      "ja": "Captioメソッドとは",
+      "en": "What is the Captio Method?"
+    },
+    "glossary/cornell-notes/index.html": {
+      "ja": "コーネルノート式とは",
+      "en": "What is the Cornell Note-Taking System?"
+    },
+    "glossary/deep-work/index.html": {
+      "ja": "ディープワークとは",
+      "en": "What is Deep Work?"
+    },
+    "glossary/digital-detox/index.html": {
+      "ja": "デジタルデトックスとは",
+      "en": "What is Digital Detox?"
+    },
+    "glossary/e2e-encryption/index.html": {
+      "ja": "E2E暗号化（エンドツーエンド暗号化）とは？仕組み・TLSとの違い・限界を解説",
+      "en": "What is E2E Encryption?"
+    },
+    "glossary/eisenhower-matrix/index.html": {
+      "ja": "アイゼンハワーマトリクスとは",
+      "en": "What is the Eisenhower Matrix?"
+    },
+    "glossary/gtd/index.html": {
+      "ja": "GTDとは",
+      "en": "What is GTD?"
+    },
+    "glossary/inbox-zero/index.html": {
+      "ja": "Inbox Zeroとは",
+      "en": "What is Inbox Zero?"
+    },
+    "glossary/index.html": {
+      "ja": "メモアプリ用語集",
+      "en": "Memo App Glossary"
+    },
+    "glossary/kanban/index.html": {
+      "ja": "カンバンとは",
+      "en": "What is Kanban?"
+    },
+    "glossary/markdown/index.html": {
+      "ja": "Markdownとは",
+      "en": "What is Markdown?"
+    },
+    "glossary/mind-map/index.html": {
+      "ja": "マインドマップとは",
+      "en": "What is a Mind Map?"
+    },
+    "glossary/outbox-architecture/index.html": {
+      "ja": "Outboxアーキテクチャとは",
+      "en": "What is Outbox Architecture?"
+    },
+    "glossary/pkm/index.html": {
+      "ja": "PKMとは？個人知識管理（Personal Knowledge Management）の始め方",
+      "en": "What is PKM?"
+    },
+    "glossary/pomodoro/index.html": {
+      "ja": "ポモドーロ・テクニックとは",
+      "en": "What is the Pomodoro Technique?"
+    },
+    "glossary/second-brain/index.html": {
+      "ja": "セカンドブレイン（Second Brain）とは",
+      "en": "What is Second Brain?"
+    },
+    "glossary/smtp/index.html": {
+      "ja": "SMTP/IMAPとは",
+      "en": "What is SMTP/IMAP?"
+    },
+    "glossary/spaced-repetition/index.html": {
+      "ja": "間隔反復法とは",
+      "en": "What is Spaced Repetition?"
+    },
+    "glossary/timeboxing/index.html": {
+      "ja": "タイムボクシングとは？タイムボックスの決め方とポモドーロとの違い",
+      "en": "What is Timeboxing?"
+    },
+    "glossary/zettelkasten/index.html": {
+      "ja": "ツェッテルカステンとは",
+      "en": "What is Zettelkasten?"
+    },
+    "guides/custom-domain/index.html": {
+      "ja": "独自ドメインメール設定ガイド",
+      "en": "Custom Domain Email Setup Guide"
+    },
+    "guides/draft-autosave/index.html": {
+      "ja": "書きかけのメモを自動保存する仕組み",
+      "en": "How drafts are saved automatically"
+    },
+    "guides/gmail-star-todo/index.html": {
+      "ja": "Gmailスターで受信箱をToDo化",
+      "en": "Turn your Gmail inbox into a to-do list"
+    },
+    "guides/gmail/index.html": {
+      "ja": "Gmail設定ガイド",
+      "en": "Gmail Setup Guide"
+    },
+    "guides/icloud/index.html": {
+      "ja": "iCloudメール設定ガイド",
+      "en": "iCloud Mail Setup Guide"
+    },
+    "guides/inbox-memo-organization/index.html": {
+      "ja": "自分宛メモが溜まった後の整理術",
+      "en": "Organize Your Sent Memos in Gmail"
+    },
+    "guides/index.html": {
+      "ja": "Obsidian連携シンプルメモの使い方ガイド",
+      "en": "Simple Memo setup guides"
+    },
+    "guides/outlook/index.html": {
+      "ja": "Outlook設定ガイド",
+      "en": "Outlook Setup Guide"
+    },
+    "guides/proton-mail/index.html": {
+      "ja": "Proton Mail設定ガイド",
+      "en": "Proton Mail Setup Guide"
+    },
+    "guides/yahoo-mail/index.html": {
+      "ja": "Yahoo!メール設定ガイド",
+      "en": "Yahoo! Mail Setup Guide"
+    },
+    "hands-free/index.html": {
+      "ja": "ハンズフリーで音声メモを取る方法",
+      "en": "Hands-free voice memos on iPhone"
+    },
+    "how-to/index.html": {
+      "ja": "iPhoneからObsidianに保存する方法",
+      "en": "How to Save iPhone Notes to Obsidian with Simple Memo"
+    },
+    "iphone-shortcuts-email-guide/index.html": {
+      "ja": "iPhoneのショートカットで自分にメールを送る方法",
+      "en": "5 iPhone shortcuts for emailing yourself"
+    },
+    "line-keep/index.html": {
+      "ja": "LINE Keep終了後の代替アプリ",
+      "en": "After LINE Keep: start taking notes with SimpleMemo"
+    },
+    "methods/bullet-journal/index.html": {
+      "ja": "バレットジャーナルの使い方",
+      "en": "Bullet Journal × Email Memo"
+    },
+    "methods/gtd/index.html": {
+      "ja": "メールで始めるGTD",
+      "en": "GTD × Email Memo"
+    },
+    "methods/inbox-zero/index.html": {
+      "ja": "Inbox Zero × メールメモ",
+      "en": "Inbox Zero × Email Memo"
+    },
+    "methods/index.html": {
+      "ja": "生産性メソッド × メールメモ",
+      "en": "Productivity Methods × Email Memo"
+    },
+    "methods/pomodoro/index.html": {
+      "ja": "ポモドーロ × メールメモ",
+      "en": "Pomodoro × Email Memo"
+    },
+    "methods/second-brain/index.html": {
+      "ja": "セカンドブレイン（Second Brain）の作り方",
+      "en": "Build a Second Brain With CODE and PARA Using One Note"
+    },
+    "methods/zettelkasten/index.html": {
+      "ja": "ツェッテルカステン × メールメモ",
+      "en": "Zettelkasten × Email Memo"
+    },
+    "note-to-email/index.html": {
+      "ja": "自分にメールを送る方法",
+      "en": "How to Email Notes to Yourself on iPhone With Simple Memo"
+    },
+    "notion/index.html": {
+      "ja": "Notion連携",
+      "en": "Notion integration"
+    },
+    "obsidian/ai-plugins/index.html": {
+      "ja": "ObsidianのAIプラグイン3種を比較",
+      "en": "Obsidian AI Plugins Compared by Features and Privacy Risks"
+    },
+    "obsidian/airpods/index.html": {
+      "ja": "AirPodsからSiriでObsidianへ残す",
+      "en": "AirPods + Siri to Obsidian: hands-free (2026)"
+    },
+    "obsidian/apple-watch-not-working/index.html": {
+      "ja": "Apple WatchからObsidianへ送れない理由と回避策",
+      "en": "Why Apple Watch can't send to Obsidian directly"
+    },
+    "obsidian/backup/index.html": {
+      "ja": "Obsidianのバックアップと復元",
+      "en": "How to Back Up Obsidian and Restore Earlier Note Versions"
+    },
+    "obsidian/canvas/index.html": {
+      "ja": "Obsidian Canvasの使い方",
+      "en": "How to Create and Connect Cards in Obsidian Canvas"
+    },
+    "obsidian/community/index.html": {
+      "ja": "Obsidianの日本語コミュニティと情報源まとめ",
+      "en": "Japanese-language Obsidian communities and resources"
+    },
+    "obsidian/compare/anytype/index.html": {
+      "ja": "AnytypeとObsidianを比較",
+      "en": "Obsidian and Anytype: 2 approaches to local-first notes"
+    },
+    "obsidian/compare/capacities/index.html": {
+      "ja": "ObsidianとCapacitiesの比較",
+      "en": "Obsidian vs Capacities: object-based PKM (2026)"
+    },
+    "obsidian/compare/index.html": {
+      "ja": "Obsidianと他のノートアプリを比較",
+      "en": "Compare Obsidian Alternatives by How They Store Your Notes"
+    },
+    "obsidian/compare/logseq/index.html": {
+      "ja": "LogseqとObsidianはどちらがいい？同じフォルダで試した違いと料金比較",
+      "en": "Logseq vs Obsidian for Local Files, Plugins and Sync"
+    },
+    "obsidian/compare/memos/index.html": {
+      "ja": "Obsidianとmemosを比較",
+      "en": "Memos vs Obsidian for Self-Hosting and Local Files"
+    },
+    "obsidian/daily-note-plugins/index.html": {
+      "ja": "Obsidianで日誌と週誌を作る",
+      "en": "Daily-note plugins: Calendar and Periodic Notes"
+    },
+    "obsidian/daily-note/index.html": {
+      "ja": "iPhoneを開かずObsidianのデイリーノートへ追記する方法",
+      "en": "3 Ways to Append to an Obsidian Daily Note on iPhone"
+    },
+    "obsidian/getting-started/index.html": {
+      "ja": "Obsidianのダウンロードとインストール",
+      "en": "How to get started with Obsidian"
+    },
+    "obsidian/graph-view/index.html": {
+      "ja": "Obsidianのグラフビュー入門",
+      "en": "Obsidian graph view: focus on the notes you need"
+    },
+    "obsidian/import/index.html": {
+      "ja": "Notion・EvernoteからObsidianへ移行する方法",
+      "en": "Moving to Obsidian from Notion/Evernote/Apple Notes"
+    },
+    "obsidian/index.html": {
+      "ja": "iPhoneからObsidianへ音声入力でメモを追記",
+      "en": "Append Notes to Obsidian From iPhone With Simple Memo"
+    },
+    "obsidian/journaling/index.html": {
+      "ja": "Obsidianで日記を始める",
+      "en": "Obsidian journaling: dated notes and manual templates"
+    },
+    "obsidian/markdown-guide/index.html": {
+      "ja": "ObsidianのMarkdown記法一覧",
+      "en": "Obsidian Markdown: standard differences and extensions"
+    },
+    "obsidian/plugins/dataview/index.html": {
+      "ja": "Obsidian「Dataview」の使い方",
+      "en": "Dataview: query your vault like a database"
+    },
+    "obsidian/plugins/index.html": {
+      "ja": "Obsidianプラグインの選び方",
+      "en": "Obsidian plugins: where to start"
+    },
+    "obsidian/plugins/quickadd/index.html": {
+      "ja": "Obsidian「QuickAdd」の使い方",
+      "en": "How to Set Up Obsidian QuickAdd for Inbox Capture"
+    },
+    "obsidian/plugins/templater/index.html": {
+      "ja": "Obsidian「Templater」の使い方",
+      "en": "How to Set Up Obsidian Templater for Daily Notes"
+    },
+    "obsidian/pricing/index.html": {
+      "ja": "Obsidian Syncの料金比較",
+      "en": "How Much Does Obsidian Cost? Free App, Sync and Publish"
+    },
+    "obsidian/properties/index.html": {
+      "ja": "Obsidianのプロパティを使う方法",
+      "en": "Obsidian properties: frontmatter and Dataview examples"
+    },
+    "obsidian/publish/index.html": {
+      "ja": "Obsidian Publishの料金と代替手段",
+      "en": "Obsidian Publish: costs, Quartz and GitHub Pages"
+    },
+    "obsidian/second-brain/index.html": {
+      "ja": "Obsidianでセカンドブレインを作る方法",
+      "en": "Obsidian second brain: PARA’s 4 folders and links"
+    },
+    "obsidian/shortcuts-not-working/index.html": {
+      "ja": "Obsidian × ショートカットが動かない",
+      "en": "Your Shortcut isn't writing to Obsidian"
+    },
+    "obsidian/sync/icloud/index.html": {
+      "ja": "ObsidianのiCloud同期を設定する方法",
+      "en": "Obsidian iCloud Sync Setup for iPhone and Mac"
+    },
+    "obsidian/sync/index.html": {
+      "ja": "Obsidianの同期方法4つを比較",
+      "en": "How to Sync Obsidian Across Devices in 4 Ways"
+    },
+    "obsidian/sync/official-sync/index.html": {
+      "ja": "Obsidian SyncのStandardとPlus、必要なのはどちらか【2026】",
+      "en": "Obsidian Sync Price and Limits for Standard vs Plus"
+    },
+    "obsidian/templates/index.html": {
+      "ja": "Obsidianのテンプレート例10選",
+      "en": "10 Obsidian Templates You Can Copy and Paste"
+    },
+    "obsidian/troubleshooting/slow-startup/index.html": {
+      "ja": "Obsidianが重い・起動が遅いときにプラグインと設定を切り分ける方法",
+      "en": "Why Is Obsidian Slow to Start? How to Check Your Vault"
+    },
+    "obsidian/troubleshooting/sync-conflict/index.html": {
+      "ja": "Obsidianの同期でGitの競合が起きたら",
+      "en": "How to Resolve Git Sync Conflicts in Obsidian"
+    },
+    "obsidian/uri-scheme/index.html": {
+      "ja": "obsidian:// URIスキーム完全ガイド",
+      "en": "obsidian:// URI Scheme Complete Guide"
+    },
+    "obsidian/use-cases/index.html": {
+      "ja": "Obsidianの活用事例8選",
+      "en": "Obsidian Use Cases With Examples From 8 Professions"
+    },
+    "obsidian/what-is-vault/index.html": {
+      "ja": "ObsidianのVault（保管庫）とは？保存場所の探し方と名前の変更方法",
+      "en": "What is an Obsidian vault?"
+    },
+    "obsidian/zettelkasten/index.html": {
+      "ja": "Obsidianでツェッテルカステン（Zettelkasten）を始める",
+      "en": "Obsidian Zettelkasten Example With Linked Notes"
+    },
+    "privacy-architecture/index.html": {
+      "ja": "プライバシー設計",
+      "en": "Privacy Architecture"
+    },
+    "resources/obsidian-inbox/index.html": {
+      "ja": "Obsidian Inbox用Markdown生成ツール",
+      "en": "Obsidian Inbox Markdown generator"
+    },
+    "resources/obsidian-uri/index.html": {
+      "ja": "Obsidian URIジェネレーター",
+      "en": "Obsidian URI generator: create a URL for iPhone Shortcuts"
+    },
+    "send-email-to-yourself/index.html": {
+      "ja": "iPhoneで自分にメールを送る8つの方法",
+      "en": "8 Ways to Email Yourself on iPhone Compared"
+    },
+    "siri/index.html": {
+      "ja": "AirPodsでSiriを使う方法",
+      "en": "How to Send Notes to Obsidian With Siri and AirPods"
+    },
+    "siri/iphone/index.html": {
+      "ja": "iPhoneのSiriでメモを音声入力してメールで送る方法",
+      "en": "Send notes with Siri on iPhone: illustrated steps and requirements"
+    },
+    "templates/index.html": {
+      "ja": "コピーして使えるメモテンプレート集",
+      "en": "Memo templates to copy"
+    },
+    "use-cases/commute/index.html": {
+      "ja": "通勤中のメモ術",
+      "en": "Capture Commute Ideas with Memo-to-Email"
+    },
+    "use-cases/cooking/index.html": {
+      "ja": "料理メモでレシピ管理",
+      "en": "Cooking notes and recipe management"
+    },
+    "use-cases/designers/index.html": {
+      "ja": "デザイナーのメモ活用法",
+      "en": "Simple Memo for Designers"
+    },
+    "use-cases/entrepreneurs/index.html": {
+      "ja": "起業家のメモ術",
+      "en": "Capture Business Ideas Without Breaking Your Flow"
+    },
+    "use-cases/freelancers/index.html": {
+      "ja": "フリーランス向けタスク管理",
+      "en": "Simple Memo for freelancers"
+    },
+    "use-cases/health/index.html": {
+      "ja": "体調メモをアプリで続ける方法",
+      "en": "Health and diet tracking notes"
+    },
+    "use-cases/ideas/index.html": {
+      "ja": "アイデアメモアプリ",
+      "en": "Idea Capture App"
+    },
+    "use-cases/index.html": {
+      "ja": "Obsidian連携シンプルメモの活用事例",
+      "en": "How people use Simple Memo"
+    },
+    "use-cases/job-hunting/index.html": {
+      "ja": "就活メモの整理術",
+      "en": "Job Hunting Notes"
+    },
+    "use-cases/journaling/index.html": {
+      "ja": "メールジャーナリング",
+      "en": "How to Keep an Email Journal in Your Inbox"
+    },
+    "use-cases/managers/index.html": {
+      "ja": "マネージャー向けメモ活用法",
+      "en": "Simple Memo for Managers"
+    },
+    "use-cases/meeting-notes/index.html": {
+      "ja": "会議メモアプリ",
+      "en": "Send Meeting Action Items to Your Inbox on the Spot"
+    },
+    "use-cases/moving/index.html": {
+      "ja": "引っ越し準備メモ",
+      "en": "Moving day notes and checklist"
+    },
+    "use-cases/parents/index.html": {
+      "ja": "子育て中のメモ術",
+      "en": "Memo Tips for Busy Parents"
+    },
+    "use-cases/pet-care/index.html": {
+      "ja": "ペットケア記録メモ",
+      "en": "Pet Care Log"
+    },
+    "use-cases/reading-notes/index.html": {
+      "ja": "読書メモアプリの使い方",
+      "en": "Simple Memo for Reading Notes"
+    },
+    "use-cases/researchers/index.html": {
+      "ja": "研究者のメモ活用法",
+      "en": "Simple Memo for Researchers"
+    },
+    "use-cases/shopping-lists/index.html": {
+      "ja": "買い物リストアプリ シンプル",
+      "en": "Simple shopping list app"
+    },
+    "use-cases/students/index.html": {
+      "ja": "学生向けメモアプリの活用法",
+      "en": "Simple Memo for Students"
+    },
+    "use-cases/teachers/index.html": {
+      "ja": "教師・講師のメモ活用法",
+      "en": "Simple Memo for Teachers"
+    },
+    "use-cases/work-tasks/index.html": {
+      "ja": "仕事のタスク管理にメモアプリを使う方法",
+      "en": "Solve Work Task Management with Memo-to-Email"
+    },
+    "use-cases/writers/index.html": {
+      "ja": "ライター・作家のメモ活用法",
+      "en": "Simple Memo for Writers"
+    },
+    "voice-input/index.html": {
+      "ja": "iPhoneでメモを音声入力する方法",
+      "en": "Voice memos on iPhone with on-device transcription"
+    },
+    "vs/anytype/index.html": {
+      "ja": "Anytypeとは？ローカル保存の仕組みとシンプルメモとの違い",
+      "en": "Simple Memo vs Anytype"
+    },
+    "vs/apple-notes/index.html": {
+      "ja": "シンプルメモ vs Apple Notes",
+      "en": "Simple Memo vs Apple Notes for Quick Notes on iPhone"
+    },
+    "vs/bear/index.html": {
+      "ja": "Bearのメモアプリとシンプルメモを比較",
+      "en": "Simple Memo vs Bear"
+    },
+    "vs/capacities/index.html": {
+      "ja": "Capacitiesの使い方と料金",
+      "en": "Simple Memo vs Capacities"
+    },
+    "vs/captioo/index.html": {
+      "ja": "Captiooとの違い",
+      "en": "Simple Memo vs Captioo"
+    },
+    "vs/craft/index.html": {
+      "ja": "Craftの無料版と有料版の違い",
+      "en": "Simple Memo vs Craft"
+    },
+    "vs/day-one/index.html": {
+      "ja": "Day Oneとシンプルメモを比較",
+      "en": "Simple Memo vs Day One"
+    },
+    "vs/drafts/index.html": {
+      "ja": "Draftsとの比較",
+      "en": "Simple Memo vs Drafts"
+    },
+    "vs/dynalist/index.html": {
+      "ja": "Dynalistの料金と使い方",
+      "en": "Simple Memo vs Dynalist"
+    },
+    "vs/email-me-app/index.html": {
+      "ja": "Email Me Appとの比較",
+      "en": "Simple Memo vs Email Me App"
+    },
+    "vs/evernote/index.html": {
+      "ja": "Evernoteとの比較",
+      "en": "Simple Memo vs Evernote"
+    },
+    "vs/goodnotes/index.html": {
+      "ja": "GoodNotesとの比較",
+      "en": "Simple Memo vs GoodNotes"
+    },
+    "vs/google-keep-vs-apple-notes/index.html": {
+      "ja": "Google KeepとAppleメモを比較",
+      "en": "Google Keep vs Apple Notes for Sharing and Organization"
+    },
+    "vs/google-keep/index.html": {
+      "ja": "Google Keepとシンプルメモを比較",
+      "en": "Simple Memo vs Google Keep"
+    },
+    "vs/heptabase/index.html": {
+      "ja": "Heptabaseとの比較",
+      "en": "Heptabase vs Simple Memo Pricing and Capture Methods"
+    },
+    "vs/index.html": {
+      "ja": "メモアプリ比較一覧",
+      "en": "Compare Simple Memo With Other Note-Taking Apps"
+    },
+    "vs/ios-reminders/index.html": {
+      "ja": "iPhoneのリマインダーとシンプルメモの違い",
+      "en": "Simple Memo vs iOS Reminders"
+    },
+    "vs/ios-shortcuts/index.html": {
+      "ja": "シンプルメモ vs iOSショートカット",
+      "en": "Simple Memo vs iOS Shortcuts"
+    },
+    "vs/joplin/index.html": {
+      "ja": "Joplinとシンプルメモの違い",
+      "en": "Simple Memo vs Joplin for Note Capture, Privacy and Sync"
+    },
+    "vs/line-keep-memo/index.html": {
+      "ja": "LINE Keepメモとシンプルメモの違い",
+      "en": "LINE Keep Memo vs Simple Memo and How to Switch"
+    },
+    "vs/logseq/index.html": {
+      "ja": "Logseqの仕組みと使い方",
+      "en": "Simple Memo vs Logseq"
+    },
+    "vs/mail-to-self/index.html": {
+      "ja": "Mail to Selfアプリとの比較",
+      "en": "Simple Memo vs Mail to Self Apps for Setup and Offline Use"
+    },
+    "vs/memo-post/index.html": {
+      "ja": "メモポストとの比較",
+      "en": "Simple Memo vs NotePost"
+    },
+    "vs/moca/index.html": {
+      "ja": "Mocaとの比較",
+      "en": "Simple Memo vs Moca"
+    },
+    "vs/note-to-self-mail/index.html": {
+      "ja": "Note To Self Mailとシンプルメモを比較",
+      "en": "Simple Memo vs Note To Self Mail"
+    },
+    "vs/notion-vs-evernote/index.html": {
+      "ja": "NotionとEvernoteを比較",
+      "en": "Notion vs Evernote"
+    },
+    "vs/notion-vs-obsidian/index.html": {
+      "ja": "NotionとObsidianの違いを比較",
+      "en": "Notion vs Obsidian"
+    },
+    "vs/notion/index.html": {
+      "ja": "シンプルメモ vs Notion",
+      "en": "Simple Memo vs Notion: capture, organization and integration"
+    },
+    "vs/obsidian-share-sheet/index.html": {
+      "ja": "Obsidian共有シート vs ショートカット vs QuickAdd vs シンプルメモ",
+      "en": "Obsidian Share Sheet vs Shortcuts vs QuickAdd vs Simple Memo"
+    },
+    "vs/obsidian/index.html": {
+      "ja": "Obsidianとの比較",
+      "en": "Simple Memo vs Obsidian for Quick Capture on iPhone"
+    },
+    "vs/onenote/index.html": {
+      "ja": "OneNoteとの比較",
+      "en": "Simple Memo vs OneNote"
+    },
+    "vs/roam-research/index.html": {
+      "ja": "Roam Researchとシンプルメモを比較",
+      "en": "Simple Memo vs Roam Research"
+    },
+    "vs/simplenote/index.html": {
+      "ja": "Simplenoteとシンプルメモの違い",
+      "en": "Simple Memo vs Simplenote"
+    },
+    "vs/standard-notes/index.html": {
+      "ja": "Standard Notesとの比較",
+      "en": "Simple Memo vs Standard Notes"
+    },
+    "vs/stock/index.html": {
+      "ja": "Stockとの比較",
+      "en": "Simple Memo vs Stock"
+    },
+    "vs/tana/index.html": {
+      "ja": "Tanaとは？スーパータグの使い方とシンプルメモとの違い",
+      "en": "Simple Memo vs Tana"
+    },
+    "vs/ticktick/index.html": {
+      "ja": "TickTickとシンプルメモの違い",
+      "en": "Simple Memo vs TickTick"
+    },
+    "vs/todoist/index.html": {
+      "ja": "Todoistとシンプルメモを比較",
+      "en": "Simple Memo vs Todoist"
+    },
+    "vs/upnote/index.html": {
+      "ja": "UpNoteの料金と買い切りプラン",
+      "en": "Simple Memo vs UpNote"
+    },
+    "faq.html": {
+      "ja": "シンプルメモのよくある質問",
+      "en": "Simple Memo FAQ"
+    }
+  },
+  "hold": {
+    "ja": {
+      "obsidian/index.html": "heading-2026-12-11-obsidian-hub-keywords",
+      "obsidian/getting-started/index.html": "intent-2026-12-12-obsidian-install",
+      "obsidian/pricing/index.html": "intent-2026-12-12-obsidian-pricing",
+      "obsidian/what-is-vault/index.html": "intent-2026-12-12-obsidian-vault",
+      "blog/obsidian-voice-fastest-route.html": "title-2026-11-28-voice-route-superlative"
+    },
+    "es": {
+      "obsidian/what-is-vault/index.html": "intent-2026-12-12-obsidian-vault-es"
+    }
+  }
+}

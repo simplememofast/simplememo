@@ -218,6 +218,7 @@ body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5f
 .capture-editorial main :is(.lp-section p,.lp-section__lead,.article-body p,.article-body li){font-size:17px;line-height:1.95;color:#c4c4d1;overflow-wrap:anywhere}
 .capture-editorial main :is(.lp-section p,.article-body p){margin:16px 0}
 .capture-editorial main :is(.lp-section strong,.article-body strong){color:#efe9f8}
+.capture-editorial main :is(.tip-box,.callout,.limitation-box){background:#191320;border:1px solid #59426f;border-left:3px solid #b08ade;border-radius:0 15px 15px 0;padding:22px;line-height:1.9;color:#d9cde8}
 .capture-editorial main code{overflow-wrap:anywhere;color:#d8c1f7}
 .capture-editorial main :is(img,video,svg){max-width:100%}
 @media(max-width:800px){.capture-editorial main>.container{padding:0 20px}
@@ -225,6 +226,7 @@ body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5f
 .capture-editorial main :is(.lp-hero__title,.page-content__title){font-size:clamp(29px,8.5vw,40px);line-height:1.24;margin-bottom:24px}
 .capture-editorial main .lp-section{padding:32px 0!important}
 .capture-editorial main :is(.lp-section p,.lp-section__lead,.article-body p,.article-body li){font-size:16px;line-height:1.9}
+.capture-editorial main :is(.tip-box,.callout,.limitation-box){padding:18px}
 }
 @media(prefers-reduced-motion:reduce){.capture-editorial main *,.capture-home main *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
@@ -261,6 +263,10 @@ body.capture-editorial::after,body.capture-home::after{opacity:.45}
 .capture-full .ce-chapter__body>:last-child { margin-bottom:0!important; }
 .capture-editorial.capture-full main :is(.ce-chapter__body p,.ce-chapter__body li,.ce-lede) { font-size:17px;line-height:1.95;color:var(--reading-muted); }
 .capture-full .ce-chapter__body>p { max-width:780px; }
+.capture-editorial.capture-full main :is(.callout,.tip-box,.tldr,.limitation-box,.disclosure) {
+  padding:28px 32px;border:1px solid var(--reading-line);border-left:3px solid #a78bfa;border-radius:0 20px 20px 0;
+  background:linear-gradient(120deg,rgba(139,92,246,.08),transparent),var(--reading-panel);font-size:16px;line-height:1.95;color:var(--reading-muted);
+}
 @media(min-width:1100px){.capture-full .ce-chapter:not(.ce-chapter--wide)>.ce-chapter__head { position:sticky;top:110px; }
 }
 @media(max-width:1099px){.capture-editorial.capture-full main .ce-chapter { grid-template-columns:minmax(0,1fr);gap:28px; }
@@ -270,6 +276,7 @@ body.capture-editorial::after,body.capture-home::after{opacity:.45}
 .capture-editorial.capture-full main .ce-chapter__head h2 { font-size:28px;line-height:1.45; }
 .capture-full main .ce-chapter__head h2[data-ce-number]::before { margin-bottom:18px;padding-bottom:12px;font-size:12px; }
 .capture-editorial.capture-full main :is(.ce-chapter__body p,.ce-chapter__body li) { font-size:16px;line-height:1.95; }
+.capture-editorial.capture-full main :is(.tip-box,.callout,.tldr,.limitation-box,.disclosure) { padding:24px;font-size:15px; }
 }
 @media(prefers-reduced-motion:reduce){.capture-full main * { scroll-behavior:auto!important; }
 }
@@ -323,6 +330,8 @@ body.site-designed {
 .site-reading main .ce-chapter { gap:64px;padding:64px 0!important;margin:0!important; }
 .site-reading main .ce-chapter__head h2 { text-align:start;font-weight:800; }
 .site-reading main .ce-chapter__body { min-width:0; }
+.site-reading main :is(.tip-card,.reason-card,.app-card,.scenario-box,.scenario-block,.comparison-card,.info-card,.use-case-card,.flow-card,.trouble-item,.answer-block,.callout,.tldr,.disclosure,.limitation-box,.note-box,.warning-box,.tip-box) { padding:28px 30px;border:1px solid var(--reading-line);border-radius:18px;background:var(--reading-panel);box-shadow:none;color:var(--reading-muted); }
+.site-reading main :is(.callout,.tldr,.disclosure,.answer-block,.limitation-box,.tip-box,.warning-box) { border-inline-start:3px solid #a78bfa;line-height:1.95; }
 .site-reading main :is(figure,.shot) { max-width:100%;margin:32px 0; }
 .site-reading main :is(figure,.shot) img { display:block;max-width:100%;height:auto;margin-inline:auto; }
 @media(max-width:1099px){.site-reading main .sd-hero { gap:40px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); }
@@ -338,6 +347,7 @@ body.site-designed {
 .site-reading main :is(p,li) { font-size:16px;line-height:1.95; }
 .site-reading main .ce-chapter { padding:44px 0!important; }
 .site-reading main .ce-chapter__head h2 { font-size:27px;line-height:1.5; }
+.site-reading main :is(.tip-card,.reason-card,.app-card,.scenario-box,.scenario-block,.comparison-card,.info-card,.use-case-card,.flow-card,.trouble-item,.answer-block,.callout,.tldr,.disclosure,.limitation-box,.note-box,.warning-box,.tip-box,.hub-card,.tool-card,.guide-card,.article-card) { padding:24px 20px;border-radius:14px; }
 }
 @media(prefers-reduced-motion:reduce){.site-designed { scroll-behavior:auto; }
 .site-reading main * { animation:none!important;transition:none!important; }
@@ -376,6 +386,8 @@ body.capture-eighth.capture-full main .ce-chapter { grid-template-columns:minmax
 body.capture-eighth.capture-full main .ce-chapter__head { position:sticky;top:124px;align-self:start; }
 body.capture-eighth.capture-full main .ce-chapter__head h2 { font-size:24px;line-height:1.65;text-wrap:balance; }
 body.capture-eighth.capture-full main .ce-chapter__body { min-width:0; }
+body.capture-eighth.capture-full main :is(.capture-note,.template-note,.source-note,.scope-note,.guide-note,.tip-box) { margin:28px 0;padding:22px 26px;border:1px solid #bfa1e333;border-inline-start:3px solid #a88ac8;border-radius:0 12px 12px 0;background:#15111e;color:#ccc1d8;font-size:15px;line-height:1.95; }
+body.capture-eighth.capture-full main :is(.capture-note,.template-note,.source-note,.scope-note,.guide-note,.tip-box)>:first-child { margin-top:0; }
 body.capture-eighth.capture-full main :is(a,button,summary,pre):focus-visible { outline:3px solid #e9ccff;outline-offset:5px; }
 @media(min-width:1400px){body.capture-eighth.capture-full main :is(.container,.community-body) { max-width:1280px; }
 }
@@ -393,6 +405,7 @@ body.capture-eighth.capture-full main .ce8-preview { padding:8px;border-radius:1
 body.capture-eighth.capture-full main .ce8-preview img { aspect-ratio:auto;aspect-ratio:revert-layer; }
 body.capture-eighth.capture-full main .ce-chapter { padding-block:40px;gap:24px; }
 body.capture-eighth.capture-full main .ce-chapter__head h2 { font-size:25px;line-height:1.65; }
+body.capture-eighth.capture-full main :is(.capture-note,.template-note,.source-note,.scope-note,.guide-note,.tip-box,.capture-toc,.template-toc,.toc,.community-toc) { padding:20px; }
 }
 @media(prefers-reduced-motion:reduce){body.capture-eighth.capture-full main * { scroll-behavior:auto;transition:none!important; }
 }
@@ -538,7 +551,18 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
 <details class="faq-item"><summary class="faq-summary">Can iPhone be used in the same way as this setting?</summary><div class="faq-answer">The official manifest of QuickAdd 2.29.0 is not a desktop-only setting, but the actual operation this time is only the Linux version of Obsidian 1.13.7. iPhone, Android setting screen, execution, inter-terminal synchronization, input from SimpleMemo have not been confirmed. Please check the storage destination and the actual addition on your own device.</div></details>
 </div></section><section class="lp-section ce-chapter sd-chapter" id="evidence"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-08" data-ce-number="08">Verification environment and confirmed range</h2></div><div class="ce-chapter__body"><ul><li><strong>Actual operation:</strong>September 30, 2026 20:06~20:10 JST (11:06~11:10 UTC), Linux version Obsidian 1.13.7, QuickAdd 2.29.0, separate storage room with only fictitious notes. Open QuickAdd: Run from Ctrl+P and operate the selection and input screen.</li><li><strong>Save result: </strong> To the existing Inbox.md, the 2 lines entered from the actual prompt have been added in order. Working.md remains as a display note, and I also confirmed that the saved content has not changed. I also checked the non-change when Cancel and the stop when the save destination does not exist separately.</li><li><strong>Settings: </strong>Fixed path, Bottom of file, Open OFF, Ignore selection, Create file OFF. This result does not demonstrate the creation of new files, date variables, headings, and writing to properties or Canvas.</li><li><strong>Official sources:</strong> We checked the 2.29.0 distribution files and manifest, the README for the same version, and the official Capture documentation. The official release was published on 2026-9-29 JST.</li><li><strong>Unverified: </strong>Actual operation on iPhone, Android, Mac, external activation of URI/CLI, closed Obsidian, synchronization, SimpleMemo linkage, speed, audio, Siri, Apple Watch, long-term use and mass input.</li></ul><p>This verification is a Linux desktop operation, not a confirmation with the iOS Simulator or iPhone actual machine. Only the steps shown by the posted images and saved Markdown are introduced as a result of actual operation.</p><p><a href="https://github.com/simplememofast/simplememo/blob/main/docs/obsidian/evidence/quickadd-20260930.md" target="_blank" rel="noopener">Verification record, original and confirmation range</a></p><h3>Official materials</h3><ul class="source-list"><li><a href="https://github.com/chhoumann/quickadd/blob/2.29.0/README.md" target="_blank" rel="noopener">QuickAdd 2.29.0 README</a> — Introduction, 4 type options, how to execute</li><li><a href="https://github.com/chhoumann/quickadd/blob/2.29.0/docs/src/content/docs/docs/Choices/CaptureChoice.md" target="_blank" rel="noopener">Capture official description of the same version</a> — Save location, format, location, selected text, Open</li><li><a href="https://github.com/chhoumann/quickadd/blob/2.29.0/docs/src/content/docs/docs/Advanced/TriggerQuickAddFromOutsideObsidian.md" target="_blank" rel="noopener">Explanation of external startup of the same version</a> — URI, Shortcuts, launcher, CLI</li><li><a href="https://github.com/chhoumann/quickadd/blob/2.29.0/manifest.json" target="_blank" rel="noopener">Official manifest</a> — Plug-in version and minimum Obsidian version</li><li><a href="https://quickadd.obsidian.guide/docs/Choices/CaptureChoice/" target="_blank" rel="noopener">QuickAdd's current Capture Guide</a> — The configuration name and behavior may change in future versions</li></ul><div class="internal-links"><a href="/en/obsidian/plugins/">Introduction to Obsidian plug-in</a><a href="/en/obsidian/daily-note/">Daily note storage and postscript</a><a href="/en/vs/obsidian-share-sheet/">Compare the remaining entrances from iPhone</a></div><p class="capture-note">This site is operated by YURIKA, K.K. and introduces the independent app "SimpleMemo". This is not an article by Obsidian official or QuickAdd developers.</p></div></section>
 <aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/en/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">Read next</span><strong>Check the Obsidian link and storage location settings</strong></a></aside>
-</article><aside data-install-path="next"><div><strong>Dictate a line on iPhone. Find it in today’s Obsidian note.</strong><small>Simple Memo is free to download. See how to save your first note and compare plans.</small></div><a data-install-link="next" href="/en/download/">Get the iPhone app</a></aside>
+</article>    <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">Related content</h3>
+      <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
+    <li><a href="/en/obsidian/properties/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian properties: frontmatter and Dataview examples</a></li>
+    <li><a href="/en/obsidian/canvas/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">How to Create and Connect Cards in Obsidian Canvas</a></li>
+    <li><a href="/en/obsidian/plugins/dataview/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Dataview: query your vault like a database</a></li>
+    <li><a href="/en/obsidian/graph-view/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian graph view: focus on the notes you need</a></li>
+    <li><a href="/en/obsidian/daily-note-plugins/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Daily-note plugins: Calendar and Periodic Notes</a></li>
+    <li><a href="/en/blog/obsidian-voice-input" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">4 Ways to Capture Voice Notes for Obsidian on iPhone</a></li>
+  </ul>
+    </section>
+<aside data-install-path="next"><div><strong>Dictate a line on iPhone. Find it in today’s Obsidian note.</strong><small>Simple Memo is free to download. See how to save your first note and compare plans.</small></div><a data-install-link="next" href="/en/download/">Get the iPhone app</a></aside>
 </main>
 <footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="en" dir="ltr"><a class="site-brand" href="/en/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>for Obsidian</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">A small note. A next step.</p><p class="site-footer-description">Send notes from your iPhone to Obsidian and email.</p></div></div><!-- /site-chrome:intro --><div class="container"><nav class="footer__nav" aria-label="Footer navigation"><div class="footer__col"><p class="footer__col-title">Product</p><a href="/en/download/" class="footer__link">Download</a><a href="/en/" class="footer__link">Home</a><a href="/en/obsidian/" class="footer__link">Obsidian integration</a></div><div class="footer__col"><p class="footer__col-title">Compare and switch</p><a href="/en/vs/" class="footer__link">Compare</a><a href="/en/obsidian/compare/" class="footer__link">Obsidian comparison</a></div><div class="footer__col"><p class="footer__col-title">Support</p><a href="/en/about/" class="footer__link">About the developer</a><a href="/en/faq" class="footer__link">FAQ</a><a href="/en/privacy" class="footer__link">Privacy</a></div></nav><p class="footer__copyright">© 2026 Simple Memo - for Obsidian / YURIKA, K.K.</p></div></footer>
 <script type="text/plain" data-ga4="lang-ja-2"></script>

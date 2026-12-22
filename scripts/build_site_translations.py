@@ -19,6 +19,7 @@ import json
 import re
 import sys
 import subprocess
+import related_links
 import site_translation_diagrams
 import sync_page_design
 import sync_shared_chrome
@@ -67,6 +68,8 @@ def source_units(file, locale):
     source = normalize_search_css((ROOT / file).read_text(), file)
     source = translation_source(strip_template_webp(source, file), file)
     source = strip_editorial_links(normalize_route_delivery(source, file), file)
+    # The same holds for related links: fill() names them after the pages of each language.
+    source = related_links.strip(source, file)
     examples = examples_for(file) + literal_filenames(source, file, ROOT)
     prepared = prepare_source(source, locale, file)
     return prepared, collect(prepared, examples) + collect_extra(prepared, examples)
@@ -458,11 +461,13 @@ def translate_all(topics, jobs=1):
     if leftovers:
         return {}, [f'{file}: word-for-word date {literal!r}' for file, literal in leftovers[:20]] + [
             f'{len(leftovers)} untranslated dates; no HTML written.']
-    # Resolve English breadcrumbs against this complete build, including pages
-    # not yet written to disk. The older English finalizer uses the same rule.
+    # Resolve English breadcrumbs and the names of related links against this complete build,
+    # including pages not yet written to disk. The older English finalizer uses the same rule.
     for file, source in list(output.items()):
         if file.startswith('en/') and file.endswith('.html'):
-            output[file] = finish_breadcrumbs(source, ROOT, documents=output)
+            source = finish_breadcrumbs(source, ROOT, documents=output)
+        if file.endswith('.html'):
+            output[file] = related_links.fill(source, file, output)
     return output, []
 
 

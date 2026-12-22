@@ -67,6 +67,8 @@ STEPS = (
          'python3 scripts/inject_faq_schema.py', 'python3 scripts/inject_faq_schema.py --check', 14),
     Step('英語ページの仕上げ', '英語のリンクとパンくず。英語のページと FAQ がそろった後',
          'python3 scripts/finalize_split_pages.py --apply', 'python3 scripts/finalize_split_pages.py --check', 8),
+    Step('関連リンク', '本文の下の欄。本文のリンクがそろった後で、欄の CSS も切り出す手順（ページの設計）より先',
+         'python3 scripts/related_links.py --write', 'python3 scripts/related_links.py --check', 1),
     Step('言語の初期値', '英語ページの head に1行',
          'python3 scripts/inject_locale_seed.py', 'python3 scripts/inject_locale_seed.py --check', 1),
     Step('アプリのバナー', 'head に1行',

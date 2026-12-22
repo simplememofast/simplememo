@@ -47,7 +47,7 @@ PR⑥ の `/autopilot/` が S7 を埋められたのは、**そこに書いて�
 ### 1-3. サイト側の配線（公開時にまとめてやる）
 
 - `data/content-graph.json` に登録（`cluster` / `intent` / `funnel` / `parent` / `siblings` / `nextStep`）
-- 孤立させない —— `scripts/add-internal-links.js --orphan` で確認（`docs/content-linking-rules.md`）
+- 孤立させない —— `data/topic-clusters.json` に足し、`node scripts/seo-check.js` で確認（`docs/content-linking-rules.md`）
 - 日本語／英語の2面。`hreflang` と `sitemap.xml`
 - **`node scripts/seo-check.js` を通してから push**
 

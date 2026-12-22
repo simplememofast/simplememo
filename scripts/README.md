@@ -99,7 +99,7 @@ CI全体の成功を意味しない。対象の一覧は `--list`、
 - 手動: `preflight.mjs`、`dashboard.mjs`、`generate-og-*.js`、`generate-pr-hero.mjs`、
   `generate-qr-codes.mjs`、`normalize_i18n_head.py`（月次）、`build_font_delta.py`、
   `build_admin_drafts.py`、`build-videos.py`、`analyze-launch-recording.py`、
-  `add-internal-links.js`、`inject_lang_switcher.py`、`extract_en_page.py` など
+  `inject_lang_switcher.py`、`extract_en_page.py` など
 - 完了済みスイープ（効果は HTML に焼き付き済み・**消さない**）: `add-next-step.py` や
   `inject_app_schema.py` などは配信中の HTML 内マーカーコメントが名前を持つ。
   `add-hreflang.js` / `strip_dual_dom.py` / `inject_faq_schema.py` 等は docs/ が参照。

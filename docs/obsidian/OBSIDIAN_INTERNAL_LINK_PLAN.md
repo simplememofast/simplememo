@@ -122,6 +122,8 @@ Obsidian軸の節と相互リンクが要る。
 
 ## Internal Link Engine（§13）
 
+> 2026-12-22 に `scripts/related_links.py`（データは `data/topic-clusters.json`）へ置き換えた。以下は当時の計画。
+
 `scripts/add-internal-links.js` が既に存在するが、
 **ルールがハードコードされている**（「blog → guides/vs/methods」等の固定表）。
 クラスタを増やすたびにコードを書き換えることになる。

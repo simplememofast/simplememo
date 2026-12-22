@@ -23,7 +23,7 @@
 | §95 CTA A/B（placement別） | ✅ `data-cta-placement` + `ct=…__<placement>` + `seo_cta_impression` |
 | §55 refresh-queue.json | ✅ `growth/content/refresh-queue.json`（本日追加） |
 | §56 new-queue.json | ✅ `growth/content/new-queue.json`（本日追加） |
-| `suggest-links` | ⚠️ `scripts/add-internal-links.js` は存在するがルールがハードコード |
+| `suggest-links` | ✅ `scripts/related_links.py`（話題ごとのデータ `data/topic-clusters.json` から作る。2026-12-22） |
 | `build-topic-map` | ❌ 未実装 |
 | `generate-brief` | ❌ 未実装 |
 | `refresh-article` | ❌ 未実装 |

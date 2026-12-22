@@ -158,6 +158,7 @@ const UNSERVED_DATA = new Set([
   "sql-query-definitions.json",
   "stop-drill-auto-merge-observation-20260909.json",
   "stop-drills.json",
+  "topic-clusters.json",
   "vendor-operating-review.json",
   "vendor-register.json",
   "waiting-progress.json",

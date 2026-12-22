@@ -179,7 +179,6 @@ body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5f
 .capture-editorial main>.container{max-width:1160px;padding:0 28px}
 .capture-editorial main a:not(.app-store-badge):not(.ce-route){text-underline-offset:.22em;text-decoration-thickness:1px}
 .capture-editorial main :is(a,summary,button,[tabindex]):focus-visible,.capture-home main :is(a,summary,button,[tabindex]):focus-visible{outline:3px solid #e3d8ff;outline-offset:5px;border-radius:5px}
-.capture-editorial main :is(h2,h3,[id]),.capture-home main [id]{scroll-margin-top:90px}
 .capture-editorial main .lp-hero,.capture-editorial main .ce-hero{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);align-items:center;gap:64px;text-align:left;padding:80px 0 64px;margin:0;position:relative;border-bottom:1px solid var(--ce-line)}
 .capture-editorial .ce-hero-copy{position:relative;min-width:0}
 .capture-editorial .lp-hero__label,.capture-editorial .ce-eyebrow{display:inline-block;width:fit-content;font-size:12px;letter-spacing:.1em;line-height:1.7;color:var(--ce-purple);border:1px solid rgba(139,92,246,.35);border-radius:100px;padding:6px 12px;background:rgba(139,92,246,.08);margin:0 0 22px}
@@ -206,7 +205,6 @@ body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5f
 .capture-editorial .ce-index nav{padding:0 22px 18px;display:grid;gap:2px}
 .capture-editorial .ce-index a{display:block;padding:10px 0;font-size:13px;line-height:1.7;color:#c0b3d5;text-decoration:none;border-top:1px solid #ffffff0c}
 .capture-editorial main .lp-section{padding:44px 0!important;border-top:1px solid var(--ce-line);margin:0}
-.capture-editorial main h2[data-ce-number]::before{content:attr(data-ce-number) " /";display:block;color:#b091dc;font:400 12px/1.5 ui-monospace,SFMono-Regular,monospace;letter-spacing:.18em;margin-bottom:14px}
 .capture-editorial .ce-skip,.capture-home .ce-skip{position:absolute;left:20px;top:-100px;z-index:2000;padding:14px 20px;background:#e8d7ff;color:#160b26;border-radius:8px}
 .capture-editorial .ce-skip:focus,.capture-home .ce-skip:focus{top:12px}
 @media(max-width:800px){.capture-editorial main>.container{padding:0 20px}
@@ -279,29 +277,13 @@ body.capture-brand{--chrome-bg:#07070b;--chrome-surface:#0d0e14;--chrome-ink:#e9
   display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.55fr); align-items:start; gap:64px;
   padding:72px 0!important; margin:0; border:0; border-top:1px solid var(--reading-line);
 }
-.capture-full .ce-chapter__head { min-width:0; }
-.capture-editorial.capture-full main .ce-chapter__head h2 {
-  margin:0; padding:0; border:0;
-  font-size:clamp(26px,2.5vw,34px);font-weight:900;line-height:1.4;letter-spacing:-.035em;
-  color:#fff; text-wrap:pretty; overflow-wrap:anywhere;
-}
-.capture-full main .ce-chapter__head h2[data-ce-number]::before {
-  content:attr(data-ce-number); display:block; margin-bottom:22px; padding-bottom:14px;
-  width:48px; border-bottom:2px solid #a78bfa; color:var(--reading-accent);
-  font:600 14px/1.4 ui-monospace,SFMono-Regular,monospace;letter-spacing:.1em;
-}
 .capture-full .ce-index { margin:0 0 48px;border-width:1px 0;border-radius:0;background:transparent; }
 .capture-full .ce-index summary { padding:24px 0;font-size:15px; }
 .capture-full .ce-index nav { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;padding:0 0 24px; }
 .capture-full .ce-index a { padding:14px 0;line-height:1.8; }
-@media(min-width:1100px){.capture-full .ce-chapter:not(.ce-chapter--wide)>.ce-chapter__head { position:sticky;top:110px; }
-}
 @media(max-width:1099px){.capture-editorial.capture-full main .ce-chapter { grid-template-columns:minmax(0,1fr);gap:28px; }
-.capture-full .ce-chapter__head { max-width:780px; }
 }
 @media(max-width:767px){.capture-editorial.capture-full main .ce-chapter { padding:48px 0!important;gap:26px; }
-.capture-editorial.capture-full main .ce-chapter__head h2 { font-size:28px;line-height:1.45; }
-.capture-full main .ce-chapter__head h2[data-ce-number]::before { margin-bottom:18px;padding-bottom:12px;font-size:12px; }
 .capture-full .ce-index nav { grid-template-columns:minmax(0,1fr); }
 }
 @media(prefers-reduced-motion:reduce){.capture-full main * { scroll-behavior:auto!important; }
@@ -309,7 +291,6 @@ body.capture-brand{--chrome-bg:#07070b;--chrome-surface:#0d0e14;--chrome-ink:#e9
 @layer capture-print{@media print{body.capture-full { --reading-ink:#111;--reading-muted:#333;--reading-accent:#333;--reading-panel:#fff;--reading-line:#aaa;background:#fff!important;color:#111!important; }
 body.capture-full::before,body.capture-full::after { display:none!important; }
 .capture-full main,.capture-full main * { color:#111!important;-webkit-text-fill-color:currentColor!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;border-color:#aaa!important; }
-.capture-full .ce-chapter__head { position:static!important; }
 .capture-full main :is(.ce-chapter,.ce-spotlight-panel) { display:block!important; }
 }
 }
@@ -366,7 +347,6 @@ body.site-designed {
 .site-designed *, .site-designed *::before, .site-designed *::after { box-sizing:border-box; }
 .site-designed :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible { outline:3px solid #dccbff;outline-offset:5px; }
 .site-designed main :is(h1,h2,h3,h4) { text-wrap:pretty; }
-.site-designed main [id] { scroll-margin-top:108px; }
 .site-designed main a { text-underline-offset:.24em; }
 @media(prefers-reduced-motion:reduce){.site-designed { scroll-behavior:auto; }
 }
@@ -594,7 +574,18 @@ Current project: [[Projects/Conference talk]]
 <li><a href="https://obsidian.md/help/links">Obsidian — Enlaces internos</a></li>
 <li><a href="https://obsidian.md/help/manage-notes">Obsidian — Gestionar notas</a></li>
 </ul>
-<p>Fecha de consulta de las fuentes: 15 de septiembre de 2026. Las operaciones reales se hicieron en una bóveda de prueba de la versión para Mac de Obsidian 1.13.7. Esta prueba no incluye el uso de CODE a largo plazo, los complementos, la entrega automática, la sincronización entre varios dispositivos ni los efectos sobre la productividad.</p></div></section><section class="ce-chapter" id="starter"><div class="ce-chapter__head"><h2 data-ce-number="10" id="capture-section-10">Descargar plantilla manual</h2></div><div class="ce-chapter__body"><p><a download="" href="/assets/templates/obsidian-para-starter.zip">Descargue Markdown para la práctica de PARA (ZIP)</a></p><p>Cuando expanda ZIP, verá Proyectos・Áreas・Recursos・Archivo y archivos de información. Copie la carpeta en la nueva bóveda de práctica o pegue el texto de cada Markdown en el cuaderno correspondiente y úselo. Si tiene el mismo nombre que el cuaderno existente, no lo sobrescriba y pruébelo en otro repositorio.</p><p>La fecha y el texto son muestras fijas. Incluso si lo descarga, la fecha no cambiará automáticamente ni se importará a la bóveda. Es una plantilla manual hecha por separado de la pantalla real, y no se ha verificado la importación y sincronización del lector en el terminal.</p></div></section><p style="font-size:.9rem;color:var(--text-secondary)">Este sitio es operado por YURIKA, K.K. e introduce la aplicación independiente "SimpleMemo". Obsidian Este no es un artículo oficial.</p><aside class="next-step"><a data-next-step="explore" href="/es/obsidian/">Vea la configuración para dejar una nota de iPhone a Obsidian</a></aside></div></article></main><footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="es" dir="ltr"><a class="site-brand" href="/es/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>para Obsidian</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">Una pequeña nota. Un paso más.</p><p class="site-footer-description">Envía notas desde tu iPhone a Obsidian y por correo electrónico.</p></div></div><!-- /site-chrome:intro --><div class="container"><nav aria-label="Navegación del pie de página" class="footer__nav"><div class="footer__col"><p class="footer__col-title">Producto</p><a class="footer__link" href="/es/download/">Descargar</a><a class="footer__link" href="/es/">Inicio</a><a class="footer__link" href="/es/obsidian/">Integración con Obsidian</a></div><div class="footer__col"><p class="footer__col-title">Comparar y cambiar</p><a class="footer__link" href="/es/vs/">Comparar</a><a class="footer__link" href="/es/obsidian/compare/">Comparación de Obsidian</a></div><div class="footer__col"><p class="footer__col-title">Soporte</p><a class="footer__link" href="/es/about/">Sobre el desarrollador</a><a class="footer__link" href="/es/faq">Preguntas frecuentes</a><a class="footer__link" href="/es/privacy">Privacidad</a></div></nav><p class="footer__copyright">© 2026 Simple Memo - for Obsidian / Operado por YURIKA, K.K.</p></div></footer>
+<p>Fecha de consulta de las fuentes: 15 de septiembre de 2026. Las operaciones reales se hicieron en una bóveda de prueba de la versión para Mac de Obsidian 1.13.7. Esta prueba no incluye el uso de CODE a largo plazo, los complementos, la entrega automática, la sincronización entre varios dispositivos ni los efectos sobre la productividad.</p></div></section><section class="ce-chapter" id="starter"><div class="ce-chapter__head"><h2 data-ce-number="10" id="capture-section-10">Descargar plantilla manual</h2></div><div class="ce-chapter__body"><p><a download="" href="/assets/templates/obsidian-para-starter.zip">Descargue Markdown para la práctica de PARA (ZIP)</a></p><p>Cuando expanda ZIP, verá Proyectos・Áreas・Recursos・Archivo y archivos de información. Copie la carpeta en la nueva bóveda de práctica o pegue el texto de cada Markdown en el cuaderno correspondiente y úselo. Si tiene el mismo nombre que el cuaderno existente, no lo sobrescriba y pruébelo en otro repositorio.</p><p>La fecha y el texto son muestras fijas. Incluso si lo descarga, la fecha no cambiará automáticamente ni se importará a la bóveda. Es una plantilla manual hecha por separado de la pantalla real, y no se ha verificado la importación y sincronización del lector en el terminal.</p></div></section><p style="font-size:.9rem;color:var(--text-secondary)">Este sitio es operado por YURIKA, K.K. e introduce la aplicación independiente "SimpleMemo". Obsidian Este no es un artículo oficial.</p><aside class="next-step"><a data-next-step="explore" href="/es/obsidian/">Vea la configuración para dejar una nota de iPhone a Obsidian</a></aside></div></article>    <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">Contenido relacionado</h3>
+      <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
+    <li><a href="/es/glossary/pkm/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Qué es PKM (Gestión del Conocimiento Personal)</a></li>
+    <li><a href="/es/glossary/second-brain/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Qué es el segundo cerebro</a></li>
+    <li><a href="/es/blog/fleeting-notes" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">¿Qué son las notas fugaces? Cómo escribirlas y 3 principios para usarlas [fleeting notes・Zettelkasten]</a></li>
+    <li><a href="/es/glossary/zettelkasten/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Qué es Zettelcasten</a></li>
+    <li><a href="/es/methods/zettelkasten/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Zettelkasten con notas por correo</a></li>
+    <li><a href="/es/blog/obsidian-iphone-memo" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Cómo enviar una nota de iPhone a la selección Obsidian 6 [2026] ¿Cuál es la captura rápida más rápida?</a></li>
+  </ul>
+    </section>
+</main><footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="es" dir="ltr"><a class="site-brand" href="/es/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>para Obsidian</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">Una pequeña nota. Un paso más.</p><p class="site-footer-description">Envía notas desde tu iPhone a Obsidian y por correo electrónico.</p></div></div><!-- /site-chrome:intro --><div class="container"><nav aria-label="Navegación del pie de página" class="footer__nav"><div class="footer__col"><p class="footer__col-title">Producto</p><a class="footer__link" href="/es/download/">Descargar</a><a class="footer__link" href="/es/">Inicio</a><a class="footer__link" href="/es/obsidian/">Integración con Obsidian</a></div><div class="footer__col"><p class="footer__col-title">Comparar y cambiar</p><a class="footer__link" href="/es/vs/">Comparar</a><a class="footer__link" href="/es/obsidian/compare/">Comparación de Obsidian</a></div><div class="footer__col"><p class="footer__col-title">Soporte</p><a class="footer__link" href="/es/about/">Sobre el desarrollador</a><a class="footer__link" href="/es/faq">Preguntas frecuentes</a><a class="footer__link" href="/es/privacy">Privacidad</a></div></nav><p class="footer__copyright">© 2026 Simple Memo - for Obsidian / Operado por YURIKA, K.K.</p></div></footer>
 <script type="text/plain" data-ga4="lang-ja-2"></script>
 <script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
 </body>
