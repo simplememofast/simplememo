@@ -2,6 +2,7 @@
 
 手順の表が CI と食い違わないこと、変えた物から選ぶ手順、回す順番を確かめる。
 回す側は、小さな見本の道具とページを置いた一時リポジトリで試す（このリポジトリのページは書かない）。
+手順の道具が共通で使う部品の試験（site_build_lib_test.py）も、一緒に回す。
 
   python3 scripts/site_build.py --selftest
 """
@@ -309,7 +310,7 @@ class Running(unittest.TestCase):
 
 
 def run():
-    suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
+    suite = unittest.defaultTestLoader.loadTestsFromNames([__name__, 'site_build_lib_test'])
     return 0 if unittest.TextTestRunner().run(suite).wasSuccessful() else 1
 
 
