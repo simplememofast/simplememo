@@ -93,7 +93,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import { existingPathInside } from './server-guard.js';
 test('real-path boundary rejects sibling prefixes, traversal and symlink escapes', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slide-path-'));
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'slide-path-'))); // macOS: /var is a link
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const root = path.join(dir, 'out');
   fs.mkdirSync(root); fs.mkdirSync(path.join(dir, 'out-other'));
