@@ -212,5 +212,6 @@ On a phone this removes 5–9 render-blocking requests (see the conversion PR fo
   as first-paint routes (`critical_css.DEFER`: from the third `.lp-section` or
   `.ce-chapter` on, `content-visibility:auto` until it nears the viewport). The
   generator keeps it with the inline blocks; `page_css_inline.py --write --defer
-  [routes]` adds it to pages that do not have it yet. Pages whose own head styles
-  set `content-visibility` are left to their own rule.
+  [routes]` adds it to pages that do not have it yet. Pages with nothing to defer
+  (fewer than three chapters or sections) and pages whose own head styles set
+  `content-visibility` do not get it.
