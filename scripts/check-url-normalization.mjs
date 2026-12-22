@@ -78,11 +78,30 @@ async function redirects(from, to, { checkStaticDestination = true } = {}) {
   }
 }
 
+/**
+ * A 404 / 410 the middleware makes itself. No cache may keep it and no search
+ * engine may list it, or a path blocked today outlives the day it is opened
+ * again (UNLISTED in functions/_middleware.js).
+ */
+function isUnlisted(urlPath, headers) {
+  const wanted = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
+  for (const [name, value] of Object.entries(wanted)) {
+    if (headers.get(name) !== value) {
+      fail(`${urlPath} → expected ${name}: ${value}, got ${JSON.stringify(headers.get(name))}`);
+    }
+  }
+}
+
 async function gone(urlPath) {
   checked++;
   const r = await run(urlPath);
   if (r.kind !== "status" || r.status !== 410) {
-    fail(`${urlPath} → expected 410 Gone, got ${JSON.stringify(r)}`);
+    return fail(`${urlPath} → expected 410 Gone, got ${JSON.stringify(r)}`);
+  }
+  isUnlisted(urlPath, r.headers);
+  const type = r.headers.get("Content-Type");
+  if (type !== "text/plain; charset=utf-8") {
+    fail(`${urlPath} → expected a plain text 410, got Content-Type ${JSON.stringify(type)}`);
   }
 }
 
@@ -90,8 +109,9 @@ async function notFound(urlPath) {
   checked++;
   const r = await run(urlPath);
   if (r.kind !== "status" || r.status !== 404) {
-    fail(`${urlPath} → expected 404, got ${JSON.stringify(r)}`);
+    return fail(`${urlPath} → expected 404, got ${JSON.stringify(r)}`);
   }
+  isUnlisted(urlPath, r.headers);
 }
 
 async function servesDirectly(urlPath) {
@@ -104,24 +124,29 @@ async function servesDirectly(urlPath) {
 
 /**
  * Assert a pass-through whose final response carries X-Robots-Tag: noindex.
- * The asset here answers 200 with no headers of its own, as the asset server
- * does when no _headers rule matched the spelling, so only the middleware can
- * supply the header. With `noindex: false`, assert that it does not.
+ * The asset here has no headers of its own, as the asset server answers when
+ * no _headers rule matched the spelling, so only the middleware can supply the
+ * header. With `noindex: false`, assert that it does not.
+ *
+ * Both 200 and 304: a 304 without the header would leave the copy that a
+ * crawler cached before the rule existed indexable for as long as it is reused.
  */
 async function servesWithNoindex(urlPath, { noindex = true } = {}) {
   checked++;
   const absolute = urlPath.startsWith("https://") ? urlPath : ORIGIN + urlPath;
-  const res = await onRequest({
-    request: new Request(absolute),
-    next: async () => new Response("asset body", { status: 200 }),
-  });
-  const robots = res.headers.get("X-Robots-Tag");
-  const hasNoindex = /\bnoindex\b/i.test(robots ?? "");
-  if (res.status !== 200 || hasNoindex !== noindex) {
-    fail(
-      `${urlPath} → expected 200 ${noindex ? "with" : "without"} X-Robots-Tag: noindex, ` +
-        `got ${res.status} with X-Robots-Tag ${JSON.stringify(robots)}`,
-    );
+  for (const status of [200, 304]) {
+    const res = await onRequest({
+      request: new Request(absolute),
+      next: async () => new Response(status === 304 ? null : "asset body", { status }),
+    });
+    const robots = res.headers.get("X-Robots-Tag");
+    const hasNoindex = /\bnoindex\b/i.test(robots ?? "");
+    if (res.status !== status || hasNoindex !== noindex) {
+      fail(
+        `${urlPath} → expected ${status} ${noindex ? "with" : "without"} X-Robots-Tag: noindex, ` +
+          `got ${res.status} with X-Robots-Tag ${JSON.stringify(robots)}`,
+      );
+    }
   }
 }
 
@@ -181,6 +206,10 @@ if (process.argv.includes("--selftest")) {
   await expect("**Pages で再転送されるディレクトリは落ちる**", () => redirects("/en?lang=ja", "/en"), true);
   await expect(`符号化した配信データは noindex 付きで通る（/%64ata/${servedName}）`, () => servesWithNoindex(`/%64ata/${servedName}`), false);
   await expect("**noindex の無い応答を noindex 扱いすると落ちる**（/faq）", () => servesWithNoindex("/faq"), true);
+  const unlisted = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
+  await expect("保存も索引もさせない 404 は通る", () => isUnlisted("/x", new Headers(unlisted)), false);
+  await expect("**保存してよい 404 は落ちる**", () => isUnlisted("/x", new Headers({ ...unlisted, "Cache-Control": "max-age=60" })), true);
+  await expect("**索引させない印の無い 404 は落ちる**", () => isUnlisted("/x", new Headers({ "Cache-Control": "no-store" })), true);
 
   console.log(`\n  自己テスト ${ran} 件中 ${bad} 件失敗`);
   process.exit(bad === 0 ? 0 : 1);

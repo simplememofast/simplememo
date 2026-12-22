@@ -496,7 +496,7 @@ const started = performance.now();
 const session = { root: ROOT, onDone: (time) => times.push(time) };
 let failed = jobs === 1 ? runChecks(cmds, session) : await runChecksParallel(cmds, { ...session, jobs });
 const elapsed = performance.now() - started;
-if (failed.length && jobs > 1) {
+if (jobs > 1 && failed.length) {
   // CI は1本ずつ回す。同時に回したせい（時間切れなど）で落ちた物を、壊れた物と区別する。
   console.log(`\n同時に回して落ちた ${failed.length} 本を、1本ずつ回し直す（こちらの結果を採る）`);
   failed = runChecks(failed.map(({ command }) => command), { root: ROOT });

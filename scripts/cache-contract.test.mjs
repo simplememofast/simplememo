@@ -119,6 +119,8 @@ export function headersModel(text) {
 const instantiate = pattern => pattern.replace(/:[A-Za-z]\w*\*?/g, PROBE).replace(/\*/g, PROBE);
 const patternRegExp = pattern => new RegExp('^' + pattern.split('*').map(part => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/:[A-Za-z]\w*/g, '[^/]+')).join('.*') + '$');
 
+const DOCUMENT_NAME = /\.(?:html?|xhtml)$/i;
+
 /** Canonical URL paths of every HTML document in a site tree, and what the model refuses. */
 export function sitePaths(root, compiled) {
   const documents = new Set();
@@ -126,9 +128,15 @@ export function sitePaths(root, compiled) {
   const walk = rel => {
     for (const entry of fs.readdirSync(path.join(root, rel), { withFileTypes: true })) {
       const file = rel ? path.posix.join(rel, entry.name) : entry.name;
-      if (entry.isSymbolicLink()) { problems.push(`${file}: symbolic links are not modelled (Pages follows them when uploading)`); continue; }
+      if (entry.isSymbolicLink()) {
+        // Pages uploads what a link points to under the link's own name. A link to one file that is not
+        // a document by name (AGENTS.md -> CLAUDE.md) adds no document; anything else is not modelled.
+        const target = fs.statSync(path.join(root, file), { throwIfNoEntry: false });
+        if (!target?.isFile() || DOCUMENT_NAME.test(entry.name)) problems.push(`${file}: symbolic links to documents or directories are not modelled (Pages follows them when uploading)`);
+        continue;
+      }
       if (entry.isDirectory()) { if (!SKIP_DIRS.has(entry.name)) walk(file); continue; }
-      if (!/\.(?:html?|xhtml)$/i.test(entry.name)) continue;
+      if (!DOCUMENT_NAME.test(entry.name)) continue;
       if (entry.name.endsWith('.html')) documents.add(file === 'index.html' ? '/' : file.endsWith('/index.html') ? '/' + file.slice(0, -'index.html'.length) : '/' + file.slice(0, -'.html'.length));
       else documents.add('/' + file);
     }
@@ -375,6 +383,9 @@ test('gate self-test: every bypass found in review is blocked', async t => {
     },
     'a second root middleware file _middleware_.js': ({ write }) => write('functions/_middleware_.js', `export const onRequest = ${LONG_HTML};\n`),
     'an upper-case route matching a lower-case document': ({ write }) => write('functions/FAQ.js', `export const onRequestGet = async ctx => { const res = await ctx.env.ASSETS.fetch('/faq'); const out = new Response(res.body, res); out.headers.set('Cache-Control', 'public, max-age=86400'); return out; };\n`),
+    'a link to a directory of documents': ({ dir }) => fs.symlinkSync('blog', path.join(dir, 'articles')),
+    'a link named like a document': ({ dir }) => fs.symlinkSync('faq.html', path.join(dir, 'help.html')),
+    'a link to nothing': ({ dir }) => fs.symlinkSync('gone.md', path.join(dir, 'NOTES.md')),
     'a missing 404.html': ({ dir }) => fs.rmSync(path.join(dir, '404.html')),
     'a computed one-week policy in the root middleware': ({ append }) => append('functions/_middleware.js', `\nexport const onRequestHead = ${LONG_HTML.replace("'public, max-age=86400'", "'public, max-age=' + 7 * 24 * 60 * 60")};\n`),
     'Expires added by a Function': ({ write }) => write('functions/en/_middleware.js', `export const onRequest = async ctx => { const res = await ctx.next(); const out = new Response(res.body, res); out.headers.set('Expires', 'Fri, 12 Nov 2027 00:00:00 GMT'); return out; };\n`),
@@ -401,6 +412,7 @@ test('gate self-test: legitimate changes still pass', async () => {
     'a TypeScript JSON API route': ({ write }) => write('functions/api/ping.ts', `export const onRequestGet = () => Response.json({ ok: true }, { headers: { 'cache-control': 'no-store' } });\n`),
     'HSTS and a 30-day cookie in a Function': ({ write }) => write('functions/api/hello.js', `export const onRequestGet = () => new Response('{}', { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'strict-transport-security': 'max-age=31536000; includeSubDomains', 'set-cookie': 'a=b; Max-Age=2592000' } });\n`),
     'a comment mentioning immutable': ({ append }) => append('functions/_middleware.js', `\n// Headers on the response from next() are immutable; copy the Response before editing.\n`),
+    'a link to one file that is not a document': ({ dir, write }) => { write('CLAUDE.md', 'notes'); fs.symlinkSync('CLAUDE.md', path.join(dir, 'AGENTS.md')); },
     'a one-year policy for video files': ({ append }) => append('_headers', `\n/*.mp4\n  Cache-Control: public, max-age=31536000, immutable\n`),
     'lower-case header names': ({ dir }) => { const file = path.join(dir, '_headers'); fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/^(\s*)Cache-Control: public, no-cache$/m, '$1cache-control: public, no-cache')); },
   };
