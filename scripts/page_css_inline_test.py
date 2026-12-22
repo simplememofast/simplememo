@@ -56,6 +56,24 @@ class PageCssInlineTest(unittest.TestCase):
                 self.assertEqual(inline_css.restore(out), source)
                 shutil.rmtree(root)
 
+    def test_inlined_page_defers_offscreen_chapters_once(self):
+        from critical_css import DEFER
+        root = site(CSS, page())
+        out = inline_css.inline(page(), 'guide.html', root)
+        self.assertEqual(out.count(DEFER), 1)
+        self.assertIn('</style>' + DEFER + '</head>', out)  # right after the last inline block
+        self.assertEqual(inline_css.inline(out, 'guide.html', root, previous=out), out)
+        self.assertEqual(inline_css.restore(out), page())
+        plain = '<html><head></head><body><p>x</p></body></html>'
+        self.assertEqual(inline_css.inline(plain, 'guide.html', root), plain)  # nothing inlined
+        self.assertEqual(inline_css.restore(plain + DEFER), plain + DEFER)  # not ours to remove
+        without = out.replace(DEFER, '')  # a page converted before the deferral keeps its form
+        self.assertEqual(inline_css.inline(without, 'guide.html', root, previous=without), without)
+        self.assertEqual(inline_css.inline(without, 'guide.html', root, previous=without, defer=True), out)
+        own = page().replace('</head>', '<style>main section{content-visibility:auto}</style></head>')
+        self.assertNotIn(DEFER, inline_css.inline(own, 'guide.html', root))  # the page's own rule wins
+        shutil.rmtree(root)
+
     def test_generators_keep_the_form_the_page_has_on_disk(self):
         root = site(CSS, page())
         self.assertEqual(apply(page(), 'guide.html', root), page())  # links stay links
