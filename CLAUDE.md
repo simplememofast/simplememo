@@ -73,6 +73,77 @@ awesome系リストのPR本文・外部サービスのプロフィール欄な�
 
 ### 自動マージの挙動（.github/workflows/auto-merge.yml）
 
+経緯と実測は `docs/ops/auto-merge.md`。
+
+- main へのマージ＝本番デプロイ。SEO Validation が `success` の、**検証済みの SHA だけ**を squash でマージする。
+- **draft の PR は対象外。**保留するときは draft にする。Ready にすると検証がやり直され、成功したらマージされる。
+- 緑になった後の push は拾われず、ブランチに取り残されることがある。続けて push したら、**マージされたかを内容で
+  確かめる**（squash なので `git merge-base --is-ancestor` では分からない）。取り残しは新しい PR で出す。
+- **無人の自律運転ブランチ `claude/obsidian-auto-<YYYYMMDD>` は、台帳だけの PR を除いてオーナーの承認待ち**
+  （Environment `autopilot-approval`）。承認は検証と同じ JST の日のうちに。日をまたいだら生成物を作り直して push し直す。
+  `autopilot-runs.json` と `autopilot-cost.json` は中身も見て、決まった追記・補完の形でないとき・読めないときも承認待ち。
+  required reviewer に simplememofast がいなければマージしない。判定は `scripts/autopilot-approval-check.mjs` と
+  `scripts/lib/ledger-append-only.mjs`。
+- **ワークフローのファイルを触る PR が 403 で止まったら（ラベル `needs-main-sync`）、main を取り込んで push し直す。**
+  head のそのファイルの blob がマージ結果と同じでないと拒まれる、という読み（GitHub の仕様としては未確認）。
+  **反証条件:** head が main を全部含んでもなお 403 なら、この読みは外れている。
+- 開いたままの PR を見たら、ラベルと auto-merge.yml の run の `failure` の両方を見る。
+- `auto-merge.yml` 自体の変更は、main に入って初めて効く。
+- マージ後に main の push run が無いのは設計どおり（`GITHUB_TOKEN` のマージは run を起こさない。IndexNow は auto-merge が
+  送る）。**run が無いことを故障の証拠にしない。**
+
+## 暦だけで落ちる検査
+
+期限を持つ検査は、誰も何も変えなくても落ちる。経緯と実測は `docs/ops/clock-driven-checks.md`。
+
+- **open PR が全部同じ検査で落ちていたら、まず main を疑う。**落ちた時刻ではなく、**落ちた段**で切り分ける。
+- **Issue `ops/date-lookahead` が開いていたら、期限の前に直す**（`date-lookahead.yml` が毎日、時計を7日先にずらして測る）。
+  このジョブが赤いのは「測れなかった」で、期限が無いという意味ではない。Issue の「本物の時計でも落ちた検査」に
+  `viewport-pool-browser.test.mjs` が出るのは平常。`if:` つきの段は測っていない。
+- **期限のある検査を `data/date-lookahead.json` の `known_artifacts` に入れない。**その期限が誰にも見えなくなる。
+- 1本だけ確かめる: `faketime '2026-11-15 00:30:00' node scripts/check-content-graph.mjs`（時刻は UTC で渡す）。
+- 運用のパス（`scripts/lib/routine-ci-scope.mjs` の一覧）を変える PR は、運転台帳と観測の鮮度も公開条件になる
+  （どの PR で何が要るかは `docs/routine-ci-scope.md`）。
+
+### /autopilot/ の自律スコアは日付で動く
+
+- 全 PR は `check-autopilot-page.mjs --as-stamped`（ページの `data-decision-date` の日付で計算する）。今日の値かを見る
+  `--check` は、運用のパスかこのページ・検査器・スコア・公開器を触る PR と、main・日次の routine-health だけ。
+  古いかどうかは、まず routine-health の「Autopilot page freshness health」を見る。
+- **数字を手で置き換えない。**次の3つを**この順に**回し、同じコミットに入れる:
+  `node scripts/decision-monitor.mjs --publish-report` → `python3 scripts/build_site_translations.py --write` →
+  `python3 scripts/generate_sitemap.py`。
+- **生成器のテンプレートに無い文言を、ページへ手で足さない。**次の run で消える。足すなら `decision-monitor.mjs` の側。
+- Decision Monitor は、自分の公開 PR が開いているあいだ止まる。draft 以外が6時間を超えると run が赤になる。閉じるのは
+  人かセッション。**閉じる前に落ちた段を確かめ、日付の検査なら先に main を直す。**
+- 日次の Act の PR が先に入って同じ行でぶつかったら（dirty）、閉じて Monitor に main から作り直させる。`main advanced` で
+  赤いのは故障ではない（次の run がやり直す）。
+- **`Codex/decision-observe-*` を merge で更新しない。rebase で載せ替える。**merge は無関係なページの lastmod を動かし、
+  Monitor が落ちるようになる。
+
+### sitemap の lastmod
+
+- ページを変えたら、翻訳 → サイトマップの順に作り直す（訳がサイトマップの日付の元になる）。
+- JST 0時をまたいで日付が食い違ったら、**マージ参照（`refs/pull/<番号>/merge`）の上で** `generate_sitemap.py` を回し、
+  その出力を採用する。
+
+## PageSpeed と TBT
+
+経緯と実測は `docs/perf/pagespeed-history.md`。
+
+- **TBT の予算 200 ms を上げて緑にしない。**判定は自サイトの分（`TBT − 0.5 × Google タグの impact` の中央値）。impact の表が
+  読めない回は何も引かない。計測機の速さ（benchmarkIndex）は判定に入れない。
+- Google タグの重さの指数が 1200 を超えたとき・量れないときは、日次の回だけ落ちる（見張り。水準はオーナーが決める）。
+- 本番の TBT はほぼ Google タグの評価で出来ていて、CSS や自サイトのスクリプトを削ってもほとんど動かない。**計測を外して
+  点を上げない。**GA4 の読み込み方を変えること・計測を較正することはオーナー判断。
+- **手元の Lighthouse では本番の TBT は測れない**（タグは本番のホスト名でだけ動く）。Cloudflare のコミット別 preview URL か、
+  日次監査の点を並べて比べる。
+- Lighthouse の版を上げるときは、0.5 の係数を読み直す。
+- 日次 cron は数時間遅れて届く（実測で2時間40分〜5時間半）。遅れを故障と読まない。比べる相手は**同じ頻度の** cron にする。
+- **原因を書く前に測る。**時期が重なること・辻褄が合うことを、原因の証明に使わない（ここで何度も誤読した形）。
+
+### 自動マージの挙動（.github/workflows/auto-merge.yml）
+
 mainへのマージ＝本番デプロイなので、検証を通ったコミットだけが出荷される
 ように組んである。以下は意図的な設計。
 
