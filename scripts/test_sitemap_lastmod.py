@@ -1,4 +1,7 @@
 """Regression tests for fabricated dates and content changes hidden by sweeps."""
+import contextlib
+import io
+import json
 import os
 import subprocess
 import tempfile
@@ -6,6 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import sitemap_signatures
 from sitemap_lastmod import content_signature, content_lastmods, link_destination
 
 
@@ -69,8 +73,8 @@ class HistoryTests(unittest.TestCase):
         self.git('commit', '-qm', message, date=day + 'T01:00:00+09:00')
         return self.git('rev-parse', 'HEAD').strip()
 
-    def results(self, files, today='2026-09-06'):
-        return content_lastmods(self.root, files, today)
+    def results(self, files, today='2026-09-06', signatures=None):
+        return content_lastmods(self.root, files, today, signatures)
 
     def test_large_real_change_survives_large_and_small_mechanical_changes(self):
         files = [self.root / f'p{i}.html' for i in range(41)]
@@ -113,6 +117,41 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual({r['basis'] for r in self.results([p, new]).values()}, {'unpublished_content'})
         self.assertEqual({r['date'] for r in self.results([p, new]).values()}, {'2026-09-06'})
 
+    def pages_with_every_kind_of_history(self):
+        """Pages with a real change, a mechanical change, an uncommitted change, and no commit yet."""
+        files = [self.root / name for name in ('real.html', 'mechanical.html', 'working.html', 'new.html')]
+        for p in files[:3]:
+            p.write_text(PAGE)
+        self.commit('2026-01-01', 'Initial')
+        files[0].write_text(PAGE.replace('your note', 'to Obsidian'))
+        self.commit('2026-01-02', 'Real')
+        for p in files[:3]:
+            p.write_text(p.read_text().replace('v=1', 'v=2'))
+        self.commit('2026-01-03', 'Mechanical')
+        files[2].write_text(PAGE.replace('your note', 'a voice memo'))
+        files[3].write_text(PAGE)
+        return files
+
+    def test_signatures_of_an_earlier_run_change_no_date_and_save_the_reading(self):
+        files = self.pages_with_every_kind_of_history()
+        expected = self.results(files)
+        self.assertEqual([record['date'] for record in expected.values()], ['2026-09-06', '2026-01-02', '2026-01-01', '2026-09-06'])
+        kept = {}
+        self.assertEqual(self.results(files, signatures=kept), expected)
+        with patch('sitemap_lastmod.content_signature', side_effect=AssertionError('a kept version was read again')):
+            self.assertEqual(self.results(files, signatures=kept), expected)
+        files[0].write_text(PAGE.replace('your note', 'to a new place'))
+        self.assertEqual(self.results(files, signatures=kept), self.results(files))
+
+    def test_only_versions_in_use_are_kept_and_each_is_read_once(self):
+        files = self.pages_with_every_kind_of_history()
+        kept = {'f' * 40: '0' * 64}
+        with patch('sitemap_lastmod.content_signature', wraps=content_signature) as signed:
+            self.results(files, signatures=kept)
+        self.assertNotIn('f' * 40, kept)
+        self.assertEqual(signed.call_count, len(kept))
+        self.assertLessEqual({self.git('hash-object', p.name).strip() for p in files}, set(kept))
+
     def test_shallow_history_fails_instead_of_inventing_dates(self):
         p = self.root / 'a.html'; p.write_text(PAGE)
         self.commit('2026-01-01', 'Initial')
@@ -134,8 +173,51 @@ class HistoryTests(unittest.TestCase):
             self.assertEqual(sm.child_lastmod(p, old.replace('2025-01-01', '2025-01-02')), '2026-09-06')
 
 
+class KeptSignatureTests(unittest.TestCase):
+    """The file that carries signatures from one local run to the next."""
+    SIGNATURES = {'a' * 40: '1' * 64, 'b' * 40: '2' * 64}
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        with patch.dict(os.environ, XDG_CACHE_HOME=self.tmp.name):
+            self.path = sitemap_signatures.place()
+
+    def test_what_was_kept_is_read_back(self):
+        self.assertEqual(sitemap_signatures.load(self.path), {})
+        sitemap_signatures.save(self.path, self.SIGNATURES)
+        self.assertEqual(sitemap_signatures.load(self.path), self.SIGNATURES)
+        self.assertEqual([p.name for p in self.path.parent.iterdir()], [self.path.name], 'no draft is left')
+
+    def test_other_rules_or_a_damaged_file_mean_computing_again(self):
+        sitemap_signatures.save(self.path, self.SIGNATURES)
+        with patch('sys.version', 'another Python'):
+            self.assertEqual(sitemap_signatures.load(self.path), {})
+        saved = json.loads(self.path.read_text())
+        for text in ('', self.path.read_text()[:-20], '[]', '{}', 'null', '\xff',
+                     json.dumps({**saved, 'signatures': list(self.SIGNATURES)}),
+                     json.dumps({**saved, 'signatures': {**self.SIGNATURES, 'c' * 40: None}}),
+                     json.dumps({**saved, 'signatures': {**self.SIGNATURES, 'c' * 40: ''}}),
+                     json.dumps({**saved, 'rules': 'old'})):
+            with self.subTest(text=text[:60]):
+                self.path.write_text(text, encoding='latin-1')
+                self.assertEqual(sitemap_signatures.load(self.path), {})
+
+    def test_a_folder_that_cannot_be_written_stops_nothing(self):
+        self.path.parent.write_text('a file is in the way')
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            sitemap_signatures.save(self.path, self.SIGNATURES)
+        self.assertIn('not kept', said.getvalue())
+
+    def test_only_the_local_entry_asks_for_kept_signatures(self):
+        root = Path(__file__).resolve().parent.parent
+        callers = [p for p in [*root.glob('.github/workflows/*.yml'), *root.glob('scripts/*.*js'), *root.glob('scripts/*.py')]
+                   if any('generate_sitemap' in line and '--cache' in line for line in p.read_text(encoding='utf-8').splitlines())]
+        self.assertEqual({p.name for p in callers} - {'generate_sitemap.py', 'sitemap_signatures.py', Path(__file__).name}, {'site_build.py'})
+
+
 def run_tests():
-    suite = unittest.TestSuite([unittest.defaultTestLoader.loadTestsFromTestCase(cls) for cls in (SignatureTests, HistoryTests)])
+    suite = unittest.TestSuite([unittest.defaultTestLoader.loadTestsFromTestCase(cls) for cls in (SignatureTests, HistoryTests, KeptSignatureTests)])
     return unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful()
 
 

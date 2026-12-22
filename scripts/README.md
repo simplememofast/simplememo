@@ -57,8 +57,10 @@ CI全体の成功を意味しない。対象の一覧は `--list`、
 - `pr-hero-layout.mjs` … check-pr-hero が import
 - `i18n_config.py` … generate_sitemap.py / normalize_i18n_head.py が import
 - `site_build_lib/` … 公開ページを作る Python の道具が共有する部品（CSS の読み取り、タグの位置、`?v=` の
-  付け方、どのページに CSS をどの形で配るか）。同じ計算を道具ごとに書かず、ここへ足す。
-  自己テストは `site_build.py --selftest` が一緒に回す
+  付け方、どのページに CSS をどの形で配るか、複数のプロセスでの分け方）。同じ計算を道具ごとに書かず、
+  ここへ足す。自己テストは `site_build.py --selftest` が一緒に回す
+- `shared_parts.py` … `sync_shared_chrome.py` と `sync_page_design.py` の共通の流れ（読む → 直す → 比べる）
+- `sitemap_signatures.py` … `generate_sitemap.py --cache` が、過去の版の署名を手元に残す所（CI は使わない）
 - `indexnow_content_changes.py` … indexnow-notify.js がパスで呼ぶ比較器（**名前を変えない**）。
   変更 .html のうち内容が変わったものを、sitemap_lastmod.py の content_signature で選ぶ。
   自己テストは indexnow-notify.js の `--selftest` が中から回す

@@ -94,7 +94,7 @@ STEPS = (
     Step('開発日誌のフィード', '記事の見出しと日付から作る',
          'python3 scripts/generate_dev_feed.py', 'python3 scripts/generate_dev_feed.py --check', 1, every_page=False),
     Step('サイトマップ', '必ず最後。訳のページの中身が、日付の元になる',
-         'python3 scripts/generate_sitemap.py', 'python3 scripts/generate_sitemap.py --check', 90),
+         'python3 scripts/generate_sitemap.py --cache', 'python3 scripts/generate_sitemap.py --check --cache', 90),
 )
 
 

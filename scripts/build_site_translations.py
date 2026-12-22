@@ -30,7 +30,7 @@ from urllib.parse import urljoin, urlsplit
 from finalize_split_pages import finish_breadcrumbs
 from inject_locale_seed import transform as seed_english
 from localization_registry import ROOT, groups, page_url, indexed
-from site_build_lib.parallel import default_jobs, in_order
+from site_build_lib.parallel import add_jobs_option, in_order
 from site_translation_units import collect, collect_extra, prepare_source, source_language, examples_for, Parser, all_nodes
 from site_translation_validation import render
 from editorial_titles import translation_source, localized_title
@@ -438,7 +438,7 @@ def translate_all(topics, jobs=1):
     """({file: content} of every page and script made for these topics, [why nothing may be written])."""
     materials.cache_clear()  # what an earlier build in this process read
     output, errors, leftovers, languages = {}, [], [], set()
-    for pages in in_order(translate_topic, topics, jobs=min(jobs, len(topics))):
+    for pages in in_order(translate_topic, topics, jobs=jobs):
         for locale, file, content, dates, problem in pages:
             if locale not in languages:
                 languages.add(locale)
@@ -490,7 +490,7 @@ def maintained_pages(translated, files):
 def deliver_all(output, jobs=1):
     """Finish every page of the build, in place."""
     pages = [file for file in output if file.endswith('.html')]
-    finished = in_order(deliver, [output[file] for file in pages], pages, jobs=min(jobs, len(pages)), chunksize=8)
+    finished = in_order(deliver, [output[file] for file in pages], pages, jobs=jobs, least=8)
     output.update(zip(pages, finished))
     return output
 
@@ -530,8 +530,7 @@ def options():
     mode.add_argument('--write', action='store_true')
     mode.add_argument('--check', action='store_true')
     mode.add_argument('--selftest', action='store_true')
-    parser.add_argument('--jobs', type=int, default=default_jobs(), metavar='N',
-                        help='processes to use (default here: %(default)s). The result does not depend on it')
+    add_jobs_option(parser)
     parser.add_argument('--only', metavar='PAGE.html',
                         help="with --write: a preview that makes only the translations of this page's topic")
     args = parser.parse_args()
