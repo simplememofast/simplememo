@@ -2,6 +2,9 @@
 import re
 from html.parser import HTMLParser
 
+# Elements that never have a closing tag.
+VOID = frozenset('area base br col embed hr img input link meta param source track wbr'.split())
+
 
 class SourceParser(HTMLParser):
     """An HTMLParser that knows where in the source each tag is, so a tool can edit only that place."""

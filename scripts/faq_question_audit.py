@@ -1,6 +1,6 @@
 """Read-only question comparison. Differences are review candidates, not errors.
 
-Uses only the standard library; it never calls or changes the FAQ generator.
+Uses only the standard library and site_build_lib; it never calls or changes the FAQ generator.
 Language alternatives are read separately, including spans inside one summary.
 This checks HTML content, not computed CSS visibility or answer correctness.
 """
@@ -8,6 +8,8 @@ from html.parser import HTMLParser
 import json
 import re
 import unicodedata
+
+from site_build_lib.html_text import VOID
 
 
 def normalize(text):
@@ -43,8 +45,6 @@ class Element:
 
 
 class Document(HTMLParser):
-    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
-
     def __init__(self, raw):
         super().__init__(convert_charrefs=True)
         self.root = self.current = Element("document")
@@ -55,12 +55,12 @@ class Document(HTMLParser):
         self.current.children.append(node)
         if tag == "br":
             self.current.children.append(" ")
-        if tag not in self.VOID:
+        if tag not in VOID:
             self.current = node
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
-        if tag not in self.VOID:
+        if tag not in VOID:
             self.handle_endtag(tag)
 
     def handle_endtag(self, tag):

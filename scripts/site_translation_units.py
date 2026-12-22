@@ -8,10 +8,9 @@ from dataclasses import dataclass, field
 from html import unescape, escape
 from pathlib import Path
 import json, re, hashlib, sys
-from site_build_lib.html_text import SourceParser
+from site_build_lib.html_text import VOID, SourceParser
 from site_translation_literals import QUANTITY, DAILY_LIMIT, quantity_value, localized_literal
 ROOT=Path(__file__).resolve().parent.parent
-VOID=set('area base br col embed hr img input link meta param source track wbr'.split())
 SKIP=set('script style svg math pre code kbd samp'.split())
 BLOCK=set('p h1 h2 h3 h4 h5 h6 li dt dd summary figcaption button a caption th td label legend option title textarea'.split())
 INLINE=set('a abbr b bdi bdo br cite code del em i img kbd mark q ruby rp rt s samp small span strong sub sup time u var wbr'.split())

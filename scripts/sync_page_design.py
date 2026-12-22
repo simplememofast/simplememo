@@ -9,7 +9,7 @@ Name pages to limit the run to them (each page depends only on itself and on sha
 from html import escape, unescape
 from search_css_profiles import apply as apply_search_css, normalize as normalize_search_css
 from pathlib import Path
-from site_build_lib.html_text import SourceParser
+from site_build_lib.html_text import VOID, SourceParser
 from site_locales import UI, unprefixed_file
 import argparse
 import hashlib
@@ -17,7 +17,6 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parent.parent
-VOID = set('area base br col embed hr img input link meta param source track wbr'.split())
 ASSETS = ['assets/css/capture-editorial.css', 'assets/css/capture-content.css', 'assets/css/site-design.css']
 
 class Node:
