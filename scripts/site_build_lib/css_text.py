@@ -12,6 +12,12 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# Names that site scripts set at run time without spelling them out whole.
+DYNAMIC = frozenset('''
+    open active hidden visible loaded loading menu-open skip-link copied
+    copy-error is-active site-chrome-js site-ready in-view is-visible
+    is-current is-open focused disabled
+'''.split())
 GROUPING_AT_RULES = ('@media', '@supports', '@layer', '@container')
 NAME_NEUTRAL_FUNCTIONS = re.compile(r':(?:not|is|where|has|matches|-webkit-any|-moz-any|nth-child|nth-last-child|lang|dir|host|host-context|slotted)\(')
 
@@ -100,6 +106,12 @@ def required_names(selector: str) -> list[str]:
             k += 1
         s = s[:match.start()] + s[k:]
     return re.findall(r'[.#](-?[A-Za-z_][\w-]*)', s)
+
+
+def prunable(css: str, path: str) -> bool:
+    """Whether purge_unused may cut this file. Escapes, @import and closing tags are not
+    read here, and every page uses the shared header and footer, so those stay whole."""
+    return not (re.search(r'@import|</style|\\[?#a-zA-Z]', css) or Path(path).name == 'site-chrome.css')
 
 
 def purge_unused(css: str, tokens: set[str]) -> str:

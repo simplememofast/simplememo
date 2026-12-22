@@ -37,7 +37,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from site_build_lib.css_text import css_blocks, css_selectors, purge_unused, required_names  # noqa: E402
+from site_build_lib.css_text import DYNAMIC, css_blocks, css_selectors, prunable, purge_unused, required_names  # noqa: E402
+from site_build_lib.delivery_routes import first_paint, search_profiles  # noqa: E402
+from site_build_lib.html_text import active_stylesheets  # noqa: E402
 
 ATTR = 'data-inline-css'
 # Stylesheets shared across article pages. Home page styles are built by
@@ -52,12 +54,6 @@ SHEETS = frozenset('''
 # Pages built or reviewed elsewhere, and files that are not public pages.
 EXCLUDED = re.compile(r'(?:(?:en|zh|zh-Hant|ko|es|pt-BR|id|ar|tr)/)?index\.html'
                       r'|(?:assets|docs|scripts|tools|growth|memo-inbox|admin|screenshots|node_modules)/.*')
-# Names that site scripts set at run time without spelling them out whole.
-DYNAMIC = frozenset('''
-    open active hidden visible loaded loading menu-open skip-link copied
-    copy-error is-active site-chrome-js site-ready in-view is-visible
-    is-current is-open focused disabled
-'''.split())
 # The three ways pages spell a stylesheet link (byte-exact round trip).
 FORMS = (
     ('<link rel="stylesheet" href="{href}">', 'a'),
@@ -90,17 +86,10 @@ def _pinned(root=ROOT):
     return frozenset(item['sourceFile'] for item in data.get('secondaryHtml', []))
 
 
-@lru_cache(maxsize=None)
-def _first_paint(root=ROOT):
-    """Routes with reviewed first-paint CSS (scripts/critical_css.py) keep that instead."""
-    path = Path(root) / 'scripts/perf/critical-css.json'
-    return frozenset(json.loads(path.read_text(encoding='utf-8'))) if path.is_file() else frozenset()
-
-
 def eligible(route, root=ROOT):
     return (route.endswith('.html') and not EXCLUDED.fullmatch(route)
             and route not in CITATION_PAGES and route not in _pinned(root)
-            and route not in _first_paint(root))
+            and route not in first_paint(root))  # reviewed first-paint CSS stays instead
 
 
 def _sheet_of(href):
@@ -134,9 +123,9 @@ def _script_text(path):
 def _sheet(path):
     css = Path(path).read_text(encoding='utf-8')
     digest = hashlib.sha256(css.encode('utf-8')).hexdigest()[:10]
-    prunable = not (re.search(r'@import|</style|\\[?#a-zA-Z]', css) or Path(path).name == 'site-chrome.css')
+    cuttable = prunable(css, path)
     names = set()
-    if prunable:
+    if cuttable:
         def walk(text):
             for prelude, body in css_blocks(text):
                 head = prelude.strip()
@@ -150,7 +139,7 @@ def _sheet(path):
         walk(css)
     if re.search(r'url\(\s*(?!["\']?(?:/|data:|#))', css):
         raise ValueError(f'{path}: relative url() cannot be inlined')
-    return css, digest, prunable, frozenset(names)
+    return css, digest, cuttable, frozenset(names)
 
 
 def _prefixes(tokens, names):
@@ -161,10 +150,10 @@ def _prefixes(tokens, names):
 
 @lru_cache(maxsize=4096)
 def _cut(path, digest, kept):
-    css, current, prunable, _ = _sheet(path)
+    css, current, cuttable, _ = _sheet(path)
     if current != digest:
         raise ValueError(f'{path}: changed while generating')
-    selected = purge_unused(css, set(kept)) if prunable else css
+    selected = purge_unused(css, set(kept)) if cuttable else css
     if '</style' in selected.lower():
         raise ValueError(f'{path}: cannot inline </style')
     return selected
@@ -199,13 +188,12 @@ def _recorded(source):
 
 def inline(source, route, root=ROOT, previous=None, fresh=False):
     """Replace active head links to shared sheets with their cut inline copies."""
-    from search_css_profiles import _ActiveHead
     source = restore(source)
     if '/assets/css/home-' in source:  # built by scripts/perf/build_home.py
         return source
     recorded = {} if fresh or previous is None else _recorded(previous)
     tokens = markup_tokens(source, root)
-    active = _ActiveHead(source).resources
+    active = active_stylesheets(source)
     for match in list(LINK.finditer(source)):
         tag = match.group(0)
         sheet = re.search(HREF, tag)
@@ -213,21 +201,23 @@ def inline(source, route, root=ROOT, previous=None, fresh=False):
         if name not in SHEETS or tag not in active or source.count(tag) != 1:
             continue
         path = root / 'assets/css' / name
-        css, digest, prunable, names = _sheet(str(path))
+        css, digest, cuttable, names = _sheet(str(path))
         if version != digest:
             raise ValueError(f'{route}: {name}?v={version} is not the current version {digest};'
                              ' run node scripts/check-css-version.mjs --write first')
         kept = frozenset(((tokens & names) | _prefixes(tokens, names) | (recorded.get(name, set()) & names))
-                         if prunable else ())
+                         if cuttable else ())
         form = next(code for code in 'abc' if match.group(code))
         source = source.replace(tag, _render(name, digest, form, kept, root), 1)
     return source
 
 
-def wanted(route, root=ROOT):
-    """Keep a page in the form it has on disk; --write converts pages."""
+def inlined_on_disk(route, root=ROOT):
+    """The page's file when it already carries its CSS inline, else None: a page keeps the
+    form it has on disk, and only --write converts pages."""
     path = root / route
-    return eligible(route, root) and path.is_file() and is_inlined(path.read_text(encoding='utf-8'))
+    page = path.read_text(encoding='utf-8') if eligible(route, root) and path.is_file() else ''
+    return page if is_inlined(page) else None
 
 
 def pages(root=ROOT):
@@ -243,8 +233,7 @@ def main(argv=None):
     parser.add_argument('--fresh', action='store_true', help='recompute names from the page only')
     parser.add_argument('routes', nargs='*')
     args = parser.parse_args(argv)
-    from search_css_profiles import _manifest
-    reviewed = set(_manifest(ROOT))
+    reviewed = search_profiles(ROOT)
     changed, canonical = [], 0
     for route in args.routes or pages():
         if route in reviewed or not eligible(route):

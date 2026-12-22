@@ -7,7 +7,7 @@ from unittest.mock import patch
 import critical_css
 import install_path
 import note_flight
-from search_css_profiles import MARKER, ROOT, _manifest, apply, normalize, variants
+from search_css_profiles import MARKER, ROOT, apply, normalize, search_profiles, variants
 
 
 class SearchCssProfilesTest(unittest.TestCase):
@@ -171,7 +171,7 @@ class SearchCssProfilesTest(unittest.TestCase):
             install_path.normalize('<style data-install-path="nav"></style>\n' * 2, 'duplicate.html')
 
     def test_routes_round_trip_byte_exact(self):
-        for route in _manifest(ROOT):
+        for route in search_profiles(ROOT):
             with self.subTest(route=route):
                 delivered = (ROOT / route).read_text()
                 canonical = normalize(delivered, route)
@@ -188,7 +188,7 @@ class SearchCssProfilesTest(unittest.TestCase):
                     apply(delivered, 'unlisted/index.html')
 
     def test_moved_modified_duplicate_or_missing_asset_tag_is_not_accepted(self):
-        for route in _manifest(ROOT):
+        for route in search_profiles(ROOT):
             with self.subTest(route=route):
                 delivered = (ROOT / route).read_text()
                 _, original, rendered = next(variants(route))
@@ -206,12 +206,12 @@ class SearchCssProfilesTest(unittest.TestCase):
     def test_upstream_or_derived_drift_fails_closed(self):
         for field in ('source_sha256', 'asset_sha256', 'selection_sha256'):
             with self.subTest(field=field):
-                manifest = copy.deepcopy(_manifest(ROOT))
+                manifest = copy.deepcopy(search_profiles(ROOT))
                 route, entries = next(iter(manifest.items()))
                 delivered = (ROOT / route).read_text()
                 canonical = normalize(delivered, route)
                 entries[0][field] = '0' * 64
-                with patch('search_css_profiles._manifest', return_value=manifest):
+                with patch('search_css_profiles.search_profiles', return_value=manifest):
                     with self.assertRaisesRegex(ValueError, 'regenerate profile'):
                         apply(canonical, route)
 

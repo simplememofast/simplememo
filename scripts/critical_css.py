@@ -38,15 +38,14 @@ import hashlib
 import json
 import re
 import sys
-from functools import lru_cache
 from pathlib import Path
 
 import install_path
 import note_flight
 import page_css_inline
+from site_build_lib.delivery_routes import first_paint
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = 'scripts/perf/critical-css.json'
 ATTR = 'data-critical-css'
 RENDERED = re.compile(
     r'<style data-critical-css="[A-Za-z0-9._-]+">\n[^<]*\n</style>\n'
@@ -219,12 +218,6 @@ def _preload(srcset, sizes=None):
             f'fetchpriority="high" data-critical-css-hero="">\n')
 
 
-@lru_cache(maxsize=4)
-def _manifest(root):
-    path = root / MANIFEST
-    return json.loads(path.read_text()) if path.exists() else {}
-
-
 def _sha(data):
     return hashlib.sha256(data if isinstance(data, bytes) else data.encode('utf-8')).hexdigest()
 
@@ -271,7 +264,7 @@ def normalize(source, route=None, root=ROOT):
 
 
 def _entries(route, source, root):
-    entry = _manifest(root).get(route)
+    entry = first_paint(root).get(route)
     if not entry or entry.get('tokens_sha256') != tokens_digest(source):
         return
     head = source.split('</head>', 1)[0]
@@ -337,7 +330,7 @@ def apply(source, route, root=ROOT):
 
 
 def structure(routes, root=ROOT):
-    """{route: canonical page and the digest MANIFEST stores}, for scripts/perf/critical_css.cjs."""
+    """{route: canonical page and the digest critical-css.json stores}, for scripts/perf/critical_css.cjs."""
     pages = {}
     for route in routes:
         html = canonical((root / route).read_text(encoding='utf-8'), route, root)
@@ -348,7 +341,7 @@ def structure(routes, root=ROOT):
 def report(root=ROOT):
     """Routes whose first-paint CSS is listed but not (fully) active on disk."""
     stale = []
-    for route, entry in sorted(_manifest(root).items()):
+    for route, entry in sorted(first_paint(root).items()):
         path = root / route
         if not path.is_file():
             stale.append((route, 'missing page'))
@@ -371,7 +364,7 @@ def main(args):
     rows = report()
     for route, why in rows:
         print(f'{route}: {why}')
-    print(f'First-paint CSS: {len(_manifest(ROOT))} routes, {len(rows)} not fully active')
+    print(f'First-paint CSS: {len(first_paint(ROOT))} routes, {len(rows)} not fully active')
 
 
 if __name__ == '__main__':

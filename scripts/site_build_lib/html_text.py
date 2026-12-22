@@ -3,6 +3,11 @@ import re
 from html.parser import HTMLParser
 
 
+def active_stylesheets(source):
+    """The stylesheet links and style blocks of the head that take effect, exactly as written."""
+    return _ActiveHead(source).resources
+
+
 class _ActiveHead(HTMLParser):
     """Collect real active stylesheet spans, not matches in text or comments."""
 

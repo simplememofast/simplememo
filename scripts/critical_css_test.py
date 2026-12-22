@@ -35,11 +35,11 @@ class FirstPaintCss(unittest.TestCase):
         self.write_manifest()
 
     def write_manifest(self):
-        (self.root / cc.MANIFEST).write_text(json.dumps(self.manifest))
-        cc._manifest.cache_clear()
+        (self.root / 'scripts/perf/critical-css.json').write_text(json.dumps(self.manifest))
+        cc.first_paint.cache_clear()
 
     def tearDown(self):
-        cc._manifest.cache_clear()
+        cc.first_paint.cache_clear()
         self.tmp.cleanup()
 
     def test_round_trip_keeps_position_and_url(self):
@@ -184,10 +184,10 @@ class FirstPaintCss(unittest.TestCase):
         self.assertEqual(cc.apply(out, 'p.html', self.root), out)
 
     def test_every_late_stylesheet_route_is_listed(self):
-        self.assertTrue(cc.LATE_CSS <= set(cc._manifest(cc.ROOT)))
+        self.assertTrue(cc.LATE_CSS <= set(cc.first_paint(cc.ROOT)))
 
     def test_every_hero_preload_route_is_listed(self):
-        self.assertTrue(cc.HERO_PRELOAD <= set(cc._manifest(cc.ROOT)))
+        self.assertTrue(cc.HERO_PRELOAD <= set(cc.first_paint(cc.ROOT)))
 
     def test_edited_fragment_script_is_replaced_by_the_reviewed_one(self):
         out = cc.apply(self.page, 'p.html', self.root)
@@ -275,7 +275,7 @@ class BrowserTool(unittest.TestCase):
         self.assertEqual(refused, ['index.html: has its own CSS delivery', 'p.html: has its own CSS delivery'])
 
     def test_page_and_digest_come_from_critical_css_py(self):
-        routes = sorted(cc._manifest(cc.ROOT))[:2]
+        routes = sorted(cc.first_paint(cc.ROOT))[:2]
         got = self.node(f'console.log(JSON.stringify(tool.canonicalPages({json.dumps(routes)})))')
         self.assertEqual(got, cc.structure(routes))
 

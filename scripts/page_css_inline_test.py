@@ -7,8 +7,8 @@ from pathlib import Path
 
 import page_css_inline as inline_css
 from search_css_profiles import apply, normalize
-from site_build_lib.css_text import css_blocks, css_selectors, page_tokens, purge_unused, required_names
-from site_build_lib.html_text import _ActiveHead
+from site_build_lib.css_text import css_blocks, css_selectors, page_tokens, prunable, purge_unused, required_names
+from site_build_lib.html_text import active_stylesheets
 
 ROOT = inline_css.ROOT
 
@@ -121,7 +121,7 @@ class PageCssInlineTest(unittest.TestCase):
         for route in ('memo-taking-tips/index.html', 'best-memo-app/index.html'):
             self.assertTrue(inline_css.eligible(route), route)
         # Reviewed first-paint CSS routes (scripts/critical_css.py) keep that instead.
-        for route in sorted(inline_css._first_paint(ROOT))[:20]:
+        for route in sorted(inline_css.first_paint(ROOT))[:20]:
             self.assertFalse(inline_css.eligible(route), route)
 
     def test_pages_whose_bytes_another_tool_owns_stay_links(self):
@@ -182,6 +182,12 @@ class CssTextTest(unittest.TestCase):
                          '@media screen{.a{x:7}}@keyframes b{to{x:8}}@layer z{@supports (x:y){#a{x:9}}}')
         self.assertEqual(purge_unused(css, {'a', 'b'}).count('{x:'), css.count('{x:'))
 
+    def test_files_that_cannot_be_cut_safely_stay_whole(self):
+        self.assertTrue(prunable('.a{x:y}', 'assets/css/site-design.css'))
+        self.assertFalse(prunable('.a{x:y}', 'assets/css/site-chrome.css'))  # every page has the shared header and footer
+        for css in ('@import "x.css";', r'.a\?b{x:y}', '.a{x:"</style"}'):
+            self.assertFalse(prunable(css, 'assets/css/site-design.css'), css)
+
     def test_page_tokens_read_markup_and_scripts_but_not_styles_or_generated_preloads(self):
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root)
@@ -201,7 +207,7 @@ class ActiveHeadTest(unittest.TestCase):
                 '<noscript><link rel="stylesheet" href="/no4.css"></noscript><template><style>no5</style></template>'
                 '<style id="k">.a > .b{x:"<"}</style  >'
                 '</head><body><link rel="stylesheet" href="/no6.css"><style>no7</style></body>')
-        self.assertEqual(_ActiveHead(page).resources,
+        self.assertEqual(active_stylesheets(page),
                          {'<link rel="stylesheet" href="/yes.css"/>', '<style id="k">.a > .b{x:"<"}</style  >'})
 
 
