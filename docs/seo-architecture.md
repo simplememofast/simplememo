@@ -58,29 +58,22 @@
 
 自動挿入される関連コンテンツブロック:
 
-| ページ種別 | リンク先 |
-|-----------|---------|
-| Blog | captio-alternative, note-to-email, vs/, guides/ |
-| VS | captio-alternative, note-to-email, FAQ, guides/ |
-| Guides | methods/, blog/, FAQ, note-to-email |
-| Methods | guides/, blog/, vs/ |
-| Use Cases | captio-alternative, guides/, blog/, vs/ |
-| Glossary | methods/, blog/, FAQ |
-| DevLog | captio-alternative, blog/, vs/ |
+ページの下の「関連コンテンツ」は、話題ごとに `data/topic-clusters.json` から作る。決め方は
+[content-linking-rules.md](content-linking-rules.md)。
 
 ## 自動化スクリプト
 
 | スクリプト | 用途 | タイミング |
 |-----------|------|-----------|
 | `scripts/site_build.py` | hreflang・共有の枠・訳のページ・sitemap などの作り直し | ページを足した・直した後 |
-| `scripts/add-internal-links.js` | 関連リンク一括追加 | 新ページ追加時 |
+| `scripts/related_links.py` | ページの下の「関連コンテンツ」 | `site_build.py` が回す |
 | `scripts/seo-check.js` | SEO検証 | CI (push時自動) |
 | `scripts/indexnow-notify.js` | IndexNow通知 | デプロイ後 (CI自動) |
 
 ## 新規ページ追加フロー
 
 1. HTMLファイルを作成 (canonical, meta, OG, JSON-LD含む)
-2. `node scripts/add-internal-links.js` → 関連リンク追加
+2. `data/topic-clusters.json` の近い話題に足す → 関連リンクの欄が全言語でできる
 3. 訳を足す（[site-localization.md](site-localization.md) の 1〜4）
 4. `git add` してから `python3 scripts/site_build.py --write` → hreflang・共有の枠・訳のページ・sitemap まで正しい順に作る
 5. `node scripts/seo-check.js` → 検証

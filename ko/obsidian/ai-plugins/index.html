@@ -293,6 +293,7 @@ body.capture-editorial::after,body.capture-home::after{opacity:.45}
 .capture-full .ce-chapter__body { min-width:0; }
 .capture-full .ce-chapter__body>:first-child { margin-top:0!important; }
 .capture-full .ce-chapter__body>:last-child { margin-bottom:0!important; }
+.capture-editorial.capture-full main .ce-chapter--wide { grid-template-columns:minmax(0,1fr);gap:36px; }
 .capture-editorial.capture-full main :is(.ce-chapter__body p,.ce-chapter__body li,.ce-lede) { font-size:17px;line-height:1.95;color:var(--reading-muted); }
 .capture-full .ce-chapter__body>p { max-width:780px; }
 .capture-full .ce-chapter__body>ul,.capture-full .ce-chapter__body>ol { margin:24px 0;padding-left:1.5em; }
@@ -425,6 +426,7 @@ body.capture-eighth.capture-full main :is(.capture-note,.template-note,.source-n
 }
 @media print{body.capture-eighth.capture-full main .ce-chapter__head { position:static; }
 }
+body.capture-eighth.capture-full main .ce-chapter--wide { grid-template-columns:minmax(0,1fr); }
 body.capture-eighth [data-site-header][data-site-header] .global-nav__inner>.global-nav__cta { margin-inline-start:auto!important; }
 body.capture-eighth.capture-full main :is(.steps-list,.setup-steps,.reader-flow)>li { padding-inline:56px 0; }
 body.capture-eighth.capture-full main :is(.steps-list,.setup-steps,.reader-flow)>li::before { left:auto;right:auto;inset-inline-start:0; }
@@ -800,7 +802,18 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 38: export const DecryptKeyPrefix = "__@#key_prefix#@__";
 39: </code></pre></details><h3>이 비교에서 확인되지 않은 사항</h3><p>플러그인의 설치, 활성화, 설정 GUI, 생성, 모델/API에 대한 호출, 실제 키, 전송 패킷, 의존 전체에 대한 네트워크 감사, provider backend의 유지·학습·삭제 방침 준수를 확인하지 않았습니다. SimpleMemo의 입력·배송·AI 태그, 동기화, 기기별 동작, 속도·생산성, 유입·AI 인용 효과도 대상에서 제외됩니다.</p><p class="source-note">집필은 SimpleMemo Developer입니다. YURIKA, K.K.가 운영하는 본 사이트의 자료 비교에서는 Obsidian 공식 인증이나 각 플러그인의 프라이버시 인증이 아닙니다.</p></div></section>
 <aside class="next-step"><a data-next-step="explore" href="/ko/obsidian/plugins/"><span>다음에 읽습니다</span><strong>플러인 전체 선택 방법과 기존 가이드를 확인합니다</strong></a></aside>
-</article></main>
+</article>    <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">관련 콘텐츠</h3>
+      <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
+    <li><a href="/ko/obsidian/graph-view/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">옵시디언 그래프 뷰 사용법</a></li>
+    <li><a href="/ko/obsidian/plugins/dataview/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">옵시디언 Dataview 사용법</a></li>
+    <li><a href="/ko/obsidian/plugins/templater/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">옵시디언 Templater 사용법</a></li>
+    <li><a href="/ko/obsidian/canvas/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian의 Canvas</a></li>
+    <li><a href="/ko/obsidian/plugins/quickadd/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">QuickAdd 사용 방법</a></li>
+    <li><a href="/ko/blog/obsidian-voice-input" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian에 음성 입력으로 메모하는 방법 4 선택【iPhone】플러그는 필요 없는 방법도</a></li>
+  </ul>
+    </section>
+</main>
 <footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="ko" dir="ltr"><a class="site-brand" href="/ko/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>Obsidian 연동</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">작은 메모, 다음 한 걸음.</p><p class="site-footer-description">iPhone에서 Obsidian과 이메일로 메모를 보내세요.</p></div></div><!-- /site-chrome:intro --><div class="container"><nav class="footer__nav" aria-label="푸터 탐색 메뉴"><div class="footer__col"><p class="footer__col-title">프로덕트</p><a href="/ko/download/" class="footer__link">다운로드</a><a href="/ko/" class="footer__link">홈</a><a href="/ko/obsidian/" class="footer__link">Obsidian 연동</a></div><div class="footer__col"><p class="footer__col-title">비교·전환</p><a href="/ko/vs/" class="footer__link">비교</a><a href="/ko/obsidian/compare/" class="footer__link">Obsidian 비교</a></div><div class="footer__col"><p class="footer__col-title">지원</p><a href="/ko/about/" class="footer__link">개발자 소개</a><a href="/ko/faq" class="footer__link">자주 묻는 질문</a><a href="/ko/privacy" class="footer__link">개인정보 보호</a></div></nav><p class="footer__copyright">© 2026 Simple Memo - for Obsidian / 운영: YURIKA, K.K.</p></div></footer>
 <script type="text/plain" data-ga4="lang-ja-2"></script>
 <script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>

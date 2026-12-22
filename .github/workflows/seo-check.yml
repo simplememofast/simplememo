@@ -317,6 +317,13 @@ jobs:
       - name: Content graph integrity
         run: node scripts/check-content-graph.mjs
 
+      # ページの下の「関連コンテンツ」が data/topic-clusters.json のとおりか（日本語と英語の編集ページ）。
+      # 訳のページの欄は build_site_translations.py が同じデータから作り、そちらの --check が見る。
+      - name: Related links follow the topic clusters
+        run: |
+          python3 scripts/related_links.py --selftest
+          python3 scripts/related_links.py --check
+
       # Rating / price / © / og:site_name must match data/site-constants.json
       # 検出規則が実際に効くことを先に見る。**他社の評価・価格を書き換えない**
       # ことも含む —— ガードが無かった頃、この規則は競合の 4.9/206 を自社の値へ

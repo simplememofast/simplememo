@@ -65,6 +65,7 @@ class Table(unittest.TestCase):
         names = [step.name for step in sb.STEPS]
         for chain in (['定数', '引用用の資料', '言語の head'],
                       ['CTA の目印', 'CTA の行き先', 'ページの設計'],
+                      ['英語ページの仕上げ', '関連リンク', 'ページの設計', '訳のページ'],
                       ['CSS と JS の版', 'ページの設計', '共有の枠', 'トップページ', '訳のページ', 'サイトマップ']):
             self.assertEqual([name for name in names if name in chain], chain)
         self.assertEqual(names[-1], 'サイトマップ')
@@ -104,6 +105,7 @@ class Selection(unittest.TestCase):
             ('data/site-constants.json', {'定数', '引用用の資料', 'アプリのバナー'}, {'サイトマップ'}),
             ('data/i18n/pages.json', {'言語の head', '共有の枠', '訳のページ', 'サイトマップ'}, {'定数'}),
             ('data/i18n/translations/ko.json', {'訳のページ'}, {'共有の枠', 'サイトマップ'}),
+            ('data/topic-clusters.json', {'関連リンク', '訳のページ'}, {'共有の枠', 'サイトマップ'}),
             ('assets/img/autopilot/autonomy-timeline.svg', {'訳のページ'}, {'共有の枠', 'サイトマップ'}),  # 訳した図を作る元
             ('data/cpp-map.json', {'CTA の行き先'}, {'サイトマップ'}),
             ('scripts/site_locales.py', {'共有の枠', '訳のページ'}, {'サイトマップ', '定数'}),   # 読み込まれる道具

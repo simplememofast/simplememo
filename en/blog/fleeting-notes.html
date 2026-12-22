@@ -317,9 +317,6 @@ body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5f
 .capture-editorial main :is(.lp-section p,.article-body p){margin:16px 0}
 .capture-editorial main :is(.lp-section strong,.article-body strong){color:#efe9f8}
 .capture-editorial main :is(.tip-box,.callout,.limitation-box){background:#191320;border:1px solid #59426f;border-left:3px solid #b08ade;border-radius:0 15px 15px 0;padding:22px;line-height:1.9;color:#d9cde8}
-.capture-editorial main :is(pre,.file-tree){max-width:100%;overflow:auto;background:#0d0b12;border:1px solid #44334f;border-radius:14px;padding:22px;font-size:13px;line-height:1.8;color:#d6c6e7}
-.capture-editorial main code{overflow-wrap:anywhere;color:#d8c1f7}
-.capture-editorial main pre code{white-space:pre;color:inherit}
 .capture-editorial main .article-body{font-size:16px}
 .capture-editorial main .article-body>h2{margin-top:52px;padding-top:36px;border-top:1px solid var(--ce-line)}
 @media(max-width:800px){.capture-editorial main>.container{padding:0 20px}
@@ -344,18 +341,13 @@ body.capture-editorial::after,body.capture-home::after{opacity:.45}
   padding:28px 32px;border:1px solid var(--reading-line);border-left:3px solid #a78bfa;border-radius:0 20px 20px 0;
   background:linear-gradient(120deg,rgba(139,92,246,.08),transparent),var(--reading-panel);font-size:16px;line-height:1.95;color:var(--reading-muted);
 }
-.capture-full main :is(pre,.note-sample,.journal-sample,.file-tree) { padding:28px 30px!important;border:1px solid var(--reading-line);border-radius:18px;background:#0b0c12!important;color:#d8cdec;font-size:14px;line-height:1.9;max-width:100%;overflow:auto; }
-.capture-full main pre code { font-size:14px;line-height:1.9;color:inherit!important; }
 @media(max-width:767px){.capture-editorial.capture-full main :is(.tip-box,.callout,.tldr,.limitation-box,.disclosure) { padding:24px;font-size:15px; }
-.capture-full main :is(pre,.note-sample,.journal-sample,.file-tree) { padding:20px!important;font-size:13px; }
-.capture-full main pre code { font-size:13px; }
 }
 @media(prefers-reduced-motion:reduce){.capture-full main * { scroll-behavior:auto!important; }
 }
 @layer capture-print{@media print{body.capture-full { --reading-ink:#111;--reading-muted:#333;--reading-accent:#333;--reading-panel:#fff;--reading-line:#aaa;background:#fff!important;color:#111!important; }
 body.capture-full::before,body.capture-full::after { display:none!important; }
 .capture-full main,.capture-full main * { color:#111!important;-webkit-text-fill-color:currentColor!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;border-color:#aaa!important; }
-.capture-full main pre code { white-space:pre-wrap!important;overflow-wrap:anywhere!important; }
 }
 }
 </style>
@@ -401,8 +393,6 @@ body.site-designed {
 .site-reading main .sd-table tr { display:table-row; }
 .site-reading main .sd-table td::before { display:none; }
 .site-reading main .sd-table tr:last-child>* { border-bottom:0; }
-.site-reading main pre { border-color:var(--reading-line); }
-.site-reading main pre code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
 @media(max-width:767px){.site-reading main>.container,.site-reading main>article.container { padding-inline:22px; }
 .site-reading main :is(.sd-hero h1,.sd-title) { font-size:clamp(29px,8.4vw,38px);line-height:1.4;letter-spacing:-.04em;margin-bottom:24px; }
 .site-reading main .sd-title { padding-top:40px; }
@@ -642,7 +632,18 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
     </a>
   </aside>
 
-  <aside data-install-path="next"><div><strong>Dictate a line on iPhone. Find it in today’s Obsidian note.</strong><small>Simple Memo is free to download. See how to save your first note and compare plans.</small></div><a data-install-link="next" href="/en/download/">Get the iPhone app</a></aside>
+      <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">Related Content</h3>
+      <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
+    <li><a href="/en/obsidian/zettelkasten/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian Zettelkasten Example With Linked Notes</a></li>
+    <li><a href="/en/obsidian/second-brain/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian second brain: PARA’s 4 folders and links</a></li>
+    <li><a href="/en/glossary/pkm/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">What is PKM?</a></li>
+    <li><a href="/en/glossary/zettelkasten/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">What is Zettelkasten?</a></li>
+    <li><a href="/en/blog/second-brain-capture-first" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">A second brain starts with capture: why recording comes before organizing</a></li>
+    <li><a href="/en/obsidian/graph-view/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian graph view: focus on the notes you need</a></li>
+  </ul>
+    </section>
+<aside data-install-path="next"><div><strong>Dictate a line on iPhone. Find it in today’s Obsidian note.</strong><small>Simple Memo is free to download. See how to save your first note and compare plans.</small></div><a data-install-link="next" href="/en/download/">Get the iPhone app</a></aside>
 </main>
 
 

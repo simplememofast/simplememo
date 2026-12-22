@@ -68,6 +68,10 @@ function clusterOf(urlPath) {
   return 'other';
 }
 
+// 1400 は、2026-12-22 に欄を作り直したとき、付け替わるラベルがいちばん少なかった長さ（2話題・11ページ）
+const RELATED_LENGTH = 1400;
+const RELATED_ITEMS = /(<section class="related-links[^"]*"[^>]*>(?:(?!<\/section>)[\s\S])*?<ul\b[^>]*>)(?:(?!<\/ul>)[\s\S])*(?=<\/ul>)/g;
+
 /**
  * Remove the attributes this script writes, so placement is always measured
  * against the same baseline document. See the call site for why this matters.
@@ -85,7 +89,10 @@ function stripCtaAttrs(html) {
     // すぐ上のコメントが data-cta-* について書いているのと同じ欠陥で、
     // **同じ理由が ct= にも掛かっていることを、長さが変わるまで誰も踏めなかった。**
     // 固定長へ潰すので、以後どんなトークン設計へ変えても位置は動かない。
-    .replace(/((?:[?&]|&amp;)ct=)[^"&]*/g, '$1x');
+    .replace(/((?:[?&]|&amp;)ct=)[^"&]*/g, '$1x')
+    // 本文の下の「関連コンテンツ」（scripts/related_links.py）も、決まった長さとして数える。
+    // 話題のデータや行き先の題名を直すたびに長さが変わり、離れた所にある CTA のラベルまで動くため。
+    .replace(RELATED_ITEMS, '$1' + ' '.repeat(RELATED_LENGTH));
 }
 
 /**
@@ -355,6 +362,11 @@ if (SELFTEST) {
   // 冪等性。**属性を剥がしてから測らないと --write と --check が永久にすれ違う。**
   const tagged1 = `<main>${long}<a data-cta-placement="hero" data-cta-cluster="other" data-cta-variant="v1" href="https://apps.apple.com/jp/app/id6758438948?pt=1&amp;ct=jp__x&amp;mt=8">D</a>${long}</main>`;
   t('付与済みの属性を剥がすと素の文書に戻る', !/data-cta-/.test(stripCtaAttrs(tagged1)));
+  t('関連コンテンツの欄の長さは CTA の位置に効かない', (() => {
+    const block = (items) => `<main>${long}${own()}<section class="related-links"><h3>関連</h3><ul style="x">${items}</ul></section></main>`;
+    const [none, many] = ['', '<li><a href="/x">名前</a></li>'.repeat(90)].map((items) => stripCtaAttrs(block(items)));
+    return none === many && placements(none)[0] === placements(many)[0];
+  })());
   t('剥がしてから測れば同じ位置に落ち着く',
     placements(stripCtaAttrs(tagged1))[0] === placements(`<main>${long}${own()}${long}</main>`)[0]);
 
