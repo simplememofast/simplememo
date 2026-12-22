@@ -109,7 +109,9 @@ class BuildTests(unittest.TestCase):
         several, problems = build.translate_all(topics, jobs=2)
         self.assertEqual(problems, [])
         self.assertEqual(list(several.items()), list(one.items()))
-        self.assertEqual(list(build.deliver_all(several, jobs=2).items()), list(build.deliver_all(one, jobs=1).items()))
+        # Three copies, so that there are pages enough for two processes.
+        pages = {f'copy-{number}/{file}': source for number in range(3) for file, source in one.items() if file.endswith('.html')}
+        self.assertEqual(list(build.deliver_all(dict(pages), jobs=2).items()), list(build.deliver_all(dict(pages), jobs=1).items()))
 
     def test_more_processes_report_the_same_errors_in_the_same_order(self):
         # The English page is not the source of these topics, so the catalogs do not have its text.

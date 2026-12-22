@@ -206,6 +206,13 @@ class ParallelTest(unittest.TestCase):
         self.assertEqual([item for item, _ in results], list(range(4)))
         self.assertNotIn(os.getpid(), [process for _, process in results])
 
+    def test_a_few_items_do_not_start_a_process(self):
+        for count, stays_here in ((5, True), (6, False)):
+            with self.subTest(count=count):
+                results = list(in_order(where, range(count), jobs=2, least=3))
+                self.assertEqual([item for item, _ in results], list(range(count)))
+                self.assertEqual(os.getpid() in {process for _, process in results}, stays_here)
+
     def test_the_publish_job_keeps_one_process(self):
         for ignore_environment, processors, jobs in ((1, 4, 1), (0, 4, 4), (0, 64, 8), (0, None, 1)):
             with self.subTest(ignore_environment=ignore_environment, processors=processors), \

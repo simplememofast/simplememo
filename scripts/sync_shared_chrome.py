@@ -6,16 +6,14 @@ identities and footer link groups remain intact. Language navigation is
 generated from the same translation registry as the SEO alternates.
 Name pages to limit the run to them (each page depends only on itself and on shared files).
 """
-from search_css_profiles import apply as apply_search_css, normalize as normalize_search_css
 from pathlib import Path
 from html import escape
+import shared_parts
 from site_build_lib.assets import asset_url
 from site_build_lib.html_text import SourceParser
 from site_navigation_labels import label_for
-import argparse
 import hashlib
 import re
-import subprocess
 from site_locales import language_menu, LABELS, NAMES, CHROME, UI, unprefixed_file
 from i18n_config import TOP_CLUSTER
 
@@ -374,23 +372,11 @@ def selftest():
     return 0 if unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromTestCase(ChromeTests)).wasSuccessful() else 1
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    mode=parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--write",action="store_true"); mode.add_argument("--check",action="store_true"); mode.add_argument("--selftest",action="store_true")
-    parser.add_argument("pages",nargs="*",metavar="PAGE.html")
-    args=parser.parse_args()
+    args = shared_parts.options(__doc__)
     if args.selftest: return selftest()
-    files=args.pages or subprocess.check_output(["git","ls-files","*.html"],cwd=ROOT,text=True).splitlines()
-    changed=[]
-    for rel in files:
-        path=ROOT/rel; old=path.read_text(); new=apply_search_css(transform(normalize_search_css(old,rel),rel),rel)
-        if new!=old:
-            changed.append((rel,new))
+    changed = list(shared_parts.outdated(transform, args))
     if args.write:
-        for rel,new in changed: (ROOT/rel).write_text(new)
-    print(f"Shared chrome: {len(changed)} {'updated' if args.write else 'stale'} pages")
-    if changed and not args.write:
-        print("\n".join(rel for rel,new in changed)); return 1
-    return 0
+        for rel, new in changed: (ROOT/rel).write_text(new)
+    return shared_parts.report("Shared chrome", [rel for rel, _ in changed], args)
 
 if __name__=="__main__": raise SystemExit(main())

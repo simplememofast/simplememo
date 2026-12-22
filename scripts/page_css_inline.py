@@ -31,7 +31,7 @@ import html
 import re
 import subprocess
 import sys
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,6 +40,7 @@ from site_build_lib.assets import content_version  # noqa: E402
 from site_build_lib.css_text import DYNAMIC, css_blocks, css_selectors, prunable, purge_unused, required_names  # noqa: E402
 from site_build_lib.delivery_routes import first_paint, search_profiles  # noqa: E402
 from site_build_lib.html_text import active_stylesheets  # noqa: E402
+from site_build_lib.parallel import add_jobs_option, in_order  # noqa: E402
 
 ATTR = 'data-inline-css'
 # Stylesheets shared across article pages. Home page styles are built by
@@ -225,6 +226,15 @@ def pages(root=ROOT):
     return [f for f in files if eligible(f)]
 
 
+def renewed(route, convert, fresh):
+    """(the page as it should be, or None when it already is; whether it uses links and `convert` is off)."""
+    old = (ROOT / route).read_text(encoding='utf-8')
+    if not convert and not is_inlined(old):
+        return None, LINK.search(old) is not None
+    new = inline(old, route, previous=old, fresh=fresh)
+    return None if new == old else new, False
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -232,22 +242,18 @@ def main(argv=None):
     mode.add_argument('--check', action='store_true')
     parser.add_argument('--fresh', action='store_true', help='recompute names from the page only')
     parser.add_argument('routes', nargs='*')
+    add_jobs_option(parser)
     args = parser.parse_args(argv)
     reviewed = search_profiles(ROOT)
+    routes = [route for route in args.routes or pages() if route not in reviewed and eligible(route)]
     changed, canonical = [], 0
-    for route in args.routes or pages():
-        if route in reviewed or not eligible(route):
-            continue
-        path = ROOT / route
-        old = path.read_text(encoding='utf-8')
-        if args.check and not is_inlined(old):
-            canonical += LINK.search(old) is not None
-            continue
-        new = inline(old, route, previous=old, fresh=args.fresh)
-        if new != old:
+    renew = partial(renewed, convert=args.write, fresh=args.fresh)
+    for route, (new, linked) in zip(routes, in_order(renew, routes, jobs=args.jobs, least=50)):
+        canonical += linked
+        if new is not None:
             changed.append(route)
             if args.write:
-                path.write_text(new, encoding='utf-8')
+                (ROOT / route).write_text(new, encoding='utf-8')
     verb = 'updated' if args.write else 'stale'
     print(f'Inline page CSS: {len(changed)} {verb} pages' + (f'; {canonical} pages still use links' if args.check else ''))
     if changed and args.check:
