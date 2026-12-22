@@ -6,7 +6,6 @@ unbalanced or untranslated entries fail before any HTML is written. Extraction
 is deterministic and does not contact a translation service.
 """
 import argparse
-import hashlib
 import html
 import json
 import re
@@ -15,8 +14,8 @@ import subprocess
 from search_css_profiles import apply as apply_search_css, normalize as normalize_search_css
 from pathlib import Path
 from functools import lru_cache
-from urllib.parse import parse_qs, urljoin, urlsplit, urlunsplit
-from localization_registry import ROOT, groups, page_url, localized_fragment, indexed
+from urllib.parse import urljoin, urlsplit
+from localization_registry import ROOT, groups, page_url, indexed
 from site_translation_units import collect, collect_extra, prepare_source, source_language, examples_for, Parser, all_nodes
 from site_translation_validation import render
 from editorial_titles import translation_source, localized_title
@@ -25,16 +24,18 @@ from route_delivery_source import normalize_source as normalize_route_delivery
 from site_translation_dynamic import bindings, locale_assets, inline_code, initial_demo_note
 from site_translation_literals import literal_filenames
 from site_translation_dates import source_dates, localize_dates, leftover_dates
+from site_translation_references import (
+    CONSTANTS, OG_LOCALES, SITE, map_css_urls, map_reference, map_srcset, map_style_element, noindex_head,
+)
+from site_translation_images import (
+    apply_template_webp, compact_reviewed_inline_css, strip_template_webp, uses_lossless_webp,
+)
+from site_translation_runtime import runtime_can_defer
 from editorial_internal_links import (
     apply as apply_editorial_links, strip as strip_editorial_links, load_manifest,
 )
 
-SITE = 'https://simplememofast.com'
 CATALOGS = ROOT / 'data/i18n/translations'
-CONSTANTS = json.loads((ROOT / 'data/site-constants.json').read_text())
-OG_LOCALES = {'ja': 'ja_JP', 'en': 'en_US', 'zh-Hans': 'zh_CN',
-              'zh-Hant': 'zh_TW', 'ko': 'ko_KR', 'es': 'es_ES',
-              'pt-BR': 'pt_BR', 'id': 'id_ID', 'ar': 'ar_SA', 'tr': 'tr_TR'}
 
 
 @lru_cache(maxsize=256)
@@ -91,89 +92,6 @@ def document_routes():
     return routes
 
 
-def map_reference(value, source, locale, routes, document=False, decode=True):
-    # Attribute values are entity-encoded and their callers escape the result
-    # again. Raw text (a <style> element) is not decoded by browsers, so a
-    # caller that writes the result back as raw text passes decode=False.
-    if decode:
-        value = html.unescape(value)
-    if not value or value.startswith(('#', 'data:', 'mailto:', 'tel:', 'obsidian:', 'javascript:')):
-        return value
-    url = urlsplit(urljoin(SITE + '/' + source, value))
-    # A translated install button uses the same storefront as a native
-    # page in that language. Keep campaign and CPP parameters verbatim.
-    # Cited listings, other apps and explicit regional choices stay put.
-    swap = {'ja': ('us', 'jp'), 'en': ('jp', 'us')}.get(locale)
-    if (document and swap and url.scheme == 'https' and url.netloc == 'apps.apple.com'
-            and url.path == f"/{swap[0]}/app/id{CONSTANTS['appStoreId']}" and 'ct' in parse_qs(url.query)):
-        return urlunsplit(url._replace(path=f"/{swap[1]}/app/id{CONSTANTS['appStoreId']}"))
-    if (source == 'legal.html' and document and url.netloc == 'support.apple.com'
-            and url.path in ('/ja-jp/118428', '/ja-jp/118212', '/ja-jp/118223')):
-        support_locale = OG_LOCALES[locale].replace('_', '-').lower()
-        return urlunsplit(url._replace(path=url.path.replace('/ja-jp/', '/' + support_locale + '/')))
-    if url.netloc != 'simplememofast.com':
-        return value
-    path = url.path
-    fragment = url.fragment
-    if document and path in routes:
-        group = routes[path]
-        path = page_url(group['pages'][locale])
-        fragment = localized_fragment(group, fragment, locale)
-    return urlunsplit(('', '', path, url.query, fragment))
-
-
-def map_srcset(value, source, locale, routes):
-    if 'data:' in value:
-        return value
-    candidates = []
-    for candidate in value.split(','):
-        fields = candidate.strip().split()
-        if fields:
-            fields[0] = map_reference(fields[0], source, locale, routes)
-        candidates.append(' '.join(fields))
-    return ', '.join(candidates)
-
-
-def map_css_urls(value, source, locale, routes, decode=True):
-    def replace(match):
-        mapped = map_reference(match[2], source, locale, routes, decode=decode)
-        if not decode and mapped != match[2] and '<' in mapped:
-            # Raw text is written back unescaped (see map_style_element).
-            raise ValueError(source + ' → ' + locale + ': <style> url() would write a raw "<" '
-                             'that could close the element: ' + repr(mapped))
-        return 'url(' + match[1] + mapped + match[1] + ')'
-    return re.sub(r'url\(\s*(["\']?)(.*?)\1\s*\)', replace, value)
-
-
-def map_style_element(css, source, locale, routes):
-    """Map url() locations inside a <style> element, which is raw text.
-
-    Browsers do not decode character references there, so values are mapped
-    as written: `&lt;` stays the text `&lt;` instead of becoming `<`. URL
-    resolution can still assemble an end tag from inert text (`</x/../style>`
-    resolves to `/</style>`). Which end tag matters depends on the container,
-    not on this parser: inside <noscript> a scripting browser ends the raw
-    text at `</noscript`, and inside <svg> or <math> the <style> is not raw
-    text at all, so any tag (`</x/../p>` becomes `/</p>`) leaves foreign
-    content. A real URL never holds a raw `<`, so a url() value that mapping
-    changed and that now contains one stops the build, whatever the
-    container; unchanged values are byte-identical to the source page.
-    """
-    return map_css_urls(css, source, locale, routes, decode=False)
-
-
-ROBOTS_META = re.compile(r'<meta\b(?=[^>]*\bname\s*=\s*["\']robots["\'])[^>]*>', re.I)
-
-
-def noindex_head(source):
-    """Keep a registry `noindex` locale out of search; links stay followable."""
-    tag = '<meta name="robots" content="noindex, follow">'
-    if ROBOTS_META.search(source):
-        return ROBOTS_META.sub(tag, source, count=1)
-    head = re.search(r'<head\b[^>]*>', source, re.I)
-    return source[:head.end()] + '\n  ' + tag + source[head.end():]
-
-
 def coverage_errors(root, page_groups, files):
     expected = {file for group in page_groups for file in group['pages'].values()}
     excluded = {'admin', 'docs', 'fixtures', 'scripts', 'tools', 'growth', 'assets', 'screenshots', 'node_modules'}
@@ -184,127 +102,6 @@ def coverage_errors(root, page_groups, files):
             if not (root / file).is_file():
                 errors.append('Existing editorial page is missing: ' + file)
     return errors
-
-
-def selftest():
-    import unittest
-    suite = unittest.defaultTestLoader.loadTestsFromNames([
-        'site_translation_validation_test', 'site_translation_pipeline_test',
-        'editorial_internal_links_test', 'editorial_titles_test', 'route_delivery_source_test'])
-    class TemplatePictureTests(unittest.TestCase):
-        def test_wrap_only_actual_png_image_on_registered_template_page(self):
-            route = 'en/obsidian/templates/index.html'
-            fallback = f'<img width="1180" src="{TEMPLATE_PNG}" alt="Original">'
-            untouched = f'<img data-src="{TEMPLATE_PNG}" src="/another.png">'
-            source = fallback + untouched
-            wrapped = apply_template_webp(source, route)
-            self.assertEqual(wrapped, TEMPLATE_PICTURE + fallback + '</picture>' + untouched)
-            self.assertEqual(strip_template_webp(wrapped, route), source)
-            self.assertEqual(apply_template_webp(wrapped, route), wrapped)
-            self.assertEqual(apply_template_webp(untouched, 'blog/example.html'), untouched)
-
-        def test_every_registered_webp_exists_and_is_named_by_its_digest(self):
-            import hashlib
-            for png, webp in LOSSLESS_WEBP.items():
-                self.assertTrue((ROOT / png.lstrip('/')).is_file(), png)
-                data = (ROOT / webp.lstrip('/')).read_bytes()
-                self.assertTrue(webp.endswith('-' + hashlib.sha256(data).hexdigest()[:12] + '.webp'), webp)
-
-        def test_two_registered_images_on_one_page_are_each_wrapped_once(self):
-            (png_a, webp_a), (png_b, webp_b) = list(LOSSLESS_WEBP.items())[:2]
-            source = f'<p><img src="{png_a}" alt=""></p><img loading="lazy" src="{png_b}"/>'
-            wrapped = apply_template_webp(source, 'obsidian/example/index.html')
-            self.assertEqual(wrapped.count('<picture>'), 2)
-            self.assertEqual(strip_template_webp(wrapped, 'x.html'), source)
-            self.assertEqual(apply_template_webp(wrapped, 'x.html'), wrapped)
-
-        def test_responsive_screenshot_lists_both_sizes_and_unwraps_either_form(self):
-            import hashlib
-            for webp, (srcset, sizes) in RESPONSIVE_WEBP.items():
-                png = next(p for p, w in LOSSLESS_WEBP.items() if w == webp)
-                files = [part.split(' ')[0] for part in srcset.split(', ')]
-                self.assertIn(webp, files)
-                for file in files:
-                    data = (ROOT / file.lstrip('/')).read_bytes()
-                    self.assertTrue(file.endswith('-' + hashlib.sha256(data).hexdigest()[:12] + '.webp'), file)
-                source = f'<img fetchpriority="high" src="{png}">'
-                wrapped = apply_template_webp(source, 'obsidian/example/index.html')
-                self.assertIn(f'srcset="{srcset}" sizes="{sizes}"', wrapped)
-                self.assertEqual(strip_template_webp(wrapped, 'x.html'), source)
-                self.assertEqual(apply_template_webp(wrapped, 'x.html'), wrapped)
-                plain = f'<picture><source type="image/webp" srcset="{webp}">' + source + '</picture>'
-                self.assertEqual(apply_template_webp(plain, 'x.html'), wrapped)
-    suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(TemplatePictureTests))
-    class RuntimeDeferTests(unittest.TestCase):
-        def test_handler_only_users_allow_defer_in_any_locale(self):
-            body = ("document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',async function(){"
-                    "var e=document.querySelector('[data-code=\"'+b.getAttribute('data-copy')+'\"]');try{await navigator.clipboard.writeText(e.textContent);"
-                    "b.textContent=globalThis.SimpleMemoI18n.text(\"X\");setTimeout(function(){b.textContent=globalThis.SimpleMemoI18n.text(\"Y\")},1600)}"
-                    "catch(err){b.textContent=globalThis.SimpleMemoI18n.text(\"Z\")}})});")
-            self.assertIn(runtime_user_digest(body), HANDLER_ONLY_RUNTIME_USERS)
-            self.assertEqual(runtime_user_digest(body), runtime_user_digest(body.replace('"X"', '"other words"')))
-            self.assertTrue(runtime_can_defer('<html><head></head><body><script>' + body + '</script></body></html>'))
-
-        def test_unknown_inline_user_or_classic_external_keeps_runtime_synchronous(self):
-            top = '<script>var T = globalThis.SimpleMemoI18n.text("a");</script>'
-            self.assertFalse(runtime_can_defer('<html><body>' + top + '</body></html>'))
-            js = '/js/x.123.js'
-            for tag, ok in ((f'<script defer src="{js}"></script>', True),
-                            (f'<script type="module" src="{js}"></script>', True),
-                            (f'<script src="{js}"></script>', False),
-                            (f'<script async src="{js}"></script>', False),
-                            ('<script src="/js/unrelated.js"></script>', True)):
-                self.assertEqual(runtime_can_defer('<html><body>' + tag + '</body></html>', [js]), ok, tag)
-    suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(RuntimeDeferTests))
-    return 0 if unittest.TextTestRunner().run(suite).wasSuccessful() else 1
-
-
-# The message runtime only defines globalThis.SimpleMemoI18n, but as the first
-# classic script in <head> it held back the first paint of every translated
-# page until its 8-9 KB arrived (mobile lab: FCP about 600 ms -> about 310 ms
-# with defer on ko/obsidian/use-cases, ko/obsidian/travel-planning and
-# zh-Hant/obsidian/templates). Deferring is only safe when nothing reads the
-# runtime before DOMContentLoaded. These digests are the reviewed inline
-# scripts that use it only inside event handlers (copy buttons, a click
-# delegate); string literals are blanked so every locale shares one digest.
-# Any other inline user, such as top-level text tables on tiktok, roadmap,
-# ai-tags and the benchmark article, or an edited script, keeps the runtime
-# synchronous.
-HANDLER_ONLY_RUNTIME_USERS = frozenset({
-    'c2ded02582703349',  # obsidian/use-cases copy buttons
-    '4b72ba3fe90f88aa',  # obsidian/markdown-guide click delegate
-    'baef289fc2019fd4',  # obsidian/templates copy-template
-    'c46698b68758bb69',  # obsidian/compare/anytype copy buttons
-    '811f7cd1d1ae03f9',  # obsidian/import copy buttons
-    'c9cf3163069a4815',  # obsidian/daily-note-plugins copy buttons
-    '8c77048f50ddc884',  # templates copy buttons
-})
-_SCRIPT_LITERAL = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|`[^`]*`')
-
-
-def runtime_user_digest(body):
-    return hashlib.sha256(_SCRIPT_LITERAL.sub('""', body.strip()).encode()).hexdigest()[:16]
-
-
-def runtime_can_defer(source, localized_scripts=()):
-    localized = set(localized_scripts)
-    for node in all_nodes(Parser(source).root):
-        if node.tag != 'script':
-            continue
-        src = node.attrs.get('src')
-        if src is not None:
-            # A localized external script that runs before DOMContentLoaded
-            # without waiting for deferred scripts could miss the runtime.
-            if src in localized and 'async' not in node.attrs and (
-                    'defer' in node.attrs or (node.attrs.get('type') or '') == 'module'):
-                continue
-            if src in localized:
-                return False
-            continue
-        body = source[node.inner:node.end]
-        if 'SimpleMemoI18n' in body and runtime_user_digest(body) not in HANDLER_ONLY_RUNTIME_USERS:
-            return False
-    return True
 
 
 def translate_document(group, locale, catalog, routes, script_paths=None, dynamic_rows=None):
@@ -513,106 +310,6 @@ def translate_document(group, locale, catalog, routes, script_paths=None, dynami
     return localized_title(source, file)
 
 
-
-def compact_reviewed_inline_css(source, file):
-    """Keep the verified CSS-only optimization for this generated page."""
-    if file != 'zh/obsidian/shortcuts-not-working/index.html':
-        return source
-    expected_source = 'a036d6ca30fd04f9bdbf7ce2f98495d37253a0cbeefcc480707de2b4d94bdffd'
-    expected_compact = '396fc641e4c508a2443501c9a77ba49f5c00861076d98a7c93f28eed4bdb68a3'
-    blocks = [
-        node for node in all_nodes(Parser(source).root)
-        if node.tag == 'style'
-        and hashlib.sha256(source[node.inner:node.end].encode()).hexdigest() == expected_source
-    ]
-    if len(blocks) != 1:
-        raise ValueError(f'{file}: source CSS changed; review the compact stylesheet')
-    compact = (ROOT / 'scripts/perf/shortcuts-zh-inline-396fc641e4c5.css').read_text()
-    if hashlib.sha256(compact.encode()).hexdigest() != expected_compact or '</style' in compact.lower():
-        raise ValueError(f'{file}: compact stylesheet does not match the reviewed content')
-    node = blocks[0]
-    return source[:node.inner] + compact + source[node.end:]
-
-
-TEMPLATE_PNG = '/assets/img/obsidian-templates/01-daily-note-reopened.png'
-TEMPLATE_WEBP = '/assets/img/obsidian-templates/01-daily-note-reopened-a9957c3feefc.webp'
-TEMPLATE_PICTURE = f'<picture><source type="image/webp" srcset="{TEMPLATE_WEBP}">'
-# Screenshots served as a lossless WebP (decoded pixels identical to the PNG,
-# which stays as the fallback <img>). Each name carries the WebP's own digest.
-LOSSLESS_WEBP = {
-    TEMPLATE_PNG: TEMPLATE_WEBP,
-    '/assets/img/app-icon-256.png': '/assets/img/app-icon-256-32e584a7ec2b.webp',
-    '/assets/img/obsidian-backup/restored-original-content.png': '/assets/img/obsidian-backup/restored-original-content-b967a8df33f6.webp',
-    '/assets/img/obsidian-canvas/connected-labeled.png': '/assets/img/obsidian-canvas/connected-labeled-b106e72ab00b.webp',
-    '/assets/img/obsidian-compare-anytype/obsidian-index.png': '/assets/img/obsidian-compare-anytype/obsidian-index-ca311efae58f.webp',
-    '/assets/img/obsidian-daily-note-plugins/daily.png': '/assets/img/obsidian-daily-note-plugins/daily-0ba81318e111.webp',
-    '/assets/img/obsidian-graph-view/global-after.png': '/assets/img/obsidian-graph-view/global-after-c6b414c86457.webp',
-    '/assets/img/obsidian-import/notion-reopen.png': '/assets/img/obsidian-import/notion-reopen-9b991381679c.webp',
-    '/assets/img/obsidian-markdown-catalogue/old-basic-format-code.png': '/assets/img/obsidian-markdown-catalogue/old-basic-format-code-9e35587f40bd.webp',
-    '/assets/img/obsidian-properties/properties-number.png': '/assets/img/obsidian-properties/properties-number-68663ba7d3d0.webp',
-    '/assets/img/obsidian-publish/quartz-home-desktop.png': '/assets/img/obsidian-publish/quartz-home-desktop-fa85337caae9.webp',
-    '/assets/img/obsidian-quickadd/inbox-result.png': '/assets/img/obsidian-quickadd/inbox-result-de24dc5c2476.webp',
-    '/assets/img/obsidian-templater/insert-template.png': '/assets/img/obsidian-templater/insert-template-b6e67a348053.webp',
-    '/assets/img/obsidian-zettelkasten/graph-linked.png': '/assets/img/obsidian-zettelkasten/graph-linked-ea5627cc6932.webp',
-    # Lossy quality 92 from the PNG (48.8 -> 20.6 KB; PSNR 52 dB at the phone's
-    # displayed size): this screenshot is the page's LCP on phones.
-    '/assets/img/obsidian/memos-home.png': '/assets/img/obsidian/memos-home-q-ca7f9c8ae999.webp',
-    '/assets/img/obsidian/slow-startup/trial-01-actual-gui.png': '/assets/img/obsidian/slow-startup/trial-01-actual-gui-d87aed5f48a2.webp',
-}
-
-
-# Wide screenshots that phones show at about a third of their width also get a
-# half-size WebP (a 2x2 box reduction of the PNG, encoded lossy at quality 92:
-# 67 -> 30 KB; at the phone's displayed size it differs from the lossless copy by
-# PSNR 51 dB, max 12/255, no visible change). With srcset and sizes the
-# browser takes the half-size copy only where it still covers the displayed width at
-# the screen's density, so the image looks the same and a phone downloads half the
-# bytes. sizes is the hero's measured width: 100vw - 62px up to 767px, at most 501px.
-RESPONSIVE_WEBP = {
-    '/assets/img/obsidian-import/notion-reopen-9b991381679c.webp': (
-        '/assets/img/obsidian-import/notion-reopen-860q-160bc996660e.webp 860w, '
-        '/assets/img/obsidian-import/notion-reopen-9b991381679c.webp 1720w',
-        '(max-width: 767px) calc(100vw - 62px), 501px',
-    ),
-}
-
-
-def _picture(webp):
-    if webp in RESPONSIVE_WEBP:
-        srcset, sizes = RESPONSIVE_WEBP[webp]
-        return f'<picture><source type="image/webp" srcset="{srcset}" sizes="{sizes}">'
-    return f'<picture><source type="image/webp" srcset="{webp}">'
-
-
-def _any_picture(webp):
-    return '(?:' + re.escape(_picture(webp)) + '|' + re.escape(f'<picture><source type="image/webp" srcset="{webp}">') + ')'
-
-
-def _img(png):
-    return re.compile(r'<img\b[^>]*\ssrc="' + re.escape(png) + r'"[^>]*>')
-
-
-def uses_lossless_webp(source):
-    return any(f'src="{png}"' in source for png in LOSSLESS_WEBP)
-
-
-def strip_template_webp(source, file):
-    if not uses_lossless_webp(source):
-        return source
-    for png, webp in LOSSLESS_WEBP.items():
-        source = re.sub(_any_picture(webp) + '(' + _img(png).pattern + r')</picture>', r'\1', source)
-    return source
-
-
-def apply_template_webp(source, file):
-    if not uses_lossless_webp(source):
-        return source
-    source = strip_template_webp(source, file)
-    for png, webp in LOSSLESS_WEBP.items():
-        source = _img(png).sub(lambda match: _picture(webp) + match.group() + '</picture>', source)
-    return source
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -622,6 +319,7 @@ def main():
     mode.add_argument('--selftest', action='store_true')
     args = parser.parse_args()
     if args.selftest:
+        from site_translation_selftest import selftest
         return selftest()
     if args.extract:
         args.extract.write_text(json.dumps(extract(), ensure_ascii=False, indent=2) + '\n')
@@ -705,4 +403,3 @@ def main():
 
 if __name__ == '__main__':
     raise SystemExit(main())
-
