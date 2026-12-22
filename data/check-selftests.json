@@ -934,6 +934,12 @@
       "broke": "Temporary tracked HTML fixtures: missing banner, duplicate banner, wrong app ID and banner outside head each returned nonzero from --check. Valid head passed; missing-banner repair passed and a second repair preserved bytes."
     },
     {
+      "script": "scripts/site_build.py",
+      "state": "demonstrated",
+      "at": "2026-12-22",
+      "broke": "全ファイルの隔離コピーで1か所ずつ23通り壊し、どれも狙った自己試験の名前で exit 1（無変更のコピーは exit 0）: (1) サイトマップを訳のページより前へ動かす (2) 手順を1つ消す (3) 渡せない引数を書く (4) 最後の確かめをしない (5) 先に通った手順を、入力が変わっても済んだままにする (6) 短い手順を、書いた後に確かめない (7) 失敗しても次へ進む (8) 必ず 0 で終わる道具の文言を見ない (9) ページが増えても、直したページだけ回す (10) 共有の物が変わっても、直したページだけ回す (11) ページを絞る道具が、ほかのページを読む (12) git に入っていないページを見ない (13) 初回表示の CSS が外れても黙る (14) 前から外れていたページも出す (15) 読み込む道具をたどらない (16) 別のプロセスとして動く道具をたどらない (17) 設定ファイルの中の名前をたどらない (18) 図の一覧の中の名前をたどらない (19) 名前の先頭だけの一致を見ない (20) 文書も読む物に数える (21) ページが読み込む JS を見ない (22) --plan が手順を動かす (23) 比べる相手が無くても 0 で終わる。 1回目は (10)(14)(17) を見落としたので、その場合の試験を足してから数え直した。 手順がどのファイルを読むかの導出は、18手順の確かめる形を実際に動かして開いたファイルの記録と照合した（漏れは、出力に効かない7ページの noindex の読み取りだけ）。"
+    },
+    {
       "script": "scripts/sync_constants.js",
       "state": "demonstrated",
       "at": "2026-09-03",

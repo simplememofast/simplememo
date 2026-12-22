@@ -230,6 +230,9 @@ jobs:
       - name: First-paint CSS falls back safely (self-test)
         run: python3 scripts/critical_css_test.py
 
+      - name: Page rebuild entry picks the needed steps in order (self-test)
+        run: python3 scripts/site_build.py --selftest
+
       - name: Page design preserves content and language (self-test)
         run: python3 scripts/sync_page_design.py --selftest
       - name: Public pages use the shared reading design
