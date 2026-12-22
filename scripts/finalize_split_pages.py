@@ -16,6 +16,7 @@ from inject_faq_schema import (
     replace_or_insert,
 )
 from json_script import json_for_script
+from site_build_lib.html_text import SourceParser
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://simplememofast.com"
@@ -103,12 +104,11 @@ EN_TEXT = {
 
 
 def finish_text_labels(text: str) -> str:
-    class Labels(HTMLParser):
+    class Labels(SourceParser):
         def __init__(self):
-            super().__init__(convert_charrefs=False)
+            super().__init__(text)
             self.excluded = []
             self.edits = []
-            self.offsets = [0] + [m.end() for m in re.finditer(r"\n", text)]
 
         def handle_starttag(self, tag, attrs):
             if tag in ("head", "script", "style", "pre", "code"):
@@ -121,8 +121,7 @@ def finish_text_labels(text: str) -> str:
         def handle_data(self, data):
             translated = EN_TEXT.get(data.strip())
             if not self.excluded and translated:
-                line, column = self.getpos()
-                start = self.offsets[line - 1] + column
+                start = self.position()
                 out = data[:len(data) - len(data.lstrip())] + html.escape(translated, quote=False) + data[len(data.rstrip()):]
                 self.edits.append((start, start + len(data), out))
 

@@ -7,9 +7,9 @@ Run --write after adding a page; --check reports missing or outdated design asse
 Name pages to limit the run to them (each page depends only on itself and on shared files).
 """
 from html import escape, unescape
-from html.parser import HTMLParser
 from search_css_profiles import apply as apply_search_css, normalize as normalize_search_css
 from pathlib import Path
+from site_build_lib.html_text import SourceParser
 from site_locales import UI, unprefixed_file
 import argparse
 import hashlib
@@ -27,13 +27,11 @@ class Node:
     def has(self, name): return name in self.attrs.get('class','').split()
     def within(self, node): return node.start < self.start < node.end
 
-class Document(HTMLParser):
+class Document(SourceParser):
     def __init__(self, source):
-        super().__init__(convert_charrefs=False)
-        self.source, self.nodes, self.stack = source, [], []
-        self.lines = [0] + [m.end() for m in re.finditer('\n',source)]
+        super().__init__(source)
+        self.nodes, self.stack = [], []
         self.feed(source)
-    def position(self): return self.lines[self.getpos()[0]-1]+self.getpos()[1]
     def handle_starttag(self, tag, attrs):
         start=self.position(); parent=self.stack[-1] if self.stack else None
         n=Node(tag,attrs,start,start+len(self.get_starttag_text()),parent)

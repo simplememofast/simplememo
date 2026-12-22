@@ -4,11 +4,11 @@ Translation engines receive opaque markers for protected values. Every accepted
 translation must preserve those markers and the balanced inline element tree.
 Public HTML is generated only from a complete, validated catalog.
 """
-from html.parser import HTMLParser
 from dataclasses import dataclass, field
 from html import unescape, escape
 from pathlib import Path
 import json, re, hashlib, sys
+from site_build_lib.html_text import SourceParser
 from site_translation_literals import QUANTITY, DAILY_LIMIT, quantity_value, localized_literal
 ROOT=Path(__file__).resolve().parent.parent
 VOID=set('area base br col embed hr img input link meta param source track wbr'.split())
@@ -21,23 +21,21 @@ RX=re.compile(r'\{\d+\}|https?://[A-Za-z0-9:/.?&=%_#~+@-]+|[A-Za-z0-9_.+-]*@[A-Z
 @dataclass
 class Node:
  tag:str; start:int; inner:int; end:int=0; stop:int=0; attrs:dict=field(default_factory=dict); children:list=field(default_factory=list)
-class Parser(HTMLParser):
+class Parser(SourceParser):
  def __init__(self,s):
-  super().__init__(convert_charrefs=False);self.s=s;self.offsets=[0]
-  for m in re.finditer('\n',s):self.offsets.append(m.end())
+  super().__init__(s)
   self.root=Node('root',0,0,len(s),len(s));self.stack=[self.root];self.feed(s);self.close()
- def pos(self):line,col=self.getpos();return self.offsets[line-1]+col
  def handle_starttag(self,t,a):
-  start=self.pos();end=start+len(self.get_starttag_text());n=Node(t,start,end,end,end,dict(a));self.stack[-1].children.append(n)
+  start=self.position();end=start+len(self.get_starttag_text());n=Node(t,start,end,end,end,dict(a));self.stack[-1].children.append(n)
   if t not in VOID:self.stack.append(n)
  def handle_startendtag(self,t,a):self.handle_starttag(t,a);self.stack.pop() if t not in VOID else None
  def handle_endtag(self,t):
   for i in range(len(self.stack)-1,0,-1):
    if self.stack[i].tag==t:
-    for n in self.stack[i:]:n.end=self.pos();n.stop=self.s.find('>',self.pos())+1
+    for n in self.stack[i:]:n.end=self.position();n.stop=self.source.find('>',self.position())+1
     self.stack=self.stack[:i];break
  def data(self,v):
-  p=self.pos();children=self.stack[-1].children
+  p=self.position();children=self.stack[-1].children
   # HTMLParser emits an entity separately. Rejoin adjacent pieces so an
   # address written with &#64; is protected as one literal email address.
   if children and children[-1].tag=='#text' and children[-1].stop==p:
@@ -47,7 +45,7 @@ class Parser(HTMLParser):
  def handle_entityref(self,n):self.data('&'+n+';')
  def handle_charref(self,n):self.data('&#'+n+';')
  def handle_comment(self,d):
-  p=self.pos();self.stack[-1].children.append(Node('#comment',p,p,p+len(d)+7,p+len(d)+7))
+  p=self.position();self.stack[-1].children.append(Node('#comment',p,p,p+len(d)+7,p+len(d)+7))
 def translatable(s):return bool(re.search(r'[A-Za-z\u3040-\u30ff\u3400-\u9fff]',s))
 def source_language(unit, fallback):
  # Japanese pages also contain English labels. Use their actual language,

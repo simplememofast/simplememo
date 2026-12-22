@@ -8,8 +8,8 @@ Name pages to limit the run to them (each page depends only on itself and on sha
 """
 from search_css_profiles import apply as apply_search_css, normalize as normalize_search_css
 from pathlib import Path
-from html.parser import HTMLParser
 from html import escape
+from site_build_lib.html_text import SourceParser
 from site_navigation_labels import label_for
 import argparse
 import hashlib
@@ -25,20 +25,17 @@ MEMO_INBOX_HEADER = "assets/css/memo-inbox-header.css"
 MEMO_INBOX_HEADER_JS = "js/memo-inbox-header.js"
 JS = "js/site-chrome.js"
 
-class Elements(HTMLParser):
+class Elements(SourceParser):
     def __init__(self, source):
-        super().__init__(convert_charrefs=False)
-        self.source = source
-        self.offsets = [0]
-        for m in re.finditer("\n", source): self.offsets.append(m.end())
+        super().__init__(source)
         self.stack, self.elements = [], []
         self.feed(source)
     def handle_starttag(self, tag, attrs):
-        start = self.offsets[self.getpos()[0]-1] + self.getpos()[1]
+        start = self.position()
         if tag in {"html", "head", "body", "nav", "header", "footer", "a", "button", "script", "ul", "div", "details"}:
             self.stack.append((tag, dict(attrs), start, start+len(self.get_starttag_text())))
     def handle_endtag(self, tag):
-        end = self.offsets[self.getpos()[0]-1] + self.getpos()[1] + len(tag)+3
+        end = self.position() + len(tag)+3
         for i in range(len(self.stack)-1, -1, -1):
             if self.stack[i][0] == tag:
                 self.elements.append((*self.stack.pop(i), end))

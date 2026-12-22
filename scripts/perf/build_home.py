@@ -18,6 +18,7 @@ from urllib.parse import urlsplit, parse_qs
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.append(str(ROOT / 'scripts'))  # started as scripts/perf/build_home.py, this folder's parent is not on the path
 from site_build_lib.css_text import page_tokens, purge_unused  # noqa: E402
+from site_build_lib.html_text import SourceParser  # noqa: E402
 
 PAGES = ('index.html', 'en/index.html')
 OUT = 'assets/home-perf'
@@ -67,20 +68,15 @@ class Text(HTMLParser):
             self.parts.append(data)
 
 
-class HomeDocument(HTMLParser):
+class HomeDocument(SourceParser):
     """Small DOM inventory; comments and script strings cannot select a profile."""
     VOID = set('area base br col embed hr img input link meta param source track wbr'.split())
 
     def __init__(self, html: str):
-        super().__init__(convert_charrefs=True)
-        self.html, self.nodes, self.stack = html, [], []
-        self.offsets = [0] + [m.end() for m in re.finditer('\n', html)]
+        super().__init__(html, convert_charrefs=True)
+        self.nodes, self.stack = [], []
         self.feed(html)
         self.close()
-
-    def position(self):
-        line, column = self.getpos()
-        return self.offsets[line - 1] + column
 
     def handle_starttag(self, tag, attrs):
         start = self.position()

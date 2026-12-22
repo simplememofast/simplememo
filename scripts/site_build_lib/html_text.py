@@ -3,29 +3,37 @@ import re
 from html.parser import HTMLParser
 
 
+class SourceParser(HTMLParser):
+    """An HTMLParser that knows where in the source each tag is, so a tool can edit only that place."""
+
+    def __init__(self, source, convert_charrefs=False):
+        super().__init__(convert_charrefs=convert_charrefs)
+        self.source = source
+        # Only "\n" starts a new line for getpos(); str.splitlines() would count more.
+        self.line_starts = [0, *(match.end() for match in re.finditer('\n', source))]
+
+    def position(self):
+        """Index in the source of what is being handled now."""
+        line, column = self.getpos()
+        return self.line_starts[line - 1] + column
+
+
 def active_stylesheets(source):
     """The stylesheet links and style blocks of the head that take effect, exactly as written."""
     return _ActiveHead(source).resources
 
 
-class _ActiveHead(HTMLParser):
+class _ActiveHead(SourceParser):
     """Collect real active stylesheet spans, not matches in text or comments."""
 
     def __init__(self, source):
-        super().__init__(convert_charrefs=False)
-        self.source = source
-        self.offsets = [0]
-        self.offsets.extend(match.end() for match in re.finditer(r'\n', source))
+        super().__init__(source)
         self.in_head = False
         self.inert = []
         self.style = None
         self.resources = set()
         self.feed(source)
         self.close()
-
-    def position(self):
-        line, col = self.getpos()
-        return self.offsets[line - 1] + col
 
     def handle_starttag(self, tag, attrs):
         if tag == 'head':
