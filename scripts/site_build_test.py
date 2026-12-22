@@ -323,7 +323,7 @@ class Running(unittest.TestCase):
 
 
 def run():
-    suite = unittest.defaultTestLoader.loadTestsFromNames([__name__, 'site_build_lib_test'])
+    suite = unittest.defaultTestLoader.loadTestsFromNames([__name__, 'site_build_lib_test', 'shared_parts_test'])
     return 0 if unittest.TextTestRunner().run(suite).wasSuccessful() else 1
 
 

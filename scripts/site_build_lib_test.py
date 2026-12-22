@@ -1,14 +1,19 @@
 """Fixed answers for the parts in scripts/site_build_lib/. Run by: python3 scripts/site_build.py --selftest"""
+import os
 import re
 import shutil
+import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from site_build_lib import css_text, html_text
 from site_build_lib.css_text import css_blocks, css_selectors, page_tokens, prunable, purge_unused, required_names
 from site_build_lib.html_text import active_stylesheets
+from site_build_lib.parallel import default_jobs, in_order
 
 
 class CssTextTest(unittest.TestCase):
@@ -186,3 +191,24 @@ class AssetAddressTest(unittest.TestCase):
         page = note_flight.apply(page, route, root) + install_path.guide_qr(root, 'en')
         # printf 'a{color:red}\n' | shasum -a 256
         self.assertEqual(set(re.findall(r'(/[\w./-]+)\?v=(\w+)', page)), {(file, 'f1efdae771') for file in files})
+
+
+def where(item):
+    """(item, the process that handled it). The first item takes the longest."""
+    time.sleep(0 if item else .3)
+    return item, os.getpid()
+
+
+class ParallelTest(unittest.TestCase):
+    def test_results_keep_the_order_of_the_input_in_other_processes(self):
+        self.assertEqual(list(in_order(where, range(4), jobs=1)), [(item, os.getpid()) for item in range(4)])
+        results = list(in_order(where, range(4), jobs=2))
+        self.assertEqual([item for item, _ in results], list(range(4)))
+        self.assertNotIn(os.getpid(), [process for _, process in results])
+
+    def test_the_publish_job_keeps_one_process(self):
+        for ignore_environment, processors, jobs in ((1, 4, 1), (0, 4, 4), (0, 64, 8), (0, None, 1)):
+            with self.subTest(ignore_environment=ignore_environment, processors=processors), \
+                    patch.object(sys, 'flags', SimpleNamespace(ignore_environment=ignore_environment)), \
+                    patch('os.cpu_count', return_value=processors):
+                self.assertEqual(default_jobs(), jobs)

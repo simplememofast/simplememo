@@ -2,13 +2,9 @@
 import contextlib
 import hashlib
 import io
-import os
-import sys
 import tempfile
-import time
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import patch
 
 import build_site_translations as build
@@ -100,20 +96,8 @@ def topic(source):
     return {**group, 'pages': {locale: file for locale, file in group['pages'].items() if locale in languages}}
 
 
-def where(item):
-    """(item, the process that handled it). The first item takes the longest."""
-    time.sleep(0 if item else .3)
-    return item, os.getpid()
-
-
 class BuildTests(unittest.TestCase):
     """The whole build: the number of processes changes nothing, and a preview is not a check."""
-
-    def test_results_keep_the_order_of_the_input_in_other_processes(self):
-        self.assertEqual(list(build.in_order(where, range(4), jobs=1)), [(item, os.getpid()) for item in range(4)])
-        results = list(build.in_order(where, range(4), jobs=2))
-        self.assertEqual([item for item, _ in results], list(range(4)))
-        self.assertNotIn(os.getpid(), [process for _, process in results])
 
     def test_more_processes_make_the_same_files_in_the_same_order(self):
         topics = [topic(source) for source in ('press/index.html', 'memo-inbox/guide.html', 'resources/obsidian-inbox/index.html')]
@@ -143,13 +127,6 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(build.translate_all(guide)[1], [])
         with tempfile.TemporaryDirectory() as empty, patch.object(build, 'CATALOGS', Path(empty)):
             self.assertRegex(build.translate_all(guide)[1][-1], r'^\d+ incomplete translations; no HTML written\.$')
-
-    def test_the_publish_job_keeps_one_process(self):
-        for ignore_environment, processors, jobs in ((1, 4, 1), (0, 4, 4), (0, 64, 8), (0, None, 1)):
-            with self.subTest(ignore_environment=ignore_environment, processors=processors), \
-                    patch.object(sys, 'flags', SimpleNamespace(ignore_environment=ignore_environment)), \
-                    patch('os.cpu_count', return_value=processors):
-                self.assertEqual(build.default_jobs(), jobs)
 
     def test_a_preview_writes_one_topic_and_never_looks_like_a_passed_check(self):
         topics = [{'source': file, 'sourceLocale': 'en', 'existing': {'en': file}, 'pages': {'en': file, 'es': 'es/' + file}}
