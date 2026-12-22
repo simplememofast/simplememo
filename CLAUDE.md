@@ -208,3 +208,8 @@ On a phone this removes 5–9 render-blocking requests (see the conversion PR fo
 - A class built at run time from a prefix (`'status--' + kind`) is kept when the
   prefix appears in the page or its scripts. Any other run-time name needs to be
   spelled out in the script or added to `DYNAMIC` in `scripts/site_build_lib/css_text.py`.
+- Right after the last inline block, these pages also carry the same chapter deferral
+  as first-paint routes (`critical_css.DEFER`: from the third `.lp-section` or
+  `.ce-chapter` on, `content-visibility:auto` until it nears the viewport). The
+  generator adds and removes it with the inline blocks; pages whose own head styles
+  set `content-visibility` are left to their own rule.

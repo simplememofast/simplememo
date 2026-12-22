@@ -168,11 +168,40 @@ def _render(name, digest, form, kept, root):
 
 
 def restore(source):
-    """Inline blocks back to their original link tags (exact bytes)."""
+    """Inline blocks back to their original link tags (exact bytes), without the deferral."""
     def back(match):
         form = dict((code, f) for f, code in FORMS)[match['form']]
         return form.format(href=match['href'])
+    if is_inlined(source):
+        source = _defer_any().sub('', source, count=1)
     return BLOCK.sub(back, source)
+
+
+def _defer_any():
+    from critical_css import DEFER_ANY  # critical_css imports this module
+    return DEFER_ANY
+
+
+def _with_defer(source):
+    """Inlined pages also skip rendering chapters below the first screen until they near the
+    viewport: critical_css.DEFER, the rule first-paint and search-profile routes already use.
+    With every rule in the head, the first layout otherwise lays out the whole article
+    (lab, CPU x4: 200-360 ms of one layout pass on long CJK pages). Lab (412x823, CPU x4,
+    150 ms, 200 kB/s, cold, interleaved): the 25 inlined pages over 1 s, 10 runs each,
+    LCP median 1022 -> 854 ms and loads over 1 s 58 % -> 23 %; 40 other inlined pages,
+    5 runs each, 750 -> 648 ms. Element positions, page heights and #fragment landing
+    were unchanged on 46 pages at 412 and 1440 px.
+    It goes right after the last inline block, so layers that append to the head
+    (install_path.py) keep their place. Pages that manage content-visibility in their own
+    head styles keep only their rule."""
+    from critical_css import DEFER
+    if not is_inlined(source) or DEFER in source:
+        return source
+    head, rest = source.split('</head>', 1)
+    if 'content-visibility' in BLOCK.sub('', head):
+        return source
+    end = list(BLOCK.finditer(head))[-1].end()
+    return head[:end] + DEFER + head[end:] + '</head>' + rest
 
 
 def is_inlined(source):
@@ -210,7 +239,7 @@ def inline(source, route, root=ROOT, previous=None, fresh=False):
                          if cuttable else ())
         form = next(code for code in 'abc' if match.group(code))
         source = source.replace(tag, _render(name, digest, form, kept, root), 1)
-    return source
+    return _with_defer(source)
 
 
 def inlined_on_disk(route, root=ROOT):
