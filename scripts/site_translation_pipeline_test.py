@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 import build_site_translations as build
+import site_translation_code as code
 import site_translation_dynamic as dynamic
 from site_translation_units import collect, collect_extra, prepare_source, examples_for, source_language
 from site_translation_validation import render, validate
@@ -23,6 +24,46 @@ def script_body(output):
 
 
 class TranslationPipelineTests(unittest.TestCase):
+    def test_samples_to_copy_are_given_in_the_language_of_the_page(self):
+        note = '# 会議\n\n- [ ] {{date}} の <要点>\n[[議事録]]'
+        entries = {code.key(note): {'source': note, 'text': '# 회의\n\n- [ ] {{date}} <요점>\n[[회의록]]'},
+                   code.key('日記/'): {'source': '日記/', 'text': '일기/'}}
+        page = ('<p>フォルダー<code>日記/</code>と<code>Inbox.md</code></p>'
+                '<pre class="a"><code># 会議\n\n- [ ] {{date}} の &lt;要点&gt;\n[[議事録]]</code></pre>'
+                '<pre><span>日記/</span> 日記/</pre>')
+        self.assertEqual(code.problems(entries), [])
+        self.assertEqual(code.localize(page, 'ko', entries),
+                         '<p>フォルダー<code>일기/</code>と<code>Inbox.md</code></p>'
+                         '<pre class="a"><code># 회의\n\n- [ ] {{date}} &lt;요점&gt;\n[[회의록]]</code></pre>'
+                         '<pre><span>日記/</span> 日記/</pre>')
+
+    def test_a_sample_translation_that_breaks_the_note_is_refused(self):
+        source = '# 会議\n- [ ] {{date}}\n[[議事録]]'
+        for text in ('회의\n- [ ] {{date}}\n[[회의록]]', '# 회의\n- {{date}}\n[[회의록]]',
+                     '# 회의\n- [ ] {{날짜}}\n[[회의록]]', '# 회의\n- [ ] {{date}}\n회의록', ' '):
+            with self.subTest(text=text):
+                self.assertTrue(code.problems({code.key(source): {'source': source, 'text': text}}))
+        self.assertTrue(code.problems({'0' * 20: {'source': source, 'text': source}}))
+
+    def test_only_the_japanese_part_of_an_address_or_a_date_may_change(self):
+        address, week = 'git clone https://github.com/ユーザー名/リポジトリ名.git', '# {{monday:M月D日}}の週'
+        for source, text, sound in (
+                (address, 'git clone https://github.com/사용자명/저장소명.git', True),
+                (address, 'git clone https://github.com/user-name/repository.git', True),
+                (address, 'git clone https://example.com/user-name/repository.git', False),
+                (address, 'git clone https://github.com/repository.git', False),
+                (address, 'git clone https://github.com/user-name/repository', False),
+                (week, '# Week of {{monday:MMMM D}}', True), (week, '# Week of {{sunday:MMMM D}}', False),
+                (week, '# Week of {{monday}}', False),
+                ('https://obsidian.md/日本語', 'https://obsidian.md/', False)):
+            with self.subTest(text=text):
+                self.assertEqual(not code.problems({code.key(source): {'source': source, 'text': text}}), sound)
+
+    def test_published_sample_translations_are_sound(self):
+        for path in sorted(code.TABLES.glob('*.json')):
+            with self.subTest(table=path.name):
+                self.assertEqual(code.problems(json.loads(path.read_text(encoding='utf-8'))), [])
+
     def test_mobile_example_retains_storefront_terms_and_desktop_jump(self):
         group, = [g for g in build.groups() if g['source'] == 'download/index.html']
         for language, route in group['pages'].items():
@@ -321,6 +362,25 @@ class TranslationPipelineTests(unittest.TestCase):
             ('https://obsidian.md/ja/help/ios#URI',
              {'en': 'https://obsidian.md/help/ios#URI', 'zh-Hans': 'https://obsidian.md/zh/help/ios#URI',
               'zh-Hant': 'https://obsidian.md/zh-TW/help/ios#URI', 'es': 'https://obsidian.md/es/help/ios#URI'}),
+            # A publisher that does not offer the language answers in English.
+            ('https://obsidian.md/ja/roadmap/',
+             {'ko': 'https://obsidian.md/ko/roadmap/', 'zh-Hant': 'https://obsidian.md/roadmap/',
+              'en': 'https://obsidian.md/roadmap/'}),
+            ('https://code.claude.com/docs/ja/memory#claude-md',
+             {'en': 'https://code.claude.com/docs/en/memory#claude-md',
+              'pt-BR': 'https://code.claude.com/docs/pt/memory#claude-md',
+              'ar': 'https://code.claude.com/docs/en/memory#claude-md'}),
+            ('https://help.dropbox.com/ja-jp/organize/conflicted-copy',
+             {'zh-Hans': 'https://help.dropbox.com/zh-cn/organize/conflicted-copy',
+              'tr': 'https://help.dropbox.com/organize/conflicted-copy'}),
+            ('https://notebook.google/intl/ja/plans',
+             {'en': 'https://notebook.google/intl/en/plans', 'es': 'https://notebook.google/intl/es-ES/plans'}),
+            ('https://help.line.me/line/smartphone?contentId=20010180&amp;lang=ja',
+             {'ko': 'https://help.line.me/line/smartphone?contentId=20010180&lang=ko',
+              'es': 'https://help.line.me/line/smartphone?contentId=20010180&lang=en'}),
+            ('https://help.line.me/line/smartphone?contentId=20027124&amp;lang=ja',
+             {'ko': 'https://help.line.me/line/smartphone?contentId=20027124&lang=en',
+              'zh-Hant': 'https://help.line.me/line/smartphone?contentId=20027124&lang=zh-Hant'}),
         ]
         for url, expected in cases:
             for locale, target in expected.items():
@@ -330,7 +390,8 @@ class TranslationPipelineTests(unittest.TestCase):
             self.assertEqual(mapped(url, 'ko', document=False), html.unescape(url))
         for url in ('https://support.apple.com/guide/iphone/iph1ac0b3a2/ios', 'https://support.apple.com/ja-jpx/1',
                     'https://support.google.com/mail/answer/7190?hl=en', 'https://example.com/ja-jp/1?hl=ja',
-                    'https://github.com/obsidianmd/obsidian-help/tree/master/ja'):
+                    'https://github.com/obsidianmd/obsidian-help/tree/master/ja', 'https://obsidian.md/japan/',
+                    'https://help.line.me/line/smartphone?contentId=20010180&lang=en'):
             self.assertEqual(mapped(url, 'ko'), url)
 
     def test_japanese_download_button_keeps_apple_campaign_and_product_page(self):

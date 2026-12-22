@@ -106,7 +106,7 @@
     {
       "@type": "ListItem",
       "position": 2,
-      "name": "Perbandingan aplikasi Memo",
+      "name": "Perbandingan aplikasi catatan",
       "item": "https://simplememofast.com/id/vs/"
     },
     {
@@ -563,7 +563,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       <!-- Hero -->
       <div class="lp-hero sd-hero"><div class="sd-hero-copy">
         <div class="lp-hero__label">
-          <span>Perbandingan aplikasi Memo</span>
+          <span>Perbandingan aplikasi catatan</span>
 
         </div>
         <h1 class="lp-hero__title"> <span>SimpleMemo vs Standard Notes: <br>Mana yang sebaiknya dipilih?</span> </h1>
@@ -590,16 +590,16 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03" data-ce-number="03"> <span>Tabel perbandingan: SimpleMemo vs Standard Notes</span> </h2></div><div class="ce-chapter__body">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabel yang dapat digulir secara horizontal">
           <table class="compare-table">
-            <thead><tr><th scope="col">Barang</th><th scope="col">SimpleMemo</th><th scope="col">Standard Notes</th></tr></thead>
+            <thead><tr><th scope="col">Aspek</th><th scope="col">SimpleMemo</th><th scope="col">Standard Notes</th></tr></thead>
             <tbody>
               <tr><th scope="row">Catat tujuan keluaran</th><td class="yes">Kotak Masuk Surat</td><td class="no">Standard Notes di dalam aplikasi</td></tr>
               <tr><th scope="row">Enkripsi</th><td class="yes">AES-GCM (Outbox di terminal)</td><td class="yes">XCha20-Poly1305（E2E）</td></tr>
-              <tr><th scope="row">Tidak diperlukan akun</th><td class="yes">Hanya email yang ada</td><td>Akun diperlukan untuk sinkronisasi (juga hanya dapat digunakan di terminal tanpa akun)</td></tr>
-              <tr><th scope="row">Kecepatan membuka aplikasi, diukur pada iPhone 16e saat aplikasi sudah dimuat</th><td class="yes">0.4 detik (dapat segera dimasukkan)</td><td>Daftar catatan tersedia</td></tr>
-              <tr><th scope="row">Dukungan offline</th><td class="yes">Outbox otomatis mengirim ulang</td><td class="yes">Pengeditan dan sinkronisasi offline saat terhubung</td></tr>
+              <tr><th scope="row">Tidak diperlukan akun</th><td class="yes">Cukup email yang sudah ada</td><td>Akun diperlukan untuk sinkronisasi (juga hanya dapat digunakan di terminal tanpa akun)</td></tr>
+              <tr><th scope="row">Kecepatan membuka aplikasi, diukur pada iPhone 16e saat aplikasi sudah dimuat</th><td class="yes">0.4 detik (langsung bisa mengetik)</td><td>Daftar catatan tersedia</td></tr>
+              <tr><th scope="row">Dukungan offline</th><td class="yes">Pengiriman ulang otomatis lewat Outbox</td><td class="yes">Pengeditan dan sinkronisasi offline saat terhubung</td></tr>
               <tr><th scope="row">Ketergantungan layanan</th><td>Pengembang relai transmisi (Relay API) dan operator pengiriman email</td><td class="no">Layanan Standard Notes</td></tr>
               <tr><th scope="row">Sumber terbuka</th><td class="no">pribadi</td><td class="yes">Tersedia (GitHub)</td></tr>
-              <tr><th scope="row">Tag dan organisasi</th><td>Tag ditambahkan otomatis oleh AI di perangkat (jika integrasi Obsidian sudah diatur dan opsinya diaktifkan; tanpa fitur penataan manual)</td><td class="yes">Ya</td></tr>
+              <tr><th scope="row">Tag dan organisasi</th><td>Tag ditambahkan otomatis oleh AI di perangkat (jika integrasi Obsidian sudah diatur dan opsinya diaktifkan; tanpa fitur penataan manual)</td><td class="yes">Ada</td></tr>
               <tr><th scope="row">Editor yang diperluas</th><td class="no">Tidak ada</td><td class="yes">Hanya paket bayar</td></tr>
               <tr><th scope="row">Fitur dari paket gratis</th><td class="yes">Draf gratis</td><td class="no">Hanya fungsi dasar</td></tr>
               <tr><th scope="row">Silang-platform</th><td class="yes">Semua perangkat melalui email</td><td class="yes">iOS/Android/Win/Mac/Linux</td></tr>
@@ -618,7 +618,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <li> <span class="diff-num">1</span> <strong>Perbedaan dalam model enkripsi</strong><br> Standard Notes menyimpan data di cloud dengan enkripsi ujung ke ujung dengan XChaCha20-Poly1305 (server tidak dapat membaca teks). SimpleMemo mengenkripsi riwayat transmisi dengan Outbox dan AES-GCM-256 offline di terminal, tetapi transmisi email bukan E2E karena itu adalah SMTP standar. Sebaliknya, itu dirancang (minimalisasi data) yang tidak menyimpan teks secara permanen di server. Perbedaan mendasar dalam desain adalah "mengenkripsi dan menyimpan di cloud" dan "jangan tinggalkan teks di server". </li>
           <li> <span class="diff-num">2</span> <strong>Penyimpanan server vs pengiriman email</strong>Catatan <br> Standard Notes disimpan di cloud terenkripsi dan hanya dapat dilihat dari dalam aplikasi. Memo SimpleMemo tiba di kotak masuk email Anda, sehingga Anda dapat melihatnya dari semua klien email seperti Gmail, Outlook, dan Apple Mail. Perbedaan antara ketergantungan aplikasi dan tujuan umum email. </li>
           <li> <span class="diff-num">3</span> <strong>Ekspansi editor vs input tunggal</strong><br> Standard Notes adalah paket berbayar yang menawarkan berbagai editor ekstensi seperti editor Markdown, spreadsheet, dan editor kode. SimpleMemo hanya memiliki satu bidang input teks biasa, dan dengan berani mempersempit fungsinya, ia mencapai kecepatan aktivasi 0.4 detik (iPhone 16e, pengukuran aktual awal hangat) dan transmisi satu ketukan. </li>
-          <li> <span class="diff-num">4</span> <strong>Perbandingan harga</strong><br> Paket gratis Standard Notes mencakup fitur dasar. Editor lanjutan memerlukan setidaknya Productivity ($90 per tahun) dan lampiran memerlukan Professional ($120 per tahun). Di Jepang, harga SimpleMemo adalah 500 yen per bulan atau 5,000 yen per tahun. Mulai versi 5.9.47, pengguna baru perlu berlangganan Premium untuk menyimpan atau mengirim. </li>
+          <li> <span class="diff-num">4</span> <strong>Perbandingan harga</strong><br> Paket gratis Standard Notes mencakup fitur dasar. Editor lanjutan memerlukan setidaknya Productivity ($90 per tahun) dan lampiran memerlukan Professional ($120 per tahun). Di Jepang, harga SimpleMemo adalah 500 yen per bulan atau 5.000 yen per tahun. Mulai versi 5.9.47, pengguna baru perlu berlangganan Premium untuk menyimpan atau mengirim. </li>
         </ul>
 
       </div></section>
@@ -628,7 +628,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-05" data-ce-number="05"> <span>Mana yang sebaiknya dipilih?</span> </h2></div><div class="ce-chapter__body">
         <div class="choose-grid">
           <div class="choose-card">
-            <div class="choose-card__title">Orientasi SimpleMemo</div>
+            <div class="choose-card__title">Kapan memilih SimpleMemo</div>
             <ul>
               <li>Saya ingin menangkap ide secara instan</li>
               <li>Saya ingin menggunakannya tanpa membuat akun</li>
@@ -639,7 +639,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
             </ul>
           </div>
           <div class="choose-card">
-            <div class="choose-card__title">Orientasi Standard Notes</div>
+            <div class="choose-card__title">Kapan memilih Standard Notes</div>
             <ul>
               <li>Diperlukan sinkronisasi cloud terenkripsi</li>
               <li>Saya ingin memiliki arsip buku catatan jangka panjang</li>
@@ -683,12 +683,12 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       <section class="lp-section ce-chapter sd-chapter">
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-07" data-ce-number="07"> <span>Halaman terkait</span> </h2></div><div class="ce-chapter__body">
         <div class="internal-links">
-          <a href="/id/vs/"> <span>Daftar Perbandingan Aplikasi Memo</span> </a>
+          <a href="/id/vs/"> <span>Semua perbandingan aplikasi catatan</span> </a>
           <a href="/id/vs/simplenote/"> <span>vs Simplenote</span> </a>
           <a href="/id/vs/obsidian/"> <span>vs Obsidian</span> </a>
           <a href="/id/vs/evernote/"> <span>vs Evernote</span> </a>
-          <a href="/id/captio-alternative/"> <span>Panduan Alternatif Captio</span> </a>
-          <a href="/id/note-to-email/"> <span>Apa itu memo untuk mengirim email kepada diri sendiri</span> </a>
+          <a href="/id/captio-alternative/"> <span>Panduan alternatif Captio</span> </a>
+          <a href="/id/note-to-email/"> <span>Apa itu catatan yang dikirim ke email sendiri</span> </a>
           <a href="/id/faq"> <span>Pertanyaan umum</span> </a>
         </div>
       </div></section>
@@ -718,7 +718,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
   <h3 style="font-size:1rem;margin-bottom:0.75rem">Referensi</h3>
   <ul style="font-size:.875rem;line-height:3.5;list-style:none;padding:0">
     <li><a href="https://standardnotes.com/" target="_blank" rel="noopener">Situs Resmi Standard Notes</a></li>
-    <li><a href="https://zapier.com/blog/best-note-taking-apps/" target="_blank" rel="noopener">Panduan Aplikasi Memo Terbaik Zapier</a></li>
+    <li><a href="https://zapier.com/blog/best-note-taking-apps/" target="_blank" rel="noopener">Panduan Zapier aplikasi catatan terbaik</a></li>
     <li><a href="https://apps.apple.com/us/app/standard-notes/id1285392450" target="_blank" rel="noopener">Standard Notes - App Store</a></li>
     <li>Perbandingan Aplikasi TrustRadius Memo</li>
   </ul>
@@ -737,7 +737,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <a href="/id/guides/" class="footer__link">Panduan</a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">Perbandingan dan perpindahan aplikasi</p>
+        <p class="footer__col-title">Perbandingan dan perpindahan</p>
         <a href="/id/captio-alternative/" class="footer__link"><span>Alternatif Captio</span> </a>
         <a href="/id/note-to-email/" class="footer__link">Catatan ke email</a>
         <a href="/id/vs/" class="footer__link">Bandingkan</a>

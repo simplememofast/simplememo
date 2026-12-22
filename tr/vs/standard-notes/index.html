@@ -106,7 +106,7 @@
     {
       "@type": "ListItem",
       "position": 2,
-      "name": "Memo uygulaması karşılaştırması",
+      "name": "Not uygulaması karşılaştırması",
       "item": "https://simplememofast.com/tr/vs/"
     },
     {
@@ -563,7 +563,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       <!-- Hero -->
       <div class="lp-hero sd-hero"><div class="sd-hero-copy">
         <div class="lp-hero__label">
-          <span>Memo uygulaması karşılaştırması</span>
+          <span>Not uygulaması karşılaştırması</span>
 
         </div>
         <h1 class="lp-hero__title"> <span>SimpleMemo vs Standard Notes<br>Hangisini seçmelisiniz?</span> </h1>
@@ -590,16 +590,16 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03" data-ce-number="03"> <span>Karşılaştırma tablosu: SimpleMemo vs Standard Notes</span> </h2></div><div class="ce-chapter__body">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Yatay olarak kaydırılabilen tablo">
           <table class="compare-table">
-            <thead><tr><th scope="col">Öğe</th><th scope="col">SimpleMemo</th><th scope="col">Standard Notes</th></tr></thead>
+            <thead><tr><th scope="col">Özellik</th><th scope="col">SimpleMemo</th><th scope="col">Standard Notes</th></tr></thead>
             <tbody>
               <tr><th scope="row">Memo çıktı hedefi</th><td class="yes">Posta gelen kutusu</td><td class="no">Standard Notes uygulama içi</td></tr>
               <tr><th scope="row">Şifreleme</th><td class="yes">AES-GCM (terminalde Outbox)</td><td class="yes">XChaCha20-Poly1305（E2E）</td></tr>
-              <tr><th scope="row">Hesap gerekli değil</th><td class="yes">Sadece mevcut e-postalar</td><td>Senkronizasyon için bir hesap gereklidir (ayrıca yalnızca hesapsız terminalde de kullanılabilir)</td></tr>
-              <tr><th scope="row">Açılış hızı (iPhone 16e üzerinde ölçülen sıcak başlatma)</th><td class="yes">0.4 saniye (hemen girilebilir)</td><td>Not listesi okunabilir</td></tr>
-              <tr><th scope="row">Çevrimdışı destek</th><td class="yes">Outbox Otomatik Yeniden Gönderme</td><td class="yes">Bağlandığında çevrimdışı düzenleme ve senkronizasyon</td></tr>
+              <tr><th scope="row">Hesap gerekli değil</th><td class="yes">Yalnızca mevcut e-postanız</td><td>Senkronizasyon için bir hesap gereklidir (ayrıca yalnızca hesapsız terminalde de kullanılabilir)</td></tr>
+              <tr><th scope="row">Açılış hızı (iPhone 16e üzerinde ölçülen sıcak başlatma)</th><td class="yes">0.4 saniye (hemen yazılabilir)</td><td>Not listesi okunabilir</td></tr>
+              <tr><th scope="row">Çevrimdışı destek</th><td class="yes">Outbox ile otomatik yeniden gönderim</td><td class="yes">Bağlandığında çevrimdışı düzenleme ve senkronizasyon</td></tr>
               <tr><th scope="row">Hizmet bağımlılığı</th><td>Geliştirici iletim rölesi (Röle API) ve e-posta dağıtım operatörü</td><td class="no">Standard Notes hizmeti</td></tr>
               <tr><th scope="row">Açık kaynak</th><td class="no">özel</td><td class="yes">Mevcut (GitHub)</td></tr>
-              <tr><th scope="row">Etiket ve organizasyon</th><td>Cihaz içi yapay zekâ etiketleri otomatik olarak ekler (Obsidian entegrasyonunda ayar açıldığında; elle düzenleme özelliği yok)</td><td class="yes">Evet</td></tr>
+              <tr><th scope="row">Etiket ve organizasyon</th><td>Cihaz içi yapay zekâ etiketleri otomatik olarak ekler (Obsidian entegrasyonunda ayar açıldığında; elle düzenleme özelliği yok)</td><td class="yes">Var</td></tr>
               <tr><th scope="row">Genişletilmiş düzenleyici</th><td class="no">Yok</td><td class="yes">Sadece ücretli plan</td></tr>
               <tr><th scope="row">Ücretsiz planın özellikleri</th><td class="yes">Ücretsiz taslaklar</td><td class="no">Sadece temel işlevler</td></tr>
               <tr><th scope="row">Çapraz platform</th><td class="yes">E-posta yoluyla tüm cihazlar</td><td class="yes">iOS/Android/Win/Mac/Linux</td></tr>
@@ -618,7 +618,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <li> <span class="diff-num">1</span> <strong>Şifreleme modellerinin farkı</strong><br> Standard Notes, XChaCha20-Poly1305 tarafından uçtan uca şifreleme ile verileri bulutta depolar (sunucu metni okuyamaz). SimpleMemo, iletim geçmişini terminaldeki çevrimdışı Outbox ve AES-GCM-256 ile şifreler, ancak standart SMTP olduğu için e-posta iletimi E2E değildir. Bunun yerine, metni sunucuda kalıcı olarak saklamayan tasarlanmıştır (veri küçültme). Temel tasarım farkı "şifreleme ve bulutta saklama" ve "metni sunucuda bırakma"dır. </li>
           <li> <span class="diff-num">2</span> <strong>Sunucu Depolama ve E-posta Gönderme</strong><br> Standard Notes notlar şifreli bulutta saklanır ve yalnızca uygulama içinden görüntülenebilir. SimpleMemo notları e-posta gelen kutunuza gelir, böylece bunları Gmail, Outlook ve Apple Mail gibi tüm e-posta istemcilerinden görüntüleyebilirsiniz. Uygulamaya bağlı ve e-posta genel amaçlı arasındaki fark. </li>
           <li> <span class="diff-num">3</span> <strong>Editor Extension vs Tek Giriş</strong><br> Standard Notes, Markdown editörleri, elektronik tablolar ve kod editörleri gibi çeşitli genişletilmiş düzenleyicileri kullanmanıza olanak tanıyan ücretli bir plandır. SimpleMemo'ün yalnızca tek bir düz metin giriş alanı vardır ve işlevi daraltmaya cesaret ederek, 0.4 saniye (iPhone 16e, sıcak başlatmanın gerçek ölçümü) ve tek dokunuşla iletim hızına ulaşır. </li>
-          <li> <span class="diff-num">4</span> <strong>Fiyat karşılaştırması</strong><br> Ücretsiz Standard Notes planı temel işlevleri içerir. Gelişmiş düzenleyiciler için en az Productivity (yıllık $90), dosya ekleri için Professional (yıllık $120) gerekir. Japonya’da SimpleMemo aylık 500 yen veya yıllık 5,000 yen tutar. 5.9.47 sürümünden itibaren yeni kullanıcıların kaydetmek veya göndermek için Premium aboneliği gerekir. </li>
+          <li> <span class="diff-num">4</span> <strong>Fiyat karşılaştırması</strong><br> Ücretsiz Standard Notes planı temel işlevleri içerir. Gelişmiş düzenleyiciler için en az Productivity (yıllık $90), dosya ekleri için Professional (yıllık $120) gerekir. Japonya’da SimpleMemo aylık 500 yen veya yıllık 5.000 yen tutar. 5.9.47 sürümünden itibaren yeni kullanıcıların kaydetmek veya göndermek için Premium aboneliği gerekir. </li>
         </ul>
 
       </div></section>
@@ -628,7 +628,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-05" data-ce-number="05"> <span>Hangisini seçmelisiniz?</span> </h2></div><div class="ce-chapter__body">
         <div class="choose-grid">
           <div class="choose-card">
-            <div class="choose-card__title">SimpleMemo yönlendirme</div>
+            <div class="choose-card__title">SimpleMemo kimler için?</div>
             <ul>
               <li>Fikirleri anında yakalamak istiyorum</li>
               <li>Hesap oluşturmadan kullanmak istiyorum</li>
@@ -639,7 +639,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
             </ul>
           </div>
           <div class="choose-card">
-            <div class="choose-card__title">Standard Notes yönlendirme</div>
+            <div class="choose-card__title">Standard Notes kimler için?</div>
             <ul>
               <li>Şifreli bulut senkronizasyonu gereklidir</li>
               <li>Uzun süreli bir defter arşivine sahip olmak istiyorum</li>
@@ -683,12 +683,12 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       <section class="lp-section ce-chapter sd-chapter">
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-07" data-ce-number="07"> <span>İlgili sayfalar</span> </h2></div><div class="ce-chapter__body">
         <div class="internal-links">
-          <a href="/tr/vs/"> <span>Memo Uygulaması Karşılaştırma Listesi</span> </a>
+          <a href="/tr/vs/"> <span>Tüm not uygulaması karşılaştırmaları</span> </a>
           <a href="/tr/vs/simplenote/"> <span>vs Simplenote</span> </a>
           <a href="/tr/vs/obsidian/"> <span>vs Obsidian</span> </a>
           <a href="/tr/vs/evernote/"> <span>vs Evernote</span> </a>
-          <a href="/tr/captio-alternative/"> <span>Captio Alternatif Kılavuz</span> </a>
-          <a href="/tr/note-to-email/"> <span>Kendinize e-posta göndermek için bir not nedir</span> </a>
+          <a href="/tr/captio-alternative/"> <span>Captio alternatifleri kılavuzu</span> </a>
+          <a href="/tr/note-to-email/"> <span>Kendinize e-postayla not göndermek nedir?</span> </a>
           <a href="/tr/faq"> <span>Sık sorulan sorular</span> </a>
         </div>
       </div></section>
@@ -718,7 +718,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
   <h3 style="font-size:1rem;margin-bottom:0.75rem">Kaynakça</h3>
   <ul style="font-size:.875rem;line-height:3.5;list-style:none;padding:0">
     <li><a href="https://standardnotes.com/" target="_blank" rel="noopener">Standard Notes Resmi Web Sitesi</a></li>
-    <li><a href="https://zapier.com/blog/best-note-taking-apps/" target="_blank" rel="noopener">Zapier En İyi Not Uygulaması Kılavuzu</a></li>
+    <li><a href="https://zapier.com/blog/best-note-taking-apps/" target="_blank" rel="noopener">Zapier en iyi not uygulamaları kılavuzu</a></li>
     <li><a href="https://apps.apple.com/us/app/standard-notes/id1285392450" target="_blank" rel="noopener">Standard Notes - App Store</a></li>
     <li>TrustRadius Not Uygulaması Karşılaştırması</li>
   </ul>
@@ -737,7 +737,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <a href="/tr/guides/" class="footer__link">Kılavuzlar</a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">Karşılaştırmalar ve geçiş</p>
+        <p class="footer__col-title">Karşılaştırma ve geçiş</p>
         <a href="/tr/captio-alternative/" class="footer__link"><span>Captio alternatifi</span> </a>
         <a href="/tr/note-to-email/" class="footer__link">E-postaya not gönderme</a>
         <a href="/tr/vs/" class="footer__link">Karşılaştır</a>

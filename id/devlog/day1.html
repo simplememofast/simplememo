@@ -736,10 +736,10 @@ func enqueue(message: OutboxMessage) throws {
 
 <pre tabindex="0"><code>// Cloudflare Worker - Rate Limit Configuration
 const RATE_LIMITS = {
-  devicePerMinute: 30,    // 1デバイスあたり1分30回
-  devicePerDay: 200,      // 1デバイスあたり1日200回
-  ipPerHour: 120,         // 1IPあたり1時間120回
-  globalPerDay: 300       // サービス全体で1日300回（調整可能）
+  devicePerMinute: 30,    // 30 kali per menit per perangkat
+  devicePerDay: 200,      // 200 kali per hari per perangkat
+  ipPerHour: 120,         // 120 kali per jam per IP
+  globalPerDay: 300       // 300 kali per hari untuk seluruh layanan (dapat diubah)
 };</code></pre>
 
             <p>Dengan menerapkan batas tarif pada lapisan 3 pada perangkat, IP, dan global, Anda dapat memblokir pelarian dan serangan botnet pada satu perangkat.</p>
@@ -799,10 +799,10 @@ private func createStarButton() -> UIButton {
             <p>Koreksinya sederhana dan jelas. Mengubah pencarian berbasis teks menjadi <strong>pembaruan status berbasis ID</strong>. Setiap pesan diberi UUID saat menyimpan Outbox, jadi gunakan ID ini untuk memperbarui status Riwayat.</p>
 
 <pre tabindex="0"><code>// HistoryManager.swift
-// Before: テキストベースの検索（バグの原因）
+// Before: Pencarian berbasis teks (penyebab bug)
 // func updateStatus(forText text: String, status: SendStatus)
 
-// After: IDベースのステータス更新
+// After: Pembaruan status berbasis ID
 func updateStatus(forMessageId id: UUID, status: SendStatus) {
     guard let index = entries.firstIndex(where: { $0.messageId == id }) else {
         return
@@ -836,10 +836,10 @@ func updateStatus(forMessageId id: UUID, status: SendStatus) {
             </ul>
 
 <pre tabindex="0"><code>// NetworkManager.swift
-// BAD: エラーの詳細をログに出力
+// BAD: Menulis detail error ke log
 // Logger.error("Send failed: \(error.localizedDescription)")
 
-// GOOD: エラーの型のみをログに出力
+// GOOD: Hanya menulis tipe error ke log
 Logger.error("Send failed: \(type(of: error))")</code></pre>
 
             <p>Ini mungkin terlihat paranoid. Namun, saya pikir tingkat paranoia ini diperlukan untuk mempercayai dan menggunakan aplikasi memo.</p>
@@ -934,7 +934,7 @@ func applyLanguageChange() {
           </a>
           <a href="/id/devlog/outbox-architecture" class="related-card">
             <div class="related-card__title">
-              <span>Arsitektur Outbox: Desain untuk mencegah tumpahan</span>
+              <span>Arsitektur Outbox: rancangan agar catatan tidak hilang</span>
 
             </div>
             <div class="related-card__desc">
@@ -944,7 +944,7 @@ func applyLanguageChange() {
           </a>
           <a href="/id/devlog/relay-api-design" class="related-card">
             <div class="related-card__title">
-              <span>Relay API: Membangun basis transmisi email dengan Pekerja Cloudflare</span>
+              <span>Relay API: membangun sistem pengiriman email dengan Cloudflare Workers</span>
 
             </div>
             <div class="related-card__desc">
@@ -1030,7 +1030,7 @@ func applyLanguageChange() {
         <a href="/id/templates/" class="footer__link"><span>Templat</span> </a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">Perbandingan dan perpindahan aplikasi</p>
+        <p class="footer__col-title">Perbandingan dan perpindahan</p>
         <a href="/id/captio/" class="footer__link"><span>Metode Captio</span> </a>
       </div>
       <div class="footer__col">

@@ -512,7 +512,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 </head>
 <body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
   <!-- Global Navigation -->
-  <nav class="global-nav" aria-label="الملاحة الرئيسية" data-site-header="">
+  <nav class="global-nav" aria-label="التنقل الرئيسي" data-site-header="">
     <div class="global-nav__inner">
       <a class="global-nav__logo site-brand" href="/ar/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>مع Obsidian</small><strong>Simple Memo</strong></span></a>
       <!-- site-chrome:quick --><div class="site-quick-links"><a href="/ar/guides/">أدلة الاستخدام</a><a href="/ar/use-cases/">حالات الاستخدام</a><a href="/ar/vs/">المقارنة</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks">
@@ -521,7 +521,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <li><a href="/ar/vs/">المقارنة</a></li>
         <li><a href="/ar/methods/"><span>الطريقة</span></a></li>
         <li><a href="/ar/blog/"><span>مدونة</span></a></li>
-        <li><a href="/ar/glossary/"><span> مسرد</span></a></li>
+        <li><a href="/ar/glossary/"><span>مسرد المصطلحات</span></a></li>
         <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
         <li><a href="/ar/about/">عن المطوّر</a></li>
         <li><a href="/ar/devlog/">سجل التطوير</a></li>
@@ -736,10 +736,10 @@ func enqueue(message: OutboxMessage) throws {
 
 <pre tabindex="0"><code>// Cloudflare Worker - Rate Limit Configuration
 const RATE_LIMITS = {
-  devicePerMinute: 30,    // 1デバイスあたり1分30回
-  devicePerDay: 200,      // 1デバイスあたり1日200回
-  ipPerHour: 120,         // 1IPあたり1時間120回
-  globalPerDay: 300       // サービス全体で1日300回（調整可能）
+  devicePerMinute: 30,    // 30 مرة في الدقيقة لكل جهاز
+  devicePerDay: 200,      // 200 مرة في اليوم لكل جهاز
+  ipPerHour: 120,         // 120 مرة في الساعة لكل عنوان IP
+  globalPerDay: 300       // 300 مرة في اليوم للخدمة كلها (قابلة للتعديل)
 };</code></pre>
 
             <p>من خلال تطبيق حد معدل في طبقة 3 حسب الجهاز وIP والعالمي، يمكنك حظر الهاربين وهجمات الروبوتات على جهاز واحد.</p>
@@ -799,10 +799,10 @@ private func createStarButton() -> UIButton {
             <p>كان التصحيح بسيطا وواضحا. تم تغيير البحث المستند إلى النص إلى <strong>تحديث الحالة المستند إلى الهوية</strong>. يتم تعيين UUID لكل رسالة عند حفظ Outbox، لذا استخدم هذا المعرف لتحديث حالة السجل.</p>
 
 <pre tabindex="0"><code>// HistoryManager.swift
-// Before: テキストベースの検索（バグの原因）
+// Before: البحث اعتمادًا على النص (سبب الخلل)
 // func updateStatus(forText text: String, status: SendStatus)
 
-// After: IDベースのステータス更新
+// After: تحديث الحالة اعتمادًا على المعرّف
 func updateStatus(forMessageId id: UUID, status: SendStatus) {
     guard let index = entries.firstIndex(where: { $0.messageId == id }) else {
         return
@@ -836,10 +836,10 @@ func updateStatus(forMessageId id: UUID, status: SendStatus) {
             </ul>
 
 <pre tabindex="0"><code>// NetworkManager.swift
-// BAD: エラーの詳細をログに出力
+// BAD: كتابة تفاصيل الخطأ في السجل
 // Logger.error("Send failed: \(error.localizedDescription)")
 
-// GOOD: エラーの型のみをログに出力
+// GOOD: كتابة نوع الخطأ فقط في السجل
 Logger.error("Send failed: \(type(of: error))")</code></pre>
 
             <p>قد يبدو بجنون العظمة. ومع ذلك، أعتقد أن هذه الدرجة من جنون العظمة ضرورية من أجل الثقة واستخدام تطبيق المذكرة.</p>
@@ -934,7 +934,7 @@ func applyLanguageChange() {
           </a>
           <a href="/ar/devlog/outbox-architecture" class="related-card">
             <div class="related-card__title">
-              <span>هندسة Outbox: تصميم لمنع الانسكاب</span>
+              <span>بنية Outbox: تصميم يمنع ضياع الملاحظات</span>
 
             </div>
             <div class="related-card__desc">
@@ -944,7 +944,7 @@ func applyLanguageChange() {
           </a>
           <a href="/ar/devlog/relay-api-design" class="related-card">
             <div class="related-card__title">
-              <span>Relay API: بناء منصة تسليم البريد الإلكتروني مع Cloudflare Workers</span>
+              <span>Relay API: بناء منظومة إرسال البريد باستخدام Cloudflare Workers</span>
 
             </div>
             <div class="related-card__desc">
@@ -1023,18 +1023,18 @@ func applyLanguageChange() {
     <div class="container">
       <nav class="footer__nav" aria-label="روابط التذييل">
       <div class="footer__col">
-        <p class="footer__col-title">المنتجات</p>
+        <p class="footer__col-title">المنتج</p>
         <a href="/ar/download/" class="footer__link">تنزيل</a>
         <a href="/ar/" class="footer__link">الرئيسية</a>
         <a href="/ar/how-to/" class="footer__link"><span>كيفية الاستخدام</span> </a>
         <a href="/ar/templates/" class="footer__link"><span>القوالب</span> </a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">المقارنة والنقل</p>
-        <a href="/ar/captio/" class="footer__link"><span>نوع Captio</span> </a>
+        <p class="footer__col-title">المقارنة والانتقال</p>
+        <a href="/ar/captio/" class="footer__link"><span>طريقة Captio</span> </a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">القراءة</p>
+        <p class="footer__col-title">مقالات</p>
         <a href="/ar/devlog/" class="footer__link">سجل التطوير</a>
       </div>
       <div class="footer__col">

@@ -268,7 +268,7 @@
       "name": "Por favor, me diga a diferença entre os planos.",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "FunçãoPlano gratuito anteriorPrêmio Limite de envios por 1 dia3Ilimitado Transmissão offline (Outbox)○○ Criptografia AES-GCM○○ Suporte de idioma 10○○ Histórico e retransmissão○○ Salvar apenas para Obsidian (não envie e-mails)Se ativada na configuração inicial○ Salvar apenas para Notion (não envie e-mails)－○"
+        "text": "RecursoPlano gratuito anteriorPremium Limite de envios por 1 dia3Ilimitado Transmissão offline (Outbox)○○ Criptografia AES-GCM○○ Suporte de idioma 10○○ Histórico e retransmissão○○ Salvar apenas para Obsidian (não envie e-mails)Se ativada na configuração inicial○ Salvar apenas para Notion (não envie e-mails)－○"
       }
     },
     {
@@ -276,7 +276,7 @@
       "name": "Quanto custa o plano premium?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No Japão, o preço com impostos é de 500 ienes por mês ou 5,000 ienes por ano. O plano anual economiza 1,000 ienes em comparação com 12 pagamentos mensais.Se você atender aos requisitos, poderá testar grátis os primeiros 7 dias do plano mensal ou anual. O teste pode ser usado apenas 1 vez entre os dois planos. Caso contrário, a cobrança começa no momento da assinatura.Após o teste, o plano escolhido é renovado automaticamente. O plano anual é cobrado à vista. Para evitar a renovação, cancele pelo menos 24 horas antes do fim do período."
+        "text": "No Japão, o preço com impostos é de 500 ienes por mês ou 5.000 ienes por ano. O plano anual economiza 1.000 ienes em comparação com 12 pagamentos mensais.Se você atender aos requisitos, poderá testar grátis os primeiros 7 dias do plano mensal ou anual. O teste pode ser usado apenas 1 vez entre os dois planos. Caso contrário, a cobrança começa no momento da assinatura.Após o teste, o plano escolhido é renovado automaticamente. O plano anual é cobrado à vista. Para evitar a renovação, cancele pelo menos 24 horas antes do fim do período."
       }
     },
     {
@@ -444,7 +444,7 @@
       "name": "A comunicação é criptografada?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Sim. Toda a comunicação entre o aplicativo e o Relay API (Cloudflare Workers) é criptografada com HTTPS (TLS). Além disso: Assinatura HMAC: Todas as solicitações são assinadas com HMAC-SHA256 e a detecção de adulteração é realizada Autenticação de chave API estática: Uma chave API dedicada é necessária para acessar o servidor URLSession efêmera: Como a URLSession é uma configuração efêmera (tempora), nenhum cache de comunicação, cookie ou cache URL é armazenado Idempotency-Key: Cada memorando recebe um ID de mensagem exclusivo e o mesmo ID é usado ao reenviar. 24 O mesmo memorando não será enviado sobrepondo durante o tempo (para evitar duplicação no lado do serviço de entrega de e-mail)"
+        "text": "Sim. Toda a comunicação entre o aplicativo e o Relay API (Cloudflare Workers) é criptografada com HTTPS (TLS). Além disso: Assinatura HMAC: Todas as solicitações são assinadas com HMAC-SHA256 e a detecção de adulteração é realizada Autenticação de chave API estática: Uma chave API dedicada é necessária para acessar o servidor URLSession efêmera: como a URLSession usa uma configuração efêmera (temporária), nenhum cache de comunicação, cookie ou cache de URL é armazenado Idempotency-Key: Cada memorando recebe um ID de mensagem exclusivo e o mesmo ID é usado ao reenviar. 24 O mesmo memorando não será enviado sobrepondo durante o tempo (para evitar duplicação no lado do serviço de entrega de e-mail)"
       }
     },
     {
@@ -580,7 +580,7 @@
       "name": "Você pode enviar a imagem?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Não. O Simple Memo é especializado na transmissão de alta velocidade de memorandos de texto e não suporta anexo de imagem. Se você quiser salvar fotos, use o aplicativo genuíno Apple \"Fotos\" ou o aplicativo \"Notas\". Simple Memo é uma ferramenta dedicada para \"enver mensagens de texto com o que vem à mente imediatamente\"."
+        "text": "Não. O Simple Memo é especializado no envio rápido de notas de texto e não permite anexar imagens. Para salvar fotos, use os apps \"Fotos\" ou \"Notas\" da própria Apple. O Simple Memo é uma ferramenta dedicada a \"registrar em texto, na hora, o que vier à mente\"."
       }
     },
     {
@@ -665,7 +665,7 @@
     },
     {
       "@type": "Question",
-      "name": "\"Limite de rear\" é exibido.",
+      "name": "Aparece a mensagem \"Limite de envio ativo\".",
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "É exibido quando você envia muitas notas em pouco tempo. Para evitar o uso não autorizado, o servidor de envio tem um limite superior no número de transmissões por 1 por hora a partir do mesmo endereço IP (o limite superior é diferente do plano gratuito 3 mensagens por dia, e é o mesmo em Premium). Se você atingiu o limite superior, aguarde um pouco e tente novamente. As mensagens armazenadas no Outbox serão automaticamente reenviadas após o levantamento da restrição, quando a linha for retornada, quando o aplicativo for aberto ou após o processamento em segundo plano (há um limite para o número de reenvios automáticos). Como o quadro de endereço IP pode ser compartilhado em terminais que usam o mesmo Wi-Fi, etc., ele pode atingir o limite superior, mesmo que sua própria transmissão seja menor."
@@ -1093,7 +1093,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
                   <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal">
                     <table class="faq-table">
                     <thead>
-                      <tr><th scope="col">Função</th><th scope="col">Plano gratuito anterior</th><th scope="col">Prêmio</th></tr>
+                      <tr><th scope="col">Recurso</th><th scope="col">Plano gratuito anterior</th><th scope="col">Premium</th></tr>
                     </thead>
                     <tbody>
                       <tr><th scope="row">Limite de envios por 1 dia</th><td>3</td><td>Ilimitado</td></tr>
@@ -1114,7 +1114,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
               <details class="faq-details">
                 <summary class="faq-summary">Quanto custa o plano premium?</summary>
                 <div class="faq-answer">
-                  <p>No Japão, o preço com impostos é de 500 ienes por mês ou 5,000 ienes por ano. O plano anual economiza 1,000 ienes em comparação com 12 pagamentos mensais.</p><p>Se você atender aos requisitos, poderá testar grátis os primeiros 7 dias do plano mensal ou anual. O teste pode ser usado apenas 1 vez entre os dois planos. Caso contrário, a cobrança começa no momento da assinatura.</p><p>Após o teste, o plano escolhido é renovado automaticamente. O plano anual é cobrado à vista. Para evitar a renovação, cancele pelo menos 24 horas antes do fim do período.</p>
+                  <p>No Japão, o preço com impostos é de 500 ienes por mês ou 5.000 ienes por ano. O plano anual economiza 1.000 ienes em comparação com 12 pagamentos mensais.</p><p>Se você atender aos requisitos, poderá testar grátis os primeiros 7 dias do plano mensal ou anual. O teste pode ser usado apenas 1 vez entre os dois planos. Caso contrário, a cobrança começa no momento da assinatura.</p><p>Após o teste, o plano escolhido é renovado automaticamente. O plano anual é cobrado à vista. Para evitar a renovação, cancele pelo menos 24 horas antes do fim do período.</p>
                 </div>
               </details>
             </div>
@@ -1365,7 +1365,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
                   <ul>
                     <li><strong>Assinatura HMAC</strong>: Todas as solicitações são assinadas com HMAC-SHA256 e a detecção de adulteração é realizada</li>
                     <li><strong>Autenticação de chave API estática</strong>: Uma chave API dedicada é necessária para acessar o servidor</li>
-                    <li><strong>URLSession efêmera</strong>: Como a URLSession é uma configuração efêmera (tempora), nenhum cache de comunicação, cookie ou cache URL é armazenado</li>
+                    <li><strong>URLSession efêmera</strong>: como a URLSession usa uma configuração efêmera (temporária), nenhum cache de comunicação, cookie ou cache de URL é armazenado</li>
                     <li><strong>Idempotency-Key</strong>: Cada memorando recebe um ID de mensagem exclusivo e o mesmo ID é usado ao reenviar. 24 O mesmo memorando não será enviado sobrepondo durante o tempo (para evitar duplicação no lado do serviço de entrega de e-mail)</li>
                   </ul>
                 </div>
@@ -1607,7 +1607,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
               <details class="faq-details">
                 <summary class="faq-summary">Você pode enviar a imagem?</summary>
                 <div class="faq-answer">
-                  <p>Não. O Simple Memo é especializado na transmissão de alta velocidade de memorandos de texto e não suporta anexo de imagem. Se você quiser salvar fotos, use o aplicativo genuíno Apple "Fotos" ou o aplicativo "Notas". Simple Memo é uma ferramenta dedicada para "enver mensagens de texto com o que vem à mente imediatamente".</p>
+                  <p>Não. O Simple Memo é especializado no envio rápido de notas de texto e não permite anexar imagens. Para salvar fotos, use os apps "Fotos" ou "Notas" da própria Apple. O Simple Memo é uma ferramenta dedicada a "registrar em texto, na hora, o que vier à mente".</p>
                 </div>
               </details>
             </div>
@@ -1728,7 +1728,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
             <div class="faq-item">
               <details class="faq-details">
-                <summary class="faq-summary">"Limite de rear" é exibido.</summary>
+                <summary class="faq-summary">Aparece a mensagem "Limite de envio ativo".</summary>
                 <div class="faq-answer">
                   <p>É exibido quando você envia muitas notas em pouco tempo. Para evitar o uso não autorizado, o servidor de envio tem um limite superior no número de transmissões por 1 por hora a partir do mesmo endereço IP (o limite superior é diferente do plano gratuito 3 mensagens por dia, e é o mesmo em Premium).</p>
                   <p>Se você atingiu o limite superior, aguarde um pouco e tente novamente. As mensagens armazenadas no Outbox serão automaticamente reenviadas após o levantamento da restrição, quando a linha for retornada, quando o aplicativo for aberto ou após o processamento em segundo plano (há um limite para o número de reenvios automáticos). Como o quadro de endereço IP pode ser compartilhado em terminais que usam o mesmo Wi-Fi, etc., ele pode atingir o limite superior, mesmo que sua própria transmissão seja menor.</p>

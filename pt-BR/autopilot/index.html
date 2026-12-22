@@ -563,7 +563,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <thead><tr><th>Caminho</th><th>Alvo</th><th>A IA pode ser colocada em produção imediatamente</th></tr></thead>
           <tbody>
             <tr><td><b>Pista A</b></td><td>Site, Artigo, Configurações do Servidor, Sinalizador de Recurso</td><td>Pode ser emitido (apenas aqueles que passaram na verificação de CI)</td></tr>
-            <tr><td><b>Pistro B</b></td><td>corpo do aplicativo iOS</td><td>A distribuição interna do TestFlight foi executada pela IA. O envio de revisão do 5.8.46 é realizado pela AI após a aprovação individual do proprietário. A máquina real é confirmada por uma pessoa, e a passagem do portão de envio autônomo não foi confirmada. Configurações de publicação automática após aprovação</td></tr>
+            <tr><td><b>Trilha B</b></td><td>corpo do aplicativo iOS</td><td>A distribuição interna do TestFlight foi executada pela IA. O envio de revisão do 5.8.46 é realizado pela AI após a aprovação individual do proprietário. A máquina real é confirmada por uma pessoa, e a passagem do portão de envio autônomo não foi confirmada. Configurações de publicação automática após aprovação</td></tr>
           </tbody>
         </table>
         </div>
@@ -589,7 +589,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         </table>
         </div>
         </div>
-        <p class="ap-note"> O "retrair" e "extand" da mesma função são divididos em áreas diferentes. Isso porque, mesmo que você o espalhe e depois o coloque de volta, não será a pessoa que o viu que não o viu. <b>No entanto, ainda não há promoções 1 executadas através deste portão. </b> A bandeira que está sendo liberada no palco é 1 (tf04_progress), e o guarda está fazendo um julgamento por hora, mas não atinge o número de pessoas necessárias para o julgamento (cada grupo 30) e permanece em espera (medição real de 2026-08-27 executar 33076125334). <b> A linha de "expandir" foi reescrita de "aprovação humana" para 2026-09-02.  </b>A promoção automática é habilitada pelo proprietário no 2026-08-28 (<code>auto_promote.enabled</code>) do <code>rollout-promotion.json</code>, e na tabela de autoridade <b>, até a exposição 50% é uma execução de IA com um portão de máquina. </b>Apenas a página foi escrita da maneira antiga, e foi lida como se houvesse mais mão de obra do que a situação real. <b>A subnotificação também é uma discrepância</b> —— Quando você abre a tabela de autoridade ao lado dela, o formulário que diz algo diferente é o mesmo, então eu o corrigi. </p>
+        <p class="ap-note"> "Recolher" e "expandir" o mesmo recurso ficam em domínios separados. Isso porque, se algo for expandido e depois revertido, quem já viu não passa a não ter visto. <b>No entanto, ainda houve 1 promoções executadas através deste portão.</b> Há 1 flag em lançamento gradual (tf04_progress), e o guard emite uma decisão a cada hora, mas ela continua em hold porque não atinge a amostra necessária para decidir (30 em cada grupo) (medição real de 2026-08-27, run 33076125334). <b>A linha "expandir" foi reescrita em 2026-09-02; antes dizia "aprovação humana".</b> A promoção automática foi ativada pelo proprietário em 2026-08-28 (<code>auto_promote.enabled</code> em <code>rollout-promotion.json</code>), e, <b>na tabela de permissões, até 50% de exposição é execução por IA com portão automático.</b> Só a página continuava com o texto antigo, dando a entender que havia mais trabalho humano do que na realidade. <b>Declarar menos do que o real também é uma divergência</b> —— ao abrir a tabela de permissões ao lado, está escrita outra coisa; a forma do problema é a mesma, por isso corrigimos. </p>
       </section>
 
       <!-- 3. 実測 -->
@@ -618,7 +618,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         </div>
         <p class="ap-note"> Todos os 19 enviados são escritos por IA. A intervenção real é um ponto de "reparo básico" 14.3%, e também foi a IA que escreveu o reparo. O que os humanos fizeram foi perceber que estava quebrado e dizer para consertá-lo. </p>
         <p class="ap-note"> <b>Por caminho de execução: principal 5/12; secundário, de substituição, 14/16.</b> O principal é um fluxo agendado que entregou pela primeira vez no dia 23 do mês 8. Depois disso, houve execuções sem artefatos e falhas por limite semanal de uso. O secundário também falhou 2 vezes. <b>Sem a redundância, teríamos parado em vários dias.</b> Houve 2 dias sem execução: dias 16 e 17 do mês 8. <b>Continuidade de operação conta dias consecutivos com registros de resultados.</b> Inclui falhas e execuções puladas por uma decisão prévia. Dias no_run ou sem registro interrompem a sequência; a existência de entregas é contada separadamente como continuidade de entregas. <!-- run-streaks:start -->Por essa definição, a sequência atual é de <b>9</b> dias. A maior também é de <b>106</b> dias, de 18/8/2026 a 1/12/2026. “Atual” se refere à última data do registro, 11/12/2026. Uma falha que gera uma linha também conta como dia com registro e não interrompe a sequência operacional. <b>A sequência atual de entregas é de 0 dias</b>; <b>a maior foi de 8 dias</b>, de 1/9/2026 a 8/9/2026. <!-- run-streaks:end -->O registro de recuperação de 1/10 é manutenção solicitada pelo proprietário. Preservamos os resultados sem artefatos de 20/9 e 1/10, verificamos a correção existente da causa e vinculamos o registro do reparo. Isso não conta como publicação bem-sucedida de uma execução periódica nem como entrega sem intervenção. Os registros de recuperação dos dias 16 e 17 do mês 9 também são manutenção solicitada pelo proprietário, não execução periódica, entrega sem intervenção ou publicação de artigo. Em 17/9, 1 correções de navegação interna foram verificadas; o teste do pôster e sua reversão formaram 1 ciclo que não atingiu o critério de velocidade. Os resultados de tarefas não obtidos continuam desconhecidos, e a lentidão intermitente de renderização continua sem solução. Em 9/9, houve apenas um registro de prevenção de execução duplicada na avaliação prévia; não houve implementação nem entrega. Esse dia também entra na sequência operacional acima. Em 10/9, registramos 1 execução interrompida após reservar o trabalho por falta de ambiente de validação e 1 execução encerrada para evitar duplicidade. Nenhuma conta como entrega. Nos dias 30 e 31 do mês 8, os caminhos principal e secundário atingiram o mesmo limite semanal e nenhum conseguiu entregar. </p>
-        <p class="ap-note"> O código tem uma métrica separada. Em 3 repositórios, considerando todas as branches e excluindo merges, no período de 2026-08-11 a 08-21, <b>a autoria de IA corresponde a 99.5% dos commits, ou 193 de 194, e 94.2% das linhas alteradas, ou 46,159 de 48,976</b>. A <b>apuração é de 2026-08-22</b>. O próprio dia da medição ficou fora da janela porque sua inclusão aumentaria a taxa: incluir 22/8 a mudaria de 94.2% para 96.6%. <b>As contagens absolutas não coincidem quando recalculadas depois.</b> Como são consideradas todas as branches, aquelas removidas após squash já não podem ser contadas. Recontar a mesma janela em 2026-08-26 mudou o total de <b>194 para 164 commits</b>, uma redução de 30. <b>As taxas permanecem estáveis</b>: 99.5% para 99.4%, com a taxa de linhas em 94.2%. Ao citar os números absolutos, inclua a data da apuração. </p>
+        <p class="ap-note"> O código tem uma métrica separada. Em 3 repositórios, considerando todas as branches e excluindo merges, no período de 2026-08-11 a 08-21, <b>a autoria de IA corresponde a 99.5% dos commits, ou 193 de 194, e 94.2% das linhas alteradas, ou 46.159 de 48.976</b>. A <b>apuração é de 2026-08-22</b>. O próprio dia da medição ficou fora da janela porque sua inclusão aumentaria a taxa: incluir 22/8 a mudaria de 94.2% para 96.6%. <b>As contagens absolutas não coincidem quando recalculadas depois.</b> Como são consideradas todas as branches, aquelas removidas após squash já não podem ser contadas. Recontar a mesma janela em 2026-08-26 mudou o total de <b>194 para 164 commits</b>, uma redução de 30. <b>As taxas permanecem estáveis</b>: 99.5% para 99.4%, com a taxa de linhas em 94.2%. Ao citar os números absolutos, inclua a data da apuração. </p>
       </section>
 
       <!-- 4. 領域別 -->
@@ -711,7 +711,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <div class="ap-tablewrap">
         <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal">
           <table class="ap-table">
-          <thead><tr><th>camada</th><th class="num">Número de casos</th><th>Mentido</th><th>O exemplo mais próximo</th></tr></thead>
+          <thead><tr><th>camada</th><th class="num">Número de casos</th><th>Significado</th><th>O exemplo mais próximo</th></tr></thead>
           <tbody>
             <tr data-stage="eligibility"><td>Elegibilidade (interrompida antes de iniciar a tarefa)</td><td class="num"><b>101</b></td><td>A avaliação prévia foi feita, mas a tarefa não foi iniciada</td><td>Eu dormi tranquilamente em um dia sem uma chave privada (8 vezes) / <b> Não há registro de julgamento estruturado (6 vezes)</b></td></tr>
             <tr data-stage="execution"><td>Execução (iniciada, mas com falha)</td><td class="num"><b>21</b></td><td>A implementação começou, mas falhou antes de ser concluída</td><td>Rejeição de autorização, falha de autenticação, tempo limite</td></tr>
@@ -743,7 +743,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
       <!-- 7. 実行ログ -->
       <section class="ap-sec">
-        <h2 id="reading-08">7 Exect do log de execução - Deixe os tempos que não funcionaram no mesmo formato</h2>
+        <h2 id="reading-08">7. Trecho do log de execução — as execuções que não deram certo ficam registradas no mesmo formato</h2>
         <p class="ap-note"> O livro-razão é a linha 1 de execução 1. Escreva os horários enviados e os horários que falharam na mesma coluna. O seguinte é um trecho da coisa real. </p>
         <pre class="ap-log" tabindex="0">run_id      : ap-20260823-actions
 date_jst    : 2026-08-23
@@ -803,10 +803,10 @@ note        : 台帳に記録が無かった。成果物ゼロで落ちた回は
           <thead><tr><th class="num">Pontuação</th><th class="num">PV</th><th class="num">Reimpresso</th><th>Assunto</th></tr></thead>
           <tbody>
             <tr><td class="num">21</td><td class="num">469</td><td class="num">22</td><td>Adição automática de tags AI</td></tr>
-            <tr><td class="num">40</td><td class="num">1,347</td><td class="num">28</td><td>Basta falar com AirPods para Obsidian (compatível com Siri)</td></tr>
+            <tr><td class="num">40</td><td class="num">1.347</td><td class="num">28</td><td>Basta falar com AirPods para Obsidian (compatível com Siri)</td></tr>
             <tr><td class="num">46</td><td class="num">217</td><td class="num">0</td><td>Primeiro lançamento</td></tr>
-            <tr><td class="num">65</td><td class="num">10,434</td><td class="num">28</td><td>Para Obsidian apenas falando - Apple Watch primeiro suporte</td></tr>
-            <tr><td class="num">71</td><td class="num">12,188</td><td class="num">34</td><td>A nova função "Cooperação Obsidian" já está disponível</td></tr>
+            <tr><td class="num">65</td><td class="num">10.434</td><td class="num">28</td><td>Para Obsidian apenas falando - Apple Watch primeiro suporte</td></tr>
+            <tr><td class="num">71</td><td class="num">12.188</td><td class="num">34</td><td>A nova função "Cooperação Obsidian" já está disponível</td></tr>
           </tbody>
         </table>
         </div>
@@ -820,7 +820,7 @@ note        : 台帳に記録が無かった。成果物ゼロで落ちた回は
         <p class="ap-note">Esta é a fonte dos números nesta página. <b> Você pode vê-lo como está, incluindo se foi atualizado ou não. </b></p>
         <div class="ap-links">
           <a href="/data/autopilot-runs.json"><b>Driver ledger</b><span>1 executa a linha 1. Início, resultado, PR, intervenção, custo, problemas não resolvidos</span></a>
-          <a href="/data/app-releases.json"><b>Rótro do corpo do aplicativo (Pista B)</b><span>1 versão 1 linha. Tag, compilação, registro da confirmação real da máquina, status do App Store, intervalo de observação pública, diferença de código</span></a>
+          <a href="/data/app-releases.json"><b>Registro do próprio app (Trilha B)</b><span>1 versão, 1 linha. Tags, builds, registro de testes em aparelho real, status no App Store, janela de observação da publicação e diferenças de código</span></a>
           <a href="/data/autopilot-status.json"><b>Status da operação</b><span>O que está se movendo agora e o que está parado</span></a>
           <a href="/data/autopilot-cost.json"><b>Custo real de IA</b><span>Limite superior mensal e quadro para cada tipo. <b>O limite superior é provisório</b></span></a>
           <a href="/data/automation-coverage.json"><b>Inventário de automação</b><span>As tarefas 203 e áreas 13 são classificadas por 1 por quem as executa</span></a>

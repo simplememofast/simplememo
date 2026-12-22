@@ -71,6 +71,8 @@ const ASSETS = [
   // 2026-11-10 監査: 同じく immutable で配っているのに照合していなかった3本。
   // 現在の ?v= は中身と一致しているので、次に中身を変えたときに効く。
   'js/aes-gcm-demo.js',
+  'js/char-counter.js',
+  'js/copy-code.js',
   'js/obsidian-uri-generator.js',
   'assets/css/obsidian-uri-generator.css',
   'assets/css/style.min.css',

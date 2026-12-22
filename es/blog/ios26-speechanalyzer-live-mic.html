@@ -95,7 +95,7 @@
     },
     {
       "@type": "Thing",
-      "name": "Transcribidor de voz"
+      "name": "SpeechTranscriber"
     },
     {
       "@type": "Thing",
@@ -146,7 +146,7 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "¿SoceAnalyzer funciona sin conexión?",
+      "name": "¿SpeechAnalyzer funciona sin conexión?",
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "SpeechTranscriber procesa el audio en el dispositivo, pero su modelo requerido debe estar disponible. Los activos ya pueden estar presentes antes del primer lanzamiento de su aplicación. Compruébelos y prepárelos antes de una sesión fuera de línea; no asuma que cada primer lanzamiento debe descargarse o que un modelo previamente instalado siempre permanecerá disponible."
@@ -576,7 +576,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
 </head>
 <body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
-<nav class="global-nav" aria-label="Naugación principal" data-site-header="">
+<nav class="global-nav" aria-label="Navegación principal" data-site-header="">
     <div class="global-nav__inner">
       <a class="global-nav__logo site-brand" href="/es/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>para Obsidian</small><strong>Simple Memo</strong></span></a>
       <!-- site-chrome:quick --><div class="site-quick-links"><a href="/es/guides/">Guías</a><a href="/es/use-cases/">Casos de uso</a><a href="/es/vs/">Comparar</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks">
@@ -691,7 +691,7 @@ try await analyzer.setContext(context)</code></pre>
 <tr><th scope="row">Los búferes llegan, no hay texto</th><td>Formato compatible, salida de convertidor distinta de cero, entradas de salida y tarea de resultados activos</td><td>Recuentos de marcos de entrada/salida y el primer error real de la canalización</td></tr>
 <tr><th scope="row">Las palabras se repiten</th><td>Si las revisiones volátiles se están agregando en lugar de reemplazarlas</td><td>Resulta los rangos de audio y las banderas finales/volátiles</td></tr>
 <tr><th scope="row">Las últimas palabras desaparecen</th><td>Finalización de la entrada y vida útil del consumidor durante la finalización</td><td>Hora de la última entrada, finalización de la finalización y recibo del resultado final</td></tr>
-<tr><th scope="row">Falla el inicio sin conexión</th><td>Prequerido listo para el modelo en ese dispositivo y configuración regional</td><td>Estado del activo antes de desconectarse y el error de configuración que apareció</td></tr>
+<tr><th scope="row">Falla el inicio sin conexión</th><td>Que el modelo necesario esté listo en ese dispositivo y configuración regional</td><td>Estado del activo antes de desconectarse y el error de configuración que apareció</td></tr>
 </tbody></table></div>
 <p>Para los diagnósticos, comience con los tiempos de etapa, el recuento de fotogramas, la configuración regional y la información de errores. Las grabaciones sin procesar y el texto reconocido no son necesarios para cada entrada de registro. Si un usuario comparte una reproducción, pida una frase de prueba corta y no sensible y la configuración relevante en lugar de una conversación privada.</p></div></section>
 <section id="speech-validation" class="ce-chapter sd-chapter"><div class="ce-chapter__head"><h2 id="reading-07" data-ce-number="07">Qué se comprobó y qué medir en un dispositivo</h2></div><div class="ce-chapter__body">
@@ -700,7 +700,7 @@ try await analyzer.setContext(context)</code></pre>
 <p>Para su propia aplicación, dispositivo de grabación, sistema operativo, configuración regional, ruta de audio, preparación del modelo y los límites de tiempo exactos. Mida el primer texto volátil, el primer texto final y la finalización de la parada normal por separado. Compare una sesión con activos listos con una sesión que requiere preparación. Repita una frase no sensible fija e inspeccione las palabras finales que faltan o duplicadas, así como la velocidad. No infiera el comportamiento de la Neural Engine o un límite de hardware a partir de un resultado de tiempo.</p>
 <p>En Apple Watch, use un flujo de entrada de texto del sistema separado si se ajusta a su aplicación. <a href="https://developer.apple.com/documentation/swiftui/textfieldlink" rel="noopener"><code>TextFieldLink</code></a> abre la interfaz del sistema; no establece que el dictado ya se esté grabando. SpeechAnalyzer no está disponible en watchOS, y el paquete iOS no es una implementación de micrófono de reloj.</p></div></section>
 <section id="speech-faq" class="ce-chapter sd-chapter"><div class="ce-chapter__head"><h2 id="reading-08" data-ce-number="08">Preguntas frecuentes</h2></div><div class="ce-chapter__body">
-<details class="speech-faq-item"><summary>¿SoceAnalyzer funciona sin conexión?</summary><p>SpeechTranscriber procesa el audio en el dispositivo, pero su modelo requerido debe estar disponible. Los activos ya pueden estar presentes antes del primer lanzamiento de su aplicación. Compruébelos y prepárelos antes de una sesión fuera de línea; no asuma que cada primer lanzamiento debe descargarse o que un modelo previamente instalado siempre permanecerá disponible.</p></details>
+<details class="speech-faq-item"><summary>¿SpeechAnalyzer funciona sin conexión?</summary><p>SpeechTranscriber procesa el audio en el dispositivo, pero su modelo requerido debe estar disponible. Los activos ya pueden estar presentes antes del primer lanzamiento de su aplicación. Compruébelos y prepárelos antes de una sesión fuera de línea; no asuma que cada primer lanzamiento debe descargarse o que un modelo previamente instalado siempre permanecerá disponible.</p></details>
 <details class="speech-faq-item"><summary>¿Puedo añadir vocabulario personalizado?</summary><p>Apple documenta AnalysisContext.contextualStrings para DictationTranscriber, y ese módulo también expone una pista de contenido de lenguaje personalizado. Esta no es documentación de la misma característica para SpeechTranscriber. Elija el módulo deliberadamente y pruebe las palabras y la configuración regional que necesita.</p></details>
 <details class="speech-faq-item"><summary>¿Por qué la aplicación graba pero no muestra texto?</summary><p>Compruebe el soporte del dispositivo y la configuración regional, el estado del activo, la entrada del micrófono, el formato del analizador opcional, la salida del convertidor, la secuencia de entrada y el consumidor de resultados. Aflore el error real en lugar de tratar cada resultado vacío como un problema de formato.</p></details>
 <details class="speech-faq-item"><summary>¿Cómo mantengo las últimas palabras cuando me detengo?</summary><p>Deje de producir audio, termine la continuación de la entrada y deje que el analizador finalice hasta el final de la entrada. Mantenga vivo al consumidor de resultados para recibir los resultados finales. La cancelación es un camino de descarte separado, no un sustituto de la finalización normal.</p></details>
@@ -738,13 +738,13 @@ try await analyzer.setContext(context)</code></pre>
         <p class="footer__col-title">Producto</p>
         <a href="/es/download/" class="footer__link">Descargar</a>
         <a href="/es/" class="footer__link">Inicio</a>
-        <a href="/es/send-email-to-yourself/" class="footer__link">Aplicaciones de correo electrónico</a>
+        <a href="/es/send-email-to-yourself/" class="footer__link">Apps para enviarte notas por correo</a>
         <a href="/es/use-cases/" class="footer__link">Casos de uso</a>
         <a href="/es/guides/" class="footer__link">Guías</a>
       </div>
       <div class="footer__col">
         <p class="footer__col-title">Comparar y cambiar</p>
-        <a href="/es/captio-alternative/" class="footer__link">Captio Alternativa</a>
+        <a href="/es/captio-alternative/" class="footer__link">Alternativa a Captio</a>
         <a href="/es/note-to-email/" class="footer__link">Notas por correo</a>
         <a href="/es/vs/" class="footer__link">Comparar</a>
       </div>

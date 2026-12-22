@@ -106,7 +106,7 @@
     {
       "@type": "ListItem",
       "position": 2,
-      "name": "مقارنة تطبيق المذكرة",
+      "name": "مقارنة تطبيقات الملاحظات",
       "item": "https://simplememofast.com/ar/vs/"
     },
     {
@@ -533,7 +533,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 </head>
 <body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
   <!-- Global Navigation -->
-  <nav class="global-nav" aria-label="الملاحة الرئيسية" data-site-header="">
+  <nav class="global-nav" aria-label="التنقل الرئيسي" data-site-header="">
     <div class="global-nav__inner">
       <a class="global-nav__logo site-brand" href="/ar/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>مع Obsidian</small><strong>Simple Memo</strong></span></a>
       <!-- site-chrome:quick --><div class="site-quick-links"><a href="/ar/guides/">أدلة الاستخدام</a><a href="/ar/use-cases/">حالات الاستخدام</a><a href="/ar/vs/">المقارنة</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks">
@@ -542,7 +542,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <li><a href="/ar/vs/">المقارنة</a></li>
         <li><a href="/ar/methods/"><span>الطريقة</span></a></li>
         <li><a href="/ar/blog/"><span>مدونة</span></a></li>
-        <li><a href="/ar/glossary/"><span> مسرد</span></a></li>
+        <li><a href="/ar/glossary/"><span>مسرد المصطلحات</span></a></li>
         <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
         <li><a href="/ar/about/">عن المطوّر</a></li>
         <li><a href="/ar/devlog/">سجل التطوير</a></li>
@@ -563,7 +563,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       <!-- Hero -->
       <div class="lp-hero sd-hero"><div class="sd-hero-copy">
         <div class="lp-hero__label">
-          <span>مقارنة تطبيق المذكرة</span>
+          <span>مقارنة تطبيقات الملاحظات</span>
 
         </div>
         <h1 class="lp-hero__title"> <span>SimpleMemo أم Standard Notes<br>: أيهما تختار؟</span> </h1>
@@ -588,15 +588,15 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       <!-- Comparison Table -->
       <section class="lp-section ce-chapter sd-chapter ce-chapter--wide">
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03" data-ce-number="03"> <span>جدول المقارنة: SimpleMemo مقابل Standard Notes</span> </h2></div><div class="ce-chapter__body">
-        <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="الجدول الذي يمكن تمريره أفقيا">
+        <div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="جدول يمكن تمريره أفقيًا">
           <table class="compare-table">
             <thead><tr><th scope="col">العنصر</th><th scope="col">SimpleMemo</th><th scope="col">Standard Notes</th></tr></thead>
             <tbody>
               <tr><th scope="row">وجهة إخراج المذكرة</th><td class="yes">صندوق البريد الوارد</td><td class="no">Standard Notes في التطبيق</td></tr>
               <tr><th scope="row">التشفير</th><td class="yes">AES-GCM (Outbox في المحطة)</td><td class="yes">XChaCha20-Poly1305（E2E）</td></tr>
-              <tr><th scope="row">لا يوجد حساب مطلوب</th><td class="yes">رسائل البريد الإلكتروني الموجودة فقط</td><td>الحساب مطلوب للمزامنة (يمكن أيضا استخدامه فقط على المحطة بدون حساب)</td></tr>
-              <tr><th scope="row">سرعة بدء التشغيل (iPhone 16e・القياس الفعلي لبدء التشغيل الدافئ)</th><td class="yes">0.4 ثانية (يمكن إدخالها على الفور)</td><td>قائمة الملاحظات للقراءة متاحة</td></tr>
-              <tr><th scope="row">دعم غير متصل</th><td class="yes">إعادة الإرسال التلقائي عبر Outbox</td><td class="yes">التحرير والمزامنة في وضع عدم الاتصال عند الاتصال</td></tr>
+              <tr><th scope="row">لا يلزم حساب</th><td class="yes">يكفي بريدك الحالي</td><td>الحساب مطلوب للمزامنة (يمكن أيضا استخدامه فقط على المحطة بدون حساب)</td></tr>
+              <tr><th scope="row">سرعة الفتح (مقيسة على iPhone 16e والتطبيق محمّل في الذاكرة)</th><td class="yes">0.4 ثانية (جاهز للكتابة)</td><td>قائمة الملاحظات للقراءة متاحة</td></tr>
+              <tr><th scope="row">العمل بلا اتصال</th><td class="yes">إعادة الإرسال التلقائي عبر Outbox</td><td class="yes">التحرير والمزامنة في وضع عدم الاتصال عند الاتصال</td></tr>
               <tr><th scope="row">اعتماد الخدمة</th><td>مرحل نقل المطور (Relay API) ومشغل تسليم البريد الإلكتروني</td><td class="no">خدمة Standard Notes</td></tr>
               <tr><th scope="row">مفتوح المصدر</th><td class="no">غير عام</td><td class="yes">متوفر (GitHub)</td></tr>
               <tr><th scope="row">العلامة والتنظيم</th><td>إضافة الوسوم تلقائيًا بالذكاء الاصطناعي على الجهاز (عند تفعيل الإعداد مع الربط بـObsidian؛ ولا توجد ميزات تنظيم يدوية)</td><td class="yes">نعم</td></tr>
@@ -628,7 +628,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-05" data-ce-number="05"> <span>أيهما تختار؟</span> </h2></div><div class="ce-chapter__body">
         <div class="choose-grid">
           <div class="choose-card">
-            <div class="choose-card__title">اتجاه SimpleMemo</div>
+            <div class="choose-card__title">متى تختار SimpleMemo</div>
             <ul>
               <li>أريد التقاط الأفكار على الفور</li>
               <li>أريد استخدامه دون إنشاء حساب</li>
@@ -639,7 +639,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
             </ul>
           </div>
           <div class="choose-card">
-            <div class="choose-card__title">اتجاه Standard Notes</div>
+            <div class="choose-card__title">متى تختار Standard Notes</div>
             <ul>
               <li>المزامنة السحابية المشفرة مطلوبة</li>
               <li>أريد الحصول على أرشيف دفتر ملاحظات طويل الأجل</li>
@@ -683,12 +683,12 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       <section class="lp-section ce-chapter sd-chapter">
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-07" data-ce-number="07"> <span>الصفحات ذات الصلة</span> </h2></div><div class="ce-chapter__body">
         <div class="internal-links">
-          <a href="/ar/vs/"> <span>قائمة مقارنة تطبيقات المذكرة</span> </a>
+          <a href="/ar/vs/"> <span>كل مقارنات تطبيقات الملاحظات</span> </a>
           <a href="/ar/vs/simplenote/"> <span>مقابل Simplenote</span> </a>
           <a href="/ar/vs/obsidian/"> <span>مقابل Obsidian</span> </a>
           <a href="/ar/vs/evernote/"> <span>مقابل Evernote</span> </a>
-          <a href="/ar/captio-alternative/"> <span>دليل بديل Captio</span> </a>
-          <a href="/ar/note-to-email/"> <span>ما هي الملاحظة لإرسالها بالبريد الإلكتروني لنفسك</span> </a>
+          <a href="/ar/captio-alternative/"> <span>دليل بدائل Captio</span> </a>
+          <a href="/ar/note-to-email/"> <span>ما هي الملاحظة التي ترسلها إلى بريدك؟</span> </a>
           <a href="/ar/faq"> <span>الأسئلة الشائعة</span> </a>
         </div>
       </div></section>
@@ -718,7 +718,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
   <h3 style="font-size:1rem;margin-bottom:0.75rem">المراجع</h3>
   <ul style="font-size:.875rem;line-height:3.5;list-style:none;padding:0">
     <li><a href="https://standardnotes.com/" target="_blank" rel="noopener">Standard Notes الموقع الرسمي</a></li>
-    <li><a href="https://zapier.com/blog/best-note-taking-apps/" target="_blank" rel="noopener">Zapier أفضل دليل تطبيق مذكرة</a></li>
+    <li><a href="https://zapier.com/blog/best-note-taking-apps/" target="_blank" rel="noopener">دليل Zapier لأفضل تطبيقات الملاحظات</a></li>
     <li><a href="https://apps.apple.com/us/app/standard-notes/id1285392450" target="_blank" rel="noopener">Standard Notes - App Store</a></li>
     <li>مقارنة تطبيق TrustRadius Memo</li>
   </ul>
@@ -730,14 +730,14 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
     <div class="container">
       <nav class="footer__nav" aria-label="روابط التذييل">
       <div class="footer__col">
-        <p class="footer__col-title">المنتجات</p>
+        <p class="footer__col-title">المنتج</p>
         <a href="/ar/download/" class="footer__link">تنزيل</a>
         <a href="/ar/" class="footer__link">الرئيسية</a>
         <a href="/ar/use-cases/" class="footer__link">حالات الاستخدام</a>
         <a href="/ar/guides/" class="footer__link">أدلة الاستخدام</a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">المقارنة والنقل</p>
+        <p class="footer__col-title">المقارنة والانتقال</p>
         <a href="/ar/captio-alternative/" class="footer__link"><span>بديل Captio</span> </a>
         <a href="/ar/note-to-email/" class="footer__link">الملاحظات عبر البريد</a>
         <a href="/ar/vs/" class="footer__link">المقارنة</a>

@@ -56,7 +56,7 @@
   "@type": "WebPage",
   "@id": "https://simplememofast.com/ar/devlog/outbox-architecture#webpage",
   "inLanguage": "ar",
-  "name": "هندسة Outbox: تصميم لمنع الانسكاب",
+  "name": "بنية Outbox: تصميم يمنع ضياع الملاحظات",
   "isPartOf": {
     "@id": "https://simplememofast.com/ar/#website"
   },
@@ -502,7 +502,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 </head>
 <body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
   <!-- Global Navigation -->
-  <nav class="global-nav" aria-label="الملاحة الرئيسية" data-site-header="">
+  <nav class="global-nav" aria-label="التنقل الرئيسي" data-site-header="">
     <div class="global-nav__inner">
       <a class="global-nav__logo site-brand" href="/ar/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>مع Obsidian</small><strong>Simple Memo</strong></span></a>
       <!-- site-chrome:quick --><div class="site-quick-links"><a href="/ar/guides/">أدلة الاستخدام</a><a href="/ar/use-cases/">حالات الاستخدام</a><a href="/ar/vs/">المقارنة</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks">
@@ -511,7 +511,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <li><a href="/ar/vs/">المقارنة</a></li>
         <li><a href="/ar/methods/"><span>الطريقة</span></a></li>
         <li><a href="/ar/blog/"><span>مدونة</span></a></li>
-        <li><a href="/ar/glossary/"><span> مسرد</span></a></li>
+        <li><a href="/ar/glossary/"><span>مسرد المصطلحات</span></a></li>
         <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
         <li><a href="/ar/about/">عن المطوّر</a></li>
         <li><a href="/ar/devlog/">سجل التطوير</a></li>
@@ -563,11 +563,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <!-- Section 3 -->
           <h2 id="reading-03" data-ce-number="03">رمز إرسال المدير</h2>
           <p>وظيفة <code>send()</code> ل SendManager هي نقطة الدخول لنمط Outbox. أولا، احفظه في Outbox، وقم بالانتظار بدون اتصال بالشبكة، وأرسله على الفور إذا كان هناك اتصال.</p>
-<pre tabindex="0"><code>// 保存完了と送信結果を分ける説明用の簡略API
+<pre tabindex="0"><code>// واجهة API مبسّطة للشرح تفصل اكتمال الحفظ عن نتيجة الإرسال
 @MainActor
 func send(message: String, onSaved: () -&gt; Void,
           completion: @escaping (SendResult) -&gt; Void) {
-    // まずOutboxに保存（クラッシュや圏外で失わないように）
+    // الحفظ أولًا في Outbox (كي لا تضيع عند التعطل أو انقطاع الشبكة)
     let outboxMessage: OutboxMessage
     do {
         outboxMessage = try OutboxManager.shared.add(body: message)
@@ -576,17 +576,17 @@ func send(message: String, onSaved: () -&gt; Void,
         return
     }
 
-    // 同期保存に成功した場合だけ、メインスレッドでUIへ通知する
+    // لا تُبلَّغ الواجهة على الخيط الرئيسي إلا إذا نجح الحفظ المتزامن
     onSaved()
 
-    // ネットワーク接続がない場合はキューに入れたことを通知
+    // عند عدم وجود اتصال بالشبكة، الإبلاغ بأن الرسالة وُضعت في قائمة الانتظار
     guard NetworkMonitor.shared.isConnected else {
         BackgroundTaskManager.shared.scheduleRetryTask()
         DispatchQueue.main.async { completion(.queued) }
         return
     }
 
-    // 送信処理を実行
+    // تنفيذ الإرسال
     performSend(message: message, outboxId: outboxMessage.id, ...)
 }</code></pre>
           <p>النقطة المهمة هي أن <code>OutboxManager.shared.add(body:)</code> يكتب إلى التخزين المستمر بشكل متزامن. عندما تنجح هذه المكالمة، يتم تخزين الرسالة بأمان على الجهاز. بغض النظر عن نتيجة نقل الشبكة، ستبقى الرسالة في Outbox.</p>
@@ -648,10 +648,10 @@ func send(message: String, onSaved: () -&gt; Void,
     sendBarButton.isEnabled = false
 
     SendManager.shared.send(message: message, onSaved: { [weak self] in
-        // 端末への保存成功後にだけ消す。ネットワーク応答は待たない。
+        // لا يُمسح النص إلا بعد نجاح الحفظ على الجهاز. لا انتظار لرد الشبكة.
         self?.performSendAnimation { [weak self] in
             guard let self = self else { return }
-            // アニメーション中に編集された入力は残す。
+            // يبقى النص الذي عُدّل أثناء الحركة.
             if self.textView.text == message {
                 self.clearTextView()
             }
@@ -704,7 +704,7 @@ func send(message: String, onSaved: () -&gt; Void,
               <div class="related-card__desc">السبب في أنني اخترت UIKit في 2026. التصميم المعماري الذي يهدف إلى وقت النص 500ms أو أقل.</div>
             </a>
             <a href="/ar/devlog/relay-api-design" class="related-card">
-              <div class="related-card__title">Relay API: بناء منصة تسليم البريد الإلكتروني مع Cloudflare Workers</div>
+              <div class="related-card__title">Relay API: بناء منظومة إرسال البريد باستخدام Cloudflare Workers</div>
               <div class="related-card__desc">الإرسال دون الاعتماد على تعاون OAuth لصندوق البريد. أرسل مع Resend من التتابع API (Cloudflare Workers) الذي يتحرك على الحافة.</div>
             </a>
             <a href="/ar/devlog/privacy-first-design" class="related-card">
@@ -757,18 +757,18 @@ func send(message: String, onSaved: () -&gt; Void,
     <div class="container">
       <nav class="footer__nav" aria-label="روابط التذييل">
       <div class="footer__col">
-        <p class="footer__col-title">المنتجات</p>
+        <p class="footer__col-title">المنتج</p>
         <a href="/ar/download/" class="footer__link">تنزيل</a>
         <a href="/ar/" class="footer__link">الرئيسية</a>
         <a href="/ar/how-to/" class="footer__link"><span>كيفية الاستخدام</span> </a>
         <a href="/ar/templates/" class="footer__link"><span>القوالب</span> </a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">المقارنة والنقل</p>
-        <a href="/ar/captio/" class="footer__link"><span>نوع Captio</span> </a>
+        <p class="footer__col-title">المقارنة والانتقال</p>
+        <a href="/ar/captio/" class="footer__link"><span>طريقة Captio</span> </a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">القراءة</p>
+        <p class="footer__col-title">مقالات</p>
         <a href="/ar/devlog/" class="footer__link">سجل التطوير</a>
       </div>
       <div class="footer__col">

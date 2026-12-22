@@ -26,6 +26,45 @@ GOOGLE_HELP = {'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW'}
 OBSIDIAN_HELP = {'en': '', 'zh-Hans': '/zh', 'zh-Hant': '/zh-TW'}
 
 
+def _codes(names):
+    """{'en': 'en-us', …} from the nine translated languages' codes, '-' where there is none."""
+    order = ('en', 'ko', 'zh-Hans', 'zh-Hant', 'es', 'pt-BR', 'id', 'ar', 'tr')
+    return {locale: name for locale, name in zip(order, names.split()) if name != '-'}
+
+
+# Other publishers: the Japanese part at the start of the path, its pattern in
+# the other languages, and the code of each language the publisher offers. A
+# language that is not offered opens the English page.
+# Checked 2026-12-23 by opening all 334 addresses this table makes from the
+# Japanese pages linked here. 323 opened in the language named; Microsoft
+# stopped answering before its last 11 (two Sticky Notes articles), after 61
+# others there had opened.
+CLAUDE = _codes('en ko zh-CN zh-TW es pt id - -')
+HELP_CENTRES = {
+    'obsidian.md': ('/ja/', '/{}/', _codes('- ko zh - es pt-BR - ar -')),
+    'claude.com': ('/ja/', '/{}/', _codes('- ko - - es - - - -')),
+    'code.claude.com': ('/docs/ja/', '/docs/{}/', CLAUDE),
+    'support.claude.com': ('/ja/', '/{}/', CLAUDE),
+    'docs.github.com': ('/ja/', '/{}/', _codes('en ko zh zh es pt - - -')),
+    'help.dropbox.com': ('/ja-jp/', '/{}/', _codes('- ko-kr zh-cn zh-tw es-es pt-br id-id - -')),
+    'support.microsoft.com': ('/ja-jp/', '/{}/', _codes('en-us ko-kr zh-cn zh-tw es-es pt-br id-id ar-sa tr-tr')),
+    'www.notion.com': ('/ja/', '/{}/', _codes('- ko zh-cn zh-tw es pt id ar -')),
+    'help.getupnote.com': ('/ja/', '/{}/', _codes('- ko - - - - - - -')),
+    'www.craft.do': ('/ja/', '/{}/', _codes('- ko - zh-TW es - - - -')),
+    'support.craft.do': ('/ja/', '/{}/', _codes('en ko - - es - - - -')),
+    'evernote.com': ('/ja-jp/', '/{}/', _codes('- ko-kr - - es-es pt-br - - -')),
+    'help.openai.com': ('/ja-jp/', '/{}/', _codes('en ko-kr zh-hans-cn zh-hant es-es pt-br id-id ar tr-tr')),
+    'nodejs.org': ('/ja/', '/{}/', _codes('en ko zh-cn zh-tw es pt-br id - tr')),
+    'notebook.google': ('/intl/ja', '/intl/{}', _codes('en ko zh-CN zh-TW es-ES pt-BR id ar-EG tr')),
+}
+
+# LINE's help centre answers in English, Korean and Traditional Chinese. All 32
+# articles linked here have the first and the last; these six open the Korean
+# front page instead of an article (checked 2026-12-23).
+LINE_HELP = {'ko': 'ko', 'zh-Hant': 'zh-Hant'}
+LINE_HELP_WITHOUT_KOREAN = ('200000425', '200002098', '200002101', '200003130', '200003148', '20027124')
+
+
 def help_in_language(url, locale):
     """Send a translated page's Japanese help link to the same help page in its own language."""
     if url.scheme != 'https' or locale == 'ja':
@@ -37,6 +76,15 @@ def help_in_language(url, locale):
     if url.netloc in ('support.google.com', 'policies.google.com', 'tools.google.com'):
         return url._replace(query=re.sub(r'(^|&)hl=ja(?=&|$)',
                                          lambda m: m[1] + 'hl=' + GOOGLE_HELP.get(locale, locale), url.query))
+    if url.netloc == 'help.line.me':
+        missing = locale == 'ko' and parse_qs(url.query).get('contentId', [''])[0] in LINE_HELP_WITHOUT_KOREAN
+        code = 'en' if missing else LINE_HELP.get(locale, 'en')
+        return url._replace(query=re.sub(r'(^|&)lang=ja(?=&|$)', lambda m: m[1] + 'lang=' + code, url.query))
+    japanese, pattern, codes = HELP_CENTRES.get(url.netloc, (None, None, None))
+    if japanese and url.path.startswith(japanese):
+        code = codes.get(locale, codes.get('en', ''))
+        path = pattern.format(code) if code else pattern.replace('{}/', '')
+        return url._replace(path=path + url.path[len(japanese):])
     return url
 
 

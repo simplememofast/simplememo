@@ -33,10 +33,41 @@ def quantity_value(raw):
     return format(total, 'f').rstrip('0').rstrip('.') if '.' in format(total, 'f') else str(total)
 
 
+# Thousands are grouped the way each language's readers expect. "3,000" means
+# three to a reader in Brazil, and "3.000" means three to one in Mexico, so
+# Spanish uses the international form: a narrow space, and none in four digits.
+GROUPED = r'\d{1,3}(?:,\d{3})+'
+SEPARATORS = {'en': ',', 'ar': ',', 'ko': ',', 'zh-Hans': ',', 'zh-Hant': ',',
+              'pt-BR': '.', 'id': '.', 'tr': '.', 'es': '\u202f'}
+# Korean and Chinese count in the same units of ten thousand as Japanese.
+SCALES = {'ko': {'兆': '조', '億': '억', '万': '만'},
+          'zh-Hans': {'兆': '万亿', '億': '亿', '万': '万'},
+          'zh-Hant': {'兆': '兆', '億': '億', '万': '萬'}}
+
+
+def localized_quantity(raw):
+    """The same amount with each language's own separators or counting units."""
+    if not re.fullmatch(rf'{GROUPED}|{QUANTITY}', raw):
+        return None
+    whole, _, fraction = quantity_value(raw).replace(',', '').partition('.')
+    out = {'ja': raw}
+    for locale, separator in SEPARATORS.items():
+        if locale in SCALES and re.search('[兆億万]', raw):
+            out[locale] = re.sub('[兆億万]', lambda m: SCALES[locale][m[0]], raw)
+            continue
+        grouped = whole if locale == 'es' and len(whole) < 5 else f'{int(whole):,}'.replace(',', separator)
+        decimal = '.' if separator == ',' else ','
+        out[locale] = grouped + (decimal + fraction if fraction else '')
+    return out
+
+
 def localized_literal(raw):
     if re.fullmatch(DAILY_LIMIT, raw):
         index = int(raw.endswith('まで'))
         return {locale: values[index] for locale, values in LIMITS.items()}
+    quantity = localized_quantity(raw)
+    if quantity:
+        return quantity
     folder = re.fullmatch(r'(.+?)(?:フォルダー?|ディレクトリ)', raw)
     if folder:
         name = folder[1]

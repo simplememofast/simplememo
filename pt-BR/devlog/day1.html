@@ -736,10 +736,10 @@ func enqueue(message: OutboxMessage) throws {
 
 <pre tabindex="0"><code>// Cloudflare Worker - Rate Limit Configuration
 const RATE_LIMITS = {
-  devicePerMinute: 30,    // 1デバイスあたり1分30回
-  devicePerDay: 200,      // 1デバイスあたり1日200回
-  ipPerHour: 120,         // 1IPあたり1時間120回
-  globalPerDay: 300       // サービス全体で1日300回（調整可能）
+  devicePerMinute: 30,    // 30 por minuto por dispositivo
+  devicePerDay: 200,      // 200 por dia por dispositivo
+  ipPerHour: 120,         // 120 por hora por IP
+  globalPerDay: 300       // 300 por dia no serviço todo (ajustável)
 };</code></pre>
 
             <p>Ao aplicar limites de taxa à camada 3 em uma unidade de dispositivo, unidade de IP e unidades globais, você pode bloquear fugas e ataques de botnet em um único dispositivo.</p>
@@ -799,10 +799,10 @@ private func createStarButton() -> UIButton {
             <p>A correção foi simples e clara. Alteração da pesquisa baseada em texto para <strong>atualização de status baseada em ID</strong>. Cada mensagem recebe um UUID ao salvar Outbox, portanto, use este ID para atualizar o status do Histórico.</p>
 
 <pre tabindex="0"><code>// HistoryManager.swift
-// Before: テキストベースの検索（バグの原因）
+// Before: busca baseada no texto (causa do bug)
 // func updateStatus(forText text: String, status: SendStatus)
 
-// After: IDベースのステータス更新
+// After: atualização de status baseada no ID
 func updateStatus(forMessageId id: UUID, status: SendStatus) {
     guard let index = entries.firstIndex(where: { $0.messageId == id }) else {
         return
@@ -816,7 +816,7 @@ func updateStatus(forMessageId id: UUID, status: SendStatus) {
 
           <!-- Section 8 -->
           <section id="ja-section8" class="ce-chapter sd-chapter ce-chapter--wide">
-            <div class="ce-chapter__head"><h2 id="reading-08">8 Obsessão Panóide com privacidade</h2></div><div class="ce-chapter__body">
+            <div class="ce-chapter__head"><h2 id="reading-08">8. Atenção obsessiva à privacidade</h2></div><div class="ce-chapter__body">
             <p>Informações privadas são gravadas no aplicativo de memorando. Senhas, preocupações pessoais, ideias de negócios - é impossível prever o que os usuários escreverão. É por isso que a proteção de privacidade não é "suficiente", mas "excessiva" é a certa.</p>
 
             <h3>Sobreposição de privacidade no switcher de aplicativos</h3>
@@ -836,10 +836,10 @@ func updateStatus(forMessageId id: UUID, status: SendStatus) {
             </ul>
 
 <pre tabindex="0"><code>// NetworkManager.swift
-// BAD: エラーの詳細をログに出力
+// BAD: registra os detalhes do erro no log
 // Logger.error("Send failed: \(error.localizedDescription)")
 
-// GOOD: エラーの型のみをログに出力
+// GOOD: registra no log apenas o tipo do erro
 Logger.error("Send failed: \(type(of: error))")</code></pre>
 
             <p>Pode parecer paranóico. No entanto, acho que esse grau de paranóia é necessário para confiar e usar o aplicativo de memorando.</p>
@@ -934,7 +934,7 @@ func applyLanguageChange() {
           </a>
           <a href="/pt-BR/devlog/outbox-architecture" class="related-card">
             <div class="related-card__title">
-              <span>Outbox Arquitetura: Design para evitar derramamentos</span>
+              <span>Arquitetura do Outbox: um design para não perder notas</span>
 
             </div>
             <div class="related-card__desc">
@@ -944,7 +944,7 @@ func applyLanguageChange() {
           </a>
           <a href="/pt-BR/devlog/relay-api-design" class="related-card">
             <div class="related-card__title">
-              <span>Relay API: Construa uma plataforma de transmissão de e-mail com trabalhadores Cloudflare</span>
+              <span>Relay API: a base de envio de e-mail feita com Cloudflare Workers</span>
 
             </div>
             <div class="related-card__desc">
@@ -992,7 +992,7 @@ func applyLanguageChange() {
   <ul style="font-size:.875rem;color:var(--text-muted);list-style:decimal;padding-left:1.5rem;line-height:1.8;">
     <li><a href="https://developer.apple.com/documentation/uikit" target="_blank" rel="noopener" style="color:var(--accent);">Apple Desenvolvedor — Documentação UIKit</a> — <span>Referência Oficial à Estrutura UIKit. Usado para construir a interface do usuário do SimpleMemo</span></li>
     <li><a href="https://developer.apple.com/documentation/cryptokit" target="_blank" rel="noopener" style="color:var(--accent);">Apple Desenvolvedor — Documentação CryptoKit</a> — <span>AES-GCM Usado para implementar a proteção de dados Outbox com criptografia</span></li>
-    <li><a href="https://developers.cloudflare.com/workers/" target="_blank" rel="noopener" style="color:var(--accent);">Documentação do Trabalhador Cloudflare</a> — <span>Adutado como uma plataforma sem servidor para retransmissão de correio API</span></li>
+    <li><a href="https://developers.cloudflare.com/workers/" target="_blank" rel="noopener" style="color:var(--accent);">Cloudflare Workers Documentation</a> — <span>Adotado como base sem servidor da API de retransmissão de e-mails</span></li>
     <li><a href="https://microservices.io/patterns/data/transactional-outbox.html" target="_blank" rel="noopener" style="color:var(--accent);">Chris Richardson — Padrão: Caixa de saída transacional (microservices.io)</a> — <span>Padrão de design que primeiro escreve a mensagem a ser enviada na mesa de espera (Outbox) e envia outro processo. SimpleMemo usa a mesma maneira de pensar no terminal</span></li>
     <li><a href="https://www.rfc-editor.org/rfc/rfc5321" target="_blank" rel="noopener" style="color:var(--accent);">RFC 5321 — Protocolo Simples de Transferência de Correio (SMTP)</a> — <span>Especificação Padrão do Protocolo de Transmissão de Correio</span></li>
   </ul>

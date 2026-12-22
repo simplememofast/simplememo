@@ -56,7 +56,7 @@
   "@type": "WebPage",
   "@id": "https://simplememofast.com/zh-Hant/devlog/outbox-architecture#webpage",
   "inLanguage": "zh-Hant",
-  "name": "Outbox架構：防止溢位的設計",
+  "name": "Outbox 架構：不漏掉筆記的設計",
   "isPartOf": {
     "@id": "https://simplememofast.com/zh-Hant/#website"
   },
@@ -274,7 +274,7 @@
     {
       "@type": "ListItem",
       "position": 1,
-      "name": "主頁",
+      "name": "首頁",
       "item": "https://simplememofast.com/zh-Hant/"
     },
     {
@@ -502,7 +502,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 </head>
 <body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
   <!-- Global Navigation -->
-  <nav class="global-nav" aria-label="主導航" data-site-header="">
+  <nav class="global-nav" aria-label="主要導覽" data-site-header="">
     <div class="global-nav__inner">
       <a class="global-nav__logo site-brand" href="/zh-Hant/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>Obsidian 整合</small><strong>Simple Memo</strong></span></a>
       <!-- site-chrome:quick --><div class="site-quick-links"><a href="/zh-Hant/guides/">使用指南</a><a href="/zh-Hant/use-cases/">使用情境</a><a href="/zh-Hant/vs/">比較</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks">
@@ -563,11 +563,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <!-- Section 3 -->
           <h2 id="reading-03" data-ce-number="03">SendManager的程式碼</h2>
           <p>SendManager的<code>send()</code>函式是Outbox模式的入口點。 首先儲存在Outbox，沒有網路連線就排隊，有連線就立即執行傳送。</p>
-<pre tabindex="0"><code>// 保存完了と送信結果を分ける説明用の簡略API
+<pre tabindex="0"><code>// 說明用的簡化 API：把「儲存完成」和「傳送結果」分開
 @MainActor
 func send(message: String, onSaved: () -&gt; Void,
           completion: @escaping (SendResult) -&gt; Void) {
-    // まずOutboxに保存（クラッシュや圏外で失わないように）
+    // 先存進 Outbox（避免因閃退或沒有訊號而遺失）
     let outboxMessage: OutboxMessage
     do {
         outboxMessage = try OutboxManager.shared.add(body: message)
@@ -576,17 +576,17 @@ func send(message: String, onSaved: () -&gt; Void,
         return
     }
 
-    // 同期保存に成功した場合だけ、メインスレッドでUIへ通知する
+    // 只有同步儲存成功時，才在主執行緒通知 UI
     onSaved()
 
-    // ネットワーク接続がない場合はキューに入れたことを通知
+    // 沒有網路連線時，通知已加入佇列
     guard NetworkMonitor.shared.isConnected else {
         BackgroundTaskManager.shared.scheduleRetryTask()
         DispatchQueue.main.async { completion(.queued) }
         return
     }
 
-    // 送信処理を実行
+    // 執行傳送
     performSend(message: message, outboxId: outboxMessage.id, ...)
 }</code></pre>
           <p>重要的一點是，<code>OutboxManager.shared.add(body:)</code>同步寫入永久儲存。 這個呼叫成功的時候，資訊會安全地儲存在終端上。 無論網路傳送結果如何，資訊都會一直留在Outbox。</p>
@@ -648,10 +648,10 @@ func send(message: String, onSaved: () -&gt; Void,
     sendBarButton.isEnabled = false
 
     SendManager.shared.send(message: message, onSaved: { [weak self] in
-        // 端末への保存成功後にだけ消す。ネットワーク応答は待たない。
+        // 成功存到裝置後才清空，不等待網路回應。
         self?.performSendAnimation { [weak self] in
             guard let self = self else { return }
-            // アニメーション中に編集された入力は残す。
+            // 動畫期間編輯過的輸入會保留。
             if self.textView.text == message {
                 self.clearTextView()
             }
@@ -755,7 +755,7 @@ func send(message: String, onSaved: () -&gt; Void,
   <!-- Footer -->
   <footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="zh-Hant" dir="ltr"><a class="site-brand" href="/zh-Hant/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>Obsidian 整合</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">記下一點想法，邁出下一步。</p><p class="site-footer-description">從 iPhone 將筆記傳送至 Obsidian 和電子郵件。</p></div></div><!-- /site-chrome:intro -->
     <div class="container">
-      <nav class="footer__nav" aria-label="頁尾導航">
+      <nav class="footer__nav" aria-label="頁尾導覽">
       <div class="footer__col">
         <p class="footer__col-title">產品</p>
         <a href="/zh-Hant/download/" class="footer__link">下載</a>
@@ -768,7 +768,7 @@ func send(message: String, onSaved: () -&gt; Void,
         <a href="/zh-Hant/captio/" class="footer__link"><span>Captio式</span> </a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">讀物</p>
+        <p class="footer__col-title">文章</p>
         <a href="/zh-Hant/devlog/" class="footer__link">開發日誌</a>
       </div>
       <div class="footer__col">

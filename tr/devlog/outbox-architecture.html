@@ -56,7 +56,7 @@
   "@type": "WebPage",
   "@id": "https://simplememofast.com/tr/devlog/outbox-architecture#webpage",
   "inLanguage": "tr",
-  "name": "Outbox mimarisi: dökülmeyi önlemek için tasarım",
+  "name": "Outbox mimarisi: not kaybını önleyen tasarım",
   "isPartOf": {
     "@id": "https://simplememofast.com/tr/#website"
   },
@@ -563,11 +563,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <!-- Section 3 -->
           <h2 id="reading-03" data-ce-number="03">SendManager kodu</h2>
           <p>SendManager'ın <code>send()</code> işlevi, Outbox modelinin giriş noktasıdır. İlk olarak, Outbox'ye kaydedin, ağ bağlantısı yoksa sıraya girin ve bir bağlantı varsa hemen iletimi gerçekleştirin.</p>
-<pre tabindex="0"><code>// 保存完了と送信結果を分ける説明用の簡略API
+<pre tabindex="0"><code>// Kaydın tamamlanmasıyla gönderim sonucunu ayıran, anlatım amaçlı sade API
 @MainActor
 func send(message: String, onSaved: () -&gt; Void,
           completion: @escaping (SendResult) -&gt; Void) {
-    // まずOutboxに保存（クラッシュや圏外で失わないように）
+    // Önce Outbox'a kaydet (çökmede veya kapsama dışında kaybolmasın)
     let outboxMessage: OutboxMessage
     do {
         outboxMessage = try OutboxManager.shared.add(body: message)
@@ -576,17 +576,17 @@ func send(message: String, onSaved: () -&gt; Void,
         return
     }
 
-    // 同期保存に成功した場合だけ、メインスレッドでUIへ通知する
+    // Yalnızca eşzamanlı kayıt başarılıysa UI'ye ana iş parçacığında bildir
     onSaved()
 
-    // ネットワーク接続がない場合はキューに入れたことを通知
+    // Ağ bağlantısı yoksa kuyruğa alındığını bildir
     guard NetworkMonitor.shared.isConnected else {
         BackgroundTaskManager.shared.scheduleRetryTask()
         DispatchQueue.main.async { completion(.queued) }
         return
     }
 
-    // 送信処理を実行
+    // Gönderimi çalıştır
     performSend(message: message, outboxId: outboxMessage.id, ...)
 }</code></pre>
           <p>Önemli nokta, <code>OutboxManager.shared.add(body:)</code>'in kalıcı depolamaya eşzamanlı olarak yazmasıdır. Bu çağrı başarılı olduğunda, mesaj terminalde güvenli bir şekilde saklanır. Ağ iletiminin sonucu ne olursa olsun, mesaj Outbox'de kalacaktır.</p>
@@ -648,10 +648,10 @@ func send(message: String, onSaved: () -&gt; Void,
     sendBarButton.isEnabled = false
 
     SendManager.shared.send(message: message, onSaved: { [weak self] in
-        // 端末への保存成功後にだけ消す。ネットワーク応答は待たない。
+        // Yalnızca cihaza kayıt başarılı olunca temizle. Ağ yanıtını bekleme.
         self?.performSendAnimation { [weak self] in
             guard let self = self else { return }
-            // アニメーション中に編集された入力は残す。
+            // Animasyon sırasında düzenlenen girdiyi koru.
             if self.textView.text == message {
                 self.clearTextView()
             }
@@ -704,7 +704,7 @@ func send(message: String, onSaved: () -&gt; Void,
               <div class="related-card__desc">2026'de UIKit'i seçmemin nedeni. Time-to-Text 500ms veya daha azını hedefleyen mimari tasarım.</div>
             </a>
             <a href="/tr/devlog/relay-api-design" class="related-card">
-              <div class="related-card__title">Röle API: Cloudflare Çalışanları ile bir e-posta dağıtım üssü oluşturun</div>
+              <div class="related-card__title">Relay API: Cloudflare Workers ile e-posta gönderim altyapısı kurmak</div>
               <div class="related-card__desc">Posta kutusunda OAuth işbirliğine güvenmeden gönderme. Kenarda hareket eden API rölesinden (Cloudflare Workers) Resend ile gönderin.</div>
             </a>
             <a href="/tr/devlog/privacy-first-design" class="related-card">
@@ -764,7 +764,7 @@ func send(message: String, onSaved: () -&gt; Void,
         <a href="/tr/templates/" class="footer__link"><span>Şablonlar</span> </a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">Karşılaştırmalar ve geçiş</p>
+        <p class="footer__col-title">Karşılaştırma ve geçiş</p>
         <a href="/tr/captio/" class="footer__link"><span>Captio yöntemi</span> </a>
       </div>
       <div class="footer__col">
