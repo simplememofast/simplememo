@@ -1,8 +1,9 @@
 """Opt-in motion and install handoff, applied after first-paint CSS selection."""
 from functools import lru_cache
-from hashlib import sha256
 from html import escape
 import re
+
+from site_build_lib.assets import asset_url
 
 
 @lru_cache(maxsize=4)
@@ -11,10 +12,7 @@ def pages(root):
     return frozenset(manifest.read_text().splitlines()) if manifest.is_file() else frozenset()
 
 
-@lru_cache(maxsize=8)
-def asset(root, file):
-    return '/' + file + '?v=' + sha256((root / file).read_bytes()).hexdigest()[:10]
-
+asset = lru_cache(maxsize=8)(asset_url)
 
 RESOURCES = re.compile(
     r'<link data-note-flight="1" rel="stylesheet" href="(/assets/css/note-flight\.css\?v=[a-f0-9]{10})" '

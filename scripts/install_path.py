@@ -5,6 +5,7 @@ import re
 from functools import lru_cache
 from html import escape
 
+from site_build_lib.assets import asset_url
 from site_locales import unprefixed_file
 
 
@@ -328,8 +329,7 @@ def guide_qr(root, locale, campaign='obsidian-guides'):
         'en': ('Scan to open the App Store on iPhone.', 'QR code for Simple Memo on the App Store'),
     }[locale]
     asset = f'assets/img/qr-{campaign}-{locale}.svg'
-    version = hashlib.sha256((root / asset).read_bytes()).hexdigest()[:10]
-    return (f'<small>{prompt}</small><picture>{SKIP_SCAN}<img src="/{asset}?v={version}" width="132" height="132" '
+    return (f'<small>{prompt}</small><picture>{SKIP_SCAN}<img src="{asset_url(root, asset)}" width="132" height="132" '
             f'alt="{alt}" loading="lazy" decoding="async"></picture>')
 
 
@@ -401,11 +401,10 @@ def apply(source, route, root):
     if 'data-install-link="store"' in header and '/js/app-store-tracking.js' not in source:
         # Match the other store buttons. This first-party script queues
         # placement events locally and leaves the consent loader untouched.
-        digest = hashlib.sha256((root / 'js/app-store-tracking.js').read_bytes()).hexdigest()[:10]
         if footer.count('</body>') != 1:
             raise ValueError(f'{route}: missing end of document')
         footer = footer.replace('</body>', f'<script data-install-path="metrics" '
-                                f'src="/js/app-store-tracking.js?v={digest}" defer></script>\n</body>')
+                                f'src="{asset_url(root, "js/app-store-tracking.js")}" defer></script>\n</body>')
     has_store = re.search(r'<a\b[^>]*href="https://apps\.apple\.com/[^"<>]*6758438948', content)
     article = ARTICLE_EXAMPLES.get(base) if locale in ('ja', 'en') else None
     index = 0 if locale == 'ja' else 1

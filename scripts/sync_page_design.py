@@ -9,10 +9,10 @@ Name pages to limit the run to them (each page depends only on itself and on sha
 from html import escape, unescape
 from search_css_profiles import apply as apply_search_css, normalize as normalize_search_css
 from pathlib import Path
+from site_build_lib.assets import asset_url
 from site_build_lib.html_text import VOID, SourceParser
 from site_locales import UI, unprefixed_file
 import argparse
-import hashlib
 import re
 import subprocess
 
@@ -159,7 +159,7 @@ def transform(source,rel):
     else:
         needed=ASSETS if family in ['reading','home'] else [ASSETS[-1]]
     for asset in needed:
-        href='/'+asset+'?v='+hashlib.sha256((ROOT/asset).read_bytes()).hexdigest()[:10]
+        href=asset_url(ROOT,asset)
         existing=next((n for n in nodes if n.tag=='link' and n.attrs.get('href','').split('?')[0]=='/'+asset),None)
         if existing: attr(existing,'href',href)
         elif 'data-perf-source="/'+asset+'"' not in source: add(head.close,'<link rel="stylesheet" href="'+href+'">\n')

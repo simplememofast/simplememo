@@ -9,6 +9,7 @@ Name pages to limit the run to them (each page depends only on itself and on sha
 from search_css_profiles import apply as apply_search_css, normalize as normalize_search_css
 from pathlib import Path
 from html import escape
+from site_build_lib.assets import asset_url
 from site_build_lib.html_text import SourceParser
 from site_navigation_labels import label_for
 import argparse
@@ -43,7 +44,7 @@ class Elements(SourceParser):
 
 def has(el, cls): return cls in el[1].get("class", "").split()
 def asset(path):
-    return "/"+path+"?v="+hashlib.sha256((ROOT/path).read_bytes()).hexdigest()[:10]
+    return asset_url(ROOT, path)
 def brand(home, locale, footer=False):
     name = "シンプルメモ" if locale == "ja" else "Simple Memo"
     sub = CHROME[locale][0]

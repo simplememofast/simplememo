@@ -6,7 +6,6 @@ The historical research input is separate from the live operations ledger.
 """
 import argparse
 import csv
-import hashlib
 import io
 import json
 import re
@@ -18,6 +17,7 @@ from html import escape as e
 from pathlib import Path
 from normalize_i18n_head import build_block, replace_i18n_lines
 from json_script import json_for_script
+from site_build_lib.assets import asset_url
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://simplememofast.com"
@@ -46,7 +46,7 @@ outputs = {}
 
 
 def asset(path):
-    return "/" + path + "?v=" + hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:10]
+    return asset_url(ROOT, path)
 
 
 def put(path, text):

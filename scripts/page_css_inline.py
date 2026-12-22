@@ -26,7 +26,6 @@ stylesheet with those names plus every name the page uses now, so:
   python3 scripts/page_css_inline.py --write --fresh  # drop names no longer used
 """
 import argparse
-import hashlib
 import json
 import html
 import re
@@ -37,6 +36,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
+from site_build_lib.assets import content_version  # noqa: E402
 from site_build_lib.css_text import DYNAMIC, css_blocks, css_selectors, prunable, purge_unused, required_names  # noqa: E402
 from site_build_lib.delivery_routes import first_paint, search_profiles  # noqa: E402
 from site_build_lib.html_text import active_stylesheets  # noqa: E402
@@ -122,7 +122,7 @@ def _script_text(path):
 @lru_cache(maxsize=None)
 def _sheet(path):
     css = Path(path).read_text(encoding='utf-8')
-    digest = hashlib.sha256(css.encode('utf-8')).hexdigest()[:10]
+    digest = content_version(css.encode('utf-8'))
     cuttable = prunable(css, path)
     names = set()
     if cuttable:
