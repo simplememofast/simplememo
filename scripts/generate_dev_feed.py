@@ -36,10 +36,7 @@ The output never depends on today's date (lastBuildDate is the newest
 dateModified among the items), so --check gives the same answer on any day.
 A page without a canonical URL or datePublished is an error, not a silent skip.
 
-This script is not wired into CI yet. Editing .github/workflows/seo-check.yml
-is left for a separate change, because CI wiring also needs an entry in
-data/check-selftests.json (scripts/check-selftests.mjs) and workflow edits
-have their own merge caveat (see CLAUDE.md).
+SEO Validation runs --selftest and --check (.github/workflows/seo-check.yml).
 """
 
 from __future__ import annotations
