@@ -187,6 +187,8 @@ function isUnservedPath(p) {
   return (
     INTERNAL_PREFIXES.some((x) => p === x || p.startsWith(x + "/")) ||
     p === "/CLAUDE.md" ||
+    // A symlink to CLAUDE.md: Codex reads only this name (2026-12-22).
+    p === "/AGENTS.md" ||
     // 2026-11-12: the repository README (operations notes) was live 200 at
     // /README.md. It is read on GitHub; the site has no page for it.
     p === "/README.md" ||
