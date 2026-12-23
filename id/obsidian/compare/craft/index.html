@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, follow">
+  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/compare/craft/">
+  <title>Beda Obsidian dan Craft | Lokasi simpan, batas gratis, dan ekspor Markdown</title>
+  <meta name="description" content="Kami membandingkan Obsidian dan Craft dari segi lokasi penyimpanan catatan, batas pemakaian gratis, pemakaian offline, dan penyuntingan bersama. Berdasarkan dokumentasi resmi kedua perusahaan, kami juga merangkum apa yang terjadi pada gambar dan tautan saat mengekspor dari Craft ke Markdown, serta langkah mencoba sedikit dulu sebelum pindah ke Obsidian.">
+  <meta name="theme-color" content="#070b14">
+  <meta property="og:title" content="Obsidian vs Craft | Dokumen yang indah atau file milik sendiri?">
+  <meta property="og:description" content="Kami membandingkan Obsidian dan Craft dari segi lokasi penyimpanan catatan, batas pemakaian gratis, pemakaian offline, dan penyuntingan bersama. Berdasarkan dokumentasi resmi kedua perusahaan, kami juga merangkum apa yang terjadi pada gambar dan tautan saat mengekspor dari Craft ke Markdown, serta langkah mencoba sedikit dulu sebelum pindah ke Obsidian.">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-23T00:00:00+09:00">
+  <meta property="og:url" content="https://simplememofast.com/id/obsidian/compare/craft/">
+  <meta property="og:image" content="https://simplememofast.com/assets/img/og/obsidian-craft.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="Simple Memo - for Obsidian">
+  <meta property="og:locale" content="id_ID">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@simplememofast">
+  <meta name="twitter:title" content="Obsidian vs Craft | Dokumen yang indah atau file milik sendiri?">
+  <meta name="twitter:description" content="Kami membandingkan Obsidian dan Craft dari segi lokasi penyimpanan catatan, batas pemakaian gratis, pemakaian offline, dan penyuntingan bersama. Berdasarkan dokumentasi resmi kedua perusahaan, kami juga merangkum apa yang terjadi pada gambar dan tautan saat mengekspor dari Craft ke Markdown, serta langkah mencoba sedikit dulu sebelum pindah ke Obsidian.">
+  <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-craft.png">
+  <!-- i18n: managed by scripts/normalize_i18n_head.py -->
+  <link rel="canonical" href="https://simplememofast.com/id/obsidian/compare/craft/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon/site.webmanifest">
+  <link rel="stylesheet" href="/assets/css/style.min.css?v=aa4747a0f6">
+  <style>
+    .global-nav{position:sticky;top:0;z-index:1000;background:rgba(10,12,18,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(100,160,220,.1)}
+    .global-nav__inner{max-width:1200px;margin:auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px}
+    .global-nav__logo{display:flex;align-items:center;min-height:48px;gap:.5rem;text-decoration:none;color:#fff;font-weight:700}
+    .global-nav__logo img{border-radius:8px}.global-nav__links{display:flex;gap:.25rem;list-style:none;margin:0;padding:0}.global-nav__links a{color:rgba(255,255,255,.7);text-decoration:none;padding:.7rem;min-height:48px;display:inline-flex;align-items:center}.global-nav__cta{background:linear-gradient(135deg,#007aff,#5856d6);color:#fff!important;text-decoration:none;font-weight:700;padding:.55rem 1rem;border-radius:20px}.global-nav__hamburger{display:none}
+    .lp-hero{text-align:center;padding:4rem 0 3rem}.lp-hero__label{display:inline-block;font-size:.875rem;font-weight:700;color:var(--accent-bright);background:rgba(100,180,255,.08);border:1px solid rgba(100,180,255,.15);border-radius:20px;padding:.35rem 1rem;margin-bottom:1.5rem}.lp-hero__title{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.35;margin-bottom:1rem}.lp-hero__sub{font-size:1.02rem;color:var(--text-secondary);line-height:1.9;max-width:42rem;margin:0 auto 2rem}
+    .lp-section{padding:3rem 0}.lp-section__title{font-size:1.4rem;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}.lp-section__lead{color:var(--text-secondary);line-height:1.9;max-width:46rem}.tip-box{background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin:1rem 0;line-height:1.9}
+    .rt-table{width:100%;border-collapse:collapse;margin:1.25rem 0 2rem;font-size:.925rem}.rt-table th,.rt-table td{padding:.8rem .9rem;border:1px solid var(--border);text-align:left;line-height:1.75;vertical-align:top}.rt-table th{background:rgba(100,180,255,.06)}.rt-table tbody th{width:25%}
+    .steps-list{list-style:none;counter-reset:step;padding:0}.steps-list li{counter-increment:step;position:relative;padding:1.1rem 1.1rem 1.1rem 3.5rem;margin:.75rem 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);line-height:1.85}.steps-list li:before{content:counter(step);position:absolute;left:1rem;top:1.15rem;width:1.8rem;height:1.8rem;border-radius:50%;background:rgba(34,211,238,.12);color:#4fdcf0;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .shot{margin:1.5rem 0 2rem}.shot img{width:100%;height:auto;border:1px solid var(--border);border-radius:var(--radius-sm);display:block}.shot figcaption{font-size:.85rem;color:var(--text-muted);line-height:1.7;margin-top:.6rem}.faq-item{border-bottom:1px solid var(--border)}.faq-summary{padding:1rem 0;font-weight:700;cursor:pointer}.faq-answer{padding:0 0 1rem;color:var(--text-secondary);line-height:1.9}.internal-links{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.5rem 0}.internal-links a{color:var(--accent-bright);text-decoration:none;padding:.55rem .9rem;border:1px solid rgba(100,180,255,.22);border-radius:8px;min-height:48px;display:inline-flex;align-items:center}
+    @media(max-width:700px){.lp-hero__sub{text-align:left}.global-nav__links,.global-nav__cta{display:none}.rt-table,.rt-table tbody,.rt-table tr,.rt-table td,.rt-table tbody th{display:block;width:auto}.rt-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.rt-table tr{border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:.75rem;padding:.25rem 0}.rt-table tbody th,.rt-table td{border:0;padding:.5rem 1rem}.rt-table td:before{content:attr(data-label);display:block;font-size:.7rem;font-weight:700;color:var(--text-muted)}}
+  </style>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": "https://simplememofast.com/id/obsidian/compare/craft/#article",
+  "inLanguage": "id",
+  "headline": "Obsidian vs Craft | Dokumen yang indah atau file milik sendiri?",
+  "description": "Kami membandingkan Obsidian dan Craft dari segi lokasi penyimpanan catatan, batas pemakaian gratis, pemakaian offline, dan penyuntingan bersama. Berdasarkan dokumentasi resmi kedua perusahaan, kami juga merangkum apa yang terjadi pada gambar dan tautan saat mengekspor dari Craft ke Markdown, serta langkah mencoba sedikit dulu sebelum pindah ke Obsidian.",
+  "url": "https://simplememofast.com/id/obsidian/compare/craft/",
+  "datePublished": "2026-12-23",
+  "dateModified": "2026-12-23",
+  "author": {
+    "@type": "Person",
+    "name": "SimpleMemo Developer",
+    "url": "https://simplememofast.com/about/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "SimpleMemo",
+    "url": "https://simplememofast.com/"
+  },
+  "image": "https://simplememofast.com/assets/img/og/obsidian-craft.png"
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Beranda",
+      "item": "https://simplememofast.com/id/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Perbandingan Obsidian",
+      "item": "https://simplememofast.com/id/obsidian/compare/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian dan Craft",
+      "item": "https://simplememofast.com/id/obsidian/compare/craft/"
+    }
+  ]
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Yang mana yang harus saya pilih, Obsidian atau Craft?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Jika Anda ingin mengelola file Markdown sendiri, kandidatnya Obsidian; jika ingin membuat dokumen yang rapi lalu menyuntingnya bersama orang lain atau menerbitkannya, kandidatnya Craft."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Apakah dokumen Craft disimpan sebagai file Markdown?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Biasanya dokumen disimpan di cloud Craft, dan Markdown adalah salah satu format ekspor. Vault Obsidian tidak bisa dibagikan begitu saja dengan Craft untuk menyunting file yang sama di keduanya."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Apakah bisa pindah dari Craft ke Obsidian?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Bisa. Ekspor dari Craft dalam format Markdown, lalu impor ke Obsidian. Namun, tautan antardokumen mungkin tidak langsung tersambung."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Apakah Craft bisa dipakai gratis?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Bisa. Paket gratisnya dibatasi hingga total 1.500 blok dan penyimpanan 1 GB (diperiksa di daftar harga resmi pada 2026-12-23)."
+      }
+    }
+  ],
+  "inLanguage": "id",
+  "@id": "https://simplememofast.com/id/obsidian/compare/craft/#faq"
+}</script>
+<link rel="stylesheet" href="/assets/css/capture-editorial.css?v=c5d88c68f2">
+<link rel="stylesheet" href="/assets/css/capture-content.css?v=308eef75be">
+<link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b">
+<link rel="stylesheet" href="/assets/css/capture-eighth.css?v=45b683540d">
+<link rel="stylesheet" href="/assets/css/capture-ninth.css?v=6013ab9c18">
+<!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
+<link rel="stylesheet" href="/assets/css/site-chrome.css?v=1b96511de3">
+<script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
+</head>
+<body class="site-designed capture-editorial capture-full site-reading capture-eighth capture-ninth" data-design-family="reading">
+<nav aria-label="Navigasi situs" class="global-nav" data-site-header=""><div class="global-nav__inner"><a class="global-nav__logo site-brand" href="/id/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>untuk Obsidian</small><strong>Simple Memo</strong></span></a><!-- site-chrome:quick --><div class="site-quick-links"><a href="/id/guides/">Panduan</a><a href="/id/use-cases/">Contoh penggunaan</a><a href="/id/vs/">Bandingkan</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks"><li><a href="/id/guides/">Panduan</a></li><li><a href="/id/use-cases/">Contoh penggunaan</a></li><li><a href="/id/vs/">Bandingkan</a></li><li><a href="/id/blog/">Blog</a></li><li><a href="/id/about/">Tentang pengembang</a></li><li class="nav-cta-mobile"><a data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">Unduh</a></li></ul><a class="global-nav__cta" data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">Unduh</a><details class="site-languages"><summary aria-label="Bahasa Indonesia · Pilih bahasa"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>ID</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="id" dir="ltr"><p class="site-language-title">Pilih bahasa</p><div class="site-language-grid"><a href="/obsidian/compare/craft/" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/obsidian/compare/craft/" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/obsidian/compare/craft/" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh-Hant/obsidian/compare/craft/" hreflang="zh-Hant" data-site-locale="zh-Hant"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ko/obsidian/compare/craft/" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/obsidian/compare/craft/" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/obsidian/compare/craft/" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="id" aria-current="page"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/ar/obsidian/compare/craft/" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/obsidian/compare/craft/" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details><button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="Menu"><span>Menu</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button></div></nav>
+<main class="page-content"><div class="container" style="max-width:880px">
+<header class="lp-hero sd-hero ce8-hero-media"><div class="sd-hero-copy"><div class="lp-hero__label">Obsidian × Craft</div><h1 class="lp-hero__title">Obsidian vs Craft<br/>Dokumen yang indah atau file milik sendiri?</h1>
+<p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Halaman ini diterjemahkan secara otomatis dari bahasa Jepang. <a href="/obsidian/compare/craft/" hreflang="ja">Baca versi asli berbahasa Jepang</a></p>
+<p class="lp-hero__sub">Keduanya adalah aplikasi untuk menghubungkan dan mengembangkan catatan, tetapi tempat catatannya disimpan berbeda. Obsidian membuka file Markdown yang ada di perangkat Anda sendiri, sedangkan Craft membuka dokumen yang disimpan di cloud Craft. Kami memeriksa lokasi penyimpanan, batas pemakaian gratis, dan cara kerja ekspor di dokumentasi resmi kedua perusahaan.</p><p class="article-meta">Penulis: <a href="/id/about/">SimpleMemo Developer</a> ・ Tanggal rilis dan konfirmasi: <time datetime="2026-12-23">23 Desember 2026</time></p></div><div aria-hidden="true" class="ce8-preview"><div class="ce8-preview-bar"><i></i><i></i><i></i></div><picture><img alt="" decoding="async" fetchpriority="high" height="649" loading="eager" src="/assets/img/obsidian/craft-places.png" width="1200"/></picture></div><nav aria-label="Isi halaman ini" class="sd-hero-index"><p>Isi halaman ini</p><a href="#reading-01"><span aria-hidden="true">01</span><span>Kesimpulan: pilih Obsidian atau Craft?</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>Tabel perbandingan: tautannya mirip, tempat menyimpannya berbeda</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>Lokasi penyimpanan: Craft juga bisa memakai folder sendiri</span><span aria-hidden="true">↗</span></a></nav></header>
+<aside class="tip-box"><p>Halaman ini membandingkan <strong>Obsidian dan Craft untuk menyimpan dan menata catatan</strong>. Untuk membandingkan cara memasukkan catatan singkat, lihat <a href="/id/vs/craft/">kapan memakai Craft dan kapan memakai SimpleMemo</a>.</p></aside>
+<section class="lp-section ce-chapter sd-chapter" id="answer" style="padding-top:1rem"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="01" id="reading-01">Kesimpulan: pilih Obsidian atau Craft?</h2></div><div class="ce-chapter__body"><p class="lp-section__lead"><strong>Jika Anda ingin menyimpan catatan sendiri sebagai file biasa dan bisa membukanya di aplikasi lain, pilih Obsidian. Jika Anda ingin membuat dokumen yang tampilannya rapi, lalu langsung menyuntingnya bersama orang lain atau menampilkannya di Web, Craft adalah kandidatnya.</strong></p>
+<p>Kalau ragu, pikirkan siapa yang pada akhirnya akan membaca catatan itu. Untuk catatan yang akan Anda baca ulang sendiri selama bertahun-tahun, Obsidian lebih cocok; untuk dokumen yang akan diserahkan kepada orang lain, Craft lebih cocok. Ini patokan yang kami simpulkan dari spesifikasi di dokumentasi resmi, bukan hasil survei pengguna.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="comparison"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="02" id="reading-02">Tabel perbandingan: tautannya mirip, tempat menyimpannya berbeda</h2></div><div class="ce-chapter__body"><div aria-label="Tabel yang dapat digulir secara horizontal" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>Sumbu penilaian</th><th>Obsidian</th><th>Craft</th></tr></thead><tbody>
+<tr><th>Lokasi penyimpanan biasa</th><td data-label="Obsidian">Folder di perangkat Anda sendiri (vault)</td><td data-label="Craft">Cloud Craft (server di AWS)</td></tr>
+<tr><th>Format catatan</th><td data-label="Obsidian">File teks Markdown</td><td data-label="Craft">Dokumen Craft. Markdown adalah salah satu format ekspor</td></tr>
+<tr><th>Penyuntingan di aplikasi lain</th><td data-label="Obsidian">File yang sama bisa langsung dibuka</td><td data-label="Craft">Ekspor dulu, baru dibuka</td></tr>
+<tr><th>Yang gratis</th><td data-label="Obsidian">Fitur aplikasi utamanya gratis, termasuk untuk keperluan kerja</td><td data-label="Craft">Hingga total 1.500 blok dan penyimpanan 1 GB; 1 file maksimal 25 MB</td></tr>
+<tr><th>Sinkronisasi antarperangkat</th><td data-label="Obsidian">Pilih sendiri: Obsidian Sync yang berbayar, iCloud, atau layanan lain</td><td data-label="Craft">Tersinkron begitu Anda masuk ke akun</td></tr>
+<tr><th>Penyuntingan dokumen yang sama secara bersamaan</th><td data-label="Obsidian">Tidak didukung</td><td data-label="Craft">Korespondensi</td></tr>
+<tr><th>Penerbitan sebagai halaman web</th><td data-label="Obsidian">Memakai Obsidian Publish yang berbayar</td><td data-label="Craft">Bisa, bahkan dengan paket gratis</td></tr>
+<tr><th>Platform yang didukung</th><td data-label="Obsidian">Windows, Mac, Linux, iPhone, iPad, dan Android</td><td data-label="Craft">Mac, iPhone, iPad, Windows, Android, dan Web</td></tr>
+</tbody></table></div>
+<p>Lokasi penyimpanan Craft kami periksa di <a href="https://support.craft.do/en/account-and-subscription/data-and-security/data-storage" rel="noopener" target="_blank">penjelasan penyimpanan data Craft</a>, dan lokasi penyimpanan Obsidian di <a href="https://obsidian.md/help/data-storage" rel="noopener" target="_blank">penjelasan penyimpanan data Obsidian</a>. Batas pemakaian gratis mengacu pada <a href="https://www.craft.do/pricing" rel="noopener" target="_blank">daftar harga Craft</a> dan <a href="https://obsidian.md/pricing" rel="noopener" target="_blank">daftar harga Obsidian</a>, sedangkan penyuntingan bersama dan penerbitan di Web mengacu pada <a href="https://www.craft.do/compare/obsidian" rel="noopener" target="_blank">halaman perbandingan buatan Craft</a> dan <a href="https://obsidian.md/help/Obsidian%2BSync/Collaborate%2Bon%2Ba%2Bshared%2Bvault" rel="noopener" target="_blank">penjelasan berbagi dari Obsidian</a>.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="storage"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="03" id="reading-03">Lokasi penyimpanan: Craft juga bisa memakai folder sendiri</h2></div><div class="ce-chapter__body"><p>Dokumen Craft biasanya disimpan di cloud Craft. Di Mac, iPhone, dan iPad, fitur bernama “External Locations” juga memungkinkan Anda menyimpannya di folder pilihan sendiri. Di iPhone dan iPad, yang bisa dipilih hanya iCloud Drive.</p>
+<p>Namun, dengan cara ini fitur berbagi dan penyuntingan bersama tidak bisa dipakai. Saat berganti perangkat, Anda harus menambahkan foldernya lagi sendiri. Pihak resminya pun tidak menyarankan pemakaian di beberapa perangkat karena data bisa bentrok atau hilang (<a href="https://support.craft.do/hc/en-us/articles/6696361366813-External-Locations" rel="noopener" target="_blank">penjelasan External Locations</a>).</p>
+<p><strong>Jika tujuan utama Anda adalah menyimpan file di tangan sendiri, Obsidian yang sejak awal memang dirancang seperti itu adalah pilihan yang lebih wajar.</strong></p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="export"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="04" id="reading-04">Apa saja yang tersisa saat mengekspor dari Craft ke Markdown</h2></div><div class="ce-chapter__body"><p>Bagi yang berpikir “mungkin suatu saat saya akan pindah aplikasi”, yang penting adalah cara kerja ekspornya. Berikut rangkuman isi bantuan resminya.</p>
+<div aria-label="Tabel yang dapat digulir secara horizontal" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>Yang diekspor</th><th>Penjelasan di bantuan resmi</th></tr></thead><tbody>
+<tr><th>Isi teks</th><td data-label="Penjelasan di bantuan resmi">1 dokumen menjadi 1 file <code>.md</code></td></tr>
+<tr><th>Gambar dan lampiran</th><td data-label="Penjelasan di bantuan resmi">Masuk ke folder <code>.assets</code> yang dibuat di sebelah dokumen</td></tr>
+<tr><th>Susunan folder</th><td data-label="Penjelasan di bantuan resmi">Jika diekspor per folder, subfoldernya juga dipertahankan</td></tr>
+<tr><th>Koleksi (data berbentuk tabel)</th><td data-label="Penjelasan di bantuan resmi">Di Mac, iPhone, dan iPad, bisa dijadikan satu <code>.md</code> per item, dengan properti masuk ke YAML di awal file</td></tr>
+<tr><th>Tautan antardokumen</th><td data-label="Penjelasan di bantuan resmi">Sebagian memakai penulisan khas Craft dan mungkin tidak langsung tersambung di Obsidian</td></tr>
+</tbody></table></div>
+<p>Ada empat hal yang perlu diperhatikan.</p>
+<ul>
+<li><strong>Perangkat yang bisa mengekspor sekaligus terbatas.</strong> Ekspor beberapa dokumen atau folder sekaligus tersedia di Mac, iPad, dan iPhone dengan iOS 26 atau yang lebih baru. Di Web dan Windows, ekspor per folder tidak bisa dilakukan.</li>
+<li><strong>“Salin” dan “Ekspor” adalah dua hal yang berbeda.</strong> Jika Anda mengambil Markdown dengan cara menyalin, tautan ke gambar dan file hanya berfungsi selama Anda masuk ke Craft. Untuk menyimpannya sendiri, pilih ekspor.</li>
+<li><strong>Ekspor koleksi per item.</strong> Jika dokumen yang berisi koleksi diekspor begitu saja, propertinya tidak masuk ke awal file, melainkan ke bawah judul setiap item. Yang dibaca Obsidian sebagai properti adalah YAML di awal file, jadi lebih mudah dikelola jika dipisah menjadi satu file per item.</li>
+<li><strong>Ada platform yang tidak bisa mengekspor secara offline.</strong> Di Web, Windows, dan Android, ekspor memerlukan koneksi internet.</li>
+</ul>
+<p>Properti yang keluar dalam bentuk YAML cocok dengan Obsidian. Perlu dicatat, properti yang nilainya kosong dihilangkan, dan properti media seperti gambar tidak disertakan.</p>
+<p>Sumber: <a href="https://support.craft.do/en/import-and-export/export/document" rel="noopener" target="_blank">ekspor dokumen</a>, <a href="https://support.craft.do/en/import-and-export/export/folder" rel="noopener" target="_blank">ekspor folder</a>, <a href="https://obsidian.md/help/properties" rel="noopener" target="_blank">properti Obsidian</a></p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="links"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="05" id="reading-05">Yang sering menjadi kendala saat pindah: tautan antardokumen</h2></div><div class="ce-chapter__body"><p><a href="https://obsidian.md/help/import/craft" rel="noopener" target="_blank">Bantuan resmi Obsidian</a> menjelaskan perpindahan dari Craft dalam dua tahap: ekspor ke Markdown lewat aplikasi Craft di komputer, lalu impor file tersebut ke Obsidian. Bantuan itu juga mengingatkan bahwa Craft memakai penulisan yang tidak standar untuk sebagian tautan, sehingga hasil konversinya bisa jadi tidak sempurna.</p>
+<p>Tautan yang menunjuk ke dokumen Craft berbentuk <code>craftdocs://open?…</code>. Ini adalah alamat untuk membuka aplikasi Craft, berbeda dari <code>[[Nama catatan]]</code> yang menunjuk ke catatan Obsidian. Amannya, anggap saja semakin banyak tautan yang Anda buat, semakin banyak pula perbaikan setelah pindah.</p>
+<p>Ada plugin komunitas dan skrip konversi yang tersedia untuk memperbaiki tautan ini, tetapi kami tidak mencobanya untuk artikel ini.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="small-test"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="06" id="reading-06">Sebelum memindahkan semuanya, coba dulu dengan 3 dokumen</h2></div><div class="ce-chapter__body"><p>Cara kerja ekspor bisa berubah pada pembaruan mendatang. Cara yang paling aman adalah mencoba sedikit dulu, bukan langsung memindahkan semuanya.</p>
+<ol class="steps-list">
+<li><strong>Pilih 3 dokumen yang sifatnya berbeda.</strong><br/>Yaitu 3 jenis ini: dokumen bergambar, dokumen yang berisi tautan ke dokumen lain, dan koleksi.</li>
+<li><strong>Ekspor dalam format Markdown.</strong><br/>Buka dokumen di Craft untuk Mac, lalu pilih “Export As” dari tombol berbagi di kanan atas. Untuk koleksi, ekspor per item dalam format Markdown dari menu koleksi tersebut.</li>
+<li><strong>Masukkan ke vault uji coba.</strong><br/>Jangan masukkan ke vault yang biasa Anda pakai. Buat vault baru yang kosong, lalu taruh di sana beserta folder <code>.assets</code>.</li>
+<li><strong>Periksa 4 hal.</strong><br/>Pastikan gambar tampil, tautan bisa dipakai untuk berpindah, properti terbaca, serta judul dan tabel tidak berantakan.</li>
+<li><strong>Jangan hapus dokumen aslinya.</strong><br/>Sampai Anda yakin tidak ada masalah, biarkan yang ada di Craft apa adanya.</li>
+</ol>
+<p>Jika 3 dokumen itu tidak bermasalah, lanjutkan per folder. Jika hanya tautannya yang putus, Anda bisa menilai apakah jumlahnya masih memungkinkan untuk diperbaiki secara manual.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="from-obsidian"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="07" id="reading-07">Sebaliknya, saat pindah dari Obsidian ke Craft</h2></div><div class="ce-chapter__body"><p>Craft memiliki layar khusus untuk mengimpor folder vault Obsidian. Menurut penjelasan resminya, yang ikut dipindahkan adalah catatan, lampiran seperti gambar, susunan folder, dan tautan antarcatatan. Lampiran yang disimpan di luar vault tidak disertakan (<a href="https://support.craft.do/en/import-and-export/import/obsidian" rel="noopener" target="_blank">impor dari Obsidian</a>).</p>
+<p>Di sisi lain, bagian yang menyematkan catatan lain di dalam teks akan diganti menjadi tautan. Craft sendiri juga menjelaskan di <a href="https://www.craft.do/compare/obsidian" rel="noopener" target="_blank">halaman perbandingannya</a> bahwa hal seperti tabel daftar yang dijalankan dengan plugin mungkin perlu disesuaikan setelah diimpor. Untuk ini pun, coba sedikit dulu sebelum memutuskan.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="offline"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="08" id="reading-08">Bisa dipakai offline?</h2></div><div class="ce-chapter__body"><p>Karena Obsidian membuka file yang ada di perangkat, membaca dan menulis catatan tidak memerlukan koneksi internet.</p>
+<p>Craft berbeda-beda tergantung perangkatnya. Di Mac, iPhone, dan iPad, semua dokumen bisa dibuka dan disunting, dan pencarian juga bisa dipakai. Namun, gambar dan file yang belum pernah ditampilkan tidak tersimpan di perangkat. Di Web, Windows, dan Android, Anda hanya bisa membaca dan menulis dokumen yang pernah dibuka sebelumnya, sedangkan pencarian dan pembuatan dokumen baru tidak bisa dilakukan (<a href="https://support.craft.do/en/introduction/offline" rel="noopener" target="_blank">penjelasan pemakaian offline Craft</a>).</p>
+<p>Jika Anda sering memakainya di kereta atau pesawat, sebaiknya pastikan dulu perangkat Anda termasuk kelompok yang mana.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="pricing"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="09" id="reading-09">Harga: jumlah yang bisa dicoba gratis berbeda</h2></div><div class="ce-chapter__body"><p>Aplikasi utama <strong>Obsidian</strong> gratis. Pemakaian untuk kerja pun tidak dikenai biaya wajib. Layanan sinkronisasi resminya, Obsidian Sync, mulai dari 4 dolar AS per bulan untuk 1 orang dengan pembayaran tahunan. Selengkapnya kami rangkum di <a href="/id/obsidian/pricing/">panduan harga Obsidian</a>.</p>
+<p>Paket gratis <strong>Craft</strong> dibatasi hingga total 1.500 blok. Blok adalah setiap satuan isi, seperti satu paragraf atau satu gambar. Riwayat perubahan tersedia untuk 7 hari, dan ekspor ke Markdown, PDF, dan Word bisa dipakai secara gratis. Format TextBundle, yang menyimpan gambar menyatu dengan dokumen, serta pencetakan adalah fitur paket berbayar.</p>
+<p>Paket berbayar Plus dihargai 1.580 yen per bulan atau 14.800 yen per tahun menurut tampilan di App Store (diperiksa di <a href="https://apps.apple.com/jp/app/id1487937127" rel="noopener" target="_blank">App Store Jepang</a> pada 2026-12-23).</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="capture"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="10" id="reading-10">Tidak peduli yang mana yang Anda pilih, pikirkan tentang pintu masuk yang bergerak secara terpisah</h2></div><div class="ce-chapter__body"><p>Baik Obsidian maupun Craft adalah alat untuk merapikan dan mengembangkan catatan. Saat ingin mencatat ide singkat yang muncul sambil berjalan, membuka aplikasi dan memilih tempat menyimpannya kadang terasa merepotkan.</p>
+<p>SimpleMemo adalah aplikasi untuk mengirim catatan singkat dari iPhone ke catatan harian (daily note) Obsidian atau ke email. <strong>Tidak ada fitur untuk mengirim langsung ke Craft.</strong> Jika Anda memilih Obsidian sebagai tempat penyimpanan, aplikasi ini bisa dipadukan sebagai pintu masuknya.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="11" id="reading-11">Pertanyaan umum</h2></div><div class="ce-chapter__body"><details class="faq-item"><summary class="faq-summary">Yang mana yang harus saya pilih, Obsidian atau Craft?</summary><div class="faq-answer">Jika Anda ingin mengelola file Markdown sendiri, kandidatnya Obsidian; jika ingin membuat dokumen yang rapi lalu menyuntingnya bersama orang lain atau menerbitkannya, kandidatnya Craft.</div></details>
+<details class="faq-item"><summary class="faq-summary">Apakah dokumen Craft disimpan sebagai file Markdown?</summary><div class="faq-answer">Biasanya dokumen disimpan di cloud Craft, dan Markdown adalah salah satu format ekspor. Vault Obsidian tidak bisa dibagikan begitu saja dengan Craft untuk menyunting file yang sama di keduanya.</div></details>
+<details class="faq-item"><summary class="faq-summary">Apakah bisa pindah dari Craft ke Obsidian?</summary><div class="faq-answer">Bisa. Ekspor dari Craft dalam format Markdown, lalu impor ke Obsidian. Namun, tautan antardokumen mungkin tidak langsung tersambung.</div></details>
+<details class="faq-item"><summary class="faq-summary">Apakah Craft bisa dipakai gratis?</summary><div class="faq-answer">Bisa. Paket gratisnya dibatasi hingga total 1.500 blok dan penyimpanan 1 GB (diperiksa di daftar harga resmi pada 2026-12-23).</div></details></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="verification"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="12" id="reading-12">Rentang yang dikonfirmasi</h2></div><div class="ce-chapter__body"><div class="tip-box"><p><strong>Yang kami periksa di dokumentasi resmi:</strong> pada 2026-12-23, kami memeriksa penjelasan tentang lokasi penyimpanan, harga dan batas pemakaian gratis, pemakaian offline, serta ekspor dan impor kedua aplikasi di bantuan resmi dan daftar harga Craft dan Obsidian, serta tampilan di App Store. Saat diperiksa, versi Craft di App Store adalah 3.7.4.</p><p><strong>Yang tidak kami periksa:</strong> kami tidak masuk ke Craft untuk membuat dokumen, mengekspor, menyinkronkan, atau menyunting bersama. Kami juga tidak mencoba impor ke Obsidian, cara kerja plugin yang memperbaiki tautan, maupun kenyamanan pemakaian di Android dan Windows. Hasil ekspor bisa berbeda tergantung isi dokumen dan versi aplikasinya.</p></div>
+<p>Ini bukan artikel dalam kemitraan dengan target perbandingan. Situs ini dioperasikan oleh YURIKA, K.K., dan informasi tentang aplikasi independen "SimpleMemo" juga diposting.</p></div></section>
+<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/id/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">Baca Selanjutnya</span><strong>Cara mengirim Obsidian ke memo</strong><span style="display:block;margin-top:.5rem"> Setelah memutuskan lokasi penyimpanan, siapkan pintu masuk saat Anda berjalan. </span></a></aside>
+<nav aria-label="Halaman terkait" class="internal-links"><a href="/id/obsidian/compare/">Hub Perbandingan Obsidian</a><a href="/id/obsidian/compare/capacities/">Perbandingan dengan Capacities</a><a href="/id/obsidian/compare/logseq/">Perbandingan dengan Logseq</a><a href="/id/obsidian/import/">Pindah dari aplikasi lain ke Obsidian</a></nav>
+</div></main>
+<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="id" dir="ltr"><a class="site-brand" href="/id/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>untuk Obsidian</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">Catatan kecil. Langkah berikutnya.</p><p class="site-footer-description">Kirim catatan dari iPhone ke Obsidian dan email.</p></div></div><!-- /site-chrome:intro --><div class="container"><nav class="footer__nav" aria-label="Navigasi footer"><div class="footer__col"><p class="footer__col-title">Produk</p><a href="/id/download/" class="footer__link">Unduh</a><a href="/id/" class="footer__link">Beranda</a><a href="/id/obsidian/" class="footer__link">Integrasi Obsidian</a></div><div class="footer__col"><p class="footer__col-title">Perbandingan dan perpindahan</p><a href="/id/vs/" class="footer__link">Bandingkan</a><a href="/id/obsidian/compare/" class="footer__link">Perbandingan Obsidian</a></div><div class="footer__col"><p class="footer__col-title">Bantuan</p><a href="/id/about/" class="footer__link">Tentang pengembang</a><a href="/id/faq" class="footer__link">Pertanyaan umum</a><a href="/id/privacy" class="footer__link">Privasi</a></div></nav><p class="footer__copyright">© 2026 Simple Memo - for Obsidian / Dikelola oleh YURIKA, K.K.</p></div></footer>
+<script type="text/plain" data-ga4="lang-ja-2"></script>
+<script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
+</body>
+</html>
