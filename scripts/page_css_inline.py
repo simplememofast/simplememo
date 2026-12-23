@@ -72,8 +72,12 @@ BLOCK = re.compile(r'<style ' + ATTR + r'="(?P<href>' + HREF.replace('(', '(?:')
 # Pages whose exact bytes another tool owns stay as links:
 # scripts/build-citation-assets.py writes these from its own templates, and
 # data/full-public-assets-manifest.json pins the bytes of its secondary pages.
+# The press kits (press/, en/press/) are not listed: build-citation-assets.py ends
+# with the same search_css_profiles.apply step as the page tools, so it writes them
+# inlined. Inlining their six blocking stylesheets took the mobile cold LCP from
+# 1106 to 834 ms (ja) and 742 to 438 ms (en) in the lab, 8 interleaved runs each.
 CITATION_PAGES = frozenset({
-    'en/autopilot/index.html', 'press/index.html', 'en/press/index.html',
+    'en/autopilot/index.html',
     'resources/obsidian-inbox/index.html', 'en/resources/obsidian-inbox/index.html',
 })
 

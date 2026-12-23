@@ -53,7 +53,10 @@ def put(path, text):
     if path.endswith(".html"):
         from sync_page_design import transform as design
         from sync_shared_chrome import transform
-        text = transform(design(text, path), path)
+        from search_css_profiles import apply as finish
+        # The same last step as the page tools, so a page whose CSS is inlined on
+        # disk (page_css_inline.py) is written inlined here too.
+        text = finish(transform(design(text, path), path), path)
         # Search titles may differ from the shared schema and social title.
         from editorial_titles import replace_title, titles
         row = titles()["sources"].get(path)

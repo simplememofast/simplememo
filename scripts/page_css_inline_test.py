@@ -155,6 +155,13 @@ class PageCssInlineTest(unittest.TestCase):
             self.assertFalse(inline_css.is_inlined((ROOT / route).read_text()), route)
         self.assertIn('obsidian/uri-scheme/results/index.html', inline_css._pinned(ROOT))
 
+    def test_press_kits_are_inlined_although_the_citation_tool_writes_them(self):
+        # build-citation-assets.py --check compares them with its own output,
+        # which ends with the same inline step (search_css_profiles.apply).
+        for route in ('press/index.html', 'en/press/index.html'):
+            self.assertTrue(inline_css.eligible(route), route)
+            self.assertTrue(inline_css.is_inlined((ROOT / route).read_text()), route)
+
     def test_repository_pages_are_current(self):
         stale = []
         for route in inline_css.pages(ROOT)[::25]:
