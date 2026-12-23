@@ -25,14 +25,17 @@ export function unrecordedDays(runsDoc, today) {
   return out;
 }
 
-/** GitHub 以外の経路。1つでも「動いていない」と言えなければ理由を返す（null なら全部言えた）。 */
+/**
+ * GitHub 以外の**自動運転の**経路。1つでも「動いていない」と言えなければ理由を返す（null なら全部言えた）。
+ *
+ * Cloudflare の記事の経路は自動運転に数えない。オーナーが1本ごとに全文を読んで承認するので、その回の成否を
+ * 自動運転の成績に混ぜない（結果はその経路の記録とメールにある）。動いているかどうかも、ここでは判定しない。
+ * 行には「数えていない」と書き、その日の記事の PR があれば番号も書く。黙って「何も無かった日」にはしない。
+ */
 export function otherRoutesIdle({ routineDoc, stopDoc, now = Date.now() }) {
   const retired = retirementStatus(routineDoc, { now });
   if (!retired.valid) return 'Mac Codex と Claude の予約の退役の記録がそろわず、動かなかったと言えない';
   if (!stopDoc || typeof stopDoc.agents !== 'object' || stopDoc.agents === null) return '停止の台帳を読めない';
-  // 項目が無い＝止まっている（article-route.mjs の決まり）。動かし始めたら、その経路が自分の行を書くまで判定しない。
-  const article = stopDoc.agents[ARTICLE_ROUTE.stop];
-  if (article !== undefined && article?.stopped !== true) return 'Cloudflare の記事の経路が停止と書かれていない';
   return null;
 }
 
@@ -61,14 +64,16 @@ export async function observeNoRunDays({ runsDoc, routineDoc, stopDoc, today, no
       const runs = await get(`/actions/workflows/${PRIMARY_WORKFLOW}/runs?created=${iso(from)}..${iso(to)}&per_page=1`);
       if (!Number.isInteger(runs?.total_count)) throw Error('run count');
       if (runs.total_count > 0) { skip(`run が ${runs.total_count} 件ある（reconcile-runs の担当）`); continue; }
-      let claimed = null;
-      for (const branch of [`claude/obsidian-auto-${compact(date)}`, `${ARTICLE_ROUTE.branchPrefix}${compact(date)}`]) {
+      const pullsOf = async branch => {
         const pulls = await get(`/pulls?state=all&head=${encodeURIComponent(`simplememofast:${branch}`)}&per_page=1`);
         if (!Array.isArray(pulls)) throw Error('pull inventory');
-        if (pulls.length) claimed = branch;
-      }
-      if (claimed) { skip(`${claimed} の PR がある`); continue; }
-      rows.push(noRunRow(date, { disabledAt: workflow.updated_at, from: iso(from), to: iso(to), detectedAt: new Date(now).toISOString() }));
+        return pulls;
+      };
+      const autopilot = `claude/obsidian-auto-${compact(date)}`;
+      if ((await pullsOf(autopilot)).length) { skip(`${autopilot} の PR がある`); continue; }
+      const [article] = await pullsOf(`${ARTICLE_ROUTE.branchPrefix}${compact(date)}`);
+      if (article !== undefined && !Number.isInteger(article?.number)) throw Error('article pull number');
+      rows.push(noRunRow(date, { disabledAt: workflow.updated_at, from: iso(from), to: iso(to), detectedAt: new Date(now).toISOString(), articlePr: article?.number ?? null }));
     }
     return { rows, undetermined };
   } catch (e) {
@@ -77,15 +82,16 @@ export async function observeNoRunDays({ runsDoc, routineDoc, stopDoc, today, no
   }
 }
 
-function noRunRow(date, { disabledAt, from, to, detectedAt }) {
+function noRunRow(date, { disabledAt, from, to, detectedAt, articlePr }) {
   return {
     run_id: `ap-${compact(date)}-none`, date_jst: date, route: 'none', attempted: false, outcome: 'no_run',
     // 種別は 08-16・08-17 と同じ。failed_at は書かない: 故障の時刻は無い。
     failure_class: 'route-absent',
-    failure_reason: `主系のワークフローは ${disabledAt} から手動で無効化されていて、この日の run は0件。ほかの経路は停止または退役中で、自動運転の PR も無い。Mac の起動は未確認`,
+    failure_reason: `主系のワークフローは ${disabledAt} から手動で無効化されていて、この日の run は0件。ほかの自動運転の経路は退役中で、自動運転の PR も無い。Mac の起動は未確認`,
     detected_at: detectedAt,
     detected_note: `GitHub Actions API: ${PRIMARY_WORKFLOW} state=disabled_manually（${disabledAt}）、created=${from}..${to} の run 0件、当日の自動運転ブランチの PR 0件。`
-      + 'Mac Codex と Claude の予約は退役中で、起動の有無はこの照合では未確認（起動しても着手前の判定が skip_observation_retired で止める）',
+      + 'Mac Codex と Claude の予約は退役中で、起動の有無はこの照合では未確認（起動しても着手前の判定が skip_observation_retired で止める）。'
+      + `Cloudflare の記事の経路（オーナーが1本ごとに承認）は、動いたかどうかも含めてこの行では数えていない（当日の記事の PR は${articlePr === null ? '無い' : ` #${articlePr}`}）`,
     stage_note: '**止めていた日。**主系の判定も実行も行われていないので、選択ミスでも実行ミスでもない。誰が何の理由で無効化したかの記録は無い',
   };
 }
@@ -137,7 +143,6 @@ export async function noRunSelftest() {
     ['a Codex automation not paused', {}, { routineDoc: { ...routineDoc, codex_observation: { observed_at: instant, automations: [{ id: 'obsidian', status: 'ACTIVE' }] } } }],
     ['missing routine ledger', {}, { routineDoc: null }],
     ['unreadable stop ledger', {}, { stopDoc: null }],
-    ['article route switched on', {}, { stopDoc: { agents: { cloudflare: { stopped: false } } } }],
   ]) {
     const r = await see(o, over);
     assert.deepEqual([dates(r), r.undetermined.length], [[], 3], name);
@@ -148,8 +153,15 @@ export async function noRunSelftest() {
   assert.deepEqual(dates(await see({ workflow: { updated_at: '2026-12-11T15:00:01Z' } })), ['2026-12-13', '2026-12-14'],
     'a day the workflow could still start in is not a stopped day');
   assert.deepEqual(dates(await see({ runs: { '2026-12-12T15:00:00Z': 1 } })), ['2026-12-12', '2026-12-14'], 'the JST day with a run is left to reconcile-runs');
-  for (const b of ['claude/obsidian-auto-20261214', 'claude/article-20261214']) {
-    assert.deepEqual(dates(await see({ pulls: [b] })), ['2026-12-12', '2026-12-13'], `${b} means a route worked that day`);
+  assert.deepEqual(dates(await see({ pulls: ['claude/obsidian-auto-20261214'] })), ['2026-12-12', '2026-12-13'], 'an autopilot PR means a route worked that day');
+  // 記事の経路: 入っていても、止まっていても、記帳は変わらない。行は「数えていない」と言い、PR があれば番号を残す。
+  for (const cloudflare of [{ stopped: false }, { stopped: true }, undefined]) {
+    const r = await see({ pulls: ['claude/article-20261214'] }, { stopDoc: { agents: { actions: { stopped: false }, cloudflare } } });
+    assert.deepEqual(dates(r), dates(normal), 'the article route is not an autopilot route');
+    assert.match(r.rows[2].detected_note, /数えていない（当日の記事の PR は #1）/, 'the article PR is named, not hidden');
+    assert.match(r.rows[1].detected_note, /数えていない（当日の記事の PR は無い）/);
+    assert.deepEqual(validate({ runs: r.rows.map(ledgerRow) }), []);
+    assert.equal(automaticNoRunShape(ledgerRow(r.rows[2])), true, 'the note stays an automatic row');
   }
   assert.deepEqual(unrecordedDays({ runs: [] }, RECORD_FROM), [], 'days before the approved start are not filled');
   assert.deepEqual(unrecordedDays(null, today), [], 'an unreadable ledger is not an empty one');
