@@ -722,7 +722,7 @@ func enqueue(message: OutboxMessage) throws {
             <div class="ce-chapter__head"><h2 id="reading-05">5. Relay API: Transmisi yang tidak bergantung pada tautan OAuth dari kotak surat</h2></div><div class="ce-chapter__body">
             <p>Mekanisme transmisi Captio belum diungkapkan secara resmi. Alasan pengumuman penghentian pengembang adalah karena tidak lagi dapat terus menghabiskan waktu untuk menjaga stabilitas dan keamanan aplikasi, dan metode transmisi tidak dikutip sebagai alasan. Namun, secara umum, pengiriman dengan mengandalkan email eksternal API mudah dipengaruhi oleh perubahan persyaratan penyedia dan pembatasan akses.</p>
 
-            <p>Kami memilih konfigurasi <strong>Pekerja Cloudflare + Resend API</strong>.</p>
+            <p>Kami memilih susunan <strong>Cloudflare Workers + Resend API</strong>.</p>
 
             <p>Cloudflare Workers adalah platform komputasi tepi yang mengeksekusi kode di pusat data terdekat dengan pengguna di seluruh dunia. Permintaan dari Jepang diproses di tepi Jepang, dan permintaan dari Amerika Serikat diproses di tepi Amerika Serikat. Ini hampir menghilangkan masalah awal dingin dibandingkan dengan serverless konvensional (AWS Lambda, dll.).</p>
 
@@ -948,7 +948,7 @@ func applyLanguageChange() {
 
             </div>
             <div class="related-card__desc">
-              <span>Kirim tanpa mengandalkan kerja sama OAuth di kotak surat. Kirim dengan Resend dari relai API (Pekerja Cloudflare) yang bergerak di tepi.</span>
+              <span>Pengiriman yang tidak bergantung pada penautan OAuth ke kotak surat. Dikirim dengan Resend dari API relai (Cloudflare Workers) yang berjalan di edge.</span>
 
             </div>
           </a>
@@ -992,8 +992,8 @@ func applyLanguageChange() {
   <ul style="font-size:.875rem;color:var(--text-muted);list-style:decimal;padding-left:1.5rem;line-height:1.8;">
     <li><a href="https://developer.apple.com/documentation/uikit" target="_blank" rel="noopener" style="color:var(--accent);">Pengembang Apple — Dokumentasi UIKit</a> — <span>Referensi resmi untuk kerangka kerja UIKit. Digunakan untuk membangun UI SimpleMemo</span></li>
     <li><a href="https://developer.apple.com/documentation/cryptokit" target="_blank" rel="noopener" style="color:var(--accent);">Pengembang Apple — Dokumentasi CryptoKit</a> — <span>AES-GCM Digunakan untuk mengimplementasikan perlindungan data Outbox dengan enkripsi</span></li>
-    <li><a href="https://developers.cloudflare.com/workers/" target="_blank" rel="noopener" style="color:var(--accent);">Dokumentasi Pekerja Cloudflare</a> — <span>Dilantik sebagai platform tanpa server untuk relai surat API</span></li>
-    <li><a href="https://microservices.io/patterns/data/transactional-outbox.html" target="_blank" rel="noopener" style="color:var(--accent);">Chris Richardson — Pola: Kotak keluar transaksional (microservices.io)</a> — <span>Pola desain di mana pesan yang akan dikirim pertama kali ditulis di meja tunggu (Outbox) dan dikirim oleh proses lain. SimpleMemo menggunakan cara berpikir yang sama di terminal</span></li>
+    <li><a href="https://developers.cloudflare.com/workers/" target="_blank" rel="noopener" style="color:var(--accent);">Cloudflare Workers Documentation</a> — <span>Dipakai sebagai platform serverless untuk API relai email</span></li>
+    <li><a href="https://microservices.io/patterns/data/transactional-outbox.html" target="_blank" rel="noopener" style="color:var(--accent);">Chris Richardson — Pattern: Transactional outbox (microservices.io)</a> — <span>Pola desain yang menulis pesan lebih dulu ke tabel antrean kirim (Outbox), lalu proses lain yang mengirimkannya. SimpleMemo memakai gagasan yang sama di dalam perangkat</span></li>
     <li><a href="https://www.rfc-editor.org/rfc/rfc5321" target="_blank" rel="noopener" style="color:var(--accent);">RFC 5321 — Simple Mail Transfer Protocol (SMTP)</a> — <span>Spesifikasi Standar untuk Mail Transmission Protocol</span></li>
   </ul>
 </div></section>
@@ -1003,7 +1003,7 @@ func applyLanguageChange() {
        Exactly one destination per page. Adding a second defeats the purpose: the page
        already offers dozens of links and none of them gets clicked. -->
   <aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-    <a data-next-step="explore" href="/id/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"><span>Baca selanjutnya</span></span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"><span>Siapkan tempat untuk mengumpulkan catatan dengan integrasi Obsidian</span></span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"><span>Atur integrasi dan tujuan penyimpanan di iPhone agar catatan yang dikirim juga tersimpan di Obsidian.</span></span> </a>
+    <a data-next-step="explore" href="/id/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>Baca berikutnya</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>Siapkan tempat mengumpulkan catatan dengan integrasi Obsidian</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>Atur integrasi dan tujuan simpan di iPhone agar catatan yang dikirim juga tersimpan di Obsidian.</span> </span> </a>
   </aside>
 
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">

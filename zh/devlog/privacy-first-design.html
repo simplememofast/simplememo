@@ -669,7 +669,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <li><a href="/zh/vs/">对比</a></li>
         <li><a href="/zh/methods/"><span>方法</span></a></li>
         <li><a href="/zh/blog/"><span>博客</span></a></li>
-        <li><a href="/zh/glossary/"><span>术语集</span></a></li>
+        <li><a href="/zh/glossary/"><span>词汇表</span></a></li>
         <li><a href="/zh/faq">常见问题</a></li>
         <li><a href="/zh/about/">关于开发者</a></li>
         <li><a href="/zh/devlog/">开发日志</a></li>
@@ -691,7 +691,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
 
       <div class="article-meta">
-        <span>2026年2月13日公开 ・ 保护与使用分析的说明更新：2026年9月6日 ・ 保存与使用分析的常见问题及正文更正：2026年11月28日 ・ 补充最初 3 个画面的计数（5.9.46 起）：2026年12月18日</span>
+        <span>2026年2月13日公开、保护与使用分析的说明更新：2026年9月6日、保存与使用分析的常见问题及正文更正：2026年11月28日、补充最初 3 个画面的计数（5.9.46 起）：2026年12月18日</span>
 
       </div>
 
@@ -699,20 +699,20 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       <div class="">
         <div class="article-body">
 
-          <h2 id="reading-01">1。 为什么隐私对备忘录软件很重要</h2>
-          <p>工作想法、个人草稿、日常记录。 在备忘录软件中，会收集给别人看之前的信息。 和快速书写一样，能够理解保存在哪里，被送到哪里也很重要。</p>
-          <p>在这篇文章中，将分别说明终端内的加密、通信缓存、画面显示、诊断日志和使用分析。 一种保护并不能保证其他途径的保护。</p>
+          <h2 id="reading-01">1。为什么隐私对备忘录软件很重要</h2>
+          <p>工作想法、个人草稿、日常记录。在备忘录软件中，会收集给别人看之前的信息。和快速书写一样，能够理解保存在哪里，被送到哪里也很重要。</p>
+          <p>在这篇文章中，将分别说明终端内的加密、通信缓存、画面显示、诊断日志和使用分析。一种保护并不能保证其他途径的保护。</p>
           <div class="philosophy-highlight">
-            <strong>2026年9月6日更新：</strong>核对与公开版相同版本（5.8.17）的来源，更正了画面保护、日志、使用解析的说明。 记录能做的事情和限制。 </div>
+            <strong>2026年9月6日更新：</strong>核对与公开版相同版本（5.8.17）的来源，更正了画面保护、日志、使用解析的说明。记录能做的事情和限制。 </div>
 
-          <h2 id="reading-02">2。 在应用程序切换器中自动隐藏备忘录的功能无效</h2>
-          <p>iOS将应用程序移动到后台后的画面作为快照使用。 Apple会引导画面中，如果画面有机密信息的话，在移动到背景时要清除。</p>
-          <p>在确认的5.8.17的源中，<code>sceneWillResignActive</code>和<code>sceneDidEnterBackground</code>进行草稿保存，不调用隐私叠加的显示处理。 虽然保留了以前的显示用函数，但不是作为有效保护运行的路径。</p>
-          <p><strong>显示中的备忘录可能会留在应用程序切换器的图像中。 </strong>即使对Outbox进行加密，画面图像也不会被隐藏。 更正这篇报道旧版中的“经常隐藏备忘录内容”的说明。</p>
+          <h2 id="reading-02">2。在应用程序切换器中自动隐藏备忘录的功能无效</h2>
+          <p>iOS将应用程序移动到后台后的画面作为快照使用。Apple会引导画面中，如果画面有机密信息的话，在移动到背景时要清除。</p>
+          <p>在确认的5.8.17的源中，<code>sceneWillResignActive</code>和<code>sceneDidEnterBackground</code>进行草稿保存，不调用隐私叠加的显示处理。虽然保留了以前的显示用函数，但不是作为有效保护运行的路径。</p>
+          <p><strong>显示中的备忘录可能会留在应用程序切换器的图像中。</strong>即使对Outbox进行加密，画面图像也不会被隐藏。更正这篇报道旧版中的“经常隐藏备忘录内容”的说明。</p>
 
           <h2 id="reading-03">3. ephemeral URLSession：抑制通信缓存的磁盘保存</h2>
-          <p>标准的<code>URLSession</code>将缓存、Cookie、认证信息保存在磁盘上。 在一般的应用程序中，这是一个很方便的功能，但在备忘录应用程序中是不需要的，可能会成为风险。</p>
-          <p>通信缓存留在终端上，意味着磁盘上存在何时访问哪个URL的痕迹。 Cookie被保存意味着会话信息会留在终端上。</p>
+          <p>标准的<code>URLSession</code>将缓存、Cookie、认证信息保存在磁盘上。在一般的应用程序中，这是一个很方便的功能，但在备忘录应用程序中是不需要的，可能会成为风险。</p>
+          <p>通信缓存留在终端上，意味着磁盘上存在何时访问哪个URL的痕迹。Cookie被保存意味着会话信息会留在终端上。</p>
           <p>在这个软件中，使用<code>URLSessionConfiguration.ephemeral</code>。</p>
           <pre tabindex="0"><code>private let session: URLSession = {
     let config = URLSessionConfiguration.ephemeral
@@ -729,54 +729,54 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           </ul>
           <p>这是针对 URLSession 缓存等方面的保护，并不是消除应用另行保存、发送的使用事件或服务器端发送记录的功能。5.9.32 及更早的版本借助使用分析标识符进行的关联，也独立于这项设置进行。</p>
 
-          <h2 id="reading-04">4。 性能测量日志的输出范围</h2>
-          <p><code>PerformanceLogger</code>的日志输出被<code>#if DEBUG</code>包围。 在没有定义DEBUG的构建中，不包含这个记录器的日志输出处理。</p>
-          <p>这个记录器的<code>logError</code>，记录的不是错误的详细文，而是类型。 例如，使用<code>URLError</code>这种类型，不直接输出可能包含文件路径和用户输入的<code>localizedDescription</code>。</p>
-          <p>另一方面，不是自动将传递给<code>logEvent</code>的事件名和附加字符串全部无害化的机制。 呼叫方需要不传递邮箱地址、备忘录正文、认证信息。</p>
+          <h2 id="reading-04">4。性能测量日志的输出范围</h2>
+          <p><code>PerformanceLogger</code>的日志输出被<code>#if DEBUG</code>包围。在没有定义DEBUG的构建中，不包含这个记录器的日志输出处理。</p>
+          <p>这个记录器的<code>logError</code>，记录的不是错误的详细文，而是类型。例如，使用<code>URLError</code>这种类型，不直接输出可能包含文件路径和用户输入的<code>localizedDescription</code>。</p>
+          <p>另一方面，不是自动将传递给<code>logEvent</code>的事件名和附加字符串全部无害化的机制。呼叫方需要不传递邮箱地址、备忘录正文、认证信息。</p>
           <p><strong>这一说明不扩展为对整个应用、外部 SDK 和操作系统的“零日志”保证。</strong>在 5.9.32 及更早的版本中，视版本和设置而定，第一方使用事件的发送和 AppsFlyer 可能会作为各自独立的机制运行。5.9.35～5.9.45 版不发送第一方使用事件和订阅状态分析，也不包含 AppsFlyer SDK（在分析方面，它们只发送删除过去的分析数据及使其失效的请求）。自 5.9.46 版起，仅从日本 App Store 新安装的设备，会在首次打开后的 3 天内，以不区分设备或个人的计数形式，发送在最初 3 个画面中进行到了哪一步，以及是否打开了设置中的“收件人”（包括重新发送在内，在 4 天内发送。<a href="/zh/privacy#app-transmission">隐私政策第17节</a>）。收集范围在本文的使用分析常见问题和<a href="/zh/privacy#technical">隐私政策</a>中说明。</p>
 
-          <h2 id="reading-05">5。 AES-GCM加密Outbox的保护范围</h2>
-          <p>等待发送的备忘录，在终端内的Outbox队列中进行管理。 保存时使用Apple的CryptoKit用AES-GCM进行加密。 新的密码密钥用256比特生成。</p>
-          <p>钥匙存放在Keychain中，使用<code>kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly</code>。 在这个设置中，从重启后的首次解锁到下次重启都可以访问，备份恢复到其他终端时不会转移钥匙。 应用程序为了加密、解密读取密钥。</p>
-          <p>这是保存数据的保护，并不是隐藏显示中的画面，也不是保证免受任何终端侵犯的安全。 在更换机型之前，请确认必要的备忘录是否已送达保存地址。</p>
-          <p>使用邮件发送时，正文由本公司的Relay API和配送基础处理，作为邮件留在收件箱中。 <strong>终端内的加密并不意味着邮件配送的端到端加密（E2EE）。 </strong>详细内容在<a href="/zh/privacy#technical">隐私政策</a>和<a href="/zh/privacy-architecture/">数据的通道</a>中说明。</p>
+          <h2 id="reading-05">5。AES-GCM加密Outbox的保护范围</h2>
+          <p>等待发送的备忘录，在终端内的Outbox队列中进行管理。保存时使用Apple的CryptoKit用AES-GCM进行加密。新的密码密钥用256比特生成。</p>
+          <p>钥匙存放在Keychain中，使用<code>kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly</code>。在这个设置中，从重启后的首次解锁到下次重启都可以访问，备份恢复到其他终端时不会转移钥匙。应用程序为了加密、解密读取密钥。</p>
+          <p>这是保存数据的保护，并不是隐藏显示中的画面，也不是保证免受任何终端侵犯的安全。在更换机型之前，请确认必要的备忘录是否已送达保存地址。</p>
+          <p>使用邮件发送时，正文由本公司的Relay API和配送基础处理，作为邮件留在收件箱中。<strong>终端内的加密并不意味着邮件配送的端到端加密（E2EE）。</strong>详细内容在<a href="/zh/privacy#technical">隐私政策</a>和<a href="/zh/privacy-architecture/">数据的通道</a>中说明。</p>
           <p>等待发送的队列，请参考<a href="/zh/devlog/outbox-architecture">Outbox架构的解说</a>。</p>
 
-          <h2 id="reading-06">6。 备忘录正文的保护和外部SDK的作用</h2>
-          <p>iOS在应用内，备忘录正文的加密使用CryptoKit，钥匙保管使用Keychain，正文的发送使用URLSession。 Network.framework负责监视连接状态，BackgroundTasks负责后台发送的调度。</p>
+          <h2 id="reading-06">6。备忘录正文的保护和外部SDK的作用</h2>
+          <p>iOS在应用内，备忘录正文的加密使用CryptoKit，钥匙保管使用Keychain，正文的发送使用URLSession。Network.framework负责监视连接状态，BackgroundTasks负责后台发送的调度。</p>
           <p>另一方面，应用也使用外部 SDK。GoogleSignIn 和 Firebase Authentication 用于借助 Google 账户进行可选的邮箱自动填写和确认（Firebase Authentication 也用于 Sign in with Apple）。Firebase App Check 在启动时初始化，并在发往后端 API 的请求中附加用于防止滥用的令牌。5.9.35 及以后的版本不包含 AppsFlyer SDK。5.9.32 及更早的版本，视版本和设置而定，可能会将 AppsFlyer 用于获客与使用分析，并设置与第一方分析共用的安装标识符。</p>
-          <p>即使设计不将备忘录正文纳入事件项目，也会保留标识符和发送记录的关联。 包括SDK在内的使用分析范围，需要与本文的加密分开确认。 项目和用途在<a href="/zh/privacy#technical">隐私政策</a>中进行了说明。</p>
+          <p>即使设计不将备忘录正文纳入事件项目，也会保留标识符和发送记录的关联。包括SDK在内的使用分析范围，需要与本文的加密分开确认。项目和用途在<a href="/zh/privacy#technical">隐私政策</a>中进行了说明。</p>
 
-          <h2 id="reading-07">7。 明确保护范围</h2>
+          <h2 id="reading-07">7。明确保护范围</h2>
           <p>设备上的加密、通信缓存的处理和使用分析，各自承担不同的作用。即使有 Outbox 的加密和 ephemeral URLSession，仅凭这些也并不能消除使用事件的收集（使用事件的发送已在 5.9.35 版中另行停止。自 5.9.46 版起发送的最初 3 个画面的计数，是不带标识符的另一套机制）。</p>
-          <p>重视能够快速留下备忘录和能够理解获取的信息。 说明使用分析的发送目的地、标识符、关联的范围，根据应用程序的变化进行重新审查。</p>
+          <p>重视能够快速留下备忘录和能够理解获取的信息。说明使用分析的发送目的地、标识符、关联的范围，根据应用程序的变化进行重新审查。</p>
 
           <!-- FAQ Section -->
           <div class="faq-section">
             <h2 id="reading-08" data-ce-number="08">常见问题</h2>
 
             <div class="faq-item">
-              <div class="faq-item__question">问。 备忘录的内容会保存在服务器上吗？</div>
+              <div class="faq-item__question">问。备忘录的内容会保存在服务器上吗？</div>
               <div class="faq-item__answer">邮件发送时，正文会经过本公司的 Relay API 和投递基础设施。本公司的 Relay API 不保存正文。作为投递基础设施的 Resend 会保存已发送的邮件，其中包括备忘录正文（已公布的标准方案保留期限为 30 天，适用于本公司的期限仍在核实中）。这与收件邮箱中的保存是两回事。各保存位置的说明请参阅<a href="/zh/privacy-architecture/">隐私设计</a>。</div>
             </div>
 
             <div class="faq-item">
-              <div class="faq-item__question">问。 应用程序对通信进行加密吗？</div>
-              <div class="faq-item__answer">是的。 API通信使用HTTPS。 Ephemeral URLSession是不将该会话的缓存、Cookie、认证信息永久保存在磁盘上的配置。 不会消除另外进行的使用分析和服务器端的记录。</div>
+              <div class="faq-item__question">问。应用程序对通信进行加密吗？</div>
+              <div class="faq-item__answer">是的。API通信使用HTTPS。Ephemeral URLSession是不将该会话的缓存、Cookie、认证信息永久保存在磁盘上的配置。不会消除另外进行的使用分析和服务器端的记录。</div>
             </div>
 
             <div class="faq-item">
-              <div class="faq-item__question">问。 丢失终端时，备忘录安全吗？</div>
-              <div class="faq-item__answer">Outbox用AES-GCM加密保存，新的密钥用256位生成。 密钥使用不转移到其他终端的Keychain保护类。 但是，不是保护显示中的画面和配送地址的邮件的机制。 仅凭终端内的加密，并不能保证丢失时所有信息的安全。</div>
+              <div class="faq-item__question">问。丢失终端时，备忘录安全吗？</div>
+              <div class="faq-item__answer">Outbox用AES-GCM加密保存，新的密钥用256位生成。密钥使用不转移到其他终端的Keychain保护类。但是，不是保护显示中的画面和配送地址的邮件的机制。仅凭终端内的加密，并不能保证丢失时所有信息的安全。</div>
             </div>
 
             <div class="faq-item">
-              <div class="faq-item__question">问。 有分析和追踪吗？</div>
+              <div class="faq-item__question">问。有分析和追踪吗？</div>
               <div class="faq-item__answer">这取决于应用的版本。5.9.32 及更早版本的应用，视版本和设置而定，可能会发送第一方使用事件，或使用 AppsFlyer SDK（隐私政策 1(E)）。本文于2026年9月6日确认的 5.8.17 版两者均有使用，并将与第一方分析相同的安装标识符也设为了 AppsFlyer 的 Customer User ID。由应用设定的事件字段中不直接包含邮箱地址、备忘录正文和验证码，但第一方分析的发送 ID 与收件邮箱地址的哈希相关联，因此并不是完全匿名的信息。5.9.35 版的 App Store 发布说明宣布终止可选的使用情况与订阅状态分析。5.9.35～5.9.45 版不发送使用情况分析。自 5.9.46 版起，仅从日本 App Store 新安装的设备会在不带标识符的情况下发送最初 3 个画面的计数以及是否打开了设置中的“收件人”（<a href="/zh/privacy#app-transmission">隐私政策第17节</a>）。目前的处理方式请参阅<a href="/zh/privacy#technical">隐私政策的技术对策</a>。</div>
             </div>
 
             <div class="faq-item">
-              <div class="faq-item__question">问。 如何区分使用Apple纯正框架和外部SDK？</div>
+              <div class="faq-item__question">问。如何区分使用Apple纯正框架和外部SDK？</div>
               <div class="faq-item__answer">在 iOS 应用内，备忘录正文的加密和密钥保管使用 CryptoKit 和 Keychain，正文的发送使用 URLSession 进行。另一方面，Google 登录和借助 Firebase 实现的后端保护则使用外部 SDK。视版本和设置而定，5.9.32 及更早的版本还可能使用外部 SDK，通过 AppsFlyer 进行获客与使用分析（隐私政策 1(E)）。我们将正文的保护与带有标识符的使用分析分开说明。</div>
             </div>
           </div>
@@ -827,7 +827,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
        Exactly one destination per page. Adding a second defeats the purpose: the page
        already offers dozens of links and none of them gets clicked. -->
   <aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-    <a data-next-step="explore" href="/zh/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>接下来阅读</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>Obsidian连接，创建保存笔记的地方</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>激活Obsidian连接，可以确认设置保存目的地的步骤。 </span> </span> </a>
+    <a data-next-step="explore" href="/zh/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>接下来阅读</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>Obsidian连接，创建保存笔记的地方</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>激活Obsidian连接，可以确认设置保存目的地的步骤。</span> </span> </a>
   </aside>
 
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">

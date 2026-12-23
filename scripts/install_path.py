@@ -127,13 +127,11 @@ ARTICLE_EXAMPLES = {
         'Compare daily notes and a single inbox in Obsidian',
     ),
     'blog/meeting-memo-template.html': (
-        'heading-template-standard', 'reading-01',
-        '会議後の一行をObsidianに残す例',
+        None, 'reading-01', None,
         'See a meeting follow-up in an Obsidian daily note',
     ),
     'blog/memo-taking-tips.html': (
-        'reading-03', 'reading-03',
-        'Obsidianで一行メモを翌日も見返す例',
+        None, 'reading-03', None,
         'See two days of one-line notes in Obsidian',
     ),
 }

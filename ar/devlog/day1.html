@@ -520,7 +520,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <li><a href="/ar/use-cases/">حالات الاستخدام</a></li>
         <li><a href="/ar/vs/">المقارنة</a></li>
         <li><a href="/ar/methods/"><span>الطريقة</span></a></li>
-        <li><a href="/ar/blog/"><span>مدونة</span></a></li>
+        <li><a href="/ar/blog/"><span>المدونة</span></a></li>
         <li><a href="/ar/glossary/"><span>مسرد المصطلحات</span></a></li>
         <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
         <li><a href="/ar/about/">عن المطوّر</a></li>
@@ -557,7 +557,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
             <li><a href="#ja-section2">الهندسة المعمارية: لماذا هي UIKit بدلا من SwiftUI</a></li>
             <li><a href="#ja-section3">تصميم يدرك "يختفي عند إرساله" بنقرة واحدة</a></li>
             <li><a href="#ja-section4">بنية Outbox لمنع الانسكاب</a></li>
-            <li><a href="#ja-section5">تتابع API: إرسال لا يعتمد على تعاون OAuth في صندوق البريد</a></li>
+            <li><a href="#ja-section5">Relay API: إرسال لا يعتمد على ربط صندوق البريد عبر OAuth</a></li>
             <li><a href="#ja-section6">ما فعلته اليوم: محو الشعور الصغير بعدم الراحة واحدا تلو الآخر</a></li>
             <li><a href="#ja-section7">تم حل عدم اتساق حالة عرض السجل</a></li>
             <li><a href="#ja-section8">هاجس بانويد بالخصوصية</a></li>
@@ -719,10 +719,10 @@ func enqueue(message: OutboxMessage) throws {
 
           <!-- Section 5 -->
           <section id="ja-section5" class="ce-chapter sd-chapter ce-chapter--wide">
-            <div class="ce-chapter__head"><h2 id="reading-05">5 ترحيل API: الإرسال دون الاعتماد على تعاون OAuth في صندوق البريد</h2></div><div class="ce-chapter__body">
+            <div class="ce-chapter__head"><h2 id="reading-05">5. Relay API: إرسال لا يعتمد على ربط صندوق البريد عبر OAuth</h2></div><div class="ce-chapter__body">
             <p>لم يتم الكشف رسميا عن آلية نقل Captio. سبب إعلان إنهاء المطور هو أنه لم يعد قادرا على الاستمرار في قضاء الوقت للحفاظ على استقرار وسلامة التطبيق، ولم يتم الاستشهاد بطريقة الإرسال كسبب. ومع ذلك، بشكل عام، يتأثر الإرسال بالاعتماد على البريد الإلكتروني الخارجي API بسهولة بالتغييرات في متطلبات مقدم الخدمة وقيود الوصول.</p>
 
-            <p>اخترنا التكوين <strong>Cloudflare العمال + Resend API</strong>.</p>
+            <p>اخترنا بنية <strong>Cloudflare Workers + Resend API</strong>.</p>
 
             <p>Cloudflare Workers هي منصة حوسبة متطورة تنفذ التعليمات البرمجية في مركز البيانات الأقرب إلى المستخدمين في جميع أنحاء العالم. تتم معالجة الطلبات الواردة من اليابان على حافة اليابان، وتتم معالجة الطلبات الواردة من الولايات المتحدة على حافة الولايات المتحدة. هذا يلغي تقريبا مشكلة البدء البارد مقارنة بالخوادم التقليدية (AWS Lambda، وما إلى ذلك).</p>
 
@@ -744,7 +744,7 @@ const RATE_LIMITS = {
 
             <p>من خلال تطبيق حد معدل في طبقة 3 حسب الجهاز وIP والعالمي، يمكنك حظر الهاربين وهجمات الروبوتات على جهاز واحد.</p>
 
-            <p><strong>تحديث 2026-09:</strong> أُزيل الحد الخاص بكل جهاز والحد الإجمالي لكل 1 يوم في شهر 6 من عام 2026. الحد الحالي للإرسال هو حد لكل عنوان IP خلال 1 ساعة.</p>
+            <p><strong>تحديث 2026-09:</strong> أُزيل الحد الخاص بكل جهاز والحد الإجمالي لكل 1 يوم في يونيو 2026. الحد الحالي للإرسال هو حد لكل عنوان IP خلال 1 ساعة.</p>
 
             <h3>ضمان المساواة في القوة</h3>
             <p>لمنع الإرسال المكرر بسبب عدم استقرار الشبكة، يُمنح كل إرسال UUID، وتفحص Relay API التكرار. إذا أُعيد إرسال رسالة تحمل UUID نفسه، تُعاد استجابة نجاح من المحاولة 2 وما بعدها دون إرسال بريد جديد. بذلك، حتى مع آلية إعادة المحاولة في نمط Outbox، لا يتلقى المستخدم الملاحظة نفسها مرتين.</p>
@@ -992,7 +992,7 @@ func applyLanguageChange() {
   <ul style="font-size:.875rem;color:var(--text-muted);list-style:decimal;padding-left:1.5rem;line-height:1.8;">
     <li><a href="https://developer.apple.com/documentation/uikit" target="_blank" rel="noopener" style="color:var(--accent);">مطور Apple - وثائق UIKit</a> - <span>مرجع رسمي إلى إطار عمل UIKit. يستخدم لبناء واجهة مستخدم SimpleMemo</span></li>
     <li><a href="https://developer.apple.com/documentation/cryptokit" target="_blank" rel="noopener" style="color:var(--accent);">مطور Apple — CryptoKit Documentation</a> — <span>AES-GCM يستخدم لتنفيذ حماية بيانات Outbox مع التشفير</span></li>
-    <li><a href="https://developers.cloudflare.com/workers/" target="_blank" rel="noopener" style="color:var(--accent);">Cloudflare وثائق العمال</a> — <span>تم تم ادخدمها كقاعدة بدون خادم لترحيل البريد API</span></li>
+    <li><a href="https://developers.cloudflare.com/workers/" target="_blank" rel="noopener" style="color:var(--accent);">Cloudflare Workers Documentation</a> — <span>اعتُمدت أساسًا بلا خوادم لـ API ترحيل البريد</span></li>
     <li><a href="https://microservices.io/patterns/data/transactional-outbox.html" target="_blank" rel="noopener" style="color:var(--accent);">Chris Richardson — Pattern: Transactional outbox (microservices.io)</a> — <span>نمط تصميم يتم فيه كتابة الرسالة التي سيتم إرسالها أولا في جدول الانتظار (Outbox)، ويتم إرسال عملية أخرى. يستخدم SimpleMemo نفس الفكرة في المحطة الطرفية</span></li>
     <li><a href="https://www.rfc-editor.org/rfc/rfc5321" target="_blank" rel="noopener" style="color:var(--accent);">RFC 5321 — بروتوكول نقل البريد البسيط (SMTP)</a> — <span>المواصفات القياسية لبروتوكول نقل البريد</span></li>
   </ul>
@@ -1003,7 +1003,7 @@ func applyLanguageChange() {
        Exactly one destination per page. Adding a second defeats the purpose: the page
        already offers dozens of links and none of them gets clicked. -->
   <aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-    <a data-next-step="explore" href="/ar/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>القراءة التالية</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>إنشاء مكان لتخزين الملاحظات باستخدام تعاون Obsidian</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span> إذا قمت بتعيين الرابط وحفظت الوجهة في iPhone، يمكنك أيضا ترك الملاحظات المرسلة إلى Obsidian. </span> </span> </a>
+    <a data-next-step="explore" href="/ar/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>اقرأ التالي</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>أنشئ مع ربط Obsidian مكانًا تتجمع فيه ملاحظاتك</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>اضبط الربط ووجهة الحفظ على iPhone لتبقى ملاحظاتك المرسلة في Obsidian أيضًا.</span> </span> </a>
   </aside>
 
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">

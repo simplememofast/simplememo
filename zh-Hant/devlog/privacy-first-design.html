@@ -11,7 +11,7 @@
   <meta name="description" content="iPhone 版 SimpleMemo 的隱私設計：AES-GCM 裝置端加密、通訊快取、診斷日誌與使用分析的範圍，切換 App 時不隱藏備忘錄、郵件傳送等限制，以及 Keychain 金鑰管理、儲存端留下的資訊、AppsFlyer 與自家分析的識別碼關聯。">
   <meta name="theme-color" content="#070b14">
   <!-- OGP -->
-  <meta property="og:title" content="隱私第一設計：備忘錄應用程式中的偏執執">
+  <meta property="og:title" content="隱私第一設計：筆記 App中的偏執執">
   <meta property="og:description" content="iPhone 版 SimpleMemo 的隱私設計：AES-GCM 裝置端加密、通訊快取、診斷日誌與使用分析的範圍，切換 App 時不隱藏備忘錄、郵件傳送等限制，以及 Keychain 金鑰管理、儲存端留下的資訊、AppsFlyer 與自家分析的識別碼關聯。">
   <meta property="og:type" content="article">
   <meta property="article:published_time" content="2026-02-13T00:00:00+09:00">
@@ -26,7 +26,7 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@simplememofast">
-  <meta name="twitter:title" content="隱私第一設計：備忘錄應用程式中的偏執執">
+  <meta name="twitter:title" content="隱私第一設計：筆記 App中的偏執執">
   <meta name="twitter:description" content="iPhone 版 SimpleMemo 的隱私設計：AES-GCM 裝置端加密、通訊快取、診斷日誌與使用分析的範圍，切換 App 時不隱藏備忘錄、郵件傳送等限制，以及 Keychain 金鑰管理、儲存端留下的資訊、AppsFlyer 與自家分析的識別碼關聯。">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/devlog-privacy-first-design.png">
 
@@ -55,7 +55,7 @@
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "@id": "https://simplememofast.com/zh-Hant/devlog/privacy-first-design#article",
-  "headline": "隱私第一設計：備忘錄應用程式中的偏執執",
+  "headline": "隱私第一設計：筆記 App中的偏執執",
   "description": "iPhone 版 SimpleMemo 的隱私設計：AES-GCM 裝置端加密、通訊快取、診斷日誌與使用分析的範圍，切換 App 時不隱藏備忘錄、郵件傳送等限制，以及 Keychain 金鑰管理、儲存端留下的資訊、AppsFlyer 與自家分析的識別碼關聯。",
   "url": "https://simplememofast.com/zh-Hant/devlog/privacy-first-design",
   "inLanguage": "zh-Hant",
@@ -125,7 +125,7 @@
   "@type": "WebPage",
   "@id": "https://simplememofast.com/zh-Hant/devlog/privacy-first-design#webpage",
   "inLanguage": "zh-Hant",
-  "name": "隱私第一設計：偏執的執著",
+  "name": "隱私優先設計：近乎偏執的堅持",
   "isPartOf": {
     "@id": "https://simplememofast.com/zh-Hant/#website"
   },
@@ -669,7 +669,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <li><a href="/zh-Hant/vs/">比較</a></li>
         <li><a href="/zh-Hant/methods/"><span>方法</span></a></li>
         <li><a href="/zh-Hant/blog/"><span>部落格</span></a></li>
-        <li><a href="/zh-Hant/glossary/"><span>術語集</span></a></li>
+        <li><a href="/zh-Hant/glossary/"><span>詞彙表</span></a></li>
         <li><a href="/zh-Hant/faq">常見問題</a></li>
         <li><a href="/zh-Hant/about/">關於開發者</a></li>
         <li><a href="/zh-Hant/devlog/">開發日誌</a></li>
@@ -691,7 +691,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
 
       <div class="article-meta">
-        <span>2026年2月13日發布 ・ 保護與使用分析的說明更新：2026年9月6日 ・ 儲存與使用分析的常見問題及內文更正：2026年11月28日 ・ 補充最初 3 個畫面的計數（5.9.46 起）：2026年12月18日</span>
+        <span>2026年2月13日發布、保護與使用分析的說明更新：2026年9月6日、儲存與使用分析的常見問題及內文更正：2026年11月28日、補充最初 3 個畫面的計數（5.9.46 起）：2026年12月18日</span>
 
       </div>
 
@@ -699,20 +699,20 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       <div class="">
         <div class="article-body">
 
-          <h2 id="reading-01">1。 為什麼隱私對備忘錄軟體很重要</h2>
-          <p>工作想法、個人草稿、日常記錄。 在備忘錄軟體中，會收集給別人看之前的資訊。 和快速書寫一樣，能夠理解儲存在哪裡，被送到哪裡也很重要。</p>
-          <p>在這篇文章中，將分別說明終端內的加密、通訊快取、畫面顯示、診斷日誌和使用分析。 一種保護並不能保證其他途徑的保護。</p>
+          <h2 id="reading-01">1。為什麼隱私對備忘錄軟體很重要</h2>
+          <p>工作想法、個人草稿、日常記錄。在備忘錄軟體中，會收集給別人看之前的資訊。和快速書寫一樣，能夠理解儲存在哪裡，被送到哪裡也很重要。</p>
+          <p>在這篇文章中，將分別說明裝置內的加密、通訊快取、畫面顯示、診斷日誌和使用分析。一種保護並不能保證其他途徑的保護。</p>
           <div class="philosophy-highlight">
-            <strong>2026年9月6日更新：</strong>核對與公開版相同版本（5.8.17）的來源，更正了畫面保護、日誌、使用解析的說明。 記錄能做的事情和限制。 </div>
+            <strong>2026年9月6日更新：</strong>核對與公開版相同版本（5.8.17）的來源，更正了畫面保護、日誌、使用解析的說明。記錄能做的事情和限制。 </div>
 
-          <h2 id="reading-02">2。 在應用程式切換器中自動隱藏備忘錄的功能無效</h2>
-          <p>iOS將應用程式移動到後臺後的畫面作為快照使用。 Apple會引導畫面中，如果畫面有機密資訊的話，在移動到背景時要清除。</p>
-          <p>在確認的5.8.17的源中，<code>sceneWillResignActive</code>和<code>sceneDidEnterBackground</code>進行草稿儲存，不呼叫隱私疊加的顯示處理。 雖然保留了以前的顯示用函式，但不是作為有效保護執行的路徑。</p>
-          <p><strong>顯示中的備忘錄可能會留在應用程式切換器的影象中。 </strong>即使對Outbox進行加密，畫面影象也不會被隱藏。 更正這篇報道舊版中的“經常隱藏備忘錄內容”的說明。</p>
+          <h2 id="reading-02">2。在應用程式切換器中自動隱藏備忘錄的功能無效</h2>
+          <p>iOS將應用程式移動到後臺後的畫面作為快照使用。Apple會引導畫面中，如果畫面有機密資訊的話，在移動到背景時要清除。</p>
+          <p>在確認的5.8.17的源中，<code>sceneWillResignActive</code>和<code>sceneDidEnterBackground</code>進行草稿儲存，不呼叫隱私疊加的顯示處理。雖然保留了以前的顯示用函式，但不是作為有效保護執行的路徑。</p>
+          <p><strong>顯示中的備忘錄可能會留在應用程式切換器的圖片中。</strong>即使對Outbox進行加密，畫面圖片也不會被隱藏。更正這篇報道舊版中的「經常隱藏備忘錄內容」的說明。</p>
 
           <h2 id="reading-03">3. ephemeral URLSession：抑制通訊快取的磁碟儲存</h2>
-          <p>標準的<code>URLSession</code>將快取、Cookie、認證資訊儲存在磁碟上。 在一般的應用程式中，這是一個很方便的功能，但在備忘錄應用程式中是不需要的，可能會成為風險。</p>
-          <p>通訊快取留在終端上，意味著磁碟上存在何時訪問哪個URL的痕跡。 Cookie被儲存意味著會話資訊會留在終端上。</p>
+          <p>標準的<code>URLSession</code>將快取、Cookie、認證資訊儲存在磁碟上。在一般的應用程式中，這是一個很方便的功能，但在筆記 App中是不需要的，可能會成為風險。</p>
+          <p>通訊快取留在裝置上，意味著磁碟上存在何時訪問哪個URL的痕跡。Cookie被儲存意味著會話資訊會留在裝置上。</p>
           <p>在這個軟體中，使用<code>URLSessionConfiguration.ephemeral</code>。</p>
           <pre tabindex="0"><code>private let session: URLSession = {
     let config = URLSessionConfiguration.ephemeral
@@ -729,55 +729,55 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           </ul>
           <p>這是針對 URLSession 快取等項目的保護，並不是能消除 App 另外儲存、傳送的使用事件或伺服器端傳送紀錄的功能。5.9.32 及更早的版本透過使用分析識別碼進行的關聯，也是在這項設定之外另行進行的。</p>
 
-          <h2 id="reading-04">4。 效能測量日誌的輸出範圍</h2>
-          <p><code>PerformanceLogger</code>的日誌輸出被<code>#if DEBUG</code>包圍。 在沒有定義DEBUG的構建中，不包含這個記錄器的日誌輸出處理。</p>
-          <p>這個記錄器的<code>logError</code>，記錄的不是錯誤的詳細文，而是型別。 例如，使用<code>URLError</code>這種型別，不直接輸出可能包含檔案路徑和使用者輸入的<code>localizedDescription</code>。</p>
-          <p>另一方面，不是自動將傳遞給<code>logEvent</code>的事件名和附加字串全部無害化的機制。 呼叫方需要不傳遞郵箱地址、備忘錄正文、認證資訊。</p>
-          <p><strong>這項說明並不延伸為 App、外部 SDK 與作業系統整體「零日誌」的保證。</strong>在 5.9.32 及更早的版本中，自有使用事件的傳送與 AppsFlyer，可能會視版本與設定，作為各自獨立的機制運作。5.9.35～5.9.45 版不會傳送自有使用事件與訂閱狀態分析，也不包含 AppsFlyer SDK（在分析方面，只會傳送刪除過往分析資料及使其失效的請求）。自 5.9.46 版起，僅從日本 App Store 新安裝的裝置，會在首次開啟後的 3 天內，以不區分裝置或個人的計數形式，傳送在最初 3 個畫面中進行到哪一步，以及是否開啟了設定中的「收件人」（包括重新傳送在內，在 4 天內傳送。<a href="/zh-Hant/privacy#app-transmission">隱私政策第17節</a>）。收集範圍在本文的使用分析常見問題與<a href="/zh-Hant/privacy#technical">隱私政策</a>中說明。</p>
+          <h2 id="reading-04">4。效能測量日誌的輸出範圍</h2>
+          <p><code>PerformanceLogger</code>的日誌輸出被<code>#if DEBUG</code>包圍。在沒有定義DEBUG的構建中，不包含這個記錄器的日誌輸出處理。</p>
+          <p>這個記錄器的<code>logError</code>，記錄的不是錯誤的詳細文，而是型別。例如，使用<code>URLError</code>這種型別，不直接輸出可能包含檔案路徑和使用者輸入的<code>localizedDescription</code>。</p>
+          <p>另一方面，不是自動將傳遞給<code>logEvent</code>的事件名和附加字串全部無害化的機制。呼叫方需要不傳遞電子郵件地址、備忘錄正文、認證資訊。</p>
+          <p><strong>這項說明並不延伸為 App、外部 SDK 與作業系統整體「零日誌」的保證。</strong>在 5.9.32 及更早的版本中，自有使用事件的傳送與 AppsFlyer，可能會視版本與設定，作為各自獨立的機制運作。5.9.35～5.9.45 版不會傳送自有使用事件與訂閱狀態分析，也不包含 AppsFlyer SDK（在分析方面，只會傳送刪除過往分析資料及使其失效的請求）。自 5.9.46 版起，僅從日本 App Store 新安裝的裝置，會在首次開啟後的 3 天內，以不區分裝置或個人的計數形式，傳送在最初 3 個畫面中進行到哪一步，以及是否開啟了設定中的「收件人」（包括重新傳送在內，在 4 天內傳送。<a href="/zh-Hant/privacy#app-transmission">隱私權政策第17節</a>）。收集範圍在本文的使用分析常見問題與<a href="/zh-Hant/privacy#technical">隱私權政策</a>中說明。</p>
 
-          <h2 id="reading-05">5。 AES-GCM加密Outbox的保護範圍</h2>
-          <p>等待傳送的備忘錄，在終端內的Outbox佇列中進行管理。 儲存時使用Apple的CryptoKit用AES-GCM進行加密。 新的密碼金鑰用256位元生成。</p>
-          <p>鑰匙存放在Keychain中，使用<code>kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly</code>。 在這個設定中，從重啟後的首次解鎖到下次重啟都可以訪問，備份恢復到其他終端時不會轉移鑰匙。 應用程式為了加密、解密讀取金鑰。</p>
-          <p>這是儲存資料的保護，並不是隱藏顯示中的畫面，也不是保證免受任何終端侵犯的安全。 在更換機型之前，請確認必要的備忘錄是否已送達儲存地址。</p>
-          <p>使用郵件傳送時，正文由本公司的Relay API和配送基礎處理，作為郵件留在收件箱中。 <strong>終端內的加密並不意味著郵件配送的端到端加密（E2EE）。 </strong>詳細內容在<a href="/zh-Hant/privacy#technical">隱私政策</a>和<a href="/zh-Hant/privacy-architecture/">資料的通道</a>中說明。</p>
+          <h2 id="reading-05">5。AES-GCM加密Outbox的保護範圍</h2>
+          <p>等待傳送的備忘錄，在裝置內的Outbox佇列中進行管理。儲存時使用Apple的CryptoKit用AES-GCM進行加密。新的密碼金鑰用256位元生成。</p>
+          <p>鑰匙存放在Keychain中，使用<code>kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly</code>。在這個設定中，從重啟後的首次解鎖到下次重啟都可以訪問，備份恢復到其他裝置時不會轉移鑰匙。應用程式為了加密、解密讀取金鑰。</p>
+          <p>這是儲存資料的保護，並不是隱藏顯示中的畫面，也不是保證免受任何裝置侵犯的安全。在更換機型之前，請確認必要的備忘錄是否已送達儲存地址。</p>
+          <p>使用郵件傳送時，正文由本公司的Relay API和配送基礎處理，作為郵件留在收件匣中。<strong>裝置內的加密並不意味著郵件配送的端對端加密（E2EE）。</strong>詳細內容在<a href="/zh-Hant/privacy#technical">隱私權政策</a>和<a href="/zh-Hant/privacy-architecture/">資料的通道</a>中說明。</p>
           <p>等待傳送的佇列，請參考<a href="/zh-Hant/devlog/outbox-architecture">Outbox架構的解說</a>。</p>
 
-          <h2 id="reading-06">6。 備忘錄正文的保護和外部SDK的作用</h2>
-          <p>iOS在應用內，備忘錄正文的加密使用CryptoKit，鑰匙保管使用Keychain，正文的傳送使用URLSession。 Network.framework負責監視連線狀態，BackgroundTasks負責後臺傳送的排程。</p>
+          <h2 id="reading-06">6。備忘錄正文的保護和外部SDK的作用</h2>
+          <p>iOS在應用內，備忘錄正文的加密使用CryptoKit，鑰匙保管使用Keychain，正文的傳送使用URLSession。Network.framework負責監視連線狀態，BackgroundTasks負責後臺傳送的排程。</p>
           <p>另一方面，App 也使用外部 SDK。GoogleSignIn 與 Firebase Authentication 用於以 Google 帳戶自動填入並確認電子郵件地址的選用功能（Firebase Authentication 也用於 Sign in with Apple）。Firebase App Check 會在啟動時初始化，並在傳送到後端 API 的請求中附加防止不當使用的權杖。5.9.35 及以後的版本不包含 AppsFlyer SDK。5.9.32 及更早的版本，視版本與設定而定，可能會將 AppsFlyer 用於獲客與使用分析，並設定與自有分析共用的安裝識別碼。</p>
-          <p>即使設計不將備忘錄正文納入事件專案，也會保留識別符號和傳送記錄的關聯。 包括SDK在內的使用分析範圍，需要與本文的加密分開確認。 專案和用途在<a href="/zh-Hant/privacy#technical">隱私政策</a>中進行了說明。</p>
+          <p>即使設計不將備忘錄正文納入事件項目，也會保留識別符號和傳送記錄的關聯。包括SDK在內的使用分析範圍，需要與本文的加密分開確認。項目和用途在<a href="/zh-Hant/privacy#technical">隱私權政策</a>中進行了說明。</p>
 
-          <h2 id="reading-07">7。 明確保護範圍</h2>
+          <h2 id="reading-07">7。明確保護範圍</h2>
           <p>裝置內的加密、通訊快取的處理與使用分析，各自扮演不同的角色。即使有 Outbox 的加密和 ephemeral URLSession，單憑這些並不會停止收集使用事件（使用事件的傳送是在 5.9.35 版另外停止的。自 5.9.46 版起傳送的最初 3 個畫面的計數，是不帶識別碼的另一套機制）。</p>
-          <p>重視能夠快速留下備忘錄和能夠理解獲取的資訊。 說明使用分析的傳送目的地、識別符號、關聯的範圍，根據應用程式的變化進行重新審查。</p>
+          <p>重視能夠快速留下備忘錄和能夠理解獲取的資訊。說明使用分析的傳送目的地、識別符號、關聯的範圍，根據應用程式的變化進行重新審查。</p>
 
           <!-- FAQ Section -->
           <div class="faq-section">
             <h2 id="reading-08" data-ce-number="08">常見問題</h2>
 
             <div class="faq-item">
-              <div class="faq-item__question">問。 備忘錄的內容會儲存在伺服器上嗎？</div>
+              <div class="faq-item__question">問。備忘錄的內容會儲存在伺服器上嗎？</div>
               <div class="faq-item__answer">寄送郵件時，內文會經過本公司的 Relay API 與郵件遞送基礎設施。本公司的 Relay API 不會儲存內文。作為遞送基礎設施的 Resend 會保留寄出的郵件，包括備忘錄內文（其公布的標準方案保留期限為 30 天，適用於本公司的期限仍在確認中）。這與郵件在收件信箱中的保存是分開的。各儲存位置的說明，請參閱<a href="/zh-Hant/privacy-architecture/">隱私設計</a>。</div>
             </div>
 
             <div class="faq-item">
-              <div class="faq-item__question">問。 應用程式對通訊進行加密嗎？</div>
-              <div class="faq-item__answer">是的。 API通訊使用HTTPS。 Ephemeral URLSession是不將該會話的快取、Cookie、認證資訊永久儲存在磁碟上的配置。 不會消除另外進行的使用分析和伺服器端的記錄。</div>
+              <div class="faq-item__question">問。應用程式對通訊進行加密嗎？</div>
+              <div class="faq-item__answer">是的。API通訊使用HTTPS。Ephemeral URLSession是不將該會話的快取、Cookie、認證資訊永久儲存在磁碟上的配置。不會消除另外進行的使用分析和伺服器端的記錄。</div>
             </div>
 
             <div class="faq-item">
-              <div class="faq-item__question">問。 丟失終端時，備忘錄安全嗎？</div>
-              <div class="faq-item__answer">Outbox用AES-GCM加密儲存，新的金鑰用256位生成。 金鑰使用不轉移到其他終端的Keychain保護類。 但是，不是保護顯示中的畫面和配送地址的郵件的機制。 僅憑終端內的加密，並不能保證丟失時所有資訊的安全。</div>
+              <div class="faq-item__question">問。丟失裝置時，備忘錄安全嗎？</div>
+              <div class="faq-item__answer">Outbox用AES-GCM加密儲存，新的金鑰用256位生成。金鑰使用不轉移到其他裝置的Keychain保護類。但是，不是保護顯示中的畫面和配送地址的郵件的機制。僅憑裝置內的加密，並不能保證丟失時所有資訊的安全。</div>
             </div>
 
             <div class="faq-item">
-              <div class="faq-item__question">問。 有分析和追蹤嗎？</div>
-              <div class="faq-item__answer">依 App 版本而異。5.9.32 及更早版本的 App，視版本與設定而定，可能會傳送自有使用事件，或使用 AppsFlyer SDK（隱私政策 1(E)）。這篇文章於2026年9月6日確認的 5.8.17 版，兩者都有使用，並將與自有分析相同的安裝識別碼也設定為 AppsFlyer 的 Customer User ID。App 所設定的事件欄位不會直接包含電子郵件地址、備忘錄內文或驗證碼，但自有分析的傳送 ID 與收件電子郵件地址的雜湊值相關聯，因此並非完全匿名的資訊。5.9.35 版的 App Store 版本說明宣布結束使用情況與訂閱狀態的選用分析。5.9.35～5.9.45 版不傳送使用情況分析。自 5.9.46 版起，僅從日本 App Store 新安裝的裝置會在不帶識別碼的情況下傳送最初 3 個畫面的計數以及是否開啟了設定中的「收件人」（<a href="/zh-Hant/privacy#app-transmission">隱私政策第17節</a>）。目前的處理方式，請參閱<a href="/zh-Hant/privacy#technical">隱私政策的技術對策</a>。</div>
+              <div class="faq-item__question">問。有分析和追蹤嗎？</div>
+              <div class="faq-item__answer">依 App 版本而異。5.9.32 及更早版本的 App，視版本與設定而定，可能會傳送自有使用事件，或使用 AppsFlyer SDK（隱私權政策 1(E)）。這篇文章於2026年9月6日確認的 5.8.17 版，兩者都有使用，並將與自有分析相同的安裝識別碼也設定為 AppsFlyer 的 Customer User ID。App 所設定的事件欄位不會直接包含電子郵件地址、備忘錄內文或驗證碼，但自有分析的傳送 ID 與收件電子郵件地址的雜湊值相關聯，因此並非完全匿名的資訊。5.9.35 版的 App Store 版本說明宣布結束使用情況與訂閱狀態的選用分析。5.9.35～5.9.45 版不傳送使用情況分析。自 5.9.46 版起，僅從日本 App Store 新安裝的裝置會在不帶識別碼的情況下傳送最初 3 個畫面的計數以及是否開啟了設定中的「收件人」（<a href="/zh-Hant/privacy#app-transmission">隱私權政策第17節</a>）。目前的處理方式，請參閱<a href="/zh-Hant/privacy#technical">隱私權政策的技術對策</a>。</div>
             </div>
 
             <div class="faq-item">
-              <div class="faq-item__question">問。 如何區分使用Apple純正框架和外部SDK？</div>
-              <div class="faq-item__answer">在 iOS App 內，備忘錄內文的加密與金鑰保管使用 CryptoKit 和 Keychain，內文的傳送則使用 URLSession 進行。另一方面，Google 登入，以及透過 Firebase 進行的後端保護，則使用外部 SDK。5.9.32 及更早的版本，視版本與設定而定，也可能使用外部 SDK，透過 AppsFlyer 進行獲客與使用分析（隱私政策 1(E)）。我們將備忘錄內文的保護與涉及識別碼的使用分析分開說明。</div>
+              <div class="faq-item__question">問。如何區分使用Apple純正框架和外部SDK？</div>
+              <div class="faq-item__answer">在 iOS App 內，備忘錄內文的加密與金鑰保管使用 CryptoKit 和 Keychain，內文的傳送則使用 URLSession 進行。另一方面，Google 登入，以及透過 Firebase 進行的後端保護，則使用外部 SDK。5.9.32 及更早的版本，視版本與設定而定，也可能使用外部 SDK，透過 AppsFlyer 進行獲客與使用分析（隱私權政策 1(E)）。我們將備忘錄內文的保護與涉及識別碼的使用分析分開說明。</div>
             </div>
           </div>
 
@@ -786,19 +786,19 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
             <h2 class="related-section__title" id="reading-09" data-ce-number="09">相關文章</h2>
             <div class="related-grid">
               <a href="/zh-Hant/devlog/day1" class="related-card">
-                <div class="related-card__title">【Day1】Captio太喜歡了，想再做一次“那個體驗”</div>
+                <div class="related-card__title">【Day1】太喜歡 Captio，想再做出「那種體驗」</div>
                 <div class="related-card__desc">為了再現Captio的體驗，首次開發時的技術判斷記錄。</div>
               </a>
               <a href="/zh-Hant/devlog/" class="related-card">
                 <div class="related-card__title">開發日誌一覽</div>
-                <div class="related-card__desc">SimpleMemo的技術決策記錄。</div>
+                <div class="related-card__desc">SimpleMemo 的技術決策紀錄。</div>
               </a>
               <a href="/zh-Hant/devlog/outbox-architecture" class="related-card">
                 <div class="related-card__title">Outbox 架構：不漏掉筆記的設計</div>
                 <div class="related-card__desc">管理等待傳送備忘錄的佇列和用AES-GCM加密的Outbox設計的解說。</div>
               </a>
               <a href="/zh-Hant/devlog/relay-api-design" class="related-card">
-                <div class="related-card__title">Relay API：用Cloudflare Workers構建郵件傳送基礎</div>
+                <div class="related-card__title">Relay API：用 Cloudflare Workers 打造寄信基礎架構</div>
                 <div class="related-card__desc">使用Cloudflare Workers的郵件傳送基礎和轉播本文的設計解說。</div>
               </a>
             </div>
@@ -816,9 +816,9 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
     <li><a href="https://developer.apple.com/documentation/cryptokit" target="_blank" rel="noopener" style="color:var(--accent);">Apple Developer — CryptoKit Documentation</a> — <span>用於透過AES-GCM加密實現Outbox資料保護</span></li>
     <li><a href="https://developer.apple.com/documentation/foundation/urlsession" target="_blank" rel="noopener" style="color:var(--accent);">Apple Developer — URLSession Documentation</a> — <span>透過臨時（臨時）會話的網路通訊確保隱私</span></li>
     <li><a href="https://developer.apple.com/documentation/security/preventing-insecure-network-connections" target="_blank" rel="noopener" style="color:var(--accent);">Apple Developer — Preventing Insecure Network Connections (App Transport Security)</a> — <span>TLS通訊的強制資料傳輸時的安全保證</span></li>
-    <li><a href="https://developer.apple.com/documentation/os/generating-log-messages-from-your-code" target="_blank" rel="noopener" style="color:var(--accent);">Apple 開發人員 — 從您的程式碼生成日誌訊息</a> — <span>日誌的儲存範圍和機密資訊的處理</span></li>
-    <li><a href="https://developer.apple.com/documentation/uikit/preparing-your-ui-to-run-in-the-background" target="_blank" rel="noopener" style="color:var(--accent);">Apple 開發人員 — 準備您的UI在後臺執行</a> — <span>應用程式切換器用快照和畫面上的資訊</span></li>
-    <li><a href="https://developer.apple.com/documentation/security/ksecattraccessibleafterfirstunlockthisdeviceonly" target="_blank" rel="noopener" style="color:var(--accent);">Apple Developer — 首次解鎖後的鑰匙串訪問，僅此裝置</a> — <span>金鑰的訪問條件和其他終端的過渡限制</span></li>
+    <li><a href="https://developer.apple.com/documentation/os/generating-log-messages-from-your-code" target="_blank" rel="noopener" style="color:var(--accent);">Apple 開發人員 — 從你的程式碼生成日誌訊息</a> — <span>日誌的儲存範圍和機密資訊的處理</span></li>
+    <li><a href="https://developer.apple.com/documentation/uikit/preparing-your-ui-to-run-in-the-background" target="_blank" rel="noopener" style="color:var(--accent);">Apple 開發人員 — 準備你的UI在後臺執行</a> — <span>應用程式切換器用快照和畫面上的資訊</span></li>
+    <li><a href="https://developer.apple.com/documentation/security/ksecattraccessibleafterfirstunlockthisdeviceonly" target="_blank" rel="noopener" style="color:var(--accent);">Apple Developer — 首次解鎖後的鑰匙串訪問，僅此裝置</a> — <span>金鑰的訪問條件和其他裝置的過渡限制</span></li>
   </ul>
 </div></section>
 
@@ -827,7 +827,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
        Exactly one destination per page. Adding a second defeats the purpose: the page
        already offers dozens of links and none of them gets clicked. -->
   <aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-    <a data-next-step="explore" href="/zh-Hant/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>接下來閱讀</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>Obsidian連線，建立儲存筆記的地方</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>啟用Obsidian連線，可以確認設定儲存目的地的步驟。 </span> </span> </a>
+    <a data-next-step="explore" href="/zh-Hant/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>接下來閱讀</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>Obsidian連線，建立儲存筆記的地方</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>啟用Obsidian連線，可以確認設定儲存目的地的步驟。</span> </span> </a>
   </aside>
 
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">
@@ -851,10 +851,10 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <a href="/zh-Hant/download/" class="footer__link">下載</a>
         <a href="/zh-Hant/" class="footer__link">首頁</a>
         <a href="/zh-Hant/how-to/" class="footer__link"><span>使用方法</span> </a>
-        <a href="/zh-Hant/templates/" class="footer__link"><span>模板</span> </a>
+        <a href="/zh-Hant/templates/" class="footer__link"><span>範本</span> </a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">比較與遷移</p>
+        <p class="footer__col-title">比較與轉換</p>
         <a href="/zh-Hant/captio/" class="footer__link"><span>Captio式</span> </a>
       </div>
       <div class="footer__col">

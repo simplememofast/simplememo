@@ -630,7 +630,7 @@ override func viewDidAppear(_ animated: Bool) {
 
             <p>Com apenas este código 2, o caminho da inicialização para a exibição do teclado é o mais curto.</p>
 
-            <p>A meta era ficar em no máximo 500 ms. Em uma medição posterior por gravação de tela, feita no dia 11 do mês 8 de 2026 no iPhone 16e, com inicialização a quente, o intervalo entre tocar no ícone e o teclado estar totalmente visível foi de 0.4 segundos. Avaliei que otimizar esse caminho em SwiftUI seria difícil, por ser mais complicado controlar precisamente os momentos de atualização de `@FocusState` e de reavaliação de body. Não medi as duas implementações nas mesmas condições para compará-las.</p>
+            <p>A meta era ficar em no máximo 500 ms. Em uma medição posterior por gravação de tela, feita no dia 11 de agosto de 2026 no iPhone 16e, com inicialização a quente, o intervalo entre tocar no ícone e o teclado estar totalmente visível foi de 0.4 segundos. Avaliei que otimizar esse caminho em SwiftUI seria difícil, por ser mais complicado controlar precisamente os momentos de atualização de `@FocusState` e de reavaliação de body. Não medi as duas implementações nas mesmas condições para compará-las.</p>
 
             <p>O UIKit pode ser "antigo". No entanto, "rápido". Neste ponto 1, o UIKit ainda é a melhor escolha.</p>
           </div></section>
@@ -719,7 +719,7 @@ func enqueue(message: OutboxMessage) throws {
 
           <!-- Section 5 -->
           <section id="ja-section5" class="ce-chapter sd-chapter ce-chapter--wide">
-            <div class="ce-chapter__head"><h2 id="reading-05">5. Relé API: Envio sem depender da ligação OAuth da caixa de correio</h2></div><div class="ce-chapter__body">
+            <div class="ce-chapter__head"><h2 id="reading-05">5. Relay API: envio sem depender de integração OAuth com a caixa de e-mail</h2></div><div class="ce-chapter__body">
             <p>O mecanismo de transmissão do Captio não foi oficialmente divulgado. A razão para o anúncio de encerramento do desenvolvedor é que ele não é mais capaz de continuar gastando tempo para manter a estabilidade e a segurança do aplicativo, e o método de transmissão não é citado como motivo. No entanto, em geral, o envio contando com e-mail externo API é facilmente afetado por mudanças nos requisitos do provedor e restrições de acesso.</p>
 
             <p>Escolhemos a configuração de <strong>Cloudflare Workers + Resend API</strong>.</p>
@@ -948,7 +948,7 @@ func applyLanguageChange() {
 
             </div>
             <div class="related-card__desc">
-              <span>Envie sem depender da integração OAuth da caixa de correio. Envie com Resend do relé API (Cloudflare Trabalhadores) que se move na borda.</span>
+              <span>Envio sem depender de integração OAuth com a caixa de e-mail. As mensagens saem pela Resend a partir de uma API de retransmissão que roda na borda (Cloudflare Workers).</span>
 
             </div>
           </a>
@@ -993,7 +993,7 @@ func applyLanguageChange() {
     <li><a href="https://developer.apple.com/documentation/uikit" target="_blank" rel="noopener" style="color:var(--accent);">Apple Desenvolvedor — Documentação UIKit</a> — <span>Referência Oficial à Estrutura UIKit. Usado para construir a interface do usuário do SimpleMemo</span></li>
     <li><a href="https://developer.apple.com/documentation/cryptokit" target="_blank" rel="noopener" style="color:var(--accent);">Apple Desenvolvedor — Documentação CryptoKit</a> — <span>AES-GCM Usado para implementar a proteção de dados Outbox com criptografia</span></li>
     <li><a href="https://developers.cloudflare.com/workers/" target="_blank" rel="noopener" style="color:var(--accent);">Cloudflare Workers Documentation</a> — <span>Adotado como base sem servidor da API de retransmissão de e-mails</span></li>
-    <li><a href="https://microservices.io/patterns/data/transactional-outbox.html" target="_blank" rel="noopener" style="color:var(--accent);">Chris Richardson — Padrão: Caixa de saída transacional (microservices.io)</a> — <span>Padrão de design que primeiro escreve a mensagem a ser enviada na mesa de espera (Outbox) e envia outro processo. SimpleMemo usa a mesma maneira de pensar no terminal</span></li>
+    <li><a href="https://microservices.io/patterns/data/transactional-outbox.html" target="_blank" rel="noopener" style="color:var(--accent);">Chris Richardson — Pattern: Transactional outbox (microservices.io)</a> — <span>padrão de projeto em que a mensagem a enviar é primeiro gravada em uma tabela de pendentes (Outbox) e depois despachada por outro processo. O SimpleMemo usa a mesma ideia dentro do aparelho</span></li>
     <li><a href="https://www.rfc-editor.org/rfc/rfc5321" target="_blank" rel="noopener" style="color:var(--accent);">RFC 5321 — Protocolo Simples de Transferência de Correio (SMTP)</a> — <span>Especificação Padrão do Protocolo de Transmissão de Correio</span></li>
   </ul>
 </div></section>
@@ -1003,7 +1003,7 @@ func applyLanguageChange() {
        Exactly one destination per page. Adding a second defeats the purpose: the page
        already offers dozens of links and none of them gets clicked. -->
   <aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-    <a data-next-step="explore" href="/pt-BR/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>Leia a seguir</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>Crie um lugar para suas notas com a integração Obsidian</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>Configure a integração e o destino no iPhone para guardar as notas enviadas também no Obsidian.</span> </span> </a>
+    <a data-next-step="explore" href="/pt-BR/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>Leia em seguida</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>Crie um lugar para juntar suas notas com a integração com o Obsidian</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>Configure a integração e o destino no iPhone para guardar as notas enviadas também no Obsidian.</span> </span> </a>
   </aside>
 
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">

@@ -13,7 +13,7 @@
   <meta name="author" content="Obsidian連携シンプルメモ開発チーム">
   <!-- OGP -->
   <meta property="og:title" content="【开发日志 Day1】太喜欢 Captio，想再做出“那种体验”">
-  <meta property="og:description" content="分解Captio的体验，记录了UIKit・Outbox架构・Relay API・隐私设计等所有技术判断的开发日志Day1。 一键发送和防止溢出的设计。">
+  <meta property="og:description" content="分解Captio的体验，记录了UIKit、Outbox架构、Relay API、隐私设计等所有技术判断的开发日志Day1。一键发送和防止溢出的设计。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://simplememofast.com/zh/devlog/day1">
   <meta property="og:image" content="https://simplememofast.com/assets/img/og/devlog-day1.png">
@@ -35,7 +35,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@simplememofast">
   <meta name="twitter:title" content="【开发日志 Day1】太喜欢 Captio，想再做出“那种体验”">
-  <meta name="twitter:description" content="分解Captio的体验，记录了UIKit・Outbox架构・Relay API・隐私设计等所有技术判断的开发日志Day1。">
+  <meta name="twitter:description" content="分解Captio的体验，记录了UIKit、Outbox架构、Relay API、隐私设计等所有技术判断的开发日志Day1。">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/devlog-day1.png">
 
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
@@ -64,7 +64,7 @@
   "@type": "BlogPosting",
   "@id": "https://simplememofast.com/zh/devlog/day1#article",
   "headline": "【开发日志 Day1】太喜欢 Captio，想再做出“那种体验”",
-  "description": "分解Captio的体验，记录了UIKit・Outbox架构・Relay API・隐私设计等所有技术判断的开发日志Day1。 一键发送和防止溢出的设计。",
+  "description": "分解Captio的体验，记录了UIKit、Outbox架构、Relay API、隐私设计等所有技术判断的开发日志Day1。一键发送和防止溢出的设计。",
   "url": "https://simplememofast.com/zh/devlog/day1",
   "inLanguage": "zh-Hans",
   "datePublished": "2026-02-13",
@@ -521,7 +521,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <li><a href="/zh/vs/">对比</a></li>
         <li><a href="/zh/methods/"><span>方法</span></a></li>
         <li><a href="/zh/blog/"><span>博客</span></a></li>
-        <li><a href="/zh/glossary/"><span>术语集</span></a></li>
+        <li><a href="/zh/glossary/"><span>词汇表</span></a></li>
         <li><a href="/zh/faq">常见问题</a></li>
         <li><a href="/zh/about/">关于开发者</a></li>
         <li><a href="/zh/devlog/">开发日志</a></li>
@@ -572,42 +572,42 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <!-- Introduction -->
           <section id="ja-intro">
             <p>Captio这个软件吗？</p>
-            <p>写好备忘录，按下发送按钮。 仅凭这一点，自己的邮箱就能收到备忘录。 启动的瞬间会显示键盘，写的话会发送，发送的话会消失。 没有任何多余的功能。 只是那样的应用程序。</p>
+            <p>写好备忘录，按下发送按钮。仅凭这一点，自己的邮箱就能收到备忘录。启动的瞬间会显示键盘，写的话会发送，发送的话会消失。没有任何多余的功能。只是那样的应用程序。</p>
             <p>但是“仅此而已”，非常舒服。</p>
-            <p>在通勤电车上想到的想法，会议中突然想到的任务，睡前闪过脑海的一句话——Captio立刻把这一切送到了邮箱里。 打开备忘录软件，选择文件夹，加上标题......完全没有麻烦。 那个“零摩擦”的体验，一旦知道就放不下。</p>
+            <p>在通勤电车上想到的想法，会议中突然想到的任务，睡前闪过脑海的一句话——Captio立刻把这一切送到了邮箱里。打开备忘录软件，选择文件夹，加上标题......完全没有麻烦。那个“零摩擦”的体验，一旦知道就放不下。</p>
             <p>那个Captio终止了服务。</p>
-            <p>尝试了几个替代软件，但都离那个体验还很远。 启动缓慢，UI有多余的要素，发送后留下备忘录——虽然可能看起来是微不足道的差异，但Captio创造的体验的本质，正是那些“琐碎的事情”的积累。</p>
-            <p>所以决定自己做。 再体验一次Captio。</p>
-            <p>这是“SimpleMemo”的开发日志Day1。 在这篇文章中，我们将分解Captio的体验，并记录在现代技术堆栈中如何再现它的所有技术判断。</p>
+            <p>尝试了几个替代软件，但都离那个体验还很远。启动缓慢，UI有多余的要素，发送后留下备忘录——虽然可能看起来是微不足道的差异，但Captio创造的体验的本质，正是那些“琐碎的事情”的积累。</p>
+            <p>所以决定自己做。再体验一次Captio。</p>
+            <p>这是“SimpleMemo”的开发日志Day1。在这篇文章中，我们将分解Captio的体验，并记录在现代技术堆栈中如何再现它的所有技术判断。</p>
           </section>
 
           <!-- Section 1 -->
           <section id="ja-section1" class="ce-chapter sd-chapter">
-            <div class="ce-chapter__head"><h2 id="reading-01">1。 Captio的“什么”好——试着拆解体验</h2></div><div class="ce-chapter__body">
+            <div class="ce-chapter__head"><h2 id="reading-01">1。Captio的“什么”好——试着拆解体验</h2></div><div class="ce-chapter__body">
             <p>为了将Captio的体验语言化，试着分解为3的要素。</p>
 
             <h3>要素1：启动即输入（Instant Launch-to-Input）</h3>
-            <p>Captio启动后，会立即显示键盘，可以输入文本。 没有在启动屏幕后显示主页画面，然后按下备忘录制作按钮......这样的步骤。 启动=输入。 这个“从启动到可以输入文本的时间”，我们称之为<strong>Time-to-Text</strong>。 Captio的那个，体感是0.5秒以下。</p>
+            <p>Captio启动后，会立即显示键盘，可以输入文本。没有在启动屏幕后显示主页画面，然后按下备忘录制作按钮......这样的步骤。启动=输入。这个“从启动到可以输入文本的时间”，我们称之为<strong>Time-to-Text</strong>。Captio的那个，体感是0.5秒以下。</p>
 
             <h3>要素2：发送后立即消失（Instant Clear After Send）</h3>
-            <p>按下发送按钮，画面会立即清除。“ 发送中......”没有时间盯着进度条等待。 写下的备忘录消失的瞬间，带着“啊，发的啊”的安心感，可以转移到下一个行动上。 这个“从按下发送按钮到UI通关的时间”，我们称之为<strong>Send-to-Reset</strong>。 目标是在感觉被等待之前让画面变空。</p>
+            <p>按下发送按钮，画面会立即清除。“发送中......”没有时间盯着进度条等待。写下的备忘录消失的瞬间，带着“啊，发的啊”的安心感，可以转移到下一个行动上。这个“从按下发送按钮到UI通关的时间”，我们称之为<strong>Send-to-Reset</strong>。目标是在感觉被等待之前让画面变空。</p>
 
             <h3>要素3：没有任何多余的东西（Nothing Unnecessary）</h3>
-            <p>文件夹功能、标签功能、富文本、下拉菜单对应——Captio这些都没有。 只有文本输入栏和发送按钮。 这种洁度使认知负荷接近于零。“ 不需要考虑“应该做什么”的应用程序。 那是Captio。</p>
+            <p>文件夹功能、标签功能、富文本、下拉菜单对应——Captio这些都没有。只有文本输入栏和发送按钮。这种洁度使认知负荷接近于零。不需要考虑“应该做什么”的应用程序。那是Captio。</p>
 
-            <p>这个3的要素，通过现代的iOS开发再现。 那就是“SimpleMemo”的任务。</p>
+            <p>这个3的要素，通过现代的iOS开发再现。那就是“SimpleMemo”的任务。</p>
           </div></section>
 
           <!-- Section 2 -->
           <section id="ja-section2" class="ce-chapter sd-chapter ce-chapter--wide">
-            <div class="ce-chapter__head"><h2 id="reading-02">2。 架构：为什么SwiftUI“不是”而是UIKit</h2></div><div class="ce-chapter__body">
-            <p>在2026年的iOS开发中，选择UIKit而不是SwiftUI可能会显得异端。 但是，我们的首要目标很明确——<strong>Time-to-Text 500ms以下</strong>。</p>
+            <div class="ce-chapter__head"><h2 id="reading-02">2。架构：为什么SwiftUI“不是”而是UIKit</h2></div><div class="ce-chapter__body">
+            <p>在2026年的iOS开发中，选择UIKit而不是SwiftUI可能会显得异端。但是，我们的首要目标很明确——<strong>Time-to-Text 500ms以下</strong>。</p>
 
-            <p>SwiftUI的`body`重新评估、`StateObject`的初始化、`@Environment`的解决——这些开销在普通的应用程序开发中是可以忽略的范围，但是实现“启动即输入”是不能忽略的。 1ms也想快速地聚焦在文本字段上。</p>
+            <p>SwiftUI的`body`重新评估、`StateObject`的初始化、`@Environment`的解决——这些开销在普通的应用程序开发中是可以忽略的范围，但是实现“启动即输入”是不能忽略的。1ms也想快速地聚焦在文本字段上。</p>
 
             <p>在那里采用的是<strong>不使用Storyboard的UIKit直接构建</strong>。</p>
 
-            <p>在SceneDelegate中生成window，直接在rootViewController上设置ComposeViewController。 甚至跳过Storyboard的解析处理。</p>
+            <p>在SceneDelegate中生成window，直接在rootViewController上设置ComposeViewController。甚至跳过Storyboard的解析处理。</p>
 
 <pre tabindex="0"><code>// SceneDelegate.swift
 func scene(_ scene: UIScene,
@@ -630,15 +630,15 @@ override func viewDidAppear(_ animated: Bool) {
 
             <p>仅凭这个2个代码，从启动到键盘显示的路径是最短的。</p>
 
-            <p>目标是500ms以下。 之后通过画面录像测量的记录（2026年8月11日，iPhone 16e・warm启动）中，从点击图标到键盘显示完成是0.4秒。 在SwiftUI中很难细化地控制`@FocusState`和body的重新评价的时机，判断很难填充这条路径（两者不是在同一条件下测量比较的）。</p>
+            <p>目标是500ms以下。之后通过画面录像测量的记录（2026年8月11日，iPhone 16e、暖启动）中，从点击图标到键盘显示完成是0.4秒。在SwiftUI中很难细化地控制`@FocusState`和body的重新评价的时机，判断很难填充这条路径（两者不是在同一条件下测量比较的）。</p>
 
-            <p>UIKit可能是“旧的”。 但是“很快”。 在这个1点中，UIKit现在也是最好的选择。</p>
+            <p>UIKit可能是“旧的”。但是“很快”。在这个1点中，UIKit现在也是最好的选择。</p>
           </div></section>
 
           <!-- Section 3 -->
           <section id="ja-section3" class="ce-chapter sd-chapter ce-chapter--wide">
-            <div class="ce-chapter__head"><h2 id="reading-03">3。 “发送后消失”一键实现的设计</h2></div><div class="ce-chapter__body">
-            <p>为了再现Captio的“发送就会消失”的体验，有最重要的设计判断。 那就是将<strong>发送动画和UI清除与网络响应完全分离</strong>。</p>
+            <div class="ce-chapter__head"><h2 id="reading-03">3。“发送后消失”一键实现的设计</h2></div><div class="ce-chapter__body">
+            <p>为了再现Captio的“发送就会消失”的体验，有最重要的设计判断。那就是将<strong>发送动画和UI清除与网络响应完全分离</strong>。</p>
 
             <p>一般应用程序的发送流程是这样的：</p>
             <ol>
@@ -648,7 +648,7 @@ override func viewDidAppear(_ animated: Bool) {
               <li>成功的话清除UI，失败的话显示错误</li>
             </ol>
 
-            <p>在这个流程中，网络的延迟直接变成了UI的延迟。 我们的流程是这样的：</p>
+            <p>在这个流程中，网络的延迟直接变成了UI的延迟。我们的流程是这样的：</p>
             <ol>
               <li>按下发送按钮</li>
               <li><strong>瞬间</strong>清除UI（动画：0.25秒）</li>
@@ -672,15 +672,15 @@ private func performSendAnimation() {
     }
 }</code></pre>
 
-            <p>对于用户来说，按下发送按钮的瞬间，备忘录“消失”，进入可以写下下一个备忘录的状态。 网络的成败，在用户看不见的地方进行处理。</p>
+            <p>对于用户来说，按下发送按钮的瞬间，备忘录“消失”，进入可以写下下一个备忘录的状态。网络的成败，在用户看不见的地方进行处理。</p>
 
             <p>“但是，如果发送失败怎么办？”——回答这个疑问的是下一节的Outbox架构。</p>
           </div></section>
 
           <!-- Section 4 -->
           <section id="ja-section4" class="ce-chapter sd-chapter ce-chapter--wide">
-            <div class="ce-chapter__head"><h2 id="reading-04">4。 防止溢出的Outbox架构</h2></div><div class="ce-chapter__body">
-            <p>将发送UI与网络响应分开意味着可能会出现“UI被清除，但实际上邮件发送失败”的情况。 这是绝对不能容忍的。 用户认为“发送”的备忘录，实际上并没有发送——这对备忘录应用程序来说是致命的信任损失。</p>
+            <div class="ce-chapter__head"><h2 id="reading-04">4。防止溢出的Outbox架构</h2></div><div class="ce-chapter__body">
+            <p>将发送UI与网络响应分开意味着可能会出现“UI被清除，但实际上邮件发送失败”的情况。这是绝对不能容忍的。用户认为“发送”的备忘录，实际上并没有发送——这对备忘录应用程序来说是致命的信任损失。</p>
 
             <p>在那里采用的是<strong>Outbox模式</strong>。</p>
 
@@ -694,9 +694,9 @@ private func performSendAnimation() {
               <li><strong>离线</strong>：用NWPathMonitor监视连接，恢复时自动重新发送</li>
             </ol>
 
-            <p>重要的是，<strong>网络发送前保存在Outbox</strong>的顺序。 因此，即使应用程序突然崩溃，即使终端断电，Outbox上写的信息也会留下。</p>
+            <p>重要的是，<strong>网络发送前保存在Outbox</strong>的顺序。因此，即使应用程序突然崩溃，即使终端断电，Outbox上写的信息也会留下。</p>
 
-            <p>Outbox中保存的信息，通过使用CryptoKit的AES-GCM加密进行保护。 加密密钥保存在Keychain中，无法从应用程序的沙盒外访问。</p>
+            <p>Outbox中保存的信息，通过使用CryptoKit的AES-GCM加密进行保护。加密密钥保存在Keychain中，无法从应用程序的沙盒外访问。</p>
 
 <pre tabindex="0"><code>// OutboxManager.swift
 func enqueue(message: OutboxMessage) throws {
@@ -714,22 +714,22 @@ func enqueue(message: OutboxMessage) throws {
     try persistenceStore.save(encrypted)
 }</code></pre>
 
-            <p>另外，因为全部由自己实现，所以<strong>对外部库的依赖为零</strong>。 CryptoKit、NWPathMonitor、URLSession——全部用Apple纯正的框架完成。 从第三方库的版本管理和安全审计中解放出来，对小规模团队来说是一个很大的好处。</p>
+            <p>另外，因为全部由自己实现，所以<strong>对外部库的依赖为零</strong>。CryptoKit、NWPathMonitor、URLSession——全部用Apple纯正的框架完成。从第三方库的版本管理和安全审计中解放出来，对小规模团队来说是一个很大的好处。</p>
           </div></section>
 
           <!-- Section 5 -->
           <section id="ja-section5" class="ce-chapter sd-chapter ce-chapter--wide">
-            <div class="ce-chapter__head"><h2 id="reading-05">5。 Relay API：邮箱的OAuth 不依赖配合的发送</h2></div><div class="ce-chapter__body">
-            <p>Captio的发送机制没有正式公开。 开发方的终止通知提出的理由是，为了保持应用程序的稳定性和安全性，无法继续花费精力，所以发送方式没有被列为理由。 只是一般来说，依靠外部邮件API的发送，容易受到提供者要求变更和访问限制的影响。</p>
+            <div class="ce-chapter__head"><h2 id="reading-05">5。Relay API：邮箱的OAuth 不依赖配合的发送</h2></div><div class="ce-chapter__body">
+            <p>Captio的发送机制没有正式公开。开发方的终止通知提出的理由是，为了保持应用程序的稳定性和安全性，无法继续花费精力，所以发送方式没有被列为理由。只是一般来说，依靠外部邮件API的发送，容易受到提供者要求变更和访问限制的影响。</p>
 
             <p>我们选择了<strong>Cloudflare Workers + Resend API</strong>的构成。</p>
 
-            <p>Cloudflare Workers是边缘计算基础，在离全世界用户最近的数据中心执行代码。 来自日本的请求由日本的边缘处理，来自美国的请求由美国的边缘处理。 因此，与以往的无服务器（AWS Lambda等）相比，冷启动的问题几乎解决了。</p>
+            <p>Cloudflare Workers是边缘计算基础，在离全世界用户最近的数据中心执行代码。来自日本的请求由日本的边缘处理，来自美国的请求由美国的边缘处理。因此，与以往的无服务器（AWS Lambda等）相比，冷启动的问题几乎解决了。</p>
 
-            <p>邮件发送使用Resend API。 Resend是面向开发者的邮件发送API。</p>
+            <p>邮件发送使用Resend API。Resend是面向开发者的邮件发送API。</p>
 
             <h3>邮件认证流程</h3>
-            <p>用户设置收件人邮箱地址时，使用6位数的验证码进行邮件认证。 这样可以防止向第三方的邮箱地址发送非法。</p>
+            <p>用户设置收件人邮箱地址时，使用6位数的验证码进行邮件认证。这样可以防止向第三方的邮箱地址发送非法。</p>
 
             <h3>多层速率限制</h3>
             <p>为了防止非法使用，实施了多层的费率限制。</p>
@@ -744,18 +744,18 @@ const RATE_LIMITS = {
 
             <p>通过以设备单位、IP单位、全球单位的3层进行速率限制，可以阻止单一设备的暴走和僵尸网络攻击。</p>
 
-            <p><strong>2026-09 追记：</strong>每个终端的上限和整体的1日的上限，在2026年6月被拆除。 现在的发送上限是每个IP地址的1小时的上限。</p>
+            <p><strong>2026-09 追记：</strong>每个终端的上限和整体的1日的上限，在2026年6月被拆除。现在的发送上限是每个IP地址的1小时的上限。</p>
 
             <h3>幂等性的保证</h3>
-            <p>为了防止网络不稳定导致的重复发送，为每个信息分配UUID，在Relay API侧进行重复检查。 重新发送相同UUID的信息时，2第1次以后不发送邮件，返回成功回复。 因此，即使结合Outbox模式的重试机构，用户也不会重复接收相同的备忘录。</p>
+            <p>为了防止网络不稳定导致的重复发送，为每个信息分配UUID，在Relay API侧进行重复检查。重新发送相同UUID的信息时，2第1次以后不发送邮件，返回成功回复。因此，即使结合Outbox模式的重试机构，用户也不会重复接收相同的备忘录。</p>
 
-            <p><strong>2026-10 追记：</strong>现在的发送用服务器，自己没有进行重复的确认。 将信息ID作为向Resend请求的幂等键（Idempotency-Key）传递，Resend记住相同的键24小时，对相同内容的请求返回与之前相同的响应。 因此，24小时内不会重复发送相同的备忘录（详情请见<a href="/zh/devlog/relay-api-design">Relay API的设计</a>）。</p>
+            <p><strong>2026-10 追记：</strong>现在的发送用服务器，自己没有进行重复的确认。将信息ID作为向Resend请求的幂等键（Idempotency-Key）传递，Resend记住相同的键24小时，对相同内容的请求返回与之前相同的响应。因此，24小时内不会重复发送相同的备忘录（详情请见<a href="/zh/devlog/relay-api-design">Relay API的设计</a>）。</p>
           </div></section>
 
           <!-- Section 6 -->
           <section id="ja-section6" class="ce-chapter sd-chapter ce-chapter--wide">
-            <div class="ce-chapter__head"><h2 id="reading-06">6。 今天做的事情：一点一点地消除小小的违和感</h2></div><div class="ce-chapter__body">
-            <p>Day1的实施工作大部分都花在了重新审视星级评价对话框上。 App Store的评价是应用程序的生命线，但不能以损害用户体验的形式要求评价。</p>
+            <div class="ce-chapter__head"><h2 id="reading-06">6。今天做的事情：一点一点地消除小小的违和感</h2></div><div class="ce-chapter__body">
+            <p>Day1的实施工作大部分都花在了重新审视星级评价对话框上。App Store的评价是应用程序的生命线，但不能以损害用户体验的形式要求评价。</p>
 
             <h3>重新设计显示条件</h3>
             <p>将星级评价对话框的显示条件设置如下：</p>
@@ -766,7 +766,7 @@ const RATE_LIMITS = {
             </ul>
 
             <h3>星星图标的点击区域修正</h3>
-            <p>Apple Human Interface Guidelines中，建议触摸目标的尺寸最低为44x44pt。 因为星星图标的点击区域不符合这个标准，所以修正了。</p>
+            <p>Apple Human Interface Guidelines中，建议触摸目标的尺寸最低为44x44pt。因为星星图标的点击区域不符合这个标准，所以修正了。</p>
 
 <pre tabindex="0"><code>// StarRatingView.swift
 private func createStarButton() -> UIButton {
@@ -780,23 +780,23 @@ private func createStarButton() -> UIButton {
 }</code></pre>
 
             <h3>星星图标的扭曲修正</h3>
-            <p>修正了UIStackView的`.fillEqually` distribution导致星星图标扭曲的问题。 将`contentMode`设置为`.scaleAspectFit`，将StackView的distribution改为`.equalSpacing`。</p>
+            <p>修正了UIStackView的`.fillEqually` distribution导致星星图标扭曲的问题。将`contentMode`设置为`.scaleAspectFit`，将StackView的distribution改为`.equalSpacing`。</p>
 
             <h3>评价后的流程</h3>
             <ul>
               <li><strong>5星</strong>：转入App Store的评论画面（`SKStoreReviewController`）</li>
-              <li><strong>4星以下</strong>：安静地显示“谢谢”的吐司后结束。 不将负面评论引导到App Store。</li>
+              <li><strong>4星以下</strong>：安静地显示“谢谢”的吐司后结束。不将负面评论引导到App Store。</li>
             </ul>
           </div></section>
 
           <!-- Section 7 -->
           <section id="ja-section7" class="ce-chapter sd-chapter ce-chapter--wide">
-            <div class="ce-chapter__head"><h2 id="reading-07">7。 消除了History的显示状态不一致</h2></div><div class="ce-chapter__body">
-            <p>在发送记录画面（History）中，发现了一个bug。 尽管已经发送完毕，但状态还是“发送中”不变的信息。</p>
+            <div class="ce-chapter__head"><h2 id="reading-07">7。消除了History的显示状态不一致</h2></div><div class="ce-chapter__body">
+            <p>在发送记录画面（History）中，发现了一个bug。尽管已经发送完毕，但状态还是“发送中”不变的信息。</p>
 
-            <p>调查原因的结果，发现状态更新的逻辑有问题。 在以往的实现中，以信息的文本内容为关键来更新状态。 但是，如果多次发送相同内容的备忘录，基于文本的搜索无法确定正确的信息。</p>
+            <p>调查原因的结果，发现状态更新的逻辑有问题。在以往的实现中，以信息的文本内容为关键来更新状态。但是，如果多次发送相同内容的备忘录，基于文本的搜索无法确定正确的信息。</p>
 
-            <p>修正简单明了。 将基于文本的搜索改为<strong>基于ID的状态更新</strong>。 每个信息在Outbox保存时都分配了UUID，所以使用这个ID更新History的状态。</p>
+            <p>修正简单明了。将基于文本的搜索改为<strong>基于ID的状态更新</strong>。每个信息在Outbox保存时都分配了UUID，所以使用这个ID更新History的状态。</p>
 
 <pre tabindex="0"><code>// HistoryManager.swift
 // Before: 按文本查找（Bug 的根源）
@@ -816,19 +816,19 @@ func updateStatus(forMessageId id: UUID, status: SendStatus) {
 
           <!-- Section 8 -->
           <section id="ja-section8" class="ce-chapter sd-chapter ce-chapter--wide">
-            <div class="ce-chapter__head"><h2 id="reading-08">8。 对隐私的偏执的执着</h2></div><div class="ce-chapter__body">
-            <p>备忘录软件会写私人信息。 密码、个人烦恼、商业想法——无法预测用户会写什么。 正因如此，隐私保护不是“充分”而是“过度”。</p>
+            <div class="ce-chapter__head"><h2 id="reading-08">8。对隐私的偏执的执着</h2></div><div class="ce-chapter__body">
+            <p>备忘录软件会写私人信息。密码、个人烦恼、商业想法——无法预测用户会写什么。正因如此，隐私保护不是“充分”而是“过度”。</p>
 
             <h3>应用程序切换器的隐私覆盖</h3>
-            <p>在iOS的应用程序切换器中，应用程序的画面会显示为缩略图。 为了不让应用程序切换器的画面看不到备忘录的内容，在应用程序转移到后台时显示隐私叠加。</p>
+            <p>在iOS的应用程序切换器中，应用程序的画面会显示为缩略图。为了不让应用程序切换器的画面看不到备忘录的内容，在应用程序转移到后台时显示隐私叠加。</p>
 
-            <p><strong>2026-09 追记：</strong>在现在的应用程序中，这个保护没有生效（显示用的处理保留在源中，但没有被调用）。 显示中的备忘录可能会留在应用程序切换器的图像中。 详情请看“隐私设计”的报道。</p>
+            <p><strong>2026-09 追记：</strong>在现在的应用程序中，这个保护没有生效（显示用的处理保留在源中，但没有被调用）。显示中的备忘录可能会留在应用程序切换器的图像中。详情请看“隐私设计”的报道。</p>
 
             <h3>短暂的URLSession</h3>
-            <p>通常的URLSession将缓存、cookie、认证信息保存在磁盘上。 我们通过使用`URLSessionConfiguration.ephemeral`，使这些信息完全不留在磁盘上。 作为通信的缓存，为了不让备忘录的内容留在存储中。</p>
+            <p>通常的URLSession将缓存、cookie、认证信息保存在磁盘上。我们通过使用`URLSessionConfiguration.ephemeral`，使这些信息完全不留在磁盘上。作为通信的缓存，为了不让备忘录的内容留在存储中。</p>
 
             <h3>日志的无害化</h3>
-            <p>开发中的调试日志需要注意。“ 将发送的备忘录内容输出到日志中”这种看似无害的处理，可能会成为安全漏洞。 我们的政策很明确：</p>
+            <p>开发中的调试日志需要注意。“将发送的备忘录内容输出到日志中”这种看似无害的处理，可能会成为安全漏洞。我们的政策很明确：</p>
             <ul>
               <li>备忘录的内容，即使是DEBUG构建<strong>也不会记录在日志中</strong></li>
               <li>错误日志不使用`localizedDescription`，<strong>`type(of: error)`只记录</strong></li>
@@ -842,22 +842,22 @@ func updateStatus(forMessageId id: UUID, status: SendStatus) {
 // GOOD: 日志中只输出错误类型
 Logger.error("Send failed: \(type(of: error))")</code></pre>
 
-            <p>可能看起来偏执。 但是，为了让大家信任并使用备忘录软件，我认为这种程度的偏执是必要的。</p>
+            <p>可能看起来偏执。但是，为了让大家信任并使用备忘录软件，我认为这种程度的偏执是必要的。</p>
           </div></section>
 
           <!-- Section 9 -->
           <section id="ja-section9" class="ce-chapter sd-chapter ce-chapter--wide">
-            <div class="ce-chapter__head"><h2 id="reading-09">9。 10语言对应：想传达给全世界的Captio用户</h2></div><div class="ce-chapter__body">
-            <p>Captio以英语圈为中心，全世界都有用户。 为了向原用户传递“SimpleMemo”，从首次发布开始对应10语言。</p>
+            <div class="ce-chapter__head"><h2 id="reading-09">9。10语言对应：想传达给全世界的Captio用户</h2></div><div class="ce-chapter__body">
+            <p>Captio以英语圈为中心，全世界都有用户。为了向原用户传递“SimpleMemo”，从首次发布开始对应10语言。</p>
 
             <p>对应语言：日语、英语、西班牙语、法语、德语、意大利语、葡萄牙语、韩语、中文（简体字）、阿拉伯语。</p>
 
-            <p><strong>2026-09 追记：</strong>现在的App Store的记号，对应语言是日语、英语、西班牙语、法语、德语、葡萄牙语、俄语、中文（简体字）、中文（繁体字）、阿拉伯语的10语言。 上面列表中的意大利语和韩语，不包括在现在的记号中。</p>
+            <p><strong>2026-09 追记：</strong>现在的App Store的记号，对应语言是日语、英语、西班牙语、法语、德语、葡萄牙语、俄语、中文（简体字）、中文（繁体字）、阿拉伯语的10语言。上面列表中的意大利语和韩语，不包括在现在的记号中。</p>
 
-            <p>特别是<strong>阿拉伯语的RTL（Right-to-Left）对应</strong>是技术性的挑战。 不仅需要镜像文本的方向，还需要镜像整个UI布局。 通过始终如一地使用Auto Layout的`leading`/`trailing`约束，在RTL环境下也能实现自然的布局。</p>
+            <p>特别是<strong>阿拉伯语的RTL（Right-to-Left）对应</strong>是技术性的挑战。不仅需要镜像文本的方向，还需要镜像整个UI布局。通过始终如一地使用Auto Layout的`leading`/`trailing`约束，在RTL环境下也能实现自然的布局。</p>
 
             <h3>应用内语言切换</h3>
-            <p>除了iOS 16以后的应用内语言切换之外，还实施了独特的语言切换机制。 语言切换时，通过`cross-dissolve`过渡替换ViewController，提供流畅的切换体验。</p>
+            <p>除了iOS 16以后的应用内语言切换之外，还实施了独特的语言切换机制。语言切换时，通过`cross-dissolve`过渡替换ViewController，提供流畅的切换体验。</p>
 
 <pre tabindex="0"><code>// LanguageManager.swift
 func applyLanguageChange() {
@@ -878,7 +878,7 @@ func applyLanguageChange() {
 
           <!-- Section 10 -->
           <section id="ja-section10" class="ce-chapter sd-chapter">
-            <div class="ce-chapter__head"><h2 id="reading-10">10。 今天的学习：产品是“安心感”的设计</h2></div><div class="ce-chapter__body">
+            <div class="ce-chapter__head"><h2 id="reading-10">10。今天的学习：产品是“安心感”的设计</h2></div><div class="ce-chapter__body">
             <p>Day1结束后想到的是，这个产品的本质是“安心感”的设计。</p>
 
             <p>总结一下技术性的数值：</p>
@@ -892,19 +892,19 @@ func applyLanguageChange() {
 
             <p>但是，这些数值都被归纳为“安心感”这个目标。</p>
 
-            <p>启动快→“随时都能马上写”的安心感。 <br> 发送后消失→“已处理”的安心感。 <br> 溢出对策→“未发送状态不会消失”安心感。 <br> 加密→“任何人都看不到”的安心感。</p>
+            <p>启动快→“随时都能马上写”的安心感。<br> 发送后消失→“已处理”的安心感。<br> 溢出对策→“未发送状态不会消失”安心感。<br> 加密→“任何人都看不到”的安心感。</p>
 
-            <p>Captio之所以受到喜爱，并不是因为功能优秀。“ 因为彻底磨练了“可以放心使用”的体验。 我想继承那个。</p>
+            <p>Captio之所以受到喜爱，并不是因为功能优秀。因为彻底磨练了“可以放心使用”的体验。我想继承那个。</p>
           </div></section>
 
           <!-- Section 11 -->
           <section id="ja-section11" class="ce-chapter sd-chapter">
-            <div class="ce-chapter__head"><h2 id="reading-11">11。 下次（Day2）预告</h2></div><div class="ce-chapter__body">
+            <div class="ce-chapter__head"><h2 id="reading-11">11。下次（Day2）预告</h2></div><div class="ce-chapter__body">
             <p>Day2计划致力于以下主题：</p>
             <ul>
               <li><strong>发送动画的精炼</strong>：从现在的0.25秒淡出，到更舒适的动画</li>
               <li><strong>History状态更新的时机优化</strong>：实时更新 vs 批量更新的比较探讨</li>
-              <li><strong>成功吐司真的有必要吗？ </strong>：关于发送成功的反馈，探讨“不显示”的选项</li>
+              <li><strong>成功吐司真的有必要吗？</strong>：关于发送成功的反馈，探讨“不显示”的选项</li>
             </ul>
             <p>以Captio的“一无所有”的洁度为目标，继续到Day2。</p>
           </div></section>
@@ -928,7 +928,7 @@ func applyLanguageChange() {
 
             </div>
             <div class="related-card__desc">
-              <span>2026年选择UIKit的理由。 以Time-to-Text 500ms以下为目标的架构设计。</span>
+              <span>2026年选择UIKit的理由。以Time-to-Text 500ms以下为目标的架构设计。</span>
 
             </div>
           </a>
@@ -938,7 +938,7 @@ func applyLanguageChange() {
 
             </div>
             <div class="related-card__desc">
-              <span>发送即UI清除，但是未发送的信息会留在终端上，重新发送。 AES-GCM加密Outbox模式的全貌。</span>
+              <span>发送即UI清除，但是未发送的信息会留在终端上，重新发送。AES-GCM加密Outbox模式的全貌。</span>
 
             </div>
           </a>
@@ -948,7 +948,7 @@ func applyLanguageChange() {
 
             </div>
             <div class="related-card__desc">
-              <span>不依赖邮箱的OAuth配合发送。 从在边缘移动的转播API（Cloudflare Workers）用Resend发送。</span>
+              <span>不依赖邮箱的OAuth配合发送。从在边缘移动的转播API（Cloudflare Workers）用Resend发送。</span>
 
             </div>
           </a>
@@ -964,11 +964,11 @@ func applyLanguageChange() {
           </a>
           <a href="/zh/captio-alternative/" class="related-card">
             <div class="related-card__title">
-              <span>Captio替代应用程序比较・转移指南</span>
+              <span>Captio替代应用程序比较、转移指南</span>
 
             </div>
             <div class="related-card__desc">
-              <span>从Captio过渡步骤、功能比较表、FAQ。 正在考虑换乘的人请看这边。</span>
+              <span>从Captio过渡步骤、功能比较表、FAQ。正在考虑换乘的人请看这边。</span>
 
             </div>
           </a>
@@ -978,7 +978,7 @@ func applyLanguageChange() {
 
             </div>
             <div class="related-card__desc">
-              <span>想到的点子，马上发邮件。 备忘录→邮件活用指南。</span>
+              <span>想到的点子，马上发邮件。备忘录→邮件活用指南。</span>
 
             </div>
           </a>
@@ -990,10 +990,10 @@ func applyLanguageChange() {
 <section class="references ce-chapter sd-chapter" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);">
   <div class="ce-chapter__head"><h2 style="font-size:1.1rem;margin-bottom:1rem;" id="reading-13" data-ce-number="13"> <span>参考文献</span> </h2></div><div class="ce-chapter__body">
   <ul style="font-size:.875rem;color:var(--text-muted);list-style:decimal;padding-left:1.5rem;line-height:1.8;">
-    <li><a href="https://developer.apple.com/documentation/uikit" target="_blank" rel="noopener" style="color:var(--accent);">Apple Developer — UIKit Documentation</a> — <span>UIKit框架的官方参考。 用于SimpleMemo的UI构建</span></li>
+    <li><a href="https://developer.apple.com/documentation/uikit" target="_blank" rel="noopener" style="color:var(--accent);">Apple Developer — UIKit Documentation</a> — <span>UIKit框架的官方参考。用于SimpleMemo的UI构建</span></li>
     <li><a href="https://developer.apple.com/documentation/cryptokit" target="_blank" rel="noopener" style="color:var(--accent);">Apple Developer — CryptoKit Documentation</a> — <span>用于通过AES-GCM加密实现Outbox数据保护</span></li>
     <li><a href="https://developers.cloudflare.com/workers/" target="_blank" rel="noopener" style="color:var(--accent);">Cloudflare Workers Documentation</a> — <span>作为邮件中继API的无服务器基础采用</span></li>
-    <li><a href="https://microservices.io/patterns/data/transactional-outbox.html" target="_blank" rel="noopener" style="color:var(--accent);">Chris Richardson — Pattern: Transactional outbox (microservices.io)</a> — <span>发送的信息首先写在等待发送表（Outbox）上，其他处理发送的设计模式。 SimpleMemo在终端中使用了同样的想法</span></li>
+    <li><a href="https://microservices.io/patterns/data/transactional-outbox.html" target="_blank" rel="noopener" style="color:var(--accent);">Chris Richardson — Pattern: Transactional outbox (microservices.io)</a> — <span>发送的信息首先写在等待发送表（Outbox）上，其他处理发送的设计模式。SimpleMemo在终端中使用了同样的想法</span></li>
     <li><a href="https://www.rfc-editor.org/rfc/rfc5321" target="_blank" rel="noopener" style="color:var(--accent);">RFC 5321 — Simple Mail Transfer Protocol (SMTP)</a> — <span>邮件发送协议的标准规格</span></li>
   </ul>
 </div></section>
@@ -1003,7 +1003,7 @@ func applyLanguageChange() {
        Exactly one destination per page. Adding a second defeats the purpose: the page
        already offers dozens of links and none of them gets clicked. -->
   <aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-    <a data-next-step="explore" href="/zh/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>接下来阅读</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>通过Obsidian合作，创建保存备忘录的地方</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>在iPhone中设置合作和保存地址，发送的备忘录也可以留在Obsidian中。 </span> </span> </a>
+    <a data-next-step="explore" href="/zh/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>接着看</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>用 Obsidian 联动，给笔记安个积累的地方</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>在 iPhone 上设置联动和保存位置后，发送的笔记也能留在 Obsidian 里。</span> </span> </a>
   </aside>
 
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">

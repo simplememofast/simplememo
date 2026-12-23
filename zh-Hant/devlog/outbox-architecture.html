@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#070b14">
   <!-- OGP -->
   <meta property="og:title" content="Outbox架構：為了不漏掉資訊而設計 | SimpleMemo 開發日誌">
-  <meta property="og:description" content="按下傳送按鈕的瞬間UI清除，但是未傳送的資訊會留在終端上，重新傳送。 AES-GCM加密、自動重新傳送、NWPathMonitor線路迴歸檢測的Outbox架構的全貌。">
+  <meta property="og:description" content="按下傳送按鈕的瞬間UI清除，但是未傳送的資訊會留在裝置上，重新傳送。AES-GCM加密、自動重新傳送、NWPathMonitor線路迴歸檢測的Outbox架構的全貌。">
   <meta property="og:type" content="article">
   <meta property="article:published_time" content="2026-02-13T00:00:00+09:00">
   <meta property="og:url" content="https://simplememofast.com/zh-Hant/devlog/outbox-architecture">
@@ -27,7 +27,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@simplememofast">
   <meta name="twitter:title" content="Outbox架構：為了不漏掉資訊而設計 | SimpleMemo 開發日誌">
-  <meta name="twitter:description" content="按下傳送按鈕的瞬間UI清除，但是未傳送的資訊會留在終端上，重新傳送。 AES-GCM加密、自動重新傳送、NWPathMonitor線路迴歸檢測的Outbox架構的全貌。">
+  <meta name="twitter:description" content="按下傳送按鈕的瞬間UI清除，但是未傳送的資訊會留在裝置上，重新傳送。AES-GCM加密、自動重新傳送、NWPathMonitor線路迴歸檢測的Outbox架構的全貌。">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/devlog-outbox-architecture.png?v=7e2bb21d30">
 
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
@@ -221,7 +221,7 @@
   "@id": "https://simplememofast.com/zh-Hant/devlog/outbox-architecture#article",
   "inLanguage": "zh-Hant",
   "headline": "Outbox架構：為了不溢位資訊而設計",
-  "description": "按下傳送按鈕的瞬間UI清除，但是未傳送的資訊會留在終端上，重新傳送。 AES-GCM加密、自動重新傳送、NWPathMonitor線路迴歸檢測的Outbox架構的全貌。",
+  "description": "按下傳送按鈕的瞬間UI清除，但是未傳送的資訊會留在裝置上，重新傳送。AES-GCM加密、自動重新傳送、NWPathMonitor線路迴歸檢測的Outbox架構的全貌。",
   "url": "https://simplememofast.com/zh-Hant/devlog/outbox-architecture",
   "datePublished": "2026-02-13",
   "dateModified": "2026-11-28",
@@ -511,7 +511,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <li><a href="/zh-Hant/vs/">比較</a></li>
         <li><a href="/zh-Hant/methods/"><span>方法</span></a></li>
         <li><a href="/zh-Hant/blog/"><span>部落格</span></a></li>
-        <li><a href="/zh-Hant/glossary/"><span>術語集</span></a></li>
+        <li><a href="/zh-Hant/glossary/"><span>詞彙表</span></a></li>
         <li><a href="/zh-Hant/faq">常見問題</a></li>
         <li><a href="/zh-Hant/about/">關於開發者</a></li>
         <li><a href="/zh-Hant/devlog/">開發日誌</a></li>
@@ -544,25 +544,25 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
           <!-- Section 1 -->
           <h2 id="reading-01" data-ce-number="01">課題：即使傳送即清除，也不會漏掉資訊</h2>
-          <p>在SimpleMemo中，使用者點選傳送按鈕的瞬間UI被清除，可以馬上開始寫下一個備忘錄。 這就是Captio風格的根基UX。</p>
-          <p>但是現實的網路有300ms~2秒的延遲，也會失敗，可能本來就離線。 很多應用程式在等待網路響應後才清除UI。 雖然安全，但是UX不好。 相反，如果立即清除的話，有丟失資訊的風險。</p>
-          <p><strong>Outbox模式</strong>同時解決了這個相反的要求。 在傳送點選的瞬間將資訊永久儲存在本地的加密儲存（Outbox）中，立即清除UI，在後臺進行網路傳送。 傳送成功後從Outbox中刪除，失敗後自動重試。 因此<strong>將未傳送的資訊留在終端上並重新傳送</strong>，體感延遲接近零。</p>
+          <p>在SimpleMemo中，使用者點選傳送按鈕的瞬間UI被清除，可以馬上開始寫下一個備忘錄。這就是Captio風格的根基UX。</p>
+          <p>但是現實的網路有300ms~2秒的延遲，也會失敗，可能本來就離線。很多應用程式在等待網路響應後才清除UI。雖然安全，但是UX不好。相反，如果立即清除的話，有丟失資訊的風險。</p>
+          <p><strong>Outbox模式</strong>同時解決了這個相反的要求。在傳送點選的瞬間將資訊永久儲存在本地的加密儲存（Outbox）中，立即清除UI，在後臺進行網路傳送。傳送成功後從Outbox中刪除，失敗後自動重試。因此<strong>將未傳送的資訊留在裝置上並重新傳送</strong>，體感延遲接近零。</p>
 
           <!-- Section 2 -->
           <h2 id="reading-02" data-ce-number="02">Outbox圖案的設計流程</h2>
           <p>以下是從點選傳送按鈕到傳送資訊的全部流程。</p>
           <ol class="flow-list">
-            <li><strong>傳送點選→首先Outbox對AES-GCM進行加密並永久儲存</strong><br>使用者點選傳送按鈕的瞬間，資訊被AES-GCM 256bit加密，永久儲存到裝置的本地儲存中。 在這個步驟完成之前，不會進行UI清除。 也就是說，Outbox儲存成為防止溢位的第一個防波堤。</li>
-            <li><strong>立即清除UI（使用者可以開始寫下一個備忘錄）</strong><br>Outbox儲存成功時，清除文字檢視，播放傳送動畫。 從使用者的角度來看，與“傳送了”是同義。 完全沒有等待網路響應。 Send-to-Reset的目標是感覺不到等待的短（包括動畫0.25秒）。</li>
-            <li><strong>在後臺透過Relay API傳送郵件</strong>與<br>UI清除並行，SendManager向Cloudflare Workers上的Relay API傳送HTTP請求。 這個處理不阻止主執行緒的完全非同步。</li>
-            <li><strong>成功後從Outbox中刪除</strong><br>Relay 從API收到200響應後，從Outbox安全地刪除對應資訊。 這樣資訊的生命週期就完成了。</li>
-            <li><strong>失敗後自動重新傳送</strong><br>網路錯誤或伺服器錯誤時，留待傳送，線路恢復時、開啟應用程式時、後臺處理（BGTaskScheduler。 執行的時機由iOS決定）為契機重新傳送。 自動重新傳送有次數上限。</li>
+            <li><strong>傳送點選→首先Outbox對AES-GCM進行加密並永久儲存</strong><br>使用者點選傳送按鈕的瞬間，資訊被AES-GCM 256bit加密，永久儲存到裝置的本地儲存中。在這個步驟完成之前，不會進行UI清除。也就是說，Outbox儲存成為防止溢位的第一個防波堤。</li>
+            <li><strong>立即清除UI（使用者可以開始寫下一個備忘錄）</strong><br>Outbox儲存成功時，清除文字檢視，播放傳送動畫。從使用者的角度來看，與「傳送了」是同義。完全沒有等待網路響應。Send-to-Reset的目標是感覺不到等待的短（包括動畫0.25秒）。</li>
+            <li><strong>在後臺透過Relay API傳送郵件</strong>與<br>UI清除並行，SendManager向Cloudflare Workers上的Relay API傳送HTTP請求。這個處理不阻止主執行緒的完全非同步。</li>
+            <li><strong>成功後從Outbox中刪除</strong><br>Relay 從API收到200響應後，從Outbox安全地刪除對應資訊。這樣資訊的生命週期就完成了。</li>
+            <li><strong>失敗後自動重新傳送</strong><br>網路錯誤或伺服器錯誤時，留待傳送，線路恢復時、開啟應用程式時、後臺處理（BGTaskScheduler。執行的時機由iOS決定）為契機重新傳送。自動重新傳送有次數上限。</li>
             <li><strong>離線時用NWPathMonitor檢測線路恢復並自動重新傳送</strong><br>傳送時離線時，Network.framework的NWPathMonitor監視線路狀態，檢測到Wi-Fi和蜂窩網路恢復時，自動重新傳送Outbox的未傳送資訊（和上面的5一樣，自動重新傳送有次數上限）。</li>
           </ol>
 
           <!-- Section 3 -->
           <h2 id="reading-03" data-ce-number="03">SendManager的程式碼</h2>
-          <p>SendManager的<code>send()</code>函式是Outbox模式的入口點。 首先儲存在Outbox，沒有網路連線就排隊，有連線就立即執行傳送。</p>
+          <p>SendManager的<code>send()</code>函式是Outbox模式的入口點。首先儲存在Outbox，沒有網路連線就排隊，有連線就立即執行傳送。</p>
 <pre tabindex="0"><code>// 說明用的簡化 API：把「儲存完成」和「傳送結果」分開
 @MainActor
 func send(message: String, onSaved: () -&gt; Void,
@@ -589,15 +589,15 @@ func send(message: String, onSaved: () -&gt; Void,
     // 執行傳送
     performSend(message: message, outboxId: outboxMessage.id, ...)
 }</code></pre>
-          <p>重要的一點是，<code>OutboxManager.shared.add(body:)</code>同步寫入永久儲存。 這個呼叫成功的時候，資訊會安全地儲存在終端上。 無論網路傳送結果如何，資訊都會一直留在Outbox。</p>
+          <p>重要的一點是，<code>OutboxManager.shared.add(body:)</code>同步寫入永久儲存。這個呼叫成功的時候，資訊會安全地儲存在裝置上。無論網路傳送結果如何，資訊都會一直留在Outbox。</p>
 
           <!-- Section 4 -->
           <h2 id="reading-04" data-ce-number="04">AES-GCM加密的實施</h2>
-          <p>Outbox中儲存的資訊是使用者的私人備忘錄。 雖說是本地儲存，但不能用平文儲存。 使用Apple CryptoKit的AES-GCM，在加密方面完全不透過外部SDK的實現。</p>
+          <p>Outbox中儲存的資訊是使用者的私人備忘錄。雖說是本地儲存，但不能用平文儲存。使用Apple CryptoKit的AES-GCM，在加密方面完全不透過外部SDK的實現。</p>
           <ul>
-            <li><strong>Apple CryptoKit</strong> — iOS 13以後可以使用。 加密處理不透過外部SDK（僅限Apple純正）。</li>
+            <li><strong>Apple CryptoKit</strong> — iOS 13以後可以使用。加密處理不透過外部SDK（僅 Apple純正）。</li>
             <li><strong>256-bit對稱鍵</strong> — 儲存在Keychain中。</li>
-            <li><strong>認證加密</strong> — AES-GCM同時保證資料的機密性和完整性。 被篡改的資料在解密時會被檢測到。</li>
+            <li><strong>認證加密</strong> — AES-GCM同時保證資料的機密性和完整性。被篡改的資料在解密時會被檢測到。</li>
           </ul>
 <pre tabindex="0"><code>enum OutboxEncryption {
     private static var encryptionKey: SymmetricKey {
@@ -621,14 +621,14 @@ func send(message: String, onSaved: () -&gt; Void,
         return combined
     }
 }</code></pre>
-          <p>鑰匙在第一次需要時自動製作，並儲存在Keychain中。 儲存的設定是“只有這個終端・第一次解鎖後才能讀取”（kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly），不能從其他應用程式讀取，也不會從備份轉移到其他終端。 重啟後解鎖一次，從鎖定中的後臺處理中也能讀取。 另外，上面的程式碼例子是寫報道時的簡略版，現在的程式碼在鑰匙鏈讀取失敗時，不會處理“沒有鑰匙”來製作新的鑰匙。</p>
+          <p>鑰匙在第一次需要時自動製作，並儲存在Keychain中。儲存的設定是「只有這個裝置、第一次解鎖後才能讀取」（kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly），不能從其他應用程式讀取，也不會從備份轉移到其他裝置。重啟後解鎖一次，從鎖定中的後臺處理中也能讀取。另外，上面的程式碼例子是寫報道時的簡略版，現在的程式碼在鑰匙鏈讀取失敗時，不會處理「沒有鑰匙」來製作新的鑰匙。</p>
 
           <!-- Section 5 -->
           <h2 id="reading-05" data-ce-number="05">資料路徑只由Apple純正構成的意義</h2>
           <p>Outbox架構中使用的框架都是Apple原生的。</p>
           <ul>
-            <li><strong>CryptoKit</strong> — AES-GCM加密。 不需要第三方的加密庫。</li>
-            <li><strong>Network.framework</strong> — 透過NWPathMonitor監控線路狀態。 不需要Reachability庫。</li>
+            <li><strong>CryptoKit</strong> — AES-GCM加密。不需要第三方的加密庫。</li>
+            <li><strong>Network.framework</strong> — 透過NWPathMonitor監控線路狀態。不需要Reachability庫。</li>
             <li><strong>BackgroundTasks</strong> — BGTaskScheduler的後臺重試。</li>
           </ul>
           <p>等待傳送的路徑中沒有外部庫，有以下含義。</p>
@@ -636,11 +636,11 @@ func send(message: String, onSaved: () -&gt; Void,
             <li><strong>不受外部更新的影響</strong> — 等待傳送的處理不會因為第三方庫的更新或提供終止而停止執行。</li>
             <li><strong>安全</strong> — 接觸等待傳送的備忘錄正文的處理（加密、儲存、傳送）中，第三方的程式碼無法進入。</li>
           </ul>
-          <p>另外，就 App 整體而言，也使用了外部 SDK（Google 登入、Firebase；5.9.32 及更早的版本也包括 AppsFlyer）（請參閱<a href="/zh-Hant/devlog/privacy-first-design">隱私第一設計</a>）。這裡所說的「僅限 Apple 原生」，指的是待傳送資料的路徑。</p>
+          <p>另外，就 App 整體而言，也使用了外部 SDK（Google 登入、Firebase；5.9.32 及更早的版本也包括 AppsFlyer）（請參閱<a href="/zh-Hant/devlog/privacy-first-design">隱私第一設計</a>）。這裡所說的「僅 Apple 原生」，指的是待傳送資料的路徑。</p>
 
           <!-- Section 6 -->
           <h2 id="reading-06" data-ce-number="06">UI清除和網路傳送的分離</h2>
-          <p>Outbox模式的真正價值在於UI層和網路層的完全分離。 看看傳送按鈕的點選處理程式吧。</p>
+          <p>Outbox模式的真正價值在於UI層和網路層的完全分離。看看傳送按鈕的點選處理程式吧。</p>
 <pre tabindex="0"><code>@objc private func sendButtonTapped() {
     PerformanceLogger.shared.beginSendToReset()
     let message = textView.text ?? ""
@@ -671,44 +671,44 @@ func send(message: String, onSaved: () -&gt; Void,
     }
 }</code></pre>
           <p>在這個簡化範例中，只有成功儲存到裝置後才呼叫 <code>onSaved</code>，接著播放動畫並清空輸入。儲存失敗時保留輸入。<code>completion</code> 是另一個通知，用於回報傳送結果或已加入佇列；清空介面不等待網路回應。</p>
-          <p>Send-to-Reset的目標是<strong>感覺不到等待的短</strong>。 包括動畫也是0.25秒。 使用者在點選傳送按鈕後，就可以開始寫下一個備忘錄。 這就是Captio風格的UX。</p>
+          <p>Send-to-Reset的目標是<strong>感覺不到等待的短</strong>。包括動畫也是0.25秒。使用者在點選傳送按鈕後，就可以開始寫下一個備忘錄。這就是Captio風格的UX。</p>
 
           <!-- FAQ -->
           <h2 id="reading-07" data-ce-number="07">常見問題</h2>
 
-          <h3>問。 離線傳送的備忘錄會怎麼樣？</h3>
-          <p>Outbox加密儲存，線路恢復（NWPathMonitor檢測）・開啟應用程式時・以後臺處理為契機，自動重新傳送。 自動重新傳送有次數上限，達到上限的備忘錄在“履歷”中長按並選擇“重新傳送”。</p>
+          <h3>問。離線傳送的備忘錄會怎麼樣？</h3>
+          <p>筆記會加密儲存在 Outbox 中，並在網路恢復（由 NWPathMonitor 偵測）、開啟 App 或執行背景處理時自動重新傳送。自動重新傳送有次數上限，達到上限的筆記，請在「歷史」中長按，再選擇「重新傳送」。</p>
 
-          <h3>問。 關閉應用程式也不會丟失備忘錄嗎？</h3>
-          <p>Outbox是永久儲存。 即使關閉應用程式，重啟iPhone也會保留。 下次啟動應用程式時，或者透過後臺任務自動重試。</p>
+          <h3>問。關閉應用程式也不會丟失備忘錄嗎？</h3>
+          <p>Outbox是永久儲存。即使關閉應用程式，重啟iPhone也會保留。下次啟動應用程式時，或者透過後臺任務自動重試。</p>
 
-          <h3>問。 為什麼選擇AES-GCM？</h3>
-          <p>Apple CryptoKit原生支援，透過認證加密（Authenticated Encryption）也可以檢測篡改。 處理加密不需要外部庫這一點也是優點。</p>
+          <h3>問。為什麼選擇AES-GCM？</h3>
+          <p>Apple CryptoKit原生支援，透過認證加密（Authenticated Encryption）也可以檢測篡改。處理加密不需要外部庫這一點也是優點。</p>
 
-          <h3>問。 傳送失敗時的重試次數是多少？</h3>
-          <p>自動重新傳送。 契機是，線路恢復時，開啟應用程式時，後臺處理（BGTaskScheduler。 執行的時間由iOS決定）。 無法傳送的備忘錄不會從等待傳送中刪除，而是重新傳送，但自動重新傳送有次數上限。</p>
+          <h3>問。傳送失敗時的重試次數是多少？</h3>
+          <p>自動重新傳送。契機是，線路恢復時，開啟應用程式時，後臺處理（BGTaskScheduler。執行的時間由iOS決定）。無法傳送的備忘錄不會從等待傳送中刪除，而是重新傳送，但自動重新傳送有次數上限。</p>
 
           <!-- Related Articles -->
           <h2 id="reading-08" data-ce-number="08">相關文章</h2>
           <div class="related-grid">
             <a href="/zh-Hant/devlog/day1" class="related-card">
-              <div class="related-card__title">【Day1】Captio太喜歡了，想再做一次“那個體驗”</div>
-              <div class="related-card__desc">一鍵傳送和防止溢位的設計。 一切都從這裡開始。</div>
+              <div class="related-card__title">【Day1】太喜歡 Captio，想再做出「那種體驗」</div>
+              <div class="related-card__desc">一鍵傳送和防止溢位的設計。一切都從這裡開始。</div>
             </a>
             <a href="/zh-Hant/devlog/" class="related-card">
               <div class="related-card__title">開發日誌一覽</div>
               <div class="related-card__desc">技術決策和Captio的體驗再現的全部記錄。</div>
             </a>
             <a href="/zh-Hant/devlog/uikit-vs-swiftui" class="related-card">
-              <div class="related-card__title">UIKit vs SwiftUI：啟動速度的選擇</div>
-              <div class="related-card__desc">2026年選擇UIKit的理由。 以Time-to-Text 500ms以下為目標的架構設計。</div>
+              <div class="related-card__title">UIKit vs SwiftUI：為啟動速度所做的選擇</div>
+              <div class="related-card__desc">2026 年選擇 UIKit 的理由。以 Time-to-Text 低於 500ms 為目標的架構設計。</div>
             </a>
             <a href="/zh-Hant/devlog/relay-api-design" class="related-card">
-              <div class="related-card__title">Relay API：用Cloudflare Workers構建郵件傳送基礎</div>
-              <div class="related-card__desc">不依賴郵箱的OAuth配合傳送。 從在邊緣移動的轉播API（Cloudflare Workers）用Resend傳送。</div>
+              <div class="related-card__title">Relay API：用 Cloudflare Workers 打造寄信基礎架構</div>
+              <div class="related-card__desc">寄信不依賴信箱的 OAuth 串接。由在邊緣運作的中繼 API（Cloudflare Workers）透過 Resend 寄出。</div>
             </a>
             <a href="/zh-Hant/devlog/privacy-first-design" class="related-card">
-              <div class="related-card__title">隱私第一設計：偏執的執著</div>
+              <div class="related-card__title">隱私優先設計：近乎偏執的堅持</div>
               <div class="related-card__desc">ephemeral URLSession、日誌的處理、應用程式切換器的現行規格。</div>
             </a>
           </div>
@@ -736,7 +736,7 @@ func send(message: String, onSaved: () -&gt; Void,
        Exactly one destination per page. Adding a second defeats the purpose: the page
        already offers dozens of links and none of them gets clicked. -->
   <aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-    <a data-next-step="explore" href="/zh-Hant/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>接下來閱讀</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>透過Obsidian合作，建立儲存備忘錄的地方</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>在iPhone中設定合作和儲存地址，傳送的備忘錄也可以留在Obsidian中。 </span> </span> </a>
+    <a data-next-step="explore" href="/zh-Hant/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>接著閱讀</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>用 Obsidian 整合，打造存放筆記的地方</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>在 iPhone 上設定整合和儲存位置，傳送的筆記也能存到 Obsidian。</span> </span> </a>
   </aside>
 
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">
@@ -761,10 +761,10 @@ func send(message: String, onSaved: () -&gt; Void,
         <a href="/zh-Hant/download/" class="footer__link">下載</a>
         <a href="/zh-Hant/" class="footer__link">首頁</a>
         <a href="/zh-Hant/how-to/" class="footer__link"><span>使用方法</span> </a>
-        <a href="/zh-Hant/templates/" class="footer__link"><span>模板</span> </a>
+        <a href="/zh-Hant/templates/" class="footer__link"><span>範本</span> </a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">比較與遷移</p>
+        <p class="footer__col-title">比較與轉換</p>
         <a href="/zh-Hant/captio/" class="footer__link"><span>Captio式</span> </a>
       </div>
       <div class="footer__col">

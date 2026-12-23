@@ -21,6 +21,8 @@ SOURCE_DATES = (
     ('m', re.compile(r'(?<!年)(?<!年\s)' + MARK + r'\s*月' + DAY_AFTER)),
 )
 
+SOURCE_YEAR = re.compile(MARK + r'\s*年(?!間)')
+
 MONTHS = {
     'en': ['January', 'February', 'March', 'April', 'May', 'June', 'July',
            'August', 'September', 'October', 'November', 'December'],
@@ -44,7 +46,7 @@ WORDS = {
     'pt-BR': (r'(?:[Aa]nos?)', r'(?:[Mm][eê]s(?:es)?)', r'(?:[Dd]ias?)'),
     'id': (r'(?:[Tt]ahun)', r'(?:[Bb]ulan)', r'(?:[Hh]ari|[Tt]anggal)'),
     'tr': (r'(?:[Yy]ılı(?:nın)?|[Yy]ıl)', r'(?:[Aa]yı|[Aa]y)', r'(?:[Gg]ünü|[Gg]ün|tarihi)'),
-    'ar': (r'(?:السنة|العام|سنة|عام)', r'(?:الشهر|أشهر|شهور|شهر)', r'(?:اليوم|أيام|يوم)'),
+    'ar': (r'(?:السنة|العام|سنوات|سنة|عام)', r'(?:الشهر|أشهر|شهور|شهر)', r'(?:اليوم|أيام|يوم)'),
 }
 # Arabic letters only: the Arabic comma (،) and digits end a date like any punctuation.
 LETTER = r'A-Za-zÀ-ÿçğıöşüİ\u0621-\u064A\u0671-\u06D3'
@@ -56,9 +58,12 @@ SEP = r'[ \t ]*[,،]?[ \t ]*'
 
 
 def source_dates(unit):
-    """Calendar dates in a Japanese source unit as (year, month, day) values."""
+    """Calendar dates in a Japanese source unit as (year, month, day) values.
+
+    A year that stands alone ("2026年版") is (year, None, None).
+    """
     text = unit.get('text', '')
-    if '月' not in text:
+    if '年' not in text and '月' not in text:
         return []
     tokens = unit.get('tokens', {})
     def number(marker):
@@ -80,6 +85,12 @@ def source_dates(unit):
                 continue
             taken.append((match.start(), match.end()))
             dates.append((year, month, day))
+    named = {year for year, _, _ in dates}
+    for match in SOURCE_YEAR.finditer(text):
+        year = number(match[1])
+        if year is not None and 1990 <= year <= 2100 and year not in named:
+            named.add(year)
+            dates.append((year, None, None))
     return dates
 
 
@@ -139,6 +150,8 @@ def _tr_suffix(previous, suffix):
     m = re.fullmatch(r'[dt][ae](n|ki)?', suffix)
     if m:  # locative / ablative / -ki
         return d + two + (m[1] or '')
+    if re.fullmatch(r'[dt][ıiuü]r', suffix):  # copula
+        return d + four + 'r'
     if re.fullmatch(r'y?[ae]', suffix):  # dative
         return ('y' if ends_vowel else '') + two
     if re.fullmatch(r'n?[ıiuü]n', suffix):  # genitive
@@ -153,6 +166,62 @@ def _tr_harmonize(text):
     names = '|'.join(MONTHS['tr'])
     pattern = r"(?:\b(" + names + r")|(?<![0-9])(\d{1,4}))'([a-zçğıöşü]{1,5})(?![a-zçğıöşü])"
     return re.sub(pattern, lambda m: (m[1] or m[2]) + "'" + _tr_suffix(m[1] or m[2], m[3]), text)
+
+
+# Later translations put the noun first ("el mes 8 de 2026", "bulan 8 tahun 2026",
+# "الشهر 8 من عام 2026"). An article in front of the noun goes with it, and the
+# preposition it was fused with stays: "del mes 8 de 2026" is "de agosto de 2026".
+ARTICLES = {
+    'es': {'el': '', 'del': 'de ', 'al': 'a ', 'este': 'este ', '': ''},
+    'pt-BR': {'o': '', 'do': 'de ', 'no': 'em ', 'ao': 'a ', 'pelo': 'por ', '': ''},
+}
+
+
+def _noun_first(locale, year, month, day):
+    """(pattern, replacement) pairs for one source date written noun first."""
+    name = MONTHS[locale][month - 1]
+    m = r'0*' + str(month) + r'(?![0-9]|[.,][0-9])'
+    d = r'0*' + str(day) + r'(?![0-9]|[.,][0-9])' if day else None
+    y = r'0*' + str(year) + r'(?![0-9])' if year else None
+    if locale in ARTICLES:
+        noun = r'[Mm]es' if locale == 'es' else r'[Mm][eê]s'
+        head = r'(?<![' + LETTER + r'])(?:(' + '|'.join(word for word in ARTICLES[locale] if word) + r')\s+)?' + noun + r'(?:\s+de)?\s+'
+        of_year = r'\s+del?\s+(?:año\s+|ano\s+(?:de\s+)?)?'
+        article = lambda match: ARTICLES[locale][(match[1] or '').lower()]
+        # A Spanish day keeps its article: "el mes 8 3 de 2026" is "el 3 de agosto de 2026".
+        before_day = (lambda match: match[1] + ' ' if match[1] else '') if locale == 'es' else article
+        if year and day:
+            yield head + m + r'\s+' + d + of_year + y, lambda match: before_day(match) + _format(locale, year, month, day)
+        if year:
+            yield head + m + of_year + y, lambda match: article(match) + _format(locale, year, month, None)
+        else:
+            if day:
+                yield head + m + r'\s+' + d, lambda match: before_day(match) + _format(locale, None, month, day)
+            yield head + m, lambda match: article(match) + name
+    elif locale == 'id':
+        noun, of_year = r'(?<![' + LETTER + r'])[Bb]ulan\s+', r',?\s+(?:di\s+|pada\s+)?(?:[Tt]ahun\s+)?'
+        if year and day:
+            yield noun + m + r'\s+' + d + of_year + y, lambda match: _format(locale, year, month, day)
+        if year:
+            yield noun + m + of_year + y, lambda match: _format(locale, year, month, None)
+        else:
+            if day:
+                yield noun + m + r'\s+' + d, lambda match: _format(locale, None, month, day)
+                # "15 bulan 9", "27–31 bulan 8": the day already stands in front.
+                yield r'(?<![0-9.,])0*' + str(day) + r'\s+bulan\s+' + m, lambda match: _format(locale, None, month, day)
+            yield noun + m, lambda match: ('Bulan ' if match[0][0] == 'B' else 'bulan ') + name
+    elif locale == 'ar':
+        noun = r'(?<![' + LETTER + r'])([وف]?)(?:(ب|ل|ك)?(?:ال)?شهر|(لل)شهر)\s+'
+        of_year = r'\s*[،,]?\s*(?:من\s+)?(?:عام\s+|سنة\s+)?'
+        lead = lambda match: match[1] + (match[2] or ('ل' if match[3] else ''))
+        if year:
+            yield noun + m + of_year + y, lambda match: lead(match) + _format(locale, year, month, None)
+        else:
+            if day:
+                yield noun + m + r'\s+' + d, lambda match: lead(match) + _format(locale, None, month, day)
+            yield noun + m, lambda match: lead(match) + name
+    elif locale == 'en' and day:
+        yield r'\b[Mm]onth\s+' + m + r',?\s+day\s+' + d, lambda match: _format(locale, year, month, day)
 
 
 def localize_dates(text, dates, locale):
@@ -170,6 +239,12 @@ def localize_dates(text, dates, locale):
         # The engine sometimes glues the numbers ("20263 mes 16"), so the year
         # has no right boundary of its own; the month and day keep theirs.
         y = r'(?<![0-9])0*' + str(year) if year else None
+        if month is None:
+            # "[2026 años]", "2026 tahun": a calendar year is not an amount of years.
+            # Turkish "2026 yılı" is correct and stays.
+            noun = r'[Yy]ıl' if locale == 'tr' else wy
+            rules.append((9, re.compile(y + r'[ \t\u00a0]+' + noun + end), str(year)))
+            continue
         m = r'0*' + str(month) + r'(?![0-9])'
         lead_m = r'(?<![0-9.])' + m
         # An English ordinal sometimes trails the day ("2026 año 8 mes 20th").
@@ -178,6 +253,8 @@ def localize_dates(text, dates, locale):
         if year and day:
             full = _format(locale, year, month, day)
             rules.append((0, re.compile(ym + SEP + wm + SEP + d + r'(?:' + SEP + wd + r')?' + end), full))
+            if locale in ('es', 'pt-BR', 'id', 'ar', 'tr'):
+                rules.append((5, re.compile(y + SEP + wy + r'[ \t\u00a0]+' + m + r'[ \t\u00a0]+' + d + r'(?![.,:/-]?[0-9])(?:[ \t\u00a0]+' + wd + end + r')?'), full))
             if locale == 'ar':
                 # "2026 سنة 10 شهر تحديث 1": a word such as "updated" lands between month and day.
                 rules.append((0, re.compile(ym + SEP + wm + SEP + r'([\u0621-\u064A]+)' + SEP + r'(?:' + wd + SEP + r')?' + d + end),
@@ -187,9 +264,12 @@ def localize_dates(text, dates, locale):
                 rules.append((0, re.compile(r'(?<=[Tt]anggal )' + r'(?<![0-9])' + d + SEP + wm + SEP + m + SEP + wy + SEP + r'0*' + str(year) + r'(?![0-9])'), full))
         elif year:
             if locale == 'tr':
-                rules.append((1, re.compile(y + SEP + r'([Yy]ıl(?:ı|ının)?)' + SEP + m + SEP + r'[Aa]y' + TR_MONTH_SUFFIX + r'(?![a-zçğıöşü])'),
+                rules.append((1, re.compile(y + SEP + r'([Yy]ıl(?:ı|ının)?)' + SEP + m + r'\.?' + SEP + r'[Aa]y' + TR_MONTH_SUFFIX + r'(?![a-zçğıöşü])'),
                               lambda match, year=year, month=month: f'{year} {"yılı" if match[1].lower() == "yıl" else match[1]} {MONTHS["tr"][month - 1]} ay{match[2]}'))
             rules.append((2, re.compile(ym + SEP + wm + end), _format(locale, year, month, None)))
+            if locale in ('es', 'pt-BR', 'id', 'ar', 'tr'):
+                # The word for "month" is missing: "2026 tahun 12", "2024 año 11".
+                rules.append((5, re.compile(y + SEP + wy + r'[ \t\u00a0]+' + m + r'(?![ \t\u00a0]*[0-9.,:/~–—-]*[0-9' + LETTER + r']|\.\s*[Aa]y)'), _format(locale, year, month, None)))
         elif day:
             rules.append((3, re.compile(lead_m + SEP + wm + SEP + d + r'(?:' + SEP + wd + r')?' + end), _format(locale, None, month, day)))
         else:
@@ -197,6 +277,7 @@ def localize_dates(text, dates, locale):
                 rules.append((4, re.compile(lead_m + SEP + r'[Aa]y' + TR_MONTH_SUFFIX + r'(?![a-zçğıöşü])'),
                               lambda match, month=month: f'{MONTHS["tr"][month - 1]} ay{match[1]}'))
             rules.append((4, re.compile(lead_m + SEP + wm + end), _format(locale, None, month, None)))
+        rules += [(6, re.compile(pattern), value) for pattern, value in _noun_first(locale, year, month, day)]
     original = text
     for _, pattern, value in sorted(rules, key=lambda rule: rule[0]):
         if callable(value):

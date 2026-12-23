@@ -43,7 +43,7 @@ from site_locales import language_menu
 from site_translation_dynamic import bindings, locale_assets, inline_code, initial_demo_note
 from site_translation_examples import add_notice
 from site_translation_faq import synchronize as synchronize_faq
-from site_translation_literals import literal_filenames
+from site_translation_literals import list_separators, literal_filenames
 from site_translation_dates import source_dates, localize_dates, leftover_dates
 from site_translation_references import (
     CONSTANTS, OG_LOCALES, SITE, map_css_urls, map_reference, map_srcset, map_style_element, noindex_head,
@@ -189,7 +189,7 @@ def translate_text(page, source, units):
     for unit in units:
         language = source_language(unit, page.group['sourceLocale'])
         key = language + ':' + unit['id']
-        entry = {'source': unit['text'], 'text': unit['text']} if unit.get('direct') or language == page.locale else page.catalog.get(key)
+        entry = {'source': unit['text'], 'text': list_separators(unit['text'], page.locale)} if unit.get('direct') or language == page.locale else page.catalog.get(key)
         if not entry:
             errors.append(key + ': missing'); continue
         if entry['source'] != unit['text']:
@@ -354,6 +354,25 @@ def uses_runtime(page, source):
         for old, new in page.scripts.items() if old.endswith('.js'))
 
 
+# Rules that one language needs. Korean breaks a line between words, not inside one. The Japanese web font
+# has no ğ, ş or İ, so Turkish words mixed two typefaces; the system font has every letter.
+LANGUAGE_STYLE = {
+    'ko': 'html[lang="ko"] body,html[lang="ko"] body :is(h1,h2,h3,h4,p,li,dd,dt,summary,figcaption,th,td,a,span)'
+          '{word-break:keep-all!important;overflow-wrap:break-word}',
+    'tr': 'html[lang="tr"] :is(body,body.site-designed,body .lpr,body [data-site-header][data-site-header],'
+          'body [data-site-footer][data-site-footer]){font-family:system-ui,-apple-system,"Segoe UI",Roboto,'
+          '"Helvetica Neue",Arial,sans-serif!important}',
+}
+
+
+def add_language_style(source, locale):
+    rules = LANGUAGE_STYLE.get(locale)
+    if not rules or 'data-language-style' in source:
+        return source
+    return re.sub(r'(?=</head>)', lambda match: f'<style data-language-style="{locale}">{rules}</style>\n',
+                  source, count=1, flags=re.I)
+
+
 def localize_head(page, source):
     """The page's language and direction, its canonical address and other languages, and whether search may list it."""
     def html_direction(match):
@@ -374,7 +393,7 @@ def localize_head(page, source):
         source = noindex_head(source)
     if page.locale == 'en':
         source, _ = seed_english(source)
-    return source
+    return add_language_style(source, page.locale)
 
 
 def list_languages(page, source):

@@ -10,7 +10,7 @@
   <meta name="description" content="Outbox 架构（Outbox 模式）是把消息先在本地排队、联网时再发送的设计模式。介绍 3 个构成要素、SimpleMemo 的实现和地铁发送笔记的实例。">
   <meta name="theme-color" content="#070b14">
 
-  <meta property="og:title" content="Outbox架构是什么 — SimpleMemo术语集">
+  <meta property="og:title" content="Outbox架构是什么 — SimpleMemo词汇表">
   <meta property="og:description" content="Outbox模式（本地排队+自动发送）的技术解说和SimpleMemo的使用方法。">
   <meta property="og:type" content="article">
   <meta property="article:published_time" content="2026-03-06T00:00:00+09:00">
@@ -24,8 +24,8 @@
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@simplememofast">
-  <meta name="twitter:title" content="Outbox架构是什么 — SimpleMemo术语集">
-  <meta name="twitter:description" content="Outbox图案的技术解说。 离线发送的备忘录留在终端上，连接后发送的机制。">
+  <meta name="twitter:title" content="Outbox架构是什么 — SimpleMemo词汇表">
+  <meta name="twitter:description" content="Outbox图案的技术解说。离线发送的备忘录留在终端上，连接后发送的机制。">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/glossary-outbox-architecture.png">
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
   <link rel="canonical" href="https://simplememofast.com/zh/glossary/outbox-architecture/">
@@ -52,8 +52,8 @@
   "@id": "https://simplememofast.com/zh/glossary/outbox-architecture/#article",
   "inLanguage": "zh-Hans",
   "image": "https://simplememofast.com/assets/img/og/glossary-outbox-architecture.png",
-  "headline": "Outbox架构是什么 — SimpleMemo术语集",
-  "description": "Outbox架构（Outbox模式）是将信息排队到本地并在网络连接时发送的设计模式。 支持SimpleMemo的离线备忘录功能的核心技术。",
+  "headline": "Outbox架构是什么 — SimpleMemo词汇表",
+  "description": "Outbox架构（Outbox模式）是将信息排队到本地并在网络连接时发送的设计模式。支持SimpleMemo的离线备忘录功能的核心技术。",
   "url": "https://simplememofast.com/zh/glossary/outbox-architecture/",
   "datePublished": "2026-03-06",
   "dateModified": "2026-10-04",
@@ -101,7 +101,7 @@
     {
       "@type": "ListItem",
       "position": 2,
-      "name": "术语集",
+      "name": "词汇表",
       "item": "https://simplememofast.com/zh/glossary/"
     },
     {
@@ -116,10 +116,10 @@
   "@context": "https://schema.org",
   "@type": "DefinedTerm",
   "name": "Outbox架构",
-  "description": "Outbox架构（Outbox模式）是指将消息本地排队，在网络连接时发送的设计模式。 解说支持SimpleMemo的离线备忘录发送的核心技术。",
+  "description": "Outbox架构（Outbox模式）是指将消息本地排队，在网络连接时发送的设计模式。解说支持SimpleMemo的离线备忘录发送的核心技术。",
   "inDefinedTermSet": {
     "@type": "DefinedTermSet",
-    "name": "笔记 App 术语集",
+    "name": "笔记 App 词汇表",
     "url": "https://simplememofast.com/zh/glossary/"
   },
   "url": "https://simplememofast.com/zh/glossary/outbox-architecture/"
@@ -538,7 +538,7 @@ body.site-designed { --bg:#08070c;--panel:#100f17;--muted:#b7adbf; }
 </style>
 <link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b"></noscript>
   <!-- faq-schema: managed by scripts/inject_faq_schema.py -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://simplememofast.com/zh/glossary/outbox-architecture/#faq","inLanguage":"zh-Hans","mainEntity":[{"@type":"Question","name":"Outbox架构是什么？","acceptedAnswer":{"@type":"Answer","text":"将信息保存在本地的队列（发送箱）中，在网络连接时自动发送的设计模式。 离线期间也作为等待发送留在终端上，连接恢复后重新开始发送。"}},{"@type":"Question","name":"SimpleMemo的Outbox是怎么运转的？","acceptedAnswer":{"@type":"Answer","text":"发送备忘录时无法使用网络时，用AES-256-GCM加密后保存在Outbox。 恢复连接后，如果应用程序运行的话，会立即，如果关闭的话，iOS的后台更新或者下次打开应用程序时，通过Cloudflare Workers向Resend API发送。 发送完毕后从Outbox中删除。"}},{"@type":"Question","name":"Outbox的备忘录安全吗？","acceptedAnswer":{"@type":"Answer","text":"保存在终端内的Outbox用AES-256-GCM进行加密。 密码密钥存放在iOS的Keychain中，应用程序在加密、解密时读取。 钥匙是不转移到其他终端的设置。 邮件配送不是端到端加密。 备份和密钥管理的详细内容也请确认。"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://simplememofast.com/zh/glossary/outbox-architecture/#faq","inLanguage":"zh-Hans","mainEntity":[{"@type":"Question","name":"Outbox架构是什么？","acceptedAnswer":{"@type":"Answer","text":"将信息保存在本地的队列（发送箱）中，在网络连接时自动发送的设计模式。离线期间也作为等待发送留在终端上，连接恢复后重新开始发送。"}},{"@type":"Question","name":"SimpleMemo的Outbox是怎么运转的？","acceptedAnswer":{"@type":"Answer","text":"发送备忘录时无法使用网络时，用AES-256-GCM加密后保存在Outbox。恢复连接后，如果应用程序运行的话，会立即，如果关闭的话，iOS的后台更新或者下次打开应用程序时，通过Cloudflare Workers向Resend API发送。发送完毕后从Outbox中删除。"}},{"@type":"Question","name":"Outbox的备忘录安全吗？","acceptedAnswer":{"@type":"Answer","text":"保存在终端内的Outbox用AES-256-GCM进行加密。密码密钥存放在iOS的Keychain中，应用程序在加密、解密时读取。钥匙是不转移到其他终端的设置。邮件配送不是端到端加密。备份和密钥管理的详细内容也请确认。"}}]}</script>
 <!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
 <style data-critical-css="site-chrome.css">
 body [data-site-header][data-site-header],body [data-site-footer][data-site-footer]{--sc-ink:#f3f0f8;--sc-muted:#b7b1c7;--sc-accent:#d1b8ff;--sc-line:#ffffff21;box-sizing:border-box!important;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif!important;color:var(--sc-ink)!important;font-feature-settings:"palt" 0!important;line-height:1.6!important;text-align:start!important}
@@ -661,7 +661,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
         <li><a href="/zh/vs/">对比</a></li>
         <li><a href="/zh/methods/"><span>方法</span></a></li>
         <li><a href="/zh/blog/"><span>博客</span></a></li>
-        <li><a href="/zh/glossary/"><span>术语集</span></a></li>
+        <li><a href="/zh/glossary/"><span>词汇表</span></a></li>
         <li><a href="/zh/faq">常见问题</a></li>
         <li><a href="/zh/about/">关于开发者</a></li>
         <li><a href="/zh/devlog/">开发日志</a></li>
@@ -679,31 +679,31 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
     <div class="container">
 
       <div class="lp-hero sd-hero"><div class="sd-hero-copy">
-        <div class="lp-hero__label"><span>术语集 — 技术</span></div>
+        <div class="lp-hero__label"><span>词汇表 — 技术</span></div>
         <h1 class="lp-hero__title"><span>什么是 Outbox 架构？</span></h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">本页面由日语原文机器翻译而成。 <a href="/glossary/outbox-architecture/" hreflang="ja">阅读日语原文</a></p>
 
-        <p class="lp-hero__sub"> <span>Outbox架构（Outbox模式）是将信息队列到本地，在网络连接恢复时自动发送的设计模式。 在SimpleMemo中，通过这种结构，即使在地铁和机内等离线环境中，也会在终端上留下备忘录，连接时发送。 </span> </p>
+        <p class="lp-hero__sub"> <span>Outbox架构（Outbox模式）是将信息队列到本地，在网络连接恢复时自动发送的设计模式。在SimpleMemo中，通过这种结构，即使在地铁和机内等离线环境中，也会在终端上留下备忘录，连接时发送。</span> </p>
         <p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem;"> <span>作者：<a href="/zh/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a></span> </p>
       </div><nav class="sd-hero-index" aria-label="本页内容"><p>本页内容</p><a href="#reading-01"><span aria-hidden="true">01</span><span>Outbox模式的3个要素</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>SimpleMemo的Outbox安装</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>实例：在地铁上发送备忘录</span><span aria-hidden="true">↗</span></a></nav></div>
 
       <div class="definition-block">
         <div class="definition-block__label">定义</div>
-        <p><strong>Outbox架构</strong>是分布式系统中的信息发送保证模式。 发送者首先将信息永久化到本地的Outbox（发送箱），后台进程监视Outbox，在网络连接时依次发送。 确认发送成功后，从Outbox中删除信息。 以此防止“网络故障时的数据丢失”。 因为只有回复丢失的信息会被重新发送，所以为了防止相同的信息重叠而无法到达，需要与接收方的重复防止（幂等键等）结合使用。 在SimpleMemo中，将每个备忘录的消息ID作为邮件发送服务的幂等键传递，防止24时间中的重复。 移动应用是离线优先设计的基础技术。</p>
+        <p><strong>Outbox架构</strong>是分布式系统中的信息发送保证模式。发送者首先将信息永久化到本地的Outbox（发送箱），后台进程监视Outbox，在网络连接时依次发送。确认发送成功后，从Outbox中删除信息。以此防止“网络故障时的数据丢失”。因为只有回复丢失的信息会被重新发送，所以为了防止相同的信息重叠而无法到达，需要与接收方的重复防止（幂等键等）结合使用。在SimpleMemo中，将每个备忘录的消息ID作为邮件发送服务的幂等键传递，防止24时间中的重复。移动应用是离线优先设计的基础技术。</p>
       </div>
 
       <section class="lp-section ce-chapter sd-chapter ce-chapter--wide">
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-01" data-ce-number="01"><span>Outbox 模式的 3 个构成要素</span></h2></div><div class="ce-chapter__body">
         <div class="reason-cards">
-          <div class="reason-card"><div class="reason-card__title"><span>本地永久化</span></div><div class="reason-card__desc"><span>备忘录首先保存在设备上的存储中。 无论网络状态如何，用户的操作都会立即完成。 SimpleMemo用AES-256-GCM进行加密保存。</span></div></div>
-          <div class="reason-card"><div class="reason-card__title"><span>恢复连接后重新发送</span></div><div class="reason-card__desc"><span>应用程序运行时，用NWPathMonitor（网络状态监视API）检测连接恢复并重新发送。 关闭应用程序时，尝试在iOS的后台更新（执行的时间由iOS决定），或者下次打开应用程序时尝试重新发送。</span></div></div>
-          <div class="reason-card"><div class="reason-card__title"><span>确认删除</span></div><div class="reason-card__desc"><span>只有在收到本公司的Relay API（Cloudflare Workers）发送成功的回复后，才会从Outbox中删除该备忘录。 出错时自动重新发送（每1件最多5次。 停止的备忘录可以从履历画面手动重新发送）。</span></div></div>
+          <div class="reason-card"><div class="reason-card__title"><span>本地永久化</span></div><div class="reason-card__desc"><span>备忘录首先保存在设备上的存储中。无论网络状态如何，用户的操作都会立即完成。SimpleMemo用AES-256-GCM进行加密保存。</span></div></div>
+          <div class="reason-card"><div class="reason-card__title"><span>恢复连接后重新发送</span></div><div class="reason-card__desc"><span>应用程序运行时，用NWPathMonitor（网络状态监视API）检测连接恢复并重新发送。关闭应用程序时，尝试在iOS的后台更新（执行的时间由iOS决定），或者下次打开应用程序时尝试重新发送。</span></div></div>
+          <div class="reason-card"><div class="reason-card__title"><span>确认删除</span></div><div class="reason-card__desc"><span>只有在收到本公司的Relay API（Cloudflare Workers）发送成功的回复后，才会从Outbox中删除该备忘录。出错时自动重新发送（每1件最多5次。停止的备忘录可以从履历画面手动重新发送）。</span></div></div>
         </div>
       </div></section>
 
       <section class="lp-section ce-chapter sd-chapter">
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-02" data-ce-number="02"><span>SimpleMemo 的 Outbox 实现</span></h2></div><div class="ce-chapter__body">
-        <p class="lp-section__lead"> <span>SimpleMemo的Outbox，不仅仅是离线队列，而是兼顾了安全性和UX的设计。 保存备忘录时用AES-256-GCM加密，只有在发送时才解密。 发送完毕的备忘录从Outbox中删除。 离线按下发送按钮时，会显示“离线-连接时发送”，将备忘录留在Outbox中。 </span> </p>
+        <p class="lp-section__lead"> <span>SimpleMemo 的 Outbox 不只是离线队列，而是兼顾安全性与用户体验的设计。备忘录在保存时用 AES-256-GCM 加密，只在发送时解密。发送完成的备忘录会从 Outbox 中删除。离线时按下发送按钮，会显示“离线 - 连接后将自动发送”，备忘录则保留在 Outbox 中。</span> </p>
       </div></section>
 
       <section class="lp-section ce-chapter sd-chapter">
@@ -711,7 +711,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
         <div class="definition-block">
           <div class="definition-block__label">场景</div>
           <p><strong>1.</strong>在地铁车内将想法输入备忘录，点击发送按钮</p>
-          <p><strong>2.</strong>应用程序显示“离线-连接时发送”（备忘录作为等待发送留在终端）</p>
+          <p><strong>2.</strong> 应用显示“离线 - 连接后将自动发送”（备忘录作为待发送项保留在设备上）</p>
           <p><strong>3.</strong>在背面用AES-256-GCM加密备忘录并保存在Outbox</p>
           <p><strong>4.</strong> 进入地面连接LTE/Wi-Fi → 如果应用程序在运行，NWPathMonitor检测到连接（关闭的话，iOS的后台更新或下次打开应用程序时）</p>
           <p><strong>5.</strong> 从Outbox中取出备忘录，解密后发送到Cloudflare Workers API</p>
@@ -724,32 +724,32 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
       <section class="lp-section ce-chapter sd-chapter">
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04" data-ce-number="04"><span>常见问题（Outbox 架构）</span></h2></div><div class="ce-chapter__body">
         <div>
-          <div class="faq-item"><details class="faq-details"><summary class="faq-summary">Outbox架构是什么？</summary><div class="faq-answer"><p>将信息保存在本地的队列（发送箱）中，在网络连接时自动发送的设计模式。 离线期间也作为等待发送留在终端上，连接恢复后重新开始发送。</p></div></details></div>
-          <div class="faq-item"><details class="faq-details"><summary class="faq-summary">SimpleMemo的Outbox是怎么运转的？</summary><div class="faq-answer"><p>发送备忘录时无法使用网络时，用AES-256-GCM加密后保存在Outbox。 恢复连接后，如果应用程序运行的话，会立即，如果关闭的话，iOS的后台更新或者下次打开应用程序时，通过Cloudflare Workers向Resend API发送。 发送完毕后从Outbox中删除。</p></div></details></div>
-          <div class="faq-item"><details class="faq-details"><summary class="faq-summary">Outbox的备忘录安全吗？</summary><div class="faq-answer"><p>保存在终端内的Outbox用AES-256-GCM进行加密。 密码密钥存放在iOS的Keychain中，应用程序在加密、解密时读取。 钥匙是不转移到其他终端的设置。 邮件配送不是端到端加密。 <a href="/zh/privacy">备份和密钥管理的详细内容</a>也请确认。</p></div></details></div>
+          <div class="faq-item"><details class="faq-details"><summary class="faq-summary">Outbox架构是什么？</summary><div class="faq-answer"><p>将信息保存在本地的队列（发送箱）中，在网络连接时自动发送的设计模式。离线期间也作为等待发送留在终端上，连接恢复后重新开始发送。</p></div></details></div>
+          <div class="faq-item"><details class="faq-details"><summary class="faq-summary">SimpleMemo的Outbox是怎么运转的？</summary><div class="faq-answer"><p>发送备忘录时无法使用网络时，用AES-256-GCM加密后保存在Outbox。恢复连接后，如果应用程序运行的话，会立即，如果关闭的话，iOS的后台更新或者下次打开应用程序时，通过Cloudflare Workers向Resend API发送。发送完毕后从Outbox中删除。</p></div></details></div>
+          <div class="faq-item"><details class="faq-details"><summary class="faq-summary">Outbox的备忘录安全吗？</summary><div class="faq-answer"><p>保存在终端内的Outbox用AES-256-GCM进行加密。密码密钥存放在iOS的Keychain中，应用程序在加密、解密时读取。钥匙是不转移到其他终端的设置。邮件配送不是端到端加密。<a href="/zh/privacy">备份和密钥管理的详细内容</a>也请确认。</p></div></details></div>
         </div>
 
       </div></section>
 
       <section class="references" style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,0.1)">
-        <h3 style="font-size:1rem;margin-bottom:0.75rem">参考文献・外部链接</h3>
+        <h3 style="font-size:1rem;margin-bottom:0.75rem">参考文献、外部链接</h3>
         <ul style="font-size:0.85rem;line-height:1.6;list-style:none;padding:0">
         <li><a href="https://learn.microsoft.com/en-us/azure/architecture/databases/guide/transactional-out-box-cosmos" target="_blank" rel="noopener">交易Outbox 模式 — Microsoft 学习</a></li>
-        <li><a href="https://microservices.io/patterns/data/transactional-outbox.html" target="_blank" rel="noopener">模式：事务发件箱 — microservices.io</a></li>
+        <li><a href="https://microservices.io/patterns/data/transactional-outbox.html" target="_blank" rel="noopener">模式：Transactional outbox — microservices.io</a></li>
         </ul>
       </section>
 
       <div class="cta-box">
-        <div class="cta-box__title"><span>即使离线，写下的备忘录也会留在终端</span></div>
-        <div class="cta-box__desc"><span>Outbox架构+AES-256-GCM加密，无论是在地铁还是机内，都将备忘录留在终端上，连接后发送。 下载免费。</span></div>
-        <a data-cta-variant="v1" data-cta-cluster="glossary" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="app-store-badge" aria-label="从 App Store 下载"><img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="从 App Store 下载" loading="lazy"></a>
+        <div class="cta-box__title"><span>离线时写的笔记也会留在设备上</span></div>
+        <div class="cta-box__desc"><span>Outbox 架构＋AES-256-GCM 加密，在地铁或飞机上也能把笔记留在设备上，联网后发送。免费下载。保存和发送需要订阅 Premium，符合条件的用户可免费试用 7 天。</span></div>
+        <a data-cta-variant="v1" data-cta-cluster="glossary" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="app-store-badge" aria-label="在 App Store 下载"><img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="在 App Store 下载" loading="lazy"></a>
 
       </div>
 
       <section class="lp-section ce-chapter sd-chapter">
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-05" data-ce-number="05"><span>相关页面</span></h2></div><div class="ce-chapter__body">
         <div class="internal-links">
-          <a href="/zh/glossary/"><span>术语集首页</span></a>
+          <a href="/zh/glossary/"><span>词汇表首页</span></a>
           <a href="/zh/glossary/aes-gcm/"><span>什么是 AES-GCM 加密？</span></a>
           <a href="/zh/glossary/e2e-encryption/"><span>E2E加密是指</span></a>
           <a href="/zh/glossary/smtp/"><span>什么是 SMTP/IMAP</span></a>
@@ -764,7 +764,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
        Exactly one destination per page. Adding a second defeats the purpose: the page
        already offers dozens of links and none of them gets clicked. -->
   <aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-    <a data-next-step="method" href="/zh/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>接着阅读</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>把写下的笔记存入 Obsidian</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>在 iPhone 中设置笔记库访问权限和追加位置，就能把写下的笔记也保存到 Obsidian。</span> </span> </a>
+    <a data-next-step="method" href="/zh/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>接着看</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>把写下的笔记存进 Obsidian</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>在 iPhone 上设置仓库访问权限和追加位置，写下的笔记也能留在 Obsidian 里。</span> </span> </a>
   </aside>
 
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
@@ -798,7 +798,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
       </div>
       <div class="footer__col">
         <p class="footer__col-title">文章</p>
-        <a href="/zh/glossary/" class="footer__link"><span>术语集</span></a>
+        <a href="/zh/glossary/" class="footer__link"><span>词汇表</span></a>
       </div>
       <div class="footer__col">
         <p class="footer__col-title">支持</p>

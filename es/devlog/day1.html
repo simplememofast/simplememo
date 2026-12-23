@@ -557,7 +557,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
             <li><a href="#ja-section2">Arquitectura: ¿Por qué es UIKit "en lugar de SwiftUI"</a></li>
             <li><a href="#ja-section3">Diseña para realizar "enviar y desaparecer" con un solo toque</a></li>
             <li><a href="#ja-section4">Arquitectura de la Outbox para evitar derrames</a></li>
-            <li><a href="#ja-section5">Relé API: Envío que no depende de la vinculación OAuth de los buzones</a></li>
+            <li><a href="#ja-section5">Relay API: envío sin depender de la conexión OAuth con tu buzón</a></li>
             <li><a href="#ja-section6">Lo que hice hoy: Borrar la pequeña sensación de incomodidad una por una</a></li>
             <li><a href="#ja-section7">Historial de visualización de la incoherencia del estado de visualización resuelta</a></li>
             <li><a href="#ja-section8">Obsesión por la privacidad</a></li>
@@ -719,7 +719,7 @@ func enqueue(message: OutboxMessage) throws {
 
           <!-- Section 5 -->
           <section id="ja-section5" class="ce-chapter sd-chapter ce-chapter--wide">
-            <div class="ce-chapter__head"><h2 id="reading-05">5. Retransmisión API: Envío que no depende de la cooperación de OAuth en el buzón</h2></div><div class="ce-chapter__body">
+            <div class="ce-chapter__head"><h2 id="reading-05">5. Relay API: envío sin depender de la conexión OAuth con tu buzón</h2></div><div class="ce-chapter__body">
             <p>El mecanismo de transmisión de Captio no se revela oficialmente. La razón del anuncio de terminación del desarrollador es que ya no puede continuar pasando tiempo para mantener la estabilidad y seguridad de la aplicación, y el método de transmisión no se cita como una razón. Sin embargo, en general, el envío confiando en el correo electrónico externo API se ve fácilmente afectado por los cambios en los requisitos del proveedor y las restricciones de acceso.</p>
 
             <p>Elegimos la configuración <strong>Cloudflare Workers + Resend API</strong>.</p>
@@ -992,8 +992,8 @@ func applyLanguageChange() {
   <ul style="font-size:.875rem;color:var(--text-muted);list-style:decimal;padding-left:1.5rem;line-height:1.8;">
     <li><a href="https://developer.apple.com/documentation/uikit" target="_blank" rel="noopener" style="color:var(--accent);">Apple Desarrollador — Documentación de UIKit</a> — <span>Referencia oficial al marco UIKit. Se utiliza para construir la interfaz de usuario de SimpleMemo</span></li>
     <li><a href="https://developer.apple.com/documentation/cryptokit" target="_blank" rel="noopener" style="color:var(--accent);">Desarrollador Apple — Documentación de CryptoKit</a> — <span>Utilizado para implementar la protección de datos de Outbox con cifrado AES-GCM</span></li>
-    <li><a href="https://developers.cloudflare.com/workers/" target="_blank" rel="noopener" style="color:var(--accent);">Documentación de los trabajadores de Cloudflare</a> — <span>Aducido como una plataforma sin servidor para la retransmisión de correo API</span></li>
-    <li><a href="https://microservices.io/patterns/data/transactional-outbox.html" target="_blank" rel="noopener" style="color:var(--accent);">Chris Richardson — Patrón: Outbox transaccional (microservices.io)</a> — <span>Un patrón de diseño en el que el mensaje que se enviará se escribe primero en la mesa de espera (Outbox) y se envía mediante otro proceso. SimpleMemo utiliza la misma forma de pensar en el terminal</span></li>
+    <li><a href="https://developers.cloudflare.com/workers/" target="_blank" rel="noopener" style="color:var(--accent);">Cloudflare Workers Documentation</a> — <span>Adoptada como base sin servidor de la API de retransmisión de correo</span></li>
+    <li><a href="https://microservices.io/patterns/data/transactional-outbox.html" target="_blank" rel="noopener" style="color:var(--accent);">Chris Richardson — Pattern: Transactional outbox (microservices.io)</a> — <span>Patrón de diseño en el que el mensaje se escribe primero en una tabla de envíos pendientes (Outbox) y otro proceso lo envía. SimpleMemo aplica la misma idea dentro del dispositivo</span></li>
     <li><a href="https://www.rfc-editor.org/rfc/rfc5321" target="_blank" rel="noopener" style="color:var(--accent);">RFC 5321 — Protocolo simple de transferencia de correo (SMTP)</a> — <span>Especificación estándar del protocolo de transmisión de correo</span></li>
   </ul>
 </div></section>
@@ -1003,7 +1003,7 @@ func applyLanguageChange() {
        Exactly one destination per page. Adding a second defeats the purpose: the page
        already offers dozens of links and none of them gets clicked. -->
   <aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-    <a data-next-step="explore" href="/es/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>Siguiente lectura</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>Crea un lugar para almacenar notas con la colaboración Obsidian</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span> Si estableces el enlace y guardas el destino en iPhone, también puedes dejar las notas enviadas a Obsidian. </span></span> </a>
+    <a data-next-step="explore" href="/es/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"><span>Sigue leyendo</span></span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"><span>Crea con Obsidian un lugar donde acumular tus notas</span></span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"><span>Configura la integración y el destino en tu iPhone para guardar también en Obsidian las notas que envíes.</span></span> </a>
   </aside>
 
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">

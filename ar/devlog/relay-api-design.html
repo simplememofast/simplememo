@@ -13,8 +13,8 @@
 
   <!-- SEO keywords targeting -->
   <!-- OGP -->
-  <meta property="og:title" content="Relay API Design: بناء منصة نقل البريد الإلكتروني مع عمال Cloudflare | SimpleMemo Development Diary">
-  <meta property="og:description" content="الإرسال دون الاعتماد على تكامل OAuth لصندوق البريد. Cloudflare العمال + Resend منصة تسليم البريد الإلكتروني للحوسبة المتطورة بواسطة API. تفاصيل تنفيذ التحقق من عنوان البريد الإلكتروني، والحد الأقصى للمعدل متعدد الطبقات، والمساواة في القوة.">
+  <meta property="og:title" content="Relay API على Cloudflare Workers | يوميات SimpleMemo">
+  <meta property="og:description" content="إرسال دون ربط صندوق البريد عبر OAuth. منصة إرسال بحوسبة طرفية على Cloudflare Workers مع Resend API: التحقق من العنوان وتحديد المعدل ومنع تكرار العمليات.">
   <meta property="og:type" content="article">
   <meta property="article:published_time" content="2026-02-13T00:00:00+09:00">
   <meta property="og:url" content="https://simplememofast.com/ar/devlog/relay-api-design">
@@ -28,8 +28,8 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@simplememofast">
-  <meta name="twitter:title" content="Relay API Design: بناء منصة نقل البريد الإلكتروني مع عمال Cloudflare | SimpleMemo Development Diary">
-  <meta name="twitter:description" content="الإرسال دون الاعتماد على تكامل OAuth لصندوق البريد. Cloudflare العمال + Resend منصة تسليم البريد الإلكتروني للحوسبة المتطورة بواسطة API. تفاصيل تنفيذ التحقق من عنوان البريد الإلكتروني، والحد الأقصى للمعدل متعدد الطبقات، والمساواة في القوة.">
+  <meta name="twitter:title" content="Relay API على Cloudflare Workers | يوميات SimpleMemo">
+  <meta name="twitter:description" content="إرسال دون ربط صندوق البريد عبر OAuth. منصة إرسال بحوسبة طرفية على Cloudflare Workers مع Resend API: التحقق من العنوان وتحديد المعدل ومنع تكرار العمليات.">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/devlog-relay-api-design.png">
 
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
@@ -57,8 +57,8 @@
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "@id": "https://simplememofast.com/ar/devlog/relay-api-design#article",
-  "headline": "تصميم التتابع API: بناء منصة تسليم البريد الإلكتروني مع عمال Cloudflare",
-  "description": "الإرسال دون الاعتماد على تكامل OAuth لصندوق البريد. Cloudflare العمال + Resend منصة تسليم البريد الإلكتروني للحوسبة المتطورة بواسطة API. تفاصيل تنفيذ التحقق من عنوان البريد الإلكتروني، والحد الأقصى للمعدل متعدد الطبقات، والمساواة في القوة.",
+  "headline": "تصميم Relay API: بناء منصة إرسال البريد على Cloudflare Workers",
+  "description": "إرسال دون ربط صندوق البريد عبر OAuth. منصة إرسال بحوسبة طرفية على Cloudflare Workers مع Resend API: التحقق من العنوان وتحديد المعدل ومنع تكرار العمليات.",
   "url": "https://simplememofast.com/ar/devlog/relay-api-design",
   "inLanguage": "ar",
   "datePublished": "2026-02-13",
@@ -115,7 +115,7 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "تصميم التتابع API",
+      "name": "تصميم Relay API",
       "item": "https://simplememofast.com/ar/devlog/relay-api-design"
     }
   ]
@@ -763,7 +763,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <li><a href="/ar/use-cases/">حالات الاستخدام</a></li>
         <li><a href="/ar/vs/">المقارنة</a></li>
         <li><a href="/ar/methods/"><span>الطريقة</span></a></li>
-        <li><a href="/ar/blog/"><span>مدونة</span></a></li>
+        <li><a href="/ar/blog/"><span>المدونة</span></a></li>
         <li><a href="/ar/glossary/"><span>مسرد المصطلحات</span></a></li>
         <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
         <li><a href="/ar/about/">عن المطوّر</a></li>
@@ -796,15 +796,15 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>عند إنشاء تطبيق لإرسال الملاحظات عبر البريد الإلكتروني، فإن أول ما يتبادر إلى الذهن هو إرسال API لمزود بريد إلكتروني رئيسي. ومع ذلك، بالنسبة للمطورين الأفراد، كانت عقبة مراجعة Google OAuth عالية للغاية.</p>
           <p>Google OAuth ستتلقى التطبيقات التي لم تجتاز المراجعة شاشة تحذير تقول "لم يتم التحقق من هذا التطبيق بواسطة Google". هذا التحذير قاتل لتطبيق المذكرة. يرسل المستخدمون أفكارهم ومعلوماتهم الشخصية كمذكرة. إذا كانت التجربة الأولى تقول "لم يتم التحقق منها"، فمن سيثق بهذا التطبيق؟</p>
           <p>تعد عملية تقديم الطلب لمراجعة Google OAuth طريقا صعبا للمطورين الأفراد. إعداد سياسات الخصوصية، وشرح شرعية النطاق، والتقييم الأمني - بغض النظر عما إذا كان فريقا من شركة كبيرة، فإن تكلفة دفع وظيفة واحدة لتسليم البريد الإلكتروني كبيرة جدا بالنسبة للتطبيق الذي تم تطويره بمفرده.</p>
-          <p>ما كان مطلوبا هو حل يمكنه إرسال رسائل البريد الإلكتروني دون تعقيد مراجعة OAuth دون الإضرار بثقة المستخدم. الجواب هو التتابع الخاص بي API.</p>
+          <p>كان المطلوب حلًا يرسل البريد دون تعقيدات مراجعة OAuth ودون المساس بثقة المستخدم. وكان الجواب Relay API خاصة بنا.</p>
 
-          <h2 id="reading-02">2 Cloudflare العمال + Resend API الهندسة المعمارية</h2>
+          <h2 id="reading-02">2. معمارية Cloudflare Workers + Resend API</h2>
           <p>بنية Relay API بسيطة وقوية. تلقي طلب من تطبيق iOS ونقله إلى خدمة إرسال البريد الإلكتروني - وهو مصمم خصيصا لذلك.</p>
 
           <div class="arch-diagram" tabindex="0">
             <span class="node">تطبيق iOS</span>
             <span class="arrow"> &rarr; </span>
-            <span class="node">تتابع API (عمال Cloudflare)</span>
+            <span class="node">Relay API (Cloudflare Workers)</span>
             <span class="arrow"> &rarr; </span>
             <span class="node">Resend API</span>
             <span class="arrow"> &rarr; </span>
@@ -813,7 +813,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
           <p><strong>Cloudflare Workers</strong> هي منصة بدون خادم تنفذ رمز TypeScript في مواقع الحافة في جميع أنحاء العالم. وفقا لوصف Cloudflare، لا توجد بداية باردة تحدث في جهاز افتراضي بدون خادم لأنه يقوم بتشغيل التعليمات البرمجية في بيئة تنفيذ خفيفة تسمى العزل.</p>
           <p><strong>Resend API</strong> هي خدمة حديثة لإرسال البريد الإلكتروني. من السهل إعداد SPF/DKIM/DMARC ويمكن استدعاؤه بسهولة من TypeScript.</p>
-          <p>من حيث التكلفة، يمكن استخدام الخطة المجانية لعمال Cloudflare حتى طلبات 100,000 على 1، ويمكن استخدام الخطة المجانية ل Resend حتى 100 على 1 و3,000 شهريا (صفحة رسوم كل شركة اعتبارا من 2026 10). إنه تكوين يمكن أن يبدأ صغيرا وينتقل إلى خطة مدفوعة وفقا للمبلغ المرسل.</p>
+          <p>من حيث التكلفة، تتيح الخطة المجانية في Cloudflare Workers ما يصل إلى 100,000 طلب لكل 1 يوم، وتتيح الخطة المجانية في Resend ما يصل إلى 100 رسالة لكل 1 يوم و‎3,000 رسالة شهريًا (وفق صفحات أسعار الشركتين في أكتوبر 2026). فهي بنية يمكن البدء بها على نطاق صغير ثم الانتقال إلى خطة مدفوعة بحسب حجم الإرسال.</p>
 
           <h2 id="reading-03">3 التحقق من عنوان البريد الإلكتروني (طريقة رمز الرقم 6)</h2>
           <p>Relay API يرسل ملاحظات فقط إلى عناوين البريد الإلكتروني التي تم التحقق منها. هذه هي الطبقة الأساسية للدفاع لمنع إساءة الاستخدام.</p>
@@ -875,7 +875,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>مع هذا التصميم، حتى لو كانت الشبكة غير مستقرة وحدثت إعادة محاولة، فلن يتم إرسال نفس المذكرة متداخلة خلال ساعات 24 (الفترة التي يتذكر فيها Resend المفتاح). خلال هذه الفترة يمكن إيقاف الازدواجية لأنه من المستحيل التمييز بين إعادة الإرسال بعد ذلك.</p>
 
           <h2 id="reading-06">6. مزايا الحوسبة المتطورة</h2>
-          <p>السبب الأكبر لاعتماد عمال Cloudflare كقاعدة لتسليم البريد الإلكتروني هو المزايا المتأصلة في الحوسبة المتطورة.</p>
+          <p>أهم سبب لاعتماد Cloudflare Workers أساسًا لإرسال البريد هو المزايا الجوهرية للحوسبة الطرفية.</p>
 
           <div class="info-card">
             <div class="info-card__label">الكمون</div>
@@ -886,7 +886,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <div class="info-card">
             <div class="info-card__label">بداية باردة</div>
             <div class="info-card__title">لا توجد بداية باردة لنوع الجهاز الافتراضي</div>
-            <div class="info-card__desc">في الحالات بدون خادم التي تعمل على الأجهزة والحاويات الافتراضية، فإن الطلب الأول بعد عدم استخدامه لفترة من الوقت هو انتظار بدء التشغيل (البدء البارد). يوضح Cloudflare أن هذا الانتظار لا يحدث لأن عمال Cloudflare يتحركون في عزلة.</div>
+            <div class="info-card__desc">في البيئات بلا خوادم التي تعمل على آلات افتراضية أو حاويات، ينتظر الطلب الأول بعد فترة خمول إلى أن يبدأ التشغيل (البدء البارد). ويوضح Cloudflare أن Cloudflare Workers تعمل على isolate، فلا يحدث هذا الانتظار.</div>
           </div>
 
           <div class="info-card">
@@ -898,8 +898,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>بالنسبة لتطبيق المذكرة، كان هذا المزيج خيارا سهلا للتعامل معه. تبدأ المعالجة في قاعدة قريبة من المستخدم، وليس هناك حاجة لإدارة الخادم، وإذا كان صغيرا، فيمكن تخفيض التكلفة. لهذا السبب صنعت Relay API في الحوسبة المتطورة.</p>
 
           <div class="cta-box">
-            <p>يرجى تجربة "SimpleMemo" المبني على هذا الأساس التقني.</p>
-            <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" target="_blank" rel="noopener noreferrer">التنزيل باستخدام App Store</a>
+            <p>جرّب «SimpleMemo» المبني على هذا الأساس التقني.</p>
+            <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" target="_blank" rel="noopener noreferrer">التنزيل من App Store</a>
           </div>
 
         </div>
@@ -912,8 +912,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <div class="page-content__body cross-links">
           <h2 id="reading-07" data-ce-number="07">الأسئلة الشائعة</h2>
 
-          <h3>س. لماذا اخترت عمال Cloudflare؟</h3>
-          <p>لا توجد بداية باردة من نوع الجهاز الظاهري، يمكن معالجتها في قاعدة قريبة من المستخدم، وإذا كانت صغيرة، يمكنك البدء بخطة مجانية.</p>
+          <h3>س. لماذا اخترتم Cloudflare Workers؟</h3>
+          <p>لأنها لا تعاني من «البدء البارد» كما في الأجهزة الافتراضية، وتعالج الطلبات في مواقع قريبة من المستخدمين، ويمكن البدء بالخطة المجانية ما دام الحجم صغيرًا.</p>
 
           <h3>س. ما هو معدل تسليم البريد الإلكتروني؟</h3>
           <p>تم تعيين SPF وDKIM وDMARC لنطاق المصدر. ومع ذلك، يمكن نقله إلى رسائل غير مرغوب فيها وفقا لتقدير خدمة البريد الإلكتروني للمستلم. إذا لم تتلقه، فتحقق من مجلد الرسائل غير المرغوب فيها وعنوان الوجهة لمعرفة ما إذا كنت قد تحققت منه.</p>
@@ -960,11 +960,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <section class="references ce-chapter sd-chapter" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);">
   <div class="ce-chapter__head"><h2 style="font-size:1.1rem;margin-bottom:1rem;" id="reading-09" data-ce-number="09"> <span>المراجع</span> </h2></div><div class="ce-chapter__body">
   <ul style="font-size:.875rem;color:var(--text-muted);list-style:decimal;padding-left:1.5rem;line-height:1.8;">
-    <li><a href="https://developers.cloudflare.com/workers/" target="_blank" rel="noopener" style="color:var(--accent);">Cloudflare وثائق العمال</a> — <span>منصة التنفيذ بدون خادم للترحيل API. يستخدم لمعالجة الطلب على الحافة</span></li>
+    <li><a href="https://developers.cloudflare.com/workers/" target="_blank" rel="noopener" style="color:var(--accent);">Cloudflare Workers Documentation</a> — <span>منصة التنفيذ بلا خوادم لـ API الترحيل، وتُستخدم لمعالجة الطلبات على الحافة</span></li>
     <li><a href="https://www.rfc-editor.org/rfc/rfc5321" target="_blank" rel="noopener" style="color:var(--accent);">RFC 5321 — بروتوكول نقل البريد البسيط (SMTP)</a> — <span>مواصفات البروتوكول الأساسية لإرسال رسائل البريد الإلكتروني. معيار SMTP متوافق مع التتابع API</span></li>
     <li><a href="https://www.rfc-editor.org/rfc/rfc6376" target="_blank" rel="noopener" style="color:var(--accent);">RFC 6376 — DomainKeys Identified Mail (DKIM)</a> — <span>مواصفات التوقيع الإلكتروني المستخدمة لمنع العبث برسائل البريد الإلكتروني الصادرة ومصادقة المصدر</span></li>
     <li><a href="https://www.rfc-editor.org/rfc/rfc7208" target="_blank" rel="noopener" style="color:var(--accent);">RFC 7208 — إطار سياسة المرسل (SPF)</a> — <span>إرسال مصادقة المجال. تحقق من إرسال البريد الإلكتروني من عنوان IP مصرح به</span></li>
-    <li><a href="https://resend.com/docs/introduction" target="_blank" rel="noopener" style="color:var(--accent);">Resend API الوثائق</a> — <span> مزود إرسال البريد الإلكتروني API. تم استدعاء خدمة تسليم البريد الإلكتروني Cloudflare من العمال</span></li>
+    <li><a href="https://resend.com/docs/introduction" target="_blank" rel="noopener" style="color:var(--accent);">Resend API Documentation</a> — <span>مزوّد API لإرسال البريد: خدمة تسليم البريد التي تُستدعى من Cloudflare Workers</span></li>
   </ul>
 </div></section>
 
@@ -973,7 +973,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
        Exactly one destination per page. Adding a second defeats the purpose: the page
        already offers dozens of links and none of them gets clicked. -->
   <aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-    <a data-next-step="explore" href="/ar/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>القراءة التالية</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>إنشاء مكان لتخزين الملاحظات باستخدام تعاون Obsidian</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span> إذا قمت بتعيين الرابط وحفظت الوجهة في iPhone، يمكنك أيضا ترك الملاحظات المرسلة إلى Obsidian. </span> </span> </a>
+    <a data-next-step="explore" href="/ar/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>اقرأ التالي</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>أنشئ مع ربط Obsidian مكانًا تتجمع فيه ملاحظاتك</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>اضبط الربط ووجهة الحفظ على iPhone لتبقى ملاحظاتك المرسلة في Obsidian أيضًا.</span> </span> </a>
   </aside>
 
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">

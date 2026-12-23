@@ -49,17 +49,29 @@ def korean_brand_particles(unit,target):
   'Outlook':'k', 'Google':'l', 'Google Keep':'p', 'Microsoft':'',
   'OneNote':'', 'Notion':'n', 'Todoist':'', 'Evernote':'', 'Captio':'',
   'Captioo':'', 'Drafts':'', 'Free':'', 'Pro':'', 'Plus':'',
-  'Markdown':'n', 'API':'', 'URL':'l', 'GitHub':'', 'YURIKA, K.K.':''}
+  'Markdown':'n', 'API':'', 'URL':'l', 'GitHub':'', 'YURIKA, K.K.':'',
+  'Siri':'', 'iOS':'', 'AirPods':'t', 'Wi-Fi':'', 'Apple Ads':'', 'Outbox':'', 'Vault':'', 'Obsidian Publish':'',
+  'LINE':'n', 'Keep':'p', 'LINE Keep':'p', 'Google Drive':'', 'Google Workspace':'', 'Gemini':'',
+  'Dropbox':'', 'Microsoft 365':'', 'ChatGPT':'', 'OpenAI':'', 'Cloudflare':'', 'Resend':'', 'Zapier':'',
+  'Anytype':'p', 'Logseq':'k', 'Simplenote':'', 'Craft':'', 'Standard Notes':'', 'Bear':'',
+  'Capacities':'', 'Tana':'', 'TickTick':'k', 'Heptabase':'', 'Roam Research':'', 'UpNote':'', 'Dynalist':'',
+  'Proton Mail':'l', 'Email Me':'', 'Mail to Self':'', 'Zettelkasten':'n', 'GTD':'', 'PKM':'m',
+  'AES-GCM':'m', 'AES-256':'k', 'TLS':'', 'SMTP':'', 'HTTPS':'', 'OAuth':'', 'CSS':'', 'HTML':'l', 'JSON':'n',
+  'JavaScript':'', 'SimpleMemo Developer':''}
  pairs={'은':('은','는'),'는':('은','는'),'이':('이','가'),'가':('이','가'),
         '을':('을','를'),'를':('을','를'),'과':('과','와'),'와':('과','와'),
         '으로':('으로','로'),'로':('으로','로')}
+ # Longer forms lose the same 이 after a vowel (Outbox란, Keep이란). They are
+ # only read as particles when they touch the name.
+ pairs.update({form:('이'+tail,tail) for tail in ('란','라는','라고','라면','라도','나','며') for form in ('이'+tail,tail)})
  def replace(m):
-  value=unit['tokens'][m[1]]['value']
-  if value not in endings:return m[0]
-  ending=endings[value];particle=m[4]
+  value=unit['tokens'][m[1]]['value'];particle=m[4]
+  # Files and addresses are read by their last part (.md, .com).
+  ending=endings.get(value,'' if value.endswith('.md') else 'm' if value.endswith('.com') else None)
+  if ending is None or m[3] and particle not in ('으로','은','는','이','가','을','를','과','와','로'):return m[0]
   consonant=bool(ending) and not (ending=='l' and particle in ('으로','로'))
   return m[1]+m[2]+m[3]+pairs[particle][0 if consonant else 1]
- return re.sub(r'(ZXQ\d+)((?:</sm\d+>)*)(\s*)(으로|은|는|이|가|을|를|과|와|로)(?:\((?:으로|은|는|이|가|을|를|과|와|로)\))?(?=$|[\s.,:;!?…])',replace,target)
+ return re.sub(r'(ZXQ\d+)((?:</sm\d+>)*)(\s*)(이라는|이라고|이라면|이라도|라는|라고|라면|라도|이란|이나|이며|으로|란|나|며|은|는|이|가|을|를|과|와|로)(?:\((?:으로|은|는|이|가|을|를|과|와|로)\))?(?=$|[\s.,:;!?…])',replace,target)
 
 def render(unit,target,attribute=False,locale='en'):
  error=validate(unit['text'],target,locale)
