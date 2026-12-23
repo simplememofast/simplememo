@@ -19,6 +19,8 @@
  *   --open-pr  (PUBLISH_TOKEN) POST /pulls with the sanitized request
  *   --record   (no credential) run-ledger row with the PR number + regenerated report
  *   --check    workflow wiring guard;  --selftest  offline self-check
+ *   --route cloudflare  (with --verify, --push, --open-pr) the owner-approved article route:
+ *              scripts/lib/article-route.mjs. Its own stop switch, branch and a narrower path list.
  *
  * Job logs are public: this file prints typed codes and counts only, never paths,
  * titles, commit messages, git stderr or credentials.
@@ -34,6 +36,7 @@ import { fileURLToPath } from 'node:url';
 import { OUTCOMES, validate as validateRuns } from './autopilot-runs.mjs';
 import { hardDenyReason, MAX_COMMITS, MAX_TOTAL_BYTES, RECORD_PATHS } from './lib/autopilot-paths.mjs';
 import { GATED_LEDGERS, ledgerChange } from './lib/ledger-append-only.mjs';
+import { ARTICLE_ROUTE, activeMarkup, addsActiveMarkup, articlePathReason, catalogSizeReason, isCatalog, validateArticleRequest } from './lib/article-route.mjs';
 import { needsTranslationCheck, runTranslationCheck } from './lib/translation-check.mjs';
 import { scanText } from './lib/secret-shapes.mjs';
 import { TIME_BOX, checkTimeBoxRunbook, checkTimeBoxWiring } from './lib/autopilot-progress.mjs';
@@ -68,7 +71,9 @@ export const PUBLISH_SECRET_STEPS = ['Push the work branch', 'Open the PR', 'Pus
 
 const sha40 = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 const dayOk = value => typeof value === 'string' && /^\d{8}$/.test(value);
-export const dayBranch = day => { assert(dayOk(day), 'day must be YYYYMMDD'); return `claude/obsidian-auto-${day}`; };
+export const ROUTES = Object.freeze({ actions: Object.freeze({ name: 'actions', stop: 'actions', branchPrefix: 'claude/obsidian-auto-' }), cloudflare: ARTICLE_ROUTE });
+const routeOf = name => { const route = Object.hasOwn(ROUTES, name) ? ROUTES[name] : null; assert(route, 'unknown route'); return route; };
+export const dayBranch = (day, route = 'actions') => { assert(dayOk(day), 'day must be YYYYMMDD'); return `${routeOf(route).branchPrefix}${day}`; };
 export class PublishError extends Error {
   constructor(code) { super(code); this.code = code; }
 }
@@ -415,8 +420,8 @@ export function repairOfCode(run, ids) {
   return run.repair_of.every(target => ids.has(target)) ? null : 'repair_of_unknown';
 }
 
-export function prPayload(request, day) {
-  return { title: request.title, head: dayBranch(day), base: 'main',
+export function prPayload(request, day, route = 'actions') {
+  return { title: request.title, head: dayBranch(day, route), base: 'main',
     body: request.body.slice(0, MAX_BODY), maintainer_can_modify: false, draft: false };
 }
 
@@ -487,7 +492,8 @@ function blobSizes(repo, shas) {
   return sizes;
 }
 
-function checkEntries(repo, entries, gscDay) {
+// catalogs: the article route measures the translation catalogs itself (scripts/lib/article-route.mjs).
+function checkEntries(repo, entries, gscDay, catalogs = false) {
   // Mode and path first: a gitlink or symlink is refused before any object is read.
   for (const entry of entries) {
     const reason = hardDenyReason(entry.path, { mode: entry.mode, gscDay });
@@ -496,10 +502,14 @@ function checkEntries(repo, entries, gscDay) {
   const sizes = blobSizes(repo, entries.filter(e => e.status !== 'D').map(e => e.sha));
   for (const entry of entries) {
     if (!['A', 'M', 'D', 'T'].includes(entry.status)) fail('rejected_diff_status');
-    const reason = hardDenyReason(entry.path, { mode: entry.mode, size: entry.status === 'D' ? null : sizes.get(entry.sha) ?? null, gscDay });
+    const reason = hardDenyReason(entry.path, { mode: entry.mode, size: entry.status === 'D' || (catalogs && isCatalog(entry.path)) ? null : sizes.get(entry.sha) ?? null, gscDay });
     if (reason) fail(`rejected_${reason}`);
   }
   return sizes;
+}
+
+function mainSize(repo, file) {
+  return Number(git(repo, ['cat-file', '-s', `refs/remotes/origin/main:${file}`], { allowFail: true }) ?? 0);
 }
 
 function mainEntry(repo, cache, file) {
@@ -550,8 +560,10 @@ function commitPrincipals(repo, commits) {
  */
 export async function verifyHandoff({ handoff, repo, day, takeover = false, force = false, modelOutcome,
   remote = 'origin', readToken = null, listPrs, prodStatusDate = async () => null, gscDay = null,
-  translations = checkTranslations }) {
-  const branch = dayBranch(day);
+  translations = checkTranslations, route = 'actions' }) {
+  const branch = dayBranch(day, route);
+  const article = route === ARTICLE_ROUTE.name;
+  if (article && (takeover || force)) fail('rejected_article_option');
   const dash = `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}`;
   if (!['success', 'failure'].includes(modelOutcome)) fail('rejected_model_outcome');
   const manifest = readJson(path.join(handoff, 'manifest.json'));
@@ -569,7 +581,12 @@ export async function verifyHandoff({ handoff, repo, day, takeover = false, forc
 
   const stop = (() => {
     const text = git(repo, ['show', 'refs/remotes/origin/main:data/emergency-stop.json'], { allowFail: true });
-    try { const d = JSON.parse(text); return Boolean(d.stopped || d.agents?.actions?.stopped); } catch { return true; }
+    try {
+      const d = JSON.parse(text);
+      // The article route runs only where main names it: a missing entry is a stop.
+      if (article && d.agents?.[ARTICLE_ROUTE.stop]?.stopped !== false) return true;
+      return Boolean(d.stopped || d.agents?.[routeOf(route).stop]?.stopped);
+    } catch { return true; }
   })();
   if (stop) return { verdict: 'stopped', commit_count: 0 };
 
@@ -597,7 +614,8 @@ export async function verifyHandoff({ handoff, repo, day, takeover = false, forc
   const prs = await listPrs(branch);
   if (!Array.isArray(prs)) fail('rejected_pr_inventory');
   if (prs.length) return { verdict: 'duplicate', head, commit_count: commits.length };
-  if (!force) {
+  // The article route writes no run status, so today's status row of another route is not its duplicate.
+  if (!force && !article) {
     const mainStatus = git(repo, ['show', 'refs/remotes/origin/main:data/autopilot-status.json'], { allowFail: true });
     let mainDate = null; try { mainDate = JSON.parse(mainStatus).date_jst; } catch { /* unreadable is not today */ }
     let prodDate = null; try { prodDate = await prodStatusDate(); } catch { /* unknown is not a duplicate */ }
@@ -616,12 +634,24 @@ export async function verifyHandoff({ handoff, repo, day, takeover = false, forc
       parents[0] ?? EMPTY_TREE, commit]));
     // A merge of main brings main's (already public, trusted) content: only check what differs from main.
     if (parents.length > 1) entries = entries.filter(e => mainEntry(repo, cache, e.path) !== `${e.mode} ${e.sha}`);
-    const sizes = checkEntries(repo, entries, gscDay);
+    const sizes = checkEntries(repo, entries, gscDay, article);
+    if (article) for (const e of entries) {
+      const reason = articlePathReason(e.path, e.status) ?? (isCatalog(e.path) ? catalogSizeReason(sizes.get(e.sha), mainSize(repo, e.path)) : null);
+      if (reason) fail(`rejected_${reason}`);
+    }
     for (const e of entries) if (e.status !== 'D') pushedPaths.add(e.path);
-    for (const e of entries) if (e.status !== 'D' && !seen.has(e.sha)) { seen.add(e.sha); total += sizes.get(e.sha) ?? 0; }
+    for (const e of entries) if (e.status !== 'D' && !seen.has(e.sha)) { seen.add(e.sha); if (!(article && isCatalog(e.path))) total += sizes.get(e.sha) ?? 0; }
     if (total > MAX_TOTAL_BYTES) fail('rejected_total_size');
   }
-  checkEntries(repo, parseRaw(git(repo, ['diff', '-z', '--raw', '--no-abbrev', '--no-renames', '--no-ext-diff', '--no-textconv', base, head])), gscDay);
+  checkEntries(repo, parseRaw(git(repo, ['diff', '-z', '--raw', '--no-abbrev', '--no-renames', '--no-ext-diff', '--no-textconv', base, head])), gscDay, article);
+
+  if (article) {
+    // Pages are compared with main: markup that acts on a reader must already be there.
+    const known = knownActiveMarkup(repo);
+    const pages = parseRaw(git(repo, ['diff', '-z', '--raw', '--no-abbrev', '--no-renames', '--no-ext-diff', '--no-textconv', base, head]))
+      .filter(e => e.path.endsWith('.html'));
+    for (const e of pages) if (addsActiveMarkup(git(repo, ['cat-file', 'blob', e.sha]), known)) fail('rejected_article_markup');
+  }
 
   // A forbidden identity must never reach a public branch (same rule as auto-merge).
   const principals = commitPrincipals(repo, commits);
@@ -646,7 +676,7 @@ export async function verifyHandoff({ handoff, repo, day, takeover = false, forc
   if (modelOutcome === 'failure') return { verdict: 'push_only', head, commit_count: commits.length };
   const raw = readJson(path.join(handoff, 'request.json'));
   if (!raw.value) fail(`rejected_request_${raw.reason}`);
-  const checked = validateRequest(raw.value, day);
+  const checked = article ? validateArticleRequest(raw.value) : validateRequest(raw.value, day);
   if (!checked.request) fail(`rejected_${checked.code}`);
   // The PR title and body are public too. Fields one by one: a JSON line would join "\n" to the next word.
   if ([checked.request.title, checked.request.body, JSON.stringify(checked.request.run ?? {})]
@@ -664,27 +694,47 @@ export async function verifyHandoff({ handoff, repo, day, takeover = false, forc
   return { verdict, head, commit_count: commits.length, request: checked.request };
 }
 
+// Active markup of every page on main as just fetched (never the handoff).
+function knownActiveMarkup(repo) {
+  const known = new Set();
+  const shas = git(repo, ['ls-tree', '-r', '-z', 'refs/remotes/origin/main']).split('\0').filter(row => row.endsWith('.html'))
+    .map(row => row.split('\t')[0].split(' ')[2]);
+  for (let at = 0; at < shas.length; at += 400) {
+    const batch = shas.slice(at, at + 400);
+    const out = git(repo, ['cat-file', '--batch'], { input: Buffer.from(batch.join('\n') + '\n'), encoding: 'buffer' });
+    let from = 0;
+    for (let i = 0; i < batch.length; i += 1) {
+      const nl = out.indexOf(0x0a, from);
+      const size = Number(out.subarray(from, nl).toString('latin1').split(' ')[2]);
+      if (nl < 0 || !Number.isInteger(size)) fail('rejected_object_type');
+      for (const item of activeMarkup(out.subarray(nl + 1, nl + 1 + size).toString('utf8'))) known.add(item);
+      from = nl + 1 + size + 1;
+    }
+  }
+  return known;
+}
+
 // ── push / open PR (PUBLISH_TOKEN, nothing else) ───────────────────────────
-export function pushBranch({ repo, sha, day, token, remote = REMOTE }) {
+export function pushBranch({ repo, sha, day, token, remote = REMOTE, route = 'actions' }) {
   assert(sha40(sha), 'sha required');
   assert(token, 'PUBLISH_TOKEN required');
   // Plain fast-forward push of one ref. Never --force/--force-with-lease, never tags.
-  const ok = git(repo, ['push', '--no-verify', '--porcelain', remote, `${sha}:refs/heads/${dayBranch(day)}`], { token, allowFail: true });
+  const ok = git(repo, ['push', '--no-verify', '--porcelain', remote, `${sha}:refs/heads/${dayBranch(day, route)}`], { token, allowFail: true });
   return ok !== null;
 }
 
-export async function openPr({ request, day, token, fetchImpl = fetch }) {
+export async function openPr({ request, day, token, fetchImpl = fetch, route = 'actions' }) {
   assert(token, 'PUBLISH_TOKEN required');
   const response = await fetchImpl(`https://api.github.com/repos/${REPO}/pulls`, {
     method: 'POST',
     headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json',
       'content-type': 'application/json', 'user-agent': 'simplememo-autopilot-publish' },
-    body: JSON.stringify(prPayload(request, day)),
+    body: JSON.stringify(prPayload(request, day, route)),
     signal: AbortSignal.timeout(30_000),
   });
   if (response.status !== 201) fail(`open_pr_http_${response.status}`);
   const pr = await response.json();
-  if (!Number.isInteger(pr?.number) || pr.number <= 0 || pr.head?.ref !== dayBranch(day)) fail('open_pr_response');
+  if (!Number.isInteger(pr?.number) || pr.number <= 0 || pr.head?.ref !== dayBranch(day, route)) fail('open_pr_response');
   return pr.number;
 }
 
@@ -1707,6 +1757,9 @@ async function main(argv = process.argv.slice(2)) {
   assert(!argv.includes('--remote'), '--remote is a test-only parameter');
   const day = arg(argv, '--day');
   assert(dayOk(day), 'day must be YYYYMMDD');
+  const route = argv.includes('--route') ? arg(argv, '--route') : 'actions';
+  routeOf(route);
+  assert(route === 'actions' || ['--verify', '--push', '--open-pr'].some(mode => argv.includes(mode)), 'this route only verifies, pushes and opens its PR');
   if (argv.includes('--pack')) {
     const result = pack({ workspace: path.resolve(arg(argv, '--workspace')), out: path.resolve(arg(argv, '--out')), day,
       takeover: arg(argv, '--takeover') === 'true' });
@@ -1720,7 +1773,7 @@ async function main(argv = process.argv.slice(2)) {
       result = await verifyHandoff({ handoff: path.resolve(arg(argv, '--handoff')), repo: path.resolve(arg(argv, '--repo-dir')), day,
         takeover: arg(argv, '--takeover') === 'true', force: arg(argv, '--force-run') === 'true', modelOutcome: arg(argv, '--model-outcome'),
         readToken: process.env.GH_TOKEN || null, listPrs: githubReadPrs(process.env.GH_TOKEN), prodStatusDate,
-        gscDay: new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10) });
+        gscDay: new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10), route });
     } catch (error) {
       result = { verdict: error instanceof PublishError && /^rejected_[a-z0-9_]+$/.test(error.code) ? error.code : 'rejected_verifier_error', commit_count: 0 };
     }
@@ -1731,17 +1784,18 @@ async function main(argv = process.argv.slice(2)) {
     return;
   }
   if (argv.includes('--push')) {
-    const ok = pushBranch({ repo: path.resolve(arg(argv, '--repo-dir')), sha: arg(argv, '--sha'), day, token: process.env.PUBLISH_TOKEN });
+    const ok = pushBranch({ repo: path.resolve(arg(argv, '--repo-dir')), sha: arg(argv, '--sha'), day, token: process.env.PUBLISH_TOKEN, route });
     output({ pushed: ok });
     console.log(`push: ${ok ? 'accepted' : 'rejected'}`);
     if (!ok) process.exitCode = 1;
     return;
   }
   const handoff = path.resolve(arg(argv, '--handoff'));
-  const checked = validateRequest(readJson(path.join(handoff, 'request.json')).value, day);
+  const request = readJson(path.join(handoff, 'request.json')).value;
+  const checked = route === ARTICLE_ROUTE.name ? validateArticleRequest(request) : validateRequest(request, day);
   assert(checked.request?.action === 'pr', 'verified PR request required');
   if (argv.includes('--open-pr')) {
-    const number = await openPr({ request: checked.request, day, token: process.env.PUBLISH_TOKEN });
+    const number = await openPr({ request: checked.request, day, token: process.env.PUBLISH_TOKEN, route });
     output({ pr: number });
     console.log(`pull request opened: #${number}`);
     return;

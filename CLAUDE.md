@@ -90,6 +90,7 @@ awesome系リストのPR本文・外部サービスのプロフィール欄な�
   `autopilot-runs.json` と `autopilot-cost.json` は中身も見て、決まった追記・補完の形でないとき・読めないときも承認待ち。
   required reviewer に simplememofast がいなければマージしない。判定は `scripts/autopilot-approval-check.mjs` と
   `scripts/lib/ledger-append-only.mjs`。
+- `claude/article-*` は承認の画面の1回が承認（`docs/ops/auto-merge.md`）。
 - **ワークフローのファイルを触る PR が 403 で止まったら（ラベル `needs-main-sync`）、main を取り込んで push し直す。**
   head のそのファイルの blob がマージ結果と同じでないと拒まれる、という読み（GitHub の仕様としては未確認）。
   **反証条件:** head が main を全部含んでもなお 403 なら、この読みは外れている。
