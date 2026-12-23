@@ -20,10 +20,15 @@
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-09-30T00:00:00+09:00">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@simplememofast">
   <meta name="twitter:title" content="Obsidian「Templater」の使い方｜手動実行とデイリーノートの設定">
   <meta name="twitter:description" content="ObsidianのTemplaterの使い方です。最初の設定、コピーして使える日付・曜日・題名の書き方、デイリーノートとフォルダごとの自動適用を順に説明します。式がそのまま残る、題名が「無題のファイル」になるなど、つまずく所の直し方も画面つきで載せました。">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-plugins-templater.png">
   <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon/site.webmanifest">
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
   <link rel="canonical" href="https://simplememofast.com/obsidian/plugins/templater/">
   <link rel="alternate" hreflang="ja" href="https://simplememofast.com/obsidian/plugins/templater/">
@@ -37,9 +42,10 @@
   <link rel="alternate" hreflang="ar" href="https://simplememofast.com/ar/obsidian/plugins/templater/">
   <link rel="alternate" hreflang="tr" href="https://simplememofast.com/tr/obsidian/plugins/templater/">
   <link rel="alternate" hreflang="x-default" href="https://simplememofast.com/obsidian/plugins/templater/">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","@id":"https://simplememofast.com/obsidian/plugins/templater/#article","url":"https://simplememofast.com/obsidian/plugins/templater/","mainEntityOfPage":"https://simplememofast.com/obsidian/plugins/templater/","inLanguage":"ja","headline":"Obsidian「Templater」の使い方｜手動実行とデイリーノートの設定","description":"ObsidianのTemplaterの使い方です。最初の設定、コピーして使える日付・曜日・題名の書き方、デイリーノートとフォルダごとの自動適用を順に説明します。式がそのまま残る、題名が「無題のファイル」になるなど、つまずく所の直し方も画面つきで載せました。","datePublished":"2026-09-30","dateModified":"2026-12-23","author":{"@type":"Person","name":"SimpleMemo Developer","url":"https://simplememofast.com/about/"},"publisher":{"@type":"Organization","@id":"https://simplememofast.com/#organization","name":"Obsidian連携シンプルメモ"},"image":"https://simplememofast.com/assets/img/og/obsidian-plugins-templater.png"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","@id":"https://simplememofast.com/obsidian/plugins/templater/#article","url":"https://simplememofast.com/obsidian/plugins/templater/","mainEntityOfPage":"https://simplememofast.com/obsidian/plugins/templater/","inLanguage":"ja","headline":"Obsidian「Templater」の使い方｜手動実行とデイリーノートの設定","description":"ObsidianのTemplaterの使い方です。最初の設定、コピーして使える日付・曜日・題名の書き方、デイリーノートとフォルダごとの自動適用を順に説明します。式がそのまま残る、題名が「無題のファイル」になるなど、つまずく所の直し方も画面つきで載せました。","datePublished":"2026-09-30","dateModified":"2026-12-23","author":{"@type":"Person","@id":"https://simplememofast.com/about/#person","name":"SimpleMemo Developer","url":"https://simplememofast.com/about/"},"publisher":{"@type":"Organization","@id":"https://simplememofast.com/#organization","name":"Obsidian連携シンプルメモ"},"image":"https://simplememofast.com/assets/img/og/obsidian-plugins-templater.png"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://simplememofast.com/"},{"@type":"ListItem","position":2,"name":"Obsidian","item":"https://simplememofast.com/obsidian/"},{"@type":"ListItem","position":3,"name":"プラグイン","item":"https://simplememofast.com/obsidian/plugins/"},{"@type":"ListItem","position":4,"name":"Templater","item":"https://simplememofast.com/obsidian/plugins/templater/"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://simplememofast.com/obsidian/plugins/templater/#faq","inLanguage":"ja","mainEntity":[{"@type":"Question","name":"標準のテンプレートの {{date}} と、混ぜて使えますか？","acceptedAnswer":{"@type":"Answer","text":"デイリーノートのひな形なら混ぜられます。標準機能が {{date}} を、続けてTemplaterが <% %> を変えます。Templaterのコマンドで挿入するひな形では {{date}} が文字のまま残るので、<% %> だけで書きます。"}},{"@type":"Question","name":"キー1つでテンプレートを入れられますか？","acceptedAnswer":{"@type":"Answer","text":"入れられます。Templaterの設定のTemplate hotkeysでひな形を足すと、「Templater: Insert 議事録」のようなコマンドが増えます。そのコマンドに、設定のホットキーでキーを割り当てます。"}},{"@type":"Question","name":"Alt+Eを押しても何も出ません","acceptedAnswer":{"@type":"Answer","text":"2026年10月の2.26.0で、WindowsとLinuxに最初から付いていたキーが外れました。設定のホットキーで「insert template」を探し、使いたいキーを割り当てます。"}},{"@type":"Question","name":"iPhoneやAndroidでも使えますか？","acceptedAnswer":{"@type":"Answer","text":"パソコン専用のプラグインではないので、スマホのObsidianにも入れられます。自動の設定は端末ごとに保存されるため、スマホでもオンにします。"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://simplememofast.com/obsidian/plugins/templater/#webpage","inLanguage":"ja","name":"Obsidian「Templater」の使い方｜手動実行とデイリーノートの設定","url":"https://simplememofast.com/obsidian/plugins/templater/","isPartOf":{"@id":"https://simplememofast.com/#website"}}</script>
   <style data-critical-css="safety-net.css">
 body {
   overflow-x: clip;

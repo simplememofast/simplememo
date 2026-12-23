@@ -10,8 +10,8 @@
   <meta name="description" content="A arquitetura Outbox (padrão Outbox) enfileira mensagens no aparelho e envia quando há rede. Veja os 3 componentes, o uso no SimpleMemo e um exemplo no metrô.">
   <meta name="theme-color" content="#070b14">
 
-  <meta property="og:title" content="O que é Arquitetura Outbox — Glossário SimpleMemo">
-  <meta property="og:description" content="Explicação técnica do padrão Outbox (enfilamento local + transmissão automática) e como usá-lo no SimpleMemo.">
+  <meta property="og:title" content="O que é a arquitetura Outbox — Glossário do SimpleMemo">
+  <meta property="og:description" content="O padrão Outbox (fila local + envio automático) explicado do ponto de vista técnico e como o SimpleMemo o utiliza.">
   <meta property="og:type" content="article">
   <meta property="article:published_time" content="2026-03-06T00:00:00+09:00">
   <meta property="og:url" content="https://simplememofast.com/pt-BR/glossary/outbox-architecture/">
@@ -24,8 +24,8 @@
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@simplememofast">
-  <meta name="twitter:title" content="O que é Arquitetura Outbox — Glossário SimpleMemo">
-  <meta name="twitter:description" content="Explicação técnica do padrão Outbox. Um mecanismo que deixa notas enviadas offline no terminal e as envia quando conectadas.">
+  <meta name="twitter:title" content="O que é a arquitetura Outbox — Glossário do SimpleMemo">
+  <meta name="twitter:description" content="O padrão Outbox explicado: como as notas enviadas offline ficam guardadas no aparelho e são enviadas quando a conexão volta.">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/glossary-outbox-architecture.png">
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
   <link rel="canonical" href="https://simplememofast.com/pt-BR/glossary/outbox-architecture/">
@@ -52,8 +52,8 @@
   "@id": "https://simplememofast.com/pt-BR/glossary/outbox-architecture/#article",
   "inLanguage": "pt-BR",
   "image": "https://simplememofast.com/assets/img/og/glossary-outbox-architecture.png",
-  "headline": "O que é Arquitetura Outbox — Glossário SimpleMemo",
-  "description": "A arquitetura Outbox (padrão Outbox) é um padrão de design que enfileira mensagens localmente e as transmite quando conectadas à rede. A tecnologia principal que suporta a função de memorando offline do SimpleMemo.",
+  "headline": "O que é a arquitetura Outbox — Glossário do SimpleMemo",
+  "description": "A arquitetura Outbox (padrão Outbox) é um padrão de projeto que enfileira as mensagens localmente e as envia quando há conexão com a rede. É a tecnologia central por trás das notas offline do SimpleMemo.",
   "url": "https://simplememofast.com/pt-BR/glossary/outbox-architecture/",
   "datePublished": "2026-03-06",
   "dateModified": "2026-10-04",
@@ -65,7 +65,7 @@
   },
   "publisher": {
     "@type": "Organization",
-    "name": "SimpleMemo",
+    "name": "Simple Memo - for Obsidian",
     "@id": "https://simplememofast.com/#organization",
     "url": "https://simplememofast.com/",
     "logo": {
@@ -107,7 +107,7 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "arquitetura Outbox",
+      "name": "Arquitetura Outbox",
       "item": "https://simplememofast.com/pt-BR/glossary/outbox-architecture/"
     }
   ]
@@ -115,8 +115,8 @@
   <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "DefinedTerm",
-  "name": "arquitetura Outbox",
-  "description": "A arquitetura Outbox (padrão Outbox) é um padrão de design que enfileira mensagens localmente e as transmite quando conectados à rede. Explicação da tecnologia principal que suporta a transmissão de memorando offline do SimpleMemo.",
+  "name": "Arquitetura Outbox",
+  "description": "A arquitetura Outbox (padrão Outbox) é um padrão de projeto que enfileira as mensagens localmente e as envia quando há conexão com a rede. Entenda a tecnologia central por trás do envio de notas offline no SimpleMemo.",
   "inDefinedTermSet": {
     "@type": "DefinedTermSet",
     "name": "Glossário de apps de notas",
@@ -133,7 +133,7 @@
   "name": "O que é a arquitetura Outbox",
   "url": "https://simplememofast.com/pt-BR/glossary/outbox-architecture/",
   "isPartOf": {
-    "@id": "https://simplememofast.com/pt-BR/#website"
+    "@id": "https://simplememofast.com/#website"
   }
 }</script>
 
@@ -538,7 +538,7 @@ body.site-designed { --bg:#08070c;--panel:#100f17;--muted:#b7adbf; }
 </style>
 <link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b"></noscript>
   <!-- faq-schema: managed by scripts/inject_faq_schema.py -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://simplememofast.com/pt-BR/glossary/outbox-architecture/#faq","inLanguage":"pt-BR","mainEntity":[{"@type":"Question","name":"O que é a arquitetura Outbox?","acceptedAnswer":{"@type":"Answer","text":"É um padrão de design que armazena mensagens em uma fila local (caixa de transmissão) e as transmite automaticamente quando conectadas à rede. Enquanto estiver offline, ele será deixado no terminal como aguardando transmissão e, quando a conexão for restaurada, a transmissão será retomada."}},{"@type":"Question","name":"Como funciona o Outbox do SimpleMemo?","acceptedAnswer":{"@type":"Answer","text":"Se a rede não estiver disponível ao enviar um memorando, criptografe-a com AES-256-GCM e salve-a em Outbox. Quando a conexão for retornada, envie-a para Resend API via Cloudflare Workers assim que o aplicativo estiver em execução e, se estiver fechado, a atualização em segundo plano do iOS ou na próxima vez que o aplicativo for aberto. Depois de enviar, exclua-o do Outbox."}},{"@type":"Question","name":"O memorando Outbox é seguro?","acceptedAnswer":{"@type":"Answer","text":"Outbox armazenado no terminal é criptografado com AES-256-GCM. A chave de criptografia é armazenada no Chaveiro iOS, e o aplicativo a lê ao criptografar e descriptografar. A chave é uma configuração que não migra para outro terminal. A entrega de e-mail não é criptografia de ponta a ponta. Verifique também backup e detalhes de gerenciamento de chaves."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://simplememofast.com/pt-BR/glossary/outbox-architecture/#faq","inLanguage":"pt-BR","mainEntity":[{"@type":"Question","name":"O que é a arquitetura Outbox?","acceptedAnswer":{"@type":"Answer","text":"É um padrão de projeto que guarda as mensagens em uma fila local (a caixa de saída) e as envia automaticamente quando há conexão com a rede. Sem conexão, elas ficam no aparelho aguardando o envio, que é retomado quando a rede volta."}},{"@type":"Question","name":"Como funciona o Outbox do SimpleMemo?","acceptedAnswer":{"@type":"Answer","text":"Se não houver rede no momento do envio, a nota é criptografada com AES-256-GCM e salva no Outbox. Quando a conexão volta, ela é enviada à API do Resend pelo Cloudflare Workers: logo em seguida, se o app estiver em execução, ou, se estiver fechado, na atualização em segundo plano do iOS ou na próxima vez que você abrir o app. Depois do envio, a nota é apagada do Outbox."}},{"@type":"Question","name":"As notas no Outbox estão seguras?","acceptedAnswer":{"@type":"Answer","text":"O Outbox, que fica salvo no aparelho, é criptografado com AES-256-GCM. A chave de criptografia é guardada no Keychain do iOS, e o app a lê para criptografar e descriptografar. A chave está configurada para não migrar para outro aparelho. A entrega por e-mail não tem criptografia de ponta a ponta. Veja também os detalhes sobre backup e gerenciamento de chaves."}}]}</script>
 <!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
 <style data-critical-css="site-chrome.css">
 body [data-site-header][data-site-header],body [data-site-footer][data-site-footer]{--sc-ink:#f3f0f8;--sc-muted:#b7b1c7;--sc-accent:#d1b8ff;--sc-line:#ffffff21;box-sizing:border-box!important;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif!important;color:var(--sc-ink)!important;font-feature-settings:"palt" 0!important;line-height:1.6!important;text-align:start!important}
@@ -677,21 +677,21 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
         <h1 class="lp-hero__title"><span>O que é a arquitetura Outbox</span></h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Esta página é uma tradução automática do original em japonês. <a href="/glossary/outbox-architecture/" hreflang="ja">Ler o original em japonês</a></p>
 
-        <p class="lp-hero__sub"> <span>A arquitetura Outbox (padrão Outbox) é um padrão de design que enfileira mensagens localmente e as transmite automaticamente quando a conexão de rede é restaurada. No SimpleMemo, esse mecanismo permite que você deixe uma nota no terminal e a envie quando estiver conectada, mesmo em ambientes offline, como metrôs e em voo. </span> </p>
+        <p class="lp-hero__sub"> <span>A arquitetura Outbox (padrão Outbox) é um padrão de projeto que enfileira as mensagens localmente e as envia automaticamente quando a conexão com a rede volta. No SimpleMemo, é isso que mantém a nota no aparelho em lugares sem conexão, como o metrô ou o avião, e a envia quando a rede volta.</span> </p>
         <p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem;"> <span>Autor: <a href="/pt-BR/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a></span> </p>
-      </div><nav class="sd-hero-index" aria-label="Conteúdo desta página"><p>Conteúdo desta página</p><a href="#reading-01"><span aria-hidden="true">01</span><span>3 elementos do padrão Outbox</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>Outbox implementação de SimpleMemo</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>Exemplo: Enviando notas no metrô</span><span aria-hidden="true">↗</span></a></nav></div>
+      </div><nav class="sd-hero-index" aria-label="Conteúdo desta página"><p>Conteúdo desta página</p><a href="#reading-01"><span aria-hidden="true">01</span> <span>Os 3 elementos do padrão Outbox</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span> <span>Como o SimpleMemo implementa o Outbox</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span> <span>Exemplo: enviar uma nota no metrô</span><span aria-hidden="true">↗</span></a></nav></div>
 
       <div class="definition-block">
         <div class="definition-block__label">Definição</div>
-        <p><strong>A arquitetura Outbox</strong> é um padrão de garantia de entrega de mensagens em um sistema distribuído. O remetente primeiro perpetua a mensagem para o Outbox local (caixa de transmissão), e o processo em segundo plano monitora o Outbox e os envia sequencialmente quando conectado à rede. Depois de confirmar a transmissão bem-sucedida, exclua a mensagem do Outbox. Isso evita "perda de dados em caso de falha de rede". As mensagens que apenas perderam a resposta serão enviadas novamente, portanto, para evitar que a mesma mensagem seja duplicada e não recebida, combine-a com o lado receptor para evitar a duplicação (como teclas liga/desliga). SimpleMemo passa o ID da mensagem para cada memorando como uma chave de energia para o serviço de envio de e-mail para evitar a duplicação em 24 horas. Em aplicativos móveis, é a tecnologia básica do primeiro design offline.</p>
+        <p><strong>A arquitetura Outbox</strong> é um padrão que garante a entrega de mensagens em sistemas distribuídos. O remetente primeiro grava a mensagem de forma persistente no Outbox local (a caixa de saída). Um processo em segundo plano monitora o Outbox e, quando há rede, envia as mensagens uma a uma. Só depois de confirmar o envio ele apaga a mensagem do Outbox. Assim se evita a perda de dados em falhas de rede. Se apenas a resposta se perder, a mensagem é enviada de novo. Por isso, para que ela não chegue duplicada, o padrão é combinado com uma proteção contra duplicatas em quem recebe, como uma chave de idempotência. O SimpleMemo passa o ID de mensagem de cada nota ao serviço de envio de e-mail como chave de idempotência e assim evita duplicatas durante 24 horas. Em apps móveis, é a tecnologia que serve de base ao design offline-first.</p>
       </div>
 
       <section class="lp-section ce-chapter sd-chapter ce-chapter--wide">
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-01" data-ce-number="01"><span>Os 3 elementos do padrão Outbox</span></h2></div><div class="ce-chapter__body">
         <div class="reason-cards">
-          <div class="reason-card"><div class="reason-card__title"><span>Persistência local</span></div><div class="reason-card__desc"><span>Os memorandos são armazenados primeiro no armazenamento do dispositivo. Independentemente do estado da rede, a operação do usuário é concluída instantaneamente. No SimpleMemo, ele é criptografado e salvo com AES-256-GCM.</span></div></div>
-          <div class="reason-card"><div class="reason-card__title"><span>Reenviar quando a conexão for restaurada</span></div><div class="reason-card__desc"><span>Enquanto o aplicativo está em execução, o NWPathMonitor (monitoramento de status da rede API) detecta a recuperação da conexão e a reenvia. Enquanto o aplicativo estiver fechado, a atualização em segundo plano do iOS (iOS decide o tempo de execução) ou tente reenviá-lo na próxima vez que abrir o aplicativo.</span></div></div>
-          <div class="reason-card"><div class="reason-card__title"><span>Excluir com confirmação</span></div><div class="reason-card__desc"><span>A nota só é apagada da Outbox depois que chega da nossa Relay API (Cloudflare Workers) a resposta de envio bem-sucedido. Em caso de erro, o reenvio é automático (no máximo 5 vezes por 1 nota; as notas que ficarem paradas podem ser reenviadas manualmente pela tela de histórico).</span></div></div>
+          <div class="reason-card"><div class="reason-card__title"><span>Persistência local</span></div><div class="reason-card__desc"><span>A nota é salva primeiro no armazenamento do aparelho. Seja qual for o estado da rede, a ação do usuário termina na hora. O SimpleMemo salva a nota criptografada com AES-256-GCM.</span></div></div>
+          <div class="reason-card"><div class="reason-card__title"><span>Reenvio quando a conexão volta</span></div><div class="reason-card__desc"><span>Com o app em execução, o NWPathMonitor (API que monitora o estado da rede) detecta a volta da conexão, e o app reenvia a nota. Com o app fechado, o reenvio é tentado na atualização em segundo plano do iOS (é o iOS que decide quando ela roda) ou na próxima vez que você abrir o app.</span></div></div>
+          <div class="reason-card"><div class="reason-card__title"><span>Exclusão após a confirmação</span></div><div class="reason-card__desc"><span>A nota só é apagada da Outbox depois que chega da nossa Relay API (Cloudflare Workers) a resposta de envio bem-sucedido. Em caso de erro, o reenvio é automático (no máximo 5 vezes por 1 nota; as notas que ficarem paradas podem ser reenviadas manualmente pela tela de histórico).</span></div></div>
         </div>
       </div></section>
 
@@ -704,13 +704,13 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03" data-ce-number="03"><span>Exemplo: enviar uma nota no metrô</span></h2></div><div class="ce-chapter__body">
         <div class="definition-block">
           <div class="definition-block__label">Cenário</div>
-          <p><strong>1.</strong> Digite sua ideia em um memorando no metrô e toque no botão enviar</p>
+          <p><strong>1.</strong> No vagão do metrô, você digita uma ideia e toca no botão de enviar</p>
           <p><strong>2.</strong> O app mostra “Offline - será enviado quando conectado” (a nota fica no aparelho, aguardando o envio)</p>
-          <p><strong>3.</strong> Na parte de trás, criptografe o memorando com AES-256-GCM e salve-o em Outbox</p>
-          <p><strong>4.</strong> Vá para o chão e conecte-se ao LTE/Wi-Fi → Se o aplicativo estiver em execução, o NWPathMonitor detecta a conexão (se estiver fechada, a atualização em segundo plano do iOS ou na próxima vez que você abrir o aplicativo)</p>
+          <p><strong>3.</strong> Nos bastidores, a nota é criptografada com AES-256-GCM e salva no Outbox</p>
+          <p><strong>4.</strong> Você volta à superfície e se conecta ao LTE ou ao Wi-Fi → com o app em execução, o NWPathMonitor detecta a conexão (com o app fechado, isso fica para a atualização em segundo plano do iOS ou para a próxima vez que você abrir o app)</p>
           <p><strong>5.</strong> A nota é retirada da Outbox, descriptografada e enviada à API no Cloudflare Workers</p>
-          <p><strong>6.</strong> Resend API aceita a entrega, e o Relay API retorna uma resposta bem-sucedida (não uma confirmação de que chegou na caixa de entrada)</p>
-          <p><strong>7.</strong> Exclua a nota de Outbox</p>
+          <p><strong>6.</strong> A API do Resend aceita a entrega, e a Relay API devolve uma resposta de sucesso (isso não confirma que a nota chegou à caixa de entrada)</p>
+          <p><strong>7.</strong> A nota é apagada do Outbox</p>
         </div>
 
       </div></section>
@@ -718,9 +718,9 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
       <section class="lp-section ce-chapter sd-chapter">
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04" data-ce-number="04"><span>Perguntas frequentes (arquitetura Outbox)</span></h2></div><div class="ce-chapter__body">
         <div>
-          <div class="faq-item"><details class="faq-details"><summary class="faq-summary">O que é a arquitetura Outbox?</summary><div class="faq-answer"><p>É um padrão de design que armazena mensagens em uma fila local (caixa de transmissão) e as transmite automaticamente quando conectadas à rede. Enquanto estiver offline, ele será deixado no terminal como aguardando transmissão e, quando a conexão for restaurada, a transmissão será retomada.</p></div></details></div>
-          <div class="faq-item"><details class="faq-details"><summary class="faq-summary">Como funciona o Outbox do SimpleMemo?</summary><div class="faq-answer"><p>Se a rede não estiver disponível ao enviar um memorando, criptografe-a com AES-256-GCM e salve-a em Outbox. Quando a conexão for retornada, envie-a para Resend API via Cloudflare Workers assim que o aplicativo estiver em execução e, se estiver fechado, a atualização em segundo plano do iOS ou na próxima vez que o aplicativo for aberto. Depois de enviar, exclua-o do Outbox.</p></div></details></div>
-          <div class="faq-item"><details class="faq-details"><summary class="faq-summary">O memorando Outbox é seguro?</summary><div class="faq-answer"><p>Outbox armazenado no terminal é criptografado com AES-256-GCM. A chave de criptografia é armazenada no Chaveiro iOS, e o aplicativo a lê ao criptografar e descriptografar. A chave é uma configuração que não migra para outro terminal. A entrega de e-mail não é criptografia de ponta a ponta. Verifique também <a href="/pt-BR/privacy">backup e detalhes de gerenciamento de chaves</a>.</p></div></details></div>
+          <div class="faq-item"><details class="faq-details"><summary class="faq-summary">O que é a arquitetura Outbox?</summary><div class="faq-answer"><p>É um padrão de projeto que guarda as mensagens em uma fila local (a caixa de saída) e as envia automaticamente quando há conexão com a rede. Sem conexão, elas ficam no aparelho aguardando o envio, que é retomado quando a rede volta.</p></div></details></div>
+          <div class="faq-item"><details class="faq-details"><summary class="faq-summary">Como funciona o Outbox do SimpleMemo?</summary><div class="faq-answer"><p>Se não houver rede no momento do envio, a nota é criptografada com AES-256-GCM e salva no Outbox. Quando a conexão volta, ela é enviada à API do Resend pelo Cloudflare Workers: logo em seguida, se o app estiver em execução, ou, se estiver fechado, na atualização em segundo plano do iOS ou na próxima vez que você abrir o app. Depois do envio, a nota é apagada do Outbox.</p></div></details></div>
+          <div class="faq-item"><details class="faq-details"><summary class="faq-summary">As notas no Outbox estão seguras?</summary><div class="faq-answer"><p>O Outbox, que fica salvo no aparelho, é criptografado com AES-256-GCM. A chave de criptografia é guardada no Keychain do iOS, e o app a lê para criptografar e descriptografar. A chave está configurada para não migrar para outro aparelho. A entrega por e-mail não tem criptografia de ponta a ponta. Veja também <a href="/pt-BR/privacy">os detalhes sobre backup e gerenciamento de chaves</a>.</p></div></details></div>
         </div>
 
       </div></section>
@@ -728,7 +728,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
       <section class="references" style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,0.1)">
         <h3 style="font-size:1rem;margin-bottom:0.75rem">Referências e links externos</h3>
         <ul style="font-size:0.85rem;line-height:1.6;list-style:none;padding:0">
-        <li><a href="https://learn.microsoft.com/en-us/azure/architecture/databases/guide/transactional-out-box-cosmos" target="_blank" rel="noopener">Padrão Transacional Outbox — Microsoft Aprenda</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/architecture/databases/guide/transactional-out-box-cosmos" target="_blank" rel="noopener">Padrão Transactional Outbox — Microsoft Learn</a></li>
         <li><a href="https://microservices.io/patterns/data/transactional-outbox.html" target="_blank" rel="noopener">Pattern: Transactional outbox — microservices.io</a></li>
         </ul>
       </section>
@@ -747,7 +747,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
           <a href="/pt-BR/glossary/aes-gcm/"><span>O que é a criptografia AES-GCM</span></a>
           <a href="/pt-BR/glossary/e2e-encryption/"><span>O que é criptografia E2E</span></a>
           <a href="/pt-BR/glossary/smtp/"><span>O que são SMTP e IMAP</span></a>
-          <a href="/pt-BR/devlog/outbox-architecture"><span>Outbox Registro de Desenvolvimento de Arquitetura</span></a>
+          <a href="/pt-BR/devlog/outbox-architecture"><span>Diário de desenvolvimento da arquitetura Outbox</span></a>
         </div>
       </div></section>
 

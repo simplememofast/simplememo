@@ -45,6 +45,7 @@ from site_translation_examples import add_notice
 from site_translation_faq import synchronize as synchronize_faq
 from site_translation_literals import list_separators, literal_filenames
 from site_translation_dates import source_dates, localize_dates, leftover_dates
+from site_translation_spacing import add_spaces
 from site_translation_references import (
     CONSTANTS, OG_LOCALES, SITE, map_css_urls, map_reference, map_srcset, map_style_element, noindex_head,
 )
@@ -161,6 +162,9 @@ def translate_document(group, locale, catalog, routes, script_paths=None, dynami
     page = Page(group, locale, catalog, routes, script_paths or {}, dynamic_rows or [])
     original, units = units_for(group)
     source = translate_text(page, original, units)
+    # Before the FAQ data, which repeats the visible text.
+    if page.file not in MEASURED_PAGES:
+        source = add_spaces(source, locale)
     source = site_translation_code.localize(source, locale)
     source = synchronize_faq(original, source, page.canonical, locale)
     source = add_notice(source, page.source_file, locale)
@@ -235,16 +239,35 @@ def structured_data(page, source, payloads):
     return changes
 
 
+# Until 2027-01-13 the clicks of this page are compared with those before 2026-12-12
+# (growth/experiments, intent-2026-12-12-obsidian-vault-es), so it keeps the JSON-LD and the
+# word spacing it had.
+MEASURED_PAGES = frozenset({'es/obsidian/what-is-vault/index.html'})
+OWN_NODES = frozenset({SITE + '/#organization', SITE + '/#app'})
+
+
 def localize_schema(page, value, preserve_identity=False):
-    """Set the language and page addresses of JSON-LD. The app, company and person keep one identity in all languages."""
+    """Set the language and page addresses of JSON-LD. The site, app, company and person keep one identity in all languages."""
     if isinstance(value, list):
         return [localize_schema(page, x, preserve_identity) for x in value]
+    held = page.file in MEASURED_PAGES
     if isinstance(value, dict):
-        identity = preserve_identity or value.get('@type') in ('SoftwareApplication', 'Organization', 'Person')
-        return {k: page.locale if k == 'inLanguage' else localize_schema(page, v, identity) for k, v in value.items()}
+        kind = value.get('@type')
+        identity = preserve_identity or kind in ('SoftwareApplication', 'Organization', 'Person')
+        # The page is translated, a recording is not: a video keeps the language it was made in.
+        result = {k: page.locale if k == 'inLanguage' and (held or kind != 'VideoObject') else localize_schema(page, v, identity)
+                  for k, v in value.items()}
+        # The translation units shorten our protected name to "SimpleMemo". og:site_name and
+        # the hand-written pages use the full one, and it names the same @id.
+        if not held and 'name' in value and (value.get('@id') in OWN_NODES or (
+                kind in ('SoftwareApplication', 'Organization') and value['name'] == 'SimpleMemo')):
+            result['name'] = CONSTANTS['appNameJa' if page.locale == 'ja' else 'appNameEn']
+        return result
     if isinstance(value, str) and not preserve_identity and value.startswith(SITE + '/'):
         parsed = urlsplit(value)
-        if parsed.fragment not in ('app', 'organization', 'person') and parsed.path in page.routes:
+        # There is one WebSite node, on the home page. "/ko/#website" would name a node that nobody defines.
+        shared = ('app', 'organization', 'person') if held else ('app', 'organization', 'person', 'website')
+        if parsed.fragment not in shared and parsed.path in page.routes:
             return SITE + map_reference(value, page.source_file, page.locale, page.routes, document=True)
     return value
 

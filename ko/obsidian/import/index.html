@@ -20,10 +20,15 @@
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-10-01T00:00:00+09:00">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@simplememofast">
   <meta name="twitter:title" content="Notion·Evernote에서 Obsidian으로 이전｜OneNote·Google Keep">
   <meta name="twitter:description" content="Notion·Evernote·OneNote·Google Keep 노트를 Obsidian으로 옮기는 법. Importer 절차, 남고 사라지는 것, 오류 해결.">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-import.png">
   <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon/site.webmanifest">
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
   <link rel="canonical" href="https://simplememofast.com/ko/obsidian/import/">
   <link rel="alternate" hreflang="ja" href="https://simplememofast.com/obsidian/import/">
@@ -50,13 +55,14 @@
   "dateModified": "2026-12-23",
   "author": {
     "@type": "Person",
+    "@id": "https://simplememofast.com/about/#person",
     "name": "SimpleMemo Developer",
     "url": "https://simplememofast.com/about/"
   },
   "publisher": {
     "@type": "Organization",
     "@id": "https://simplememofast.com/#organization",
-    "name": "SimpleMemo"
+    "name": "Simple Memo - for Obsidian"
   },
   "image": "https://simplememofast.com/assets/img/og/obsidian-import.png"
 }</script>
@@ -123,6 +129,17 @@
       }
     }
   ]
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://simplememofast.com/ko/obsidian/import/#webpage",
+  "inLanguage": "ko",
+  "name": "Notion·Evernote에서 Obsidian으로 이전｜OneNote·Google Keep",
+  "url": "https://simplememofast.com/ko/obsidian/import/",
+  "isPartOf": {
+    "@id": "https://simplememofast.com/#website"
+  }
 }</script>
   <style data-inline-css="/assets/css/safety-net.css?v=b380c7e070" data-form="a" data-names="global-nav global-nav__cta global-nav__hamburger global-nav__inner global-nav__links global-nav__logo nav-cta-mobile open">body {
   overflow-x: clip;
@@ -193,6 +210,7 @@
 .site-reading main :is(h1,h2,h3){word-break:auto-phrase}
 .cta-qr{display:none}@media(min-width:900px){.cta-qr{display:flex;flex-direction:column;align-items:center}}
 </style>
+  <script type="text/plain" data-ahrefs="async"></script>
 <style data-language-style="ko">html[lang="ko"] body,html[lang="ko"] body :is(h1,h2,h3,h4,p,li,dd,dt,summary,figcaption,th,td,a,span){word-break:keep-all!important;overflow-wrap:break-word}</style>
 <!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
 <style data-inline-css="/assets/css/site-chrome.css?v=1b96511de3" data-form="a" data-names="">/* Shared chrome. Page content keeps its own typography and layout.
@@ -430,7 +448,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <ol><li>Notion의 <a href="https://app.notion.com/developers/connections" target="_blank" rel="noopener noreferrer">Connections</a>에서 <strong>New connection</strong>을 누릅니다. 인증 방법은 <strong>Access token</strong>으로, <strong>Installable in</strong>은 옮길 워크스페이스로 지정합니다.</li>
 <li>만든 연결의 <strong>Configuration</strong>에서 <strong>Show</strong> → <strong>Copy</strong> 순으로 눌러 토큰을 복사합니다. 노트를 읽을 수 있는 키이므로 남에게 보여 주지 마세요.</li>
 <li><strong>Content access</strong>에서 옮길 페이지와 데이터베이스를 추가합니다. 추가하지 않은 페이지는 가져오기 목록에 나오지 않습니다.</li>
-<li>Importer에서 <strong>Notion 계정 (추천됨)</strong>을 선택합니다. <strong>연결...</strong>에서 토큰을 등록하고 <strong>불러오기</strong>를 눌러 옮길 페이지를 선택합니다.</li></ol>
+<li>Importer에서 <strong>Notion 계정 (추천됨)</strong>을 선택합니다. <strong>연결...</strong> 에서 토큰을 등록하고 <strong>불러오기</strong>를 눌러 옮길 페이지를 선택합니다.</li></ol>
 <p>데이터베이스는 폴더와 <a href="/ko/obsidian/bases/">베이스(Bases, 노트를 표로 보는 기본 기능)</a> 파일이 됩니다. 보드는 Obsidian 1.14 이상이면 칸반으로 남지만, <a href="https://obsidian.md/ko/help/import/notion" target="_blank" rel="noopener noreferrer">필터와 정렬은 옮겨지지 않습니다</a>.</p>
 <h3>글만 옮기기: 파일 가져오기(ZIP)</h3>
 <ol><li>컴퓨터의 Notion에서 <strong>설정</strong> → <strong>일반</strong>을 열고 <strong>Export all workspace content</strong>(워크스페이스의 모든 콘텐츠 내보내기)를 선택합니다.</li>

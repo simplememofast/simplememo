@@ -58,7 +58,7 @@
   "inLanguage": "id",
   "name": "UIKit vs SwiftUI: Pilihan untuk kecepatan mulai",
   "isPartOf": {
-    "@id": "https://simplememofast.com/id/#website"
+    "@id": "https://simplememofast.com/#website"
   },
   "url": "https://simplememofast.com/id/devlog/uikit-vs-swiftui"
 }</script>
@@ -402,7 +402,7 @@
   "image": "https://simplememofast.com/assets/img/og/devlog-uikit-vs-swiftui.png",
   "publisher": {
     "@type": "Organization",
-    "name": "SimpleMemo",
+    "name": "Simple Memo - for Obsidian",
     "@id": "https://simplememofast.com/#organization",
     "url": "https://simplememofast.com/",
     "logo": {
@@ -710,14 +710,14 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>Di SwiftUI, ada biaya overhead khusus kerangka kerja UI deklaratif, seperti inisialisasi <code>@StateObject</code>, evaluasi ulang <code>body</code>, dan kontrol waktu <code>.onAppear</code>. Ini dapat diabaikan dalam aplikasi umum, tetapi tidak dapat diabaikan dalam situasi di mana pengoptimalan dikejar dalam milidetik.</p>
           <p>Di sisi lain, jalur yang memanggil <code>becomeFirstResponder()</code> dari <code>viewDidAppear</code> di UIKit <strong>cepat secara deterministik</strong>. Siklus hidup ViewController jelas, dan Anda dapat mengontrol secara akurat kapan keyboard ditampilkan.</p>
           <div class="metric-highlight">
-            <strong>Penilaian desain:</strong>UIKit digunakan untuk memenuhi persyaratan non-fungsional dari Time-to-Text 500ms atau kurang. </div>
+            <strong>Penilaian desain:</strong> UIKit digunakan untuk memenuhi persyaratan non-fungsional dari Time-to-Text 500ms atau kurang. </div>
 
           <h2 id="reading-02">2 Alasan untuk sepenuhnya menghilangkan Storyboard</h2>
           <p>Memilih UIKit saja tidak cukup. Storyboard juga memiliki overhead yang memengaruhi kinerja startup.</p>
           <ul>
-            <li><strong>Biaya analisis XML:</strong>Storyboard adalah file XML internal dan perlu diurai saat startup</li>
-            <li><strong>Biaya resolusi Segue:</strong>Dibutuhkan waktu untuk menyelesaikan pengaturan Segue untuk transisi layar</li>
-            <li><strong>Kompleksitas yang tidak perlu:</strong>Alat desain visual Storyboard berlebihan untuk aplikasi memo sederhana</li>
+            <li><strong>Biaya analisis XML:</strong> Storyboard adalah file XML internal dan perlu diurai saat startup</li>
+            <li><strong>Biaya resolusi Segue:</strong> Dibutuhkan waktu untuk menyelesaikan pengaturan Segue untuk transisi layar</li>
+            <li><strong>Kompleksitas yang tidak perlu:</strong> Alat desain visual Storyboard berlebihan untuk aplikasi memo sederhana</li>
           </ul>
           <p>, metode menghasilkan ViewController secara langsung dengan <code>SceneDelegate</code> diadopsi.</p>
           <pre tabindex="0"><code>func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
@@ -746,13 +746,13 @@ private func activateTextInput() {
 }</code></pre>
           <p>Pengukuran dilakukan dengan akurasi nanodetik oleh <code>os_signpost</code>. <code>PerformanceLogger.shared.endTimeToText()</code> mencatat peristiwa penghentian Signpost dan memungkinkan analisis terperinci dalam Instrumen.</p>
           <div class="metric-highlight">
-            <strong>Hasil Pengukuran:</strong>Targetnya adalah 500ms atau kurang. Dalam catatan yang mengukur keadaan dari ketukan ikon dengan merekam layar (11 Agustus 2026, iPhone 16e, mulai hangat), fokus pada bidang input adalah 0.17 detik, dan penyelesaian tampilan keyboard adalah 0.4 detik. </div>
+            <strong>Hasil Pengukuran:</strong> Targetnya adalah 500ms atau kurang. Dalam catatan yang mengukur keadaan dari ketukan ikon dengan merekam layar (11 Agustus 2026, iPhone 16e, mulai hangat), fokus pada bidang input adalah 0.17 detik, dan penyelesaian tampilan keyboard adalah 0.4 detik. </div>
 
           <h2 id="reading-04">4. Mekanisme pengukuran kinerja</h2>
           <p>Keputusan desain dibuat berdasarkan data kuantitatif daripada penilaian sensorik "cepat".</p>
           <ul>
-            <li><strong>PerformanceLogger:</strong>Pencatat khusus yang dibungkus dengan <code>os_signpost</code>. Ukur setiap fase startup, transmisi, dan pembaruan UI</li>
-            <li><strong>Kerja sama instrumen:</strong>Pelacakan akurasi nanodetik dimungkinkan dengan Instrumen os_signpost Xcode</li>
+            <li><strong>PerformanceLogger:</strong> Pencatat khusus yang dibungkus dengan <code>os_signpost</code>. Ukur setiap fase startup, transmisi, dan pembaruan UI</li>
+            <li><strong>Kerja sama instrumen:</strong> Pelacakan akurasi nanodetik dimungkinkan dengan Instrumen os_signpost Xcode</li>
             <li><strong>Metrik utama: </strong>Time-to-Text (mulai → input mungkin), Send-to-Reset (tombol kirim → inisialisasi UI)</li>
             <li><strong>Pemantauan berkelanjutan: </strong> Lakukan pengukuran kinerja pada semua build yang sedang dikembangkan dan langsung mendeteksi regresi</li>
           </ul>
@@ -761,9 +761,9 @@ private func activateTextInput() {
           <h2 id="reading-05">5. Apakah ada situasi di mana SwiftUI digunakan?</h2>
           <p>UIKit bukan satu-satunya pilihan. Ada beberapa situasi di aplikasi di mana SwiftUI cocok.</p>
           <ul>
-            <li><strong>Layar pengaturan:</strong>Pada layar non-kritis yang tidak memengaruhi kecepatan startup, UI deklaratif SwiftUI meningkatkan produktivitas</li>
-            <li><strong>Definisi jalur kritis:</strong>Mulai → Masukkan memo → Pertahankan alur inti pengiriman dengan UIKit</li>
-            <li><strong>Kompleksitas hibrida:</strong>Mencampur UIKit dan SwiftUI membutuhkan perhatian pada konsistensi manajemen UIHostingController dan aliran data</li>
+            <li><strong>Layar pengaturan:</strong> Pada layar non-kritis yang tidak memengaruhi kecepatan startup, UI deklaratif SwiftUI meningkatkan produktivitas</li>
+            <li><strong>Definisi jalur kritis:</strong> Mulai → Masukkan memo → Pertahankan alur inti pengiriman dengan UIKit</li>
+            <li><strong>Kompleksitas hibrida:</strong> Mencampur UIKit dan SwiftUI membutuhkan perhatian pada konsistensi manajemen UIHostingController dan aliran data</li>
             <li><strong>Penilaian saat ini: </strong>UI dari aplikasi memo sederhana, dan lebih baik menyatukannya dengan UIKit layar penuh untuk menjaga konsistensi berbasis kode</li>
           </ul>
           <p>Jika kinerja SwiftUI meningkat lebih jauh di masa depan, ada ruang untuk evaluasi ulang, tetapi jalur kritis UIKit akan dipertahankan untuk saat ini.</p>
@@ -774,7 +774,7 @@ private func activateTextInput() {
 
             <div class="faq-item">
               <div class="faq-item__question">Q. Apakah tidak mungkin untuk memulai 500ms atau kurang di SwiftUI?</div>
-              <div class="faq-item__answer">Bukan tidak mungkin. Namun, di SwiftUI<code>@StateObject</code>dan<code>body</code>. Dalam pengembangan ini, yang bertujuan untuk tercepat, kami memilih UIKit, yang dapat mengontrol siklus hidup secara detail (bukan hasil pengukuran dan perbandingan keduanya dalam kondisi yang sama).</div>
+              <div class="faq-item__answer">Bukan tidak mungkin. Namun, di SwiftUI<code>@StateObject</code> dan <code>body</code>. Dalam pengembangan ini, yang bertujuan untuk tercepat, kami memilih UIKit, yang dapat mengontrol siklus hidup secara detail (bukan hasil pengukuran dan perbandingan keduanya dalam kondisi yang sama).</div>
             </div>
 
             <div class="faq-item">
@@ -784,7 +784,7 @@ private func activateTextInput() {
 
             <div class="faq-item">
               <div class="faq-item__question">Q. Apa hasil pengukuran pada mesin yang sebenarnya?</div>
-              <div class="faq-item__answer">Targetnya 500 ms atau kurang. Pengukuran yang memiliki catatan dilakukan melalui rekaman layar sejak ikon diketuk, pada tanggal 11 Agustus 2026, menggunakan iPhone 16e dengan peluncuran hangat. Kolom input menerima fokus pada 0.17 detik dan keyboard selesai tampil pada 0.4 detik. Selama pengembangan,<code>os_signpost</code>dan dianalisis di Instrumen.</div>
+              <div class="faq-item__answer">Targetnya 500 ms atau kurang. Pengukuran yang memiliki catatan dilakukan melalui rekaman layar sejak ikon diketuk, pada tanggal 11 Agustus 2026, menggunakan iPhone 16e dengan peluncuran hangat. Kolom input menerima fokus pada 0.17 detik dan keyboard selesai tampil pada 0.4 detik. Selama pengembangan, <code>os_signpost</code> dan dianalisis di Instrumen.</div>
             </div>
 
             <div class="faq-item">

@@ -58,7 +58,7 @@
   "inLanguage": "es",
   "name": "Arquitectura de Outbox: un diseño para no perder notas",
   "isPartOf": {
-    "@id": "https://simplememofast.com/es/#website"
+    "@id": "https://simplememofast.com/#website"
   },
   "url": "https://simplememofast.com/es/devlog/outbox-architecture"
 }</script>
@@ -234,7 +234,7 @@
   "image": "https://simplememofast.com/assets/img/og/devlog-outbox-architecture.png?v=7e2bb21d30",
   "publisher": {
     "@type": "Organization",
-    "name": "SimpleMemo",
+    "name": "Simple Memo - for Obsidian",
     "@id": "https://simplememofast.com/#organization",
     "url": "https://simplememofast.com/",
     "logo": {
@@ -286,7 +286,7 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "Arquitectura de la Outbox",
+      "name": "Arquitectura Outbox",
       "item": "https://simplememofast.com/es/devlog/outbox-architecture"
     }
   ]
@@ -553,11 +553,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>El siguiente es todo el flujo desde tocar el botón de enviar hasta enviar el mensaje.</p>
           <ol class="flow-list">
             <li><strong> Enviar toque → Primero, cifre AES-GCM en la Outbox y guárdelo permanentemente</strong><br> En el momento en que el usuario toque el botón de enviar, el mensaje se cifra con AES-GCM 256bit y se almacena permanentemente en el almacenamiento local del dispositivo. La interfaz de usuario no se borrará hasta que se complete este paso. En otras palabras, el almacenamiento de Outbox será el primer rompeolas para evitar derrames.</li>
-            <li><strong>Borrar la interfaz de usuario inmediatamente (los usuarios pueden comenzar a escribir la siguiente nota)</strong>Cuando el guardado de <br>Outbox sea exitoso, borre la vista de texto y reproduzca la animación de transmisión. Desde el punto de vista del usuario, es sinónimo de "enviado". No estoy esperando ninguna respuesta de la red. El objetivo de Send-to-Reset es ser corto sin sentirse de espera (0.25 segundos, incluida la animación).</li>
+            <li><strong>Borrar la interfaz de usuario inmediatamente (los usuarios pueden comenzar a escribir la siguiente nota)</strong> Cuando el guardado de <br>Outbox sea exitoso, borre la vista de texto y reproduzca la animación de transmisión. Desde el punto de vista del usuario, es sinónimo de "enviado". No estoy esperando ninguna respuesta de la red. El objetivo de Send-to-Reset es ser corto sin sentirse de espera (0.25 segundos, incluida la animación).</li>
             <li><strong>Envío del correo en segundo plano mediante la Relay API</strong><br>Mientras se limpia la interfaz, SendManager envía una solicitud HTTP a la Relay API en Cloudflare Workers. El proceso es totalmente asíncrono y no bloquea el hilo principal.</li>
             <li><strong>Si tiene éxito, elimine de la Outbox</strong><br>Relay API Después de recibir la respuesta 200, elimine de forma segura el mensaje correspondiente de la Outbox. Esto completa el ciclo de vida del mensaje.</li>
             <li><strong>Si falla, se reenviará automáticamente</strong><br> En el caso de un error de red o error del servidor, déjelo esperando la transmisión, cuando la línea esté de vuelta, cuando se abra la aplicación, procesamiento en segundo plano (BGTaskScheduler. El momento de la ejecución lo decide iOS) y lo vuelve a enviar. Hay un límite superior en el número de veces para reenviar automáticamente.</li>
-            <li><strong>Si está desconectado, NWPathMonitor detecta la recuperación de la línea y la vuelve a enviar automáticamente</strong>Si está desconectado en el momento de enviar <br>, NWPathMonitor de Network.framework monitorea el estado de la línea, y cuando detecta la recuperación de Wi-Fi o celular, reenviará automáticamente el mensaje no transmitido de Outbox (al al igual que con 5 anterior, hay un límite superior en el número de veces para las remisiones automáticas).</li>
+            <li><strong>Si está desconectado, NWPathMonitor detecta la recuperación de la línea y la vuelve a enviar automáticamente</strong> Si está desconectado en el momento de enviar <br>, NWPathMonitor de Network.framework monitorea el estado de la línea, y cuando detecta la recuperación de Wi-Fi o celular, reenviará automáticamente el mensaje no transmitido de Outbox (al al igual que con 5 anterior, hay un límite superior en el número de veces para las remisiones automáticas).</li>
           </ol>
 
           <!-- Section 3 -->

@@ -20,10 +20,15 @@
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-23T00:00:00+09:00">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@simplememofast">
   <meta name="twitter:title" content="Pasar Notas de Apple a Obsidian: en iPhone o todo en Mac">
   <meta name="twitter:description" content="Cómo pasar a Obsidian las notas de la app integrada del iPhone (Notas de Apple). Si son pocas, expórtalas a Markdown desde el iPhone; si son todas, impórtalas en el Mac con el Importer oficial. Incluye qué cambia de formato, cómo recuperar las fotos que falten y el ajuste para conservar la fecha de creación.">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/blog-apple-notes-to-obsidian.png">
   <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon/site.webmanifest">
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
   <link rel="canonical" href="https://simplememofast.com/es/blog/apple-notes-to-obsidian">
   <script type="application/ld+json">{
@@ -39,13 +44,14 @@
   "dateModified": "2026-12-23",
   "author": {
     "@type": "Person",
+    "@id": "https://simplememofast.com/about/#person",
     "name": "SimpleMemo Developer",
     "url": "https://simplememofast.com/about/"
   },
   "publisher": {
     "@type": "Organization",
     "@id": "https://simplememofast.com/#organization",
-    "name": "SimpleMemo"
+    "name": "Simple Memo - for Obsidian"
   },
   "image": "https://simplememofast.com/assets/img/og/blog-apple-notes-to-obsidian.png"
 }</script>
@@ -120,6 +126,17 @@
       }
     }
   ]
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://simplememofast.com/es/blog/apple-notes-to-obsidian#webpage",
+  "inLanguage": "es",
+  "name": "Pasar Notas de Apple a Obsidian: en iPhone o todo en Mac",
+  "url": "https://simplememofast.com/es/blog/apple-notes-to-obsidian",
+  "isPartOf": {
+    "@id": "https://simplememofast.com/#website"
+  }
 }</script>
   <style data-inline-css="/assets/css/safety-net.css?v=b380c7e070" data-form="a" data-names="global-nav global-nav__cta global-nav__hamburger global-nav__inner global-nav__links global-nav__logo nav-cta-mobile open">body {
   overflow-x: clip;
@@ -397,7 +414,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <main class="page-content" id="main-content"><article class="container" style="max-width:880px">
 <header class="lp-hero sd-hero"><div class="sd-hero-copy"><p class="guide-crumb"><a href="/es/blog/">Blog</a></p><span class="lp-hero__label">Mudanza desde Notas de Apple</span><h1 class="lp-hero__title">Cómo pasar las notas del iPhone (Notas de Apple)<br>a Obsidian</h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Esta página es una traducción automática del original en japonés. <a href="/blog/apple-notes-to-obsidian" hreflang="ja">Leer el original en japonés</a></p>
-<p class="lp-hero__sub">Si son pocas, te basta el iPhone; si son muchas, puedes pasarlas juntas con un Mac. Antes de empezar sabrás qué pasa con fotos, tablas y enlaces.</p><p class="article-meta">Autor: <a href="/es/about/">SimpleMemo Developer</a> · Publicado: <time datetime="2026-12-23">23 de diciembre de 2026</time></p></div><nav class="sd-hero-index" aria-label="Contenido de esta página"><p>Contenido de esta página</p><a href="#reading-01"><span aria-hidden="true">01</span><span>Elige el método según cuántas notas tengas y si hay un Mac</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>Exporta desde el iPhone en Markdown, 1 nota a la vez</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>Exporta varias notas a la vez desde Notas en el Mac</span><span aria-hidden="true">↗</span></a></nav></header>
+<p class="lp-hero__sub">Si son pocas, te basta el iPhone; si son muchas, puedes pasarlas juntas con un Mac. Antes de empezar sabrás qué pasa con fotos, tablas y enlaces.</p><p class="article-meta">Autor: <a href="/es/about/">SimpleMemo Developer</a> · Publicado: <time datetime="2026-12-23">23 de diciembre de 2026</time></p></div><nav class="sd-hero-index" aria-label="Contenido de esta página"><p>Contenido de esta página</p><a href="#reading-01"><span aria-hidden="true">01</span> <span>Elige el método según cuántas notas tengas y si hay un Mac</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span> <span>Exporta desde el iPhone en Markdown, 1 nota a la vez</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span> <span>Exporta varias notas a la vez desde Notas en el Mac</span><span aria-hidden="true">↗</span></a></nav></header>
 <div class="guide-answer" id="answer"><p><strong>Si son pocas, toca el botón de compartir en el iPhone y elige «Exportar como Markdown»</strong>. Después guarda el archivo en la bóveda de Obsidian (iOS 26 o posterior).</p><p><strong>Para pasarlo todo, instala el plugin oficial «Importer» en Obsidian para Mac</strong> e importa. También pasan carpetas, imágenes, tablas y enlaces entre notas, y las originales no se borran. Las notas bloqueadas se omiten, así que <a href="#importer">quítales antes el bloqueo</a>.</p></div>
 <section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="choose"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-01" data-ce-number="01">Elige el método según cuántas notas tengas y si hay un Mac</h2></div><div class="ce-chapter__body"><div class="sd-table" tabindex="0" role="region" aria-label="Tabla que se puede desplazar horizontalmente"><table class="rt-table"><thead><tr><th scope="col">Cuánto quieres pasar</th><th scope="col">Método</th><th scope="col">Qué necesitas</th></tr></thead><tbody>
 <tr><th scope="row">Solo unas pocas</th><td data-label="Método"><a href="#iphone">Exportar desde el iPhone, 1 nota a la vez</a></td><td data-label="Qué necesitas">iOS 26 y posteriores</td></tr>
@@ -453,7 +470,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <p>En los nombres de las notas cambian los símbolos no permitidos. «12/1 Reunión: producto nuevo» quedó como «12-1 Reunión producto nuevo». Si quieres conservar la línea 1 original también en el texto, desactiva <strong>«Omitir primera línea»</strong> en la pantalla del paso 7.</p>
 <h3>Guarda también la fecha de creación dentro de la nota</h3>
 <p>Las fechas de creación y modificación se conservan como fechas del archivo. Si las quieres para ordenar o filtrar, escríbelas también en <a href="/es/obsidian/properties/">propiedades</a>. Crea <code>Templates/Import.md</code> con el contenido siguiente y elígelo en el campo <strong>«plantilla»</strong> del paso 7.</p>
-<figure class="guide-code"><figcaption><span>Templates/Import.md</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Copiar</span><span hidden>Copiado</span></button></figcaption><pre dir="ltr" tabindex="0"><code>---
+<figure class="guide-code"><figcaption><span>Templates/Import.md</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Copiar</span> <span hidden>Copiado</span></button></figcaption><pre dir="ltr" tabindex="0"><code>---
 created: {{ctime | date:"YYYY-MM-DD"}}
 updated: {{mtime | date:"YYYY-MM-DD"}}
 ---
@@ -488,7 +505,7 @@ updated: {{mtime | date:"YYYY-MM-DD"}}
 <p>Si quieres que tus notas breves nuevas también queden en Obsidian, elige 1 <a href="/es/blog/obsidian-iphone-memo">forma de escribirlas desde el iPhone</a>. SimpleMemo es una puerta de entrada para añadir 1 línea que se te ocurra a la nota de hoy o a Inbox. No sirve para pasar el contenido de la app Notas.</p></div></section>
 <section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-09" data-ce-number="09">Preguntas frecuentes</h2></div><div class="ce-chapter__body"><div class="faq-item"><details class="faq-details"><summary class="faq-summary">¿Puedo pasar todas las notas de una vez solo con el iPhone?</summary><div class="faq-answer"><p>No encontramos un método oficial. En el iPhone se exporta 1 nota a la vez, y Importer solo admite Notas de Apple en Mac (a diciembre de 2026).</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">¿Puedo ver las notas migradas en Obsidian en el iPhone?</summary><div class="faq-answer"><p>Sí, si sincronizas la bóveda. Con un iPhone y un Mac puedes <a href="/es/obsidian/sync/icloud/">abrir la misma bóveda con iCloud</a>.</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">¿Puedo importar con Importer solo algunas notas?</summary><div class="faq-answer"><p>Se elige por carpetas. Reúne en una carpeta nueva de la app Notas las que quieres pasar y marca esa carpeta.</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">¿Puedo borrar apple-notes-id?</summary><div class="faq-answer"><p>Si no vas a importar de nuevo, borrarlo no cambia el texto. Es un número para reconocer la misma nota al reimportar después de cambiar su nombre o su ubicación.</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">¿Los pasos son los mismos si vengo de Notion o Evernote?</summary><div class="faq-answer"><p>Se usa el mismo plugin, pero antes hay que exportar los archivos desde la app de origen. En <a href="/es/obsidian/import/">cómo migrar desde Notion y Evernote</a> están los pasos y lo que se descuadra.</p></div></details></div></div></section>
 <section class="lp-section ce-chapter sd-chapter" id="evidence"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-10" data-ce-number="10">Entorno comprobado y fuentes</h2></div><div class="ce-chapter__body"><p>Lo comprobamos el 23 de diciembre de 2026 con Obsidian 1.15.1 para Mac e Importer 3.2.0, con la interfaz en japonés. Importamos muestras creadas con el mismo formato que los datos guardados de la app Notas; no usamos notas de nadie. No probamos la ventana de macOS para elegir carpeta ni la exportación desde el iPhone o desde Notas del Mac: esas partes se basan en las explicaciones de Apple y otras fuentes. El autor es el desarrollador de SimpleMemo, la app mencionada en el texto.</p><ul><li><a href="https://obsidian.md/help/import/apple-notes" target="_blank" rel="noopener noreferrer">Ayuda de Obsidian: «Import from Apple Notes»</a></li><li><a href="https://github.com/obsidianmd/obsidian-importer" target="_blank" rel="noopener noreferrer">Obsidian Importer (repositorio oficial)</a></li><li><a href="https://obsidian.md/help/import/templates" target="_blank" rel="noopener noreferrer">Ayuda de Obsidian: «Importer templates»</a></li><li><a href="https://obsidian.md/help/import/markdown" target="_blank" rel="noopener noreferrer">Ayuda de Obsidian: «Import Markdown files»</a></li><li><a href="https://support.apple.com/es-es/guide/iphone/iphdf551cfa2/ios" target="_blank" rel="noopener noreferrer">Apple: «Exportar o imprimir notas en el iPhone»</a></li><li><a href="https://support.apple.com/es-es/guide/notes/not201900c07/mac" target="_blank" rel="noopener noreferrer">Apple: «Importar, exportar o imprimir notas en el Mac»</a></li><li><a href="https://support.apple.com/es-es/guide/notes/not28c5f5468/mac" target="_blank" rel="noopener noreferrer">Apple: «Bloquear notas en el Mac»</a></li><li><a href="https://support.apple.com/es-es/102208" target="_blank" rel="noopener noreferrer">Apple: «Obtener una copia de los datos asociados a tu cuenta de Apple»</a></li><li><a href="https://support.craft.do/es/import-and-export/import/apple-notes" target="_blank" rel="noopener noreferrer">Craft: «Importar desde Apple Notes»</a></li><li><a href="https://support.apple.com/es-es/102651" target="_blank" rel="noopener noreferrer">Apple: «Resumen de la seguridad de los datos de iCloud»</a></li></ul></div></section>
-<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/es/obsidian/sync/icloud/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">Sigue leyendo</span><strong>Sincroniza la bóveda migrada entre el iPhone y el Mac</strong></a></aside></article>
+<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/es/obsidian/sync/icloud/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">Sigue leyendo</span> <strong>Sincroniza la bóveda migrada entre el iPhone y el Mac</strong></a></aside></article>
     <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
       <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">Contenido relacionado</h3>
       <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">

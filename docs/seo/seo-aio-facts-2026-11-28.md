@@ -125,13 +125,13 @@ Quick Capture と速さを比べた計測は無い。題・H1・canonical・CTA 
 
 ### 12月上旬の一括デプロイへ回す（2026-11-13 のオーナー判断3「全ページに効く変更は1回のデプロイにまとめる」）
 
-- **使われていない Noto Sans JP の先読み（preload）の削除**: 2,025ページ超（実験中の13ページとその訳を除く）。本文は Hiragino/システムフォントで描かれていて、先読みした約85KBのフォントは使われていない（本番の Chrome 158 で 17ページ・9言語を確認、FontFace は全部 unloaded）。外すと転送が 85〜170KB 減り、モバイルの LCP が 200〜330ms 速くなる（監査の計測）。全ページを作り直すので、IndexNow が約1,900 URL を送る。
-- **生成8言語の JSON-LD の名前**: 組織（#organization）と製品（#app）の名前が訳されている、`isPartOf` が存在しない `<言語>/#website` を指す、VideoObject の inLanguage がページの言語になっている（1,768ページ）。生成器 `localized_schema` の修正。
-- **Obsidian 系21ガイドの author/publisher に @id を付ける**（JA の原稿だけを直し、生成で反映。202 URL の lastmod が動く）。
-- **英語ページのパンくずのハブ名**: ハブの H1 の宣伝文句がパンくずの名前に入っている（例: "Write on iPhone. Find it in your chosen Obsidian note."）。`finalize_split_pages.py` にハブ名の対応表を足す。`/en/methods/` は実験 title-2026-11-11-second-brain-term の評価（12-14）の後。
-- **生成翻訳の長いタイトル・誤訳**（es/pt-BR/id/tr/ar で 70 字超が 528件。Timeboxing を「boxing」と訳した137単位など）。範囲はオーナー判断どおり「各言語の表示の80%を占める305ページ・887単位」から。
+- （2026-12-23 に済み）**使われていない Noto Sans JP の先読み（preload）の削除**: 2,025ページ超（実験中の13ページとその訳を除く）。本文は Hiragino/システムフォントで描かれていて、先読みした約85KBのフォントは使われていない（本番の Chrome 158 で 17ページ・9言語を確認、FontFace は全部 unloaded）。外すと転送が 85〜170KB 減り、モバイルの LCP が 200〜330ms 速くなる（監査の計測）。全ページを作り直すので、IndexNow が約1,900 URL を送る。 2026-12-23 に数えると、この先読みのあるページは0だった（それまでの別の変更で無くなっていた）。
+- （2026-12-23 に済み）**生成8言語の JSON-LD の名前**: 組織（#organization）と製品（#app）の名前が訳されている、`isPartOf` が存在しない `<言語>/#website` を指す、VideoObject の inLanguage がページの言語になっている（1,768ページ）。生成器 `localized_schema` の修正。 `build_site_translations.py` の `localize_schema` で、`#organization`・`#app` の名前は `site-constants.json` の英語名、`#website` は1つの ID、動画の言語は原文のまま、とした。効果を測っている `/es/obsidian/what-is-vault/` だけは 2027-01-13 まで元のまま（`MEASURED_PAGES`。このページには、下の「語の間の空白」も足していない）。
+- （2026-12-23 に済み）**Obsidian 系21ガイドの author/publisher に @id を付ける**（JA の原稿だけを直し、生成で反映。202 URL の lastmod が動く）。 残っていた8ページに付けた。著者が会社のページ（`/obsidian/uri-scheme/`）は発行元だけ、`/siri/iphone/` は変えていない。
+- （2026-12-23 に済み）**英語ページのパンくずのハブ名**: ハブの H1 の宣伝文句がパンくずの名前に入っている（例: "Write on iPhone. Find it in your chosen Obsidian note."）。`finalize_split_pages.py` にハブ名の対応表を足す。`/en/methods/` は実験 title-2026-11-11-second-brain-term の評価（12-14）の後。 `finalize_split_pages.py` の `EN_SECTION_NAMES`。効果を測っている `/en/obsidian/getting-started/`・`/en/obsidian/pricing/`・`/en/obsidian/what-is-vault/` は 2027-01-13 まで元のまま（`BREADCRUMB_HOLD`）。
+- **生成翻訳の長いタイトル・誤訳**（es/pt-BR/id/tr/ar で 70 字超が 528件。Timeboxing を「boxing」と訳した137単位など）。範囲はオーナー判断どおり「各言語の表示の80%を占める305ページ・887単位」から。 Timeboxing の「boxing」は 2026-12-23 に直した（いまのページで使われている訳に残りは無い）。長いタイトルは残っている。
 - **生成英語ページの機械翻訳のままの description（29件）と og:title（19件）**。
-- **`/obsidian/getting-started/` の訳が「日本語を選ぶ」と案内している**（9言語・7単位）。翻訳ではなく翻案の誤り。
+- （2026-12-23 に済み）**`/obsidian/getting-started/` の訳が「日本語を選ぶ」と案内している**（9言語・7単位）。翻訳ではなく翻案の誤り。 7言語の46単位を、Obsidian 1.13.6 の各言語の画面の言葉に合わせた。機械翻訳のまま残っていた本文も、同じ日に6言語で書き直した。
 - **旧称「Captio式シンプルメモ」の保護**：翻訳の単位では「Captio」と「シンプルメモ」が別々に保護されるので、生成8言語では存在しない名前（「Captio式SimpleMemo」「SimpleMemo estilo Captio」など）が旧称として出る（`/about/` の要点など4単位）。`/download/` のように名前全体を `translate="no"` の span で包むと直るが、`check-public-facts.mjs` は span の前後で行を分けるので「旧称」と同じ行と見なされなくなる。保護の対象語に足すか、検査の行の扱いを合わせて直す。
 
 ### 2027-01-01〜01-07 に行う（年替わり）

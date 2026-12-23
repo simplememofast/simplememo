@@ -58,7 +58,7 @@
   "inLanguage": "id",
   "name": "Arsitektur Outbox: rancangan agar catatan tidak hilang",
   "isPartOf": {
-    "@id": "https://simplememofast.com/id/#website"
+    "@id": "https://simplememofast.com/#website"
   },
   "url": "https://simplememofast.com/id/devlog/outbox-architecture"
 }</script>
@@ -234,7 +234,7 @@
   "image": "https://simplememofast.com/assets/img/og/devlog-outbox-architecture.png?v=7e2bb21d30",
   "publisher": {
     "@type": "Organization",
-    "name": "SimpleMemo",
+    "name": "Simple Memo - for Obsidian",
     "@id": "https://simplememofast.com/#organization",
     "url": "https://simplememofast.com/",
     "logo": {
@@ -556,8 +556,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
             <li><strong>Segera hapus UI (pengguna dapat mulai menulis catatan berikutnya)</strong><br>Outbox Saat penyimpanan berhasil, hapus tampilan teks dan putar animasi transmisi. Dari sudut pandang pengguna, itu identik dengan "terkirim". Saya tidak menunggu respons jaringan apa pun. Tujuan dari Send-to-Reset adalah menjadi singkat tanpa merasa menunggu (0.25 detik termasuk animasi).</li>
             <li><strong>Mengirim email lewat Relay API di latar belakang</strong><br>Bersamaan dengan pengosongan UI, SendManager mengirim permintaan HTTP ke Relay API di Cloudflare Workers. Proses ini sepenuhnya asinkron dan tidak memblokir main thread.</li>
             <li><strong>Jika berhasil, hapus dari Outbox</strong><br>Relay Setelah menerima respons 200 dari API, hapus pesan yang sesuai dari Outbox dengan aman. Ini melengkapi siklus hidup pesan.</li>
-            <li><strong>Jika gagal, itu akan secara otomatis mengirim ulang</strong>Dalam kasus kesalahan jaringan <br> atau kesalahan server, biarkan menunggu transmisi, ketika saluran kembali, ketika aplikasi dibuka, pemrosesan latar belakang (BGTaskScheduler. Waktu eksekusi ditentukan oleh iOS) dan mengirimkannya kembali. Ada batas atas pada berapa kali untuk mengirim ulang secara otomatis.</li>
-            <li><strong>Saat offline, NWPathMonitor mendeteksi pemulihan saluran dan secara otomatis mengirim ulang</strong>Saat offline pada saat mengirim <br>, NWPathMonitor dari Network.framework memantau status saluran, dan ketika Wi-Fi dan pemulihan seluler terdeteksi, pesan yang tidak terkirim dari Outbox secara otomatis dikirim kembali (seperti 5 di atas, ada batas atas untuk jumlah pembatalan otomatis).</li>
+            <li><strong>Jika gagal, itu akan secara otomatis mengirim ulang</strong> Dalam kasus kesalahan jaringan <br> atau kesalahan server, biarkan menunggu transmisi, ketika saluran kembali, ketika aplikasi dibuka, pemrosesan latar belakang (BGTaskScheduler. Waktu eksekusi ditentukan oleh iOS) dan mengirimkannya kembali. Ada batas atas pada berapa kali untuk mengirim ulang secara otomatis.</li>
+            <li><strong>Saat offline, NWPathMonitor mendeteksi pemulihan saluran dan secara otomatis mengirim ulang</strong> Saat offline pada saat mengirim <br>, NWPathMonitor dari Network.framework memantau status saluran, dan ketika Wi-Fi dan pemulihan seluler terdeteksi, pesan yang tidak terkirim dari Outbox secara otomatis dikirim kembali (seperti 5 di atas, ada batas atas untuk jumlah pembatalan otomatis).</li>
           </ol>
 
           <!-- Section 3 -->

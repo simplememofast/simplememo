@@ -58,7 +58,7 @@
   "inLanguage": "es",
   "name": "UIKit vs SwiftUI: Selección para la velocidad de inicio",
   "isPartOf": {
-    "@id": "https://simplememofast.com/es/#website"
+    "@id": "https://simplememofast.com/#website"
   },
   "url": "https://simplememofast.com/es/devlog/uikit-vs-swiftui"
 }</script>
@@ -402,7 +402,7 @@
   "image": "https://simplememofast.com/assets/img/og/devlog-uikit-vs-swiftui.png",
   "publisher": {
     "@type": "Organization",
-    "name": "SimpleMemo",
+    "name": "Simple Memo - for Obsidian",
     "@id": "https://simplememofast.com/#organization",
     "url": "https://simplememofast.com/",
     "logo": {
@@ -710,14 +710,14 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>En SwiftUI, hay una sobrecarga declarativa específica del marco de la interfaz de usuario, como la inicialización de <code>@StateObject</code>, la reevaluación de <code>body</code> y el control de tiempo de <code>.onAppear</code>. Estos se pueden ignorar en aplicaciones generales, pero no se pueden ignorar en situaciones en las que la optimización se persigue en milisegundos.</p>
           <p>Por otro lado, la ruta que llama a <code>becomeFirstResponder()</code> desde <code>viewDidAppear</code> en UIKit es <strong>determinísticamente rápida</strong>. El ciclo de vida de ViewController es claro, y puede controlar con precisión cuándo se muestra el teclado.</p>
           <div class="metric-highlight">
-            <strong>Decisión de diseño:</strong>UIKit se utiliza para cumplir con los requisitos no funcionales de Time-to-Text 500ms o menos. </div>
+            <strong>Decisión de diseño:</strong> UIKit se utiliza para cumplir con los requisitos no funcionales de Time-to-Text 500ms o menos. </div>
 
           <h2 id="reading-02">2. La razón para eliminar por completo el Storyboard</h2>
           <p>Solo elegir UIKit no es suficiente. El guión gráfico también tiene una sobrecarga que afecta el rendimiento inicial.</p>
           <ul>
-            <li><strong>Costo del análisis XML:</strong>Storyboard es un archivo XML interno y debe analizarse al inicio</li>
-            <li><strong>Coste de resolución de Segue:</strong>Se necesita tiempo para resolver la configuración de Segue para las transiciones de pantalla</li>
-            <li><strong>Complejidad innecesaria:</strong>Las herramientas de diseño visual de Storyboard son excesivas para aplicaciones de notas simples</li>
+            <li><strong>Costo del análisis XML:</strong> Storyboard es un archivo XML interno y debe analizarse al inicio</li>
+            <li><strong>Coste de resolución de Segue:</strong> Se necesita tiempo para resolver la configuración de Segue para las transiciones de pantalla</li>
+            <li><strong>Complejidad innecesaria:</strong> Las herramientas de diseño visual de Storyboard son excesivas para aplicaciones de notas simples</li>
           </ul>
           <p>En su lugar, se adoptó la creación directa del ViewController mediante <code>SceneDelegate</code>.</p>
           <pre tabindex="0"><code>func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
@@ -746,25 +746,25 @@ private func activateTextInput() {
 }</code></pre>
           <p><code>os_signpost</code> se mide con precisión de nanosegundos. <code>PerformanceLogger.shared.endTimeToText()</code> registra el evento de terminación de la señal y permite un análisis detallado en Instrumentos.</p>
           <div class="metric-highlight">
-            <strong>Resultados de la medición:</strong>El objetivo es 500ms o menos. En el registro que midió el estado desde el icono de toque por grabación de pantalla (11 de agosto de 2026, iPhone 16e, inicio en caliente), el enfoque en el campo de entrada fue 0.17 segundos, y la finalización de la pantalla del teclado fue 0.4 segundos. </div>
+            <strong>Resultados de la medición:</strong> El objetivo es 500ms o menos. En el registro que midió el estado desde el icono de toque por grabación de pantalla (11 de agosto de 2026, iPhone 16e, inicio en caliente), el enfoque en el campo de entrada fue 0.17 segundos, y la finalización de la pantalla del teclado fue 0.4 segundos. </div>
 
           <h2 id="reading-04">4. Mecanismo de medición del rendimiento</h2>
           <p>Las decisiones de diseño se toman en base a datos cuantitativos en lugar de un juicio sensorial de "rápido".</p>
           <ul>
             <li><strong>PerformanceLogger:</strong> un logger propio que envuelve <code>os_signpost</code>. Mide cada fase de arranque, envío y actualización de la interfaz</li>
-            <li><strong>Cooperación de instrumentos:</strong>El seguimiento de precisión de nanosegundos es posible con el instrumento os_signpost de Xcode</li>
-            <li><strong>Métricas principales:</strong>Tiempo para enviar un mensaje de texto (inicio → entrada posible), Enviar para restablecer (botón de enviar → inicialización de la interfaz de usuario)</li>
-            <li><strong>Monitoreo continuo:</strong>Mediciones de rendimiento en todas las compilaciones en desarrollo para detectar instantáneamente la regresión</li>
+            <li><strong>Cooperación de instrumentos:</strong> El seguimiento de precisión de nanosegundos es posible con el instrumento os_signpost de Xcode</li>
+            <li><strong>Métricas principales:</strong> Tiempo para enviar un mensaje de texto (inicio → entrada posible), Enviar para restablecer (botón de enviar → inicialización de la interfaz de usuario)</li>
+            <li><strong>Monitoreo continuo:</strong> Mediciones de rendimiento en todas las compilaciones en desarrollo para detectar instantáneamente la regresión</li>
           </ul>
           <p>El rendimiento es una función. Incluso si los usuarios no requieren explícitamente "velocidad", las aplicaciones lentas no se utilizarán inconscientemente. Por eso es importante seguir gestionando el rendimiento numéricamente.</p>
 
           <h2 id="reading-05">5. ¿Hay alguna situación en la que se use SwiftUI?</h2>
           <p>UIKit no es la única opción. Hay algunas situaciones en la aplicación en las que SwiftUI es adecuado.</p>
           <ul>
-            <li><strong>Pantalla de configuración:</strong>La interfaz de usuario declarativa de SwiftUI aumenta la productividad en pantallas no críticas que no afectan la velocidad de inicio</li>
-            <li><strong>Definición de ruta crítica:</strong>Inicio → Introduzca una nota → Mantenga el flujo central de envío con UIKit</li>
-            <li><strong>Complejidad híbrida:</strong>La mezcla de UIKit y SwiftUI requiere atención a la consistencia de la gestión de UIHostingController y el flujo de datos</li>
-            <li><strong>Juicio en este momento:</strong>La interfaz de usuario de la aplicación memo es simple, y es mejor unificarla con UIKit de pantalla completa para mantener la consistencia de la base de código</li>
+            <li><strong>Pantalla de configuración:</strong> La interfaz de usuario declarativa de SwiftUI aumenta la productividad en pantallas no críticas que no afectan la velocidad de inicio</li>
+            <li><strong>Definición de ruta crítica:</strong> Inicio → Introduzca una nota → Mantenga el flujo central de envío con UIKit</li>
+            <li><strong>Complejidad híbrida:</strong> La mezcla de UIKit y SwiftUI requiere atención a la consistencia de la gestión de UIHostingController y el flujo de datos</li>
+            <li><strong>Juicio en este momento:</strong> La interfaz de usuario de la aplicación memo es simple, y es mejor unificarla con UIKit de pantalla completa para mantener la consistencia de la base de código</li>
           </ul>
           <p>Si el rendimiento de SwiftUI mejora aún más en el futuro, hay espacio para la reevaluación, pero el camino crítico UIKit es una política para mantenerlo por el momento.</p>
 
@@ -774,7 +774,7 @@ private func activateTextInput() {
 
             <div class="faq-item">
               <div class="faq-item__question">Q. ¿Es imposible iniciar 500ms o menos en SwiftUI?</div>
-              <div class="faq-item__answer">No es imposible. Sin embargo, en SwiftUI<code>@StateObject</code>y<code>body</code> añade procesamiento por su reevaluación. Para este desarrollo, centrado en la rapidez, elegimos UIKit por su control detallado del ciclo de vida. No es una conclusión obtenida midiendo ambas opciones bajo las mismas condiciones.</div>
+              <div class="faq-item__answer">No es imposible. Sin embargo, en SwiftUI<code>@StateObject</code> y <code>body</code> añade procesamiento por su reevaluación. Para este desarrollo, centrado en la rapidez, elegimos UIKit por su control detallado del ciclo de vida. No es una conclusión obtenida midiendo ambas opciones bajo las mismas condiciones.</div>
             </div>
 
             <div class="faq-item">
@@ -784,7 +784,7 @@ private func activateTextInput() {
 
             <div class="faq-item">
               <div class="faq-item__question">P. ¿Cuáles son los resultados de medición en la máquina real?</div>
-              <div class="faq-item__answer">El objetivo es no superar 500 ms. La medición documentada utilizó una grabación de pantalla desde el toque en el icono —11 de agosto de 2026, iPhone 16e, inicio en caliente—: el campo recibió el foco a los 0.17 segundos y el teclado terminó de aparecer a los 0.4 segundos. Durante el desarrollo,<code>os_signpost</code>y se analiza con Instrumentos.</div>
+              <div class="faq-item__answer">El objetivo es no superar 500 ms. La medición documentada utilizó una grabación de pantalla desde el toque en el icono —11 de agosto de 2026, iPhone 16e, inicio en caliente—: el campo recibió el foco a los 0.17 segundos y el teclado terminó de aparecer a los 0.4 segundos. Durante el desarrollo, <code>os_signpost</code> y se analiza con Instrumentos.</div>
             </div>
 
             <div class="faq-item">

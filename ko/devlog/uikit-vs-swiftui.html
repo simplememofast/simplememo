@@ -58,7 +58,7 @@
   "inLanguage": "ko",
   "name": "UIKit vs SwiftUI: 실행 속도를 위한 선택",
   "isPartOf": {
-    "@id": "https://simplememofast.com/ko/#website"
+    "@id": "https://simplememofast.com/#website"
   },
   "url": "https://simplememofast.com/ko/devlog/uikit-vs-swiftui"
 }</script>
@@ -472,7 +472,7 @@ body{overflow-x:clip}
   "image": "https://simplememofast.com/assets/img/og/devlog-uikit-vs-swiftui.png",
   "publisher": {
     "@type": "Organization",
-    "name": "SimpleMemo",
+    "name": "Simple Memo - for Obsidian",
     "@id": "https://simplememofast.com/#organization",
     "url": "https://simplememofast.com/",
     "logo": {
@@ -783,7 +783,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
           <p>SwiftUI에는 <code>@StateObject</code>의 초기화, <code>body</code>의 재평가, <code>.onAppear</code>의 타이밍 제어처럼 선언형 UI 프레임워크 특유의 오버헤드가 있습니다. 일반적인 앱에서는 무시할 만한 수준이지만, 밀리초 단위의 최적화를 추구할 때는 무시할 수 없습니다.</p>
           <p>반면 UIKit의 <code>viewDidAppear</code>에서 <code>becomeFirstResponder()</code>를 호출하는 경로는 <strong>결정론적으로 빠릅니다</strong>. ViewController의 생명 주기는 명확해서 키보드가 언제 표시되는지 정확히 제어할 수 있습니다.</p>
           <div class="metric-highlight">
-            <strong>설계 판단:</strong>Time-to-Text 500ms 이하라는 비기능 요건을 충족하기 위해 UIKit을 채택했습니다. </div>
+            <strong>설계 판단:</strong> Time-to-Text 500ms 이하라는 비기능 요건을 충족하기 위해 UIKit을 채택했습니다. </div>
 
           <h2 id="reading-02">2. Storyboard를 완전히 배제한 이유</h2>
           <p>UIKit을 고른 것만으로는 부족합니다. Storyboard에도 실행 성능에 영향을 주는 오버헤드가 있습니다.</p>
@@ -819,7 +819,7 @@ private func activateTextInput() {
 }</code></pre>
           <p><code>os_signpost</code>를 이용해 나노초 정밀도로 측정합니다. <code>PerformanceLogger.shared.endTimeToText()</code>가 Signpost 종료 이벤트를 기록하므로 Instruments에서 자세히 분석할 수 있습니다.</p>
           <div class="metric-highlight">
-            <strong>측정 결과:</strong>목표는 500ms 이하입니다. 아이콘 탭 후의 모습을 화면 녹화로 측정한 기록(2026년 8월 11일, iPhone 16e·웜 실행)에서는 입력란에 대한 포커스가 0.17초, 키보드 표시 완료가 0.4초였습니다. </div>
+            <strong>측정 결과:</strong> 목표는 500ms 이하입니다. 아이콘 탭 후의 모습을 화면 녹화로 측정한 기록(2026년 8월 11일, iPhone 16e·웜 실행)에서는 입력란에 대한 포커스가 0.17초, 키보드 표시 완료가 0.4초였습니다. </div>
 
           <h2 id="reading-04">4. 성능을 측정하는 방법</h2>
           <p>'빠르다'는 감각적인 판단이 아니라 정량적인 데이터를 바탕으로 설계를 결정합니다.</p>

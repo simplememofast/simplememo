@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -14,6 +15,7 @@ import site_translation_dynamic as dynamic
 from site_translation_units import collect, collect_extra, prepare_source, examples_for, source_language
 from site_translation_validation import render, validate
 from site_translation_faq import synchronize
+from site_translation_spacing import add_spaces
 from faq_question_audit import audit_page
 
 
@@ -607,6 +609,66 @@ class TranslationPipelineTests(unittest.TestCase):
             output = build.translate_document(group, 'es', catalog, {'/source': group})
         self.assertTrue(balanced(output), output)
         self.assertEqual(json.loads(script_body(output))['identifier'], '<script src="a.js"></script>')
+
+    def test_own_schema_nodes_have_one_name_and_address_in_every_language(self):
+        site, names = build.SITE, build.CONSTANTS
+        payload = {'@graph': [
+            {'@type': 'WebPage', '@id': site + '/guide/#webpage', 'url': site + '/guide/', 'inLanguage': 'ja',
+             'isPartOf': {'@id': site + '/#website'}},
+            {'@type': 'Article', 'inLanguage': 'ja', 'publisher': {'@type': 'Organization', '@id': site + '/#organization', 'name': 'SimpleMemo'},
+             'author': {'@type': 'Person', '@id': site + '/about/#person', 'name': 'SimpleMemo Developer', 'url': site + '/about/'},
+             'about': [{'@type': 'SoftwareApplication', 'name': 'SimpleMemo'}, {'@type': 'SoftwareApplication', 'name': 'Drafts'}]},
+            {'@type': 'SoftwareApplication', '@id': site + '/#app', 'name': 'SimpleMemo'}, {'@id': site + '/#app'},
+            {'@type': 'VideoObject', 'name': '설명', 'inLanguage': 'ja', 'embedUrl': 'https://example.com/v'}]}
+        routes = {'/': {'pages': {'ja': 'index.html', 'ko': 'ko/index.html'}},
+                  '/guide/': {'pages': {'ja': 'guide/index.html', 'ko': 'ko/guide/index.html'}},
+                  '/about/': {'pages': {'ja': 'about/index.html', 'ko': 'ko/about/index.html'}}}
+        def localized(file, locale='ko'):
+            page = SimpleNamespace(file=file, locale=locale, source_file='guide/index.html', routes=routes)
+            return build.localize_schema(page, payload)['@graph']
+        page, article, app, reference, video = localized('ko/guide/index.html')
+        self.assertEqual((page['@id'], page['url'], page['inLanguage']), (site + '/ko/guide/#webpage', site + '/ko/guide/', 'ko'))
+        self.assertEqual(page['isPartOf'], {'@id': site + '/#website'})
+        self.assertEqual(article['publisher'], {'@type': 'Organization', '@id': site + '/#organization', 'name': names['appNameEn']})
+        self.assertEqual(article['author']['@id'], site + '/about/#person')
+        self.assertEqual([x['name'] for x in article['about']], [names['appNameEn'], 'Drafts'])
+        self.assertEqual((app['name'], reference), (names['appNameEn'], {'@id': site + '/#app'}))
+        self.assertEqual((article['inLanguage'], video['inLanguage'], video['name']), ('ko', 'ja', '설명'))
+        self.assertEqual(localized('guide/index.html', 'ja')[2]['name'], names['appNameJa'])
+        # A page whose results are being compared stays as it was.
+        for file in build.MEASURED_PAGES:
+            self.assertTrue((build.ROOT / file).exists(), file)
+            page, article, app, reference, video = localized(file)
+            self.assertEqual((page['isPartOf']['@id'], article['publisher']['name'], app['name'], video['inLanguage']),
+                             (site + '/ko/#website', 'SimpleMemo', 'SimpleMemo', 'ko'))
+
+    def test_words_that_meet_at_a_tag_are_separated(self):
+        for locale, joined, separated in (
+                ('es', '<p>7 días gratis.<a href="/es/faq">Precios</a></p>', '<p>7 días gratis. <a href="/es/faq">Precios</a></p>'),
+                ('en', '<li><strong>Tool:</strong>SimpleMemo</li>', '<li><strong>Tool:</strong> SimpleMemo</li>'),
+                ('es', '<a>La bóveda</a>es una carpeta', '<a>La bóveda</a> es una carpeta'),
+                ('pt-BR', '<b><i>0,4 segundo</i></b><small>(medido)</small>', '<b><i>0,4 segundo</i></b> <small>(medido)</small>'),
+                ('id', 'folder<code>notes</code>di iPhone', 'folder <code>notes</code> di iPhone'),
+                ('en', '<b>Rule:</b>"If a word"', '<b>Rule:</b> "If a word"'),
+                ('es', '<b>Estado:</b>#raw', '<b>Estado:</b> #raw'),
+                ('id', 'folder<code>.obsidian</code>', 'folder <code>.obsidian</code>'),
+                ('ko', '무엇인가요?</b>‘나중에’', '무엇인가요?</b> ‘나중에’'),
+                ('ar', 'افتح<b>الملاحظة</b>ثم', 'افتح <b>الملاحظة</b> ثم'),
+                ('ko', '무료입니다.<a>요금</a>', '무료입니다. <a>요금</a>')):
+            self.assertEqual(add_spaces(joined, locale), separated)
+            self.assertEqual(add_spaces(separated, locale), separated)
+
+    def test_parts_of_one_word_or_number_stay_together(self):
+        for locale, text in (
+                ('en', 'two <b>note</b>s'), ('tr', '<b>kasa</b>da'), ('tr', "<b>iPhone</b>'da"), ('id', '<b>catatan</b>nya'),
+                ('ar', 'و<b>الملاحظة</b>'), ('ar', 'بال<b>ملاحظة</b>'), ('ko', '<b>Obsidian</b>에서'), ('ja', '無料です。<a>料金</a>'),
+                ('zh-Hans', '免费。<a>价格</a>'), ('es', '<b>1.</b>5 GB'), ('en', '<b>10:</b>30'), ('en', 'v<b>5.9</b>'),
+                ('en', 'H<sub>2</sub>O'), ('es', '<b>nota</b>, y'), ('id', '"<b>Zettelkasten</b>" milik'), ('en', '<b>Note</b>#Heading'), ('es', '<p>uno</p><p>dos</p>')):
+            self.assertEqual(add_spaces(text, locale), text)
+
+    def test_code_scripts_and_comments_keep_their_text(self):
+        kept = '<head><title>a<b>c</b></title></head><pre><b>a</b>b</pre><script>x="<b>a</b>b"</script><!-- <b>a</b>b -->'
+        self.assertEqual(add_spaces(kept + '<p><b>a</b>and</p>', 'en'), kept + '<p><b>a</b> and</p>')
 
     def test_existing_translations_keep_their_actual_section_anchor(self):
         group = next(g for g in build.groups() if g['source'] == 'faq.html')

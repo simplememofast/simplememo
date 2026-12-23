@@ -138,12 +138,14 @@ body{overflow-x:clip}
   "dateModified": "2026-10-03",
   "author": {
     "@type": "Person",
+    "@id": "https://simplememofast.com/about/#person",
     "name": "SimpleMemo Developer",
     "url": "https://simplememofast.com/about/"
   },
   "publisher": {
     "@type": "Organization",
-    "name": "SimpleMemo",
+    "@id": "https://simplememofast.com/#organization",
+    "name": "Simple Memo - for Obsidian",
     "url": "https://simplememofast.com/"
   },
   "image": "https://simplememofast.com/assets/img/og/obsidian-memos.png"
@@ -186,7 +188,7 @@ body{overflow-x:clip}
     },
     {
       "@type": "Question",
-      "name": "memos可以直接使用Obsidian的保管库吗？",
+      "name": "memos 能直接使用 Obsidian 的仓库吗？",
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "无法使用。在这次的标准启动中，SQLite被初始化了。不是直接编辑Obsidian的Markdown文件夹的机制。"
@@ -609,7 +611,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 <aside class="tip-box">这个页面<strong>Obsidian和memos的保存、运用的比较</strong>。“自助主机的话是一样的”不总结，而是将实际管理的对象分开进行判断。</aside>
 <section class="lp-section ce-chapter sd-chapter" style="padding-top:1rem"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="01" id="reading-01">结论：是拥有文件，还是运行服务</h2></div><div class="ce-chapter__body"><p class="lp-section__lead"><strong>如果想把笔记本的正本直接当作普通文件处理的话，Obsidian。如果想从浏览器中简短地写，将时间线、标签、公开范围处理成一个Web应用程序的话，memos是候选人。</strong></p><p>即使memos是自我托管，正本也不是和Obsidian一样的Markdown文件夹。在这次启动中，在Memos指定的数据目录中初始化了SQLite。代替自由度，承担包括备份和更新在内的服务运用。</p></div></section>
 <section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="comparison"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="02" id="reading-02">对比表：相似的是拥有感，不同的是正本</h2></div><div class="ce-chapter__body"><div aria-label="可左右滚动的表格" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>判断轴</th><th>Obsidian</th><th>memos</th></tr></thead><tbody>
-<tr><th>正本</th><td data-label="Obsidian">保管库内的Markdown文件</td><td data-label="memos">Web应用程序处理的数据库。这次的标准启动是SQLite</td></tr>
+<tr><th>正本</th><td data-label="Obsidian">仓库中的 Markdown 文件</td><td data-label="memos">Web应用程序处理的数据库。这次的标准启动是SQLite</td></tr>
 <tr><th>主要入口</th><td data-label="Obsidian">在桌面/移动应用中打开笔记</td><td data-label="memos">从浏览器的作曲家向时间线投稿</td></tr>
 <tr><th>整理</th><td data-label="Obsidian">文件夹、链接、属性、插件</td><td data-label="memos">标签、搜索、日历、图钉、Relations、Saved Views</td></tr>
 <tr><th>共享</th><td data-label="Obsidian">另外选择Publish等</td><td data-label="memos">每个备忘录都有公开范围</td></tr>
@@ -625,17 +627,17 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 <figure class="shot"><a href="/assets/img/obsidian/memos-home.png"><picture><source type="image/webp" srcset="/assets/img/obsidian/memos-home-q-ca7f9c8ae999.webp"><img alt="本地启动Memos 0.30.0，管理员创建后显示的空时间线" height="649" loading="lazy" src="/assets/img/obsidian/memos-home.png" width="1200"/></picture></a><figcaption>实机拍摄：管理员制作后的主页。本地的空实例，不包含个人数据。</figcaption></figure>
 <figure class="shot"><a href="/assets/img/obsidian/memos-note.png"><img alt="用Memos 0.30.0保存日语标签、检查项目、项目符号的时间线" height="649" loading="lazy" src="/assets/img/obsidian/memos-note.png" width="1200"/></a><figcaption>实机拍摄：保存比较用备忘录后。确认了标签、任务、每个日期的件数。</figcaption></figure>
 </div></section>
-<section class="lp-section ce-chapter sd-chapter" id="storage"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="04" id="reading-04">即使是自助主机也不一定“直接拥有Markdown”</h2></div><div class="ce-chapter__body"><p>在Obsidian中，用文件管理软件打开保管库就可以确认笔记本的实体。在另一个编辑器中读取相同的Markdown，是更换工具时的出路。</p><p>memos是服务器读取和写写数据库后提供画面。官方文档的标准是SQLite，也可以选择MySQL和PostgreSQL。这一方面在可以将数据置于自己的管理之下，但并不是直接打开Obsidian的保管库并同时使用的形式。如果以转移为前提，在投入实际投入之前，应该尝试少量备份和恢复，以必要格式导出。这次，那些是未验证的。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="storage"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="04" id="reading-04">即使是自助主机也不一定“直接拥有Markdown”</h2></div><div class="ce-chapter__body"><p>在 Obsidian 中，用文件管理应用打开仓库，就能看到笔记的实际文件。换用其他工具时，能用别的编辑器读取同样的 Markdown，就是一条退路。</p><p>memos 由服务器读写数据库并提供界面。根据官方文档，默认使用 SQLite，也可以选择 MySQL 和 PostgreSQL。从能把数据放在自己管理之下这一点来说，这是优势；但它并不能直接打开 Obsidian 的仓库来搭配使用。如果以迁移为前提，应在正式使用前，先用少量数据试一试备份、恢复，以及导出为所需格式。这些本次都没有验证。</p></div></section>
 <section class="lp-section ce-chapter sd-chapter" id="operations"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="05" id="reading-05">选择memos增加的，比起笔记功能，运用责任</h2></div><div class="ce-chapter__body"><p>即使只在家里或公司内部使用，也需要更新和备份。如果在互联网上公开的话，还要处理域名、反向代理、HTTPS、访问控制、故障时的恢复。官方指南还说明了二进制用户管理升级、回滚、进程监控、数据权限和HTTPS。</p><p><strong>如果能够享受服务器运用本身，或者已经有运用基础的话，memos的自助主机是自然的选择。</strong>如果只想集中于笔记的话，处理本地文件的Obsidian更容易缩小责任范围。</p></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="capture"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="06" id="reading-06">无论选择哪个，移动中的入口都另行考虑</h2></div><div class="ce-chapter__body"><p>Obsidian是保存知识和连接的工具，memos是作为将短记录流向时间线的工具而设计的。但是，从Apple Watch和Siri留下一句话的速度是另一个课题。SimpleMemo，如果打开了Obsidian连接，就会在保留邮件的同时在Obsidian的每日笔记中补充。<strong>没有直接投稿到memos的功能。</strong>如果收货地址是Obsidian的话，可以作为辅助入口使用。</p><aside class="tip-box"><strong>不混合角色:</strong> memos的自助主机和SimpleMemo不直接合作。请避免为了配合而读懂的表达，请先决定实际的保存地址。</aside></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="capture"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="06" id="reading-06">无论选择哪个，移动中的入口都另行考虑</h2></div><div class="ce-chapter__body"><p>Obsidian是保存知识和连接的工具，memos是作为将短记录流向时间线的工具而设计的。但是，从Apple Watch和Siri留下一句话的速度是另一个课题。SimpleMemo，如果打开了Obsidian连接，就会在保留邮件的同时在Obsidian的每日笔记中补充。<strong>没有直接投稿到memos的功能。</strong>如果收货地址是Obsidian的话，可以作为辅助入口使用。</p><aside class="tip-box"><strong>不混合角色:</strong> 自托管的 memos 与 SimpleMemo 不会直接联动。如果两者都用，请先决定哪些笔记存放在哪里。</aside></div></section>
 <section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="07" id="reading-07">常见问题</h2></div><div class="ce-chapter__body">
 <details class="faq-item"><summary class="faq-summary">Obsidian和memos应该选哪个？</summary><div class="faq-answer">如果想直接管理Markdown文件的话，Obsidian，如果想在自己运行的Web应用程序上简短地记录，然后用时间线回顾的话，memos是候选人。</div></details>
-<details class="faq-item"><summary class="faq-summary">memos可以直接使用Obsidian的保管库吗？</summary><div class="faq-answer">无法使用。在这次的标准启动中，SQLite被初始化了。不是直接编辑Obsidian的Markdown文件夹的机制。</div></details>
+<details class="faq-item"><summary class="faq-summary">memos 能直接使用 Obsidian 的仓库吗？</summary><div class="faq-answer">无法使用。在这次的标准启动中，SQLite被初始化了。不是直接编辑Obsidian的Markdown文件夹的机制。</div></details>
 <details class="faq-item"><summary class="faq-summary">memos是免费的吗？</summary><div class="faq-answer">本体是开源的。但是，公开运用的服务器和域名等费用、更新、备份、安全管理的时间是另外需要的。</div></details>
 </div></section>
 <section class="lp-section ce-chapter sd-chapter" id="verification"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="08" id="reading-08">验证环境和范围</h2></div><div class="ce-chapter__body"><div class="tip-box"><p><strong>实机确认：</strong> 2026年9月8日、Apple Silicon Mac/macOS 26.4.1/Memos 0.30.0。公开官方的darwin arm64档案与SHA-256核对，本地限定启动。确认了SQLite初始化、private access、管理员制作、日语备忘录、标签、任务的保存。</p><p><strong>未验证：</strong>外部公开，HTTPS，多个用户，Spaces，SSO，与其他终端使用，备份恢复，升级，导入/导出，移动，Obsidian迁移，与SimpleMemo直接合作。不保证未经验证的动作。</p></div><p>不是与比较对象合作的报道。本网站由YURIKA, K.K.运营，还刊登了独立应用程序“SimpleMemo”的信息。</p></div></section>
 <aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/zh/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">接着看</span><strong>把 Obsidian 设为笔记发送目标的方法</strong><span style="display:block;margin-top:.5rem">定好保管位置后，再完善走路时用的记录入口。</span></a></aside>
-<nav aria-label="相关页面" class="internal-links"><a href="/zh/obsidian/compare/">Obsidian比较中心</a><a href="/zh/obsidian/compare/logseq/">与Logseq的比较</a><a href="/zh/obsidian/compare/capacities/">与Capacities的比较</a><a href="/zh/obsidian/getting-started/">Obsidian的开始方法</a></nav>
+<nav aria-label="相关页面" class="internal-links"><a href="/zh/obsidian/compare/">Obsidian比较中心</a><a href="/zh/obsidian/compare/logseq/">与Logseq的比较</a><a href="/zh/obsidian/compare/capacities/">与Capacities的比较</a><a href="/zh/obsidian/getting-started/">Obsidian 入门方法</a></nav>
 </div><aside data-install-path="next"><div><strong>在 iPhone 上说出想法，发送到邮箱和 Obsidian。</strong><small>Simple Memo 可免费下载。保存和发送需要订阅 Premium，符合条件的用户可免费试用 7 天。</small></div><a data-install-link="next" href="/zh/download/">查看 iPhone 版</a></aside>
 </main>
 <footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="zh-Hans" dir="ltr"><a class="site-brand" href="/zh/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>Obsidian 集成</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">记下一点想法，迈出下一步。</p><p class="site-footer-description">从 iPhone 向 Obsidian 和电子邮件发送笔记。</p></div></div><!-- /site-chrome:intro --><div class="container"><nav class="footer__nav" aria-label="页脚导航"><div class="footer__col"><p class="footer__col-title">产品</p><a href="/zh/download/" class="footer__link">下载</a><a href="/zh/" class="footer__link">首页</a><a href="/zh/obsidian/" class="footer__link">Obsidian 集成</a></div><div class="footer__col"><p class="footer__col-title">比较与迁移</p><a href="/zh/vs/" class="footer__link">对比</a><a href="/zh/obsidian/compare/" class="footer__link">Obsidian比较</a></div><div class="footer__col"><p class="footer__col-title">支持</p><a href="/zh/about/" class="footer__link">关于开发者</a><a href="/zh/faq" class="footer__link">常见问题</a><a href="/zh/privacy" class="footer__link">隐私</a></div></nav><p class="footer__copyright">© 2026 Simple Memo - for Obsidian / 运营：YURIKA, K.K.</p></div></footer>

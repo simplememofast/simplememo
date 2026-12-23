@@ -65,7 +65,7 @@
   },
   "publisher": {
     "@type": "Organization",
-    "name": "SimpleMemo",
+    "name": "Simple Memo - for Obsidian",
     "@id": "https://simplememofast.com/#organization",
     "url": "https://simplememofast.com/",
     "logo": {
@@ -133,7 +133,7 @@
   "name": "E2E şifreleme nedir",
   "url": "https://simplememofast.com/tr/glossary/e2e-encryption/",
   "isPartOf": {
-    "@id": "https://simplememofast.com/tr/#website"
+    "@id": "https://simplememofast.com/#website"
   }
 }</script>
 
@@ -555,7 +555,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
         <p class="lp-hero__sub"> <span>E2E, yani uçtan uca şifreleme, veriyi gönderenin cihazında şifreler ve yalnızca alıcının cihazında çözülebilir kılar. Aradaki sunucular içeriği okuyamaz. SimpleMemo, not gövdesini sunucuda kalıcı saklamayan farklı bir yaklaşımla gizliliği korur.</span> </p>
         <p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem;"> <span>Yazar: <a href="/tr/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a></span> <span> · Son güncelleme: <time datetime="2026-09-30">30 Eylül 2026</time></span></p>
-      </div><nav class="sd-hero-index" aria-label="Bu sayfanın içeriği"><p>Bu sayfanın içeriği</p><a href="#reading-01"><span aria-hidden="true">01</span><span>E2E Şifreleme Mekanizması — 4 adımında kavramı anlama</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>İletişim yolu şifreleme, depolama şifreleme ve E2E şifreleme arasındaki farklar</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>Ana hizmetler için E2E şifreleme desteği</span><span aria-hidden="true">↗</span></a></nav></div>
+      </div><nav class="sd-hero-index" aria-label="Bu sayfanın içeriği"><p>Bu sayfanın içeriği</p><a href="#reading-01"><span aria-hidden="true">01</span> <span>E2E Şifreleme Mekanizması — 4 adımında kavramı anlama</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span> <span>İletişim yolu şifreleme, depolama şifreleme ve E2E şifreleme arasındaki farklar</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span> <span>Ana hizmetler için E2E şifreleme desteği</span><span aria-hidden="true">↗</span></a></nav></div>
 
       <div class="definition-block">
         <div class="definition-block__label">Tanım</div>
@@ -568,7 +568,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <div class="reason-cards">
           <div class="reason-card"><div class="reason-card__title"><span>1. Terminal bir anahtar çifti oluşturur</span></div><div class="reason-card__desc"><span>Her terminal bir çift genel ve özel anahtar oluşturur. Genel anahtar dağıtılabilen bir anahtardır ve özel anahtar yalnızca terminalin içine yerleştirilebilen bir anahtardır. Servis sağlayıcı, yalnızca genel anahtarı tutan ve karşı tarafa veren bir "telefon rehberi" rolünü oynar.</span></div></div>
           <div class="reason-card"><div class="reason-card__title"><span>2. Diğer tarafla ortak bir anahtar üzerinde anlaşın</span></div><div class="reason-card__desc"><span>Yalnızca iki tarafın diğer tarafın genel anahtarından ve kendi özel anahtarınızdan (Diffie-Hellman anahtar anlaşması) hesaplayabileceği ortak bir oturum anahtarı türetin. Anahtarın kendisi ağdan akmaz, bu nedenle tüm iletişim kaydedilse bile anahtar belirlenemez.</span></div></div>
-          <div class="reason-card"><div class="reason-card__title"><span>3. Şifrele ve gönderen terminalle gönder</span></div><div class="reason-card__desc"><span>Metin oturum anahtarını kullanır,<a href="/tr/glossary/aes-gcm/">AES-GCM</a>ve ChaCha20-Poly1305 gibi kimliği doğrulanmış ortak anahtar şifrelemesi ile şifrelenir. Sunucu yalnızca şifreli metni alır ve alıcı taraf kimlik doğrulama etiketini doğrular ve kurcalamayı algılar.</span></div></div>
+          <div class="reason-card"><div class="reason-card__title"><span>3. Şifrele ve gönderen terminalle gönder</span></div><div class="reason-card__desc"><span>Metin oturum anahtarını kullanır, <a href="/tr/glossary/aes-gcm/">AES-GCM</a> ve ChaCha20-Poly1305 gibi kimliği doğrulanmış ortak anahtar şifrelemesi ile şifrelenir. Sunucu yalnızca şifreli metni alır ve alıcı taraf kimlik doğrulama etiketini doğrular ve kurcalamayı algılar.</span></div></div>
           <div class="reason-card"><div class="reason-card__title"><span>4. Yalnızca alıcı terminal şifresini çözer</span></div><div class="reason-card__desc"><span>Şifre çözme için gerekli anahtarları işleyen, röle sunucusu değil, iletişimin her iki ucundaki terminallerdir. Signal'in Çift Ratchet'i her mesaj için anahtarı günceller ve daha sonra geçmiş anahtarların silinmesini zorlaştırır (ileri gizleme). Gelecekteki iletişimleri yeniden korumak için ihlalden sonra yeni anahtar materyallerin değiştirilmesinin doğası, ihlalden sonra kurtarma olarak ayırt edilir. Terminal sürekli olarak ihlal edilene kadar güvenlik garanti edilmez.</span></div></div>
         </div>
       </div></section>
@@ -643,7 +643,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="lp-section__lead"> <span><strong>Hayır. Simple Memo uçtan uca şifreleme (E2EE) sağlamaz. </strong>E-postanın gövdesi standart SMTP protokolü kullanılarak teslim edilir, böylece alıcı alıcının kendi normal e-posta istemcisi (Gmail / Apple Mail / Outlook gibi) tarafından okunabilir. Bunun yerine, gizliliği "terminal içi şifreleme + veri en aza indirme" adlı bir modelle koruyoruz. E2EE gerektiren uygulamalar için lütfen Standard Notes, Signal ve ProtonMail gibi özel hizmetleri göz önünde bulundurun. </span> </p>
         <div class="reason-cards">
           <div class="reason-card"><div class="reason-card__title"><span>E2E Şifreleme Modeli</span></div><div class="reason-card__desc"><span>Standard Notes ve ProtonMail gibi hizmetler, verileri sunucuda şifrelenmiş bir durumda depolar. Sunucu operatörü bile içeriğin şifresini çözemez. Senkronizasyon ve yedekleme mümkündür, ancak şifreli metin sunucuda kalıcı olarak var olmaya devam edecektir. Alıcı, özel bir istemci ile şifreyi çözer ve okur.</span></div></div>
-          <div class="reason-card"><div class="reason-card__title"><span>Simple Memo modeli</span></div><div class="reason-card__desc"><span>Outbox çevrimdışı iletim bekliyor ve iletim geçmişi terminalde AES-GCM-256 ile şifrelenmiştir. Anahtar Apple Anahtarlıktır. İletişim TLS'tür.<strong>E-postanın gövdesi standart SMTP'de teslim edildiğinden, iletişim kanalının ara sunucusundan veya gelen posta sunucusundan görülebilir</strong>Sunucumuz metni kalıcı olarak saklamaz. Alıcı, her zamanki e-posta uygulamasında olduğu gibi okuyabilir.</span></div></div>
+          <div class="reason-card"><div class="reason-card__title"><span>Simple Memo modeli</span></div><div class="reason-card__desc"><span>Outbox çevrimdışı iletim bekliyor ve iletim geçmişi terminalde AES-GCM-256 ile şifrelenmiştir. Anahtar Apple Anahtarlıktır. İletişim TLS'tür. <strong>E-postanın gövdesi standart SMTP'de teslim edildiğinden, iletişim kanalının ara sunucusundan veya gelen posta sunucusundan görülebilir</strong> Sunucumuz metni kalıcı olarak saklamaz. Alıcı, her zamanki e-posta uygulamasında olduğu gibi okuyabilir.</span></div></div>
           <div class="reason-card"><div class="reason-card__title"><span>Hangisini seçmeliyim</span></div><div class="reason-card__desc"><span>Tehdit modeline bağlıdır. Tıbbi kayıtlar, yasal danışmalar ve ihbarlar gibi gelen posta sunucusu operatörleri tarafından görülmesini istemediğiniz içerikler için E2EE özel hizmet (Standard Notes / Signal / ProtonMail, vb.). Günlük fikir notlarınız, Yapılacaklar ve alışveriş listeleriniz gibi Gmail'nize teslim edebilirseniz, Simple Memo modeli pratiktir.</span></div></div>
         </div>
       </div></section>
@@ -663,7 +663,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       </div></section>
 
       <section class="references" style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,0.1)">
-        <h3 style="font-size:1rem;margin-bottom:0.75rem">Referanslar ve harici bağlantılar</h3>
+        <h3 style="font-size:1rem;margin-bottom:0.75rem">Kaynaklar ve dış bağlantılar</h3>
         <ul style="font-size:0.85rem;line-height:1.6;list-style:none;padding:0">
         <li><a href="https://en.wikipedia.org/wiki/End-to-end_encryption" target="_blank" rel="noopener">Uçtan Uca Şifreleme — Wikipedia</a></li>
         <li><a href="https://signal.org/docs/" target="_blank" rel="noopener">Sinyal Protokolü Belgesi</a></li>

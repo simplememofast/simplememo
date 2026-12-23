@@ -20,10 +20,15 @@
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-10-01T00:00:00+09:00">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@simplememofast">
   <meta name="twitter:title" content="Obsidian 템플릿 10선｜데일리·회의·독서 메모 복붙">
   <meta name="twitter:description" content="복사해 쓰는 Obsidian 템플릿 10종. 불러오는 법, 단축키, 날짜 자동 입력, 자동 삽입, 안 들어갈 때 해결법까지 담았습니다.">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-templates.png">
   <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon/site.webmanifest">
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
   <link rel="canonical" href="https://simplememofast.com/ko/obsidian/templates/">
   <link rel="alternate" hreflang="ja" href="https://simplememofast.com/obsidian/templates/">
@@ -50,13 +55,14 @@
   "dateModified": "2026-12-23",
   "author": {
     "@type": "Person",
+    "@id": "https://simplememofast.com/about/#person",
     "name": "SimpleMemo Developer",
     "url": "https://simplememofast.com/about/"
   },
   "publisher": {
     "@type": "Organization",
     "@id": "https://simplememofast.com/#organization",
-    "name": "SimpleMemo"
+    "name": "Simple Memo - for Obsidian"
   },
   "image": "https://simplememofast.com/assets/img/og/obsidian-templates.png"
 }</script>
@@ -131,6 +137,17 @@
       }
     }
   ]
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://simplememofast.com/ko/obsidian/templates/#webpage",
+  "inLanguage": "ko",
+  "name": "Obsidian 템플릿 10선｜데일리·회의·독서 메모 복붙",
+  "url": "https://simplememofast.com/ko/obsidian/templates/",
+  "isPartOf": {
+    "@id": "https://simplememofast.com/#website"
+  }
 }</script>
   <style data-critical-css="safety-net.css">
 body {
@@ -672,7 +689,7 @@ url:
 
 ## 나의 생각·활용할 곳
 - </code></pre></figure><p>붙여 넣을 때 2가지를 주의하세요.</p><ul><li><code>"{{date:YYYY-MM-DD}}"</code>의 따옴표를 지우지 마세요. 따옴표 없는 템플릿에서 속성을 편집하면 <code>{{ }}</code> 부분이 깨져 날짜가 들어가지 않습니다.</li><li>템플릿은 <a href="https://obsidian.md/ko/help/plugins/templates" target="_blank" rel="noopener noreferrer">원본 모드에서 고칩니다</a>. 공식 도움말에서도 권하는 방법입니다.</li></ul><p>이미 속성이 있는 노트에 삽입하면 없는 속성이 추가됩니다. <strong>이름이 같은 속성은 템플릿의 값으로 바뀝니다.</strong> 예를 들어 입력해 둔 날짜는 오늘 날짜가 됩니다. 템플릿 쪽이 비어 있으면 원래 값이 남고, 태그는 양쪽 것이 모두 들어갑니다.</p><p>속성을 정하는 방법은 <a href="/ko/obsidian/properties/">Obsidian 속성 사용법</a>에 있습니다.</p></div></section>
-<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="trouble"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-16" data-ce-number="16">템플릿이 들어가지 않거나 변수가 그대로 남을 때</h2></div><div class="ce-chapter__body"><div class="sd-table" tabindex="0" role="region" aria-label="가로로 스크롤할 수 있는 표"><table class="rt-table"><thead><tr><th scope="col">메시지·증상</th><th scope="col">해결 방법</th></tr></thead><tbody><tr><th scope="row">템플릿 폴더가 설정돼 있지 않습니다</th><td data-label="해결 방법">폴더가 지정되지 않음. 설정의 ‘템플릿 폴더 위치’에 폴더 이름을 입력</td></tr><tr><th scope="row">"…" 폴더를 찾을 수 없습니다</th><td data-label="해결 방법">폴더 이름이나 위치가 바뀜. 같은 칸을 지금 이름으로 수정</td></tr><tr><th scope="row">템플릿을 찾지 못했습니다</th><td data-label="해결 방법">폴더가 비어 있음. 템플릿 노트를 1개 넣기</td></tr><tr><th scope="row">템플릿 파일의 속성을 읽지 못했습니다</th><td data-label="해결 방법">맨 위 <code>---</code> 사이를 다시 확인. 콜론 뒤에 반각 공백이 있는지, 괄호가 닫혔는지 확인. 빈 노트에서는 이 메시지가 뜨지 않고 <code>---</code> 부분이 글자 그대로 들어감</td></tr><tr><th scope="row">선택해도 아무 일도 일어나지 않음</th><td data-label="해결 방법">읽기 화면으로 열려 있음. ⌘E(Windows는 Ctrl+E)를 눌러 편집 화면으로 전환</td></tr><tr><th scope="row">시간만 들어감</th><td data-label="해결 방법">‘현재 시간 삽입’을 선택함. ‘템플릿 삽입’을 다시 선택</td></tr><tr><th scope="row"><code>{{date}}</code>가 그대로 남음</th><td data-label="해결 방법">노트에 직접 붙여 넣음. 템플릿을 폴더에 두고 ‘템플릿 삽입’으로 넣기</td></tr><tr><th scope="row"><code>&lt;% %&gt;</code>가 그대로 남음</th><td data-label="해결 방법">Templater용 템플릿. <a href="/ko/obsidian/plugins/templater/">Templater</a>로 삽입</td></tr><tr><th scope="row">노트 이름이 2번 보임</th><td data-label="해결 방법">템플릿의 <code># {{title}}</code> 줄을 지우기. 또는 설정의 ‘편집기’에서 ‘인라인 제목’ 끄기</td></tr></tbody></table></div></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="trouble"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-16" data-ce-number="16">템플릿이 들어가지 않거나 변수가 그대로 남을 때</h2></div><div class="ce-chapter__body"><div class="sd-table" tabindex="0" role="region" aria-label="가로로 스크롤할 수 있는 표"><table class="rt-table"><thead><tr><th scope="col">메시지·증상</th><th scope="col">해결 방법</th></tr></thead><tbody><tr><th scope="row">템플릿 폴더가 설정돼 있지 않습니다</th><td data-label="해결 방법">폴더가 지정되지 않음. 설정의 ‘템플릿 폴더 위치’에 폴더 이름을 입력</td></tr><tr><th scope="row">"…" 폴더를 찾을 수 없습니다</th><td data-label="해결 방법">폴더 이름이나 위치가 바뀜. 같은 칸을 지금 이름으로 수정</td></tr><tr><th scope="row">템플릿을 찾지 못했습니다</th><td data-label="해결 방법">폴더가 비어 있음. 템플릿 노트를 1개 넣기</td></tr><tr><th scope="row">템플릿 파일의 속성을 읽지 못했습니다</th><td data-label="해결 방법">맨 위 <code>---</code> 사이를 다시 확인. 콜론 뒤에 반각 공백이 있는지, 괄호가 닫혔는지 확인. 빈 노트에서는 이 메시지가 뜨지 않고 <code>---</code> 부분이 글자 그대로 들어감</td></tr><tr><th scope="row">선택해도 아무 일도 일어나지 않음</th><td data-label="해결 방법">읽기 화면으로 열려 있음. ⌘E(Windows는 Ctrl+E)를 눌러 편집 화면으로 전환</td></tr><tr><th scope="row">시간만 들어감</th><td data-label="해결 방법">‘현재 시간 삽입’을 선택함. ‘템플릿 삽입’을 다시 선택</td></tr><tr><th scope="row"><code>{{date}}</code>가 그대로 남음</th><td data-label="해결 방법">노트에 직접 붙여 넣음. 템플릿을 폴더에 두고 ‘템플릿 삽입’으로 넣기</td></tr><tr><th scope="row"><code>&lt;% %&gt;</code> 가 그대로 남음</th><td data-label="해결 방법">Templater용 템플릿. <a href="/ko/obsidian/plugins/templater/">Templater</a>로 삽입</td></tr><tr><th scope="row">노트 이름이 2번 보임</th><td data-label="해결 방법">템플릿의 <code># {{title}}</code> 줄을 지우기. 또는 설정의 ‘편집기’에서 ‘인라인 제목’ 끄기</td></tr></tbody></table></div></div></section>
 <section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-17" data-ce-number="17">자주 묻는 질문</h2></div><div class="ce-chapter__body"><div class="faq-item"><details class="faq-details"><summary class="faq-summary">기본 템플릿과 Templater 중 어느 것을 써야 하나요?</summary><div class="faq-answer"><p>오늘 날짜, 시간, 노트 이름만 넣는다면 기본 기능으로 충분합니다. 어제나 다음 주 날짜, 폴더별 자동 삽입이 필요할 때 Templater 플러그인을 추가하세요.</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">템플릿을 고치면 전에 만든 노트도 바뀌나요?</summary><div class="faq-answer"><p>바뀌지 않습니다. 삽입할 때의 글이 노트에 복사될 뿐입니다. 고친 내용은 다음에 삽입하는 노트부터 반영됩니다.</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">템플릿 이름과 노트 이름을 맞춰야 하나요?</summary><div class="faq-answer"><p>아니요. <code>{{title}}</code>에 들어가는 것은 템플릿 이름이 아니라 열려 있는 노트의 이름입니다. 노트 이름을 먼저 정한 뒤 삽입하세요.</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">iPhone이나 Android에서도 같은 템플릿을 쓸 수 있나요?</summary><div class="faq-answer"><p>같은 보관함을 열면 쓸 수 있습니다. 스마트폰에서 목록이 나오지 않으면 스마트폰 설정에서도 ‘템플릿 폴더 위치’를 확인하세요.</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">Obsidian이 아닌 곳에서도 쓸 수 있는 템플릿이 있나요?</summary><div class="faq-answer"><p>변수를 쓰지 않는 형식은 <a href="/ko/templates/">메모 템플릿 모음</a>에 있습니다. 회의 종류별 회의록은 <a href="/ko/blog/meeting-memo-template">회의록 양식</a>에서 고를 수 있습니다.</p></div></details></div></div></section>
 <section class="lp-section ce-chapter sd-chapter" id="evidence"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-18" data-ce-number="18">확인 환경과 출처</h2></div><div class="ce-chapter__body"><p>2026년 12월 23일, Mac용 Obsidian 1.15.1(일본어 화면, 플러그인 없음)에서 확인했습니다. 템플릿 10종과 속성이 있는 2종의 삽입, 해결법 표의 메시지(<code>&lt;% %&gt;</code> 행 제외)는 같은 환경에서 직접 실행한 결과입니다. Windows, 스마트폰, 얼리 액세스 버전은 실행하지 않고 공식 설명을 바탕으로 썼습니다. 이 사이트는 Obsidian의 공식 사이트가 아닙니다.</p><ul><li><a href="https://obsidian.md/ko/help/plugins/templates" target="_blank" rel="noopener noreferrer">Obsidian 도움말 ‘템플릿’</a></li><li><a href="https://obsidian.md/ko/help/plugins/daily-notes" target="_blank" rel="noopener noreferrer">Obsidian 도움말 ‘일일 노트’</a></li><li><a href="https://obsidian.md/ko/help/hotkeys" target="_blank" rel="noopener noreferrer">Obsidian 도움말 ‘단축키’</a></li><li><a href="https://obsidian.md/ko/help/mobile" target="_blank" rel="noopener noreferrer">Obsidian 도움말 ‘모바일’</a></li><li><a href="https://obsidian.md/changelog/2026-12-02-desktop-v1.16.0/" target="_blank" rel="noopener noreferrer">Obsidian 1.16.0 업데이트 내용(얼리 액세스 버전)</a></li><li><a href="https://momentjs.com/docs/#/displaying/format/" target="_blank" rel="noopener noreferrer">Moment.js 날짜 형식</a></li></ul></div></section>
 <aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/ko/obsidian/plugins/templater/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">다음 글</span><strong>폴더별 자동 삽입·어제 날짜 넣기(Templater)</strong></a></aside></article>

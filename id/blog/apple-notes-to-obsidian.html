@@ -20,10 +20,15 @@
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-23T00:00:00+09:00">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@simplememofast">
   <meta name="twitter:title" content="Memindahkan Apple Notes ke Obsidian: cukup iPhone atau lewat Mac">
   <meta name="twitter:description" content="Langkah memindahkan catatan dari aplikasi Catatan bawaan iPhone (Apple Notes) ke Obsidian. Untuk beberapa catatan, ekspor ke Markdown di iPhone; untuk semuanya, impor dengan Importer resmi di Mac. Ada juga daftar hal yang berubah bentuk, cara memperbaiki foto yang hilang, dan pengaturan untuk mempertahankan tanggal pembuatan.">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/blog-apple-notes-to-obsidian.png">
   <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon/site.webmanifest">
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
   <link rel="canonical" href="https://simplememofast.com/id/blog/apple-notes-to-obsidian">
   <script type="application/ld+json">{
@@ -39,13 +44,14 @@
   "dateModified": "2026-12-23",
   "author": {
     "@type": "Person",
+    "@id": "https://simplememofast.com/about/#person",
     "name": "SimpleMemo Developer",
     "url": "https://simplememofast.com/about/"
   },
   "publisher": {
     "@type": "Organization",
     "@id": "https://simplememofast.com/#organization",
-    "name": "SimpleMemo"
+    "name": "Simple Memo - for Obsidian"
   },
   "image": "https://simplememofast.com/assets/img/og/blog-apple-notes-to-obsidian.png"
 }</script>
@@ -120,6 +126,17 @@
       }
     }
   ]
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://simplememofast.com/id/blog/apple-notes-to-obsidian#webpage",
+  "inLanguage": "id",
+  "name": "Memindahkan Apple Notes ke Obsidian: cukup iPhone atau lewat Mac",
+  "url": "https://simplememofast.com/id/blog/apple-notes-to-obsidian",
+  "isPartOf": {
+    "@id": "https://simplememofast.com/#website"
+  }
 }</script>
   <style data-inline-css="/assets/css/safety-net.css?v=b380c7e070" data-form="a" data-names="global-nav global-nav__cta global-nav__hamburger global-nav__inner global-nav__links global-nav__logo nav-cta-mobile open">body {
   overflow-x: clip;
@@ -397,7 +414,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <main class="page-content" id="main-content"><article class="container" style="max-width:880px">
 <header class="lp-hero sd-hero"><div class="sd-hero-copy"><p class="guide-crumb"><a href="/id/blog/">Blog</a></p><span class="lp-hero__label">Pindah dari Apple Notes</span><h1 class="lp-hero__title">Cara memindahkan catatan iPhone (Apple Notes)<br>ke Obsidian</h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Halaman ini diterjemahkan secara otomatis dari bahasa Jepang. <a href="/blog/apple-notes-to-obsidian" hreflang="ja">Baca versi asli berbahasa Jepang</a></p>
-<p class="lp-hero__sub">Kalau hanya beberapa catatan, iPhone saja cukup. Kalau banyak, pindahkan sekaligus lewat Mac. Sebelum pindah, Anda juga bisa tahu bagaimana foto, tabel, dan tautan akan berubah.</p><p class="article-meta">Penulis: <a href="/id/about/">SimpleMemo Developer</a> · Terbit: <time datetime="2026-12-23">23 Desember 2026</time></p></div><nav class="sd-hero-index" aria-label="Isi halaman ini"><p>Isi halaman ini</p><a href="#reading-01"><span aria-hidden="true">01</span><span>Pilih cara menurut jumlah catatan dan ada tidaknya Mac</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>Ekspor catatan iPhone sebagai Markdown, tiap kali 1 catatan</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>Ekspor banyak catatan sekaligus dari Catatan di Mac</span><span aria-hidden="true">↗</span></a></nav></header>
+<p class="lp-hero__sub">Kalau hanya beberapa catatan, iPhone saja cukup. Kalau banyak, pindahkan sekaligus lewat Mac. Sebelum pindah, Anda juga bisa tahu bagaimana foto, tabel, dan tautan akan berubah.</p><p class="article-meta">Penulis: <a href="/id/about/">SimpleMemo Developer</a> · Terbit: <time datetime="2026-12-23">23 Desember 2026</time></p></div><nav class="sd-hero-index" aria-label="Isi halaman ini"><p>Isi halaman ini</p><a href="#reading-01"><span aria-hidden="true">01</span> <span>Pilih cara menurut jumlah catatan dan ada tidaknya Mac</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span> <span>Ekspor catatan iPhone sebagai Markdown, tiap kali 1 catatan</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span> <span>Ekspor banyak catatan sekaligus dari Catatan di Mac</span><span aria-hidden="true">↗</span></a></nav></header>
 <div class="guide-answer" id="answer"><p><strong>Untuk beberapa catatan saja, pilih "Export as Markdown" dari tombol Bagikan di iPhone</strong>, lalu simpan ke vault Obsidian (iOS 26 atau lebih baru).</p><p><strong>Untuk memindahkan semuanya, pasang plugin resmi "Importer" di Obsidian pada Mac</strong>, lalu impor. Folder, gambar, tabel, dan tautan antarcatatan ikut pindah, dan catatan asli tidak terhapus. Catatan yang dikunci dilewati, jadi <a href="#importer">hapus kuncinya lebih dulu</a>.</p></div>
 <section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="choose"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-01" data-ce-number="01">Pilih cara menurut jumlah catatan dan ada tidaknya Mac</h2></div><div class="ce-chapter__body"><div class="sd-table" tabindex="0" role="region" aria-label="Tabel yang dapat digulir secara horizontal"><table class="rt-table"><thead><tr><th scope="col">Jumlah yang dipindahkan</th><th scope="col">Cara yang dipakai</th><th scope="col">Yang dibutuhkan</th></tr></thead><tbody>
 <tr><th scope="row">Hanya beberapa</th><td data-label="Cara yang dipakai"><a href="#iphone">Ekspor dari iPhone, tiap kali 1 catatan</a></td><td data-label="Yang dibutuhkan">iOS 26 atau yang lebih baru</td></tr>
@@ -453,7 +470,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <p>Pada nama catatan, simbol yang tidak boleh dipakai akan diganti. "12/1 Rapat: produk baru" menjadi "12-1 Rapat produk baru". Jika baris ke-1 yang asli juga ingin disimpan di isi, matikan <strong>"Hilangkan baris pertama"</strong> di layar langkah 7.</p>
 <h3>Simpan juga tanggal pembuatan di dalam catatan</h3>
 <p>Tanggal pembuatan dan perubahan diteruskan sebagai tanggal berkas. Jika akan dipakai untuk mengurutkan atau menyaring, tulis juga di <a href="/id/obsidian/properties/">properti</a>. Buat <code>Templates/Import.md</code> dengan isi berikut, lalu pilih di kolom <strong>"Templat"</strong> pada langkah 7.</p>
-<figure class="guide-code"><figcaption><span>Templates/Import.md</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Salin</span><span hidden>Disalin</span></button></figcaption><pre dir="ltr" tabindex="0"><code>---
+<figure class="guide-code"><figcaption><span>Templates/Import.md</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Salin</span> <span hidden>Disalin</span></button></figcaption><pre dir="ltr" tabindex="0"><code>---
 created: {{ctime | date:"YYYY-MM-DD"}}
 updated: {{mtime | date:"YYYY-MM-DD"}}
 ---
@@ -488,7 +505,7 @@ updated: {{mtime | date:"YYYY-MM-DD"}}
 <p>Jika catatan singkat berikutnya juga ingin disimpan di Obsidian, tentukan 1 <a href="/id/blog/obsidian-iphone-memo">cara menulis dari iPhone</a>. SimpleMemo adalah pintu masuk untuk menambahkan 1 baris yang terlintas ke catatan hari ini atau Inbox. Ini tidak bisa dipakai untuk memindahkan isi aplikasi Catatan bawaan.</p></div></section>
 <section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-09" data-ce-number="09">Pertanyaan umum</h2></div><div class="ce-chapter__body"><div class="faq-item"><details class="faq-details"><summary class="faq-summary">Bisakah semua catatan dipindahkan sekaligus hanya dengan iPhone?</summary><div class="faq-answer"><p>Cara resminya tidak ditemukan. Di iPhone, setiap ekspor hanya untuk 1 catatan, dan dukungan Importer untuk catatan Apple hanya ada di Mac (per Desember 2026).</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">Apakah catatan yang sudah dipindahkan bisa dilihat di Obsidian pada iPhone?</summary><div class="faq-answer"><p>Bisa, jika vault disinkronkan. Dengan iPhone dan Mac, Anda bisa memakai <a href="/id/obsidian/sync/icloud/">cara membuka vault yang sama lewat iCloud</a>.</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">Bisakah hanya sebagian catatan yang diimpor dengan Importer?</summary><div class="faq-answer"><p>Pilihannya per folder. Kumpulkan catatan yang ingin dipindahkan di folder baru di aplikasi Catatan bawaan, lalu centang folder itu.</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">Bolehkah apple-notes-id dihapus?</summary><div class="faq-answer"><p>Jika tidak akan mengimpor lagi, menghapusnya tidak mengubah isi catatan. Itu nomor untuk mengenali catatan yang sama saat mengimpor ulang setelah nama atau letaknya diubah.</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">Apakah langkahnya sama jika pindah dari Notion atau Evernote?</summary><div class="faq-answer"><p>Plugin yang dipakai sama, tetapi ekspor dulu berkasnya dari aplikasi asal. Langkah dan bagian yang berantakan ada di <a href="/id/obsidian/import/">migrasi dari Notion dan Evernote</a>.</p></div></details></div></div></section>
 <section class="lp-section ce-chapter sd-chapter" id="evidence"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-10" data-ce-number="10">Lingkungan pemeriksaan dan sumber</h2></div><div class="ce-chapter__body"><p>Diperiksa pada 23 Desember 2026 dengan Obsidian 1.15.1 versi Mac dan Importer 3.2.0 dalam tampilan bahasa Jepang. Yang diimpor adalah contoh yang dibuat dengan bentuk sama seperti data tersimpan aplikasi Catatan; catatan milik orang tidak dipakai. Layar pemilihan folder macOS serta ekspor dari iPhone dan aplikasi Catatan di Mac tidak dioperasikan, dan ditulis berdasarkan penjelasan Apple dan lainnya. Penulis adalah pengembang SimpleMemo yang disebut di artikel.</p><ul><li><a href="https://obsidian.md/help/import/apple-notes" target="_blank" rel="noopener noreferrer">Bantuan Obsidian "Import from Apple Notes"</a></li><li><a href="https://github.com/obsidianmd/obsidian-importer" target="_blank" rel="noopener noreferrer">Obsidian Importer (repositori resmi)</a></li><li><a href="https://obsidian.md/help/import/templates" target="_blank" rel="noopener noreferrer">Bantuan Obsidian "Importer templates"</a></li><li><a href="https://obsidian.md/help/import/markdown" target="_blank" rel="noopener noreferrer">Bantuan Obsidian "Import Markdown files"</a></li><li><a href="https://support.apple.com/id-id/guide/iphone/iphdf551cfa2/ios" target="_blank" rel="noopener noreferrer">Apple: "Mengekspor atau mencetak catatan di iPhone"</a></li><li><a href="https://support.apple.com/id-id/guide/notes/not201900c07/mac" target="_blank" rel="noopener noreferrer">Apple: "Mengimpor, mengekspor, atau mencetak catatan di Mac"</a></li><li><a href="https://support.apple.com/id-id/guide/notes/not28c5f5468/mac" target="_blank" rel="noopener noreferrer">Apple: "Mengunci catatan di Mac"</a></li><li><a href="https://support.apple.com/id-id/102208" target="_blank" rel="noopener noreferrer">Apple: "Mendapatkan salinan data yang terkait dengan Apple Account"</a></li><li><a href="https://support.craft.do/en/import-and-export/import/apple-notes" target="_blank" rel="noopener noreferrer">Craft: "Impor dari Apple Notes"</a></li><li><a href="https://support.apple.com/id-id/102651" target="_blank" rel="noopener noreferrer">Apple: "Ikhtisar keamanan data iCloud"</a></li></ul></div></section>
-<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/id/obsidian/sync/icloud/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">Baca berikutnya</span><strong>Sinkronkan vault yang dipindahkan antara iPhone dan Mac</strong></a></aside></article>
+<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/id/obsidian/sync/icloud/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">Baca berikutnya</span> <strong>Sinkronkan vault yang dipindahkan antara iPhone dan Mac</strong></a></aside></article>
     <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
       <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">Konten terkait</h3>
       <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
