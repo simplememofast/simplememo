@@ -1,11 +1,11 @@
 name: AI Visibility Probe
 
-# Collection moved to the local Codex weekly heartbeat on 2026-09-13.
-# Keep this workflow identity for independent health monitoring and cron-health.
-# No model login or secret is needed in GitHub Actions.
+# Stopped by owner decision on 2026-12-23. The weekly Codex observation has ended, so the daily
+# freshness check of it (47 21 * * *) was removed as well. Reason, what is lost and how to restart:
+# docs/codex-ai-visibility.md, section "2026-12-23: 停止".
+# Manual run only: verifies a one-off observation that the owner asked for. It never collects
+# answers, and fails while the latest observation is older than eight days.
 on:
-  schedule:
-    - cron: '47 21 * * *' # Daily 06:47 JST; Codex collection is Wednesday 06:47 JST.
   workflow_dispatch:
 permissions:
   contents: read

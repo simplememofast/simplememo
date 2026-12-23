@@ -89,3 +89,8 @@ llms.txt の更新だけをGoogle検索の掲載改善策として扱わない�
 `docs/codex-ai-visibility.md`が実行契約、`data/ai-visibility-probe.json`が最新結果。
 `codex-astra-web-v1`はこの手動プロトコルや旧Claude系列とは別の観測であり、
 モデル変更前後の数値を連続した改善率として扱わない。旧結果は履歴に保持する。
+
+## 2026-12-23: 週次5問の停止
+
+オーナー判断で、Codex の週1回の5問調査をやめた。理由・失うもの・戻し方は`docs/codex-ai-visibility.md`の末尾にある。
+このファイルの手順（画面で聞いて記録する）は、Claude Code や Codex を動かさずにできる。オーナーが測りたいときに使う。

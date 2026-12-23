@@ -21,6 +21,10 @@ MODEL = 'gpt-6-astra'
 SERIES = 'codex-astra-web-v1'
 MAX_AGE = dt.timedelta(days=8)
 WARNING_WINDOW = dt.timedelta(days=2)
+# オーナー判断で週1回の観測を止めた日。値がある間、取得の入口はモデルを呼ばず、週の予約も作らない。
+# 通すのは、オーナーが頼んだ1回（--owner-requested）だけ。再開は None に戻し、毎朝の検査の予定も戻す
+# （片方だけだとテストが落ちる）。理由と戻し方は docs/codex-ai-visibility.md。
+COLLECTION_STOPPED_ON = '2026-12-23'
 DISABLED = ('shell_tool', 'unified_exec', 'apps', 'plugins', 'skill_search',
             'memories', 'multi_agent', 'multi_agent_v2')
 UUID = re.compile(r'^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$')
@@ -159,8 +163,11 @@ def check_health(report, at=None):
     at = at or dt.datetime.now(dt.timezone.utc)
     try:
         validate_report(report, healthy=True, at=at)
-    except ValueError:
-        print('::error title=AI Visibility Probe::Check the weekly collector and pending PRs. '
+    except ValueError as error:
+        context = (f'Weekly collection was stopped by owner decision on {COLLECTION_STOPPED_ON}; '
+                   'this run only verifies an observation that the owner asked for. ' if COLLECTION_STOPPED_ON
+                   else 'Check the weekly collector and pending PRs. ')
+        print(f'::error title=AI Visibility Probe::{error}. {context}'
               'Running this monitor does not collect answers. See docs/codex-ai-visibility.md.')
         raise
     observed = dt.datetime.fromisoformat(report['observed_at'])
@@ -353,12 +360,14 @@ def collect():
         require(result['status'] == 'ok', 'Codex observation is incomplete; preserve the report and diagnose before retrying')
 
 
-if __name__ == '__main__':
+def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument('--check-report', action='store_true')
     parser.add_argument('--health', action='store_true')
     parser.add_argument('--scheduled', action='store_true')
-    args = parser.parse_args()
+    parser.add_argument('--owner-requested', action='store_true',
+                        help='one observation that the owner asked for while the weekly collection is stopped')
+    args = parser.parse_args(argv)
     if args.check_report or args.health:
         report = json.loads(REPORT.read_text())
         if args.health:
@@ -366,7 +375,14 @@ if __name__ == '__main__':
         else:
             validate_report(report)
         print('Codex observation verified' + (' and current.' if args.health else '.'))
+    elif COLLECTION_STOPPED_ON and (args.scheduled or not args.owner_requested):
+        print(json.dumps({'status': 'stopped_by_owner', 'stopped_on': COLLECTION_STOPPED_ON, 'model_calls': 0,
+                          'next': 'Nothing to do. See docs/codex-ai-visibility.md.'}))
     elif args.scheduled:
         print(json.dumps(scheduled_collect(), ensure_ascii=False))
     else:
         collect()
+
+
+if __name__ == '__main__':
+    main()

@@ -1,6 +1,8 @@
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
+import sys
 import unittest
 
 spec = importlib.util.spec_from_file_location('probe', Path(__file__).with_name('ai-visibility-probe.py'))
@@ -168,6 +170,15 @@ class ProbeTests(unittest.TestCase):
 
     def test_saved_repository_report_matches_retained_answers(self):
         probe.validate_report(json.loads((probe.ROOT / 'data/ai-visibility-probe.json').read_text()))
+
+    def test_running_without_a_mode_is_an_error_and_keeps_the_record(self):
+        # 新規の観測は終わった。引数なしで動かしても、モデルを呼ばず、記録も書き換えない。
+        saved = probe.ROOT / 'data/ai-visibility-probe.json'
+        before = saved.read_bytes()
+        done = subprocess.run([sys.executable, '-B', probe.__file__], capture_output=True, text=True, timeout=30)
+        self.assertEqual(done.returncode, 2, done.stderr)
+        self.assertIn('--check-report', done.stderr)
+        self.assertEqual(saved.read_bytes(), before)
 
 
 if __name__ == '__main__':

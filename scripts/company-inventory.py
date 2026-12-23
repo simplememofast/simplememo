@@ -361,8 +361,7 @@ def build(discovery, root=ROOT):
                      'reason': 'API inventory remains partial. Authenticated console observations are separate evidence; a disabled Scheduler does not prove no retained definitions and must not be enabled just to clear this gap.',
                      'evidence': {key: value.get('issues', []) for key, value in gcp_inventory.get('services', {}).items()},
                      'browser_observation': browser['gcp'], 'browser_observed_at': browser.get('observed_at')})
-    for ident, label, purpose in [('simplememo-ai', 'weekly AI visibility reservation', r'visibility|可視性|露出|probe'),
-                                  ('simplememo', 'canonical funnel heartbeat', r'funnel|ファネル')]:
+    for ident, label, purpose in [('simplememo', 'canonical funnel heartbeat', r'funnel|ファネル')]:
         job = native_jobs.get('codex:' + ident)
         if not job or not documented_owner_matches(job, purpose):
             gaps.append({'id': 'codex-' + ident, 'state': 'identity_unverified' if job else 'unverified',
