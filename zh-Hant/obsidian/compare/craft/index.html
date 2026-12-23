@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/compare/craft/">
+  <title>Obsidian 與 Craft 的差異｜比較儲存位置、免費範圍與 Markdown 匯出</title>
+  <meta name="description" content="從筆記的儲存位置、免費可用的範圍、離線使用與共同編輯幾方面比較 Obsidian 與 Craft。我們也依據兩家公司的官方資料，整理了從 Craft 匯出為 Markdown 後圖片和連結會怎樣，以及轉移到 Obsidian 之前先少量確認的步驟。">
+  <meta name="theme-color" content="#070b14">
+  <meta property="og:title" content="Obsidian 與 Craft 的比較｜做得精美，還是以檔案形式保有">
+  <meta property="og:description" content="從筆記的儲存位置、免費可用的範圍、離線使用與共同編輯幾方面比較 Obsidian 與 Craft。我們也依據兩家公司的官方資料，整理了從 Craft 匯出為 Markdown 後圖片和連結會怎樣，以及轉移到 Obsidian 之前先少量確認的步驟。">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-23T00:00:00+09:00">
+  <meta property="og:url" content="https://simplememofast.com/zh-Hant/obsidian/compare/craft/">
+  <meta property="og:image" content="https://simplememofast.com/assets/img/og/obsidian-craft.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="Simple Memo - for Obsidian">
+  <meta property="og:locale" content="zh_TW">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@simplememofast">
+  <meta name="twitter:title" content="Obsidian 與 Craft 的比較｜做得精美，還是以檔案形式保有">
+  <meta name="twitter:description" content="從筆記的儲存位置、免費可用的範圍、離線使用與共同編輯幾方面比較 Obsidian 與 Craft。我們也依據兩家公司的官方資料，整理了從 Craft 匯出為 Markdown 後圖片和連結會怎樣，以及轉移到 Obsidian 之前先少量確認的步驟。">
+  <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-craft.png">
+  <!-- i18n: managed by scripts/normalize_i18n_head.py -->
+  <link rel="canonical" href="https://simplememofast.com/zh-Hant/obsidian/compare/craft/">
+  <link rel="alternate" hreflang="ja" href="https://simplememofast.com/obsidian/compare/craft/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://simplememofast.com/zh-Hant/obsidian/compare/craft/">
+  <link rel="alternate" hreflang="ko" href="https://simplememofast.com/ko/obsidian/compare/craft/">
+  <link rel="alternate" hreflang="x-default" href="https://simplememofast.com/obsidian/compare/craft/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon/site.webmanifest">
+  <link rel="stylesheet" href="/assets/css/style.min.css?v=aa4747a0f6">
+  <style>
+    .global-nav{position:sticky;top:0;z-index:1000;background:rgba(10,12,18,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(100,160,220,.1)}
+    .global-nav__inner{max-width:1200px;margin:auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px}
+    .global-nav__logo{display:flex;align-items:center;min-height:48px;gap:.5rem;text-decoration:none;color:#fff;font-weight:700}
+    .global-nav__logo img{border-radius:8px}.global-nav__links{display:flex;gap:.25rem;list-style:none;margin:0;padding:0}.global-nav__links a{color:rgba(255,255,255,.7);text-decoration:none;padding:.7rem;min-height:48px;display:inline-flex;align-items:center}.global-nav__cta{background:linear-gradient(135deg,#007aff,#5856d6);color:#fff!important;text-decoration:none;font-weight:700;padding:.55rem 1rem;border-radius:20px}.global-nav__hamburger{display:none}
+    .lp-hero{text-align:center;padding:4rem 0 3rem}.lp-hero__label{display:inline-block;font-size:.875rem;font-weight:700;color:var(--accent-bright);background:rgba(100,180,255,.08);border:1px solid rgba(100,180,255,.15);border-radius:20px;padding:.35rem 1rem;margin-bottom:1.5rem}.lp-hero__title{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.35;margin-bottom:1rem}.lp-hero__sub{font-size:1.02rem;color:var(--text-secondary);line-height:1.9;max-width:42rem;margin:0 auto 2rem}
+    .lp-section{padding:3rem 0}.lp-section__title{font-size:1.4rem;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}.lp-section__lead{color:var(--text-secondary);line-height:1.9;max-width:46rem}.tip-box{background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin:1rem 0;line-height:1.9}
+    .rt-table{width:100%;border-collapse:collapse;margin:1.25rem 0 2rem;font-size:.925rem}.rt-table th,.rt-table td{padding:.8rem .9rem;border:1px solid var(--border);text-align:left;line-height:1.75;vertical-align:top}.rt-table th{background:rgba(100,180,255,.06)}.rt-table tbody th{width:25%}
+    .steps-list{list-style:none;counter-reset:step;padding:0}.steps-list li{counter-increment:step;position:relative;padding:1.1rem 1.1rem 1.1rem 3.5rem;margin:.75rem 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);line-height:1.85}.steps-list li:before{content:counter(step);position:absolute;left:1rem;top:1.15rem;width:1.8rem;height:1.8rem;border-radius:50%;background:rgba(34,211,238,.12);color:#4fdcf0;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .shot{margin:1.5rem 0 2rem}.shot img{width:100%;height:auto;border:1px solid var(--border);border-radius:var(--radius-sm);display:block}.shot figcaption{font-size:.85rem;color:var(--text-muted);line-height:1.7;margin-top:.6rem}.faq-item{border-bottom:1px solid var(--border)}.faq-summary{padding:1rem 0;font-weight:700;cursor:pointer}.faq-answer{padding:0 0 1rem;color:var(--text-secondary);line-height:1.9}.internal-links{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.5rem 0}.internal-links a{color:var(--accent-bright);text-decoration:none;padding:.55rem .9rem;border:1px solid rgba(100,180,255,.22);border-radius:8px;min-height:48px;display:inline-flex;align-items:center}
+    @media(max-width:700px){.lp-hero__sub{text-align:left}.global-nav__links,.global-nav__cta{display:none}.rt-table,.rt-table tbody,.rt-table tr,.rt-table td,.rt-table tbody th{display:block;width:auto}.rt-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.rt-table tr{border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:.75rem;padding:.25rem 0}.rt-table tbody th,.rt-table td{border:0;padding:.5rem 1rem}.rt-table td:before{content:attr(data-label);display:block;font-size:.7rem;font-weight:700;color:var(--text-muted)}}
+  </style>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": "https://simplememofast.com/zh-Hant/obsidian/compare/craft/#article",
+  "inLanguage": "zh-Hant",
+  "headline": "Obsidian 與 Craft 的比較｜做得精美，還是以檔案形式保有",
+  "description": "從筆記的儲存位置、免費可用的範圍、離線使用與共同編輯幾方面比較 Obsidian 與 Craft。我們也依據兩家公司的官方資料，整理了從 Craft 匯出為 Markdown 後圖片和連結會怎樣，以及轉移到 Obsidian 之前先少量確認的步驟。",
+  "url": "https://simplememofast.com/zh-Hant/obsidian/compare/craft/",
+  "datePublished": "2026-12-23",
+  "dateModified": "2026-12-23",
+  "author": {
+    "@type": "Person",
+    "name": "SimpleMemo Developer",
+    "url": "https://simplememofast.com/about/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "SimpleMemo",
+    "url": "https://simplememofast.com/"
+  },
+  "image": "https://simplememofast.com/assets/img/og/obsidian-craft.png"
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首頁",
+      "item": "https://simplememofast.com/zh-Hant/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Obsidian比較",
+      "item": "https://simplememofast.com/zh-Hant/obsidian/compare/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian和Craft",
+      "item": "https://simplememofast.com/zh-Hant/obsidian/compare/craft/"
+    }
+  ]
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Obsidian和Craft應該選哪個？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "如果想自己管理 Markdown 檔案，可以選 Obsidian；如果想製作版面精美的文件，並與他人共同編輯或公開發布，可以考慮 Craft。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Craft 的文件是以 Markdown 檔案的形式儲存的嗎？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "通常儲存在 Craft 的雲端，Markdown 是匯出格式之一。無法把 Obsidian 的儲存庫直接與 Craft 共用，再用兩個 App 編輯同一個檔案。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "可以從 Craft 轉移到 Obsidian 嗎？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "可以。從 Craft 匯出為 Markdown，再匯入 Obsidian。不過，文件之間的連結可能無法直接連通。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Craft 可以免費使用嗎？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "可以。免費方案的上限為合計 1,500 個區塊、容量 1 GB（2026年12月23日依官方價格表確認）。"
+      }
+    }
+  ],
+  "inLanguage": "zh-Hant",
+  "@id": "https://simplememofast.com/zh-Hant/obsidian/compare/craft/#faq"
+}</script>
+<link rel="stylesheet" href="/assets/css/capture-editorial.css?v=c5d88c68f2">
+<link rel="stylesheet" href="/assets/css/capture-content.css?v=308eef75be">
+<link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b">
+<link rel="stylesheet" href="/assets/css/capture-eighth.css?v=45b683540d">
+<link rel="stylesheet" href="/assets/css/capture-ninth.css?v=6013ab9c18">
+<!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
+<link rel="stylesheet" href="/assets/css/site-chrome.css?v=1b96511de3">
+<script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
+</head>
+<body class="site-designed capture-editorial capture-full site-reading capture-eighth capture-ninth" data-design-family="reading">
+<nav aria-label="全站導覽" class="global-nav" data-site-header=""><div class="global-nav__inner"><a class="global-nav__logo site-brand" href="/zh-Hant/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>Obsidian 整合</small><strong>Simple Memo</strong></span></a><!-- site-chrome:quick --><div class="site-quick-links"><a href="/zh-Hant/guides/">使用指南</a><a href="/zh-Hant/use-cases/">使用情境</a><a href="/zh-Hant/vs/">比較</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks"><li><a href="/zh-Hant/guides/">使用指南</a></li><li><a href="/zh-Hant/use-cases/">使用情境</a></li><li><a href="/zh-Hant/vs/">比較</a></li><li><a href="/zh-Hant/blog/">部落格</a></li><li><a href="/zh-Hant/about/">關於開發者</a></li><li class="nav-cta-mobile"><a data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">下載</a></li></ul><a class="global-nav__cta" data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">下載</a><details class="site-languages"><summary aria-label="繁體中文 · 選擇語言"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>繁中</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="zh-Hant" dir="ltr"><p class="site-language-title">選擇語言</p><div class="site-language-grid"><a href="/obsidian/compare/craft/" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/obsidian/compare/craft/" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/obsidian/compare/craft/" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="zh-Hant" aria-current="page"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/ko/obsidian/compare/craft/" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/obsidian/compare/craft/" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/obsidian/compare/craft/" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/obsidian/compare/craft/" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/obsidian/compare/craft/" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/obsidian/compare/craft/" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details><button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="選單"><span>選單</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button></div></nav>
+<main class="page-content"><div class="container" style="max-width:880px">
+<header class="lp-hero sd-hero ce8-hero-media"><div class="sd-hero-copy"><div class="lp-hero__label">Obsidian × Craft</div><h1 class="lp-hero__title">Obsidian 與 Craft 的比較<br/>做得精美，還是以檔案形式保有</h1>
+<p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">本頁面由日文原文機器翻譯而成。 <a href="/obsidian/compare/craft/" hreflang="ja">閱讀日文原文</a></p>
+<p class="lp-hero__sub">兩者都是能把筆記互相連結、逐步累積的 App，但筆記存放的地方不同。Obsidian 開啟的是自己裝置上的 Markdown 檔案，Craft 開啟的是放在 Craft 雲端的文件。我們查閱了兩家公司的官方資料，確認儲存位置、免費範圍與匯出規格。</p><p class="article-meta">作者: <a href="/zh-Hant/about/">SimpleMemo Developer</a> ・ 公開・確認日: <time datetime="2026-12-23">2026年12月23日</time></p></div><div aria-hidden="true" class="ce8-preview"><div class="ce8-preview-bar"><i></i><i></i><i></i></div><picture><img alt="" decoding="async" fetchpriority="high" height="649" loading="eager" src="/assets/img/obsidian/craft-places.png" width="1200"/></picture></div><nav aria-label="本頁內容" class="sd-hero-index"><p>本頁內容</p><a href="#reading-01"><span aria-hidden="true">01</span><span>結論：Obsidian 和 Craft 該選哪一個？</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>比較表：相似的是連結，不同的是存放位置</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>儲存位置：Craft 也有辦法放在本機資料夾</span><span aria-hidden="true">↗</span></a></nav></header>
+<aside class="tip-box"><p>本頁<strong>比較 Obsidian 與 Craft 的保存與整理方式</strong>。如果想比較簡短筆記的輸入方式，請參閱<a href="/zh-Hant/vs/craft/">Craft 與 SimpleMemo 的使用時機</a>。</p></aside>
+<section class="lp-section ce-chapter sd-chapter" id="answer" style="padding-top:1rem"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="01" id="reading-01">結論：Obsidian 和 Craft 該選哪一個？</h2></div><div class="ce-chapter__body"><p class="lp-section__lead"><strong>如果想把筆記當成一般檔案放在自己手邊，也能用其他 App 開啟，可以選 Obsidian；如果想製作外觀精美的文件，並直接與他人共同編輯或在網頁上展示，可以考慮 Craft。</strong></p>
+<p>猶豫不決時，想想這份筆記最後是誰要讀，答案就會清楚。自己會反覆讀上好幾年的筆記適合 Obsidian，要交給別人的文件適合 Craft。這是根據官方資料中的規格所得出的參考標準，並非對使用者的調查結果。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="comparison"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="02" id="reading-02">比較表：相似的是連結，不同的是存放位置</h2></div><div class="ce-chapter__body"><div aria-label="可左右捲動的表格" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>判斷軸</th><th>Obsidian</th><th>Craft</th></tr></thead><tbody>
+<tr><th>一般的儲存位置</th><td data-label="Obsidian">自己裝置上的資料夾（儲存庫）</td><td data-label="Craft">Craft 的雲端（AWS 上的伺服器）</td></tr>
+<tr><th>筆記的格式</th><td data-label="Obsidian">Markdown 文字檔</td><td data-label="Craft">Craft 文件。Markdown 是匯出格式之一</td></tr>
+<tr><th>用其他 App 編輯</th><td data-label="Obsidian">可以直接開啟同一個檔案</td><td data-label="Craft">要先匯出才能開</td></tr>
+<tr><th>免費可用的範圍</th><td data-label="Obsidian">App 本身的功能免費，用於工作也免費</td><td data-label="Craft">合計 1,500 個區塊，容量 1 GB，每 1 個檔案上限 25 MB</td></tr>
+<tr><th>跨裝置同步</th><td data-label="Obsidian">自行選擇 iCloud 或付費的 Obsidian Sync 等方式</td><td data-label="Craft">登入帳號就會同步</td></tr>
+<tr><th>同時編輯同一份文件</th><td data-label="Obsidian">不支援</td><td data-label="Craft">對應</td></tr>
+<tr><th>發布為網頁</th><td data-label="Obsidian">使用付費的 Obsidian Publish</td><td data-label="Craft">免費方案也可以</td></tr>
+<tr><th>可使用的平台</th><td data-label="Obsidian">Windows、Mac、Linux、iPhone、iPad、Android</td><td data-label="Craft">Mac、iPhone、iPad、Windows、Android、網頁版</td></tr>
+</tbody></table></div>
+<p>Craft 的儲存位置依據 <a href="https://support.craft.do/en/account-and-subscription/data-and-security/data-storage" rel="noopener" target="_blank">Craft 的資料儲存說明</a>確認，Obsidian 的儲存位置依據 <a href="https://obsidian.md/help/data-storage" rel="noopener" target="_blank">Obsidian 的資料儲存說明</a>確認。免費範圍依據 <a href="https://www.craft.do/pricing" rel="noopener" target="_blank">Craft 的價格表</a>與 <a href="https://obsidian.md/pricing" rel="noopener" target="_blank">Obsidian 的價格表</a>，共同編輯與網頁發布則依據 <a href="https://www.craft.do/zh-TW/compare/obsidian" rel="noopener" target="_blank">Craft 製作的比較頁面</a>與 <a href="https://obsidian.md/help/Obsidian%2BSync/Collaborate%2Bon%2Ba%2Bshared%2Bvault" rel="noopener" target="_blank">Obsidian 的共享說明</a>。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="storage"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="03" id="reading-03">儲存位置：Craft 也有辦法放在本機資料夾</h2></div><div class="ce-chapter__body"><p>Craft 的文件通常儲存在 Craft 的雲端。在 Mac、iPhone 與 iPad 上，也可以透過名為「External Locations」的功能，把文件放在自己選擇的資料夾裡。iPhone 與 iPad 上只能選擇 iCloud Drive。</p>
+<p>不過，採用這種存放方式就無法使用共享與共同編輯。更換裝置時，需要自己重新加入資料夾。官方也不建議這麼做，理由是在多部裝置上使用時可能發生資料衝突或遺失（<a href="https://support.craft.do/hc/en-us/articles/6696361366813-External-Locations" rel="noopener" target="_blank">External Locations 的說明</a>）。</p>
+<p><strong>如果首要目的是把檔案放在自己手邊，一開始就這樣設計的 Obsidian 會更順手。</strong></p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="export"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="04" id="reading-04">從 Craft 匯出為 Markdown 後，能保留什麼</h2></div><div class="ce-chapter__body"><p>對於覺得「將來也許會換 App」的人來說，重要的是匯出規格。我們整理了官方說明中寫明的內容。</p>
+<div aria-label="可左右捲動的表格" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>匯出的內容</th><th>官方說明的內容</th></tr></thead><tbody>
+<tr><th>內文</th><td data-label="官方說明的內容">每 1 份文件對應 1 個 <code>.md</code> 檔案</td></tr>
+<tr><th>圖片與附件</th><td data-label="官方說明的內容">放在文件旁邊產生的 <code>.assets</code> 資料夾中</td></tr>
+<tr><th>資料夾階層</th><td data-label="官方說明的內容">匯出整個資料夾時，子資料夾也會保留</td></tr>
+<tr><th>集合（表格形式的資料）</th><td data-label="官方說明的內容">在 Mac、iPhone 與 iPad 上，可以依項目分別匯出為 <code>.md</code>，屬性會寫入檔案開頭的 YAML</td></tr>
+<tr><th>文件之間的連結</th><td data-label="官方說明的內容">部分連結會採用 Craft 特有的寫法，在 Obsidian 中可能無法直接連通</td></tr>
+</tbody></table></div>
+<p>有四點需要留意。</p>
+<ul>
+<li><strong>能夠批次匯出的裝置有限。</strong>一次匯出多份文件或資料夾，僅支援 Mac、iPad，以及執行 iOS 26 以上版本的 iPhone。網頁版與 Windows 版無法匯出整個資料夾。</li>
+<li><strong>「複製」和「匯出」是兩回事。</strong>如果用複製的方式取出 Markdown，其中的圖片與檔案連結只有在登入 Craft 期間才有效。要留在自己手邊，請選擇匯出。</li>
+<li><strong>集合要依項目匯出。</strong>如果直接匯出包含集合的文件，屬性不會寫在檔案開頭，而是寫在各項目的標題下方。Obsidian 只把檔案開頭的 YAML 讀取為屬性，因此依項目分成個別檔案會比較好用。</li>
+<li><strong>有些環境在離線時無法匯出。</strong>在網頁版、Windows 與 Android 上，匯出需要網路連線。</li>
+</ul>
+<p>屬性以 YAML 形式匯出，這一點與 Obsidian 很合拍。另外，值為空白的屬性會被省略，圖片等媒體類屬性也不包含在內。</p>
+<p>出處：<a href="https://support.craft.do/en/import-and-export/export/document" rel="noopener" target="_blank">文件的匯出</a>、<a href="https://support.craft.do/en/import-and-export/export/folder" rel="noopener" target="_blank">資料夾的匯出</a>、<a href="https://obsidian.md/help/properties" rel="noopener" target="_blank">Obsidian 的屬性</a></p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="links"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="05" id="reading-05">轉移時容易卡關的是文件之間的連結</h2></div><div class="ce-chapter__body"><p><a href="https://obsidian.md/help/import/craft" rel="noopener" target="_blank">Obsidian 的官方說明</a>把從 Craft 轉移分成兩個步驟：「在電腦版 Craft App 中匯出為 Markdown，再把這些檔案匯入 Obsidian」。同時也提醒，Craft 的部分連結採用非標準寫法，可能無法順利轉換。</p>
+<p>指向 Craft 文件的連結採用 <code>craftdocs://open?…</code> 這樣的形式。這是用來開啟 Craft App 的位址，與指向 Obsidian 筆記的 <code>[[筆記名稱]]</code> 是不同的東西。保險起見，不妨先假設連結用得越多，轉移後需要手動修正的地方就越多。</p>
+<p>用來修正這類連結的社群外掛與轉換腳本也有人公開，但本文並未試用。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="small-test"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="06" id="reading-06">全部轉移之前，先用 3 份文件確認</h2></div><div class="ce-chapter__body"><p>匯出規格可能會隨日後的更新而改變。不要一口氣全部轉移，先用少量文件確認才穩當。</p>
+<ol class="steps-list">
+<li><strong>選 3 份性質不同的文件。</strong><br/>分別是含圖片的文件、含有連到其他文件之連結的文件，以及集合，共 3 種。</li>
+<li><strong>以 Markdown 格式匯出。</strong><br/>在 Mac 版 Craft 中開啟文件，點按右上角的共享按鈕，選擇「Export As」。集合則從集合的選單中依項目匯出為 Markdown。</li>
+<li><strong>放進測試用的儲存庫。</strong><br/>不要放進平常使用的儲存庫，而是新建一個空的儲存庫，連同 <code>.assets</code> 資料夾一起放進去。</li>
+<li><strong>檢查 4 個地方。</strong><br/>確認圖片能否顯示、連結能否跳轉、屬性能否讀取，以及標題和表格有沒有跑版。</li>
+<li><strong>不要刪除原本的文件。</strong><br/>在確認沒有問題之前，Craft 中的內容維持原樣。</li>
+</ol>
+<p>如果這 3 份都沒有問題，再擴大到以資料夾為單位轉移。如果只是連結失效，可以看看數量是否在能手動修好的範圍內，再做判斷。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="from-obsidian"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="07" id="reading-07">反過來，從 Obsidian 轉移到 Craft 時</h2></div><div class="ce-chapter__body"><p>Craft 有專門用來匯入 Obsidian 儲存庫資料夾的畫面。根據官方說明，筆記、圖片等附件、資料夾階層以及筆記之間的連結都會保留。放在儲存庫以外的附件不包含在內（<a href="https://support.craft.do/en/import-and-export/import/obsidian" rel="noopener" target="_blank">從 Obsidian 匯入</a>）。</p>
+<p>另一方面，在內文中嵌入其他筆記的部分會被替換成連結。Craft 也在<a href="https://www.craft.do/zh-TW/compare/obsidian" rel="noopener" target="_blank">比較頁面</a>中說明，靠外掛運作的一覽表等內容，匯入後可能需要調整。這個方向也請先少量試過再決定。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="offline"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="08" id="reading-08">能否離線使用</h2></div><div class="ce-chapter__body"><p>Obsidian 開啟的是裝置上的檔案，因此讀寫筆記不需要網路連線。</p>
+<p>Craft 則因裝置而異。在 Mac、iPhone 與 iPad 上，可以開啟並編輯所有文件，也可以搜尋；不過，從未顯示過的圖片與檔案並不在裝置上。在網頁版、Windows 與 Android 上，只能讀寫事先開啟過的文件，無法搜尋，也無法建立新文件（<a href="https://support.craft.do/en/introduction/offline" rel="noopener" target="_blank">Craft 的離線使用說明</a>）。</p>
+<p>如果經常在火車或飛機上使用，先確認自己的裝置屬於哪一種會比較安心。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="pricing"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="09" id="reading-09">價格：可免費試用的量不同</h2></div><div class="ce-chapter__body"><p><strong>Obsidian</strong> 本身免費，用於工作也沒有必須支付的費用。官方同步服務 Obsidian Sync 採年繳時，每 1 位使用者每月 4 美元起。詳情整理在 <a href="/zh-Hant/obsidian/pricing/">Obsidian 價格指南</a>中。</p>
+<p><strong>Craft</strong> 的免費方案上限為合計 1,500 個區塊。區塊是指段落、圖片等一個個獨立的單位。變更紀錄保留 7 天，免費方案也可以匯出為 Markdown、PDF 與 Word。把圖片與文件儲存為一體的 TextBundle 格式以及列印，是付費方案的功能。</p>
+<p>付費的 Plus 在 App Store 上顯示的價格為每月 1,580 日圓、每年 14,800 日圓（2026年12月23日於<a href="https://apps.apple.com/jp/app/id1487937127" rel="noopener" target="_blank">日本 App Store</a> 確認）。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="capture"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="10" id="reading-10">不論選哪個，外出時的記錄入口都要另外考慮</h2></div><div class="ce-chapter__body"><p>Obsidian 和 Craft 都是用來整理筆記、逐步累積的工具。想記下走路時冒出的一句話時，開啟 App 再選擇存放位置，有時會讓人覺得麻煩。</p>
+<p>SimpleMemo 是一款從 iPhone 把簡短筆記傳送到 Obsidian 每日筆記或電子郵件的 App。<strong>它沒有直接傳送到 Craft 的功能。</strong>如果選擇 Obsidian 作為存放處，可以把它當成記錄入口搭配使用。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="11" id="reading-11">常見問題</h2></div><div class="ce-chapter__body"><details class="faq-item"><summary class="faq-summary">Obsidian和Craft應該選哪個？</summary><div class="faq-answer">如果想自己管理 Markdown 檔案，可以選 Obsidian；如果想製作版面精美的文件，並與他人共同編輯或公開發布，可以考慮 Craft。</div></details>
+<details class="faq-item"><summary class="faq-summary">Craft 的文件是以 Markdown 檔案的形式儲存的嗎？</summary><div class="faq-answer">通常儲存在 Craft 的雲端，Markdown 是匯出格式之一。無法把 Obsidian 的儲存庫直接與 Craft 共用，再用兩個 App 編輯同一個檔案。</div></details>
+<details class="faq-item"><summary class="faq-summary">可以從 Craft 轉移到 Obsidian 嗎？</summary><div class="faq-answer">可以。從 Craft 匯出為 Markdown，再匯入 Obsidian。不過，文件之間的連結可能無法直接連通。</div></details>
+<details class="faq-item"><summary class="faq-summary">Craft 可以免費使用嗎？</summary><div class="faq-answer">可以。免費方案的上限為合計 1,500 個區塊、容量 1 GB（2026年12月23日依官方價格表確認）。</div></details></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="verification"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="12" id="reading-12">確認的範圍</h2></div><div class="ce-chapter__body"><div class="tip-box"><p><strong>依官方資料確認的內容：</strong>2026年12月23日，我們透過 Craft 與 Obsidian 的官方說明、價格表以及 App Store 上顯示的資訊，確認了兩款 App 在儲存位置、價格與免費範圍、離線使用、匯出與匯入方面的說明。確認時，Craft 的 App Store 版本為 3.7.4。</p><p><strong>沒有確認的內容：</strong>我們沒有登入 Craft 進行文件製作、匯出、同步或共同編輯，也沒有試過匯入 Obsidian、修正連結的外掛的運作情況，以及在 Android 與 Windows 上的操作感受。匯出的結果可能因文件內容與 App 版本而異。</p></div>
+<p>不是與比較物件合作的報道。 本網站由YURIKA, K.K.運營，還刊登了獨立應用程式“SimpleMemo”的資訊。</p></div></section>
+<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/zh-Hant/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">接下來閱讀</span><strong>Obsidian作為備忘錄的傳送地址的方法</strong><span style="display:block;margin-top:.5rem">決定好保管地點後，準備走路時的入口。 </span></a></aside>
+<nav aria-label="相關頁面" class="internal-links"><a href="/zh-Hant/obsidian/compare/">Obsidian比較中心</a><a href="/zh-Hant/obsidian/compare/capacities/">與Capacities的比較</a><a href="/zh-Hant/obsidian/compare/logseq/">與Logseq的比較</a><a href="/zh-Hant/obsidian/import/">從其他 App 轉移到 Obsidian</a></nav>
+</div></main>
+<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="zh-Hant" dir="ltr"><a class="site-brand" href="/zh-Hant/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>Obsidian 整合</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">記下一點想法，邁出下一步。</p><p class="site-footer-description">從 iPhone 將筆記傳送至 Obsidian 和電子郵件。</p></div></div><!-- /site-chrome:intro --><div class="container"><nav class="footer__nav" aria-label="頁尾導覽"><div class="footer__col"><p class="footer__col-title">產品</p><a href="/zh-Hant/download/" class="footer__link">下載</a><a href="/zh-Hant/" class="footer__link">首頁</a><a href="/zh-Hant/obsidian/" class="footer__link">Obsidian 整合</a></div><div class="footer__col"><p class="footer__col-title">比較與遷移</p><a href="/zh-Hant/vs/" class="footer__link">比較</a><a href="/zh-Hant/obsidian/compare/" class="footer__link">Obsidian比較</a></div><div class="footer__col"><p class="footer__col-title">支援</p><a href="/zh-Hant/about/" class="footer__link">關於開發者</a><a href="/zh-Hant/faq" class="footer__link">常見問題</a><a href="/zh-Hant/privacy" class="footer__link">隱私</a></div></nav><p class="footer__copyright">© 2026 Simple Memo - for Obsidian / 營運：YURIKA, K.K.</p></div></footer>
+<script type="text/plain" data-ga4="lang-ja-2"></script>
+<script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
+</body>
+</html>

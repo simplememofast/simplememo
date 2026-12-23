@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, follow">
+  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/compare/craft/">
+  <title>Obsidian vs Craft: storage, free plan limits, and Markdown export compared</title>
+  <meta name="description" content="Obsidian and Craft compared on note storage, what you get for free, offline use, and collaborative editing. Based on both companies&#x27; official documentation, we also cover what happens to images and links when you export from Craft as Markdown, and how to test with a small amount before moving to Obsidian.">
+  <meta name="theme-color" content="#070b14">
+  <meta property="og:title" content="Obsidian vs Craft: polished documents or files you keep?">
+  <meta property="og:description" content="Obsidian and Craft compared on note storage, what you get for free, offline use, and collaborative editing. Based on both companies&#x27; official documentation, we also cover what happens to images and links when you export from Craft as Markdown, and how to test with a small amount before moving to Obsidian.">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-23T00:00:00+09:00">
+  <meta property="og:url" content="https://simplememofast.com/en/obsidian/compare/craft/">
+  <meta property="og:image" content="https://simplememofast.com/assets/img/og/obsidian-craft.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="Simple Memo - for Obsidian">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@simplememofast">
+  <meta name="twitter:title" content="Obsidian vs Craft: polished documents or files you keep?">
+  <meta name="twitter:description" content="Obsidian and Craft compared on note storage, what you get for free, offline use, and collaborative editing. Based on both companies&#x27; official documentation, we also cover what happens to images and links when you export from Craft as Markdown, and how to test with a small amount before moving to Obsidian.">
+  <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-craft.png">
+  <!-- i18n: managed by scripts/normalize_i18n_head.py -->
+  <link rel="canonical" href="https://simplememofast.com/en/obsidian/compare/craft/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon/site.webmanifest">
+  <link rel="stylesheet" href="/assets/css/style.min.css?v=aa4747a0f6">
+  <style>
+    .global-nav{position:sticky;top:0;z-index:1000;background:rgba(10,12,18,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(100,160,220,.1)}
+    .global-nav__inner{max-width:1200px;margin:auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px}
+    .global-nav__logo{display:flex;align-items:center;min-height:48px;gap:.5rem;text-decoration:none;color:#fff;font-weight:700}
+    .global-nav__logo img{border-radius:8px}.global-nav__links{display:flex;gap:.25rem;list-style:none;margin:0;padding:0}.global-nav__links a{color:rgba(255,255,255,.7);text-decoration:none;padding:.7rem;min-height:48px;display:inline-flex;align-items:center}.global-nav__cta{background:linear-gradient(135deg,#007aff,#5856d6);color:#fff!important;text-decoration:none;font-weight:700;padding:.55rem 1rem;border-radius:20px}.global-nav__hamburger{display:none}
+    .lp-hero{text-align:center;padding:4rem 0 3rem}.lp-hero__label{display:inline-block;font-size:.875rem;font-weight:700;color:var(--accent-bright);background:rgba(100,180,255,.08);border:1px solid rgba(100,180,255,.15);border-radius:20px;padding:.35rem 1rem;margin-bottom:1.5rem}.lp-hero__title{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.35;margin-bottom:1rem}.lp-hero__sub{font-size:1.02rem;color:var(--text-secondary);line-height:1.9;max-width:42rem;margin:0 auto 2rem}
+    .lp-section{padding:3rem 0}.lp-section__title{font-size:1.4rem;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}.lp-section__lead{color:var(--text-secondary);line-height:1.9;max-width:46rem}.tip-box{background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin:1rem 0;line-height:1.9}
+    .rt-table{width:100%;border-collapse:collapse;margin:1.25rem 0 2rem;font-size:.925rem}.rt-table th,.rt-table td{padding:.8rem .9rem;border:1px solid var(--border);text-align:left;line-height:1.75;vertical-align:top}.rt-table th{background:rgba(100,180,255,.06)}.rt-table tbody th{width:25%}
+    .steps-list{list-style:none;counter-reset:step;padding:0}.steps-list li{counter-increment:step;position:relative;padding:1.1rem 1.1rem 1.1rem 3.5rem;margin:.75rem 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);line-height:1.85}.steps-list li:before{content:counter(step);position:absolute;left:1rem;top:1.15rem;width:1.8rem;height:1.8rem;border-radius:50%;background:rgba(34,211,238,.12);color:#4fdcf0;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .shot{margin:1.5rem 0 2rem}.shot img{width:100%;height:auto;border:1px solid var(--border);border-radius:var(--radius-sm);display:block}.shot figcaption{font-size:.85rem;color:var(--text-muted);line-height:1.7;margin-top:.6rem}.faq-item{border-bottom:1px solid var(--border)}.faq-summary{padding:1rem 0;font-weight:700;cursor:pointer}.faq-answer{padding:0 0 1rem;color:var(--text-secondary);line-height:1.9}.internal-links{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.5rem 0}.internal-links a{color:var(--accent-bright);text-decoration:none;padding:.55rem .9rem;border:1px solid rgba(100,180,255,.22);border-radius:8px;min-height:48px;display:inline-flex;align-items:center}
+    @media(max-width:700px){.lp-hero__sub{text-align:left}.global-nav__links,.global-nav__cta{display:none}.rt-table,.rt-table tbody,.rt-table tr,.rt-table td,.rt-table tbody th{display:block;width:auto}.rt-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.rt-table tr{border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:.75rem;padding:.25rem 0}.rt-table tbody th,.rt-table td{border:0;padding:.5rem 1rem}.rt-table td:before{content:attr(data-label);display:block;font-size:.7rem;font-weight:700;color:var(--text-muted)}}
+  </style>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": "https://simplememofast.com/en/obsidian/compare/craft/#article",
+  "inLanguage": "en",
+  "headline": "Obsidian vs Craft: polished documents or files you keep?",
+  "description": "Obsidian and Craft compared on note storage, what you get for free, offline use, and collaborative editing. Based on both companies' official documentation, we also cover what happens to images and links when you export from Craft as Markdown, and how to test with a small amount before moving to Obsidian.",
+  "url": "https://simplememofast.com/en/obsidian/compare/craft/",
+  "datePublished": "2026-12-23",
+  "dateModified": "2026-12-23",
+  "author": {
+    "@type": "Person",
+    "name": "SimpleMemo Developer",
+    "url": "https://simplememofast.com/about/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "SimpleMemo",
+    "url": "https://simplememofast.com/"
+  },
+  "image": "https://simplememofast.com/assets/img/og/obsidian-craft.png"
+}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://simplememofast.com/en/"},{"@type":"ListItem","position":2,"name":"What should you compare Obsidian against?","item":"https://simplememofast.com/en/obsidian/compare/"},{"@type":"ListItem","position":3,"name":"Obsidian vs Craft Polished documents or files you keep?","item":"https://simplememofast.com/en/obsidian/compare/craft/"}]}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Which should I choose, Obsidian or Craft?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "If you want to manage Markdown files yourself, choose Obsidian. If you want to create polished documents and edit them with others or publish them, consider Craft."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are Craft documents stored as Markdown files?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They are normally stored in Craft's cloud, and Markdown is one of the export formats. You cannot share an Obsidian vault directly with Craft and edit the same files in both."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I migrate from Craft to Obsidian?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Export from Craft as Markdown, then import the files into Obsidian. However, links between documents may not work as they are."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I use Craft for free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. The free plan covers up to 1,500 blocks in total and 1 GB of storage (checked on the official pricing page on 2026-12-23)."
+      }
+    }
+  ],
+  "inLanguage": "en",
+  "@id": "https://simplememofast.com/en/obsidian/compare/craft/#faq"
+}</script>
+<link rel="stylesheet" href="/assets/css/capture-editorial.css?v=c5d88c68f2">
+<link rel="stylesheet" href="/assets/css/capture-content.css?v=308eef75be">
+<link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b">
+<link rel="stylesheet" href="/assets/css/capture-eighth.css?v=45b683540d">
+<link rel="stylesheet" href="/assets/css/capture-ninth.css?v=6013ab9c18">
+  <!-- locale-seed: declare EN once so dual-DOM pages resolve to English (scripts/inject_locale_seed.py) -->
+  <script>try{var k='simple-memo-lang';if(!localStorage.getItem(k))localStorage.setItem(k,'en')}catch(e){}</script>
+<!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
+<link rel="stylesheet" href="/assets/css/site-chrome.css?v=1b96511de3">
+<script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
+</head>
+<body class="site-designed capture-editorial capture-full site-reading capture-eighth capture-ninth" data-design-family="reading">
+<nav aria-label="Global navigation" class="global-nav" data-site-header=""><div class="global-nav__inner"><a class="global-nav__logo site-brand" href="/en/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>for Obsidian</small><strong>Simple Memo</strong></span></a><!-- site-chrome:quick --><div class="site-quick-links"><a href="/en/guides/">Guides</a><a href="/en/use-cases/">Use cases</a><a href="/en/vs/">Compare</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks"><li><a href="/en/guides/">Guides</a></li><li><a href="/en/use-cases/">Use cases</a></li><li><a href="/en/vs/">Compare</a></li><li><a href="/en/blog/">Blog</a></li><li><a href="/en/about/">About the developer</a></li><li class="nav-cta-mobile"><a data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">Download</a></li></ul><a class="global-nav__cta" data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">Download</a><details class="site-languages"><summary aria-label="English · Choose a language"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>EN</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="en" dir="ltr"><p class="site-language-title">Choose a language</p><div class="site-language-grid"><a href="/obsidian/compare/craft/" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="en" aria-current="page"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/zh/obsidian/compare/craft/" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh-Hant/obsidian/compare/craft/" hreflang="zh-Hant" data-site-locale="zh-Hant"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ko/obsidian/compare/craft/" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/obsidian/compare/craft/" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/obsidian/compare/craft/" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/obsidian/compare/craft/" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/obsidian/compare/craft/" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/obsidian/compare/craft/" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details><button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="Explore"><span>Explore</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button></div></nav>
+<main class="page-content"><div class="container" style="max-width:880px">
+<header class="lp-hero sd-hero ce8-hero-media"><div class="sd-hero-copy"><div class="lp-hero__label">Obsidian × Craft</div><h1 class="lp-hero__title">Obsidian vs Craft<br/>Polished documents or files you keep?</h1>
+<p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">This page was machine-translated from Japanese. <a href="/obsidian/compare/craft/" hreflang="ja">Read the Japanese original</a></p>
+<p class="lp-hero__sub">Both apps let you link notes and build on them over time, but they keep those notes in different places. Obsidian opens Markdown files on your own device, while Craft opens documents stored in Craft's cloud. We checked where notes are stored, what is free, and how export works against both companies' official documentation.</p><p class="article-meta">Author: <a href="/en/about/">SimpleMemo Developer</a> · Published and checked: <time datetime="2026-12-23">December 23, 2026</time></p></div><div aria-hidden="true" class="ce8-preview"><div class="ce8-preview-bar"><i></i><i></i><i></i></div><picture><img alt="" decoding="async" fetchpriority="high" height="649" loading="eager" src="/assets/img/obsidian/craft-places.png" width="1200"/></picture></div><nav aria-label="On this page" class="sd-hero-index"><p>On this page</p><a href="#reading-01"><span aria-hidden="true">01</span><span>The short answer: Obsidian or Craft?</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>Comparison table: both have links, but notes live in different places</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>Storage: Craft can also use a folder of your own</span><span aria-hidden="true">↗</span></a></nav></header>
+<aside class="tip-box"><p>This page compares <strong>Obsidian and Craft for storing and organizing notes</strong>. To compare how you enter short notes, see <a href="/en/vs/craft/">when to use Craft and when to use SimpleMemo</a>.</p></aside>
+<section class="lp-section ce-chapter sd-chapter" id="answer" style="padding-top:1rem"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="01" id="reading-01">The short answer: Obsidian or Craft?</h2></div><div class="ce-chapter__body"><p class="lp-section__lead"><strong>If you want to keep your notes as ordinary files on your own device and open them in other apps too, choose Obsidian. If you want to create polished documents, then edit them with other people or show them on the web as they are, consider Craft.</strong></p>
+<p>If you are unsure, ask who will ultimately read the note. Obsidian suits notes you will reread yourself for years, and Craft suits documents you hand to other people. This is a rule of thumb based on the specifications in the official documentation, not the result of a user survey.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="comparison"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="02" id="reading-02">Comparison table: both have links, but notes live in different places</h2></div><div class="ce-chapter__body"><div aria-label="Scrollable table" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>Axis of judgment</th><th>Obsidian</th><th>Craft</th></tr></thead><tbody>
+<tr><th>Default storage location</th><td data-label="Obsidian">A folder on your own device (the vault)</td><td data-label="Craft">Craft's cloud (servers on AWS)</td></tr>
+<tr><th>Note format</th><td data-label="Obsidian">Markdown text files</td><td data-label="Craft">Craft documents; Markdown is one of the export formats</td></tr>
+<tr><th>Editing in other apps</th><td data-label="Obsidian">Other apps can open the same files directly</td><td data-label="Craft">Open after exporting</td></tr>
+<tr><th>Free plan</th><td data-label="Obsidian">The app itself is free, including for work</td><td data-label="Craft">Up to 1,500 blocks in total, 1 GB of storage, and 25 MB for any 1 file</td></tr>
+<tr><th>Sync between devices</th><td data-label="Obsidian">Your choice of method: Obsidian Sync (paid), iCloud, or another service</td><td data-label="Craft">Syncs once you log in to your account</td></tr>
+<tr><th>Simultaneous editing of the same document</th><td data-label="Obsidian">Not supported</td><td data-label="Craft">Supported</td></tr>
+<tr><th>Publishing as a web page</th><td data-label="Obsidian">Requires the paid Obsidian Publish</td><td data-label="Craft">Available even on the free plan</td></tr>
+<tr><th>Platforms</th><td data-label="Obsidian">Windows, Mac, Linux, iPhone, iPad, Android</td><td data-label="Craft">Mac, iPhone, iPad, Windows, Android, Web</td></tr>
+</tbody></table></div>
+<p>We confirmed where Craft stores data in <a href="https://support.craft.do/en/account-and-subscription/data-and-security/data-storage" rel="noopener" target="_blank">Craft's data storage documentation</a>, and where Obsidian does in <a href="https://obsidian.md/help/data-storage" rel="noopener" target="_blank">Obsidian's data storage documentation</a>. What is free comes from <a href="https://www.craft.do/pricing" rel="noopener" target="_blank">Craft's pricing page</a> and <a href="https://obsidian.md/pricing" rel="noopener" target="_blank">Obsidian's pricing page</a>. Collaborative editing and web publishing are based on <a href="https://www.craft.do/compare/obsidian" rel="noopener" target="_blank">Craft's own comparison page</a> and <a href="https://obsidian.md/help/Obsidian%2BSync/Collaborate%2Bon%2Ba%2Bshared%2Bvault" rel="noopener" target="_blank">Obsidian's documentation on sharing</a>.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="storage"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="03" id="reading-03">Storage: Craft can also use a folder of your own</h2></div><div class="ce-chapter__body"><p>Craft documents are normally stored in Craft's cloud. On Mac, iPhone, and iPad, a feature called "External Locations" also lets you keep them in a folder you choose. On iPhone and iPad, the only choice is iCloud Drive.</p>
+<p>However, sharing and collaborative editing do not work with documents stored this way, and when you switch devices you have to add the folder again yourself. The official documentation does not recommend it either, warning that using it on several devices can lead to data conflicts or data loss (<a href="https://support.craft.do/hc/en-us/articles/6696361366813-External-Locations" rel="noopener" target="_blank">about External Locations</a>).</p>
+<p><strong>If keeping files on your own device is your main goal, Obsidian is the more natural fit, because it was built that way from the start.</strong></p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="export"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="04" id="reading-04">What survives a Markdown export from Craft</h2></div><div class="ce-chapter__body"><p>If you think you might switch apps someday, how export works is what matters. Here is what the official help says.</p>
+<div aria-label="Scrollable table" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>What you export</th><th>What the official help says</th></tr></thead><tbody>
+<tr><th>Body text</th><td data-label="What the official help says">1 document becomes 1 <code>.md</code> file</td></tr>
+<tr><th>Images and attachments</th><td data-label="What the official help says">Saved in a <code>.assets</code> folder created next to the document</td></tr>
+<tr><th>Folder structure</th><td data-label="What the official help says">Exporting a whole folder also preserves its subfolders</td></tr>
+<tr><th>Collections (data in table form)</th><td data-label="What the official help says">On Mac, iPhone, and iPad, each item can become its own <code>.md</code> file, with its properties in YAML at the top</td></tr>
+<tr><th>Links between documents</th><td data-label="What the official help says">Some use Craft's own syntax and may not work as they are in Obsidian</td></tr>
+</tbody></table></div>
+<p>There are four points to watch.</p>
+<ul>
+<li><strong>Only some devices can export in bulk.</strong> Exporting multiple documents or folders at once works on Mac, iPad, and iPhone with iOS 26 or later. You cannot export whole folders on the web or Windows.</li>
+<li><strong>"Copy" and "export" are different things.</strong> If you get your Markdown out by copying it, links to images and files work only while you are logged in to Craft. To keep your own copy, choose export.</li>
+<li><strong>Export collections item by item.</strong> If you export a document that contains a collection as it is, the properties go under each item's heading, not at the top of the file. Obsidian reads properties from YAML at the top of a file, so splitting the collection into one file per item makes it easier to work with.</li>
+<li><strong>Some platforms cannot export offline.</strong> On the web, Windows, and Android, exporting requires an internet connection.</li>
+</ul>
+<p>Getting properties out as YAML is a good match for Obsidian. Note that properties with empty values are omitted, and media properties such as images are not included.</p>
+<p>Sources: <a href="https://support.craft.do/en/import-and-export/export/document" rel="noopener" target="_blank">Exporting documents</a>, <a href="https://support.craft.do/en/import-and-export/export/folder" rel="noopener" target="_blank">Exporting folders</a>, <a href="https://obsidian.md/help/properties" rel="noopener" target="_blank">Obsidian properties</a></p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="links"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="05" id="reading-05">Links between documents are the likeliest snag when you migrate</h2></div><div class="ce-chapter__body"><p><a href="https://obsidian.md/help/import/craft" rel="noopener" target="_blank">Obsidian's official help</a> describes moving from Craft in two steps: export to Markdown from the Craft desktop app, then import those files into Obsidian. It also warns that Craft uses non-standard syntax for some links, so they may not convert cleanly.</p>
+<p>Links to Craft documents take the form <code>craftdocs://open?…</code>. This is an address that opens the Craft app, and it is not the same thing as <code>[[Note name]]</code>, which points to a note in Obsidian. It is safest to assume that the more links you have, the more you will need to fix after the move.</p>
+<p>Community plugins and conversion scripts for fixing these links are available, but we did not test them for this article.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="small-test"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="06" id="reading-06">Test with 3 documents before moving everything</h2></div><div class="ce-chapter__body"><p>How export works may change in future updates. Rather than moving everything at once, it is safer to check with a small amount first.</p>
+<ol class="steps-list">
+<li><strong>Choose 3 different kinds of documents.</strong><br/>Use these 3: a document with images, a document with links to other documents, and a collection.</li>
+<li><strong>Export as Markdown.</strong><br/>Open the document in Craft on a Mac, then choose "Export As" from the share button at the top right. For a collection, use the collection's menu to export each item as Markdown.</li>
+<li><strong>Put the files in a test vault.</strong><br/>Do not add them to your everyday vault. Place them, together with the <code>.assets</code> folder, in a newly created empty vault.</li>
+<li><strong>Check 4 things.</strong><br/>Make sure that images appear, links take you to the right place, properties can be read, and headings and tables are intact.</li>
+<li><strong>Do not delete the originals.</strong><br/>Leave everything in Craft as it is until you know there are no problems.</li>
+</ol>
+<p>If all 3 come through without problems, move on to whole folders. If only the links break, you can decide based on whether there are few enough to fix by hand.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="from-obsidian"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="07" id="reading-07">Going the other way, from Obsidian to Craft</h2></div><div class="ce-chapter__body"><p>Craft has a dedicated screen for importing an Obsidian vault folder. According to the official documentation, notes, attachments such as images, the folder structure, and links between notes carry over. Attachments stored outside the vault are not included (<a href="https://support.craft.do/en/import-and-export/import/obsidian" rel="noopener" target="_blank">importing from Obsidian</a>).</p>
+<p>On the other hand, places where you embedded another note in the text are replaced with links. Craft also explains on its <a href="https://www.craft.do/compare/obsidian" rel="noopener" target="_blank">comparison page</a> that things like lists and tables powered by plugins may need adjusting after import. Here too, try a small amount before you decide.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="offline"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="08" id="reading-08">Do they work offline?</h2></div><div class="ce-chapter__body"><p>Obsidian opens files on your device, so you do not need an internet connection to read or write notes.</p>
+<p>With Craft, it depends on the device. On Mac, iPhone, and iPad, you can open and edit all your documents and search them too, but images and files you have not viewed yet are not on the device. On the web, Windows, and Android, you can read and edit only documents you have opened beforehand, and you cannot search or create new documents (<a href="https://support.craft.do/en/introduction/offline" rel="noopener" target="_blank">Craft's documentation on offline use</a>).</p>
+<p>If you often work on trains or planes, check beforehand which group your device falls into.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="pricing"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="09" id="reading-09">Pricing: how much you can try for free differs</h2></div><div class="ce-chapter__body"><p><strong>Obsidian</strong> itself is free, and there is no mandatory fee for work use either. The official sync service, Obsidian Sync, starts at $4 per month for 1 user, billed annually. See our <a href="/en/obsidian/pricing/">Obsidian pricing guide</a> for details.</p>
+<p><strong>Craft</strong>'s free plan allows up to 1,500 blocks in total. A block is a single unit of content, such as a paragraph or an image. Version history covers 7 days, and exporting to Markdown, PDF, and Word is available for free too. The TextBundle format, which saves images together with the document, and printing are paid-plan features.</p>
+<p>The paid Plus plan is listed on the App Store at ¥1,580 per month or ¥14,800 per year (checked on the <a href="https://apps.apple.com/jp/app/id1487937127" rel="noopener" target="_blank">Japanese App Store</a> on 2026-12-23).</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="capture"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="10" id="reading-10">No matter which one you choose, think about the moving entrance separately</h2></div><div class="ce-chapter__body"><p>Obsidian and Craft are both tools for organizing notes and developing them over time. When you want to jot down a quick thought while walking, opening the app and choosing where to put it can feel like a chore.</p>
+<p>SimpleMemo sends short notes from your iPhone to your Obsidian daily note or to email. <strong>It cannot send directly to Craft.</strong> If Obsidian is where you keep your notes, you can add this app as the way in.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="11" id="reading-11">Frequently Asked Questions</h2></div><div class="ce-chapter__body"><details class="faq-item"><summary class="faq-summary">Which should I choose, Obsidian or Craft?</summary><div class="faq-answer">If you want to manage Markdown files yourself, choose Obsidian. If you want to create polished documents and edit them with others or publish them, consider Craft.</div></details>
+<details class="faq-item"><summary class="faq-summary">Are Craft documents stored as Markdown files?</summary><div class="faq-answer">They are normally stored in Craft's cloud, and Markdown is one of the export formats. You cannot share an Obsidian vault directly with Craft and edit the same files in both.</div></details>
+<details class="faq-item"><summary class="faq-summary">Can I migrate from Craft to Obsidian?</summary><div class="faq-answer">Yes. Export from Craft as Markdown, then import the files into Obsidian. However, links between documents may not work as they are.</div></details>
+<details class="faq-item"><summary class="faq-summary">Can I use Craft for free?</summary><div class="faq-answer">Yes. The free plan covers up to 1,500 blocks in total and 1 GB of storage (checked on the official pricing page on 2026-12-23).</div></details></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="verification"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="12" id="reading-12">Verified scope</h2></div><div class="ce-chapter__body"><div class="tip-box"><p><strong>What we confirmed in official sources:</strong> On 2026-12-23, we checked both apps' storage locations, pricing and free plan limits, offline use, and export and import against the official help and pricing pages of Craft and Obsidian and the App Store listing. The App Store version of Craft at that time was 3.7.4.</p><p><strong>What we did not check:</strong> We did not log in to Craft to create, export, sync, or collaboratively edit documents. Nor did we test importing into Obsidian, how the link-fixing plugins behave, or what the apps are like to use on Android and Windows. Export results may vary with the contents of the document and the app version.</p></div>
+<p>This is not an article in partnership with the comparison target. This site is operated by YURIKA, K.K., and information about the independent app "SimpleMemo" is also posted.</p></div></section>
+<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/en/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">Read next</span><strong>How to send Obsidian to the memo</strong><span style="display:block;margin-top:.5rem"> Once you have decided on where to store it, prepare the entrance when you are walking. </span></a></aside>
+<nav aria-label="Related pages" class="internal-links"><a href="/en/obsidian/compare/">Obsidian Comparison Hub</a><a href="/en/obsidian/compare/capacities/">Comparison with Capacities</a><a href="/en/obsidian/compare/logseq/">Comparison with Logseq</a><a href="/en/obsidian/import/">Moving to Obsidian from other apps</a></nav>
+</div></main>
+<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="en" dir="ltr"><a class="site-brand" href="/en/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>for Obsidian</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">A small note. A next step.</p><p class="site-footer-description">Send notes from your iPhone to Obsidian and email.</p></div></div><!-- /site-chrome:intro --><div class="container"><nav class="footer__nav" aria-label="Footer navigation"><div class="footer__col"><p class="footer__col-title">Product</p><a href="/en/download/" class="footer__link">Download</a><a href="/en/" class="footer__link">Home</a><a href="/en/obsidian/" class="footer__link">Obsidian integration</a></div><div class="footer__col"><p class="footer__col-title">Compare and switch</p><a href="/en/vs/" class="footer__link">Compare</a><a href="/en/obsidian/compare/" class="footer__link">Obsidian comparison</a></div><div class="footer__col"><p class="footer__col-title">Support</p><a href="/en/about/" class="footer__link">About the developer</a><a href="/en/faq" class="footer__link">FAQ</a><a href="/en/privacy" class="footer__link">Privacy</a></div></nav><p class="footer__copyright">© 2026 Simple Memo - for Obsidian / YURIKA, K.K.</p></div></footer>
+<script type="text/plain" data-ga4="lang-ja-2"></script>
+<script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
+</body>
+</html>
