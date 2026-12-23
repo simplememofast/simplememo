@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, follow">
+  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/cli/">
+  <title>Obsidian CLI nasıl kullanılır: kurulum, sık kullanılan komutlar ve hataları önleme</title>
+  <meta name="description" content="Obsidian CLI, Obsidian uygulamasını terminalden yönetmeye yarayan resmî bir özelliktir. Ayarın yeri, günlük not ve arama gibi sık kullanılan komutlar ve yanlış kasayı değiştirmeme yolları, 1.16.2 sürümünde denenerek anlatılıyor.">
+  <meta name="theme-color" content="#070b14">
+  <meta property="og:title" content="Obsidian CLI nasıl kullanılır | Kurulum ve hataları önleme">
+  <meta property="og:description" content="Obsidian CLI, Obsidian uygulamasını terminalden yönetmeye yarayan resmî bir özelliktir. Ayarın yeri, günlük not ve arama gibi sık kullanılan komutlar ve yanlış kasayı değiştirmeme yolları, 1.16.2 sürümünde denenerek anlatılıyor.">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-23T00:00:00+09:00">
+  <meta property="og:url" content="https://simplememofast.com/tr/obsidian/cli/">
+  <meta property="og:image" content="https://simplememofast.com/assets/img/og/obsidian-cli.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="Simple Memo - for Obsidian">
+  <meta property="og:locale" content="tr_TR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@simplememofast">
+  <meta name="twitter:title" content="Obsidian CLI nasıl kullanılır | Kurulum ve hataları önleme">
+  <meta name="twitter:description" content="Obsidian CLI, Obsidian uygulamasını terminalden yönetmeye yarayan resmî bir özelliktir. Ayarın yeri, günlük not ve arama gibi sık kullanılan komutlar ve yanlış kasayı değiştirmeme yolları, 1.16.2 sürümünde denenerek anlatılıyor.">
+  <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-cli.png">
+  <!-- i18n: managed by scripts/normalize_i18n_head.py -->
+  <link rel="canonical" href="https://simplememofast.com/tr/obsidian/cli/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon/site.webmanifest">
+  <link rel="stylesheet" href="/assets/css/style.min.css?v=aa4747a0f6">
+  <style>
+    .global-nav{position:sticky;top:0;z-index:1000;background:rgba(10,12,18,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(100,160,220,.1)}
+    .global-nav__inner{max-width:1200px;margin:auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px}
+    .global-nav__logo{display:flex;align-items:center;min-height:48px;gap:.5rem;text-decoration:none;color:#fff;font-weight:700}
+    .global-nav__logo img{border-radius:8px}.global-nav__links{display:flex;gap:.25rem;list-style:none;margin:0;padding:0}.global-nav__links a{color:rgba(255,255,255,.7);text-decoration:none;padding:.7rem;min-height:48px;display:inline-flex;align-items:center}.global-nav__cta{background:linear-gradient(135deg,#007aff,#5856d6);color:#fff!important;text-decoration:none;font-weight:700;padding:.55rem 1rem;border-radius:20px}.global-nav__hamburger{display:none}
+    .lp-hero{text-align:center;padding:4rem 0 3rem}.lp-hero__label{display:inline-block;font-size:.875rem;font-weight:700;color:var(--accent-bright);background:rgba(100,180,255,.08);border:1px solid rgba(100,180,255,.15);border-radius:20px;padding:.35rem 1rem;margin-bottom:1.5rem}.lp-hero__title{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.35;margin-bottom:1rem}.lp-hero__sub{font-size:1.02rem;color:var(--text-secondary);line-height:1.9;max-width:42rem;margin:0 auto 2rem}
+    .lp-section{padding:3rem 0}.lp-section__title{font-size:1.4rem;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}.lp-section__lead{color:var(--text-secondary);line-height:1.9;max-width:46rem}.tip-box{background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin:1rem 0;line-height:1.9}
+    .rt-table{width:100%;border-collapse:collapse;margin:1.25rem 0 2rem;font-size:.925rem}.rt-table th,.rt-table td{padding:.8rem .9rem;border:1px solid var(--border);text-align:left;line-height:1.75;vertical-align:top}.rt-table th{background:rgba(100,180,255,.06)}.rt-table tbody th{width:25%}
+    .steps-list{list-style:none;counter-reset:step;padding:0}.steps-list li{counter-increment:step;position:relative;padding:1.1rem 1.1rem 1.1rem 3.5rem;margin:.75rem 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);line-height:1.85}.steps-list li:before{content:counter(step);position:absolute;left:1rem;top:1.15rem;width:1.8rem;height:1.8rem;border-radius:50%;background:rgba(34,211,238,.12);color:#4fdcf0;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .shot{margin:1.5rem 0 2rem}.shot img{width:100%;height:auto;border:1px solid var(--border);border-radius:var(--radius-sm);display:block}.shot figcaption{font-size:.85rem;color:var(--text-muted);line-height:1.7;margin-top:.6rem}.faq-item{border-bottom:1px solid var(--border)}.faq-summary{padding:1rem 0;font-weight:700;cursor:pointer}.faq-answer{padding:0 0 1rem;color:var(--text-secondary);line-height:1.9}.internal-links{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.5rem 0}.internal-links a{color:var(--accent-bright);text-decoration:none;padding:.55rem .9rem;border:1px solid rgba(100,180,255,.22);border-radius:8px;min-height:48px;display:inline-flex;align-items:center}
+    @media(max-width:700px){.lp-hero__sub{text-align:left}.global-nav__links,.global-nav__cta{display:none}.rt-table,.rt-table tbody,.rt-table tr,.rt-table td,.rt-table tbody th{display:block;width:auto}.rt-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.rt-table tr{border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:.75rem;padding:.25rem 0}.rt-table tbody th,.rt-table td{border:0;padding:.5rem 1rem}.rt-table td:before{content:attr(data-label);display:block;font-size:.7rem;font-weight:700;color:var(--text-muted)}}
+  </style>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": "https://simplememofast.com/tr/obsidian/cli/#article",
+  "inLanguage": "tr",
+  "headline": "Obsidian CLI nasıl kullanılır | Kurulum ve hataları önleme",
+  "description": "Obsidian CLI, Obsidian uygulamasını terminalden yönetmeye yarayan resmî bir özelliktir. Ayarın yeri, günlük not ve arama gibi sık kullanılan komutlar ve yanlış kasayı değiştirmeme yolları, 1.16.2 sürümünde denenerek anlatılıyor.",
+  "url": "https://simplememofast.com/tr/obsidian/cli/",
+  "datePublished": "2026-12-23",
+  "dateModified": "2026-12-23",
+  "author": {
+    "@type": "Person",
+    "@id": "https://simplememofast.com/about/#person",
+    "name": "SimpleMemo Developer",
+    "url": "https://simplememofast.com/about/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://simplememofast.com/#organization",
+    "name": "Simple Memo - for Obsidian",
+    "url": "https://simplememofast.com/"
+  },
+  "image": "https://simplememofast.com/assets/img/og/obsidian-cli.png"
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ana sayfa",
+      "item": "https://simplememofast.com/tr/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Obsidian",
+      "item": "https://simplememofast.com/tr/obsidian/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian CLI",
+      "item": "https://simplememofast.com/tr/obsidian/cli/"
+    }
+  ]
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Obsidian CLI ücretsiz mi?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Resmî açıklamada CLI için ayrı bir ücret yazmıyor. Obsidian uygulamasının kendisi iş için de ücretsizdir. sync ve publish komutları için ilgili hizmetin aboneliği gerekir."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Obsidian kapalıyken kullanılabilir mi?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Hayır. CLI, açık olan Obsidian uygulamasına komut gönderir. Uygulama olmadan yalnızca eşitleme yapmak isterseniz Headless Sync adlı ayrı bir araç var."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "“Obsidian CLI” adlı başka bir araç gördüm.",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Benzer adlı birçok resmî olmayan araç var. Bunlar farklı araçlar olduğundan bu yazıdaki örnekler çalışmayabilir. Resmî olan, Obsidian ayarlarından açılır."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Kasamın adında boşluk var.",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "obsidian vault=\"My Vault\" daily:read örneğindeki gibi adı \" içine alın."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Eski hâline nasıl döndürürüm?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ayarlarda “Komut satırı arayüzü” seçeneğini kapatınca komutlar çalışmaz olur. Notlarınız olduğu gibi kalır."
+      }
+    }
+  ],
+  "inLanguage": "tr",
+  "@id": "https://simplememofast.com/tr/obsidian/cli/#faq"
+}</script>
+<link rel="stylesheet" href="/assets/css/capture-editorial.css?v=c5d88c68f2">
+<link rel="stylesheet" href="/assets/css/capture-content.css?v=308eef75be">
+<link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b">
+<link rel="stylesheet" href="/assets/css/capture-eighth.css?v=45b683540d">
+<link rel="stylesheet" href="/assets/css/capture-ninth.css?v=6013ab9c18">
+<style>
+.site-reading main .guide-shot{margin:1.5rem 0;max-width:720px}.guide-shot img{width:100%;height:auto;border-radius:12px;border:1px solid rgba(255,255,255,.14);display:block}
+.guide-shot figcaption{font-size:.85rem;line-height:1.7;margin-top:.6rem;opacity:.82}
+.site-reading main figure:is(.guide-code,.guide-shot){background:none}
+.guide-code{position:relative;margin:1.25rem 0}.guide-code pre{margin:0;padding:1.1rem 1.1rem;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:#0d0c12;overflow:auto}
+.guide-code figcaption{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.85rem;margin-bottom:.5rem}
+.guide-copy{min-height:44px;min-width:88px;padding:0 1rem;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:inherit;font:inherit;font-size:.85rem;cursor:pointer}
+.guide-copy:focus-visible{outline:2px solid #d8c7ff;outline-offset:3px}
+.site-reading main .sd-table table:not(:has(tr>:nth-child(3))){min-width:0}
+@media(max-width:640px){.site-reading main .sd-table :is(th,td){padding:12px 10px;overflow-wrap:anywhere}}
+</style>
+<style data-language-style="tr">html[lang="tr"] :is(body,body.site-designed,body .lpr,body [data-site-header][data-site-header],body [data-site-footer][data-site-footer]){font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif!important}</style>
+<!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
+<link rel="stylesheet" href="/assets/css/site-chrome.css?v=1b96511de3">
+<script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
+</head>
+<body class="site-designed capture-editorial capture-full site-reading capture-eighth capture-ninth" data-design-family="reading">
+<nav aria-label="Site gezinmesi" class="global-nav" data-site-header=""><div class="global-nav__inner"><a class="global-nav__logo site-brand" href="/tr/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>Obsidian için</small><strong>Simple Memo</strong></span></a><!-- site-chrome:quick --><div class="site-quick-links"><a href="/tr/guides/">Kılavuzlar</a><a href="/tr/use-cases/">Kullanım örnekleri</a><a href="/tr/vs/">Karşılaştır</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks"><li><a href="/tr/guides/">Kılavuzlar</a></li><li><a href="/tr/use-cases/">Kullanım örnekleri</a></li><li><a href="/tr/vs/">Karşılaştır</a></li><li><a href="/tr/blog/">Blog</a></li><li><a href="/tr/about/">Geliştirici hakkında</a></li><li class="nav-cta-mobile"><a data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">İndir</a></li></ul><a class="global-nav__cta" data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">İndir</a><details class="site-languages"><summary aria-label="Türkçe · Dil seçin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>TR</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="tr" dir="ltr"><p class="site-language-title">Dil seçin</p><div class="site-language-grid"><a href="/obsidian/cli/" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/obsidian/cli/" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/obsidian/cli/" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh-Hant/obsidian/cli/" hreflang="zh-Hant" data-site-locale="zh-Hant"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ko/obsidian/cli/" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/obsidian/cli/" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/obsidian/cli/" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/obsidian/cli/" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/obsidian/cli/" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="tr" aria-current="page"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true">✓</span></span></div></div></details><button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="Menü"><span>Menü</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button></div></nav>
+<main class="page-content"><div class="container" style="max-width:880px">
+<header class="lp-hero sd-hero ce8-hero-media"><div class="sd-hero-copy"><div class="lp-hero__label">Obsidian için pratik kullanım</div><h1 class="lp-hero__title">Obsidian CLI nasıl kullanılır<br/>Kurulum ve hataları önleme</h1>
+<p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Bu sayfa Japonca aslından makine çevirisiyle hazırlanmıştır. <a href="/obsidian/cli/" hreflang="ja">Japonca aslını okuyun</a></p>
+<p class="lp-hero__sub">Obsidian CLI, terminale yazarak Obsidian uygulamasını yönetmenizi sağlayan resmî bir özelliktir. Günlük notunuza 1 satır ekleyebilir, not arayabilir veya bağlantıları koruyarak bir notun adını değiştirebilirsiniz. Örnek kasalarda denedim ve takılması kolay yerleri not ettim.</p><p class="article-meta">Yazar: <a href="/tr/about/">SimpleMemo Developer</a> ・ Yayın ve onay tarihi: <time datetime="2026-12-23">23 Aralık 2026</time></p></div><div aria-hidden="true" class="ce8-preview"><div class="ce8-preview-bar"><i></i><i></i><i></i></div><picture><img alt="" decoding="async" fetchpriority="high" height="649" loading="eager" src="/assets/img/obsidian/cli-terminal.png" width="1200"/></picture></div><nav aria-label="Bu sayfanın içeriği" class="sd-hero-index"><p>Bu sayfanın içeriği</p><a href="#reading-01"><span aria-hidden="true">01</span> <span>Özet: aynı adımları tekrarlayanlar ve düzenlemeyi yapay zekâya bırakanlar için</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span> <span>Başlamadan önce: gerekenler</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span> <span>CLI'yi açın ve kaydedin</span><span aria-hidden="true">↗</span></a></nav></header>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="answer" style="padding-top:1rem"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="01" id="reading-01">Özet: aynı adımları tekrarlayanlar ve düzenlemeyi yapay zekâya bırakanlar için</h2></div><div class="ce-chapter__body"><p class="lp-section__lead"><strong>Yalnızca ara sıra not yazıyorsanız CLI'ye ihtiyacınız yok.</strong> Her gün aynı adımları yapıyorsanız veya notları düzenlemeyi yapay zekâya bırakıyorsanız işe yarar.</p>
+<div aria-label="Yatay olarak kaydırılabilen tablo" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>Yapmak istediğiniz</th><th>Uygun yöntem</th></tr></thead><tbody>
+<tr><th>Not yazmak, ara sıra düzenlemek</th><td data-label="Uygun yöntem">Her zamanki Obsidian penceresi</td></tr>
+<tr><th>Sabit adımları her gün veya toplu yapmak</th><td data-label="Uygun yöntem">Obsidian CLI</td></tr>
+<tr><th>Bağlantıları koruyarak ad değiştirme ve taşımayı yapay zekâya bırakmak</th><td data-label="Uygun yöntem">Obsidian CLI</td></tr>
+<tr><th>Başka bir uygulamadan not açmak veya nota ekleme yapmak</th><td data-label="Uygun yöntem"><a href="/tr/obsidian/uri-scheme/">obsidian:// URI</a></td></tr>
+<tr><th>Masaüstü uygulaması olmadan bir sunucuyla eşitlemek</th><td data-label="Uygun yöntem"><a href="https://obsidian.md/help/sync/headless" rel="noopener" target="_blank">Headless Sync</a> (Sync aboneliği gerekir)</td></tr>
+</tbody></table></div>
+<p>Başlarken önce 1 şeyi aklınızda tutun. <strong>Komutun başına her zaman kasanın adını yazın.</strong> Yazmazsanız başka bir kasa değişebilir. Nedeni 6. bölümde.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="requirements"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="02" id="reading-02">Başlamadan önce: gerekenler</h2></div><div class="ce-chapter__body"><ul>
+<li><strong>Obsidian masaüstü sürümü.</strong> Mac, Windows ve Linux'ta çalışır.</li>
+<li><strong>Yükleyici 1.12.7 veya daha yenisi.</strong> Obsidian ayarlarında “Hakkında” sayfasını açınca “Yükleyici sürümü” görünür. Yalnızca uygulamayı güncellemek bu numarayı yükseltmeyebilir. Eskiyse <a href="https://obsidian.md/download" rel="noopener" target="_blank">resmî siteden</a> yeniden yükleyin.</li>
+<li><strong>Alıştırma kasası.</strong> Önce kaybolması sorun olmayacak bir kasayla deneyin. Her zamanki kasanızda kullanmadan önce <a href="/tr/obsidian/backup/">yedek</a> alın.</li>
+</ul>
+<p>CLI, 27.2.2026 tarihinde yayımlanan 1.12 sürümüyle herkese açıldı. Resmî açıklamada CLI için ek bir ücretten söz edilmiyor.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="setup"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="03" id="reading-03">CLI'yi açın ve kaydedin</h2></div><div class="ce-chapter__body"><ol>
+<li>Obsidian ayarlarını açın ve Obsidian sürümünüzü gösteren “Hakkında” sayfasına girin.</li>
+<li>Aşağıdaki “Gelişmiş” bölümünde “Komut satırı arayüzü” seçeneğini açın.<figure class="guide-shot"><img src="/assets/img/guides/obsidian-cli/setting.webp" width="900" height="670" alt="Japonca “Obsidian hakkında” ayar sayfasının alt kısmı. Gelişmiş ayarlarda komut satırı arayüzü açık" loading="lazy" decoding="async"><figcaption>Ayarın yeri. Görselde Obsidian uygulamasının Japonca “Hakkında” sayfası var. Aşağı inince “Gelişmiş” bölümünde yer alır (Obsidian 1.16.2).</figcaption></figure></li>
+<li>“CLI'yi terminalde çalışacak şekilde ayarla” görününce “Kaydet” düğmesine basın. Mac'te yönetici parolası istenir.<figure class="guide-shot"><img src="/assets/img/guides/obsidian-cli/register.webp" width="704" height="260" alt="CLI&#x27;nin terminalde çalışacak şekilde ayarlanıp ayarlanmayacağını soran Japonca ileti. Sağ altta Atla ve Kaydet düğmeleri var" loading="lazy" decoding="async"><figcaption>Açınca çıkan ileti (Japonca ekran). Mor düğme “Kaydet” demektir; basınca komut her klasörde çalışır.</figcaption></figure></li>
+<li>Terminali yeniden açın ve şunu yazın.</li>
+</ol>
+<figure class="guide-code"><figcaption><span>Terminal</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Kopyala</span> <span hidden>Kopyalandı</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian version</code></pre></figure>
+<p><code dir="ltr">1.16.2 (installer 1.16.2)</code> gibi sürüm numaraları görünüyorsa her şey hazır.</p>
+<p>Resmî yardım, ayarın “Genel” altında olduğunu yazıyor. Türkçe ve Japonca ekranda ise sayfanın adı “Hakkında” veya “Obsidian hakkında”. Bu farka dikkat edin.</p>
+<p><strong>Obsidian açık kalsın.</strong> Resmî yardım, uygulama kapalıysa ilk komutun onu başlattığını söylüyor. Linux için 1.16.2 sürümünde denediğimde başlamadı ve Obsidian bulunamadı diyen bir hata aldım.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="syntax"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="04" id="reading-04">Komut yazmanın 4 kuralı</h2></div><div class="ce-chapter__body"><figure class="guide-code"><figcaption><span>Terminal</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Kopyala</span> <span hidden>Kopyalandı</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=deneme create path=Inbox/Toplantı.md content="# Toplantı\n\n- Kararlar"</code></pre></figure>
+<ul>
+<li><strong>Kasa:</strong> <code dir="ltr">vault=ad</code> ifadesini <code dir="ltr">obsidian</code> sözcüğünün hemen ardına yazın.</li>
+<li><strong>Değer:</strong> <code dir="ltr">ad=değer</code> biçiminde yazın. Boşluk varsa değeri <code dir="ltr">"</code> içine alın.</li>
+<li><strong>Notu belirtme:</strong> <code dir="ltr">file=</code> yalnızca adı alır; <code dir="ltr">path=</code> ise klasörü ve <code dir="ltr">.md</code> ile birlikte adı alır. Aynı adlı notlar olabilecekse <code dir="ltr">path=</code> daha güvenlidir.</li>
+<li><strong>Satır sonu:</strong> <code dir="ltr">\n</code> yazın. <code dir="ltr">C:\new</code> örneğindeki gibi <code dir="ltr">\</code> işaretini olduğu gibi bırakmak için sona <code dir="ltr">raw</code> ekleyin (1.16 sürümünden itibaren).</li>
+</ul>
+<p>Kullanımını unutursanız <code dir="ltr">obsidian help search</code> ile bakabilirsiniz.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="commands"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="05" id="reading-05">Sık kullanılan komutlar</h2></div><div class="ce-chapter__body"><p><code dir="ltr">deneme</code> yerine kendi kasanızın adını yazın. Adların listesini <code dir="ltr">obsidian vaults</code> gösterir.</p>
+<h3>Bugünün günlük notuna 1 satır eklemek</h3>
+<figure class="guide-code"><figcaption><span>Terminal</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Kopyala</span> <span hidden>Kopyalandı</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=deneme daily:append content="- [ ] Süt al"</code></pre></figure>
+<p>Komut, yazdığı yeri <code dir="ltr">Added to: Daily/2026-12-23.md</code> gibi bir yanıtla bildirir. O günün notu henüz yoksa oluşturulur. Yerleşik “Günlük Notlar” eklentisi açık olmalıdır.</p>
+<h3>Bitmemiş görevleri listelemek</h3>
+<figure class="guide-code"><figcaption><span>Terminal</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Kopyala</span> <span hidden>Kopyalandı</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=deneme tasks todo verbose</code></pre></figure>
+<p>Görevler, satır numaralarıyla birlikte not not listelenir. Bu numarayla bir görevi şöyle tamamlandı olarak işaretleyebilirsiniz.</p>
+<figure class="guide-code"><figcaption><span>Terminal</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Kopyala</span> <span hidden>Kopyalandı</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=deneme task ref="Projects/Taşınma.md:12" done</code></pre></figure>
+<h3>Not aramak</h3>
+<figure class="guide-code"><figcaption><span>Terminal</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Kopyala</span> <span hidden>Kopyalandı</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=deneme search:context query="teklif"</code></pre></figure>
+<p>Notun yeri, satır numarası ve o satırın metni görünür. Yalnızca yer yeterliyse <code dir="ltr">search</code> kullanın. Etiketleri <code dir="ltr">query="tag:#ev"</code> ile arayabilirsiniz.</p>
+<h3>Bağlantıları koruyarak notun adını değiştirmek veya taşımak</h3>
+<figure class="guide-code"><figcaption><span>Terminal</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Kopyala</span> <span hidden>Kopyalandı</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=deneme rename path=Alışveriş.md name=AlışverişListesi
+obsidian vault=deneme move path=AlışverişListesi.md to=Projects</code></pre></figure>
+<p>Diğer notlardaki bağlantılar da yeni ada geçti. Bunun için ayarlardaki “Dosyalar &amp; Linkler” bölümünde “Bağlantıları hep güncelle” seçeneğini açın.</p>
+<p><strong>Kapalıysa komut takılmış gibi görünür.</strong> Çünkü Obsidian penceresinde “Bağlantıları güncelle” sorusu çıkar ve komut yanıtınızı bekler. Bu sırada notun adı çoktan değişmiştir.</p>
+<h3>Elden geçirilmesi gereken notları bulmak</h3>
+<figure class="guide-code"><figcaption><span>Terminal</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Kopyala</span> <span hidden>Kopyalandı</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=deneme unresolved
+obsidian vault=deneme orphans
+obsidian vault=deneme tags counts</code></pre></figure>
+<p>Yukarıdan aşağıya: henüz olmayan notlara giden bağlantılar, hiçbir yerden bağlantı almayan notlar, etiketler ve kullanım sayıları.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="safety"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="06" id="reading-06">Yanlış yeri değiştirmemek için 5 kural</h2></div><div class="ce-chapter__body"><h3>Kural 1: kasanın adını her zaman en başa yazın</h3>
+<p>En büyük risk kasaları karıştırmaktır. 2 kasayla denedim ve sonuç şöyle oldu.</p>
+<div aria-label="Yatay olarak kaydırılabilen tablo" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>Nasıl yazılır</th><th>Sonuçlar</th></tr></thead><tbody>
+<tr><th><code dir="ltr">vault=</code> en başta</th><td data-label="Sonuçlar">Belirttiğim kasada çalıştı</td></tr>
+<tr><th><code dir="ltr">vault=</code> yazılmadı</th><td data-label="Sonuçlar">En son kullanılan diğer kasada çalıştı</td></tr>
+<tr><th><code dir="ltr">vault=</code> en sonda</th><td data-label="Sonuçlar">Ad dikkate alınmadı, komut diğer kasada çalıştı ve hata vermedi</td></tr>
+<tr><th>Var olmayan bir ad en başta</th><td data-label="Sonuçlar"><code dir="ltr">Vault not found.</code> yazıp durdu</td></tr>
+</tbody></table></div>
+<p>Terminalde bir kasanın klasörü içindeyseniz <code dir="ltr">vault=</code> olmasa da o kasa seçilir. Yine de yazmak daha güvenlidir.</p>
+<p>Kasa henüz açık değilse 1. denemede <code dir="ltr">Command "read" not found.</code> gibi bir hata çıkabilir. Pencerenin açılmasını bekleyip komutu yeniden yazınca çalıştı.</p>
+<h3>Kural 2: hangi not olduğunu her zaman yazın</h3>
+<p><code dir="ltr">append</code> veya <code dir="ltr">delete</code> komutunda notu yazmayı unutursanız <strong>o anda ekranda açık olan not</strong> hedef olur ve onay istenmez. Yalnızca <code dir="ltr">delete</code> yazdığımda açık olan not çöp kutusuna taşındı.</p>
+<h3>Kural 3: overwrite ve permanent eklemeyin</h3>
+<ul>
+<li><strong>overwrite:</strong> aynı yerdeki notu yeni metinle değiştirir. Eklemezseniz eski not kalır ve <code dir="ltr">Toplantı 1</code> gibi ayrı bir not oluşur.</li>
+<li><strong>permanent:</strong> çöp kutusuna atmadan hemen siler. Eklemezseniz not çöp kutusuna gider.</li>
+</ul>
+<p>Bir notu yanlışlıkla değiştirdiyseniz “Dosya Kurtarma” içinde eski sürümü varsa geri alabilirsiniz. Önce listeden numarasına bakın.</p>
+<figure class="guide-code"><figcaption><span>Terminal</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Kopyala</span> <span hidden>Kopyalandı</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=deneme history path=Inbox/Toplantı.md
+obsidian vault=deneme history:restore path=Inbox/Toplantı.md version=1</code></pre></figure>
+<p>Eski sürüm her zaman bulunmaz. Bunu yedek yerine kullanmayın.</p>
+<h3>Kural 4: başarılı olup olmadığını dönen metinden anlayın</h3>
+<p>Komutlar genellikle başarısızlığı “çıkış kodu” denen bir sayıyla bildirir. Obsidian CLI, not bulunamadığında da komutu yanlış yazdığımda da başarıdakiyle aynı olan 0 değerini döndürdü (Obsidian açık değilken 1 döndü). Komutları <code dir="ltr">&amp;&amp;</code> ile bağlasanız bile hatadan sonra sıradaki komut çalışır.</p>
+<p>Başarılı olunca yanıt <code dir="ltr">Added to:</code> veya <code dir="ltr">Moved:</code> gibi, başarısız olunca <code dir="ltr">Error:</code> gibi bir metinle başlar. Otomatik çalıştırırken bu metni denetleyin.</p>
+<h3>Kural 5: kodu anlamadan eval kullanmayın</h3>
+<p><code dir="ltr">eval</code>, Obsidian içinde program çalıştıran, geliştiricilere yönelik bir komuttur. Notları da silebilir. Bir yerde bulduğunuz kodu olduğu gibi yapıştırmayın.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="example"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="07" id="reading-07">Örnek: kalan görev sayısını her gün günlük nota yazmak</h2></div><div class="ce-chapter__body"><p>Bu örnek Mac ve Linux içindir. Dönen metni denetler ve bir şey başarısız olursa durur.</p>
+<figure class="guide-code"><figcaption><span>bash (Mac ve Linux)</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Kopyala</span> <span hidden>Kopyalandı</span></button></figcaption><pre dir="ltr" tabindex="0"><code>#!/bin/bash
+V="vault=deneme"
+n=$(obsidian "$V" tasks todo total)
+case "$n" in
+  ''|*[!0-9]*) echo "Sayılamadı: $n"; exit 1 ;;
+esac
+r=$(obsidian "$V" daily:append content="- Kalan görev: ${n}")
+case "$r" in
+  "Added to:"*) echo "$r" ;;
+  *) echo "Eklenemedi: $r"; exit 1 ;;
+esac</code></pre></figure>
+<p>Örnek kasada günlük notun sonuna “- Kalan görev: 4” eklendi. Çalışırken Obsidian açık kalsın.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="ai"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="08" id="reading-08">Yapay zekâya kullandırırken</h2></div><div class="ce-chapter__body"><p>Yapay zekâ dosya adlarını doğrudan değiştirirse diğer notlardaki bağlantılar kopabilir. CLI'nin <code dir="ltr">rename</code> ve <code dir="ltr">move</code> komutlarını kullanırsa bağlantılar da güncellenebilir.</p>
+<p>Obsidian, yapay zekâya CLI kullanımını öğreten <a href="https://github.com/obsidianmd/obsidian-skills" rel="noopener" target="_blank">resmî Skills</a> sunuyor. Nasıl ekleneceği <a href="/tr/obsidian/claude-code/">Obsidian ile Claude Code kullanımı</a> yazısında.</p>
+<p>Yapay zekâya verdiğiniz kurallara şu satırları eklemek iyi olur.</p>
+<figure class="guide-code"><figcaption><span>Yapay zekâ için kurallar</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Kopyala</span> <span hidden>Kopyalandı</span></button></figcaption><pre dir="ltr" tabindex="0"><code>- Obsidian CLI kullanırken önce vault=KASA_ADI yaz ve notu path= ile belirt.
+- overwrite, permanent, delete ve eval kullanma.
+- Çıkış koduna bakma. Dönen metin Error veya benzeriyse dur ve bildir.</code></pre></figure>
+<p>Bunlar yalnızca ricadır, zorlayıcı değildir. Asla olmaması gereken işlemleri yapay zekâ aracının izin ayarlarında da engelleyin.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="troubleshooting"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="09" id="reading-09">Çalışmadığında</h2></div><div class="ce-chapter__body"><div aria-label="Yatay olarak kaydırılabilen tablo" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>Çıkan metin veya durum</th><th>Yapılacak işlem</th></tr></thead><tbody>
+<tr><th><code dir="ltr">obsidian</code> bulunamıyor, örneğin <code dir="ltr">command not found</code></th><td data-label="Yapılacak işlem">Terminali yeniden açın. Düzelmezse 3. bölümdeki ayarı kapatıp yeniden açın</td></tr>
+<tr><th><code dir="ltr">Command line interface is not enabled.</code></th><td data-label="Yapılacak işlem">3. bölümdeki ayarı açın</td></tr>
+<tr><th><code dir="ltr">The CLI is unable to find Obsidian.</code></th><td data-label="Yapılacak işlem">Obsidian uygulamasını açın. Windows'ta Obsidian uygulamasını yönetici olarak çalıştırmayın</td></tr>
+<tr><th><code dir="ltr">It may require a plugin to be enabled.</code></th><td data-label="Yapılacak işlem">Yazımı ve ilgili yerleşik eklentinin açık olup olmadığını denetleyin</td></tr>
+<tr><th>Hiçbir şey göstermeden duruyor</th><td data-label="Yapılacak işlem">Obsidian penceresinde bir soru çıkıp çıkmadığına bakın</td></tr>
+</tbody></table></div>
+<p>Windows'ta yönetici olarak çalıştırınca bağlanmadığı bilgisi <a href="https://forum.obsidian.md/t/cli-windows-cli-fails-to-connect-when-obsidian-exe-is-set-to-run-as-administrator-display-name-with-spaces-causes-wrong-pipe-name/112393" rel="noopener" target="_blank">resmî forumdaki bir bildirime</a> dayanıyor.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="iphone"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="10" id="reading-10">iPhone üzerinden 1 satır eklemek isterseniz</h2></div><div class="ce-chapter__body"><p>CLI bilgisayarlar içindir. iPhone üzerinde <a href="/tr/obsidian/quick-capture/">Obsidian uygulamasının resmî widget'ları veya hızlı yakalama</a> ile 1 satır ekleyebilirsiniz.</p>
+<p>Bu sitenin uygulaması SimpleMemo da iPhone veya Apple Watch üzerinden seçtiğiniz notun sonuna 1 satır ekleyebilir. İndirmek ve taslak yazmak ücretsizdir; kaydetmek ve göndermek için Premium abonelik gerekir. Dışarıdayken yalnızca 1 satır yazıp düzenlemeyi bilgisayardaki CLI'ye veya yapay zekâya bırakabilirsiniz.</p>
+<div class="cta-box"><div class="cta-box__title">iPhone'da aklınıza gelen 1 satırı kasanıza alın</div><div class="cta-box__desc">İndirmek ve taslak yazmak ücretsizdir. Kaydetmek ve göndermek için Premium aboneliği gerekir. Uygun kullanıcılar ilk 7 günü ücretsiz deneyebilir.</div><a data-cta-variant="v1" data-cta-cluster="obsidian" data-cta-placement="bottom" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8" class="app-store-badge" aria-label="App Store&#x27;dan indirin"><img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="App Store&#x27;dan indirin" loading="lazy"></a><div class="cta-qr"><img src="/assets/img/qr-obsidian-guides-ja.svg?v=9b7e862aeb" width="132" height="132" alt="App Store indirme QR kodu" loading="lazy"><small>Bilgisayardaysanız telefonunuzla okutun</small></div></div></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="11" id="reading-11">Sık sorulan sorular</h2></div><div class="ce-chapter__body"><details class="faq-item"><summary class="faq-summary">Obsidian CLI ücretsiz mi?</summary><div class="faq-answer"><p>Resmî açıklamada CLI için ayrı bir ücret yazmıyor. Obsidian uygulamasının kendisi <a href="/tr/obsidian/commercial-use/">iş için de ücretsizdir</a>. <code dir="ltr">sync</code> ve <code dir="ltr">publish</code> komutları için ilgili hizmetin aboneliği gerekir.</p></div></details>
+<details class="faq-item"><summary class="faq-summary">Obsidian kapalıyken kullanılabilir mi?</summary><div class="faq-answer"><p>Hayır. CLI, açık olan Obsidian uygulamasına komut gönderir. Uygulama olmadan yalnızca eşitleme yapmak isterseniz Headless Sync adlı ayrı bir araç var.</p></div></details>
+<details class="faq-item"><summary class="faq-summary">“Obsidian CLI” adlı başka bir araç gördüm.</summary><div class="faq-answer"><p>Benzer adlı birçok resmî olmayan araç var. Bunlar farklı araçlar olduğundan bu yazıdaki örnekler çalışmayabilir. Resmî olan, Obsidian ayarlarından açılır.</p></div></details>
+<details class="faq-item"><summary class="faq-summary">Kasamın adında boşluk var.</summary><div class="faq-answer"><p><code dir="ltr">obsidian vault="My Vault" daily:read</code> örneğindeki gibi adı <code dir="ltr">"</code> içine alın.</p></div></details>
+<details class="faq-item"><summary class="faq-summary">Eski hâline nasıl döndürürüm?</summary><div class="faq-answer"><p>Ayarlarda “Komut satırı arayüzü” seçeneğini kapatınca komutlar çalışmaz olur. Notlarınız olduğu gibi kalır.</p></div></details></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="verification"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="12" id="reading-12">Kontrol edilen ortam ve kaynaklar</h2></div><div class="ce-chapter__body"><div class="tip-box"><p>23.12.2026 tarihinde yalnızca örnek notlar içeren 2 kasa oluşturup denedim. Linux için Obsidian 1.16.2 kullandım (Japonca ekran). 5. bölümden 7. bölüme kadarki komutları ve 6. bölümdeki sonuçları orada çalıştırarak elde ettim.</p><p>Mac ve Windows'ta çalıştırmadım. Kaydetme adımları ve Windows notları resmî açıklamalara ve kullanıcı bildirimlerine dayanıyor.</p></div>
+<ul>
+<li><a href="https://obsidian.md/tr/help/cli" rel="noopener" target="_blank">Obsidian Yardım: “Obsidian CLI”</a></li>
+<li><a href="https://obsidian.md/help/sync/headless" rel="noopener" target="_blank">Obsidian Yardım: “Headless Sync”</a></li>
+<li><a href="https://obsidian.md/changelog/2026-02-27-desktop-v1.12.4/" rel="noopener" target="_blank">Obsidian 1.12 yenilikleri</a>, <a href="https://obsidian.md/changelog/2026-03-23-desktop-v1.12.7/" rel="noopener" target="_blank">1.12.7 yenilikleri</a>, <a href="https://obsidian.md/changelog" rel="noopener" target="_blank">değişiklik geçmişi</a></li>
+<li><a href="https://github.com/obsidianmd/obsidian-skills" rel="noopener" target="_blank">Resmî Skills</a></li>
+</ul></div></section>
+<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/tr/obsidian/claude-code/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">Sıradaki yazı</span> <strong>Obsidian ile Claude Code kullanımı</strong> <span style="display:block;margin-top:.5rem">Düzenlemeyi yapay zekâya bırakırken ayarlar ve istek yazma.</span></a></aside>
+<nav aria-label="İlgili sayfalar" class="internal-links"><a href="/tr/obsidian/uri-scheme/">obsidian:// URI şeması nasıl kullanılır</a> <a href="/tr/obsidian/mcp/">Obsidian MCP nasıl seçilir</a> <a href="/tr/obsidian/backup/">Obsidian yedekleme ve geri yükleme</a></nav>
+</div></main>
+<script src="/js/copy-code.js?v=35b64cc205" defer></script>
+<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="tr" dir="ltr"><a class="site-brand" href="/tr/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>Obsidian için</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">Küçük bir not. Bir sonraki adım.</p><p class="site-footer-description">iPhone'unuzdan Obsidian'a ve e-postaya not gönderin.</p></div></div><!-- /site-chrome:intro --><div class="container"><nav class="footer__nav" aria-label="Alt bilgi gezinmesi"><div class="footer__col"><p class="footer__col-title">Ürün</p><a href="/tr/download/" class="footer__link">İndir</a> <a href="/tr/" class="footer__link">Ana sayfa</a> <a href="/tr/obsidian/" class="footer__link">Obsidian entegrasyonu</a></div><div class="footer__col"><p class="footer__col-title">Karşılaştırma ve geçiş</p><a href="/tr/vs/" class="footer__link">Karşılaştır</a> <a href="/tr/obsidian/compare/" class="footer__link">Obsidian karşılaştırması</a></div><div class="footer__col"><p class="footer__col-title">Destek</p><a href="/tr/about/" class="footer__link">Geliştirici hakkında</a> <a href="/tr/faq" class="footer__link">Sık sorulan sorular</a> <a href="/tr/privacy" class="footer__link">Gizlilik</a></div></nav><p class="footer__copyright">© 2026 Simple Memo - for Obsidian / İşleten: YURIKA, K.K.</p></div></footer>
+<script type="text/plain" data-ga4="lang-ja-2"></script>
+<script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
+</body>
+</html>

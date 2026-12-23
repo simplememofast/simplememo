@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, follow">
+  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/cli/">
+  <title>Como usar a CLI do Obsidian: configuração, comandos do dia a dia e como evitar erros</title>
+  <meta name="description" content="A CLI do Obsidian é um recurso oficial para controlar o Obsidian pelo terminal. Onde fica a opção, comandos para a nota diária e a busca, e como não alterar o cofre errado, tudo conferido na versão 1.16.2.">
+  <meta name="theme-color" content="#070b14">
+  <meta property="og:title" content="Como usar a CLI do Obsidian | Configuração e como evitar erros">
+  <meta property="og:description" content="A CLI do Obsidian é um recurso oficial para controlar o Obsidian pelo terminal. Onde fica a opção, comandos para a nota diária e a busca, e como não alterar o cofre errado, tudo conferido na versão 1.16.2.">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-23T00:00:00+09:00">
+  <meta property="og:url" content="https://simplememofast.com/pt-BR/obsidian/cli/">
+  <meta property="og:image" content="https://simplememofast.com/assets/img/og/obsidian-cli.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="Simple Memo - for Obsidian">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@simplememofast">
+  <meta name="twitter:title" content="Como usar a CLI do Obsidian | Configuração e como evitar erros">
+  <meta name="twitter:description" content="A CLI do Obsidian é um recurso oficial para controlar o Obsidian pelo terminal. Onde fica a opção, comandos para a nota diária e a busca, e como não alterar o cofre errado, tudo conferido na versão 1.16.2.">
+  <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-cli.png">
+  <!-- i18n: managed by scripts/normalize_i18n_head.py -->
+  <link rel="canonical" href="https://simplememofast.com/pt-BR/obsidian/cli/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon/site.webmanifest">
+  <link rel="stylesheet" href="/assets/css/style.min.css?v=aa4747a0f6">
+  <style>
+    .global-nav{position:sticky;top:0;z-index:1000;background:rgba(10,12,18,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(100,160,220,.1)}
+    .global-nav__inner{max-width:1200px;margin:auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px}
+    .global-nav__logo{display:flex;align-items:center;min-height:48px;gap:.5rem;text-decoration:none;color:#fff;font-weight:700}
+    .global-nav__logo img{border-radius:8px}.global-nav__links{display:flex;gap:.25rem;list-style:none;margin:0;padding:0}.global-nav__links a{color:rgba(255,255,255,.7);text-decoration:none;padding:.7rem;min-height:48px;display:inline-flex;align-items:center}.global-nav__cta{background:linear-gradient(135deg,#007aff,#5856d6);color:#fff!important;text-decoration:none;font-weight:700;padding:.55rem 1rem;border-radius:20px}.global-nav__hamburger{display:none}
+    .lp-hero{text-align:center;padding:4rem 0 3rem}.lp-hero__label{display:inline-block;font-size:.875rem;font-weight:700;color:var(--accent-bright);background:rgba(100,180,255,.08);border:1px solid rgba(100,180,255,.15);border-radius:20px;padding:.35rem 1rem;margin-bottom:1.5rem}.lp-hero__title{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.35;margin-bottom:1rem}.lp-hero__sub{font-size:1.02rem;color:var(--text-secondary);line-height:1.9;max-width:42rem;margin:0 auto 2rem}
+    .lp-section{padding:3rem 0}.lp-section__title{font-size:1.4rem;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}.lp-section__lead{color:var(--text-secondary);line-height:1.9;max-width:46rem}.tip-box{background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin:1rem 0;line-height:1.9}
+    .rt-table{width:100%;border-collapse:collapse;margin:1.25rem 0 2rem;font-size:.925rem}.rt-table th,.rt-table td{padding:.8rem .9rem;border:1px solid var(--border);text-align:left;line-height:1.75;vertical-align:top}.rt-table th{background:rgba(100,180,255,.06)}.rt-table tbody th{width:25%}
+    .steps-list{list-style:none;counter-reset:step;padding:0}.steps-list li{counter-increment:step;position:relative;padding:1.1rem 1.1rem 1.1rem 3.5rem;margin:.75rem 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);line-height:1.85}.steps-list li:before{content:counter(step);position:absolute;left:1rem;top:1.15rem;width:1.8rem;height:1.8rem;border-radius:50%;background:rgba(34,211,238,.12);color:#4fdcf0;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .shot{margin:1.5rem 0 2rem}.shot img{width:100%;height:auto;border:1px solid var(--border);border-radius:var(--radius-sm);display:block}.shot figcaption{font-size:.85rem;color:var(--text-muted);line-height:1.7;margin-top:.6rem}.faq-item{border-bottom:1px solid var(--border)}.faq-summary{padding:1rem 0;font-weight:700;cursor:pointer}.faq-answer{padding:0 0 1rem;color:var(--text-secondary);line-height:1.9}.internal-links{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.5rem 0}.internal-links a{color:var(--accent-bright);text-decoration:none;padding:.55rem .9rem;border:1px solid rgba(100,180,255,.22);border-radius:8px;min-height:48px;display:inline-flex;align-items:center}
+    @media(max-width:700px){.lp-hero__sub{text-align:left}.global-nav__links,.global-nav__cta{display:none}.rt-table,.rt-table tbody,.rt-table tr,.rt-table td,.rt-table tbody th{display:block;width:auto}.rt-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.rt-table tr{border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:.75rem;padding:.25rem 0}.rt-table tbody th,.rt-table td{border:0;padding:.5rem 1rem}.rt-table td:before{content:attr(data-label);display:block;font-size:.7rem;font-weight:700;color:var(--text-muted)}}
+  </style>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": "https://simplememofast.com/pt-BR/obsidian/cli/#article",
+  "inLanguage": "pt-BR",
+  "headline": "Como usar a CLI do Obsidian | Configuração e como evitar erros",
+  "description": "A CLI do Obsidian é um recurso oficial para controlar o Obsidian pelo terminal. Onde fica a opção, comandos para a nota diária e a busca, e como não alterar o cofre errado, tudo conferido na versão 1.16.2.",
+  "url": "https://simplememofast.com/pt-BR/obsidian/cli/",
+  "datePublished": "2026-12-23",
+  "dateModified": "2026-12-23",
+  "author": {
+    "@type": "Person",
+    "@id": "https://simplememofast.com/about/#person",
+    "name": "SimpleMemo Developer",
+    "url": "https://simplememofast.com/about/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://simplememofast.com/#organization",
+    "name": "Simple Memo - for Obsidian",
+    "url": "https://simplememofast.com/"
+  },
+  "image": "https://simplememofast.com/assets/img/og/obsidian-cli.png"
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Início",
+      "item": "https://simplememofast.com/pt-BR/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Obsidian",
+      "item": "https://simplememofast.com/pt-BR/obsidian/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian CLI",
+      "item": "https://simplememofast.com/pt-BR/obsidian/cli/"
+    }
+  ]
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "A CLI do Obsidian é gratuita?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A ajuda oficial não menciona preço para a CLI. O Obsidian é grátis até para o trabalho. Os comandos sync e publish exigem a assinatura de cada serviço."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Dá para usar com o Obsidian fechado?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Não. A CLI envia comandos ao Obsidian que está aberto. Se você só quer sincronizar sem o app, existe outra ferramenta chamada Headless Sync."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Vi outra ferramenta chamada “Obsidian CLI”.",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Há várias ferramentas não oficiais com nomes parecidos. São produtos diferentes, então os exemplos deste artigo podem não funcionar nelas. A oficial é ativada nas configurações do Obsidian."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "O nome do meu cofre tem espaço.",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Coloque o nome entre \", como em obsidian vault=\"My Vault\" daily:read."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Como volto ao que era antes?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Desative “Interface de linha de comando” nas configurações, e os comandos deixam de funcionar. As notas ficam como estão."
+      }
+    }
+  ],
+  "inLanguage": "pt-BR",
+  "@id": "https://simplememofast.com/pt-BR/obsidian/cli/#faq"
+}</script>
+<link rel="stylesheet" href="/assets/css/capture-editorial.css?v=c5d88c68f2">
+<link rel="stylesheet" href="/assets/css/capture-content.css?v=308eef75be">
+<link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b">
+<link rel="stylesheet" href="/assets/css/capture-eighth.css?v=45b683540d">
+<link rel="stylesheet" href="/assets/css/capture-ninth.css?v=6013ab9c18">
+<style>
+.site-reading main .guide-shot{margin:1.5rem 0;max-width:720px}.guide-shot img{width:100%;height:auto;border-radius:12px;border:1px solid rgba(255,255,255,.14);display:block}
+.guide-shot figcaption{font-size:.85rem;line-height:1.7;margin-top:.6rem;opacity:.82}
+.site-reading main figure:is(.guide-code,.guide-shot){background:none}
+.guide-code{position:relative;margin:1.25rem 0}.guide-code pre{margin:0;padding:1.1rem 1.1rem;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:#0d0c12;overflow:auto}
+.guide-code figcaption{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.85rem;margin-bottom:.5rem}
+.guide-copy{min-height:44px;min-width:88px;padding:0 1rem;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:inherit;font:inherit;font-size:.85rem;cursor:pointer}
+.guide-copy:focus-visible{outline:2px solid #d8c7ff;outline-offset:3px}
+.site-reading main .sd-table table:not(:has(tr>:nth-child(3))){min-width:0}
+@media(max-width:640px){.site-reading main .sd-table :is(th,td){padding:12px 10px;overflow-wrap:anywhere}}
+</style>
+<!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
+<link rel="stylesheet" href="/assets/css/site-chrome.css?v=1b96511de3">
+<script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
+</head>
+<body class="site-designed capture-editorial capture-full site-reading capture-eighth capture-ninth" data-design-family="reading">
+<nav aria-label="Navegação do site" class="global-nav" data-site-header=""><div class="global-nav__inner"><a class="global-nav__logo site-brand" href="/pt-BR/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>para Obsidian</small><strong>Simple Memo</strong></span></a><!-- site-chrome:quick --><div class="site-quick-links"><a href="/pt-BR/guides/">Guias</a><a href="/pt-BR/use-cases/">Casos de uso</a><a href="/pt-BR/vs/">Comparar</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks"><li><a href="/pt-BR/guides/">Guias</a></li><li><a href="/pt-BR/use-cases/">Casos de uso</a></li><li><a href="/pt-BR/vs/">Comparar</a></li><li><a href="/pt-BR/blog/">Blog</a></li><li><a href="/pt-BR/about/">Sobre o desenvolvedor</a></li><li class="nav-cta-mobile"><a data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">Baixar</a></li></ul><a class="global-nav__cta" data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">Baixar</a><details class="site-languages"><summary aria-label="Português · Escolher idioma"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>PT</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="pt-BR" dir="ltr"><p class="site-language-title">Escolher idioma</p><div class="site-language-grid"><a href="/obsidian/cli/" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/obsidian/cli/" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/obsidian/cli/" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh-Hant/obsidian/cli/" hreflang="zh-Hant" data-site-locale="zh-Hant"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ko/obsidian/cli/" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/obsidian/cli/" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="pt-BR" aria-current="page"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/id/obsidian/cli/" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/obsidian/cli/" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/obsidian/cli/" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details><button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="Menu"><span>Menu</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button></div></nav>
+<main class="page-content"><div class="container" style="max-width:880px">
+<header class="lp-hero sd-hero ce8-hero-media"><div class="sd-hero-copy"><div class="lp-hero__label">Aproveite melhor o Obsidian</div><h1 class="lp-hero__title">Como usar a CLI do Obsidian<br/>Configuração e como evitar erros</h1>
+<p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Esta página é uma tradução automática do original em japonês. <a href="/obsidian/cli/" hreflang="ja">Ler o original em japonês</a></p>
+<p class="lp-hero__sub">A CLI do Obsidian é um recurso oficial que permite controlar o Obsidian digitando em um terminal. Você pode acrescentar 1 linha à nota diária, procurar notas ou renomear uma nota sem perder os links. Testei em cofres de exemplo e anotei onde é fácil travar.</p><p class="article-meta">Autor: <a href="/pt-BR/about/">SimpleMemo Developer</a> ・ Data de lançamento e confirmação: <time datetime="2026-12-23">23 de dezembro de 2026</time></p></div><div aria-hidden="true" class="ce8-preview"><div class="ce8-preview-bar"><i></i><i></i><i></i></div><picture><img alt="" decoding="async" fetchpriority="high" height="649" loading="eager" src="/assets/img/obsidian/cli-terminal.png" width="1200"/></picture></div><nav aria-label="Conteúdo desta página" class="sd-hero-index"><p>Conteúdo desta página</p><a href="#reading-01"><span aria-hidden="true">01</span> <span>Em resumo: para quem repete os mesmos passos ou deixa a IA organizar as notas</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span> <span>Antes de começar: o que é preciso</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span> <span>Ative a CLI e registre o comando</span><span aria-hidden="true">↗</span></a></nav></header>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="answer" style="padding-top:1rem"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="01" id="reading-01">Em resumo: para quem repete os mesmos passos ou deixa a IA organizar as notas</h2></div><div class="ce-chapter__body"><p class="lp-section__lead"><strong>Se você só escreve notas de vez em quando, não precisa da CLI.</strong> Ela ajuda quando você faz os mesmos passos todos os dias ou deixa a IA organizar suas notas.</p>
+<div aria-label="Tabela com rolagem horizontal" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>O que você quer fazer</th><th>O que usar</th></tr></thead><tbody>
+<tr><th>Escrever notas e organizar de vez em quando</th><td data-label="O que usar">A janela de sempre do Obsidian</td></tr>
+<tr><th>Fazer passos fixos todos os dias ou em lote</th><td data-label="O que usar">Obsidian CLI</td></tr>
+<tr><th>Deixar a IA renomear ou mover notas sem perder os links</th><td data-label="O que usar">Obsidian CLI</td></tr>
+<tr><th>Abrir uma nota ou acrescentar texto a partir de outro app</th><td data-label="O que usar"><a href="/pt-BR/obsidian/uri-scheme/">URI obsidian://</a></td></tr>
+<tr><th>Sincronizar com um servidor sem o app de computador</th><td data-label="O que usar"><a href="https://obsidian.md/help/sync/headless" rel="noopener" target="_blank">Headless Sync</a> (exige assinatura do Sync)</td></tr>
+</tbody></table></div>
+<p>Se for começar, guarde antes 1 coisa. <strong>Escreva sempre o nome do cofre no início do comando.</strong> Sem isso, você pode alterar outro cofre. A seção 6 explica o motivo.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="requirements"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="02" id="reading-02">Antes de começar: o que é preciso</h2></div><div class="ce-chapter__body"><ul>
+<li><strong>A versão para computador do Obsidian.</strong> Funciona no Mac, no Windows e no Linux.</li>
+<li><strong>Instalador 1.12.7 ou mais recente.</strong> Abra “Sobre” nas configurações do Obsidian para ver a “Versão do instalador”. Atualizar só o app pode não mudar esse número. Se for antigo, instale de novo pelo <a href="https://obsidian.md/download" rel="noopener" target="_blank">site oficial</a>.</li>
+<li><strong>Um cofre de treino.</strong> Comece com um cofre que você possa perder. Faça um <a href="/pt-BR/obsidian/backup/">backup</a> antes de usar a CLI no seu cofre do dia a dia.</li>
+</ul>
+<p>A CLI foi liberada para todos na versão 1.12, lançada em 27/2/2026. A ajuda oficial não menciona cobrança extra pela CLI.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="setup"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="03" id="reading-03">Ative a CLI e registre o comando</h2></div><div class="ce-chapter__body"><ol>
+<li>Abra as configurações do Obsidian e vá em “Sobre”, a página que mostra a sua versão do Obsidian.</li>
+<li>Mais abaixo, em “Avançado”, ative “Interface de linha de comando”.<figure class="guide-shot"><img src="/assets/img/guides/obsidian-cli/setting.webp" width="900" height="670" alt="Parte de baixo da página de configurações “Sobre o Obsidian” em japonês. Nas opções avançadas, a interface de linha de comando está ativada" loading="lazy" decoding="async"><figcaption>Onde fica a opção. É a página “Sobre” do Obsidian na versão japonesa. Role até o grupo “Avançado” (Obsidian 1.16.2).</figcaption></figure></li>
+<li>Quando aparecer “Configurar a CLI para funcionar no terminal”, clique em “Registrar”. No Mac, a senha de administrador é solicitada.<figure class="guide-shot"><img src="/assets/img/guides/obsidian-cli/register.webp" width="704" height="260" alt="Aviso em japonês que pergunta se a CLI deve ser configurada para funcionar no terminal. No canto inferior direito estão os botões Pular e Registrar" loading="lazy" decoding="async"><figcaption>O aviso que aparece ao ativar, na versão japonesa. O botão roxo é “Registrar” e libera o comando em qualquer pasta.</figcaption></figure></li>
+<li>Abra o terminal de novo e digite isto.</li>
+</ol>
+<figure class="guide-code"><figcaption><span>Terminal</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Copiar</span> <span hidden>Copiado</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian version</code></pre></figure>
+<p>Se aparecerem números de versão como <code dir="ltr">1.16.2 (installer 1.16.2)</code>, está tudo pronto.</p>
+<p>A ajuda oficial diz que a opção fica em “Geral”, mas no app em português e em japonês a página se chama “Sobre” ou “Sobre o Obsidian”. Fique atento a essa diferença.</p>
+<p><strong>Deixe o Obsidian aberto.</strong> A ajuda oficial diz que o primeiro comando abre o app se ele estiver fechado. Testei com a versão 1.16.2 para Linux: ele não abriu, e apareceu um erro dizendo que o Obsidian não foi encontrado.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="syntax"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="04" id="reading-04">4 regras para escrever os comandos</h2></div><div class="ce-chapter__body"><figure class="guide-code"><figcaption><span>Terminal</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Copiar</span> <span hidden>Copiado</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=treino create path=Inbox/Reunião.md content="# Reunião\n\n- Decisões"</code></pre></figure>
+<ul>
+<li><strong>Cofre:</strong> escreva <code dir="ltr">vault=nome</code> logo depois de <code dir="ltr">obsidian</code>.</li>
+<li><strong>Valores:</strong> use a forma <code dir="ltr">nome=valor</code>. Se houver espaço no valor, coloque-o entre <code dir="ltr">"</code>.</li>
+<li><strong>Escolher a nota:</strong> <code dir="ltr">file=</code> leva só o nome; <code dir="ltr">path=</code> leva a pasta e o nome, com <code dir="ltr">.md</code>. Se puder haver notas com o mesmo nome, <code dir="ltr">path=</code> é mais seguro.</li>
+<li><strong>Quebra de linha:</strong> escreva <code dir="ltr">\n</code>. Para manter <code dir="ltr">\</code> como está, como em <code dir="ltr">C:\new</code>, acrescente <code dir="ltr">raw</code> no fim (a partir da versão 1.16).</li>
+</ul>
+<p>Se esquecer como usar um comando, consulte com <code dir="ltr">obsidian help search</code>.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="commands"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="05" id="reading-05">Comandos do dia a dia</h2></div><div class="ce-chapter__body"><p>Troque <code dir="ltr">treino</code> pelo nome do seu cofre. <code dir="ltr">obsidian vaults</code> mostra a lista de nomes.</p>
+<h3>Acrescentar 1 linha à nota diária de hoje</h3>
+<figure class="guide-code"><figcaption><span>Terminal</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Copiar</span> <span hidden>Copiado</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=treino daily:append content="- [ ] Comprar leite"</code></pre></figure>
+<p>O comando responde com o local onde escreveu, como <code dir="ltr">Added to: Daily/2026-12-23.md</code>. Se a nota de hoje ainda não existir, ela é criada. Deixe o plugin nativo “Notas Diárias” ativado.</p>
+<h3>Listar as tarefas pendentes</h3>
+<figure class="guide-code"><figcaption><span>Terminal</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Copiar</span> <span hidden>Copiado</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=treino tasks todo verbose</code></pre></figure>
+<p>As tarefas aparecem por nota, com o número da linha. Com esse número, você marca uma tarefa como concluída, assim.</p>
+<figure class="guide-code"><figcaption><span>Terminal</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Copiar</span> <span hidden>Copiado</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=treino task ref="Projects/Mudança.md:12" done</code></pre></figure>
+<h3>Procurar notas</h3>
+<figure class="guide-code"><figcaption><span>Terminal</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Copiar</span> <span hidden>Copiado</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=treino search:context query="orçamento"</code></pre></figure>
+<p>Aparecem o local da nota, o número da linha e o texto da linha. Se só o local bastar, use <code dir="ltr">search</code>. Para procurar uma tag, use <code dir="ltr">query="tag:#casa"</code>.</p>
+<h3>Renomear ou mover uma nota sem perder os links</h3>
+<figure class="guide-code"><figcaption><span>Terminal</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Copiar</span> <span hidden>Copiado</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=treino rename path=Compras.md name=ListaCompras
+obsidian vault=treino move path=ListaCompras.md to=Projects</code></pre></figure>
+<p>Os links em outras notas também passaram para o nome novo. Para isso, ative “Sempre atualizar os links internos” em “Arquivos &amp; Links”, nas configurações.</p>
+<p><strong>Se estiver desativado, o comando parece travar.</strong> A janela do Obsidian está mostrando o aviso “Atualizar links”, e o comando espera a sua resposta. Nesse momento, a nota já está com o nome novo.</p>
+<h3>Encontrar notas que precisam de cuidado</h3>
+<figure class="guide-code"><figcaption><span>Terminal</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Copiar</span> <span hidden>Copiado</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=treino unresolved
+obsidian vault=treino orphans
+obsidian vault=treino tags counts</code></pre></figure>
+<p>De cima para baixo: links para notas que ainda não existem, notas que não recebem nenhum link e tags com o número de usos.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="safety"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="06" id="reading-06">5 regras para não alterar a coisa errada</h2></div><div class="ce-chapter__body"><h3>Regra 1: escreva sempre o nome do cofre primeiro</h3>
+<p>O maior risco é trocar de cofre sem querer. Testei com 2 cofres, e o resultado foi este.</p>
+<div aria-label="Tabela com rolagem horizontal" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>Como escrever</th><th>Resultado</th></tr></thead><tbody>
+<tr><th><code dir="ltr">vault=</code> no início</th><td data-label="Resultado">Rodou no cofre indicado</td></tr>
+<tr><th>Sem <code dir="ltr">vault=</code></th><td data-label="Resultado">Rodou no outro cofre, o último que tinha sido usado</td></tr>
+<tr><th><code dir="ltr">vault=</code> no fim</th><td data-label="Resultado">O nome foi ignorado e o comando rodou no outro cofre, sem mostrar erro</td></tr>
+<tr><th>Um nome que não existe, no início</th><td data-label="Resultado">Parou com <code dir="ltr">Vault not found.</code></td></tr>
+</tbody></table></div>
+<p>Se o terminal já estiver dentro da pasta de um cofre, esse cofre é escolhido mesmo sem <code dir="ltr">vault=</code>. Ainda assim, escrever é mais seguro.</p>
+<p>Se o cofre ainda não estiver aberto, na tentativa 1 pode aparecer um erro como <code dir="ltr">Command "read" not found.</code>. Esperei a janela abrir, digitei de novo e funcionou.</p>
+<h3>Regra 2: diga sempre qual é a nota</h3>
+<p>Se você esquecer de indicar a nota em <code dir="ltr">append</code> ou <code dir="ltr">delete</code>, o comando age sobre <strong>a nota aberta na tela</strong>, sem pedir confirmação. Quando digitei só <code dir="ltr">delete</code>, a nota aberta foi para a lixeira.</p>
+<h3>Regra 3: não use overwrite nem permanent</h3>
+<ul>
+<li><strong>overwrite:</strong> troca a nota daquele local pelo texto novo. Sem ele, a nota original fica e outra é criada, como <code dir="ltr">Reunião 1</code>.</li>
+<li><strong>permanent:</strong> apaga na hora, sem passar pela lixeira. Sem ele, a nota vai para a lixeira.</li>
+</ul>
+<p>Se você trocou uma nota por engano, dá para recuperar quando a “Recuperação de arquivos” tem uma versão anterior. Veja antes a lista para conferir o número.</p>
+<figure class="guide-code"><figcaption><span>Terminal</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Copiar</span> <span hidden>Copiado</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=treino history path=Inbox/Reunião.md
+obsidian vault=treino history:restore path=Inbox/Reunião.md version=1</code></pre></figure>
+<p>Nem sempre existe uma versão anterior. Não use isso no lugar de um backup.</p>
+<h3>Regra 4: leia a resposta para saber se deu certo</h3>
+<p>A maioria dos comandos avisa uma falha com um número chamado código de saída. A CLI do Obsidian devolveu 0, igual ao sucesso, mesmo quando não achou a nota ou quando digitei o comando errado (com o Obsidian fechado, foi 1). Mesmo que você una comandos com <code dir="ltr">&amp;&amp;</code>, o seguinte roda depois de uma falha.</p>
+<p>Quando dá certo, a resposta começa com textos como <code dir="ltr">Added to:</code> ou <code dir="ltr">Moved:</code>; quando falha, com textos como <code dir="ltr">Error:</code>. Ao automatizar, confira esse texto.</p>
+<h3>Regra 5: não use eval sem entender o código</h3>
+<p><code dir="ltr">eval</code> é um comando para desenvolvedores que roda um programa dentro do Obsidian. Ele também pode apagar notas. Não cole um código encontrado por aí sem ler.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="example"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="07" id="reading-07">Exemplo: anotar todos os dias quantas tarefas faltam</h2></div><div class="ce-chapter__body"><p>Este exemplo é para Mac e Linux. Ele confere cada resposta e para quando algo falha.</p>
+<figure class="guide-code"><figcaption><span>bash (Mac e Linux)</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Copiar</span> <span hidden>Copiado</span></button></figcaption><pre dir="ltr" tabindex="0"><code>#!/bin/bash
+V="vault=treino"
+n=$(obsidian "$V" tasks todo total)
+case "$n" in
+  ''|*[!0-9]*) echo "Não foi possível contar: $n"; exit 1 ;;
+esac
+r=$(obsidian "$V" daily:append content="- Tarefas pendentes: ${n}")
+case "$r" in
+  "Added to:"*) echo "$r" ;;
+  *) echo "Não foi possível acrescentar: $r"; exit 1 ;;
+esac</code></pre></figure>
+<p>No cofre de exemplo, “- Tarefas pendentes: 4” foi acrescentado no fim da nota diária. Deixe o Obsidian aberto enquanto o script roda.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="ai"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="08" id="reading-08">Quando a IA usa a CLI</h2></div><div class="ce-chapter__body"><p>Se a IA renomear os arquivos diretamente, links de outras notas podem quebrar. Se ela usar <code dir="ltr">rename</code> e <code dir="ltr">move</code> da CLI, os links também podem ser atualizados.</p>
+<p>O Obsidian oferece <a href="https://github.com/obsidianmd/obsidian-skills" rel="noopener" target="_blank">Skills oficiais</a> que ensinam a IA a usar a CLI. Veja como adicionar em <a href="/pt-BR/obsidian/claude-code/">como usar o Obsidian com o Claude Code</a>.</p>
+<p>Vale acrescentar estas linhas às regras que você dá à IA.</p>
+<figure class="guide-code"><figcaption><span>Regras para a IA</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>Copiar</span> <span hidden>Copiado</span></button></figcaption><pre dir="ltr" tabindex="0"><code>- Ao usar a CLI do Obsidian, escreva primeiro vault=NOME_DO_COFRE e indique a nota com path=.
+- Não use overwrite, permanent, delete nem eval.
+- Não confie no código de saída. Se a resposta for Error ou algo parecido, pare e avise.</code></pre></figure>
+<p>São pedidos, e nada obriga a cumpri-los. Bloqueie também nas permissões da ferramenta de IA aquilo que nunca pode acontecer.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="troubleshooting"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="09" id="reading-09">Quando não funciona</h2></div><div class="ce-chapter__body"><div aria-label="Tabela com rolagem horizontal" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>Mensagem ou sintoma</th><th>O que fazer</th></tr></thead><tbody>
+<tr><th><code dir="ltr">obsidian</code> não é encontrado, como em <code dir="ltr">command not found</code></th><td data-label="O que fazer">Abra o terminal de novo. Se não resolver, desative e ative de novo a opção da seção 3</td></tr>
+<tr><th><code dir="ltr">Command line interface is not enabled.</code></th><td data-label="O que fazer">Ative a opção da seção 3</td></tr>
+<tr><th><code dir="ltr">The CLI is unable to find Obsidian.</code></th><td data-label="O que fazer">Abra o Obsidian. No Windows, não execute o Obsidian como administrador</td></tr>
+<tr><th><code dir="ltr">It may require a plugin to be enabled.</code></th><td data-label="O que fazer">Confira a grafia e se o plugin nativo correspondente está ativado</td></tr>
+<tr><th>Para sem mostrar nada</th><td data-label="O que fazer">Veja se a janela do Obsidian está mostrando um aviso</td></tr>
+</tbody></table></div>
+<p>A informação de que, no Windows, não há conexão ao executar como administrador vem de <a href="https://forum.obsidian.md/t/cli-windows-cli-fails-to-connect-when-obsidian-exe-is-set-to-run-as-administrator-display-name-with-spaces-causes-wrong-pipe-name/112393" rel="noopener" target="_blank">um relato no fórum oficial</a>.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="iphone"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="10" id="reading-10">Para acrescentar 1 linha pelo iPhone</h2></div><div class="ce-chapter__body"><p>A CLI é um recurso para computadores. No iPhone, dá para acrescentar 1 linha com <a href="/pt-BR/obsidian/quick-capture/">os widgets oficiais do Obsidian ou a captura rápida</a>.</p>
+<p>O SimpleMemo, app deste site, também acrescenta 1 linha ao fim da nota que você escolher, pelo iPhone ou pelo Apple Watch. Baixar e escrever rascunhos é grátis; salvar e enviar exige a assinatura Premium. Na rua, você pode anotar só 1 linha e deixar a organização para a CLI ou a IA no computador.</p>
+<div class="cta-box"><div class="cta-box__title">Teve uma ideia no iPhone? 1 linha direto no cofre</div><div class="cta-box__desc">O download e os rascunhos são gratuitos. Para salvar e enviar é preciso assinar o Premium. Quem tem direito ao teste usa os primeiros 7 dias de graça.</div><a data-cta-variant="v1" data-cta-cluster="obsidian" data-cta-placement="bottom" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8" class="app-store-badge" aria-label="Baixar na App Store"><img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="Baixar na App Store" loading="lazy"></a><div class="cta-qr"><img src="/assets/img/qr-obsidian-guides-ja.svg?v=9b7e862aeb" width="132" height="132" alt="QR code para baixar na App Store" loading="lazy"><small>No computador? Escaneie com o celular</small></div></div></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="11" id="reading-11">Perguntas frequentes</h2></div><div class="ce-chapter__body"><details class="faq-item"><summary class="faq-summary">A CLI do Obsidian é gratuita?</summary><div class="faq-answer"><p>A ajuda oficial não menciona preço para a CLI. O Obsidian é <a href="/pt-BR/obsidian/commercial-use/">grátis até para o trabalho</a>. Os comandos <code dir="ltr">sync</code> e <code dir="ltr">publish</code> exigem a assinatura de cada serviço.</p></div></details>
+<details class="faq-item"><summary class="faq-summary">Dá para usar com o Obsidian fechado?</summary><div class="faq-answer"><p>Não. A CLI envia comandos ao Obsidian que está aberto. Se você só quer sincronizar sem o app, existe outra ferramenta chamada Headless Sync.</p></div></details>
+<details class="faq-item"><summary class="faq-summary">Vi outra ferramenta chamada “Obsidian CLI”.</summary><div class="faq-answer"><p>Há várias ferramentas não oficiais com nomes parecidos. São produtos diferentes, então os exemplos deste artigo podem não funcionar nelas. A oficial é ativada nas configurações do Obsidian.</p></div></details>
+<details class="faq-item"><summary class="faq-summary">O nome do meu cofre tem espaço.</summary><div class="faq-answer"><p>Coloque o nome entre <code dir="ltr">"</code>, como em <code dir="ltr">obsidian vault="My Vault" daily:read</code>.</p></div></details>
+<details class="faq-item"><summary class="faq-summary">Como volto ao que era antes?</summary><div class="faq-answer"><p>Desative “Interface de linha de comando” nas configurações, e os comandos deixam de funcionar. As notas ficam como estão.</p></div></details></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="verification"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="12" id="reading-12">Ambiente testado e fontes</h2></div><div class="ce-chapter__body"><div class="tip-box"><p>Em 23/12/2026, criei 2 cofres só com notas de exemplo para conferir. Usei a versão para Linux do Obsidian 1.16.2, com a tela em japonês. Os comandos das seções 5 a 7 e os resultados da seção 6 foram executados ali.</p><p>Não executei no Mac nem no Windows. O modo de registrar e os cuidados no Windows se baseiam na ajuda oficial e em relatos.</p></div>
+<ul>
+<li><a href="https://obsidian.md/pt-BR/help/cli" rel="noopener" target="_blank">Ajuda do Obsidian: “Obsidian CLI”</a></li>
+<li><a href="https://obsidian.md/help/sync/headless" rel="noopener" target="_blank">Ajuda do Obsidian: “Headless Sync”</a></li>
+<li><a href="https://obsidian.md/changelog/2026-02-27-desktop-v1.12.4/" rel="noopener" target="_blank">Novidades do Obsidian 1.12</a>, <a href="https://obsidian.md/changelog/2026-03-23-desktop-v1.12.7/" rel="noopener" target="_blank">novidades do 1.12.7</a>, <a href="https://obsidian.md/changelog" rel="noopener" target="_blank">histórico de mudanças</a></li>
+<li><a href="https://github.com/obsidianmd/obsidian-skills" rel="noopener" target="_blank">Skills oficiais</a></li>
+</ul></div></section>
+<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/pt-BR/obsidian/claude-code/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">Leia a seguir</span> <strong>Como usar o Obsidian com o Claude Code</strong> <span style="display:block;margin-top:.5rem">Configurações e pedidos para a IA organizar suas notas.</span></a></aside>
+<nav aria-label="Páginas relacionadas" class="internal-links"><a href="/pt-BR/obsidian/uri-scheme/">Como usar o esquema URI do obsidian://</a><a href="/pt-BR/obsidian/mcp/">Como escolher um MCP para o Obsidian</a> <a href="/pt-BR/obsidian/backup/">Backup e restauração do Obsidian</a></nav>
+</div></main>
+<script src="/js/copy-code.js?v=35b64cc205" defer></script>
+<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="pt-BR" dir="ltr"><a class="site-brand" href="/pt-BR/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>para Obsidian</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">Uma pequena nota. Um próximo passo.</p><p class="site-footer-description">Envie notas do seu iPhone para o Obsidian e por e-mail.</p></div></div><!-- /site-chrome:intro --><div class="container"><nav class="footer__nav" aria-label="Navegação do rodapé"><div class="footer__col"><p class="footer__col-title">Produto</p><a href="/pt-BR/download/" class="footer__link">Baixar</a> <a href="/pt-BR/" class="footer__link">Início</a> <a href="/pt-BR/obsidian/" class="footer__link">Integração com Obsidian</a></div><div class="footer__col"><p class="footer__col-title">Comparações e migração</p><a href="/pt-BR/vs/" class="footer__link">Comparar</a> <a href="/pt-BR/obsidian/compare/" class="footer__link">Comparação Obsidian</a></div><div class="footer__col"><p class="footer__col-title">Suporte</p><a href="/pt-BR/about/" class="footer__link">Sobre o desenvolvedor</a> <a href="/pt-BR/faq" class="footer__link">Perguntas frequentes</a> <a href="/pt-BR/privacy" class="footer__link">Privacidade</a></div></nav><p class="footer__copyright">© 2026 Simple Memo - for Obsidian / Operado por YURIKA, K.K.</p></div></footer>
+<script type="text/plain" data-ga4="lang-ja-2"></script>
+<script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
+</body>
+</html>

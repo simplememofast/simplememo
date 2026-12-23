@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/cli/">
+  <title>Obsidian CLI 使用方法：設定、常用指令與防止出錯的寫法</title>
+  <meta name="description" content="Obsidian CLI 是從終端機操作 Obsidian 的官方功能。本文介紹設定的位置、寫每日筆記和搜尋等常用指令，以及避免改錯儲存庫的寫法，並用 1.16.2 實際執行確認。">
+  <meta name="theme-color" content="#070b14">
+  <meta property="og:title" content="Obsidian CLI 使用方法｜設定步驟與防止出錯的寫法">
+  <meta property="og:description" content="Obsidian CLI 是從終端機操作 Obsidian 的官方功能。本文介紹設定的位置、寫每日筆記和搜尋等常用指令，以及避免改錯儲存庫的寫法，並用 1.16.2 實際執行確認。">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-23T00:00:00+09:00">
+  <meta property="og:url" content="https://simplememofast.com/zh-Hant/obsidian/cli/">
+  <meta property="og:image" content="https://simplememofast.com/assets/img/og/obsidian-cli.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="Simple Memo - for Obsidian">
+  <meta property="og:locale" content="zh_TW">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@simplememofast">
+  <meta name="twitter:title" content="Obsidian CLI 使用方法｜設定步驟與防止出錯的寫法">
+  <meta name="twitter:description" content="Obsidian CLI 是從終端機操作 Obsidian 的官方功能。本文介紹設定的位置、寫每日筆記和搜尋等常用指令，以及避免改錯儲存庫的寫法，並用 1.16.2 實際執行確認。">
+  <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-cli.png">
+  <!-- i18n: managed by scripts/normalize_i18n_head.py -->
+  <link rel="canonical" href="https://simplememofast.com/zh-Hant/obsidian/cli/">
+  <link rel="alternate" hreflang="ja" href="https://simplememofast.com/obsidian/cli/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://simplememofast.com/zh-Hant/obsidian/cli/">
+  <link rel="alternate" hreflang="ko" href="https://simplememofast.com/ko/obsidian/cli/">
+  <link rel="alternate" hreflang="x-default" href="https://simplememofast.com/obsidian/cli/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon/site.webmanifest">
+  <link rel="stylesheet" href="/assets/css/style.min.css?v=aa4747a0f6">
+  <style>
+    .global-nav{position:sticky;top:0;z-index:1000;background:rgba(10,12,18,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(100,160,220,.1)}
+    .global-nav__inner{max-width:1200px;margin:auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px}
+    .global-nav__logo{display:flex;align-items:center;min-height:48px;gap:.5rem;text-decoration:none;color:#fff;font-weight:700}
+    .global-nav__logo img{border-radius:8px}.global-nav__links{display:flex;gap:.25rem;list-style:none;margin:0;padding:0}.global-nav__links a{color:rgba(255,255,255,.7);text-decoration:none;padding:.7rem;min-height:48px;display:inline-flex;align-items:center}.global-nav__cta{background:linear-gradient(135deg,#007aff,#5856d6);color:#fff!important;text-decoration:none;font-weight:700;padding:.55rem 1rem;border-radius:20px}.global-nav__hamburger{display:none}
+    .lp-hero{text-align:center;padding:4rem 0 3rem}.lp-hero__label{display:inline-block;font-size:.875rem;font-weight:700;color:var(--accent-bright);background:rgba(100,180,255,.08);border:1px solid rgba(100,180,255,.15);border-radius:20px;padding:.35rem 1rem;margin-bottom:1.5rem}.lp-hero__title{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.35;margin-bottom:1rem}.lp-hero__sub{font-size:1.02rem;color:var(--text-secondary);line-height:1.9;max-width:42rem;margin:0 auto 2rem}
+    .lp-section{padding:3rem 0}.lp-section__title{font-size:1.4rem;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}.lp-section__lead{color:var(--text-secondary);line-height:1.9;max-width:46rem}.tip-box{background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin:1rem 0;line-height:1.9}
+    .rt-table{width:100%;border-collapse:collapse;margin:1.25rem 0 2rem;font-size:.925rem}.rt-table th,.rt-table td{padding:.8rem .9rem;border:1px solid var(--border);text-align:left;line-height:1.75;vertical-align:top}.rt-table th{background:rgba(100,180,255,.06)}.rt-table tbody th{width:25%}
+    .steps-list{list-style:none;counter-reset:step;padding:0}.steps-list li{counter-increment:step;position:relative;padding:1.1rem 1.1rem 1.1rem 3.5rem;margin:.75rem 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);line-height:1.85}.steps-list li:before{content:counter(step);position:absolute;left:1rem;top:1.15rem;width:1.8rem;height:1.8rem;border-radius:50%;background:rgba(34,211,238,.12);color:#4fdcf0;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .shot{margin:1.5rem 0 2rem}.shot img{width:100%;height:auto;border:1px solid var(--border);border-radius:var(--radius-sm);display:block}.shot figcaption{font-size:.85rem;color:var(--text-muted);line-height:1.7;margin-top:.6rem}.faq-item{border-bottom:1px solid var(--border)}.faq-summary{padding:1rem 0;font-weight:700;cursor:pointer}.faq-answer{padding:0 0 1rem;color:var(--text-secondary);line-height:1.9}.internal-links{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.5rem 0}.internal-links a{color:var(--accent-bright);text-decoration:none;padding:.55rem .9rem;border:1px solid rgba(100,180,255,.22);border-radius:8px;min-height:48px;display:inline-flex;align-items:center}
+    @media(max-width:700px){.lp-hero__sub{text-align:left}.global-nav__links,.global-nav__cta{display:none}.rt-table,.rt-table tbody,.rt-table tr,.rt-table td,.rt-table tbody th{display:block;width:auto}.rt-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.rt-table tr{border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:.75rem;padding:.25rem 0}.rt-table tbody th,.rt-table td{border:0;padding:.5rem 1rem}.rt-table td:before{content:attr(data-label);display:block;font-size:.7rem;font-weight:700;color:var(--text-muted)}}
+  </style>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": "https://simplememofast.com/zh-Hant/obsidian/cli/#article",
+  "inLanguage": "zh-Hant",
+  "headline": "Obsidian CLI 使用方法｜設定步驟與防止出錯的寫法",
+  "description": "Obsidian CLI 是從終端機操作 Obsidian 的官方功能。本文介紹設定的位置、寫每日筆記和搜尋等常用指令，以及避免改錯儲存庫的寫法，並用 1.16.2 實際執行確認。",
+  "url": "https://simplememofast.com/zh-Hant/obsidian/cli/",
+  "datePublished": "2026-12-23",
+  "dateModified": "2026-12-23",
+  "author": {
+    "@type": "Person",
+    "@id": "https://simplememofast.com/about/#person",
+    "name": "SimpleMemo Developer",
+    "url": "https://simplememofast.com/about/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://simplememofast.com/#organization",
+    "name": "Simple Memo - for Obsidian",
+    "url": "https://simplememofast.com/"
+  },
+  "image": "https://simplememofast.com/assets/img/og/obsidian-cli.png"
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首頁",
+      "item": "https://simplememofast.com/zh-Hant/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Obsidian",
+      "item": "https://simplememofast.com/zh-Hant/obsidian/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian CLI",
+      "item": "https://simplememofast.com/zh-Hant/obsidian/cli/"
+    }
+  ]
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Obsidian CLI 免費嗎？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "官方說明裡沒有寫 CLI 需要單獨付費。Obsidian 本身用於工作也免費。sync 和 publish 指令需要訂閱各自的服務。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "關閉 Obsidian 時也能用嗎？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不能。CLI 是向開啟中的 Obsidian 傳送指令。如果只想在沒有 App 的情況下同步，有一個叫 Headless Sync 的獨立工具。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "我看到了另一個叫「Obsidian CLI」的工具。",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "有好幾個名稱相似的非官方工具。它們是不同的東西，所以本文的範例不一定能直接使用。官方功能要在 Obsidian 的設定裡開啟。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "儲存庫名稱裡有空格。",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "像 obsidian vault=\"My Vault\" daily:read 這樣，用 \" 把名稱括起來。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "怎樣恢復原狀？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "在設定裡關掉「命令列介面」，指令就不再有作用。筆記會原樣保留。"
+      }
+    }
+  ],
+  "inLanguage": "zh-Hant",
+  "@id": "https://simplememofast.com/zh-Hant/obsidian/cli/#faq"
+}</script>
+<link rel="stylesheet" href="/assets/css/capture-editorial.css?v=c5d88c68f2">
+<link rel="stylesheet" href="/assets/css/capture-content.css?v=308eef75be">
+<link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b">
+<link rel="stylesheet" href="/assets/css/capture-eighth.css?v=45b683540d">
+<link rel="stylesheet" href="/assets/css/capture-ninth.css?v=6013ab9c18">
+<style>
+.site-reading main .guide-shot{margin:1.5rem 0;max-width:720px}.guide-shot img{width:100%;height:auto;border-radius:12px;border:1px solid rgba(255,255,255,.14);display:block}
+.guide-shot figcaption{font-size:.85rem;line-height:1.7;margin-top:.6rem;opacity:.82}
+.site-reading main figure:is(.guide-code,.guide-shot){background:none}
+.guide-code{position:relative;margin:1.25rem 0}.guide-code pre{margin:0;padding:1.1rem 1.1rem;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:#0d0c12;overflow:auto}
+.guide-code figcaption{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.85rem;margin-bottom:.5rem}
+.guide-copy{min-height:44px;min-width:88px;padding:0 1rem;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:inherit;font:inherit;font-size:.85rem;cursor:pointer}
+.guide-copy:focus-visible{outline:2px solid #d8c7ff;outline-offset:3px}
+.site-reading main .sd-table table:not(:has(tr>:nth-child(3))){min-width:0}
+@media(max-width:640px){.site-reading main .sd-table :is(th,td){padding:12px 10px;overflow-wrap:anywhere}}
+</style>
+<!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
+<link rel="stylesheet" href="/assets/css/site-chrome.css?v=1b96511de3">
+<script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
+</head>
+<body class="site-designed capture-editorial capture-full site-reading capture-eighth capture-ninth" data-design-family="reading">
+<nav aria-label="全站導覽" class="global-nav" data-site-header=""><div class="global-nav__inner"><a class="global-nav__logo site-brand" href="/zh-Hant/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>Obsidian 整合</small><strong>Simple Memo</strong></span></a><!-- site-chrome:quick --><div class="site-quick-links"><a href="/zh-Hant/guides/">使用指南</a><a href="/zh-Hant/use-cases/">使用情境</a><a href="/zh-Hant/vs/">比較</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks"><li><a href="/zh-Hant/guides/">使用指南</a></li><li><a href="/zh-Hant/use-cases/">使用情境</a></li><li><a href="/zh-Hant/vs/">比較</a></li><li><a href="/zh-Hant/blog/">部落格</a></li><li><a href="/zh-Hant/about/">關於開發者</a></li><li class="nav-cta-mobile"><a data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">下載</a></li></ul><a class="global-nav__cta" data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">下載</a><details class="site-languages"><summary aria-label="繁體中文 · 選擇語言"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>繁中</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="zh-Hant" dir="ltr"><p class="site-language-title">選擇語言</p><div class="site-language-grid"><a href="/obsidian/cli/" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/obsidian/cli/" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/obsidian/cli/" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="zh-Hant" aria-current="page"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/ko/obsidian/cli/" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/obsidian/cli/" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/obsidian/cli/" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/obsidian/cli/" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/obsidian/cli/" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/obsidian/cli/" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details><button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="選單"><span>選單</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button></div></nav>
+<main class="page-content"><div class="container" style="max-width:880px">
+<header class="lp-hero sd-hero ce8-hero-media"><div class="sd-hero-copy"><div class="lp-hero__label">Obsidian 的便利用法</div><h1 class="lp-hero__title">Obsidian CLI 使用方法<br/>設定步驟與防止出錯的寫法</h1>
+<p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">本頁面由日文原文機器翻譯而成。 <a href="/obsidian/cli/" hreflang="ja">閱讀日文原文</a></p>
+<p class="lp-hero__sub">Obsidian CLI 是官方功能，可以在終端機輸入文字來操作 Obsidian。你可以在每日筆記加上 1 行、尋找筆記，或在保留連結的情況下重新命名。本文在範例儲存庫裡實際執行過，並整理了容易卡住的地方。</p><p class="article-meta">作者：<a href="/zh-Hant/about/">SimpleMemo Developer</a>、發布與確認日期：<time datetime="2026-12-23">2026年12月23日</time></p></div><div aria-hidden="true" class="ce8-preview"><div class="ce8-preview-bar"><i></i><i></i><i></i></div><picture><img alt="" decoding="async" fetchpriority="high" height="649" loading="eager" src="/assets/img/obsidian/cli-terminal.png" width="1200"/></picture></div><nav aria-label="本頁內容" class="sd-hero-index"><p>本頁內容</p><a href="#reading-01"><span aria-hidden="true">01</span><span>結論：適合反覆做同樣操作的人，以及讓 AI 整理筆記的人</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>開始之前：需要準備什麼</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>開啟 CLI 並註冊</span><span aria-hidden="true">↗</span></a></nav></header>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="answer" style="padding-top:1rem"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="01" id="reading-01">結論：適合反覆做同樣操作的人，以及讓 AI 整理筆記的人</h2></div><div class="ce-chapter__body"><p class="lp-section__lead"><strong>如果只是偶爾寫寫筆記，就不需要 CLI。</strong>它適合每天做固定操作，或是讓 AI 整理筆記的時候。</p>
+<div aria-label="可左右捲動的表格" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>想做的事</th><th>適合的方法</th></tr></thead><tbody>
+<tr><th>寫筆記，偶爾整理</th><td data-label="適合的方法">平常的 Obsidian 畫面</td></tr>
+<tr><th>每天或一次大量做固定操作</th><td data-label="適合的方法">Obsidian CLI</td></tr>
+<tr><th>保留連結，讓 AI 重新命名或移動筆記</th><td data-label="適合的方法">Obsidian CLI</td></tr>
+<tr><th>從其他 App 開啟筆記或加上內容</th><td data-label="適合的方法"><a href="/zh-Hant/obsidian/uri-scheme/">obsidian:// URI</a></td></tr>
+<tr><th>不用電腦版 App，直接與伺服器同步</th><td data-label="適合的方法"><a href="https://obsidian.md/help/sync/headless" rel="noopener" target="_blank">Headless Sync</a>（需要訂閱 Sync）</td></tr>
+</tbody></table></div>
+<p>開始使用前，請先記住 1 件事：<strong>指令的最前面一定要寫儲存庫名稱。</strong>不寫的話，可能會改到別的儲存庫。原因見第 6 章。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="requirements"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="02" id="reading-02">開始之前：需要準備什麼</h2></div><div class="ce-chapter__body"><ul>
+<li><strong>電腦版 Obsidian。</strong>支援 Mac、Windows 和 Linux。</li>
+<li><strong>1.12.7 或更新的安裝程式。</strong>在 Obsidian 設定裡開啟「關於」，就能看到「安裝程式版本」。只更新 App，這個版本號不一定會提高。如果太舊，請從<a href="https://obsidian.md/download" rel="noopener" target="_blank">官方網站</a>重新安裝。</li>
+<li><strong>練習用的儲存庫。</strong>一開始請用不見了也沒關係的儲存庫來試。用在平常的儲存庫之前，先做好<a href="/zh-Hant/obsidian/backup/">備份</a>。</li>
+</ul>
+<p>CLI 從 2026 年 2 月 27 日發布的 1.12 起向所有人開放。官方說明裡沒有提到 CLI 需要另外付費。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="setup"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="03" id="reading-03">開啟 CLI 並註冊</h2></div><div class="ce-chapter__body"><ol>
+<li>開啟 Obsidian 的設定，進入顯示 Obsidian 版本的「關於」。</li>
+<li>在靠下方的「進階」裡，開啟「命令列介面」。<figure class="guide-shot"><img src="/assets/img/guides/obsidian-cli/setting.webp" width="900" height="670" alt="日文畫面中「關於 Obsidian」設定頁面的下半部。進階設定裡的命令列介面已開啟" loading="lazy" decoding="async"><figcaption>設定的位置。圖中是日文畫面裡 Obsidian 的「關於」頁面，往下捲動，就在「進階」裡（Obsidian 1.16.2）。</figcaption></figure></li>
+<li>出現「設定 CLI 以在終端機中運作」後，按「註冊」。Mac 會要求輸入管理員密碼。<figure class="guide-shot"><img src="/assets/img/guides/obsidian-cli/register.webp" width="704" height="260" alt="詢問是否設定 CLI 以便在終端機中使用的日文確認視窗。右下角有略過和註冊兩個按鈕" loading="lazy" decoding="async"><figcaption>開啟後出現的確認視窗（日文畫面）。紫色按鈕是「註冊」，按下後在任何資料夾裡都能使用。</figcaption></figure></li>
+<li>重新開啟終端機，輸入以下內容。</li>
+</ol>
+<figure class="guide-code"><figcaption><span>終端機</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>複製</span><span hidden>已複製</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian version</code></pre></figure>
+<p>如果出現 <code dir="ltr">1.16.2 (installer 1.16.2)</code> 這樣的版本號，就準備好了。</p>
+<p>官方說明把這個設定寫在「一般」裡，而中文和日文畫面顯示的是 Obsidian 的「關於」。請留意名稱不同。</p>
+<p><strong>請讓 Obsidian 保持開啟。</strong>官方說明指出，即使 App 關著，第一個指令也會啟動它。我用 Linux 版 1.16.2 試過，它沒有啟動，而是出現找不到 Obsidian 的錯誤。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="syntax"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="04" id="reading-04">寫法的規則有 4 條</h2></div><div class="ce-chapter__body"><figure class="guide-code"><figcaption><span>終端機</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>複製</span><span hidden>已複製</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=練習 create path=Inbox/會議.md content="# 會議\n\n- 決定事項"</code></pre></figure>
+<ul>
+<li><strong>儲存庫：</strong>把 <code dir="ltr">vault=名稱</code> 緊接著寫在 <code dir="ltr">obsidian</code> 後面。</li>
+<li><strong>值：</strong>寫成 <code dir="ltr">名稱=值</code> 的形式。含有空格時，用 <code dir="ltr">"</code> 括起來。</li>
+<li><strong>指定筆記：</strong><code dir="ltr">file=</code> 只寫名稱；<code dir="ltr">path=</code> 要寫從資料夾開始的位置，並加上 <code dir="ltr">.md</code>。如果可能有同名筆記，用 <code dir="ltr">path=</code> 比較可靠。</li>
+<li><strong>換行：</strong>寫成 <code dir="ltr">\n</code>。如果想像 <code dir="ltr">C:\new</code> 那樣原樣保留 <code dir="ltr">\</code>，就在最後加上 <code dir="ltr">raw</code>（從 1.16 起）。</li>
+</ul>
+<p>忘記用法時，可以像 <code dir="ltr">obsidian help search</code> 這樣查詢。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="commands"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="05" id="reading-05">常用指令</h2></div><div class="ce-chapter__body"><p>請把 <code dir="ltr">練習</code> 換成自己的儲存庫名稱。用 <code dir="ltr">obsidian vaults</code> 可以列出名稱。</p>
+<h3>在今天的每日筆記加 1 行</h3>
+<figure class="guide-code"><figcaption><span>終端機</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>複製</span><span hidden>已複製</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=練習 daily:append content="- [ ] 買牛奶"</code></pre></figure>
+<p>指令會傳回寫入的位置，例如 <code dir="ltr">Added to: Daily/2026-12-23.md</code>。如果當天還沒有每日筆記，會新增一篇。請先開啟核心外掛程式「每日筆記」。</p>
+<h3>列出還沒完成的工作</h3>
+<figure class="guide-code"><figcaption><span>終端機</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>複製</span><span hidden>已複製</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=練習 tasks todo verbose</code></pre></figure>
+<p>會依筆記列出行號和工作。用這個行號，就能像下面這樣標記為完成。</p>
+<figure class="guide-code"><figcaption><span>終端機</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>複製</span><span hidden>已複製</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=練習 task ref="Projects/搬家.md:12" done</code></pre></figure>
+<h3>尋找筆記</h3>
+<figure class="guide-code"><figcaption><span>終端機</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>複製</span><span hidden>已複製</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=練習 search:context query="報價"</code></pre></figure>
+<p>會顯示筆記的位置、行號和那一行的文字。只需要位置時，用 <code dir="ltr">search</code>。標籤可以像 <code dir="ltr">query="tag:#家"</code> 這樣尋找。</p>
+<h3>保留連結，重新命名或移動筆記</h3>
+<figure class="guide-code"><figcaption><span>終端機</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>複製</span><span hidden>已複製</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=練習 rename path=購物.md name=購物清單
+obsidian vault=練習 move path=購物清單.md to=Projects</code></pre></figure>
+<p>其他筆記裡的連結也變成了新名稱。為此，請在設定的「檔案與連結」裡開啟「始終更新內部連結」。</p>
+<p><strong>如果沒有開啟，指令看起來會像卡住一樣。</strong>這是因為 Obsidian 畫面上出現了「更新連結」的確認，指令在等你回答。這時，筆記的名稱其實已經改了。</p>
+<h3>找出需要整理的筆記</h3>
+<figure class="guide-code"><figcaption><span>終端機</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>複製</span><span hidden>已複製</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=練習 unresolved
+obsidian vault=練習 orphans
+obsidian vault=練習 tags counts</code></pre></figure>
+<p>由上到下依序是：指向尚不存在筆記的連結、沒有被任何筆記連結的筆記、標籤及其使用次數。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="safety"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="06" id="reading-06">防止改錯的 5 條規則</h2></div><div class="ce-chapter__body"><h3>規則 1：一定要把儲存庫名稱寫在最前面</h3>
+<p>最危險的是弄錯儲存庫。我用 2 個儲存庫試過，結果如下。</p>
+<div aria-label="可左右捲動的表格" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>寫法</th><th>結果</th></tr></thead><tbody>
+<tr><th>把 <code dir="ltr">vault=</code> 寫在最前面</th><td data-label="結果">在指定的儲存庫裡執行</td></tr>
+<tr><th>不寫 <code dir="ltr">vault=</code></th><td data-label="結果">在剛用過的另一個儲存庫裡執行</td></tr>
+<tr><th>把 <code dir="ltr">vault=</code> 寫在最後</th><td data-label="結果">指定被忽略，在另一個儲存庫裡執行，而且沒有錯誤訊息</td></tr>
+<tr><th>把不存在的名稱寫在最前面</th><td data-label="結果">顯示 <code dir="ltr">Vault not found.</code> 並停止</td></tr>
+</tbody></table></div>
+<p>如果終端機已經進入某個儲存庫的資料夾，即使沒有 <code dir="ltr">vault=</code>，也會選到那個儲存庫。不過，寫上還是比較可靠。</p>
+<p>如果儲存庫還沒開啟，第 1 次可能會出現 <code dir="ltr">Command "read" not found.</code> 這樣的錯誤。等視窗開啟後再輸入一次，就能執行了。</p>
+<h3>規則 2：一定要寫明是哪篇筆記</h3>
+<p>使用 <code dir="ltr">append</code> 或 <code dir="ltr">delete</code> 時如果忘了寫筆記，<strong>目前畫面上開啟的筆記</strong>就會成為操作對象，而且不會確認。我試著只輸入 <code dir="ltr">delete</code>，開啟中的筆記就被移到了垃圾桶。</p>
+<h3>規則 3：不要加 overwrite 和 permanent</h3>
+<ul>
+<li><strong>overwrite：</strong>用新內容取代同一位置的筆記。不加的話，原本的筆記會保留，另外產生一篇 <code dir="ltr">會議 1</code> 這樣的筆記。</li>
+<li><strong>permanent：</strong>不經過垃圾桶，直接刪除。不加的話，會移到垃圾桶。</li>
+</ul>
+<p>如果不小心取代了，只要「檔案還原」裡有以前的版本，就能復原。先在清單裡確認編號。</p>
+<figure class="guide-code"><figcaption><span>終端機</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>複製</span><span hidden>已複製</span></button></figcaption><pre dir="ltr" tabindex="0"><code>obsidian vault=練習 history path=Inbox/會議.md
+obsidian vault=練習 history:restore path=Inbox/會議.md version=1</code></pre></figure>
+<p>以前的版本不一定總是有。請不要拿它代替備份。</p>
+<h3>規則 4：看傳回的文字確認是否成功</h3>
+<p>一般的指令失敗時，會用稱為「結束代碼」的數字來通知。Obsidian CLI 在找不到筆記或打錯指令時，傳回的也是和成功時一樣的 0（Obsidian 沒有開啟時是 1）。即使用 <code dir="ltr">&amp;&amp;</code> 連接，失敗之後也會繼續執行下一個指令。</p>
+<p>成功時，傳回的文字以 <code dir="ltr">Added to:</code> 或 <code dir="ltr">Moved:</code> 等開頭；失敗時以 <code dir="ltr">Error:</code> 等開頭。自動執行時，請檢查這些文字。</p>
+<h3>規則 5：不明白意思時，不要使用 eval</h3>
+<p><code dir="ltr">eval</code> 是給開發者用的指令，會在 Obsidian 裡執行程式，也能刪除筆記。請不要把在別處找到的程式碼直接貼進來。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="example"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="07" id="reading-07">範例：每天在每日筆記記下剩餘工作的數量</h2></div><div class="ce-chapter__body"><p>這是用於 Mac 和 Linux 的範例。它會檢查傳回的文字，失敗時就停止。</p>
+<figure class="guide-code"><figcaption><span>bash（Mac、Linux）</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>複製</span><span hidden>已複製</span></button></figcaption><pre dir="ltr" tabindex="0"><code>#!/bin/bash
+V="vault=練習"
+n=$(obsidian "$V" tasks todo total)
+case "$n" in
+  ''|*[!0-9]*) echo "無法計算: $n"; exit 1 ;;
+esac
+r=$(obsidian "$V" daily:append content="- 剩餘工作：${n} 個")
+case "$r" in
+  "Added to:"*) echo "$r" ;;
+  *) echo "無法加入: $r"; exit 1 ;;
+esac</code></pre></figure>
+<p>在範例儲存庫裡，每日筆記最後加上了「- 剩餘工作：4 個」。執行期間請讓 Obsidian 保持開啟。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="ai"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="08" id="reading-08">讓 AI 使用時</h2></div><div class="ce-chapter__body"><p>如果 AI 直接修改檔名，其他筆記的連結可能會斷掉。讓它使用 CLI 的 <code dir="ltr">rename</code> 和 <code dir="ltr">move</code>，就能一併更新連結。</p>
+<p>Obsidian 提供了教 AI 使用 CLI 的<a href="https://github.com/obsidianmd/obsidian-skills" rel="noopener" target="_blank">官方 Skills</a>。加入方法見<a href="/zh-Hant/obsidian/claude-code/">用 Claude Code 使用 Obsidian 的方法</a>。</p>
+<p>在給 AI 的規則裡加上下面幾句，會更放心。</p>
+<figure class="guide-code"><figcaption><span>給 AI 的規則</span><button type="button" class="guide-copy" aria-live="polite" hidden><span>複製</span><span hidden>已複製</span></button></figcaption><pre dir="ltr" tabindex="0"><code>- 使用 Obsidian CLI 時，先寫 vault=儲存庫名稱，並用 path= 指定筆記。
+- 不要使用 overwrite、permanent、delete、eval。
+- 不看結束代碼。如果傳回的文字是 Error 等，就停下來回報。</code></pre></figure>
+<p>這些只是要求，並沒有強制力。必須阻止的操作，請在 AI 工具的權限設定裡也加以限制。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="troubleshooting"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="09" id="reading-09">無法運作時</h2></div><div class="ce-chapter__body"><div aria-label="可左右捲動的表格" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>出現的文字或狀況</th><th>處理方法</th></tr></thead><tbody>
+<tr><th>找不到 <code dir="ltr">obsidian</code>，例如 <code dir="ltr">command not found</code></th><td data-label="處理方法">重新開啟終端機。如果還不行，把第 3 章的設定關掉再開啟</td></tr>
+<tr><th><code dir="ltr">Command line interface is not enabled.</code></th><td data-label="處理方法">開啟第 3 章的設定</td></tr>
+<tr><th><code dir="ltr">The CLI is unable to find Obsidian.</code></th><td data-label="處理方法">開啟 Obsidian。在 Windows 上，不要以系統管理員身分執行 Obsidian</td></tr>
+<tr><th><code dir="ltr">It may require a plugin to be enabled.</code></th><td data-label="處理方法">檢查拼字，並確認對應的核心外掛程式已開啟</td></tr>
+<tr><th>沒有任何輸出就停住</th><td data-label="處理方法">看看 Obsidian 畫面上是否出現了確認視窗</td></tr>
+</tbody></table></div>
+<p>在 Windows 上以系統管理員身分執行會無法連線，這一點來自<a href="https://forum.obsidian.md/t/cli-windows-cli-fails-to-connect-when-obsidian-exe-is-set-to-run-as-administrator-display-name-with-spaces-causes-wrong-pipe-name/112393" rel="noopener" target="_blank">官方論壇的回報</a>。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="iphone"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="10" id="reading-10">想從 iPhone 加 1 行時</h2></div><div class="ce-chapter__body"><p>CLI 是電腦上的功能。在 iPhone 上，可以用<a href="/zh-Hant/obsidian/quick-capture/">Obsidian 官方的小工具或快速擷取</a>加上 1 行。</p>
+<p>本站的 App「SimpleMemo」也可以從 iPhone 或 Apple Watch 在指定筆記的結尾加上 1 行。下載和寫草稿免費，儲存和傳送需要訂閱進階版。你也可以在外面只記下 1 行，把整理交給電腦上的 CLI 或 AI。</p>
+<div class="cta-box"><div class="cta-box__title">把在 iPhone 上想到的 1 行，記進儲存庫</div><div class="cta-box__desc">下載和撰寫草稿免費。儲存和傳送須訂閱 Premium。符合資格者可享 7 天免費試用。</div><a data-cta-variant="v1" data-cta-cluster="obsidian" data-cta-placement="bottom" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8" class="app-store-badge" aria-label="從 App Store 下載"><img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="從 App Store 下載" loading="lazy"></a><div class="cta-qr"><img src="/assets/img/qr-obsidian-guides-ja.svg?v=9b7e862aeb" width="132" height="132" alt="App Store 下載 QR Code" loading="lazy"><small>用電腦瀏覽時，請用手機掃描</small></div></div></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="11" id="reading-11">常見問題</h2></div><div class="ce-chapter__body"><details class="faq-item"><summary class="faq-summary">Obsidian CLI 免費嗎？</summary><div class="faq-answer"><p>官方說明裡沒有寫 CLI 需要單獨付費。Obsidian 本身<a href="/zh-Hant/obsidian/commercial-use/">用於工作也免費</a>。<code dir="ltr">sync</code> 和 <code dir="ltr">publish</code> 指令需要訂閱各自的服務。</p></div></details>
+<details class="faq-item"><summary class="faq-summary">關閉 Obsidian 時也能用嗎？</summary><div class="faq-answer"><p>不能。CLI 是向開啟中的 Obsidian 傳送指令。如果只想在沒有 App 的情況下同步，有一個叫 Headless Sync 的獨立工具。</p></div></details>
+<details class="faq-item"><summary class="faq-summary">我看到了另一個叫「Obsidian CLI」的工具。</summary><div class="faq-answer"><p>有好幾個名稱相似的非官方工具。它們是不同的東西，所以本文的範例不一定能直接使用。官方功能要在 Obsidian 的設定裡開啟。</p></div></details>
+<details class="faq-item"><summary class="faq-summary">儲存庫名稱裡有空格。</summary><div class="faq-answer"><p>像 <code dir="ltr">obsidian vault="My Vault" daily:read</code> 這樣，用 <code dir="ltr">"</code> 把名稱括起來。</p></div></details>
+<details class="faq-item"><summary class="faq-summary">怎樣恢復原狀？</summary><div class="faq-answer"><p>在設定裡關掉「命令列介面」，指令就不再有作用。筆記會原樣保留。</p></div></details></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="verification"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="12" id="reading-12">確認環境與資料來源</h2></div><div class="ce-chapter__body"><div class="tip-box"><p>2026 年 12 月 23 日，我建立了 2 個只有範例筆記的儲存庫來確認。使用的是 Linux 版 Obsidian 1.16.2（日文畫面）。第 5 章到第 7 章的指令，以及第 6 章的結果，都是在那裡執行得到的。</p><p>沒有在 Mac 和 Windows 上執行。註冊方法和 Windows 的注意事項，是根據官方說明和回報寫的。</p></div>
+<ul>
+<li><a href="https://obsidian.md/zh-TW/help/cli" rel="noopener" target="_blank">Obsidian 說明「Obsidian CLI」</a></li>
+<li><a href="https://obsidian.md/help/sync/headless" rel="noopener" target="_blank">Obsidian 說明「Headless Sync」</a></li>
+<li><a href="https://obsidian.md/changelog/2026-02-27-desktop-v1.12.4/" rel="noopener" target="_blank">Obsidian 1.12 更新內容</a>、<a href="https://obsidian.md/changelog/2026-03-23-desktop-v1.12.7/" rel="noopener" target="_blank">1.12.7 更新內容</a>、<a href="https://obsidian.md/changelog" rel="noopener" target="_blank">更新紀錄</a></li>
+<li><a href="https://github.com/obsidianmd/obsidian-skills" rel="noopener" target="_blank">官方 Skills</a></li>
+</ul></div></section>
+<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/zh-Hant/obsidian/claude-code/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">接下來閱讀</span><strong>用 Claude Code 使用 Obsidian 的方法</strong><span style="display:block;margin-top:.5rem">讓 AI 整理筆記時的設定和指示方法。</span></a></aside>
+<nav aria-label="相關頁面" class="internal-links"><a href="/zh-Hant/obsidian/uri-scheme/">obsidian:// URI 配置的用法</a><a href="/zh-Hant/obsidian/mcp/">Obsidian MCP 的選擇方法</a><a href="/zh-Hant/obsidian/backup/">Obsidian 的備份與還原</a></nav>
+</div></main>
+<script src="/js/copy-code.js?v=35b64cc205" defer></script>
+<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="zh-Hant" dir="ltr"><a class="site-brand" href="/zh-Hant/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>Obsidian 整合</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">記下一點想法，邁出下一步。</p><p class="site-footer-description">從 iPhone 將筆記傳送至 Obsidian 和電子郵件。</p></div></div><!-- /site-chrome:intro --><div class="container"><nav class="footer__nav" aria-label="頁尾導覽"><div class="footer__col"><p class="footer__col-title">產品</p><a href="/zh-Hant/download/" class="footer__link">下載</a><a href="/zh-Hant/" class="footer__link">首頁</a><a href="/zh-Hant/obsidian/" class="footer__link">Obsidian 整合</a></div><div class="footer__col"><p class="footer__col-title">比較與轉換</p><a href="/zh-Hant/vs/" class="footer__link">比較</a><a href="/zh-Hant/obsidian/compare/" class="footer__link">Obsidian比較</a></div><div class="footer__col"><p class="footer__col-title">支援</p><a href="/zh-Hant/about/" class="footer__link">關於開發者</a><a href="/zh-Hant/faq" class="footer__link">常見問題</a><a href="/zh-Hant/privacy" class="footer__link">隱私</a></div></nav><p class="footer__copyright">© 2026 Simple Memo - for Obsidian / 營運：YURIKA, K.K.</p></div></footer>
+<script type="text/plain" data-ga4="lang-ja-2"></script>
+<script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
+</body>
+</html>

@@ -34,6 +34,7 @@ const IMAGES = [
   { file: 'obsidian-logseq.png', title: 'Obsidian と Logseq\nどちらを選ぶ？', icon: '⚖️' },
   { file: 'obsidian-craft.png', title: 'ObsidianとCraft\nどちらを選ぶ？', icon: '⚖️' },
   { file: 'obsidian-encryption.png', title: 'Obsidianの暗号化と\nパスワード', icon: '🔒' },
+  { file: 'obsidian-cli.png', title: 'Obsidian CLIの使い方\n始め方と失敗を防ぐ書き方', icon: '⌨️' },
   { file: 'obsidian-getting-started.png', title: 'Obsidianの始め方\n実画面でわかる入門', icon: '🚀' },
   { file: 'obsidian-compare.png', title: 'Obsidianは\n何と比較すればいい？', icon: '🧭' },
   { file: 'obsidian-what-is-vault.png', title: 'Obsidianの保管庫とは\n実体はただのフォルダ', icon: '📁' },
