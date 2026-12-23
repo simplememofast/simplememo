@@ -610,8 +610,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <dt>Cofre do Obsidian</dt><dd>Se for uma pasta que pode ser escolhida no app Arquivos (iCloud Drive ou “No Meu iPhone”), o texto é acrescentado sem abrir o Obsidian. Se você não escolher uma pasta, o Obsidian é aberto uma vez no momento do envio</dd>
           <dt>Aparelhos compatíveis</dt><dd>iPhone com iOS 16.0 ou posterior e Apple Watch com watchOS 9.0 ou posterior. Não há versão para iPad, Mac nem Android</dd>
           <dt>Apple Watch</dt><dd>A nota registrada no Watch é recebida pelo iPhone pareado, que a grava no Obsidian. Quando não há conexão com o iPhone, ela espera no Watch até a conexão voltar</dd>
-          <dt>Preço</dt><dd>O download e os rascunhos são gratuitos. Salvar e enviar exige o Premium (500 ienes por mês ou 5.000 ienes por ano, com teste grátis de 7 dias para quem for elegível). Quem já usava o plano Free anterior pode enviar até 3 mensagens por dia</dd>
-          <dt>O que você não pode fazer</dt><dd>Salvar imagens, vídeos e arquivos de áudio, listar e pesquisar notas, e acrescentar abaixo de um título específico</dd>
+          <dt>Preços</dt><dd>O download e os rascunhos são gratuitos. Salvar e enviar exige o Premium (500 ienes por mês ou 5.000 ienes por ano, com teste grátis de 7 dias para quem for elegível). Quem já usava o plano Free anterior pode enviar até 3 mensagens por dia</dd>
+          <dt>O que não é possível fazer</dt><dd>Salvar imagens, vídeos e arquivos de áudio, listar e pesquisar notas, e acrescentar abaixo de um título específico</dd>
           <dt>Tratamento dos e-mails</dt><dd>O texto das notas não é armazenado de forma permanente nos nossos servidores. Os e-mails enviados permanecem no serviço de entrega Resend (Estados Unidos). Detalhes como os prazos estão na <a href="/pt-BR/privacy" style="color:var(--accent)">Política de Privacidade</a>. O e-mail não tem criptografia de ponta a ponta</dd>
           <dt>Desenvolvimento e operação</dt><dd>YURIKA, K.K. (YURIKA, K.K.). Lançado em 2026</dd>
         </dl>
@@ -663,7 +663,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
             </div>
             <div class="reason-card__desc">
-              <span>Relay API desenvolvido por nossa empresa trabalha em Trabalhadores Cloudflare e usa Resend API para entrega de e-mails. É uma configuração que é afetada pelo status de operação e alterações de especificação desses serviços externos. O Outbox no terminal retém o memorando enviado quando está offline e se prepara para reenviar quando voltar online.</span>
+              <span>A Relay API, que nós desenvolvemos, roda no Cloudflare Workers e usa a Resend API para entregar os e-mails. Essa arquitetura está sujeita à disponibilidade e a mudanças de especificação desses serviços externos. A Outbox no aparelho guarda as notas enviadas enquanto você está offline e as mantém para o reenvio quando a conexão voltar.</span>
 
             </div>
           </div>
@@ -703,7 +703,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
         <dl class="spec-list">
           <dt>Estrutura iOS</dt><dd>UIKit (A razão pela qual escolhi o UIKit em vez do SwiftUI é <a href="/pt-BR/devlog/uikit-vs-swiftui" style="color:var(--accent)">aqui</a>)</dd>
-          <dt>Back-end</dt><dd>Cloudflare Trabalhadores(TypeScript）</dd>
+          <dt>Back-end</dt><dd>Cloudflare Workers (TypeScript)</dd>
           <dt>Entrega de correspondência</dt><dd>Resend API (assinado DKIM, conjunto SPF/DMARC)</dd>
           <dt>Segurança</dt><dd>AES-GCM (criptografia no terminal), HTTPS (TLS 1.3)</dd>
           <dt>Offline</dt><dd>arquitetura Outbox (arquivos no terminal criptografados com AES-GCM + reenvio automático)</dd>
@@ -716,7 +716,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <li class="devlog-list__item"> <a href="/pt-BR/devlog/day1" class="devlog-list__link"> <span class="devlog-list__title">Dia do Diário de Desenvolvimento 1 — O dia em que Captio desapareceu</span> <span class="devlog-list__arrow">→</span> </a> </li>
           <li class="devlog-list__item"> <a href="/pt-BR/devlog/uikit-vs-swiftui" class="devlog-list__link"> <span class="devlog-list__title">UIKit vs SwiftUI - Por que você escolheu UIKit em 2025</span> <span class="devlog-list__arrow">→</span> </a> </li>
           <li class="devlog-list__item"> <a href="/pt-BR/devlog/outbox-architecture" class="devlog-list__link"> <span class="devlog-list__title">Arquitetura Outbox — Projetada para evitar derramamentos mesmo offline</span> <span class="devlog-list__arrow">→</span> </a> </li>
-          <li class="devlog-list__item"> <a href="/pt-BR/devlog/relay-api-design" class="devlog-list__link"> <span class="devlog-list__title">Relay API Design — Retransmissão de e-mail feita com Trabalhadores Cloudflare</span> <span class="devlog-list__arrow">→</span> </a> </li>
+          <li class="devlog-list__item"> <a href="/pt-BR/devlog/relay-api-design" class="devlog-list__link"> <span class="devlog-list__title">Design da Relay API — retransmissão de e-mail feita com Cloudflare Workers</span> <span class="devlog-list__arrow">→</span> </a> </li>
           <li class="devlog-list__item"> <a href="/pt-BR/devlog/privacy-first-design" class="devlog-list__link"> <span class="devlog-list__title">Privacy First Design — Implementação que não deixa notas no servidor</span> <span class="devlog-list__arrow">→</span> </a> </li>
         </ul>
 
@@ -737,11 +737,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       <!-- CTA -->
       <div class="cta-box">
         <div class="cta-box__title">
-          <span>Experimente "Iniciar, Escrever, Enviar" agora</span>
+          <span>Abrir, escrever e enviar: experimente agora</span>
 
         </div>
         <div class="cta-box__desc">
-          <span>O download é gratuito. A configuração será concluída em breve. Se você é um usuário do Captio, vai se acostumar com isso rapidamente.</span>
+          <span>O download é gratuito. No começo, defina para onde enviar; depois, é só escrever e mandar. Para salvar e enviar é preciso assinar o Premium; quem tem direito ao teste usa os primeiros 7 dias de graça.</span>
 
         </div>
         <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="bottom" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="app-store-badge" aria-label="Baixar na App Store"> <img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="Baixar na App Store" loading="lazy"> </a>
@@ -756,8 +756,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <a href="/pt-BR/note-to-email/"> <span>O que é uma nota enviada para o próprio e-mail</span> </a>
           <a href="/pt-BR/devlog/"> <span>Lista de diário de desenvolvimento</span> </a>
           <a href="/pt-BR/roadmap/"> <span>Roteiro de desenvolvimento público</span> </a>
-          <a href="/pt-BR/voices/"> <span>Vozes do Usuário</span> </a>
-          <a href="/pt-BR/faq"> <span>Perguntas Frequentes</span> </a>
+          <a href="/pt-BR/voices/"> <span>Opiniões de usuários</span> </a>
+          <a href="/pt-BR/faq"> <span>Perguntas frequentes</span> </a>
           <a href="/pt-BR/privacy"> <span>Política de privacidade</span> </a>
           <a href="/pt-BR/contact"> <span>Contato</span> </a>
         </div>
@@ -768,7 +768,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
        Exactly one destination per page. Adding a second defeats the purpose: the page
        already offers dozens of links and none of them gets clicked. -->
   <aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-    <a data-next-step="explore" href="/pt-BR/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> Leia a seguir </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> Crie um lugar para suas notas com a integração Obsidian </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> Configure a integração e o destino no iPhone para guardar as notas enviadas também no Obsidian. </span> </a>
+    <a data-next-step="explore" href="/pt-BR/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> Leia em seguida </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> Crie um lugar para juntar suas notas com a integração com o Obsidian </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> Configure a integração e o destino no iPhone para guardar as notas enviadas também no Obsidian. </span> </a>
   </aside>
 
   </main>

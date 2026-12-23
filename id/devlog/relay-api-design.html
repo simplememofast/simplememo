@@ -13,8 +13,8 @@
 
   <!-- SEO keywords targeting -->
   <!-- OGP -->
-  <meta property="og:title" content="Desain Relay API: Membangun platform pengiriman email dengan Pekerja Cloudflare | Jurnal Pengembangan SimpleMemo">
-  <meta property="og:description" content="Kirim tanpa bergantung pada kerja sama OAuth dari kotak surat. Pekerja Cloudflare + Resend Platform pengiriman email komputasi tepi oleh API. Rincian implementasi verifikasi alamat email, batas tarif multi-layer, dan kesetaraan kekuatan.">
+  <meta property="og:title" content="Relay API email di Cloudflare Workers | Devlog SimpleMemo">
+  <meta property="og:description" content="Pengiriman tanpa tautan OAuth ke kotak surat. Infrastruktur email edge dengan Cloudflare Workers + Resend API: verifikasi, rate limit berlapis, idempotensi.">
   <meta property="og:type" content="article">
   <meta property="article:published_time" content="2026-02-13T00:00:00+09:00">
   <meta property="og:url" content="https://simplememofast.com/id/devlog/relay-api-design">
@@ -28,8 +28,8 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@simplememofast">
-  <meta name="twitter:title" content="Desain Relay API: Membangun platform pengiriman email dengan Pekerja Cloudflare | Jurnal Pengembangan SimpleMemo">
-  <meta name="twitter:description" content="Kirim tanpa bergantung pada kerja sama OAuth dari kotak surat. Pekerja Cloudflare + Resend Platform pengiriman email komputasi tepi oleh API. Rincian implementasi verifikasi alamat email, batas tarif multi-layer, dan kesetaraan kekuatan.">
+  <meta name="twitter:title" content="Relay API email di Cloudflare Workers | Devlog SimpleMemo">
+  <meta name="twitter:description" content="Pengiriman tanpa tautan OAuth ke kotak surat. Infrastruktur email edge dengan Cloudflare Workers + Resend API: verifikasi, rate limit berlapis, idempotensi.">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/devlog-relay-api-design.png">
 
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
@@ -57,8 +57,8 @@
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "@id": "https://simplememofast.com/id/devlog/relay-api-design#article",
-  "headline": "Desain Relai API: Membangun platform transmisi email dengan Pekerja Cloudflare",
-  "description": "Kirim tanpa bergantung pada kerja sama OAuth dari kotak surat. Pekerja Cloudflare + Resend Platform pengiriman email komputasi tepi oleh API. Rincian implementasi verifikasi alamat email, batas tarif multi-layer, dan kesetaraan kekuatan.",
+  "headline": "Desain Relay API: membangun infrastruktur pengiriman email dengan Cloudflare Workers",
+  "description": "Pengiriman tanpa tautan OAuth ke kotak surat. Infrastruktur email edge dengan Cloudflare Workers + Resend API: verifikasi, rate limit berlapis, idempotensi.",
   "url": "https://simplememofast.com/id/devlog/relay-api-design",
   "inLanguage": "id",
   "datePublished": "2026-02-13",
@@ -804,16 +804,16 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <div class="arch-diagram" tabindex="0">
             <span class="node">Aplikasi iOS</span>
             <span class="arrow"> &rarr; </span>
-            <span class="node">Relay API (Pekerja Cloudflare)</span>
+            <span class="node">Relay API (Cloudflare Workers)</span>
             <span class="arrow"> &rarr; </span>
             <span class="node">Resend API</span>
             <span class="arrow"> &rarr; </span>
             <span class="node">Pengiriman Email</span>
           </div>
 
-          <p><strong>Pekerja Cloudflare</strong> adalah platform tanpa server yang menjalankan kode TypeScript di lokasi tepi di seluruh dunia. Menurut deskripsi Cloudflare, tidak ada awal dingin yang terjadi di mesin virtual tanpa server karena menjalankan kode di lingkungan eksekusi ringan yang disebut isolasi.</p>
+          <p><strong>Cloudflare Workers</strong> adalah platform serverless yang menjalankan kode TypeScript di lokasi edge di seluruh dunia. Menurut penjelasan Cloudflare, kode dijalankan dalam lingkungan eksekusi ringan bernama isolate, sehingga tidak terjadi cold start seperti pada serverless berbasis mesin virtual.</p>
           <p><strong>Resend API</strong> adalah layanan pengiriman email modern. Sangat mudah untuk mengatur SPF/DKIM/DMARC dan dapat dengan mudah dipanggil dari TypeScript.</p>
-          <p>Dalam hal biaya, paket gratis Pekerja Cloudflare dapat digunakan hingga 1 permintaan harian 100.000, dan paket gratis Resend dapat digunakan hingga 1 hari 100 dan 3.000 per bulan (masing-masing halaman biaya perusahaan pada 2026 10). Ini adalah konfigurasi yang dapat dimulai dari yang kecil dan pindah ke paket berbayar sesuai dengan jumlah yang dikirim.</p>
+          <p>Dari sisi biaya, paket gratis Cloudflare Workers mencakup hingga 100.000 permintaan per 1 hari, dan paket gratis Resend mencakup hingga 100 email per 1 hari serta 3.000 email per bulan (menurut halaman harga masing-masing perusahaan per bulan ke-10 tahun 2026). Susunan ini memungkinkan Anda mulai dari skala kecil lalu beralih ke paket berbayar sesuai jumlah kiriman.</p>
 
           <h2 id="reading-03">3. Verifikasi alamat email (kode 6 digit)</h2>
           <p>Relay API hanya mengirim catatan ke alamat email terverifikasi. Ini adalah lapisan pertahanan paling dasar untuk mencegah penyalahgunaan.</p>
@@ -875,7 +875,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>Dengan desain ini, bahkan jika jaringan tidak stabil dan percobaan ulang terjadi, memo yang sama tidak akan dikirim lagi selama waktu 24 (periode ketika Resend mengingat kuncinya). Dalam periode inilah duplikasi dapat dihentikan karena tidak mungkin untuk membedakan pengiriman ulang setelah itu.</p>
 
           <h2 id="reading-06">6. Keunggulan komputasi edge</h2>
-          <p>Alasan terbesar untuk mengadopsi Pekerja Cloudflare sebagai basis pengiriman email adalah keuntungan yang melekat dari komputasi tepi.</p>
+          <p>Alasan terbesar kami memakai Cloudflare Workers sebagai infrastruktur pengiriman email ada pada keunggulan mendasar edge computing.</p>
 
           <div class="info-card">
             <div class="info-card__label">Latensi</div>
@@ -886,7 +886,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <div class="info-card">
             <div class="info-card__label">Mulai Dingin</div>
             <div class="info-card__title">Tidak ada cold start dari tipe mesin virtual</div>
-            <div class="info-card__desc">Di mesin tanpa server yang berjalan di mesin virtual dan kontainer, permintaan pertama setelah tidak digunakan untuk sementara waktu adalah menunggu startup (mulai dingin). Cloudflare menjelaskan bahwa penantian ini tidak terjadi karena Pekerja Cloudflare bergerak dalam isolasi.</div>
+            <div class="info-card__desc">Pada layanan serverless yang berjalan di mesin virtual atau kontainer, permintaan pertama setelah lama tidak dipakai kadang harus menunggu proses startup (cold start). Cloudflare menjelaskan bahwa penantian ini tidak terjadi karena Cloudflare Workers berjalan dalam isolate.</div>
           </div>
 
           <div class="info-card">
@@ -898,8 +898,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>Untuk aplikasi memo, kombinasi ini adalah pilihan yang mudah untuk ditangani. Pemrosesan dimulai pada basis yang dekat dengan pengguna, tidak perlu mengelola server, dan jika kecil, biayanya dapat dikurangi. Itulah mengapa saya membuat Relay API dalam komputasi tepi.</p>
 
           <div class="cta-box">
-            <p>Silakan coba "SimpleMemo" yang dibangun di atas fondasi teknis ini.</p>
-            <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" target="_blank" rel="noopener noreferrer">Unduh dengan App Store</a>
+            <p>Silakan coba “SimpleMemo” yang dibangun di atas fondasi teknis ini.</p>
+            <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" target="_blank" rel="noopener noreferrer">Unduh di App Store</a>
           </div>
 
         </div>
@@ -912,8 +912,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <div class="page-content__body cross-links">
           <h2 id="reading-07" data-ce-number="07">Pertanyaan umum</h2>
 
-          <h3>Q. Mengapa Anda memilih Pekerja Cloudflare?</h3>
-          <p>Tidak ada cold start tipe mesin virtual, itu dapat diproses di pangkalan yang dekat dengan pengguna, dan jika itu kecil, Anda dapat memulai dengan paket gratis.</p>
+          <h3>Q. Mengapa memilih Cloudflare Workers?</h3>
+          <p>Karena tidak ada cold start ala mesin virtual, pemrosesan bisa dilakukan di lokasi yang dekat dengan pengguna, dan untuk skala kecil bisa dimulai dengan paket gratis.</p>
 
           <h3>Q. Berapa tingkat pengiriman email?</h3>
           <p>SPF, DKIM, dan DMARC ditetapkan untuk domain sumber. Meski begitu, itu dapat ditransfer ke spam atas kebijaksanaan layanan email penerima. Jika Anda tidak menerimanya, periksa folder spam Anda dan alamat tujuan untuk melihat apakah Anda telah memeriksanya.</p>
@@ -960,11 +960,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <section class="references ce-chapter sd-chapter" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);">
   <div class="ce-chapter__head"><h2 style="font-size:1.1rem;margin-bottom:1rem;" id="reading-09" data-ce-number="09"> <span>Referensi</span> </h2></div><div class="ce-chapter__body">
   <ul style="font-size:.875rem;color:var(--text-muted);list-style:decimal;padding-left:1.5rem;line-height:1.8;">
-    <li><a href="https://developers.cloudflare.com/workers/" target="_blank" rel="noopener" style="color:var(--accent);">Dokumentasi Pekerja Cloudflare</a> — <span>Platform eksekusi tanpa server untuk relai API. Digunakan untuk pemrosesan permintaan di tepi</span></li>
+    <li><a href="https://developers.cloudflare.com/workers/" target="_blank" rel="noopener" style="color:var(--accent);">Cloudflare Workers Documentation</a> — <span>Platform eksekusi serverless untuk API relai. Digunakan untuk memproses permintaan di edge</span></li>
     <li><a href="https://www.rfc-editor.org/rfc/rfc5321" target="_blank" rel="noopener" style="color:var(--accent);">RFC 5321 — Simple Mail Transfer Protocol (SMTP)</a> — <span>Spesifikasi protokol dasar untuk transmisi email. Standar SMTP sesuai dengan relai API</span></li>
     <li><a href="https://www.rfc-editor.org/rfc/rfc6376" target="_blank" rel="noopener" style="color:var(--accent);">RFC 6376 — DomainKeys Identified Mail (DKIM)</a> — <span>Spesifikasi tanda tangan elektronik yang digunakan untuk mencegah gangguan pada email keluar dan mengautentikasi sumbernya</span></li>
     <li><a href="https://www.rfc-editor.org/rfc/rfc7208" target="_blank" rel="noopener" style="color:var(--accent);">RFC 7208 — Kerangka Kebijakan Pengirim (SPF)</a> — <span> Mengirim otentikasi domain. Verifikasi transmisi email dari alamat IP resmi</span></li>
-    <li><a href="https://resend.com/docs/introduction" target="_blank" rel="noopener" style="color:var(--accent);">Resend API Dokumentasi</a> — <span> Email mengirim API penyedia. Cloudflare Layanan pengiriman email dipanggil dari Pekerja</span></li>
+    <li><a href="https://resend.com/docs/introduction" target="_blank" rel="noopener" style="color:var(--accent);">Resend API Documentation</a> — <span>Penyedia API pengiriman email. Layanan pengiriman email yang dipanggil dari Cloudflare Workers</span></li>
   </ul>
 </div></section>
 
@@ -973,7 +973,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
        Exactly one destination per page. Adding a second defeats the purpose: the page
        already offers dozens of links and none of them gets clicked. -->
   <aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-    <a data-next-step="explore" href="/id/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"><span>Baca selanjutnya</span></span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"><span>Siapkan tempat untuk mengumpulkan catatan dengan integrasi Obsidian</span></span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"><span>Atur integrasi dan tujuan penyimpanan di iPhone agar catatan yang dikirim juga tersimpan di Obsidian.</span></span> </a>
+    <a data-next-step="explore" href="/id/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>Baca berikutnya</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>Siapkan tempat mengumpulkan catatan dengan integrasi Obsidian</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>Atur integrasi dan tujuan simpan di iPhone agar catatan yang dikirim juga tersimpan di Obsidian.</span> </span> </a>
   </aside>
 
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">

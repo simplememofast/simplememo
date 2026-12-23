@@ -4,15 +4,15 @@ from site_translation_units import Parser, all_nodes, SPOKEN_PAGES
 
 NOTICES = {
     'ja': '以下の音声フレーズは、日本語設定の例です。Siriの言語と、端末に登録されたショートカットを確認してください。',
-    'en': 'The spoken phrases below are Japanese examples. Check the language set for Siri and the shortcuts registered on your device.',
-    'zh-Hans': '下方的语音指令为日语示例。请确认 Siri 的语言设置，以及设备上已注册的快捷指令。',
-    'zh-Hant': '下方的語音指令為日語範例。請確認 Siri 的語言設定，以及裝置上已註冊的捷徑。',
-    'ko': '아래 음성 명령은 일본어 설정의 예시입니다. Siri의 언어 설정과 기기에 등록된 단축어를 확인하세요.',
-    'es': 'Las frases de voz que aparecen a continuación son ejemplos en japonés. Comprueba el idioma de Siri y los atajos registrados en tu dispositivo.',
-    'pt-BR': 'As frases de voz abaixo são exemplos em japonês. Confira o idioma da Siri e os atalhos registrados no seu dispositivo.',
-    'id': 'Frasa perintah suara di bawah ini adalah contoh dalam bahasa Jepang. Periksa bahasa Siri dan pintasan yang terdaftar di perangkat Anda.',
-    'ar': 'العبارات الصوتية أدناه أمثلة باللغة اليابانية. تحقّق من لغة Siri والاختصارات المسجّلة على جهازك.',
-    'tr': 'Aşağıdaki sesli komutlar Japonca örneklerdir. Siri dilini ve cihazınızda kayıtlı kestirmeleri kontrol edin.',
+    'en': 'The app’s Siri phrases exist only in Japanese and English. The examples below are in Japanese; in English, say “Send a memo with Simple Memo”. If Siri is set to another language, it may not recognize them.',
+    'zh-Hans': '本应用的 Siri 语音指令只有日语和英语。下方是日语示例；用英语时请说“Send a memo with Simple Memo”。如果 Siri 设为其他语言，可能无法识别。',
+    'zh-Hant': '本 App 的 Siri 語音指令只有日文和英文。下方是日文範例；用英文時請說「Send a memo with Simple Memo」。如果 Siri 設為其他語言，可能無法辨識。',
+    'ko': '이 앱의 Siri 명령은 일본어와 영어로만 등록되어 있습니다. 아래는 일본어 예시이며, 영어로는 “Send a memo with Simple Memo”라고 말하면 됩니다. Siri가 다른 언어로 설정되어 있으면 인식하지 못할 수 있습니다.',
+    'es': 'Las frases de Siri de la app solo existen en japonés y en inglés. Los ejemplos de abajo están en japonés; en inglés, di «Send a memo with Simple Memo». Si Siri está en otro idioma, puede que no las reconozca.',
+    'pt-BR': 'As frases da Siri deste app só existem em japonês e em inglês. Os exemplos abaixo estão em japonês; em inglês, diga “Send a memo with Simple Memo”. Se a Siri estiver em outro idioma, talvez não as reconheça.',
+    'id': 'Frasa Siri untuk aplikasi ini hanya ada dalam bahasa Jepang dan Inggris. Contoh di bawah ini berbahasa Jepang; dalam bahasa Inggris, ucapkan “Send a memo with Simple Memo”. Jika Siri diatur ke bahasa lain, frasa ini mungkin tidak dikenali.',
+    'ar': 'عبارات Siri في هذا التطبيق متوفرة باليابانية والإنجليزية فقط. الأمثلة أدناه باليابانية، وبالإنجليزية قل “Send a memo with Simple Memo”. إذا كانت لغة Siri مختلفة فقد لا يتعرّف عليها.',
+    'tr': 'Uygulamanın Siri komutları yalnızca Japonca ve İngilizce olarak vardır. Aşağıdaki örnekler Japoncadır; İngilizce olarak “Send a memo with Simple Memo” deyin. Siri başka bir dildeyse bu komutları tanımayabilir.',
 }
 
 

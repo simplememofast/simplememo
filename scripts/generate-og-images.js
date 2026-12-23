@@ -96,6 +96,16 @@ function formatTitle(title, slug) {
       main: 'iPhoneのメモの文字数を数える',
       sub: '3つの方法・貼って数える欄つき'
     },
+    // No separator in the page title, and an automatic break would end the first line with a particle.
+    'blog-google-keep-windows': {
+      main: 'Google KeepのWindowsアプリ',
+      sub: '公式アプリの有無と、デスクトップから開く方法'
+    },
+    // The first half of the title is too long for one line and would leave 「る」 alone.
+    'blog-memo-app-service-shutdown-risk': {
+      main: 'メモアプリのサービス終了',
+      sub: '長期保存の保証と、アプリ別の書き出し方'
+    },
   };
 
   if (specialTitles[slug]) return specialTitles[slug];

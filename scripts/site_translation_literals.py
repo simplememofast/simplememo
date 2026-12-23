@@ -78,6 +78,13 @@ def localized_literal(raw):
     return None
 
 
+def list_separators(text, locale):
+    """Names and values that stay as they are still need the list separator of the language."""
+    if locale in ('ja', 'zh-Hans', 'zh-Hant'):
+        return text
+    return re.sub(r'、\s*', '، ' if locale == 'ar' else ', ', text)
+
+
 def literal_filenames(source, file, root):
     # Only preserve names evidenced by code, download attributes or a linked
     # local archive. Inferring filenames from prose can swallow whole sentences.

@@ -546,7 +546,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
         <p><strong>Keuntungan utama:</strong> Anda dapat membuat dan mengedit catatan sepenuhnya secara offline. Saat Anda menekan "Kirim," jika Anda sedang offline, pesan akan diantre. Ketika Anda kembali online (pesawat mendarat, kereta bawah tanah muncul, WiFi kembali), aplikasi akan mencoba ulang catatan yang diantri secara otomatis, saat berikutnya Anda membuka aplikasi atau di latar belakang.</p>
 
-        <p><strong>Privasi:</strong> Sementara memo menunggu di Outbox, memo tersebut disimpan di perangkat yang dienkripsi dengan AES-GCM. Ketika dikirim, badan memo melewati relai Simple Memo (Pekerja Cloudflare) dan layanan pengiriman email untuk mencapai kotak masuk Anda. Mereka tidak menyimpan badan memo, tetapi ini bukan enkripsi ujung ke ujung (lihat <a href="/id/privacy">kebijakan privasi</a>).</p>
+        <p><strong>Privasi:</strong> Selama memo menunggu di Outbox, memo disimpan di perangkat dalam keadaan terenkripsi dengan AES-GCM. Saat dikirim, isi memo melewati relai Simple Memo (Cloudflare Workers) dan layanan pengiriman email sebelum sampai di kotak masuk Anda. Keduanya tidak menyimpan isi memo, tetapi ini bukan enkripsi ujung ke ujung (lihat <a href="/id/privacy">kebijakan privasi</a>).</p>
 
         <h3>Simple Memo - untuk Kekuatan Obsidian Outbox</h3>
         <ul>
@@ -748,8 +748,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
             </tr>
             <tr>
               <th scope="row" style="padding:.6rem .5rem;border:1px solid var(--border);">Privasi + offline</th>
-              <td style="padding:.6rem .5rem;border:1px solid var(--border);">Simple Memo - untuk Obsidian atau Joplin</td>
-              <td style="padding:.6rem .5rem;border:1px solid var(--border);">Enkripsi E2E + arsitektur lokal-pertama</td>
+              <td style="padding:.6rem .5rem;border:1px solid var(--border);">Joplin</td>
+              <td style="padding:.6rem .5rem;border:1px solid var(--border);">Catatan tetap di perangkat, dengan enkripsi ujung ke ujung opsional untuk sinkronisasi. Simple Memo - for Obsidian tidak dienkripsi ujung ke ujung</td>
             </tr>
             <tr>
               <th scope="row" style="padding:.6rem .5rem;border:1px solid var(--border);">Kesederhanaan</th>
@@ -774,7 +774,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
        Exactly one destination per page. Adding a second defeats the purpose: the page
        already offers dozens of links and none of them gets clicked. -->
   <aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-    <a data-next-step="compare" href="/id/blog/best-memo-apps-2026" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> Baca selanjutnya </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> Berikutnya: angka yang diukur </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> Tabel peluncuran aktual dan pengukuran waktu-ke-masukan di seluruh aplikasi utama. </span> </a>
+    <a data-next-step="compare" href="/id/blog/best-memo-apps-2026" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> Baca berikutnya </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> Berikutnya: angka hasil ukur </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> Tabel pengukuran nyata waktu buka dan waktu sampai siap mengetik di aplikasi-aplikasi utama. </span> </a>
   </aside>
     <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
       <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">Konten terkait</h3>
@@ -784,7 +784,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
     <li><a href="/id/blog/offline-memo-apps" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">7 aplikasi catatan offline: iPhone, Android, dan PC</a></li>
     <li><a href="/id/blog/how-to-choose-memo-app" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Cara Memilih Aplikasi Catatan</a></li>
     <li><a href="/id/blog/which-memo-app-flowchart" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Aplikasi Catatan Mana yang Cocok? Cek lewat Diagram Alur</a></li>
-    <li><a href="/id/blog/obsidian-iphone-memo" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian di iPhone: 6 cara mencatat, termasuk Quick Capture</a></li>
+    <li><a href="/id/blog/iphone-memo-katsuyou" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">9 cara memakai Catatan iPhone untuk pemula: label dan kunci</a></li>
   </ul>
     </section>
 

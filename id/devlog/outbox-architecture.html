@@ -554,7 +554,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <ol class="flow-list">
             <li><strong>Kirim ketukan → Pertama, enkripsi AES-GCM ke Outbox dan simpan secara permanen</strong><br> Saat pengguna mengetuk tombol kirim, pesan dienkripsi dengan AES-GCM 256bit dan disimpan secara permanen di penyimpanan lokal perangkat. UI tidak akan dihapus sampai langkah ini selesai. Dengan kata lain, penyimpanan Outbox akan menjadi pemecah gelombang pertama untuk mencegah tumpahan.</li>
             <li><strong>Segera hapus UI (pengguna dapat mulai menulis catatan berikutnya)</strong><br>Outbox Saat penyimpanan berhasil, hapus tampilan teks dan putar animasi transmisi. Dari sudut pandang pengguna, itu identik dengan "terkirim". Saya tidak menunggu respons jaringan apa pun. Tujuan dari Send-to-Reset adalah menjadi singkat tanpa merasa menunggu (0.25 detik termasuk animasi).</li>
-            <li><strong>Kirim email melalui Relay API di latar belakang</strong><br>UI Secara paralel dengan kliring, SendManager mengirimkan permintaan HTTP ke Relay API pada Pekerja Cloudflare. Proses ini sepenuhnya asinkron dan tidak memblokir utas utama.</li>
+            <li><strong>Mengirim email lewat Relay API di latar belakang</strong><br>Bersamaan dengan pengosongan UI, SendManager mengirim permintaan HTTP ke Relay API di Cloudflare Workers. Proses ini sepenuhnya asinkron dan tidak memblokir main thread.</li>
             <li><strong>Jika berhasil, hapus dari Outbox</strong><br>Relay Setelah menerima respons 200 dari API, hapus pesan yang sesuai dari Outbox dengan aman. Ini melengkapi siklus hidup pesan.</li>
             <li><strong>Jika gagal, itu akan secara otomatis mengirim ulang</strong>Dalam kasus kesalahan jaringan <br> atau kesalahan server, biarkan menunggu transmisi, ketika saluran kembali, ketika aplikasi dibuka, pemrosesan latar belakang (BGTaskScheduler. Waktu eksekusi ditentukan oleh iOS) dan mengirimkannya kembali. Ada batas atas pada berapa kali untuk mengirim ulang secara otomatis.</li>
             <li><strong>Saat offline, NWPathMonitor mendeteksi pemulihan saluran dan secara otomatis mengirim ulang</strong>Saat offline pada saat mengirim <br>, NWPathMonitor dari Network.framework memantau status saluran, dan ketika Wi-Fi dan pemulihan seluler terdeteksi, pesan yang tidak terkirim dari Outbox secara otomatis dikirim kembali (seperti 5 di atas, ada batas atas untuk jumlah pembatalan otomatis).</li>
@@ -677,7 +677,7 @@ func send(message: String, onSaved: () -&gt; Void,
           <h2 id="reading-07" data-ce-number="07">Pertanyaan umum</h2>
 
           <h3>Q. Apa yang terjadi pada catatan yang dikirim secara offline?</h3>
-          <p>Ini dienkripsi dan disimpan di Outbox, dan secara otomatis mengirim ulang ketika saluran dipulihkan (terdeteksi oleh NWPathMonitor), ketika aplikasi dibuka, dan pemrosesan latar belakang. Ada batas atas pada jumlah waktu untuk mengirim ulang secara otomatis, dan untuk catatan yang telah mencapai batas atas, tekan dan tahan di "Riwayat" dan pilih "Kirim Ulang".</p>
+          <p>Memo disimpan terenkripsi di Outbox, lalu dikirim ulang secara otomatis saat koneksi pulih (dideteksi dengan NWPathMonitor), saat aplikasi dibuka, atau saat ada pemrosesan latar belakang. Jumlah pengiriman ulang otomatis dibatasi. Untuk memo yang sudah mencapai batas, tekan lama di “History” (riwayat) lalu pilih “Resend” (kirim ulang).</p>
 
           <h3>Q. Apakah catatan tidak akan hilang bahkan jika saya menutup aplikasi?</h3>
           <p>Outbox adalah penyimpanan persisten. Bahkan jika Anda menutup aplikasi atau memulai ulang iPhone, itu akan tetap ada. Lain kali aplikasi diluncurkan, atau tugas latar belakang akan secara otomatis mencoba lagi.</p>
@@ -705,7 +705,7 @@ func send(message: String, onSaved: () -&gt; Void,
             </a>
             <a href="/id/devlog/relay-api-design" class="related-card">
               <div class="related-card__title">Relay API: membangun sistem pengiriman email dengan Cloudflare Workers</div>
-              <div class="related-card__desc">Kirim tanpa mengandalkan kerja sama OAuth di kotak surat. Kirim dengan Resend dari relai API (Pekerja Cloudflare) yang bergerak di tepi.</div>
+              <div class="related-card__desc">Pengiriman yang tidak bergantung pada penautan OAuth ke kotak surat. Dikirim dengan Resend dari API relai (Cloudflare Workers) yang berjalan di edge.</div>
             </a>
             <a href="/id/devlog/privacy-first-design" class="related-card">
               <div class="related-card__title">Desain Privasi Pertama: Komitmen Paranoid</div>
@@ -727,7 +727,7 @@ func send(message: String, onSaved: () -&gt; Void,
     <li><a href="https://developer.apple.com/documentation/cryptokit/aes/gcm" target="_blank" rel="noopener" style="color:var(--accent);">Pengembang Apple — AES.GCM (CryptoKit)</a> — <span>Referensi Resmi Outbox untuk Enkripsi Otentikasi AES-GCM Digunakan untuk Enkripsi Data</span></li>
     <li><a href="https://developer.apple.com/documentation/network/nwpathmonitor" target="_blank" rel="noopener" style="color:var(--accent);">Pengembang Apple — NWPathMonitor (Kerangka Kerja Jaringan)</a> — <span>Digunakan untuk deteksi offline dan pemantauan status jaringan</span></li>
     <li><a href="https://developer.apple.com/documentation/backgroundtasks/bgtaskscheduler" target="_blank" rel="noopener" style="color:var(--accent);">Pengembang Apple — BGTaskScheduler</a> — <span>Digunakan untuk mengirim ulang penjadwalan pemrosesan di latar belakang</span></li>
-    <li><a href="https://microservices.io/patterns/data/transactional-outbox.html" target="_blank" rel="noopener" style="color:var(--accent);">Chris Richardson — Pola: Kotak keluar transaksional (microservices.io)</a> — <span>Penjelasan pola transaksional Outbox (tulis pesan yang Anda kirim dalam proses yang sama di meja tunggu, dan proses lain mengirimkannya)</span></li>
+    <li><a href="https://microservices.io/patterns/data/transactional-outbox.html" target="_blank" rel="noopener" style="color:var(--accent);">Chris Richardson — Pattern: Transactional outbox (microservices.io)</a> — <span>Penjelasan pola Transactional Outbox (pesan yang akan dikirim ditulis ke tabel antrean dalam proses yang sama, lalu proses lain yang mengirimkannya)</span></li>
   </ul>
 </div></section>
 
@@ -736,7 +736,7 @@ func send(message: String, onSaved: () -&gt; Void,
        Exactly one destination per page. Adding a second defeats the purpose: the page
        already offers dozens of links and none of them gets clicked. -->
   <aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-    <a data-next-step="explore" href="/id/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"><span>Baca selanjutnya</span></span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"><span>Siapkan tempat untuk mengumpulkan catatan dengan integrasi Obsidian</span></span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"><span>Atur integrasi dan tujuan penyimpanan di iPhone agar catatan yang dikirim juga tersimpan di Obsidian.</span></span> </a>
+    <a data-next-step="explore" href="/id/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>Baca berikutnya</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>Siapkan tempat mengumpulkan catatan dengan integrasi Obsidian</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>Atur integrasi dan tujuan simpan di iPhone agar catatan yang dikirim juga tersimpan di Obsidian.</span> </span> </a>
   </aside>
 
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">

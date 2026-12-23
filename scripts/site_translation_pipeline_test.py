@@ -162,6 +162,28 @@ class TranslationPipelineTests(unittest.TestCase):
             source = source[:start] + render(unit, label) + source[end:]
         self.assertIn('□\n□\n\nMeeting:\nDate:', source)
 
+    def test_korean_and_turkish_pages_carry_the_rules_of_their_language(self):
+        page = '<html lang="ko"><head><title>x</title></head><body></body></html>'
+        korean = build.add_language_style(page, 'ko')
+        self.assertIn('word-break:keep-all', korean)
+        self.assertLess(korean.index('data-language-style'), korean.index('</head>'))
+        self.assertEqual(build.add_language_style(korean, 'ko'), korean)  # once is enough
+        self.assertIn('system-ui', build.add_language_style(page, 'tr'))
+        self.assertEqual(build.add_language_style(page, 'es'), page)
+
+    def test_quoted_memos_and_templates_keep_their_line_breaks(self):
+        for name in ('template-block', 'example-block__text', 'scenario-block__memo'):
+            source = f'<div class="{name}">[会議名]\n誰が → 何を</div>'
+            units = collect(source)
+            self.assertEqual([u['text'] for u in units], ['[会議名]', '誰が → 何を'])
+            for unit, line in reversed(list(zip(units, ['[Meeting]', 'Who → what']))):
+                start, end = unit['range']
+                source = source[:start] + render(unit, line) + source[end:]
+            self.assertIn('[Meeting]\nWho → what<', source)
+        # One line is the same unit as before, so its translation still applies.
+        self.assertEqual(collect('<div class="scenario-block__memo">牛乳を買う</div>')[0]['id'],
+                         collect('<p>牛乳を買う</p>')[0]['id'])
+
     def test_document_validates_each_unit_once_and_aggregates_errors(self):
         import site_translation_validation as validation
         source = '<p>説明</p><p>別の説明</p>'
@@ -256,6 +278,18 @@ class TranslationPipelineTests(unittest.TestCase):
         units=collect(source)
         self.assertEqual([v['raw'] for u in units[:3] for v in u['tokens'].values()],['Keep','Keep','Keep','Keep'])
         self.assertEqual(units[3]['text'],'Keep a backup')
+
+    def test_a_list_of_names_gets_the_separator_of_the_language(self):
+        from site_translation_literals import list_separators
+        names = collect('<td>Notion、OneNote</td>')[0]
+        self.assertTrue(names['direct'])
+        for locale, expected in (('ko', 'Notion, OneNote'), ('ar', 'Notion، OneNote'), ('zh-Hant', 'Notion、OneNote')):
+            self.assertEqual(render(names, list_separators(names['text'], locale), locale=locale), expected)
+
+    def test_the_free_plan_is_a_name_but_free_to_download_is_not(self):
+        plan, offer = collect('<p>Free keeps 3 sends a day.</p><p>Free to download. Saving needs Premium.</p>')
+        self.assertIn('Free', [v['raw'] for v in plan['tokens'].values()])
+        self.assertEqual(offer['text'], 'Free to download. Saving needs Premium.')
 
     def test_uri_actions_remain_literal_without_swallowing_ordinary_words(self):
         entry=collect('<p>open・new・daily・unique・search・hook-get-address・choose-vaultを使う。openedは別の単語。</p>', examples_for('obsidian/uri-scheme/index.html'))[0]
@@ -825,7 +859,7 @@ class TranslationPipelineTests(unittest.TestCase):
             'es': ('2026 años 10 mes 4 días; 2025 año 3 mes; 8 mes 11 día',
                    '4 de octubre de 2026; marzo de 2025; 11 de agosto'),
             'pt-BR': ('2026 ano 10 mês 04 dia', '4 de outubro de 2026'),
-            'id': ('2026 tahun 10 bulan 4 hari; tanggal 11 bulan 8 tahun 2026', '4 Oktober 2026; tanggal 11 bulan 8 tahun 2026'),
+            'id': ('2026 tahun 10 bulan 4 hari; tanggal 11 bulan 8 tahun 2026', '4 Oktober 2026; tanggal 11 Agustus tahun 2026'),
             'tr': ('2026 yıl 10 ay 4 güncellemesi; 2025 yılı 3 ayında', '4 Ekim 2026 güncellemesi; 2025 yılı Mart ayında'),
             'ar': ('(نشر على 2026، 10 شهر 4)', '(نشر على 4 أكتوبر 2026)'),
         }
@@ -863,6 +897,41 @@ class TranslationPipelineTests(unittest.TestCase):
         from site_translation_dates import localize_dates
         self.assertEqual(localize_dates('pada tanggal 13 bulan 7 tahun 2026 merupakan', [(2026, 7, 13)], 'id'),
                          'pada tanggal 13 Juli 2026 merupakan')
+
+    def test_dates_with_the_noun_in_front_are_localized(self):
+        from site_translation_dates import localize_dates
+        cases = (
+            ('es', 'Precios del mes 8 de 2026; el mes 8 de 2026', [(2026, 8, None)], 'Precios de agosto de 2026; agosto de 2026'),
+            ('es', 'publicado el mes 8 3 de 2026', [(2026, 8, 3)], 'publicado el 3 de agosto de 2026'),
+            ('pt-BR', 'mudou no mês 8 de 2026', [(2026, 8, None)], 'mudou em agosto de 2026'),
+            ('id', 'sejak bulan 8 tahun 2026', [(2026, 8, None)], 'sejak Agustus 2026'),
+            ('id', 'pada bulan 8', [(None, 8, None)], 'pada bulan Agustus'),
+            ('ar', 'في الشهر 8 من عام 2026', [(2026, 8, None)], 'في أغسطس 2026'),
+            ('ar', 'حتى الشهر 8 11', [(None, 8, 11)], 'حتى 11 أغسطس'),
+        )
+        for locale, literal, dates, expected in cases:
+            with self.subTest(locale=locale, literal=literal):
+                self.assertEqual(localize_dates(literal, dates, locale), expected)
+        # Another month, a number that goes on and a duration stay as they are.
+        self.assertEqual(localize_dates('el mes 9 de 2026; el mes 8.5', [(2026, 8, None)], 'es'), 'el mes 9 de 2026; el mes 8.5')
+        self.assertEqual(localize_dates('8 bulan', [(2026, 8, None)], 'id'), '8 bulan')
+
+    def test_a_year_that_stands_alone_is_not_an_amount_of_years(self):
+        from site_translation_dates import source_dates, localize_dates
+        self.assertEqual(source_dates(collect('<p>おすすめのメモアプリ【2026年版】。3年間の記録</p>')[0]), [(2026, None, None)])
+        self.assertEqual(source_dates(collect('<p>2026年8月に確認（2026年版）</p>')[0]), [(2026, 8, None)])
+        year = [(2026, None, None)]
+        self.assertEqual(localize_dates('Las mejores apps [2026 años]', year, 'es'), 'Las mejores apps [2026]')
+        self.assertEqual(localize_dates('Aplikasi terbaik 2026 tahun', year, 'id'), 'Aplikasi terbaik 2026')
+        self.assertEqual(localize_dates('أفضل تطبيقات 2026 سنوات', year, 'ar'), 'أفضل تطبيقات 2026')
+        self.assertEqual(localize_dates('2026 yılı için en iyi uygulamalar', year, 'tr'), '2026 yılı için en iyi uygulamalar')
+        self.assertEqual(localize_dates('dentro de 3 años', year, 'es'), 'dentro de 3 años')
+
+    def test_dates_without_the_word_for_month_are_localized(self):
+        from site_translation_dates import localize_dates
+        self.assertEqual(localize_dates('desde 2024 año 11.', [(2024, 11, None)], 'es'), 'desde noviembre de 2024.')
+        self.assertEqual(localize_dates('mulai 2026 tahun 12', [(2026, 12, None)], 'id'), 'mulai Desember 2026')
+        self.assertEqual(localize_dates('2026 tahun 12 23', [(2026, 12, 23)], 'id'), '23 Desember 2026')
 
     def test_generated_pages_name_their_machine_translated_original(self):
         from site_translation_notice import add_machine_translation_note

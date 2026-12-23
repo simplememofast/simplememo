@@ -13,8 +13,8 @@
 
   <!-- SEO keywords targeting -->
   <!-- OGP -->
-  <meta property="og:title" content="Relay API Design: Construindo uma Infraestrutura de Transmissão de E-mail com Trabalhadores Cloudflare | Jornal de Desenvolvimento SimpleMemo">
-  <meta property="og:description" content="Enviando sem depender da ligação OAuth da caixa de correio. Cloudflare Trabalhadores + Resend Plataforma de entrega de e-mail de computação de borda por API. Detalhes da implementação da verificação de endereço de e-mail, limite de taxa de várias camadas e igualdade de energia.">
+  <meta property="og:title" content="Relay API: e-mail no Cloudflare Workers | Diário SimpleMemo">
+  <meta property="og:description" content="Envio sem integração OAuth com a caixa de e-mail. Base de borda com Cloudflare Workers + Resend API: validação, limite de taxa e idempotência.">
   <meta property="og:type" content="article">
   <meta property="article:published_time" content="2026-02-13T00:00:00+09:00">
   <meta property="og:url" content="https://simplememofast.com/pt-BR/devlog/relay-api-design">
@@ -28,8 +28,8 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@simplememofast">
-  <meta name="twitter:title" content="Relay API Design: Construindo uma Infraestrutura de Transmissão de E-mail com Trabalhadores Cloudflare | Jornal de Desenvolvimento SimpleMemo">
-  <meta name="twitter:description" content="Enviando sem depender da ligação OAuth da caixa de correio. Cloudflare Trabalhadores + Resend Plataforma de entrega de e-mail de computação de borda por API. Detalhes da implementação da verificação de endereço de e-mail, limite de taxa de várias camadas e igualdade de energia.">
+  <meta name="twitter:title" content="Relay API: e-mail no Cloudflare Workers | Diário SimpleMemo">
+  <meta name="twitter:description" content="Envio sem integração OAuth com a caixa de e-mail. Base de borda com Cloudflare Workers + Resend API: validação, limite de taxa e idempotência.">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/devlog-relay-api-design.png">
 
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
@@ -58,7 +58,7 @@
   "@type": "BlogPosting",
   "@id": "https://simplememofast.com/pt-BR/devlog/relay-api-design#article",
   "headline": "Relay API Design: Crie uma plataforma de entrega de e-mail com Cloudflare Workers",
-  "description": "Enviando sem depender da ligação OAuth da caixa de correio. Cloudflare Trabalhadores + Resend Plataforma de entrega de e-mail de computação de borda por API. Detalhes da implementação da verificação de endereço de e-mail, limite de taxa de várias camadas e igualdade de energia.",
+  "description": "Envio sem integração OAuth com a caixa de e-mail. Base de borda com Cloudflare Workers + Resend API: validação, limite de taxa e idempotência.",
   "url": "https://simplememofast.com/pt-BR/devlog/relay-api-design",
   "inLanguage": "pt-BR",
   "datePublished": "2026-02-13",
@@ -115,7 +115,7 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "Projeto do Relé API",
+      "name": "Design da Relay API",
       "item": "https://simplememofast.com/pt-BR/devlog/relay-api-design"
     }
   ]
@@ -798,13 +798,13 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>Google OAuth O processo de inscrição para a revisão é um caminho difícil para desenvolvedores individuais. Preparação de políticas de privacidade, explicação da legitimidade do escopo, avaliação de segurança - independentemente de ser uma equipe de uma grande empresa, o custo para pagar por uma única função de entrega de e-mail é muito grande para um aplicativo desenvolvido sozinho.</p>
           <p>O que era necessário era uma solução que pudesse enviar e-mails sem prejudicar a confiança do usuário sem a complexidade da revisão OAuth. A resposta é o meu próprio Relay API.</p>
 
-          <h2 id="reading-02">2. Cloudflare Trabalhadores + Resend API Arquitetura</h2>
+          <h2 id="reading-02">2. Arquitetura Cloudflare Workers + Resend API</h2>
           <p>A arquitetura do Relay API é simples e robusta. Receba uma solicitação do aplicativo iOS e retransmita-a para o serviço de envio de e-mail - ela foi projetada especificamente para isso.</p>
 
           <div class="arch-diagram" tabindex="0">
             <span class="node">Aplicativo iOS</span>
             <span class="arrow"> &rarr; </span>
-            <span class="node">Relay API (Trabalhadores Cloudflare)</span>
+            <span class="node">Relay API (Cloudflare Workers)</span>
             <span class="arrow"> &rarr; </span>
             <span class="node">Resend API</span>
             <span class="arrow"> &rarr; </span>
@@ -886,7 +886,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <div class="info-card">
             <div class="info-card__label">Inicialização a frio</div>
             <div class="info-card__title">Não há partida a frio do tipo de máquina virtual</div>
-            <div class="info-card__desc">Em casos sem servidor em execução em máquinas virtuais e contêineres, a primeira solicitação depois de não ter sido usada por um tempo é aguardar a inicialização (início frio). Cloudflare explica que essa espera não ocorre porque os trabalhadores Cloudflare se movem isolados.</div>
+            <div class="info-card__desc">Em ambientes serverless que rodam em máquinas virtuais ou contêineres, a primeira solicitação depois de um tempo sem uso pode ter de esperar a inicialização (cold start). A Cloudflare explica que, como o Cloudflare Workers roda em isolates, essa espera não acontece.</div>
           </div>
 
           <div class="info-card">
@@ -898,8 +898,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>Para o aplicativo de memo, essa combinação foi uma escolha fácil de usar. O processamento começa em uma base próxima ao usuário, não há necessidade de gerenciar o servidor e, se for pequeno, o custo pode ser reduzido. É por isso que eu fiz o Relay API em computação de ponta.</p>
 
           <div class="cta-box">
-            <p>Por favor, tente o "SimpleMemo" construído sobre esta base técnica.</p>
-            <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" target="_blank" rel="noopener noreferrer">Baixar com App Store</a>
+            <p>Experimente o “SimpleMemo”, construído sobre essa base técnica.</p>
+            <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" target="_blank" rel="noopener noreferrer">Baixar na App Store</a>
           </div>
 
         </div>
@@ -912,8 +912,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <div class="page-content__body cross-links">
           <h2 id="reading-07" data-ce-number="07">Perguntas frequentes</h2>
 
-          <h3>P. Por que você escolheu Trabalhadores Cloudflare?</h3>
-          <p>Não há partida a frio do tipo máquina virtual, ela pode ser processada em uma base próxima ao usuário e, se estiver em pequena escala, você pode começar com um plano gratuito.</p>
+          <h3>P. Por que você escolheu o Cloudflare Workers?</h3>
+          <p>Porque não há a partida a frio das máquinas virtuais, o processamento ocorre em um ponto próximo do usuário e, em pequena escala, dá para começar com um plano gratuito.</p>
 
           <h3>P. Qual é a taxa de entrega de e-mail?</h3>
           <p>SPF, DKIM e DMARC estão definidos para o domínio de origem. Mesmo assim, pode ser transferido para spam a critério do serviço de e-mail do destinatário. Se você não o receber, verifique sua pasta de spam e o endereço de destino para ver se você verificou.</p>
@@ -960,11 +960,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <section class="references ce-chapter sd-chapter" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);">
   <div class="ce-chapter__head"><h2 style="font-size:1.1rem;margin-bottom:1rem;" id="reading-09" data-ce-number="09"> <span>Referências</span> </h2></div><div class="ce-chapter__body">
   <ul style="font-size:.875rem;color:var(--text-muted);list-style:decimal;padding-left:1.5rem;line-height:1.8;">
-    <li><a href="https://developers.cloudflare.com/workers/" target="_blank" rel="noopener" style="color:var(--accent);">Documentação de Trabalhadores Cloudflare</a> — <span>Plataforma de execução sem servidor para retransmissão API. Usado para processamento de solicitação na borda</span></li>
+    <li><a href="https://developers.cloudflare.com/workers/" target="_blank" rel="noopener" style="color:var(--accent);">Cloudflare Workers Documentation</a> — <span>plataforma de execução serverless da API de retransmissão, usada para processar solicitações na borda</span></li>
     <li><a href="https://www.rfc-editor.org/rfc/rfc5321" target="_blank" rel="noopener" style="color:var(--accent);">RFC 5321 — Protocolo Simples de Transferência de Correio (SMTP)</a> — <span>Especificação básica do protocolo para envio de e-mails. Compatível com o padrão SMTP por relé API</span></li>
     <li><a href="https://www.rfc-editor.org/rfc/rfc6376" target="_blank" rel="noopener" style="color:var(--accent);">RFC 6376 — DomainKeys Identified Mail (DKIM)</a> — <span>Especificação de assinatura eletrônica usada para evitar adulteração de e-mails de saída e autenticar a fonte</span></li>
     <li><a href="https://www.rfc-editor.org/rfc/rfc7208" target="_blank" rel="noopener" style="color:var(--accent);">RFC 7208 — Sender Policy Framework (SPF)</a> — <span> Autenticação de domínio de envio. Verifique a transmissão de e-mail de um endereço IP autorizado</span></li>
-    <li><a href="https://resend.com/docs/introduction" target="_blank" rel="noopener" style="color:var(--accent);">Resend API Documentação</a> — <span>E-mail enviando ao provedor API. Cloudflare Serviço de entrega de e-mail chamado dos trabalhadores</span></li>
+    <li><a href="https://resend.com/docs/introduction" target="_blank" rel="noopener" style="color:var(--accent);">Resend API Documentation</a> — <span>provedor de API para envio de e-mails. Serviço de entrega de e-mail chamado a partir do Cloudflare Workers</span></li>
   </ul>
 </div></section>
 
@@ -973,7 +973,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
        Exactly one destination per page. Adding a second defeats the purpose: the page
        already offers dozens of links and none of them gets clicked. -->
   <aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-    <a data-next-step="explore" href="/pt-BR/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>Leia a seguir</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>Crie um lugar para suas notas com a integração Obsidian</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>Configure a integração e o destino no iPhone para guardar as notas enviadas também no Obsidian.</span> </span> </a>
+    <a data-next-step="explore" href="/pt-BR/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>Leia em seguida</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>Crie um lugar para juntar suas notas com a integração com o Obsidian</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>Configure a integração e o destino no iPhone para guardar as notas enviadas também no Obsidian.</span> </span> </a>
   </aside>
 
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">

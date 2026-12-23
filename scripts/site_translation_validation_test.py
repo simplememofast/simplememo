@@ -82,6 +82,16 @@ class TranslationTests(unittest.TestCase):
         self.assertEqual(render(unit,'ZXQ0000은(는) ZXQ0001이(가) ZXQ0002을(를).',locale='ko'),
                          'SimpleMemo는 Obsidian이 Gmail을.')
 
+    def test_korean_particles_cover_short_names_files_and_longer_forms(self):
+        unit=collect('<p>SiriとAnytypeとOutboxとAES-GCMを使います。</p>')[0]
+        self.assertEqual(render(unit,'ZXQ0000이 ZXQ0001와 ZXQ0002은 ZXQ0003로.',locale='ko'),
+                         'Siri가 Anytype과 Outbox는 AES-GCM으로.')
+        self.assertEqual(render(unit,'ZXQ0002이란 ZXQ0001라는 ZXQ0000이나 ZXQ0003며.',locale='ko'),
+                         'Outbox란 Anytype이라는 Siri나 AES-GCM이며.')
+        # Longer forms after a space are separate words, not particles.
+        self.assertEqual(render(unit,'ZXQ0002 나 ZXQ0001 이란 ZXQ0000 ZXQ0003',locale='ko'),
+                         'Outbox 나 Anytype 이란 Siri AES-GCM')
+
     def test_korean_particles_preserve_markup_and_do_not_rewrite_words(self):
         unit=collect('<p><strong>SimpleMemo</strong>を使います。</p>')[0]
         self.assertEqual(render(unit,'<sm0>ZXQ0000</sm0>은 편리합니다.',locale='ko'),

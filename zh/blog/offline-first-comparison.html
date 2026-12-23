@@ -564,7 +564,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
         <li><a href="/zh/vs/">对比</a></li>
         <li><a href="/zh/methods/">方法</a></li>
         <li><a href="/zh/blog/">博客</a></li>
-        <li><a href="/zh/glossary/">术语集</a></li>
+        <li><a href="/zh/glossary/">词汇表</a></li>
         <li><a href="/zh/faq">常见问题</a></li>
         <li><a href="/zh/about/">关于开发者</a></li>
         <li><a href="/zh/devlog/">开发日志</a></li>
@@ -594,35 +594,35 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
              conclusion of the matrix and the verdict section, stated up front. -->
         <div class="tldr" style="background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin-bottom:2rem;font-size:.9rem;line-height:1.8;">
           <div style="font-weight:700;color:var(--accent);font-size:.875rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem;">TL;DR</div>
-          <p style="color:var(--text-secondary);margin:0;">“离线”有几种含义。<strong>离线优先</strong>的应用以设备上的数据为准（Obsidian、Standard Notes）。<strong>支持离线使用</strong>的应用可离线编辑，通过云端同步（Apple Notes、Bear、Google Keep 的移动版）。有些应用主要在线使用，离线功能有限，例如在 2025 年添加离线模式的 Notion。记笔记时，还需注意离线输入的内容随后会怎样处理。<strong>Simple Memo - for Obsidian</strong>（SimpleMemoFast，iOS）在设备上用 AES-GCM 加密笔记，放入 Outbox，联网后自动发送。免费下载并起草。从 5.9.47 版开始，新用户需要订阅 Premium 才能保存或发送。</p>
+          <p style="color:var(--text-secondary);margin:0;">“离线”有几种含义。<strong>离线优先</strong>的应用以设备上的数据为准（Obsidian、Standard Notes）。<strong>支持离线使用</strong>的应用可离线编辑，通过云端同步（Apple Notes、Bear、Google Keep 的移动版）。有些应用主要在线使用，离线功能有限，例如在 2025 年添加离线模式的 Notion。记笔记时，问题不在于没有信号时能否输入，而在于输入的内容随后会怎样。<strong>Simple Memo - for Obsidian</strong>（SimpleMemoFast，iOS）的做法是用 Outbox：笔记在设备上经 AES-GCM 加密后排队，联网后自动发送。下载和写草稿都免费。从 5.9.47 版开始，新用户需要订阅 Premium 才能保存或发送。</p>
         </div>
-        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:1.25rem 0"><strong>Simple Memo</strong><a data-cta-variant="v1" data-cta-cluster="blog" data-cta-placement="hero" data-cta-position="hero" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="app-store-badge" aria-label="在App Store上下载"><img class="badge-img" src="/assets/img/app-store-badge-en.svg" style="width:auto;height:40px" width="120" height="40" alt="在App Store上下载" loading="lazy"></a></div>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:1.25rem 0"><strong>Simple Memo</strong><a data-cta-variant="v1" data-cta-cluster="blog" data-cta-placement="hero" data-cta-position="hero" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="app-store-badge" aria-label="在 App Store 下载"><img class="badge-img" src="/assets/img/app-store-badge-en.svg" style="width:auto;height:40px" width="120" height="40" alt="在 App Store 下载" loading="lazy"></a></div>
 
         <h2 id="reading-01" data-ce-number="01">简介：为什么离线很重要</h2>
 
-        <p>我们大部分时间都生活在连接中，但不是所有时间。 你在飞机上。 你在地铁的地下。 徒步旅行时，你处于死区。 你故意离线以集中精力。 在这些时刻，您的笔记应用程序很重要。</p>
+        <p>我们大部分时间都生活在连接中，但不是所有时间。你在飞机上。你在地铁的地下。徒步旅行时，你处于死区。你故意离线以集中精力。在这些时刻，您的笔记应用程序很重要。</p>
 
-        <p>但“离线”不是二进制。 有些应用程序是真正先离线的（您的设备是真相的来源）。 其他人可以离线使用（您可以离线使用它们，但云同步是主要的）。 有些只在线，假装不是。</p>
+        <p>但“离线”不是二进制。有些应用程序是真正先离线的（您的设备是真相的来源）。其他人可以离线使用（您可以离线使用它们，但云同步是主要的）。有些只在线，假装不是。</p>
 
-        <p>本文剖析了七款备忘录应用程序及其实际的离线功能。 我们将解释Simple Memo-Obsidian的Outbox架构，比较同步策略，并帮助您根据实际用例进行选择。</p>
+        <p>本文剖析了七款备忘录应用程序及其实际的离线功能。我们将解释Simple Memo-Obsidian的Outbox架构，比较同步策略，并帮助您根据实际用例进行选择。</p>
 
         <h2 id="reading-02" data-ce-number="02">定义条款</h2>
 
         <h3>离线优先架构</h3>
-        <p>您的设备是真理的来源。 所有数据都以本地开始。 同步到云是次要的。 如果云关闭或您失去连接，什么都不会损坏。 您可以无限期地离线工作，然后在重新连接时同步。 示例：Obsidian，乔普林。</p>
+        <p>以您设备上的数据为准。所有数据都先保存在本地，云同步是次要的。即使云服务宕机或网络断开，一切仍可照常使用。您可以一直离线工作，重新联网后再同步。例如：Obsidian、Joplin。</p>
 
         <h3>离线架构</h3>
-        <p>云是真理的主要来源，但应用程序可以在没有它的情况下工作。 您可以离线创建笔记，但需要同步才能获得全部功能。 如果离线时间过长，可能会出现同步冲突。 示例：Apple Notes、Bear（通过iCloud同步）。</p>
+        <p>云是真理的主要来源，但应用程序可以在没有它的情况下工作。您可以离线创建笔记，但需要同步才能获得全部功能。如果离线时间过长，可能会出现同步冲突。示例：Apple Notes、Bear（通过iCloud同步）。</p>
 
         <h3>仅限在线架构</h3>
-        <p>该应用程序需要网络连接才能运行。 您可能能够离线查看缓存的内容，但无法创建或编辑。 示例：大多数基于 Web 的笔记 app。 （Notion在2025中添加了离线模式，该模式涵盖了下载的离线使用页面。）</p>
+        <p>该应用程序需要网络连接才能运行。您可能能够离线查看缓存的内容，但无法创建或编辑。示例：大多数基于 Web 的笔记 app。（Notion在2025中添加了离线模式，该模式涵盖了下载的离线使用页面。）</p>
 
         <h3>混合/Outbox架构</h3>
-        <p>一种较新的模式：您可以自由地离线工作（本地是真理的来源），但当触发特定操作（发送、保存到云）时，应用程序会排队操作并重新尝试重新连接。 示例：Simple Memo - 对于Obsidian的Outbox，通过电子邮件向客户发送草稿文件夹。</p>
+        <p>一种较新的模式：您可以自由地离线工作（本地是真理的来源），但当触发特定操作（发送、保存到云）时，应用程序会排队操作并重新尝试重新连接。示例：Simple Memo - 对于Obsidian的Outbox，通过电子邮件向客户发送草稿文件夹。</p>
 
         <h2 id="reading-03" data-ce-number="03">Simple Memo - 适用于Obsidian：Outbox模式解释</h2>
 
-        <p>Simple Memo - 对于Obsidian，使用值得自己解释的Outbox架构。 它不是完全离线优先（Obsidian的模型），但它比离线能力更复杂。</p>
+        <p>Simple Memo - 对于Obsidian，使用值得自己解释的Outbox架构。它不是完全离线优先（Obsidian的模型），但它比离线能力更复杂。</p>
 
         <h3>Simple Memo - Obsidian的Outbox如何工作</h3>
 
@@ -636,9 +636,9 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
           <li>一旦发送被接受，它将被记录在发送历史记录中，并离开Outbox（收到您的收件箱仍然取决于电子邮件的发送）</li>
         </ol>
 
-        <p><strong>主要优势：</strong>您可以完全离线创建和编辑笔记。 当您点击“发送”时，如果您离线，它会对消息进行排队。 当您重新上线时（飞机降落、地铁出现、WiFi返回），下次您打开应用程序或在后台时，应用程序会自动重新尝试排队的笔记。</p>
+        <p><strong>主要优势：</strong>您可以完全离线创建和编辑笔记。当您点击“发送”时，如果您离线，它会对消息进行排队。当您重新上线时（飞机降落、地铁出现、WiFi返回），下次您打开应用程序或在后台时，应用程序会自动重新尝试排队的笔记。</p>
 
-        <p><strong>隐私：</strong>当备忘录在Outbox中等待时，它存储在使用AES-GCM加密的设备上。 发送后，备忘录正文通过Simple Memo的中继（Cloudflare Workers）和电子邮件发送服务到达您的收件箱。 他们不保留备忘录正文，但这不是端到端加密（请参阅<a href="/zh/privacy">隐私政策</a>）。</p>
+        <p><strong>隐私：</strong>当备忘录在Outbox中等待时，它存储在使用AES-GCM加密的设备上。发送后，备忘录正文通过Simple Memo的中继（Cloudflare Workers）和电子邮件发送服务到达您的收件箱。他们不保留备忘录正文，但这不是端到端加密（请参阅<a href="/zh/privacy">隐私政策</a>）。</p>
 
         <h3>Simple Memo - 用于Obsidian Outbox 强度</h3>
         <ul>
@@ -697,7 +697,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
               <td style="padding:.6rem .5rem;border:1px solid var(--border);text-align:center;">文件級別</td>
             </tr>
             <tr>
-              <th scope="row" style="padding:.6rem .5rem;border:1px solid var(--border);font-weight:700;"><strong>乔普林</strong></th>
+              <th scope="row" style="padding:.6rem .5rem;border:1px solid var(--border);font-weight:700;"><strong>Joplin</strong></th>
               <td style="padding:.6rem .5rem;border:1px solid var(--border);text-align:center;">先离线</td>
               <td style="padding:.6rem .5rem;border:1px solid var(--border);text-align:center;">是的</td>
               <td style="padding:.6rem .5rem;border:1px solid var(--border);text-align:center;">是的</td>
@@ -736,7 +736,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 
         <h3>Apple Notes：iCloud与本地缓存同步</h3>
 
-        <p>Apple Notes使用离线架构：iCloud是主设备，您的设备具有本地缓存。 您可以离线创建和编辑笔记。 重新连接时，更改会同步回iCloud，然后传播到其他设备。</p>
+        <p>Apple Notes使用离线架构：iCloud是主设备，您的设备具有本地缓存。您可以离线创建和编辑笔记。重新连接时，更改会同步回iCloud，然后传播到其他设备。</p>
 
         <p><strong>功能：</strong>无缝离线创建，透明的iCloud同步，适用于iPhone、iPad、Mac和网络、手写和富媒体离线。</p>
 
@@ -744,15 +744,15 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 
         <h3>Obsidian：真正的离线优先，本地文件</h3>
 
-        <p>Obsidian将所有内容存储在本地降价文件中。 您的库在设备上是100%。 同步是可选的，通过外部服务（iCloud、Dropbox或Obsidian Sync）。 这是最纯粹的离线优先实现。</p>
+        <p>Obsidian将所有内容存储在本地降价文件中。您的库在设备上是100%。同步是可选的，通过外部服务（iCloud、Dropbox或Obsidian Sync）。这是最纯粹的离线优先实现。</p>
 
         <p><strong>特点：</strong>完全离线独立，您拥有您的文件（可以访问原始.md文件），没有云供应商锁定，同步是可选的。</p>
 
-        <p><strong>弱点：</strong>设备之间的同步需要设置（iCloud，第三方服务，或付费的Obsidian Sync），同步冲突可能需要手动解决。 官方移动应用程序需要将同步方法在手机上工作的地方存储库。</p>
+        <p><strong>弱点：</strong>设备之间的同步需要设置（iCloud，第三方服务，或付费的Obsidian Sync），同步冲突可能需要手动解决。官方移动应用程序需要将同步方法在手机上工作的地方存储库。</p>
 
         <h3>Joplin：先离线，内置同步</h3>
 
-        <p>Joplin是离线优先的，包括电池。 笔记存储在本地数据库中，可以同步到Joplin Cloud、Dropbox、Nextcloud或S3。 用于同步的端到端加密是可选的，并手动打开。 当同步冲突发生时，Joplin 会将本地笔记复制到冲突笔记本中。</p>
+        <p>Joplin是离线优先的，包括电池。笔记存储在本地数据库中，可以同步到Joplin Cloud、Dropbox、Nextcloud或S3。用于同步的端到端加密是可选的，并手动打开。当同步冲突发生时，Joplin 会将本地笔记复制到冲突笔记本中。</p>
 
         <p><strong>特点：</strong>真正的离线优先设计，多同步后端，同步的可选端到端加密，笔记历史记录，冲突副本而不是无声覆盖，跨平台（iOS，Android，Mac，Windows，Linux）。</p>
 
@@ -764,7 +764,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 
         <p><strong>强度：</strong>端到端加密（Standard Notes无法读取您的笔记），离线创建和编辑，跨平台，开源服务器选项。</p>
 
-        <p><strong>弱点：</strong>高级功能需要订阅（付费计划从$90/年起），社区比竞争对手小，组织功能更弱。</p>
+        <p><strong>缺点：</strong>高级功能需要订阅（付费方案每年 $90 起），社区规模小于竞品，整理功能较弱。</p>
 
         <h3>Bear：离线笔记，iCloud与Bear Pro同步</h3>
 
@@ -772,37 +772,37 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 
         <h3>Google Keep：在手机上离线编辑</h3>
 
-        <p>Google Keep的帮助指出，如果您在不同设备上编辑相同的笔记，而其中一个设备处于离线状态，您可能会看到“发现冲突编辑”通知——离线编辑将保留并稍后同步。 我们尚未测试在Keep中离线创建笔记，因此在依赖它之前，请先在您的设备上检查。</p>
+        <p>Google Keep的帮助指出，如果您在不同设备上编辑相同的笔记，而其中一个设备处于离线状态，您可能会看到“发现冲突编辑”通知——离线编辑将保留并稍后同步。我们尚未测试在Keep中离线创建笔记，因此在依赖它之前，请先在您的设备上检查。</p>
 
         <h2 id="reading-06" data-ce-number="06">用例：离线优先时</h2>
 
         <h3>飞行模式（数小时不上网）</h3>
-        <p><strong>最佳选择：Simple Memo - 适用于Obsidian、Obsidian或Joplin。</strong>你在空中待了6小时。 你想记录会议记录、想法、头脑风暴。 使用离线优先的应用程序，您可以自由地进行创作。 落地后，重新连接，一切都会自动同步。</p>
+        <p><strong>最佳选择：Simple Memo - 适用于Obsidian、Obsidian或Joplin。</strong>你在空中待了6小时。你想记录会议记录、想法、头脑风暴。使用离线优先的应用程序，您可以自由地进行创作。落地后，重新连接，一切都会自动同步。</p>
 
         <h3>地下通勤（连接不连）</h3>
-        <p><strong>最佳选择：Apple Notes或Simple Memo - 适用于Obsidian。</strong>您的地铁偶尔会有WiFi。 你不想担心同步状态。 这些应用程序优雅地处理离线，并投机同步。</p>
+        <p><strong>最佳选择：Apple Notes或Simple Memo - 适用于Obsidian。</strong>您的地铁偶尔会有WiFi。你不想担心同步状态。这些应用程序优雅地处理离线，并投机同步。</p>
 
         <h3>偏远地区/徒步旅行（无信号）</h3>
-        <p><strong>最佳选择：Simple Memo-Obsidian或Obsidian。</strong>你在山上待了一周，没有信号。 离线优先应用程序允许您在本地捕获所有内容。 当你回到文明时，同步会自动发生。</p>
+        <p><strong>最佳选择：Simple Memo-Obsidian或Obsidian。</strong>你在山上待了一周，没有信号。离线优先应用程序允许您在本地捕获所有内容。当你回到文明时，同步会自动发生。</p>
 
         <h3>以隐私为重点的捕获（离线设计）</h3>
-        <p><strong>最佳选择：Simple Memo - 适用于Obsidian或Joplin。</strong>您希望在没有网络传输的情况下捕获敏感信息。 离线优先的应用程序将数据保留在本地，直到您明确决定同步/发送。</p>
+        <p><strong>最佳选择：Simple Memo - 适用于Obsidian或Joplin。</strong>您希望在没有网络传输的情况下捕获敏感信息。离线优先的应用程序将数据保留在本地，直到您明确决定同步/发送。</p>
 
         <h3>内容创建者（Drafts发布前）</h3>
-        <p><strong>最佳选择：Obsidian、Simple Memo-用于Obsidian或Joplin。</strong>您离线写作、评论、编辑，然后发布。 在进行任何云交互之前，离线优先将您的工作保持在设备上。</p>
+        <p><strong>最佳选择：Obsidian、Simple Memo-用于Obsidian或Joplin。</strong>您离线写作、评论、编辑，然后发布。在进行任何云交互之前，离线优先将您的工作保持在设备上。</p>
 
         <h3>最小设置/仅限Apple生态系统</h3>
         <p><strong>最佳选择：Apple Notes。</strong>如果您完全使用Apple设备，Apple Notes是内置的，速度快，并通过iCloud无缝处理离线。</p>
 
         <h2 id="reading-07" data-ce-number="07">判决：哪个建筑获胜？</h2>
 
-        <p><strong>Simple Memo - Obsidian的Outbox</strong>模式具有创新性，因为它连接了两个世界：离线优先的速度和隐私，以及基于电子邮件的同步的清晰度。 您将获得在设备上等待的备忘录的AES-GCM加密（不是端到端加密），无需解决同步冲突，并在重新连接时自动重试。 它是为快速捕捉而量身定制的。</p>
+        <p><strong>Simple Memo - Obsidian的Outbox</strong>模式具有创新性，因为它连接了两个世界：离线优先的速度和隐私，以及基于电子邮件的同步的清晰度。您将获得在设备上等待的备忘录的AES-GCM加密（不是端到端加密），无需解决同步冲突，并在重新连接时自动重试。它是为快速捕捉而量身定制的。</p>
 
-        <p><strong>Obsidian</strong>是最灵活的。 你的文件是你的。 同步是可选的。 但跨设备同步需要设置。</p>
+        <p><strong>Obsidian</strong>是最灵活的。你的文件是你的。同步是可选的。但跨设备同步需要设置。</p>
 
-        <p><strong>Joplin</strong>是最好的全方位离线优先选项：成熟、跨平台、内置同步、版本历史记录。 它专为认真做笔记而设计，而不是快速捕捉。</p>
+        <p><strong>Joplin</strong>是最好的全方位离线优先选项：成熟、跨平台、内置同步、版本历史记录。它专为认真做笔记而设计，而不是快速捕捉。</p>
 
-        <p><strong>Apple Notes</strong>如果您已经在Apple生态系统中，最好使用。 iCloud同步是无缝的，离线运行良好，它是内置的。</p>
+        <p><strong>Apple Notes</strong>如果您已经在Apple生态系统中，最好使用。iCloud同步是无缝的，离线运行良好，它是内置的。</p>
 
         <p><strong>Google Keep</strong>的移动应用程序会保留离线编辑并稍后同步；如果您在多个设备上使用它，请检查是否有冲突的编辑。</p>
 
@@ -840,8 +840,8 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
             </tr>
             <tr>
               <th scope="row" style="padding:.6rem .5rem;border:1px solid var(--border);">隐私+离线</th>
-              <td style="padding:.6rem .5rem;border:1px solid var(--border);">Simple Memo - 用于Obsidian或Joplin</td>
-              <td style="padding:.6rem .5rem;border:1px solid var(--border);">E2E加密+本地优先架构</td>
+              <td style="padding:.6rem .5rem;border:1px solid var(--border);">Joplin</td>
+              <td style="padding:.6rem .5rem;border:1px solid var(--border);">笔记保存在设备上，同步可选端到端加密。Simple Memo - for Obsidian 不是端到端加密的</td>
             </tr>
             <tr>
               <th scope="row" style="padding:.6rem .5rem;border:1px solid var(--border);">簡單</th>
@@ -854,7 +854,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 
         <h2 id="reading-09" data-ce-number="09">结论</h2>
 
-        <p>离线优先不是奢侈品——而是必需品。 如果您的笔记应用程序需要互联网连接，您将依赖其他人的基础设施。 如果您的应用程序可以离线或先离线，则您拥有您的数据和工作流程。</p>
+        <p>离线优先不是奢侈品——而是必需品。如果您的笔记应用程序需要互联网连接，您将依赖其他人的基础设施。如果您的应用程序可以离线或先离线，则您拥有您的数据和工作流程。</p>
 
         <p><strong>Simple Memo - Obsidian的Outbox模式</strong>是一个明智的中间地带：通过电子邮件的简单性，您可以获得离线独立性。<strong>Obsidian</strong>和<strong>Joplin</strong>适用于想要完全离线优先和高级同步的使用者。<strong>Apple Notes</strong>是iPhone使用者阻力最小的路径。</p>
 
@@ -866,7 +866,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
        Exactly one destination per page. Adding a second defeats the purpose: the page
        already offers dozens of links and none of them gets clicked. -->
   <aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-    <a data-next-step="compare" href="/zh/blog/best-memo-apps-2026" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;">阅读下一篇</span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;">下一篇：测量数字</span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;">主要应用程序的实际发布和输入时间测量表。</span> </a>
+    <a data-next-step="compare" href="/zh/blog/best-memo-apps-2026" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> 接着看 </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> 下一篇：实测数据 </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> 一张表，列出主要应用从启动到可以输入的实测时间。</span> </a>
   </aside>
     <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
       <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">相关内容</h3>
@@ -876,7 +876,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
     <li><a href="/zh/blog/free-memo-apps-ranking" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">免费笔记应用推荐 7 款</a></li>
     <li><a href="/zh/blog/how-to-choose-memo-app" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">笔记软件怎么选？速度、加密、同步、价格等 5 个标准</a></li>
     <li><a href="/zh/blog/which-memo-app-flowchart" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">哪款笔记软件适合你？看流程图，按速度、整理和隐私选择</a></li>
-    <li><a href="/zh/blog/obsidian-iphone-memo" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iPhone 上 Obsidian 的用法</a></li>
+    <li><a href="/zh/blog/iphone-memo-katsuyou" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iPhone 备忘录新手用法 9 招</a></li>
   </ul>
     </section>
 

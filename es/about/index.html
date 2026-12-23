@@ -703,7 +703,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
         <dl class="spec-list">
           <dt>Marco iOS</dt><dd>UIKit (Por qué elegí UIKit en lugar de SwiftUI <a href="/es/devlog/uikit-vs-swiftui" style="color:var(--accent)">aquí</a>)</dd>
-          <dt>Backend</dt><dd>Cloudflare Trabajadores(TypeScript）</dd>
+          <dt>Backend</dt><dd>Cloudflare Workers (TypeScript)</dd>
           <dt>Entrega por correo electrónico</dt><dd>Resend API, con firma DKIM y SPF/DMARC configurados</dd>
           <dt>Seguridad</dt><dd>AES-GCM (cifrado en el terminal), HTTPS (TLS 1.3)</dd>
           <dt>Sin conexión</dt><dd>Arquitectura de la Outbox (archivos en el terminal cifrados con AES-GCM + reenvío automático)</dd>
@@ -716,7 +716,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <li class="devlog-list__item"> <a href="/es/devlog/day1" class="devlog-list__link"> <span class="devlog-list__title">Día del diario de desarrollo 1 — El día en que Captio desapareció</span> <span class="devlog-list__arrow">→</span> </a> </li>
           <li class="devlog-list__item"> <a href="/es/devlog/uikit-vs-swiftui" class="devlog-list__link"> <span class="devlog-list__title">UIKit vs SwiftUI - ¿Por qué elegiste UIKit en 2025</span> <span class="devlog-list__arrow">→</span> </a> </li>
           <li class="devlog-list__item"> <a href="/es/devlog/outbox-architecture" class="devlog-list__link"> <span class="devlog-list__title">Arquitectura de la Outbox: diseñada para evitar derrames incluso sin conexión</span> <span class="devlog-list__arrow">→</span></a> </li>
-          <li class="devlog-list__item"> <a href="/es/devlog/relay-api-design" class="devlog-list__link"> <span class="devlog-list__title">Diseño de relevo API — Retransmisión de correo electrónico realizado por los trabajadores de Cloudflare</span> <span class="devlog-list__arrow">→</span> </a> </li>
+          <li class="devlog-list__item"> <a href="/es/devlog/relay-api-design" class="devlog-list__link"> <span class="devlog-list__title">Diseño de Relay API: retransmisión de correo con Cloudflare Workers</span> <span class="devlog-list__arrow">→</span> </a> </li>
           <li class="devlog-list__item"> <a href="/es/devlog/privacy-first-design" class="devlog-list__link"> <span class="devlog-list__title">Diseño de privacidad primero: implementación que no deja notas en el servidor</span> <span class="devlog-list__arrow">→</span></a> </li>
         </ul>
 
@@ -737,11 +737,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       <!-- CTA -->
       <div class="cta-box">
         <div class="cta-box__title">
-          <span>Experimenta "Iniciar, escribir, enviar" ahora</span>
+          <span>Abre, escribe y envía: pruébalo ya</span>
 
         </div>
         <div class="cta-box__desc">
-          <span>La descarga es gratuita. La configuración se completará pronto. Si eres usuario de Captio, te acostumbrarás rápidamente.</span>
+          <span>Descarga gratuita. Elige primero el destino; después, solo tienes que escribir y enviar. Para guardar y enviar necesitas Premium; si cumples los requisitos, los primeros 7 días son gratis.</span>
 
         </div>
         <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="bottom" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="app-store-badge" aria-label="Descargar en App Store"> <img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="Descargar en App Store" loading="lazy"> </a>
@@ -756,7 +756,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <a href="/es/note-to-email/"> <span>Qué es una nota que te envías por correo</span> </a>
           <a href="/es/devlog/"> <span>Lista del diario de desarrollo</span> </a>
           <a href="/es/roadmap/"> <span>Hoja de ruta pública</span> </a>
-          <a href="/es/voices/"> <span>Voz del usuario</span> </a>
+          <a href="/es/voices/"> <span>Opiniones de usuarios</span> </a>
           <a href="/es/faq"> <span>Preguntas frecuentes</span> </a>
           <a href="/es/privacy"> <span>Política de privacidad</span> </a>
           <a href="/es/contact"> <span>Contacto</span> </a>
@@ -768,7 +768,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
        Exactly one destination per page. Adding a second defeats the purpose: the page
        already offers dozens of links and none of them gets clicked. -->
   <aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-    <a data-next-step="explore" href="/es/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> Siguiente lectura </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> Cree un lugar para almacenar notas con la cooperación Obsidian </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> Si establece el enlace y el destino de almacenamiento en iPhone, también puede dejar las notas enviadas a Obsidian. </span> </a>
+    <a data-next-step="explore" href="/es/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;">Sigue leyendo</span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;">Crea con Obsidian un lugar donde acumular tus notas</span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;">Configura la integración y el destino en tu iPhone para guardar también en Obsidian las notas que envíes.</span> </a>
   </aside>
 
   </main>
