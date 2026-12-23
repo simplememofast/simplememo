@@ -90,17 +90,23 @@ test('every workflow states its permissions and runs actions at one immutable re
   assert.match(check, /npm ci --ignore-scripts --no-audit\n          npm audit --omit=dev --audit-level=moderate/);
 });
 
-// .github/node-version is the one place that names the Node release. The two routine workflows still carry the
-// number: a change to them needs a current routine observation (scripts/lib/routine-ci-scope.mjs), so they are
-// updated together with one. Lighthouse freezes its own copy (scripts/perf/lighthouse_runtime.cjs).
+// .github/node-version is the one place that names the Node release. The file is read from where the same job has
+// already checked the repository out: the workspace itself, or the folder its checkout step names in `path:`.
+// Lighthouse freezes its own copy (scripts/perf/lighthouse_runtime.cjs).
 test('Node comes from .github/node-version', () => {
   assert.match(read('.github/node-version'), /^24\.\d+\.\d+\n$/);
-  const own = new Map([['autopilot-act.yml', 2], ['obsidian-autopilot.yml', 3]]);
   eachWorkflow((name, src) => {
-    const steps = stepsUsing(src, 'actions/setup-node');
-    assert.equal(steps.length, countIn(src, 'actions/setup-node'), `${name}: every setup-node step was found`);
-    const fromFile = steps.filter((step) => /\n {10}node-version-file: (?:candidate\/)?\.github\/node-version(?:\n|$)/.test(step));
-    assert.equal(steps.length - fromFile.length, own.get(name) ?? 0, `${name}: use node-version-file: .github/node-version`);
+    let found = 0, folders = [];
+    for (const step of src.split(/\n(?= {6}- | {2}\w)/)) {
+      if (!step.startsWith('      - ')) folders = [];
+      if (step.includes('uses: actions/checkout@')) folders.push(step.match(/\n {10}path: (\S+)/)?.[1] ?? '');
+      if (!step.includes('uses: actions/setup-node@')) continue;
+      found++;
+      const file = step.match(/\n {10}node-version-file: (\S+)(?=\n|$)/)?.[1];
+      assert.ok(folders.some((folder) => file === `${folder && `${folder}/`}.github/node-version`),
+        `${name}: use node-version-file: .github/node-version, under the folder this job checked out (${file ?? 'none'})`);
+    }
+    assert.equal(found, countIn(src, 'actions/setup-node'), `${name}: every setup-node step was found`);
   });
 });
 

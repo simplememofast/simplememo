@@ -560,12 +560,16 @@ export function checkWiring(source) {
     && upload.includes('uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9')
     && upload.includes(DIGEST_ARTIFACT) && upload.includes(DIGEST_PATH) && upload.includes('\n          retention-days: 1\n'),
   'digest upload: pinned, digest only, one day');
-  // The model job re-applies the rules (NFKC, \p{Cn}): collect runs the same pinned Node, before its first node step.
-  const runtime = job => [...job.matchAll(/\n {6}- uses: (actions\/setup-node@[0-9a-f]{40})[^\n]*\n {8}with:\n {10}node-version: '([^']+)'\n/g)]
+  // The model job re-applies the rules (NFKC, \p{Cn}): collect runs the same Node, before its first node step. Both
+  // read .github/node-version, so both must read it from the workflow commit: neither checkout may name another one.
+  const runtime = job => [...job.matchAll(/\n {6}- uses: (actions\/setup-node@[0-9a-f]{40})[^\n]*\n {8}with:\n {10}node-version-file: (\.github\/node-version)\n/g)]
     .map(m => ({ at: m.index, pin: `${m[1]} ${m[2]}` }));
   const [collectNode, modelNode] = [runtime(collectJob), runtime(model)];
   assert(collectNode.length === 1 && modelNode.length === 1 && collectNode[0].pin === modelNode[0].pin
     && collectNode[0].at < collectJob.indexOf(checks[0]), 'collect runs the model job\'s pinned Node before its checks');
+  const modelCheckouts = stepsOf(model).filter(s => /uses: actions\/checkout@/.test(s));
+  assert(modelCheckouts.length === 1 && [checkouts[0], modelCheckouts[0]].every(s => !/\n {10}(?:ref|repository|path):/.test(s))
+    && model.indexOf(modelCheckouts[0]) < modelNode[0].at, 'both jobs read the Node version from the workflow commit');
   const at = [...checks, step, upload].map(s => collectJob.indexOf(s));
   assert(at.every((v, i) => i === 0 || v > at[i - 1]), 'checks precede collection, collection precedes upload');
   // The model job waits for collect whatever its result, receives only the digest and checks it again.
@@ -844,8 +848,11 @@ function selftest() {
     ['model does not wait', source.replace('    needs: collect\n', '')],
     ['model step can stop the job', inModel('        timeout-minutes: 5\n        continue-on-error: true\n        run: node scripts/autopilot-data.mjs --use-digest', '        timeout-minutes: 5\n        run: node scripts/autopilot-data.mjs --use-digest')],
     ['floating download tag', source.replace('actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2\n        with:\n          name: autopilot-gsc-digest', 'actions/download-artifact@v8\n        with:\n          name: autopilot-gsc-digest')],
-    ['collect on another Node', source.slice(0, modelAt).replace(/node-version: '[^']+'/, "node-version: '0'") + source.slice(modelAt)],
-    ['collect on the runner\'s Node', source.slice(0, modelAt).replace(/\n {6}- uses: actions\/setup-node@[^\n]*\n {8}with:\n {10}node-version: '[^']+'\n {10}package-manager-cache: false\n/, '\n') + source.slice(modelAt)],
+    ['collect on another Node', source.slice(0, modelAt).replace('node-version-file: .github/node-version', "node-version: '0'") + source.slice(modelAt)],
+    ['collect reads another version file', source.slice(0, modelAt).replace('node-version-file: .github/node-version', 'node-version-file: .nvmrc') + source.slice(modelAt)],
+    ['collect reads the version from another commit', source.slice(0, modelAt).replace('          persist-credentials: false\n', '          persist-credentials: false\n          ref: main\n') + source.slice(modelAt)],
+    ['model reads the version from another commit', inModel('          persist-credentials: false\n', '          persist-credentials: false\n          ref: main\n')],
+    ['collect on the runner\'s Node', source.slice(0, modelAt).replace(/\n {6}- uses: actions\/setup-node@[^\n]*\n {8}with:\n {10}node-version-file: [^\n]+\n {10}package-manager-cache: false\n/, '\n') + source.slice(modelAt)],
   ]) {
     assert.notEqual(mutated, source, `mutation applies: ${label2}`);
     assert.throws(() => checkWiring(mutated), undefined, `wiring must reject: ${label2}`);
