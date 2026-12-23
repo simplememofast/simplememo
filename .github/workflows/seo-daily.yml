@@ -21,6 +21,9 @@
 #   止まったパイプラインは「エラー」ではなく「小さい数字」として出てくるので、
 #   放っておくと「今週は静かだったね」で説明されてしまう。
 #   growth/README.md がそもそもその失敗のために書かれている。
+#
+# 【GitHub の「Disable workflow」で止めない】起動欠落の見張り（scripts/lib/cron-silence.mjs）に載っているので、
+#   無効化すると cron-health が落ち、ほかの定期処理の失敗も知らせなくなる。止めるなら、先にその行を外す。
 
 name: SEO Daily (BigQuery)
 

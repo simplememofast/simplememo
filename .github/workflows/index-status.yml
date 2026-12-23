@@ -1,0 +1,104 @@
+name: Index Status
+
+# 【運用】サイトマップの全ページが Google に登録されているかを毎日検査し、前回からの変化を記録する。
+# 中身は growth/scripts/index-status.mjs、読み方・止め方・直し方は docs/ops/index-status.md。
+#
+# 【なぜ要るか】2026-12-23 まで、登録状態は人が Search Console の画面で1件ずつ見ていた。その日は
+# 90件で画面の上限に達し、2,400ページのどれが外れたかを毎日知る手段が無かった。
+# 公式の URL Inspection API は1サイト1日2,000件まで読める。AI は使わない。
+#
+# 【何をするか】1日950件まで: 未登録・未検査・検索に出た記録が無いページは毎日、残りは7日で一巡。
+# 読むだけで、登録の申請もサイトマップの送信もしない（権限は webmasters.readonly）。
+# コミットも PR も作らない（Cloudflare Pages のビルドを増やさない）。
+#
+# 【出る物】
+#   - Issue（ラベル ops/index-status・1件）: **件数だけ**。毎日本文を書き換える
+#   - 成果物 index-status-<run>-<attempt>（90日）: 次の回が読む記録と、ページごとの結果。どちらも暗号化済み
+# ページごとの結果を公開しないのは、Google APIs Terms 5(e) が API の内容の公開表示を制限しているため。
+#
+# 【赤くなる回】読めたのが予定の9割未満・一度に多くのページが外れた・前回の記録が読めない・
+# 権限が無くなった。Issue の先頭にも同じ理由が出る。権限を一度も貰っていない間は緑で「準備待ち」。
+#
+# 【止め方】data/emergency-stop.json の agents.index-status を true にする。GitHub の「Disable workflow」では
+# 止めない（起動しなかったことの見張り scripts/lib/cron-silence.mjs に登録してあり、cron-health が落ちる）。
+#
+# 【時刻】12:17 JST。配信は2〜3時間遅れることがある。Google が1日の上限を数え直す時刻は公表されていないので、
+# 続く2日を足しても上限を超えない回数で止める。schedule は main の定義でだけ動く。
+on:
+  schedule:
+    - cron: '17 3 * * *' # 12:17 JST
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'probe = 権限と1件だけ確かめる（記録も Issue も変えない） / run = 今日の分を検査する'
+        type: choice
+        options: [probe, run]
+        default: probe
+
+permissions:
+  contents: read
+
+concurrency:
+  group: index-status
+  cancel-in-progress: false
+
+jobs:
+  index-status:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      actions: read # 前回の成果物
+      issues: write # 件数の Issue 1件
+    env:
+      INDEX_STATUS_MODE: ${{ github.event_name == 'schedule' && 'run' || inputs.mode }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .github/node-version
+          package-manager-cache: false
+
+      # Google の鍵を持たない段。停止スイッチを見て、前回の記録（暗号文のまま）を取る。
+      - name: Gate (emergency stop and the previous record)
+        id: gate
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node growth/scripts/index-status.mjs gate
+
+      # GitHub のトークンを持たない段。ジョブの上限より先に自分で終わり、途中まででも記録を残す。
+      - name: Inspect
+        id: inspect
+        if: steps.gate.outputs.run == 'true'
+        timeout-minutes: 35
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GCP_SERVICE_ACCOUNT_JSON }}
+          ANALYTICS_RECIPIENT_PUBLIC_KEY_BASE64: ${{ vars.ANALYTICS_RECIPIENT_PUBLIC_KEY_BASE64 }}
+          INDEX_STATUS_PREVIOUS: ${{ steps.gate.outputs.previous }}
+        run: node growth/scripts/index-status.mjs inspect
+
+      - name: Keep the encrypted record
+        if: always() && steps.inspect.outputs.state == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: index-status-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/index-status/out/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Rewrite the issue (counts only)
+        if: always() && steps.inspect.outputs.report == 'true'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          REPORT_DIR: ${{ runner.temp }}/index-status/out
+        with:
+          retries: 3
+          script: |
+            const fs = require('fs');
+            const { publishIssue } = await import(`${process.env.GITHUB_WORKSPACE}/growth/lib/index-status-issue.mjs`);
+            const read = (name) => fs.readFileSync(`${process.env.REPORT_DIR}/${name}`, 'utf8');
+            await publishIssue({ github, context, core, report: JSON.parse(read('summary.json')), markdown: read('public.md') });

@@ -9,6 +9,11 @@ export const SCHEDULE_EXPECTATIONS = Object.freeze([
   // acquisition entry: index 1 stays the daily selftest case and acquisition stays last
   // (growth/lib/acquisition-handoff.test.mjs reads the last entry).
   Object.freeze({ path: '.github/workflows/date-lookahead.yml', max_silence_minutes: 1680 }),
+  // Daily Search Console / Bing ingest and the daily index-status inspection (2026-12-23). When either
+  // stops starting, the numbers simply stop changing. Stop index-status through data/emergency-stop.json
+  // agents.index-status, not "Disable workflow".
+  Object.freeze({ path: '.github/workflows/seo-daily.yml', max_silence_minutes: 1680 }),
+  Object.freeze({ path: '.github/workflows/index-status.yml', max_silence_minutes: 1680 }),
   // Daily acquisition collection. Appended last: selftest probes index 1 as the daily case.
   // Stop it through data/emergency-stop.json agents.acquisition, not "Disable workflow".
   Object.freeze({ path: '.github/workflows/acquisition-daily.yml', max_silence_minutes: 1680 }),

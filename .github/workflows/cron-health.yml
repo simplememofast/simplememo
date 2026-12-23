@@ -13,6 +13,8 @@ name: Cron Health
 #   手動・マージ後の実行を定期起動の証拠にしない。新規検知は毎朝1回のまま
 # - Acquisition Daily（2026-10-15〜）も同じ28時間。止めるときは data/emergency-stop.json の経路
 #   acquisition を立てる。GitHub で無効化すると起動欠落の観測そのものが落ちる
+# - SEO Daily と Index Status（2026-12-23〜）も同じ28時間。Index Status を止めるときは経路 index-status を
+#   立てる。対象の一覧は scripts/lib/cron-silence.mjs
 # - 「回復」の判定: Issueに記録した全workflowの最新 scheduled run が成功したこと
 #   24hは新規検知の窓。古い故障はIssue本文・追記から追跡を継続する。
 # - Issueは label `ops/cron-failure` の open 1件に集約する（毎回コメントで追記）
