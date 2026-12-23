@@ -49,6 +49,16 @@ export function queriesFromReadme(text) {
     .filter(Boolean);
 }
 
+/**
+ * 記録のフォルダにある、日付の形でない JSON。
+ *
+ * [2026-12-23] 読むのは YYYY-MM-DD.json だけなので、ブラウザが「2026-12-29 (1).json」と名付けた記録を
+ * 人が上げると、**緑で公開されたのに1件にも数えられず**、期限の朝に落ちて初めて分かる。
+ */
+export const strayFiles = (names) => names
+  .filter((f) => /\.json$/i.test(f) && f !== 'gaps.json' && !/^\d{4}-\d{2}-\d{2}\.json$/.test(f));
+const strayProblem = (f) => `記録として読まれない JSON がある: ${f} — 名前を YYYY-MM-DD.json に直して入れ直し、これは消す`;
+
 /** クエリの照合は緩める（README は素の語、スナップショットは引用符つきのことがある）。 */
 const norm = (s) => String(s).replace(/["“”\s]/g, '').toLowerCase();
 export { norm as normalizeMentionQuery };
@@ -182,6 +192,11 @@ if (isMain && process.argv.includes('--selftest')) {
       const { problems } = validate(snaps, want, new Date(), ack);
       if (problems.length) throw new Error(problems[0]);
     }],
+    ['**名前に (1) が付いた記録は落ちる**（緑で公開されたのに、数に入らないまま期限が来る）', () => {
+      const names = ['2026-12-22.json', '2026-12-29 (1).json', '2026-12-29 (1).JSON', 'gaps.json', 'README.md'];
+      const got = strayFiles(names).join();
+      if (got !== '2026-12-29 (1).json,2026-12-29 (1).JSON') throw new Error(got);
+    }],
     // ── 欠測の許容（2026-09-02 追加）─────────────────────────
     // **記録は残したまま緑に戻せる経路。**枠だけ広げる道は塞いである。
     ['**11日空いたら落ちる**（認めていないうちは黙らない）', () => {
@@ -266,14 +281,14 @@ if (isMain && process.argv.includes('--selftest')) {
 }
 
 if (isMain) {
-  const files = fs.existsSync(DIR)
-    ? fs.readdirSync(DIR).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort()
-    : [];
+  const names = fs.existsSync(DIR) ? fs.readdirSync(DIR) : [];
+  const files = names.filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort();
   const snapshots = files.map((f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')));
   const want = fs.existsSync(README) ? queriesFromReadme(fs.readFileSync(README, 'utf8')) : [];
   const acknowledged = fs.existsSync(GAPS)
     ? (JSON.parse(fs.readFileSync(GAPS, 'utf8')).acknowledged ?? []) : [];
   const { problems, rows } = validate(snapshots, want, new Date(), acknowledged);
+  problems.push(...strayFiles(names).map(strayProblem));
 
   console.log('言及・競合ウォッチ — **やらなかった週に気づく**\n');
   console.log(`  スナップショット ${rows.length}件 / 固定クエリ ${want.length}件\n`);
