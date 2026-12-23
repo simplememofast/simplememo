@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, follow">
+  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/encryption/">
+  <title>Os cofres do Obsidian são criptografados? Como colocar senha e o que cada método protege</title>
+  <meta name="description" content="O Obsidian não criptografa o cofre no seu dispositivo. Veja o que a criptografia do dispositivo, o bloqueio do aplicativo, o Sync e os plugins protegem, e quais cópias ficam.">
+  <meta name="theme-color" content="#070b14">
+  <meta property="og:title" content="Criptografia e senhas no Obsidian | 4 formas de proteger seu cofre">
+  <meta property="og:description" content="O Obsidian não criptografa o cofre no seu dispositivo. Veja o que a criptografia do dispositivo, o bloqueio do aplicativo, o Sync e os plugins protegem, e quais cópias ficam.">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-23T00:00:00+09:00">
+  <meta property="og:url" content="https://simplememofast.com/pt-BR/obsidian/encryption/">
+  <meta property="og:image" content="https://simplememofast.com/assets/img/og/obsidian-encryption.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="Simple Memo - for Obsidian">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@simplememofast">
+  <meta name="twitter:title" content="Criptografia e senhas no Obsidian | 4 formas de proteger seu cofre">
+  <meta name="twitter:description" content="O Obsidian não criptografa o cofre no seu dispositivo. Veja o que a criptografia do dispositivo, o bloqueio do aplicativo, o Sync e os plugins protegem, e quais cópias ficam.">
+  <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-encryption.png">
+  <!-- i18n: managed by scripts/normalize_i18n_head.py -->
+  <link rel="canonical" href="https://simplememofast.com/pt-BR/obsidian/encryption/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon/site.webmanifest">
+  <link rel="stylesheet" href="/assets/css/style.min.css?v=aa4747a0f6">
+  <style>
+    .global-nav{position:sticky;top:0;z-index:1000;background:rgba(10,12,18,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(100,160,220,.1)}
+    .global-nav__inner{max-width:1200px;margin:auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px}
+    .global-nav__logo{display:flex;align-items:center;min-height:48px;gap:.5rem;text-decoration:none;color:#fff;font-weight:700}
+    .global-nav__logo img{border-radius:8px}.global-nav__links{display:flex;gap:.25rem;list-style:none;margin:0;padding:0}.global-nav__links a{color:rgba(255,255,255,.7);text-decoration:none;padding:.7rem;min-height:48px;display:inline-flex;align-items:center}.global-nav__cta{background:linear-gradient(135deg,#007aff,#5856d6);color:#fff!important;text-decoration:none;font-weight:700;padding:.55rem 1rem;border-radius:20px}.global-nav__hamburger{display:none}
+    .lp-hero{text-align:center;padding:4rem 0 3rem}.lp-hero__label{display:inline-block;font-size:.875rem;font-weight:700;color:var(--accent-bright);background:rgba(100,180,255,.08);border:1px solid rgba(100,180,255,.15);border-radius:20px;padding:.35rem 1rem;margin-bottom:1.5rem}.lp-hero__title{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.35;margin-bottom:1rem}.lp-hero__sub{font-size:1.02rem;color:var(--text-secondary);line-height:1.9;max-width:42rem;margin:0 auto 2rem}
+    .lp-section{padding:3rem 0}.lp-section__title{font-size:1.4rem;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}.lp-section__lead{color:var(--text-secondary);line-height:1.9;max-width:46rem}.tip-box{background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin:1rem 0;line-height:1.9}
+    .rt-table{width:100%;border-collapse:collapse;margin:1.25rem 0 2rem;font-size:.925rem}.rt-table th,.rt-table td{padding:.8rem .9rem;border:1px solid var(--border);text-align:left;line-height:1.75;vertical-align:top}.rt-table th{background:rgba(100,180,255,.06)}.rt-table tbody th{width:25%}
+    .steps-list{list-style:none;counter-reset:step;padding:0}.steps-list li{counter-increment:step;position:relative;padding:1.1rem 1.1rem 1.1rem 3.5rem;margin:.75rem 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);line-height:1.85}.steps-list li:before{content:counter(step);position:absolute;left:1rem;top:1.15rem;width:1.8rem;height:1.8rem;border-radius:50%;background:rgba(34,211,238,.12);color:#4fdcf0;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .shot{margin:1.5rem 0 2rem}.shot img{width:100%;height:auto;border:1px solid var(--border);border-radius:var(--radius-sm);display:block}.shot figcaption{font-size:.85rem;color:var(--text-muted);line-height:1.7;margin-top:.6rem}.faq-item{border-bottom:1px solid var(--border)}.faq-summary{padding:1rem 0;font-weight:700;cursor:pointer}.faq-answer{padding:0 0 1rem;color:var(--text-secondary);line-height:1.9}.internal-links{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.5rem 0}.internal-links a{color:var(--accent-bright);text-decoration:none;padding:.55rem .9rem;border:1px solid rgba(100,180,255,.22);border-radius:8px;min-height:48px;display:inline-flex;align-items:center}
+    @media(max-width:700px){.lp-hero__sub{text-align:left}.global-nav__links,.global-nav__cta{display:none}.rt-table,.rt-table tbody,.rt-table tr,.rt-table td,.rt-table tbody th{display:block;width:auto}.rt-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.rt-table tr{border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:.75rem;padding:.25rem 0}.rt-table tbody th,.rt-table td{border:0;padding:.5rem 1rem}.rt-table td:before{content:attr(data-label);display:block;font-size:.7rem;font-weight:700;color:var(--text-muted)}}
+  </style>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": "https://simplememofast.com/pt-BR/obsidian/encryption/#article",
+  "inLanguage": "pt-BR",
+  "headline": "Criptografia e senhas no Obsidian | 4 formas de proteger seu cofre",
+  "description": "O Obsidian não criptografa o cofre no seu dispositivo. Veja o que a criptografia do dispositivo, o bloqueio do aplicativo, o Sync e os plugins protegem, e quais cópias ficam.",
+  "url": "https://simplememofast.com/pt-BR/obsidian/encryption/",
+  "datePublished": "2026-12-23",
+  "dateModified": "2026-12-23",
+  "author": {
+    "@type": "Person",
+    "name": "SimpleMemo Developer",
+    "url": "https://simplememofast.com/about/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "SimpleMemo",
+    "url": "https://simplememofast.com/"
+  },
+  "image": "https://simplememofast.com/assets/img/og/obsidian-encryption.png"
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Início",
+      "item": "https://simplememofast.com/pt-BR/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Obsidian",
+      "item": "https://simplememofast.com/pt-BR/obsidian/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Criptografia e senhas",
+      "item": "https://simplememofast.com/pt-BR/obsidian/encryption/"
+    }
+  ]
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Posso colocar uma senha no cofre do Obsidian?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Não com os recursos padrão do Obsidian. No celular, use o bloqueio do aplicativo e, no computador, o bloqueio do dispositivo. Se quiser ocultar também o conteúdo de uma nota, criptografe-a com um plugin."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Se eu usar o Obsidian Sync, as notas no meu dispositivo também são criptografadas?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Não. São criptografadas a comunicação e a cópia no servidor. O cofre no seu dispositivo não é criptografado."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Posso criptografar a pasta inteira do cofre?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Há outros programas que criptografam pastas inteiras, mas não os testamos neste artigo. Se você sincroniza com o celular, confirme antes, com um cofre de teste, se o Obsidian do celular consegue abri-lo."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "E se eu esquecer a senha de criptografia?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No Obsidian Sync, você não consegue mais conectar novos dispositivos, mas as notas nos seus dispositivos continuam lá. Já as notas criptografadas com um plugin não podem mais ser abertas."
+      }
+    }
+  ],
+  "inLanguage": "pt-BR",
+  "@id": "https://simplememofast.com/pt-BR/obsidian/encryption/#faq"
+}</script>
+<link rel="stylesheet" href="/assets/css/capture-editorial.css?v=c5d88c68f2">
+<link rel="stylesheet" href="/assets/css/capture-content.css?v=308eef75be">
+<link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b">
+<link rel="stylesheet" href="/assets/css/capture-eighth.css?v=45b683540d">
+<link rel="stylesheet" href="/assets/css/capture-ninth.css?v=6013ab9c18">
+<!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
+<link rel="stylesheet" href="/assets/css/site-chrome.css?v=1b96511de3">
+<script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
+</head>
+<body class="site-designed capture-editorial capture-full site-reading capture-eighth capture-ninth" data-design-family="reading">
+<nav aria-label="Navegação do site" class="global-nav" data-site-header=""><div class="global-nav__inner"><a class="global-nav__logo site-brand" href="/pt-BR/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>para Obsidian</small><strong>Simple Memo</strong></span></a><!-- site-chrome:quick --><div class="site-quick-links"><a href="/pt-BR/guides/">Guias</a><a href="/pt-BR/use-cases/">Casos de uso</a><a href="/pt-BR/vs/">Comparar</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks"><li><a href="/pt-BR/guides/">Guias</a></li><li><a href="/pt-BR/use-cases/">Casos de uso</a></li><li><a href="/pt-BR/vs/">Comparar</a></li><li><a href="/pt-BR/blog/">Blog</a></li><li><a href="/pt-BR/about/">Sobre o desenvolvedor</a></li><li class="nav-cta-mobile"><a data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">Baixar</a></li></ul><a class="global-nav__cta" data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">Baixar</a><details class="site-languages"><summary aria-label="Português · Escolher idioma"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>PT</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="pt-BR" dir="ltr"><p class="site-language-title">Escolher idioma</p><div class="site-language-grid"><a href="/obsidian/encryption/" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/obsidian/encryption/" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/obsidian/encryption/" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh-Hant/obsidian/encryption/" hreflang="zh-Hant" data-site-locale="zh-Hant"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ko/obsidian/encryption/" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/obsidian/encryption/" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="pt-BR" aria-current="page"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/id/obsidian/encryption/" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/obsidian/encryption/" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/obsidian/encryption/" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details><button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="Menu"><span>Menu</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button></div></nav>
+<main class="page-content"><div class="container" style="max-width:880px">
+<header class="lp-hero sd-hero ce8-hero-media"><div class="sd-hero-copy"><div class="lp-hero__label">Segurança no Obsidian</div><h1 class="lp-hero__title">Criptografia e senhas no Obsidian:<br/>4 formas de proteger seu cofre</h1>
+<p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Esta página é uma tradução automática do original em japonês. <a href="/obsidian/encryption/" hreflang="ja">Ler o original em japonês</a></p>
+<p class="lp-hero__sub">O Obsidian não permite colocar uma senha no cofre com os recursos padrão. As notas no seu dispositivo são arquivos de texto comuns, então quem consegue abrir o dispositivo consegue lê-las. Consultamos a documentação oficial e organizamos o que protege você em cada situação.</p><p class="article-meta">Autor: <a href="/pt-BR/about/">SimpleMemo Developer</a> ・ Data de lançamento e confirmação: <time datetime="2026-12-23">23 de dezembro de 2026</time></p></div><div aria-hidden="true" class="ce8-preview"><div class="ce8-preview-bar"><i></i><i></i><i></i></div><picture><img alt="" decoding="async" fetchpriority="high" height="649" loading="eager" src="/assets/img/obsidian/encryption-layers.png" width="1200"/></picture></div><nav aria-label="Conteúdo desta página" class="sd-hero-index"><p>Conteúdo desta página</p><a href="#reading-01"><span aria-hidden="true">01</span><span>Em resumo: proteja primeiro o dispositivo e criptografe à parte só as notas secretas</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>Os cofres do Obsidian não são criptografados</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>Método 1: verifique a criptografia do dispositivo (faça isto primeiro)</span><span aria-hidden="true">↗</span></a></nav></header>
+<aside class="tip-box"><p>Esta página trata de <strong>como evitar que outras pessoas vejam suas notas</strong>. Para saber o que verificar antes de usar no trabalho, consulte <a href="/pt-BR/obsidian/commercial-use/">uso comercial e segurança do Obsidian</a>. </p></aside>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="answer" style="padding-top:1rem"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="01" id="reading-01">Em resumo: proteja primeiro o dispositivo e criptografe à parte só as notas secretas</h2></div><div class="ce-chapter__body"><p class="lp-section__lead"><strong>Para a maioria das pessoas, basta verificar a criptografia do dispositivo e o bloqueio de tela e sincronizar com criptografia de ponta a ponta.</strong> Adicione um plugin de criptografia só se tiver notas que não quer mesmo que alguém veja.</p>
+<p>Com a criptografia de ponta a ponta, o conteúdo só pode ser aberto nos seus próprios dispositivos. Nem a empresa que opera os servidores no caminho consegue ler.</p>
+<div aria-label="Tabela com rolagem horizontal" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>Situação que preocupa</th><th>O que usar</th><th>O que não protege</th></tr></thead><tbody>
+<tr><th>Você perde o dispositivo ou ele é roubado</th><td data-label="O que usar">Criptografia do dispositivo e bloqueio de tela</td><td data-label="O que não protege">Alguém mexe no dispositivo já desbloqueado</td></tr>
+<tr><th>Você empresta o dispositivo ou alguém por perto abre o aplicativo</th><td data-label="O que usar">Bloqueio do aplicativo</td><td data-label="O que não protege">Alguém abre diretamente os arquivos do cofre</td></tr>
+<tr><th>Vazamento na empresa de sincronização ou nos servidores</th><td data-label="O que usar">Sincronização com criptografia de ponta a ponta</td><td data-label="O que não protege">Os arquivos no seu dispositivo</td></tr>
+<tr><th>Certas notas precisam ficar ocultas de qualquer jeito</th><td data-label="O que usar">Plugin de criptografia</td><td data-label="O que não protege">Nomes de arquivos, imagens e cópias feitas antes</td></tr>
+</tbody></table></div>
+<p>Não existe 1 método que, sozinho, proteja tudo. Decidir primeiro qual situação preocupa você facilita a escolha.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="not-encrypted"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="02" id="reading-02">Os cofres do Obsidian não são criptografados</h2></div><div class="ce-chapter__body"><p>A ajuda oficial do Obsidian informa que o Obsidian não criptografa cofres locais (<a href="https://obsidian.md/pt-BR/help/sync/security" rel="noopener" target="_blank">Segurança e privacidade</a>). Cofre local é o cofre que fica no seu dispositivo.</p>
+<p>Isso é menos um defeito e mais uma escolha de projeto. Como as notas são arquivos Markdown comuns, outros aplicativos conseguem abri-las, e você ainda poderá lê-las se o Obsidian deixar de existir. Em troca, quem tem acesso aos arquivos também consegue ler.</p>
+<p>No plano oficial de desenvolvimento (<a href="https://obsidian.md/roadmap" rel="noopener" target="_blank">roteiro</a>), também não encontramos nada sobre criptografar o cofre no dispositivo (consultado em dezembro de 2026).</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="device"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="03" id="reading-03">Método 1: verifique a criptografia do dispositivo (faça isto primeiro)</h2></div><div class="ce-chapter__body"><p>Quando você perde um dispositivo, o que ajuda é a criptografia do próprio dispositivo. Além do cofre, ela protege suas fotos e e-mails.</p>
+<ul>
+<li><strong>iPhone e iPad:</strong> ao definir um código, os dados do dispositivo são criptografados (<a href="https://support.apple.com/pt-br/guide/personal-safety/ipsd0a253dd5/1.0/web/1.0" rel="noopener" target="_blank">explicação da Apple</a>).</li>
+<li><strong>Mac:</strong> em Ajustes do Sistema, abra Privacidade e Segurança e veja se o FileVault está ativado. Os Macs com chip da Apple já vêm criptografados, mas, com o FileVault ativado, os dados não podem ser lidos sem a senha de início de sessão (<a href="https://support.apple.com/pt-br/guide/mac-help/mh11785/mac" rel="noopener" target="_blank">explicação da Apple</a>).</li>
+<li><strong>Windows:</strong> em Configurações, abra Privacidade e segurança. Se aparecer Criptografia do dispositivo, veja se está ativada. Alguns computadores não mostram essa opção (<a href="https://support.microsoft.com/ja-JP/Windows/Security/Encryption/device-encryption-in-windows" rel="noopener" target="_blank">explicação da Microsoft</a>).</li>
+</ul>
+<p><strong>Guarde as chaves de recuperação do Mac e do Windows em outro lugar, fora do próprio dispositivo.</strong> No Mac, se você perder a senha de início de sessão e a chave de recuperação, não será possível recuperar os arquivos.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="app-lock"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="04" id="reading-04">Método 2: bloqueie o aplicativo</h2></div><div class="ce-chapter__body"><p>Se às vezes você passa o dispositivo para outra pessoa, pode exigir autenticação ao abrir o Obsidian.</p>
+<p><strong>iPhone (iOS 18 ou posterior):</strong> na Tela de Início, mantenha pressionado o ícone do Obsidian e escolha a opção de exigir o Face ID. Toque de novo na mesma opção e autentique-se para concluir. Dependendo do modelo, aparece Touch ID ou código. O conteúdo de um aplicativo bloqueado deixa de aparecer nas prévias de notificações e na busca. Esse ajuste não passa para os outros dispositivos (<a href="https://support.apple.com/pt-br/guide/personal-safety/ipsd0be4c185/web" rel="noopener" target="_blank">explicação da Apple</a>).</p>
+<p><strong>Android (15 ou posterior):</strong> os aplicativos colocados no espaço privado podem ficar ocultos com um bloqueio à parte. Porém, os dados desses aplicativos não entram no backup e, se você esquecer o bloqueio do espaço, terá de excluí-lo com todo o conteúdo e criar outro (<a href="https://support.google.com/android/answer/15341885?hl=en" rel="noopener" target="_blank">explicação do Google</a>). Pense bem antes de guardar um cofre ali.</p>
+<p><strong>Computador:</strong> há plugins que mostram um campo de senha na tela. O autor do Password Protection, por exemplo, explica que ele não criptografa nem descriptografa nada e só bloqueia o Obsidian (<a href="https://community.obsidian.md/plugins/password-protection" rel="noopener" target="_blank">página do plugin</a>).</p>
+<p><strong>O bloqueio do aplicativo serve para evitar olhares curiosos.</strong> Os arquivos do cofre continuam iguais e podem ser lidos se forem abertos diretamente. Mesmo no iPhone, dá para abrir a pasta do cofre pelo aplicativo Arquivos.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="sync"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="05" id="reading-05">Método 3: sincronize com criptografia de ponta a ponta</h2></div><div class="ce-chapter__body"><p>Ao sincronizar, uma cópia das suas notas também fica em um servidor. Quem consegue abrir essa cópia depende do método de sincronização.</p>
+<div aria-label="Tabela com rolagem horizontal" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>Método de sincronização</th><th>Quem consegue abrir a cópia no servidor</th></tr></thead><tbody>
+<tr><th>Obsidian Sync (criptografia de ponta a ponta, opção padrão)</th><td data-label="Quem consegue abrir a cópia no servidor">Só quem sabe a senha de criptografia</td></tr>
+<tr><th>Obsidian Sync (criptografia padrão)</th><td data-label="Quem consegue abrir a cópia no servidor">O Obsidian, que tem a chave, também consegue abrir</td></tr>
+<tr><th>iCloud Drive (proteção de dados padrão)</th><td data-label="Quem consegue abrir a cópia no servidor">A Apple, que tem a chave, também consegue abrir</td></tr>
+<tr><th>iCloud Drive (com a Proteção Avançada de Dados ativada)</th><td data-label="Quem consegue abrir a cópia no servidor">Só os seus dispositivos confiáveis</td></tr>
+<tr><th>Repositório privado do GitHub</th><td data-label="Quem consegue abrir a cópia no servidor">Você e quem você convidar. O conteúdo aparece sem criptografia</td></tr>
+</tbody></table></div>
+<p>Fontes: <a href="https://obsidian.md/pt-BR/help/sync/security" rel="noopener" target="_blank">segurança do Obsidian Sync</a> e <a href="https://support.apple.com/pt-br/102651" rel="noopener" target="_blank">segurança dos dados do iCloud</a>.</p>
+<p>O mesmo cuidado vale para os dois métodos. <strong>Só você tem a chave e, se perdê-la, nem a empresa consegue recuperar os dados.</strong></p>
+<ul>
+<li><strong>Obsidian Sync:</strong> nem o Obsidian consegue recuperar a senha de criptografia. Mesmo que você a esqueça, ainda poderá ler as notas que estão no dispositivo.</li>
+<li><strong>Proteção Avançada de Dados:</strong> antes de ativar, configure um contato de recuperação ou uma chave de recuperação.</li>
+</ul>
+<p>Os preços e a configuração do Sync estão no <a href="/pt-BR/obsidian/sync/official-sync/">guia do Obsidian Sync</a>, e a configuração do iCloud, em <a href="/pt-BR/obsidian/sync/icloud/">como sincronizar com o iCloud</a>.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="plugin"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="06" id="reading-06">Método 4: criptografe só as notas secretas com um plugin</h2></div><div class="ce-chapter__body"><p>Se quiser criptografar o próprio conteúdo da nota, use um plugin da comunidade. O <a href="https://community.obsidian.md/plugins/meld-encrypt" rel="noopener" target="_blank">Meld Encrypt</a> é 1 dos mais usados. Até 23 de dezembro de 2026, ele tinha cerca de 210.000 downloads, e a versão mais recente, a 3.1.1, saiu em 26 de outubro. Funciona no computador e no celular.</p>
+<p>Ele faz 2 coisas.</p>
+<ul>
+<li><strong>Criptografar a nota inteira:</strong> o conteúdo é criptografado e salvo como arquivo <code>.mdenc</code>.</li>
+<li><strong>Criptografar só o texto selecionado:</strong> apenas uma parte de uma nota comum fica oculta.</li>
+</ul>
+<p>Para criar uma nota criptografada, siga estes passos.</p>
+<ol>
+<li>Em Configurações, abra Plugins da comunidade, procure o Meld Encrypt, instale e ative.</li>
+<li>Abra a paleta de comandos e escolha "Meld Encrypt: Create new encrypted note".</li>
+<li>Defina uma senha, clique em "Encrypt" e escreva o texto.</li>
+<li>Ao terminar, feche com "Meld Encrypt: Lock and close all open encrypted notes".</li>
+</ol>
+<h3>O que saber antes de instalar</h3>
+<ul>
+<li><strong>Ele não passou por auditoria independente.</strong> O próprio autor avisa que o uso é por sua conta e risco.</li>
+<li><strong>Se você esquecer a senha, não conseguirá abrir a nota.</strong> O autor também não consegue recuperá-la.</li>
+<li><strong>Nomes de arquivos, nomes de pastas e dicas de senha não ficam ocultos.</strong> Não escreva segredos no título.</li>
+<li><strong>Imagens e PDFs adicionados não são criptografados.</strong> Só o texto fica oculto.</li>
+<li><strong>No Obsidian Sync, é preciso mudar um ajuste.</strong> Arquivos <code>.mdenc</code> não estão entre os tipos sincronizados por padrão. Ative a opção de sincronizar todos os outros tipos de arquivo e confirme que a nota abre em mais 1 dispositivo.</li>
+</ul>
+<p>Esses detalhes vêm da <a href="https://meld-cp.github.io/obsidian-encrypt/encryption-and-security.html" rel="noopener" target="_blank">descrição da criptografia</a> feita pelo autor.</p>
+<p>Além disso, depois de instalado, um plugin da comunidade pode ler e gravar arquivos no computador e acessar a rede. O Obsidian explica que, por limitações técnicas, não consegue restringir com segurança as permissões dos plugins (<a href="https://obsidian.md/pt-BR/help/plugin-security" rel="noopener" target="_blank">Segurança dos plugins</a>). Para que algo instalado como proteção não vire um ponto fraco, instale só 1, o que for necessário.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="old-copies"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="07" id="reading-07">Mesmo criptografando uma nota existente, as cópias antigas continuam</h2></div><div class="ce-chapter__body"><p>É fácil esquecer das cópias feitas antes da criptografia. Criptografar uma nota não apaga as cópias criadas antes disso.</p>
+<div aria-label="Tabela com rolagem horizontal" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>Onde fica</th><th>Por quanto tempo costumam ficar</th><th>O que dá para fazer</th></tr></thead><tbody>
+<tr><th>Recuperação de arquivos do Obsidian</th><td data-label="Por quanto tempo costumam ficar">7 dias por padrão</td><td data-label="O que dá para fazer">Em Configurações, abra Plugins nativos, depois Recuperação de arquivos, e limpe o histórico</td></tr>
+<tr><th>Histórico de versões do Obsidian Sync</th><td data-label="Por quanto tempo costumam ficar">1 mês no Standard e 12 meses no Plus</td><td data-label="O que dá para fazer">Esperar o prazo acabar</td></tr>
+<tr><th>Backups que você mesmo fez</th><td data-label="Por quanto tempo costumam ficar">Até você apagar</td><td data-label="O que dá para fazer">Conferir os antigos e apagar</td></tr>
+<tr><th>Histórico do Git</th><td data-label="Por quanto tempo costumam ficar">Para sempre</td><td data-label="O que dá para fazer">Mesmo apagando do jeito normal, continua no histórico. Não coloque segredos ali desde o começo</td></tr>
+</tbody></table></div>
+<p>Fontes: <a href="https://obsidian.md/pt-BR/help/plugins/file-recovery" rel="noopener" target="_blank">Recuperação de arquivos</a> e <a href="https://obsidian.md/pt-BR/help/sync/version-history" rel="noopener" target="_blank">Histórico de versões</a>.</p>
+<p>Ao limpar o histórico da Recuperação de arquivos, o histórico de todas as notas daquele cofre some e não dá para desfazer. Antes, faça um <a href="/pt-BR/obsidian/backup/">backup</a> e confira o conteúdo.</p>
+<p><strong>O mais seguro é escrever em uma nota criptografada desde o começo.</strong></p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="secrets"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="08" id="reading-08">Não escreva senhas nem PINs no Obsidian</h2></div><div class="ce-chapter__body"><p>Senhas de login, números de cartão e PINs não combinam com notas. Guarde-os em um gerenciador de senhas.</p>
+<p>Se você anotar só em qual aplicativo guardou, conseguirá encontrar depois.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="simplememo"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="09" id="reading-09">O que acontece com as notas enviadas pelo iPhone</h2></div><div class="ce-chapter__body"><p>O SimpleMemo, aplicativo deste site, envia notas curtas do iPhone para notas do Obsidian ou para o e-mail. Sobre a criptografia, funciona assim.</p>
+<ul>
+<li><strong>Dentro do aplicativo:</strong> as notas à espera de envio e o histórico de envios ficam guardados com criptografia no iPhone.</li>
+<li><strong>Depois de salvar no Obsidian:</strong> são texto comum, como qualquer outra nota. A proteção é a mesma dos métodos 1 a 3 deste artigo.</li>
+<li><strong>Quando você envia por e-mail:</strong> o envio comum por e-mail não tem criptografia de ponta a ponta. O texto pode ser lido normalmente na caixa de entrada. O envio criptografado, oferecido só a alguns usuários, funciona de outra forma e entrega notas criptografadas no dispositivo.</li>
+</ul>
+<p>Não é indicado enviar ao Obsidian ou por e-mail comum, sem proteção, algo que você não quer que outros vejam. Veja mais detalhes nas <a href="/pt-BR/privacy#technical">informações técnicas da política de privacidade</a>.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="10" id="reading-10">Perguntas frequentes</h2></div><div class="ce-chapter__body"><details class="faq-item"><summary class="faq-summary">Posso colocar uma senha no cofre do Obsidian?</summary><div class="faq-answer">Não com os recursos padrão do Obsidian. No celular, use o bloqueio do aplicativo e, no computador, o bloqueio do dispositivo. Se quiser ocultar também o conteúdo de uma nota, criptografe-a com um plugin.</div></details>
+<details class="faq-item"><summary class="faq-summary">Se eu usar o Obsidian Sync, as notas no meu dispositivo também são criptografadas?</summary><div class="faq-answer">Não. São criptografadas a comunicação e a cópia no servidor. O cofre no seu dispositivo não é criptografado.</div></details>
+<details class="faq-item"><summary class="faq-summary">Posso criptografar a pasta inteira do cofre?</summary><div class="faq-answer">Há outros programas que criptografam pastas inteiras, mas não os testamos neste artigo. Se você sincroniza com o celular, confirme antes, com um cofre de teste, se o Obsidian do celular consegue abri-lo.</div></details>
+<details class="faq-item"><summary class="faq-summary">E se eu esquecer a senha de criptografia?</summary><div class="faq-answer">No Obsidian Sync, você não consegue mais conectar novos dispositivos, mas as notas nos seus dispositivos continuam lá. Já as notas criptografadas com um plugin não podem mais ser abertas.</div></details></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="verification"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="11" id="reading-11">Faixa confirmada</h2></div><div class="ce-chapter__body"><div class="tip-box"><p><strong>O que verificamos na documentação oficial:</strong> em 23 de dezembro de 2026, conferimos o alcance da criptografia, onde ficam os ajustes e por quanto tempo o histórico é mantido, nas páginas oficiais de Obsidian, Apple, Microsoft e Google e nas explicações dos autores dos plugins.</p><p><strong>O que não verificamos:</strong> não testamos em aparelhos reais a instalação dos plugins, a criptografia e a descriptografia nem a sincronização. Também não verificamos a força da criptografia. Os nomes na tela podem mudar conforme a versão do aplicativo ou do sistema.</p></div>
+<p>Este artigo não resulta de parceria com os plugins ou serviços citados. Este site é operado pela YURIKA, K.K. e também traz informações sobre o aplicativo independente "SimpleMemo".</p></div></section>
+<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/pt-BR/obsidian/backup/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">Leia a seguir</span><strong>Backup e restauração do Obsidian</strong><span style="display:block;margin-top:.5rem">Faça uma cópia antes de limpar o histórico.</span></a></aside>
+<nav aria-label="Páginas relacionadas" class="internal-links"><a href="/pt-BR/obsidian/commercial-use/">Uso comercial e segurança do Obsidian</a><a href="/pt-BR/blog/memo-app-encryption-comparison">Compare a criptografia dos aplicativos de notas</a><a href="/pt-BR/obsidian/sync/">Como sincronizar o Obsidian</a></nav>
+</div></main>
+<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="pt-BR" dir="ltr"><a class="site-brand" href="/pt-BR/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>para Obsidian</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">Uma pequena nota. Um próximo passo.</p><p class="site-footer-description">Envie notas do seu iPhone para o Obsidian e por e-mail.</p></div></div><!-- /site-chrome:intro --><div class="container"><nav class="footer__nav" aria-label="Navegação do rodapé"><div class="footer__col"><p class="footer__col-title">Produto</p><a href="/pt-BR/download/" class="footer__link">Baixar</a><a href="/pt-BR/" class="footer__link">Início</a><a href="/pt-BR/obsidian/" class="footer__link">Integração com Obsidian</a></div><div class="footer__col"><p class="footer__col-title">Comparações e migração</p><a href="/pt-BR/vs/" class="footer__link">Comparar</a><a href="/pt-BR/obsidian/compare/" class="footer__link">Comparação Obsidian</a></div><div class="footer__col"><p class="footer__col-title">Suporte</p><a href="/pt-BR/about/" class="footer__link">Sobre o desenvolvedor</a><a href="/pt-BR/faq" class="footer__link">Perguntas frequentes</a><a href="/pt-BR/privacy" class="footer__link">Privacidade</a></div></nav><p class="footer__copyright">© 2026 Simple Memo - for Obsidian / Operado por YURIKA, K.K.</p></div></footer>
+<script type="text/plain" data-ga4="lang-ja-2"></script>
+<script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
+</body>
+</html>

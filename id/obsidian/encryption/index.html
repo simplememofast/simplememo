@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, follow">
+  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/encryption/">
+  <title>Apakah vault Obsidian dienkripsi? Cara memasang kata sandi dan apa saja yang terlindungi</title>
+  <meta name="description" content="Obsidian tidak mengenkripsi vault di perangkat. Kami merangkum apa yang dilindungi enkripsi perangkat, kunci aplikasi, Sync, dan plugin, serta salinan yang tetap tersisa.">
+  <meta name="theme-color" content="#070b14">
+  <meta property="og:title" content="Enkripsi dan kata sandi Obsidian | 4 cara melindungi vault">
+  <meta property="og:description" content="Obsidian tidak mengenkripsi vault di perangkat. Kami merangkum apa yang dilindungi enkripsi perangkat, kunci aplikasi, Sync, dan plugin, serta salinan yang tetap tersisa.">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-23T00:00:00+09:00">
+  <meta property="og:url" content="https://simplememofast.com/id/obsidian/encryption/">
+  <meta property="og:image" content="https://simplememofast.com/assets/img/og/obsidian-encryption.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="Simple Memo - for Obsidian">
+  <meta property="og:locale" content="id_ID">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@simplememofast">
+  <meta name="twitter:title" content="Enkripsi dan kata sandi Obsidian | 4 cara melindungi vault">
+  <meta name="twitter:description" content="Obsidian tidak mengenkripsi vault di perangkat. Kami merangkum apa yang dilindungi enkripsi perangkat, kunci aplikasi, Sync, dan plugin, serta salinan yang tetap tersisa.">
+  <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-encryption.png">
+  <!-- i18n: managed by scripts/normalize_i18n_head.py -->
+  <link rel="canonical" href="https://simplememofast.com/id/obsidian/encryption/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon/site.webmanifest">
+  <link rel="stylesheet" href="/assets/css/style.min.css?v=aa4747a0f6">
+  <style>
+    .global-nav{position:sticky;top:0;z-index:1000;background:rgba(10,12,18,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(100,160,220,.1)}
+    .global-nav__inner{max-width:1200px;margin:auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px}
+    .global-nav__logo{display:flex;align-items:center;min-height:48px;gap:.5rem;text-decoration:none;color:#fff;font-weight:700}
+    .global-nav__logo img{border-radius:8px}.global-nav__links{display:flex;gap:.25rem;list-style:none;margin:0;padding:0}.global-nav__links a{color:rgba(255,255,255,.7);text-decoration:none;padding:.7rem;min-height:48px;display:inline-flex;align-items:center}.global-nav__cta{background:linear-gradient(135deg,#007aff,#5856d6);color:#fff!important;text-decoration:none;font-weight:700;padding:.55rem 1rem;border-radius:20px}.global-nav__hamburger{display:none}
+    .lp-hero{text-align:center;padding:4rem 0 3rem}.lp-hero__label{display:inline-block;font-size:.875rem;font-weight:700;color:var(--accent-bright);background:rgba(100,180,255,.08);border:1px solid rgba(100,180,255,.15);border-radius:20px;padding:.35rem 1rem;margin-bottom:1.5rem}.lp-hero__title{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.35;margin-bottom:1rem}.lp-hero__sub{font-size:1.02rem;color:var(--text-secondary);line-height:1.9;max-width:42rem;margin:0 auto 2rem}
+    .lp-section{padding:3rem 0}.lp-section__title{font-size:1.4rem;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}.lp-section__lead{color:var(--text-secondary);line-height:1.9;max-width:46rem}.tip-box{background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin:1rem 0;line-height:1.9}
+    .rt-table{width:100%;border-collapse:collapse;margin:1.25rem 0 2rem;font-size:.925rem}.rt-table th,.rt-table td{padding:.8rem .9rem;border:1px solid var(--border);text-align:left;line-height:1.75;vertical-align:top}.rt-table th{background:rgba(100,180,255,.06)}.rt-table tbody th{width:25%}
+    .steps-list{list-style:none;counter-reset:step;padding:0}.steps-list li{counter-increment:step;position:relative;padding:1.1rem 1.1rem 1.1rem 3.5rem;margin:.75rem 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);line-height:1.85}.steps-list li:before{content:counter(step);position:absolute;left:1rem;top:1.15rem;width:1.8rem;height:1.8rem;border-radius:50%;background:rgba(34,211,238,.12);color:#4fdcf0;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .shot{margin:1.5rem 0 2rem}.shot img{width:100%;height:auto;border:1px solid var(--border);border-radius:var(--radius-sm);display:block}.shot figcaption{font-size:.85rem;color:var(--text-muted);line-height:1.7;margin-top:.6rem}.faq-item{border-bottom:1px solid var(--border)}.faq-summary{padding:1rem 0;font-weight:700;cursor:pointer}.faq-answer{padding:0 0 1rem;color:var(--text-secondary);line-height:1.9}.internal-links{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.5rem 0}.internal-links a{color:var(--accent-bright);text-decoration:none;padding:.55rem .9rem;border:1px solid rgba(100,180,255,.22);border-radius:8px;min-height:48px;display:inline-flex;align-items:center}
+    @media(max-width:700px){.lp-hero__sub{text-align:left}.global-nav__links,.global-nav__cta{display:none}.rt-table,.rt-table tbody,.rt-table tr,.rt-table td,.rt-table tbody th{display:block;width:auto}.rt-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.rt-table tr{border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:.75rem;padding:.25rem 0}.rt-table tbody th,.rt-table td{border:0;padding:.5rem 1rem}.rt-table td:before{content:attr(data-label);display:block;font-size:.7rem;font-weight:700;color:var(--text-muted)}}
+  </style>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": "https://simplememofast.com/id/obsidian/encryption/#article",
+  "inLanguage": "id",
+  "headline": "Enkripsi dan kata sandi Obsidian | 4 cara melindungi vault",
+  "description": "Obsidian tidak mengenkripsi vault di perangkat. Kami merangkum apa yang dilindungi enkripsi perangkat, kunci aplikasi, Sync, dan plugin, serta salinan yang tetap tersisa.",
+  "url": "https://simplememofast.com/id/obsidian/encryption/",
+  "datePublished": "2026-12-23",
+  "dateModified": "2026-12-23",
+  "author": {
+    "@type": "Person",
+    "name": "SimpleMemo Developer",
+    "url": "https://simplememofast.com/about/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "SimpleMemo",
+    "url": "https://simplememofast.com/"
+  },
+  "image": "https://simplememofast.com/assets/img/og/obsidian-encryption.png"
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Beranda",
+      "item": "https://simplememofast.com/id/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Obsidian",
+      "item": "https://simplememofast.com/id/obsidian/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Enkripsi dan kata sandi",
+      "item": "https://simplememofast.com/id/obsidian/encryption/"
+    }
+  ]
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Bisakah vault Obsidian diberi kata sandi?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Tidak bisa dengan fitur bawaan Obsidian. Di ponsel, gunakan kunci aplikasi, dan di komputer, gunakan kunci perangkat. Untuk catatan yang isinya juga ingin disembunyikan, enkripsi dengan plugin."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Kalau memakai Obsidian Sync, apakah catatan di perangkat juga dienkripsi?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Tidak. Yang dienkripsi adalah komunikasi dan salinan di server. Vault di perangkat tidak dienkripsi."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Bisakah seluruh folder vault dienkripsi?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ada perangkat lunak lain yang mengenkripsi seluruh folder, tetapi kami tidak mencobanya untuk artikel ini. Jika menyinkronkan dengan ponsel, pastikan dulu dengan vault latihan bahwa Obsidian di ponsel bisa membukanya."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Bagaimana jika lupa kata sandi enkripsi?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Pada Obsidian Sync, Anda tidak bisa lagi menghubungkan perangkat baru, tetapi catatan di perangkat tetap ada. Catatan yang dienkripsi dengan plugin tidak bisa dibuka lagi."
+      }
+    }
+  ],
+  "inLanguage": "id",
+  "@id": "https://simplememofast.com/id/obsidian/encryption/#faq"
+}</script>
+<link rel="stylesheet" href="/assets/css/capture-editorial.css?v=c5d88c68f2">
+<link rel="stylesheet" href="/assets/css/capture-content.css?v=308eef75be">
+<link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b">
+<link rel="stylesheet" href="/assets/css/capture-eighth.css?v=45b683540d">
+<link rel="stylesheet" href="/assets/css/capture-ninth.css?v=6013ab9c18">
+<!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
+<link rel="stylesheet" href="/assets/css/site-chrome.css?v=1b96511de3">
+<script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
+</head>
+<body class="site-designed capture-editorial capture-full site-reading capture-eighth capture-ninth" data-design-family="reading">
+<nav aria-label="Navigasi situs" class="global-nav" data-site-header=""><div class="global-nav__inner"><a class="global-nav__logo site-brand" href="/id/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>untuk Obsidian</small><strong>Simple Memo</strong></span></a><!-- site-chrome:quick --><div class="site-quick-links"><a href="/id/guides/">Panduan</a><a href="/id/use-cases/">Contoh penggunaan</a><a href="/id/vs/">Bandingkan</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks"><li><a href="/id/guides/">Panduan</a></li><li><a href="/id/use-cases/">Contoh penggunaan</a></li><li><a href="/id/vs/">Bandingkan</a></li><li><a href="/id/blog/">Blog</a></li><li><a href="/id/about/">Tentang pengembang</a></li><li class="nav-cta-mobile"><a data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">Unduh</a></li></ul><a class="global-nav__cta" data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">Unduh</a><details class="site-languages"><summary aria-label="Bahasa Indonesia · Pilih bahasa"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>ID</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="id" dir="ltr"><p class="site-language-title">Pilih bahasa</p><div class="site-language-grid"><a href="/obsidian/encryption/" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/obsidian/encryption/" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/obsidian/encryption/" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh-Hant/obsidian/encryption/" hreflang="zh-Hant" data-site-locale="zh-Hant"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ko/obsidian/encryption/" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/obsidian/encryption/" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/obsidian/encryption/" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="id" aria-current="page"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/ar/obsidian/encryption/" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/obsidian/encryption/" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details><button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="Menu"><span>Menu</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button></div></nav>
+<main class="page-content"><div class="container" style="max-width:880px">
+<header class="lp-hero sd-hero ce8-hero-media"><div class="sd-hero-copy"><div class="lp-hero__label">Keamanan Obsidian</div><h1 class="lp-hero__title">Enkripsi dan kata sandi Obsidian:<br/>4 cara melindungi vault</h1>
+<p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Halaman ini diterjemahkan secara otomatis dari bahasa Jepang. <a href="/obsidian/encryption/" hreflang="ja">Baca versi asli berbahasa Jepang</a></p>
+<p class="lp-hero__sub">Fitur bawaan Obsidian tidak bisa memasang kata sandi pada vault. Catatan di perangkat adalah file teks biasa, jadi siapa pun yang bisa membuka perangkat dapat langsung membacanya. Kami memeriksa dokumentasi resmi dan merangkum apa yang melindungi Anda dalam setiap situasi.</p><p class="article-meta">Penulis: <a href="/id/about/">SimpleMemo Developer</a> ・ Tanggal rilis dan konfirmasi: <time datetime="2026-12-23">23 Desember 2026</time></p></div><div aria-hidden="true" class="ce8-preview"><div class="ce8-preview-bar"><i></i><i></i><i></i></div><picture><img alt="" decoding="async" fetchpriority="high" height="649" loading="eager" src="/assets/img/obsidian/encryption-layers.png" width="1200"/></picture></div><nav aria-label="Isi halaman ini" class="sd-hero-index"><p>Isi halaman ini</p><a href="#reading-01"><span aria-hidden="true">01</span><span>Kesimpulan: lindungi perangkat dulu, lalu enkripsi terpisah catatan rahasia saja</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>Vault Obsidian tidak dienkripsi</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>Cara 1: periksa enkripsi perangkat (lakukan ini dulu)</span><span aria-hidden="true">↗</span></a></nav></header>
+<aside class="tip-box"><p>Halaman ini membahas <strong>cara agar catatan Anda tidak dilihat orang lain</strong>. Untuk hal yang perlu diperiksa sebelum memakainya di kantor, lihat <a href="/id/obsidian/commercial-use/">penggunaan komersial dan keamanan Obsidian</a>. </p></aside>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="answer" style="padding-top:1rem"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="01" id="reading-01">Kesimpulan: lindungi perangkat dulu, lalu enkripsi terpisah catatan rahasia saja</h2></div><div class="ce-chapter__body"><p class="lp-section__lead"><strong>Bagi kebanyakan orang, cukup memeriksa enkripsi perangkat dan kunci layar, lalu memakai sinkronisasi dengan enkripsi ujung ke ujung.</strong> Tambahkan plugin enkripsi hanya jika ada catatan yang benar-benar tidak ingin dilihat orang.</p>
+<p>Enkripsi ujung ke ujung berarti isinya hanya bisa dibuka di perangkat Anda sendiri. Perusahaan yang mengelola server di tengahnya pun tidak bisa membacanya.</p>
+<div aria-label="Tabel yang dapat digulir secara horizontal" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>Situasi yang dikhawatirkan</th><th>Alatnya</th><th>Yang tidak terlindungi</th></tr></thead><tbody>
+<tr><th>Perangkat hilang atau dicuri</th><td data-label="Alatnya">Enkripsi perangkat dan kunci layar</td><td data-label="Yang tidak terlindungi">Perangkat yang sudah terbuka dipakai orang lain</td></tr>
+<tr><th>Perangkat dipinjamkan, atau aplikasi dibuka orang di dekat Anda</th><td data-label="Alatnya">Kunci aplikasi</td><td data-label="Yang tidak terlindungi">File vault dibuka langsung</td></tr>
+<tr><th>Kebocoran dari perusahaan sinkronisasi atau servernya</th><td data-label="Alatnya">Sinkronisasi dengan enkripsi ujung ke ujung</td><td data-label="Yang tidak terlindungi">File di dalam perangkat</td></tr>
+<tr><th>Catatan tertentu harus benar-benar tersembunyi</th><td data-label="Alatnya">Plugin enkripsi</td><td data-label="Yang tidak terlindungi">Nama file, gambar, dan salinan yang dibuat sebelumnya</td></tr>
+</tbody></table></div>
+<p>Tidak ada 1 cara yang melindungi semuanya. Tentukan dulu situasi yang Anda khawatirkan agar lebih mudah memilih.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="not-encrypted"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="02" id="reading-02">Vault Obsidian tidak dienkripsi</h2></div><div class="ce-chapter__body"><p>Bantuan resmi Obsidian menyatakan bahwa Obsidian tidak mengenkripsi vault lokal (<a href="https://obsidian.md/id/help/sync/security" rel="noopener" target="_blank">Keamanan dan privasi</a>). Vault lokal adalah vault yang ada di dalam perangkat.</p>
+<p>Ini lebih merupakan pilihan rancangan daripada cacat. Karena catatan berupa file Markdown biasa, aplikasi lain bisa membukanya dan Anda tetap bisa membacanya meski Obsidian tidak ada lagi. Sebagai gantinya, orang yang bisa menjangkau file itu juga bisa membacanya.</p>
+<p>Dalam rencana pengembangan resmi (<a href="https://obsidian.md/roadmap" rel="noopener" target="_blank">peta jalan</a>), kami juga tidak menemukan rencana untuk mengenkripsi vault di perangkat (diperiksa pada Desember 2026).</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="device"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="03" id="reading-03">Cara 1: periksa enkripsi perangkat (lakukan ini dulu)</h2></div><div class="ce-chapter__body"><p>Saat perangkat hilang, yang membantu adalah enkripsi perangkat itu sendiri. Selain vault, foto dan email Anda juga ikut terlindungi.</p>
+<ul>
+<li><strong>iPhone dan iPad:</strong> setelah kode sandi diatur, data di dalamnya dienkripsi (<a href="https://support.apple.com/id-id/guide/personal-safety/ipsd0a253dd5/1.0/web/1.0" rel="noopener" target="_blank">penjelasan Apple</a>).</li>
+<li><strong>Mac:</strong> di Pengaturan Sistem, buka Privasi &amp; Keamanan dan lihat apakah FileVault aktif. Mac dengan chip Apple sudah dienkripsi sejak awal, tetapi dengan FileVault aktif, data tidak bisa dibaca tanpa kata sandi masuk (<a href="https://support.apple.com/id-id/guide/mac-help/mh11785/mac" rel="noopener" target="_blank">penjelasan Apple</a>).</li>
+<li><strong>Windows:</strong> di Pengaturan, buka Privasi &amp; keamanan. Jika ada Enkripsi perangkat, lihat apakah sudah aktif. Ada komputer yang tidak menampilkan pilihan ini (<a href="https://support.microsoft.com/ja-JP/Windows/Security/Encryption/device-encryption-in-windows" rel="noopener" target="_blank">penjelasan Microsoft</a>).</li>
+</ul>
+<p><strong>Simpan kunci pemulihan Mac dan Windows di tempat lain, bukan di perangkat itu sendiri.</strong> Di Mac, jika kata sandi masuk dan kunci pemulihan sama-sama hilang, file tidak bisa dikembalikan.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="app-lock"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="04" id="reading-04">Cara 2: kunci aplikasinya</h2></div><div class="ce-chapter__body"><p>Jika perangkat kadang dipegang orang lain, Anda bisa meminta autentikasi setiap kali Obsidian dibuka.</p>
+<p><strong>iPhone (iOS 18 atau lebih baru):</strong> di Layar Utama, tekan lama ikon Obsidian lalu pilih opsi untuk mewajibkan Face ID. Ketuk opsi yang sama sekali lagi dan lakukan autentikasi. Pada model tertentu, yang muncul adalah Touch ID atau kode sandi. Isi aplikasi yang dikunci tidak lagi muncul di pratinjau pemberitahuan dan pencarian. Pengaturan ini tidak terbawa ke perangkat lain (<a href="https://support.apple.com/id-id/guide/personal-safety/ipsd0be4c185/web" rel="noopener" target="_blank">penjelasan Apple</a>).</p>
+<p><strong>Android (15 atau lebih baru):</strong> aplikasi yang dimasukkan ke ruang privasi bisa disembunyikan dengan kunci terpisah. Namun, data aplikasi di dalamnya tidak dicadangkan, dan jika Anda lupa kunci ruang itu, ruang tersebut harus dihapus beserta isinya lalu dibuat ulang (<a href="https://support.google.com/android/answer/15341885?hl=en" rel="noopener" target="_blank">penjelasan Google</a>). Pertimbangkan baik-baik sebelum menaruh vault di sana.</p>
+<p><strong>Komputer:</strong> ada plugin yang menampilkan kolom kata sandi di layar. Misalnya, pembuat Password Protection menjelaskan bahwa plugin itu tidak mengenkripsi maupun mendekripsi, hanya mengunci Obsidian (<a href="https://community.obsidian.md/plugins/password-protection" rel="noopener" target="_blank">halaman plugin</a>).</p>
+<p><strong>Kunci aplikasi berguna untuk mencegah orang mengintip.</strong> File vault tetap seperti semula, jadi masih bisa dibaca jika dibuka langsung. Di iPhone pun, folder vault bisa dibuka dari aplikasi File.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="sync"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="05" id="reading-05">Cara 3: pakai sinkronisasi dengan enkripsi ujung ke ujung</h2></div><div class="ce-chapter__body"><p>Saat disinkronkan, salinan catatan juga dibuat di server. Siapa yang bisa membuka salinan itu bergantung pada cara sinkronisasinya.</p>
+<div aria-label="Tabel yang dapat digulir secara horizontal" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>Cara sinkronisasi</th><th>Yang bisa membuka salinan di server</th></tr></thead><tbody>
+<tr><th>Obsidian Sync (enkripsi ujung ke ujung, pengaturan awal)</th><td data-label="Yang bisa membuka salinan di server">Hanya orang yang tahu kata sandi enkripsinya</td></tr>
+<tr><th>Obsidian Sync (enkripsi standar)</th><td data-label="Yang bisa membuka salinan di server">Pihak Obsidian, yang memegang kuncinya, juga bisa membukanya</td></tr>
+<tr><th>iCloud Drive (perlindungan data standar)</th><td data-label="Yang bisa membuka salinan di server">Apple, yang memegang kuncinya, juga bisa membukanya</td></tr>
+<tr><th>iCloud Drive (Perlindungan Data Lanjutan aktif)</th><td data-label="Yang bisa membuka salinan di server">Hanya perangkat tepercaya milik Anda</td></tr>
+<tr><th>Repositori privat GitHub</th><td data-label="Yang bisa membuka salinan di server">Anda dan orang yang diundang. Isinya ditampilkan tanpa enkripsi</td></tr>
+</tbody></table></div>
+<p>Sumber: <a href="https://obsidian.md/id/help/sync/security" rel="noopener" target="_blank">keamanan Obsidian Sync</a> dan <a href="https://support.apple.com/id-id/102651" rel="noopener" target="_blank">keamanan data iCloud</a>.</p>
+<p>Kedua cara punya peringatan yang sama. <strong>Hanya Anda yang memegang kuncinya, jadi jika hilang, perusahaan pun tidak bisa mengembalikan datanya.</strong></p>
+<ul>
+<li><strong>Obsidian Sync:</strong> Obsidian pun tidak bisa memulihkan kata sandi enkripsi. Kalaupun lupa, catatan yang masih ada di perangkat tetap bisa dibaca.</li>
+<li><strong>Perlindungan Data Lanjutan:</strong> sebelum mengaktifkannya, siapkan kontak pemulihan atau kunci pemulihan.</li>
+</ul>
+<p>Harga dan pengaturan Sync ada di <a href="/id/obsidian/sync/official-sync/">panduan Obsidian Sync</a>, sedangkan pengaturan iCloud ada di <a href="/id/obsidian/sync/icloud/">cara sinkronisasi dengan iCloud</a>.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="plugin"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="06" id="reading-06">Cara 4: enkripsi hanya catatan rahasia dengan plugin</h2></div><div class="ce-chapter__body"><p>Jika ingin mengenkripsi isi catatannya sendiri, gunakan plugin komunitas. <a href="https://community.obsidian.md/plugins/meld-encrypt" rel="noopener" target="_blank">Meld Encrypt</a> adalah 1 contoh yang banyak dipakai. Per 23 Desember 2026, plugin ini sudah diunduh sekitar 210.000 kali, dan versi terbarunya, 3.1.1, dirilis pada 26 Oktober. Plugin ini mendukung komputer dan ponsel.</p>
+<p>Ada 2 hal yang bisa dilakukannya.</p>
+<ul>
+<li><strong>Mengenkripsi seluruh catatan:</strong> isinya dienkripsi dan disimpan sebagai file <code>.mdenc</code>.</li>
+<li><strong>Mengenkripsi teks yang dipilih saja:</strong> hanya sebagian dari catatan biasa yang disembunyikan.</li>
+</ul>
+<p>Berikut langkah membuat catatan terenkripsi yang baru.</p>
+<ol>
+<li>Di Pengaturan, buka Plugin komunitas, cari Meld Encrypt, lalu pasang dan aktifkan.</li>
+<li>Buka palet perintah dan pilih "Meld Encrypt: Create new encrypted note".</li>
+<li>Tentukan kata sandi, tekan "Encrypt", lalu tulis isinya.</li>
+<li>Setelah selesai, tutup dengan "Meld Encrypt: Lock and close all open encrypted notes".</li>
+</ol>
+<h3>Yang perlu diketahui sebelum memasangnya</h3>
+<ul>
+<li><strong>Plugin ini belum diaudit secara independen.</strong> Pembuatnya sendiri menulis bahwa risiko pemakaian ditanggung pengguna.</li>
+<li><strong>Jika lupa kata sandi, catatan tidak bisa dibuka.</strong> Pembuatnya pun tidak bisa memulihkannya.</li>
+<li><strong>Nama file, nama folder, dan petunjuk kata sandi tidak disembunyikan.</strong> Jangan menulis rahasia di judul.</li>
+<li><strong>Gambar dan PDF yang ditempelkan tidak dienkripsi.</strong> Yang disembunyikan hanya teks.</li>
+<li><strong>Di Obsidian Sync, ada pengaturan yang perlu diubah.</strong> File <code>.mdenc</code> tidak termasuk jenis yang disinkronkan sejak awal. Aktifkan opsi untuk menyinkronkan semua jenis file lainnya, lalu pastikan catatan bisa dibuka di 1 perangkat lain.</li>
+</ul>
+<p>Rincian ini bersumber dari <a href="https://meld-cp.github.io/obsidian-encrypt/encryption-and-security.html" rel="noopener" target="_blank">penjelasan enkripsi</a> oleh pembuatnya.</p>
+<p>Selain itu, setelah dipasang, plugin komunitas bisa membaca dan menulis file di komputer serta terhubung ke jaringan. Obsidian menjelaskan bahwa karena kendala teknis, izin plugin tidak bisa dibatasi secara andal (<a href="https://obsidian.md/id/help/plugin-security" rel="noopener" target="_blank">Keamanan plugin</a>). Agar yang dipasang untuk melindungi tidak menjadi titik lemah, pasang 1 saja yang memang diperlukan.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="old-copies"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="07" id="reading-07">Meski catatan lama dienkripsi, salinan sebelumnya tetap ada</h2></div><div class="ce-chapter__body"><p>Yang mudah terlewat adalah salinan sebelum enkripsi. Mengenkripsi catatan tidak menghapus salinan yang dibuat sebelumnya.</p>
+<div aria-label="Tabel yang dapat digulir secara horizontal" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>Tempat tersimpan</th><th>Perkiraan lamanya tersimpan</th><th>Yang bisa dilakukan</th></tr></thead><tbody>
+<tr><th>Pemulih berkas Obsidian</th><td data-label="Perkiraan lamanya tersimpan">7 hari pada pengaturan awal</td><td data-label="Yang bisa dilakukan">Di Pengaturan, buka Plugin inti, lalu Pemulih berkas, dan hapus riwayatnya</td></tr>
+<tr><th>Riwayat versi Obsidian Sync</th><td data-label="Perkiraan lamanya tersimpan">1 bulan untuk Standard, 12 bulan untuk Plus</td><td data-label="Yang bisa dilakukan">Tunggu sampai jangka waktunya habis</td></tr>
+<tr><th>Cadangan yang Anda buat sendiri</th><td data-label="Perkiraan lamanya tersimpan">Sampai dihapus</td><td data-label="Yang bisa dilakukan">Periksa yang lama lalu hapus</td></tr>
+<tr><th>Riwayat Git</th><td data-label="Perkiraan lamanya tersimpan">Selamanya</td><td data-label="Yang bisa dilakukan">Dihapus dengan cara biasa pun tetap ada di riwayat. Jangan masukkan rahasia sejak awal</td></tr>
+</tbody></table></div>
+<p>Sumber: <a href="https://obsidian.md/id/help/plugins/file-recovery" rel="noopener" target="_blank">Pemulih berkas</a> dan <a href="https://obsidian.md/id/help/sync/version-history" rel="noopener" target="_blank">Riwayat versi</a>.</p>
+<p>Jika riwayat Pemulih berkas dihapus, riwayat semua catatan di vault itu hilang dan tidak bisa dikembalikan. Buat <a href="/id/obsidian/backup/">cadangan</a> dulu dan periksa isinya sebelum melakukannya.</p>
+<p><strong>Cara yang paling aman adalah menulis di catatan terenkripsi sejak awal.</strong></p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="secrets"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="08" id="reading-08">Jangan menulis kata sandi dan PIN di Obsidian</h2></div><div class="ce-chapter__body"><p>Kata sandi masuk, nomor kartu, dan PIN tidak cocok disimpan di catatan. Simpan di aplikasi pengelola kata sandi.</p>
+<p>Di catatan, cukup tulis di aplikasi mana Anda menyimpannya agar mudah dicari nanti.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="simplememo"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="09" id="reading-09">Bagaimana dengan catatan yang dikirim dari iPhone</h2></div><div class="ce-chapter__body"><p>Aplikasi situs ini, SimpleMemo, mengirim catatan singkat dari iPhone ke catatan Obsidian atau email. Soal enkripsinya adalah sebagai berikut.</p>
+<ul>
+<li><strong>Di dalam aplikasi:</strong> catatan yang menunggu dikirim dan riwayat pengiriman disimpan terenkripsi di iPhone.</li>
+<li><strong>Setelah disimpan ke Obsidian:</strong> bentuknya teks biasa, sama seperti catatan lain. Cara melindunginya sama dengan cara 1 sampai 3 di artikel ini.</li>
+<li><strong>Saat dikirim lewat email:</strong> pengiriman email biasa tidak memakai enkripsi ujung ke ujung. Isinya bisa dibaca seperti biasa di kotak masuk. Pengiriman terenkripsi, yang hanya tersedia bagi sebagian pengguna, berbeda caranya dan mengirimkan catatan yang dienkripsi di perangkat.</li>
+</ul>
+<p>Hal yang akan merepotkan jika dilihat orang lain tidak cocok dikirim begitu saja ke Obsidian atau lewat email biasa. Selengkapnya ada di <a href="/id/privacy#technical">informasi teknis dalam kebijakan privasi</a>.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="10" id="reading-10">Pertanyaan umum</h2></div><div class="ce-chapter__body"><details class="faq-item"><summary class="faq-summary">Bisakah vault Obsidian diberi kata sandi?</summary><div class="faq-answer">Tidak bisa dengan fitur bawaan Obsidian. Di ponsel, gunakan kunci aplikasi, dan di komputer, gunakan kunci perangkat. Untuk catatan yang isinya juga ingin disembunyikan, enkripsi dengan plugin.</div></details>
+<details class="faq-item"><summary class="faq-summary">Kalau memakai Obsidian Sync, apakah catatan di perangkat juga dienkripsi?</summary><div class="faq-answer">Tidak. Yang dienkripsi adalah komunikasi dan salinan di server. Vault di perangkat tidak dienkripsi.</div></details>
+<details class="faq-item"><summary class="faq-summary">Bisakah seluruh folder vault dienkripsi?</summary><div class="faq-answer">Ada perangkat lunak lain yang mengenkripsi seluruh folder, tetapi kami tidak mencobanya untuk artikel ini. Jika menyinkronkan dengan ponsel, pastikan dulu dengan vault latihan bahwa Obsidian di ponsel bisa membukanya.</div></details>
+<details class="faq-item"><summary class="faq-summary">Bagaimana jika lupa kata sandi enkripsi?</summary><div class="faq-answer">Pada Obsidian Sync, Anda tidak bisa lagi menghubungkan perangkat baru, tetapi catatan di perangkat tetap ada. Catatan yang dienkripsi dengan plugin tidak bisa dibuka lagi.</div></details></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="verification"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="11" id="reading-11">Rentang yang dikonfirmasi</h2></div><div class="ce-chapter__body"><div class="tip-box"><p><strong>Yang kami periksa di dokumentasi resmi:</strong> pada 23 Desember 2026, kami memeriksa cakupan enkripsi, letak pengaturan, dan lama penyimpanan riwayat di halaman resmi Obsidian, Apple, Microsoft, dan Google serta penjelasan pembuat plugin.</p><p><strong>Yang tidak kami periksa:</strong> pemasangan plugin, enkripsi dan dekripsi, serta sinkronisasi tidak kami uji di perangkat sungguhan. Kekuatan enkripsinya juga tidak kami verifikasi. Nama di layar bisa berbeda menurut versi aplikasi atau sistem operasi.</p></div>
+<p>Artikel ini tidak dibuat atas kerja sama dengan plugin atau layanan yang disebutkan. Situs ini dioperasikan oleh YURIKA, K.K. dan juga memuat informasi tentang aplikasi independen "SimpleMemo".</p></div></section>
+<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/id/obsidian/backup/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">Baca selanjutnya</span><strong>Cadangan dan pemulihan Obsidian</strong><span style="display:block;margin-top:.5rem">Buat salinan sebelum menghapus riwayat.</span></a></aside>
+<nav aria-label="Halaman terkait" class="internal-links"><a href="/id/obsidian/commercial-use/">Penggunaan komersial dan keamanan Obsidian</a><a href="/id/blog/memo-app-encryption-comparison">Bandingkan enkripsi aplikasi catatan</a><a href="/id/obsidian/sync/">Cara menyinkronkan Obsidian</a></nav>
+</div></main>
+<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="id" dir="ltr"><a class="site-brand" href="/id/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>untuk Obsidian</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">Catatan kecil. Langkah berikutnya.</p><p class="site-footer-description">Kirim catatan dari iPhone ke Obsidian dan email.</p></div></div><!-- /site-chrome:intro --><div class="container"><nav class="footer__nav" aria-label="Navigasi footer"><div class="footer__col"><p class="footer__col-title">Produk</p><a href="/id/download/" class="footer__link">Unduh</a><a href="/id/" class="footer__link">Beranda</a><a href="/id/obsidian/" class="footer__link">Integrasi Obsidian</a></div><div class="footer__col"><p class="footer__col-title">Perbandingan dan perpindahan</p><a href="/id/vs/" class="footer__link">Bandingkan</a><a href="/id/obsidian/compare/" class="footer__link">Perbandingan Obsidian</a></div><div class="footer__col"><p class="footer__col-title">Bantuan</p><a href="/id/about/" class="footer__link">Tentang pengembang</a><a href="/id/faq" class="footer__link">Pertanyaan umum</a><a href="/id/privacy" class="footer__link">Privasi</a></div></nav><p class="footer__copyright">© 2026 Simple Memo - for Obsidian / Dikelola oleh YURIKA, K.K.</p></div></footer>
+<script type="text/plain" data-ga4="lang-ja-2"></script>
+<script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
+</body>
+</html>
