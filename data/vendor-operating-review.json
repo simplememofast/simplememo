@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "id": "vendor-operating-decision-20261130",
+  "id": "vendor-operating-decision-20261223",
   "actor": "ai",
   "authority": "owner_delegation_2026_09_08",
   "scope": "dpa_data_use_sla_exit_operating_decision",
-  "reviewed_at": "2026-11-30T03:21:14.817Z",
-  "valid_until": "2026-12-30",
+  "reviewed_at": "2026-12-23T02:35:44.318Z",
+  "valid_until": "2027-01-22",
   "contract_approved": false,
   "payment_authorized": false,
   "historical_human_reviews_replaced": false,
-  "inventory_sha256": "0306dbe7ce07514fd99ee418351936089ad66bfb82b8bb78587d2dcaa46f3176",
+  "inventory_sha256": "dcaa7f38fbfc51ba7a0255dc456095d627464e10293a1aa7b8679db22618da98",
   "recheck_on": [
     "account_or_plan_change",
     "processing_change",
@@ -117,6 +117,10 @@
     {
       "path": "docs/vendor-operating-review-renewal-2026-11-30.md",
       "sha256": "8443d650b9d510ce1933bdd38a293927edf6a8c565713eef9ae56a5ac8a2cb55"
+    },
+    {
+      "path": "docs/vendor-operating-review-renewal-2026-12-23.md",
+      "sha256": "2d8e4af5830ff3439c13455a87ae7c14cd69ee46b409c6c6dd285ead476ec3b4"
     }
   ],
   "decisions": [
@@ -124,12 +128,12 @@
       "vendor_id": "apple",
       "decision": "continue_existing_scope_with_conditions",
       "risk": "yellow",
-      "processing_scope": "App Store distribution, StoreKit billing and developer account administration. Since 2026-09-09 the API also receives and verifies App Store server notifications and device-signed subscription transactions (stored in Cloudflare D1). No raw app memo body is established in this flow. [2026-11-04] Since iOS 5.9.16 (merged 2026-10-08, iOS #669) signed subscription observations are sent to our API by default again without the added settings opt-in; this changes what reaches Cloudflare, not what is sent to Apple. On 2026-10-15 a Cloudflare sending subdomain was registered with Apple Private Email Relay (not yet used for sending). [2026-11-30] The optional iOS/watch subscription analytics path was retired (iOS #768; published 5.9.35 policy). Apple StoreKit transactions, verifiable App Store server notifications and billing records remain distinct. The 5.9.37 App Store observation is on the established distribution path.",
+      "processing_scope": "App Store distribution, StoreKit billing and developer account administration. Since 2026-09-09 the API also receives and verifies App Store server notifications and device-signed subscription transactions (stored in Cloudflare D1). No raw app memo body is established in this flow. [2026-11-04] Since iOS 5.9.16 (merged 2026-10-08, iOS #669) signed subscription observations are sent to our API by default again without the added settings opt-in; this changes what reaches Cloudflare, not what is sent to Apple. On 2026-10-15 a Cloudflare sending subdomain was registered with Apple Private Email Relay (not yet used for sending). [2026-11-30] The optional iOS/watch subscription analytics path was retired (iOS #768; published 5.9.35 policy). Apple StoreKit transactions, verifiable App Store server notifications and billing records remain distinct. The 5.9.37 App Store observation is on the established distribution path. [2026-12-23] App privacy answers and bundled privacy manifests were aligned on December 18 (iOS #810, #811). Daily first-download counts read from App Store Connect are now sent to our own API (iOS #812); nothing additional is sent to Apple.",
       "account_applicability": "not_fully_verified",
       "findings": {
         "dpa": {
           "result": "not_identified",
-          "assessment": "Existing September 1 human review found no separate developer DPA for ordinary App Store billing; Apple acts on its own end-user relationship. [2026-11-30] Reviewed public DPLA change #2427 addresses the country list only, not acceptance or any separate processing agreement.",
+          "assessment": "Existing September 1 human review found no separate developer DPA for ordinary App Store billing; Apple acts on its own end-user relationship. [2026-11-30] Reviewed public DPLA change #2427 addresses the country list only, not acceptance or any separate processing agreement. [2026-12-23] The monitored developer agreement fingerprint matched on December 22 and in an independent read on December 23.",
           "action": "Preserve the accepted review; assess any additional Apple data-processing product separately."
         },
         "data_use": {
@@ -150,7 +154,8 @@
       },
       "conditions": [
         "Retain the existing App Store/StoreKit use and owner acceptance.",
-        "Account transfer or product expansion requires a new review."
+        "Account transfer or product expansion requires a new review.",
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
       ],
       "unresolved": [
         "Developer-facing incident deadline, named processor scope and account-specific remedies remain unknown."
@@ -159,29 +164,30 @@
         "docs/vendor-review-source-addendum-2026-09-08.md",
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
       "vendor_id": "cloudflare",
       "decision": "continue_existing_scope_with_conditions",
       "risk": "red",
-      "processing_scope": "Workers processes memo recipient, subject and body. D1 stores inquiry content, reminder consent hashes, usage events (90 days), App Store notification records (180 days) and subscription-state analysis (90 days; both since 2026-09-09). Pages, KV and the domain have distinct roles. [2026-11-04] Since 2026-10-05/06 an email coordinator Durable Object (SQLite), Queues (main and dead-letter) and a send_email binding are wired (verified in wrangler.toml); recipients are held as HMACs, and the API retention inventory gives each record type either a 1-180 day window or no time limit with an erasure/retained/not-linkable/not-personal class. Cloudflare-originated sending stays disabled (migration on hold since 2026-10-15). Since 2026-10-07 (API #412) usage events and subscription observations are accepted again from older app versions (90 days). Memo subjects are no longer stored (2026-10-13). App Check verdict classes are recorded with analytics (2026-10-20, measure only). KV holds bounce windows (24h) and hashed IP(/64)/recipient counters (2 days) since 2026-10-28/30. [2026-11-30] Merged API #529 omits plaintext email from new verification KV values; previous values can persist to their normal expiry/overwrite. #545 reroutes operational notices through the existing path; #548 separates the operational monitors from retired usage reporting. #536 remains open; no full shutdown of old clients’ ingress is established.",
+      "processing_scope": "Workers processes memo recipient, subject and body. D1 stores inquiry content, reminder consent hashes, usage events (90 days), App Store notification records (180 days) and subscription-state analysis (90 days; both since 2026-09-09). Pages, KV and the domain have distinct roles. [2026-11-04] Since 2026-10-05/06 an email coordinator Durable Object (SQLite), Queues (main and dead-letter) and a send_email binding are wired (verified in wrangler.toml); recipients are held as HMACs, and the API retention inventory gives each record type either a 1-180 day window or no time limit with an erasure/retained/not-linkable/not-personal class. Cloudflare-originated sending stays disabled (migration on hold since 2026-10-15). Since 2026-10-07 (API #412) usage events and subscription observations are accepted again from older app versions (90 days). Memo subjects are no longer stored (2026-10-13). App Check verdict classes are recorded with analytics (2026-10-20, measure only). KV holds bounce windows (24h) and hashed IP(/64)/recipient counters (2 days) since 2026-10-28/30. [2026-11-30] Merged API #529 omits plaintext email from new verification KV values; previous values can persist to their normal expiry/overwrite. #545 reroutes operational notices through the existing path; #548 separates the operational monitors from retired usage reporting. #536 remains open; no full shutdown of old clients’ ingress is established. [2026-12-23] A separate counting Worker with its own D1 receives onboarding screen counts without identifiers or IP addresses (API #567, #569; disclosed by site #2615; 400-day pruning). #536, #541, #543, #547 and #442 remain unmerged.",
       "account_applicability": "not_fully_verified",
       "findings": {
         "dpa": {
           "result": "risk",
-          "assessment": "The account describes standard DPA incorporation; v6.4 and Self-Serve section 6.1 were reviewed, but historic/custom agreement scope is unresolved.",
+          "assessment": "The account describes standard DPA incorporation; v6.4 and Self-Serve section 6.1 were reviewed, but historic/custom agreement scope is unresolved. [2026-12-23] The current agreement text was unchanged (#2601). A revised Self-Serve Subscription Agreement and Privacy Policy take effect on 2027-01-15; the published revision still incorporates the DPA (section 6.1). It has not been judged as the applicable version.",
           "action": "Continue the existing services with that uncertainty recorded; do not assert a negotiated or signed contract."
         },
         "data_use": {
           "result": "risk",
-          "assessment": "Personal data is processed. D1 APAC placement does not establish Japan-only storage; service-specific subprocessors and purpose limits apply. Since 2026-09-09 D1 also holds Apple notification and subscription-state records; newer app versions start usage events only after in-app opt-in (disclosed 2026-09-28). [2026-11-04] Correction: since iOS 5.9.16 (2026-10-08) usage events and subscription observations start without the added opt-in again, so the 2026-10-04 opt-in statement no longer describes current releases (disclosed by site #2029). Email coordination state now also lives in Durable Object SQLite with the per-record retention above. [2026-11-30] Preserve separate retention and export controls. Merged changes do not show blanket deletion of old values, credential rotation, or a new provider.",
+          "assessment": "Personal data is processed. D1 APAC placement does not establish Japan-only storage; service-specific subprocessors and purpose limits apply. Since 2026-09-09 D1 also holds Apple notification and subscription-state records; newer app versions start usage events only after in-app opt-in (disclosed 2026-09-28). [2026-11-04] Correction: since iOS 5.9.16 (2026-10-08) usage events and subscription observations start without the added opt-in again, so the 2026-10-04 opt-in statement no longer describes current releases (disclosed by site #2029). Email coordination state now also lives in Durable Object SQLite with the per-record retention above. [2026-11-30] Preserve separate retention and export controls. Merged changes do not show blanket deletion of old values, credential rotation, or a new provider. [2026-12-23] The revision states that Network Data belongs to Cloudflare and may be used to develop its services (section 2.5.5); Cloudflare says the customer-content definition and DPA commitments do not change.",
           "action": "Keep existing retention/access controls, the disclosed 180/90-day deletions and narrowly scoped deployment credentials; review any new data destination. [2026-11-04] Keep the disclosed 90-day limits and the per-record retention inventory; do not add unbounded personal records without an erasure path."
         },
         "sla": {
           "result": "risk",
-          "assessment": "Workers runtime and Enterprise SLAs do not establish D1, KV or Pages coverage. Actual remedy eligibility remains unresolved.",
+          "assessment": "Workers runtime and Enterprise SLAs do not establish D1, KV or Pages coverage. Actual remedy eligibility remains unresolved. [2026-12-23] The revision states beta services are as is (section 5) and keeps the twelve-month paid-amount cap (section 12) and free-service disclaimer (section 2.6).",
           "action": "Maintain separate service failure evidence and use the applicable claim window only after verifying entitlement."
         },
         "exit": {
@@ -194,12 +200,14 @@
         "Continue current Workers/Pages/KV/D1 use under existing controls.",
         "Do not expand sensitive-data scope or claim complete failover without new evidence.",
         "[2026-11-04] Keep Cloudflare-originated email sending disabled until the owner resumes the paused migration; the 1,000/day sending limit observed on 2026-11-04 does not by itself resume it.",
-        "[2026-11-30] Use existing authorized read-only billing evidence for both usage dimensions before estimating any actual charge; no enabling, plan change, or email migration."
+        "[2026-11-30] Use existing authorized read-only billing evidence for both usage dimensions before estimating any actual charge; no enabling, plan change, or email migration.",
+        "[2026-12-23] Re-read the four areas against the revised agreement after it takes effect on 2027-01-15; no acceptance is recorded here."
       ],
       "unresolved": [
         "Applicable accepted version, per-service SLA, storage/access geography, production backup and full restoration remain unverified.",
         "[2026-11-04] Release of the send stuck on 2026-10-14 (owner-only, deadline 2026-11-13 22:31Z), the date the 1,000/day email limit was granted, and the contract plan remain unverified.",
-        "[2026-11-30] The published December 1 Observability model has distinct pooled ingestion and storage allowances; the applicable account plan, usage in both dimensions and charges are unverified."
+        "[2026-11-30] The published December 1 Observability model has distinct pooled ingestion and storage allowances; the applicable account plan, usage in both dimensions and charges are unverified.",
+        "[2026-12-23] Actual Observability usage and charges since December 1, and the account-specific effect of the January 15 revision, are unverified."
       ],
       "evidence": [
         "docs/cloudflare-service-scope-2026-09-07.md",
@@ -207,7 +215,8 @@
         "docs/vendor-runtime-review-2026-09-07.md",
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
@@ -219,7 +228,7 @@
       "findings": {
         "dpa": {
           "result": "conditional",
-          "assessment": "A signed DPA dated 2025-12-31 was observed; later public HTML has not been proved to replace it. Human acceptance on September 1 remains historical.",
+          "assessment": "A signed DPA dated 2025-12-31 was observed; later public HTML has not been proved to replace it. Human acceptance on September 1 remains historical. [2026-12-23] The public subprocessor list was updated December 9 (22 entries, all shown in the USA). Data fields per subprocessor are still not published.",
           "action": "Retain that acceptance and reconcile the executed text before relying on a later deletion or liability clause."
         },
         "data_use": {
@@ -229,7 +238,7 @@
         },
         "sla": {
           "result": "not_identified",
-          "assessment": "The observed Pro plan does not establish Enterprise 99.99% entitlement or a monetary remedy.",
+          "assessment": "The observed Pro plan does not establish Enterprise 99.99% entitlement or a monetary remedy. [2026-12-23] A secondary source quoting the provider status page reports that some send requests failed on December 15 between 12:39 and 12:41 UTC and were not accepted. The effect on our sends was not checked.",
           "action": "Plan for sender interruption using existing retry/dead-letter handling."
         },
         "exit": {
@@ -241,19 +250,22 @@
       "conditions": [
         "Preserve the September 1 accept-as-is decision and observed Pro configuration.",
         "Any paid storage option or sender replacement needs its own scoped decision.",
-        "[2026-11-04] Keep the Pro plan as decided by the owner on 2026-10-15; no plan change is implied by this review."
+        "[2026-11-04] Keep the Pro plan as decided by the owner on 2026-10-15; no plan change is implied by this review.",
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
       ],
       "unresolved": [
         "Signed/public DPA reconciliation, AI subprocessor data fields and a complete sender migration remain unresolved.",
         "[2026-11-04] Contact-ID reuse fix (draft API #483, with an open medium-severity review finding) is unmerged; two stale verification owners have no release path.",
-        "[2026-11-30] Live override, legacy records and stalled operations must be verified separately; the previous clearance is not inferred from the code merge."
+        "[2026-11-30] Live override, legacy records and stalled operations must be verified separately; the previous clearance is not inferred from the code merge.",
+        "[2026-12-23] December 15 incident impact on our sends, and the live override and historical Contact deletion, remain unverified; #483 is still a draft."
       ],
       "evidence": [
         "docs/vendor-review-source-addendum-2026-09-08.md",
         "docs/resend-contract-review-2026-09-07.md",
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
@@ -265,7 +277,7 @@
       "findings": {
         "dpa": {
           "result": "risk",
-          "assessment": "Commercial DPA sections and annexes were read; they do not automatically cover a consumer Pro/Max or every historical Claude route. [2026-11-30] The public Trust Center lists two October 14 additions; the route or actual subprocessor exposure for this account is unverified. Prior owner reading for the November 12 usage policy is preserved.",
+          "assessment": "Commercial DPA sections and annexes were read; they do not automatically cover a consumer Pro/Max or every historical Claude route. [2026-11-30] The public Trust Center lists two October 14 additions; the route or actual subprocessor exposure for this account is unverified. Prior owner reading for the November 12 usage policy is preserved. [2026-12-23] Trust Center updates were read: SOC 2 Type 2 (December 8), accessibility reports (December 12) and ISO certificates including 27701 (December 22). The latest subprocessor addition notice is still October 14. Commercial Terms matched.",
           "action": "Treat account-specific coverage as unknown and keep credentials and unnecessary personal data out of prompts."
         },
         "data_use": {
@@ -287,19 +299,22 @@
       "conditions": [
         "Keep the old schedule stopped and the existing Codex replacement in place.",
         "Retain separate account/input reviews for other Claude routes.",
-        "[2026-11-04] Do not extend the CI Claude Code OAuth route to third parties, other repositories or resale; the owner confirms its fit with the 2026-11-12 Usage Policy. [2026-11-04, owner] The owner chose to continue on the reading that the owner's own CI OAuth use in the owner's own repositories is outside that clause (AI reading; not a legal assessment); this condition stays in force."
+        "[2026-11-04] Do not extend the CI Claude Code OAuth route to third parties, other repositories or resale; the owner confirms its fit with the 2026-11-12 Usage Policy. [2026-11-04, owner] The owner chose to continue on the reading that the owner's own CI OAuth use in the owner's own repositories is outside that clause (AI reading; not a legal assessment); this condition stays in force.",
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
       ],
       "unresolved": [
         "Consumer versus commercial entitlement, SCC/UK incorporated text, full historical data deletion and all alternative callers remain unverified.",
         "[2026-11-04] Whether the 2026-11-12 Usage Policy clause on routing through consumer subscriptions has any bearing on the owner's own CI OAuth use is not legally assessed; the subprocessor page (JavaScript-only) was not read. The owner accepted the not-applicable reading on 2026-11-04; a legal review was not done.",
-        "[2026-11-30] Current data routing to the disclosed web-search or anti-abuse subprocessors, and actual account protections, have not been established."
+        "[2026-11-30] Current data routing to the disclosed web-search or anti-abuse subprocessors, and actual account protections, have not been established.",
+        "[2026-12-23] The Trust Center notice list was read, but actual routing for this account to any subprocessor is still unverified."
       ],
       "evidence": [
         "docs/vendor-runtime-review-2026-09-07.md",
         "docs/execution-records-and-rd-20260908.md",
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
@@ -311,13 +326,13 @@
       "findings": {
         "dpa": {
           "result": "conditional",
-          "assessment": "The reviewed Cloud DPA is the relevant candidate for covered BigQuery processing; account assent and overrides are not fully established. Service Specific Terms were revised 2026-09-16, 09-24 and 09-30 (new Gemini Cyber and Spanner Omni sections, AlloyDB Omni wording, renumbering); no BigQuery-related text changed. The Cloud DPA still shows 2026-06-08. [2026-11-30] The prior Google Cloud Terms §2.1 diff was reread in #2427; the new term concerns elective credits. The public Cloud DPA is a separate document; neither proves the accepted version.",
+          "assessment": "The reviewed Cloud DPA is the relevant candidate for covered BigQuery processing; account assent and overrides are not fully established. Service Specific Terms were revised 2026-09-16, 09-24 and 09-30 (new Gemini Cyber and Spanner Omni sections, AlloyDB Omni wording, renumbering); no BigQuery-related text changed. The Cloud DPA still shows 2026-06-08. [2026-11-30] The prior Google Cloud Terms §2.1 diff was reread in #2427; the new term concerns elective credits. The public Cloud DPA is a separate document; neither proves the accepted version. [2026-12-23] Terms updated December 4 do not change the BigQuery clauses relied on (#2501). The Cloud DPA date could not be read this time.",
           "action": "Retain Cloud and Search Console as separate contractual services."
         },
         "data_use": {
           "result": "risk",
-          "assessment": "Search-export data plus GA4 web events (pseudonymous browser identifiers, device, approximate location and pages). On 2026-10-04 neither dataset nor any table set an expiration, so storage grows indefinitely. [2026-11-04] Service Specific Terms were revised 2026-10-08, 10-12, 10-27 and 10-30; a sentence-level diff found no change to Firebase/Identity Platform/Google Sign-In/App Check text. BigQuery gained Conversational Analytics data-use terms that apply only to US billing with US region or a manual opt-in; our datasets are asia-northeast1. Cloud DPA 2026-10-30 adds only a GCUL amendment; the subprocessor list dated 2026-10-19 was not diffed. [2026-11-30] The site GA region gate (#2385) is not an account retention or warehouse access change.",
-          "action": "Keep query scopes bounded. Do not join GA4 export rows with app, email or account records; obtain an owner retention decision for the GA4 export before collecting additional data classes. [2026-11-04] Do not enable BigQuery Conversational Analytics or opt into its data use."
+          "assessment": "Search-export data plus GA4 web events (pseudonymous browser identifiers, device, approximate location and pages). On 2026-10-04 neither dataset nor any table set an expiration, so storage grows indefinitely. [2026-11-04] Service Specific Terms were revised 2026-10-08, 10-12, 10-27 and 10-30; a sentence-level diff found no change to Firebase/Identity Platform/Google Sign-In/App Check text. BigQuery gained Conversational Analytics data-use terms that apply only to US billing with US region or a manual opt-in; our datasets are asia-northeast1. Cloud DPA 2026-10-30 adds only a GCUL amendment; the subprocessor list dated 2026-10-19 was not diffed. [2026-11-30] The site GA region gate (#2385) is not an account retention or warehouse access change. [2026-12-23] Service Specific Terms, General Terms section 17 (Google Cloud Platform Access Tools) was read. It bars storing non-customer technical information obtained through AI or other tools for more than 30 days, using it beyond authorized tasks, or using it for training or evaluation data. The provider notice gives 2027-01-01 as the start. Our automation reads BigQuery, so it may apply; this is not a legal assessment.",
+          "action": "Keep query scopes bounded. Do not join GA4 export rows with app, email or account records; obtain an owner retention decision for the GA4 export before collecting additional data classes. [2026-11-04] Do not enable BigQuery Conversational Analytics or opt into its data use. [2026-12-23] Until the owner decides how section 17 applies, do not widen storage of AI-read configuration, schema, permission or cost information, and do not use it for training or evaluation data."
         },
         "sla": {
           "result": "risk",
@@ -334,11 +349,13 @@
         "Continue the observed search-export and GA4 web-export workloads.",
         "Do not describe this as completed app-level financial/cohort integration.",
         "Until a retention decision exists, do not join GA4 export rows with app, email or account records (comparing daily aggregates is outside this limit).",
-        "[2026-11-04] Do not enable BigQuery Conversational Analytics or opt into its product-improvement data use."
+        "[2026-11-04] Do not enable BigQuery Conversational Analytics or opt into its product-improvement data use.",
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
       ],
       "unresolved": [
         "Edition, accepted contract, retention settings and complete export/restore remain unverified; GA4 export retention is undecided.",
-        "[2026-11-30] Direct Cloud Terms fetch returned 403 in this review; historical source comparison and current CI observation are recorded separately."
+        "[2026-11-30] Direct Cloud Terms fetch returned 403 in this review; historical source comparison and current CI observation are recorded separately.",
+        "[2026-12-23] Whether repository records of warehouse configuration are Google Technical Information under section 17, and how the 30-day limit applies, is undecided."
       ],
       "evidence": [
         "docs/vendor-review-source-addendum-2026-09-08.md",
@@ -347,7 +364,8 @@
         "docs/seo/audit-2026-09-05/gsc-bigquery.md",
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
@@ -359,7 +377,7 @@
       "findings": {
         "dpa": {
           "result": "not_identified",
-          "assessment": "The reviewed Japan-country Google general terms are separate from GCP. A Search Console processor DPA has not been established.",
+          "assessment": "The reviewed Japan-country Google general terms are separate from GCP. A Search Console processor DPA has not been established. [2026-12-23] The fingerprint change was one displayed word; the terms text is the same (#2601).",
           "action": "Do not use the Cloud DPA as proof for the upstream search service."
         },
         "data_use": {
@@ -381,7 +399,8 @@
       "conditions": [
         "Retain read-only owned-property observation.",
         "Use missing-data semantics in reports.",
-        "[2026-11-30] Preserve aggregate-only AI inputs and do not treat unreadable or missing observations as zero."
+        "[2026-11-30] Preserve aggregate-only AI inputs and do not treat unreadable or missing observations as zero.",
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
       ],
       "unresolved": [
         "Search-specific DPA/remedies, actual account terms and complete historical portability remain unverified."
@@ -392,7 +411,8 @@
         "docs/seo/audit-2026-09-05/gsc-bigquery.md",
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
@@ -404,7 +424,7 @@
       "findings": {
         "dpa": {
           "result": "risk",
-          "assessment": "The Firebase service list places Auth/App Check under GCP terms; the Cloud DPA and appendices were read. The list was revised 2026-09-24 (body fingerprint changed) and still places Auth/App Check under GCP terms, whose fingerprint is unchanged. Actual accepted version and overrides remain unresolved. Service Specific Terms were revised 2026-09-16, 09-24 and 09-30 (checked against Google's archived 2026-07-29 version): the Firebase Authentication and Identity Platform section was renumbered 41 to 43 with unchanged text.",
+          "assessment": "The Firebase service list places Auth/App Check under GCP terms; the Cloud DPA and appendices were read. The list was revised 2026-09-24 (body fingerprint changed) and still places Auth/App Check under GCP terms, whose fingerprint is unchanged. Actual accepted version and overrides remain unresolved. Service Specific Terms were revised 2026-09-16, 09-24 and 09-30 (checked against Google's archived 2026-07-29 version): the Firebase Authentication and Identity Platform section was renumbered 41 to 43 with unchanged text. [2026-12-23] Terms updated December 4 add Starter Tier exclusions (#2501); no change to Auth or App Check terms was found.",
           "action": "Continue existing authentication with the Cloud/Firebase scope recorded; do not infer acceptance from the Blaze label."
         },
         "data_use": {
@@ -427,10 +447,12 @@
         "Continue existing Auth/App Check without bypassing verification.",
         "Any new auth product, scopes or migration requires a fresh review.",
         "The 2026-09-24 terms revision resets the human clause cells in the weekly terms check; a human re-confirmation is needed within the 14-day grace. [2026-11-04] Done: the four cells were re-read on 2026-10-27 and confirmed by the owner (reviewed_by human); no further Firebase terms change since.",
-        "[2026-11-30] Preserve existing authentication constraints and earlier human terms assessment; verify actual Identity Platform activation before claiming remedies."
+        "[2026-11-30] Preserve existing authentication constraints and earlier human terms assessment; verify actual Identity Platform activation before claiming remedies.",
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
       ],
       "unresolved": [
-        "Actual DPA acceptance, Identity Platform upgrade, contacts, regional access, SCC and end-to-end migration are unresolved."
+        "Actual DPA acceptance, Identity Platform upgrade, contacts, regional access, SCC and end-to-end migration are unresolved.",
+        "[2026-12-23] December SDK release notes were only partly read; no breaking Auth or App Check change was seen in the part read."
       ],
       "evidence": [
         "docs/firebase-service-scope-2026-09-07.md",
@@ -438,19 +460,20 @@
         "docs/firebase-recovery-scope-2026-09-07.md",
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
       "vendor_id": "appsflyer",
       "decision": "continue_existing_scope_with_conditions",
       "risk": "red",
-      "processing_scope": "SDK attribution, filtered custom events and a Keychain UUID customer identifier in app versions without the analytics-choice screen; versions with that screen (disclosed 2026-09-28) stop the SDK until a separate choice exists. Automatic SDK fields were not network-audited. [2026-11-04] Correction: since iOS 5.9.16 (merged 2026-10-08, iOS #669; site #2029) the SDK starts by default again with the historical event mapping and the Keychain Customer User ID; it stays stopped only for ATT denial/restriction or a stored 5.9.15 acquisition refusal. The 2026-10-04 statement that versions with the choice screen stop the SDK no longer describes current releases. Website: OneLink hero buttons on 9 Obsidian hub pages from 2026-10-15, then site-wide measured Japan App Store links (owned_web / website_bridge_v1, about 200 pages) from 2026-10-17 (#2100). Aggregate reports are read daily from GitHub Actions since 2026-10-15 (#2089). [2026-11-30] The cited 5.9.16 default-start description is historical. The published 5.9.35 policy and iOS #768 retire optional app/Watch analytics; tagged 5.9.35 source also removes the OS attribution-copy destination present in checked v5.9.11 and v5.9.32 sources. SDK, OS-generated attribution, OneLink and reports are separate.",
+      "processing_scope": "SDK attribution, filtered custom events and a Keychain UUID customer identifier in app versions without the analytics-choice screen; versions with that screen (disclosed 2026-09-28) stop the SDK until a separate choice exists. Automatic SDK fields were not network-audited. [2026-11-04] Correction: since iOS 5.9.16 (merged 2026-10-08, iOS #669; site #2029) the SDK starts by default again with the historical event mapping and the Keychain Customer User ID; it stays stopped only for ATT denial/restriction or a stored 5.9.15 acquisition refusal. The 2026-10-04 statement that versions with the choice screen stop the SDK no longer describes current releases. Website: OneLink hero buttons on 9 Obsidian hub pages from 2026-10-15, then site-wide measured Japan App Store links (owned_web / website_bridge_v1, about 200 pages) from 2026-10-17 (#2100). Aggregate reports are read daily from GitHub Actions since 2026-10-15 (#2089). [2026-11-30] The cited 5.9.16 default-start description is historical. The published 5.9.35 policy and iOS #768 retire optional app/Watch analytics; tagged 5.9.35 source also removes the OS attribution-copy destination present in checked v5.9.11 and v5.9.32 sources. SDK, OS-generated attribution, OneLink and reports are separate. [2026-12-23] Site #2453 (November 30) stopped the daily aggregate read in both entry points.",
       "account_applicability": "not_fully_verified",
       "findings": {
         "dpa": {
           "result": "risk",
-          "assessment": "The full February 2023 DPA was read; provider signatures do not prove customer assent, and SCC/UK completion is unresolved. [2026-11-30] The public MSA still displays December 16, 2024, but the November 30 independent retrieval disagreed with the CI fingerprint; no exact revision or negotiated protection is assigned. The public DPA remains distinct from accepted terms.",
+          "assessment": "The full February 2023 DPA was read; provider signatures do not prove customer assent, and SCC/UK completion is unresolved. [2026-11-30] The public MSA still displays December 16, 2024, but the November 30 independent retrieval disagreed with the CI fingerprint; no exact revision or negotiated protection is assigned. The public DPA remains distinct from accepted terms. [2026-12-23] The November 30 fingerprint difference is resolved: only a reseller agreement link changed (#2501). The displayed MSA date remains December 16, 2024.",
           "action": "Retain the Welcome-plan observation and do not claim signed coverage."
         },
         "data_use": {
@@ -473,30 +496,33 @@
         "Keep the current filtered event scope; prohibit new direct identifiers through this review.",
         "Re-review before Welcome term end or any paid renewal.",
         "[2026-11-04] Website OneLink stays link-click attribution only; no user identifiers in link parameters.",
-        "[2026-11-30] No additional data fields, AI features, restoration of retired analytics, or provider-side action through this review."
+        "[2026-11-30] No additional data fields, AI features, restoration of retired analytics, or provider-side action through this review.",
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
       ],
       "unresolved": [
         "SDK-wide traffic/stop, consent, identifiers and deletion, customer DPA execution, renewal terms and migration are unresolved.",
-        "[2026-11-30] Reconcile CI and independent MSA extraction under matching conditions; establish signed-build provenance, legacy receipt/retention, account order form and applicable DPA before drawing contractual conclusions."
+        "[2026-11-30] Reconcile CI and independent MSA extraction under matching conditions; establish signed-build provenance, legacy receipt/retention, account order form and applicable DPA before drawing contractual conclusions.",
+        "[2026-12-23] The MSA extraction difference is closed. Provider status history could not be read; legacy receipt, retention, deletion and terms after the Welcome plan remain unverified."
       ],
       "evidence": [
         "docs/appsflyer-runtime-review-2026-09-07.md",
         "docs/vendor-plan-dates.md",
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
       "vendor_id": "github",
       "decision": "continue_existing_scope_with_conditions",
       "risk": "yellow",
-      "processing_scope": "Public/private source, commit/PR identities, CI and operator Copilot usage; GitHub Free and Copilot Free observed. [2026-11-04] Since 2026-10-04: Environments acquisition-appsflyer (2026-10-15), autopilot-approval (2026-10-20) and preview-cache-ci (2026-10-22) were created; the repository token was replaced on 2026-10-26 with single-repository scope (expires 2027-04-27; old token deleted); the Actions budget was changed on purpose by the owner (value not re-read); qa-ios was disabled on 2026-10-16 and the two Devlog workflows on 2026-11-02. [2026-11-30] Credential ledger #2433 records an owner-confirmed new operations-token expiry on 2026-12-28; an automated PR after replacement (#2434) is an observation, not a permission audit.",
+      "processing_scope": "Public/private source, commit/PR identities, CI and operator Copilot usage; GitHub Free and Copilot Free observed. [2026-11-04] Since 2026-10-04: Environments acquisition-appsflyer (2026-10-15), autopilot-approval (2026-10-20) and preview-cache-ci (2026-10-22) were created; the repository token was replaced on 2026-10-26 with single-repository scope (expires 2027-04-27; old token deleted); the Actions budget was changed on purpose by the owner (value not re-read); qa-ios was disabled on 2026-10-16 and the two Devlog workflows on 2026-11-02. [2026-11-30] Credential ledger #2433 records an owner-confirmed new operations-token expiry on 2026-12-28; an automated PR after replacement (#2434) is an observation, not a permission audit. [2026-12-23] The operations credential was recreated on December 19 and expires 2027-06-19 (#2618); a write-only store-metrics credential was added (#2614, #2619).",
       "account_applicability": "not_fully_verified",
       "findings": {
         "dpa": {
           "result": "risk",
-          "assessment": "The business DPA and subprocessor terms were read, but Free personal-account applicability is not established.",
+          "assessment": "The business DPA and subprocessor terms were read, but Free personal-account applicability is not established. [2026-12-23] Terms text is unchanged; only menu text moved the fingerprint (#2601).",
           "action": "Do not present Enterprise DPA or SLA as the account contract."
         },
         "data_use": {
@@ -517,7 +543,8 @@
       },
       "conditions": [
         "Keep Copilot training disabled and current source/CI use.",
-        "Treat local bundles as point-in-time source recovery only."
+        "Treat local bundles as point-in-time source recovery only.",
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
       ],
       "unresolved": [
         "Account DPA/SLA applicability, full asset export, notification subscription and complete CI migration remain unresolved.",
@@ -528,19 +555,20 @@
         "docs/github-recovery-review-2026-09-07.md",
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
       "vendor_id": "prtimes",
       "decision": "continue_existing_scope_with_conditions",
       "risk": "yellow",
-      "processing_scope": "Company release drafts, public images/copy, distribution selection and operator contact/account data; no app memo payload is supplied. [2026-11-04] No release since 2026-09-24 (owner answer on 2026-11-04, recorded in data/pr-release-ledger.json). [2026-11-30] Site ledger #2428 records no SimpleMemo distribution/reservation as reported up to November 26; it does not resolve later private bookings or other products.",
+      "processing_scope": "Company release drafts, public images/copy, distribution selection and operator contact/account data; no app memo payload is supplied. [2026-11-04] No release since 2026-09-24 (owner answer on 2026-11-04, recorded in data/pr-release-ledger.json). [2026-11-30] Site ledger #2428 records no SimpleMemo distribution/reservation as reported up to November 26; it does not resolve later private bookings or other products. [2026-12-23] The service moved to prtimes.com on December 17; the provider says old URLs redirect and accounts and reservations continue. The owner reported on December 23 no new release or reservation since the December 13 confirmation; the admin screen was not inspected.",
       "account_applicability": "not_fully_verified",
       "findings": {
         "dpa": {
           "result": "not_identified",
-          "assessment": "Public terms reference personal-information handling; a standalone processor DPA was not established. [2026-11-04] Terms revised 2026-11-01: the liability cap (JPY 100,000 or three months of fees) no longer applies to wilful misconduct or gross negligence; the enterprise terms add entrusted personal data (section 8: no out-of-purpose use, domestic storage in principle, breach reporting, responsibility for subcontractors, deletion at end) and confidentiality (section 9); governing law and venue are unchanged. Clause cells remain ai_draft, with liability and personal data kept at risk by the owner.",
+          "assessment": "Public terms reference personal-information handling; a standalone processor DPA was not established. [2026-11-04] Terms revised 2026-11-01: the liability cap (JPY 100,000 or three months of fees) no longer applies to wilful misconduct or gross negligence; the enterprise terms add entrusted personal data (section 8: no out-of-purpose use, domestic storage in principle, breach reporting, responsibility for subcontractors, deletion at end) and confidentiality (section 9); governing law and venue are unchanged. Clause cells remain ai_draft, with liability and personal data kept at risk by the owner. [2026-12-23] The monitored terms fingerprint matched on December 22, still read from the old domain.",
           "action": "Use the account for prepared public releases and minimum administrative contact data."
         },
         "data_use": {
@@ -562,7 +590,8 @@
       "conditions": [
         "Retain the existing one-release budget gate and zero paid options.",
         "Apply score, content, receipt and schedule gates at dispatch. The 2026-09-24 release has no recorded pre-distribution score; confirm the score record before the next dispatch. [2026-11-04] The owner chose to close the 2026-09-24 release as evaluated/measurement_failed through a separate reviewed PR (deadline bridged to 2026-11-11); until then it stays unrecorded.",
-        "[2026-11-30] Keep public-only content, existing approval and actual reservation/distribution receipts distinct; no dispatch is authorized here."
+        "[2026-11-30] Keep public-only content, existing approval and actual reservation/distribution receipts distinct; no dispatch is authorized here.",
+        "[2026-12-23] Move the monitored terms address to the new domain through a separate reviewed change if the redirect stops."
       ],
       "unresolved": [
         "Individual applicable agreement, retention/deletion of account data and numerical service remedies are unverified."
@@ -572,25 +601,26 @@
         "docs/vendor-operating-review-2026-09-08.md",
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
       "vendor_id": "registrar",
       "decision": "continue_existing_scope_with_conditions",
-      "risk": "yellow",
-      "processing_scope": "Domain registration/renewal, registrant contact and payment administration, supporting site, mail and API names. [2026-11-04] Terms were fetched on 2026-11-04 (HTTP 403 on 2026-10-04) and match the 2026-09-24 fingerprint.",
+      "risk": "red",
+      "processing_scope": "Domain registration/renewal, registrant contact and payment administration, supporting site, mail and API names. [2026-11-04] Terms were fetched on 2026-11-04 (HTTP 403 on 2026-10-04) and match the 2026-09-24 fingerprint. [2026-12-23] Registration use is unchanged. The operator disclosed a security incident in a sibling hosting service.",
       "account_applicability": "not_fully_verified",
       "findings": {
         "dpa": {
           "result": "not_identified",
-          "assessment": "Existing human review found no standalone DPA; terms and privacy documents govern the observed registrar relationship. [2026-11-30] The monitored public terms fingerprint matched in the November 30 read; account acceptance, renewal, vendor geography and transfer conditions remain separate.",
+          "assessment": "Existing human review found no standalone DPA; terms and privacy documents govern the observed registrar relationship. [2026-11-30] The monitored public terms fingerprint matched in the November 30 read; account acceptance, renewal, vendor geography and transfer conditions remain separate. [2026-12-23] The terms fingerprint now covers the body only (#2502) and matched on December 22.",
           "action": "Keep the owner-accepted review and distinguish optional AI features from registration."
         },
         "data_use": {
           "result": "risk",
-          "assessment": "Registrant and payment information is processed. The complete processor list, geography and fixed deletion deadline were not established.",
-          "action": "Maintain minimum required correct registration data; do not enable optional AI processing by this review."
+          "assessment": "Registrant and payment information is processed. The complete processor list, geography and fixed deletion deadline were not established. [2026-12-23] On November 27 the operator (GMO Pepabo) disclosed unauthorized access and a leak of 516,564 customer records for its Lolipop! hosting and related services. Its Q&A says no impact on Muumuu Domain customer information has been confirmed, but people who ordered Lolipop! through Muumuu Domain are in scope.",
+          "action": "Maintain minimum required correct registration data; do not enable optional AI processing by this review. [2026-12-23] The owner checks for an individual notice and the account state on the provider screen; no account change is made by this review."
         },
         "sla": {
           "result": "not_identified",
@@ -606,23 +636,26 @@
       "conditions": [
         "Continue registration and existing renewal controls.",
         "A transfer requires a separate continuity plan before execution.",
-        "[2026-11-30] Maintain DNS/MX/TLS continuity and confirm renewal from actual provider records, not the terms fingerprint."
+        "[2026-11-30] Maintain DNS/MX/TLS continuity and confirm renewal from actual provider records, not the terms fingerprint.",
+        "[2026-12-23] Risk is raised to red until the owner has checked for a notice; continue registration and renewal controls."
       ],
       "unresolved": [
-        "Full processing geography/list, deletion and notice terms, and transfer execution remain unverified."
+        "Full processing geography/list, deletion and notice terms, and transfer execution remain unverified.",
+        "[2026-12-23] Whether this account is in the scope of the operator incident, whether a notice was received, and the current account settings are unverified."
       ],
       "evidence": [
         "docs/vendor-review-source-addendum-2026-09-08.md",
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
       "vendor_id": "notion",
       "decision": "continue_existing_scope_with_conditions",
       "risk": "red",
-      "processing_scope": "User-authorized memo-to-page integration sends title/body/time/capture ID to a selected Notion workspace. [2026-11-04] No trigger found for data sent (security fixes only; completion proofs counted per build since 2026-10-30, D1 0059); terms change status remains unverified (JavaScript-only pages).",
+      "processing_scope": "User-authorized memo-to-page integration sends title/body/time/capture ID to a selected Notion workspace. [2026-11-04] No trigger found for data sent (security fixes only; completion proofs counted per build since 2026-10-30, D1 0059); terms change status remains unverified (JavaScript-only pages). [2026-12-23] The integration pins API version 2026-03-11, so the seven breaking changes in version 2026-12-01 do not apply now.",
       "account_applicability": "not_fully_verified",
       "findings": {
         "dpa": {
@@ -642,7 +675,7 @@
         },
         "exit": {
           "result": "risk",
-          "assessment": "Contractual export/retrieval and provider daily backups do not prove SimpleMemo user-page migration or deletion across backups.",
+          "assessment": "Contractual export/retrieval and provider daily backups do not prove SimpleMemo user-page migration or deletion across backups. [2026-12-23] The legacy MCP SSE endpoint ends 2027-02-23; no end date for the pinned API version was confirmed.",
           "action": "Before exit verify export readability, disconnect/revoke authorization and validate user-directed data deletion without deleting unrelated pages."
         }
       },
@@ -650,24 +683,27 @@
         "Continue the existing user-directed memo export purpose.",
         "No expansion into regulated/sensitive-data workflows or optional AI processing.",
         "Account verification remains open before expanded use.",
-        "[2026-11-30] Retain the user-selected workspace boundary; disconnect is not deletion of unrelated Notion data."
+        "[2026-11-30] Retain the user-selected workspace boundary; disconnect is not deletion of unrelated Notion data.",
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
       ],
       "unresolved": [
-        "Publisher/workspace terms, sensitive-data handling controls, optional AI/region/retention settings, SCC and complete exit verification remain unresolved."
+        "Publisher/workspace terms, sensitive-data handling controls, optional AI/region/retention settings, SCC and complete exit verification remain unresolved.",
+        "[2026-12-23] Terms, DPA and workspace settings were not re-verified."
       ],
       "evidence": [
         "docs/vendor-review-source-addendum-2026-09-08.md",
         "docs/notion-dependency-review-2026-09-07.md",
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
       "vendor_id": "freee",
       "decision": "continue_existing_scope_with_conditions",
       "risk": "yellow",
-      "processing_scope": "Company accounting and existing internal read-only Worker integration; OAuth refresh changes credentials, not ledger entries. [2026-11-04] No trigger found; the readiness observation moved to the 01:00 job and is kept in KV (API #422, 2026-10-14). [2026-11-30] The November 27 public freee Sign account/business linking documentation concerns freee Sign, not an expansion or verification of the existing read-only freee Accounting integration.",
+      "processing_scope": "Company accounting and existing internal read-only Worker integration; OAuth refresh changes credentials, not ledger entries. [2026-11-04] No trigger found; the readiness observation moved to the 01:00 job and is kept in KV (API #422, 2026-10-14). [2026-11-30] The November 27 public freee Sign account/business linking documentation concerns freee Sign, not an expansion or verification of the existing read-only freee Accounting integration. [2026-12-23] Accounting API error responses change on 2027-03-16 (announced December 3). The read-only integration is unchanged.",
       "account_applicability": "not_fully_verified",
       "findings": {
         "dpa": {
@@ -694,10 +730,12 @@
       "conditions": [
         "Continue existing company read-only accounting access.",
         "No new API service/publicity, chain connection or financial write is approved by this review.",
-        "[2026-11-30] Retain the read-only accounting scope and preserve existing records; do not link Sign or modify any account under this decision."
+        "[2026-11-30] Retain the read-only accounting scope and preserve existing records; do not link Sign or modify any account under this decision.",
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
       ],
       "unresolved": [
-        "Account contract/plan/type, API publicity/chain applicability, retention duties and complete financial export/reconciliation remain unresolved."
+        "Account contract/plan/type, API publicity/chain applicability, retention duties and complete financial export/reconciliation remain unresolved.",
+        "[2026-12-23] The effect of the 2027-03-16 error-response change on our error handling has not been checked."
       ],
       "evidence": [
         "docs/vendor-review-source-addendum-2026-09-08.md",
@@ -705,7 +743,8 @@
         "docs/freee-integration-plan.md",
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
@@ -717,7 +756,7 @@
       "findings": {
         "dpa": {
           "result": "risk",
-          "assessment": "Business DPA and individual terms were both read; neither a browser billing page nor use of Codex proves business DPA entitlement. [2026-11-30] The public November 13 Service Terms retain the October 16 Codex §4 code-licence notice, while adjoining Business Agents and Apps provisions differ. Neither release establishes plan, training or retention settings for the account.",
+          "assessment": "Business DPA and individual terms were both read; neither a browser billing page nor use of Codex proves business DPA entitlement. [2026-11-30] The public November 13 Service Terms retain the October 16 Codex §4 code-licence notice, while adjoining Business Agents and Apps provisions differ. Neither release establishes plan, training or retention settings for the account. [2026-12-23] Service Terms were updated December 14; the Codex section is still section 4. The difference from the November 13 version was not compared.",
           "action": "Keep account applicability explicitly unknown; do not assert Enterprise protections or zero retention."
         },
         "data_use": {
@@ -739,11 +778,13 @@
       "conditions": [
         "Continue the existing authorized operator work with data minimization.",
         "Do not purchase upgrades or assert account protections from the discovery record.",
-        "[2026-11-30] Maintain scoped input, rights checks, and human oversight of consequential operations; no new connected app, purchase, Business Agent or data use."
+        "[2026-11-30] Maintain scoped input, rights checks, and human oversight of consequential operations; no new connected app, purchase, Business Agent or data use.",
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
       ],
       "unresolved": [
         "Actual contract account/plan, training and retention controls, SCC/UK references, complete provider export/deletion and independent operational replacement remain unresolved.",
-        "[2026-11-04] Why the Codex weekly observation has not run since 2026-09-30 is unknown."
+        "[2026-11-04] Why the Codex weekly observation has not run since 2026-09-30 is unknown.",
+        "[2026-12-23] The December 14 terms difference and account data settings are unverified."
       ],
       "evidence": [
         "docs/vendor-review-source-addendum-2026-09-08.md",
@@ -751,7 +792,8 @@
         "docs/execution-records-and-rd-20260908.md",
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
@@ -768,7 +810,7 @@
         },
         "data_use": {
           "result": "risk",
-          "assessment": "The local MCP does not return stored secret values to the client; local mounts and downstream processes have separate access and logging boundaries. Service/Diagnostic Data uses, actual region and complete downstream retention are unresolved. [2026-11-30] The November 25 vendor incident notice reports account metadata exposure for a customer subset and says vaults/keys were not affected. Account inclusion and Developer Environments applicability were not independently established.",
+          "assessment": "The local MCP does not return stored secret values to the client; local mounts and downstream processes have separate access and logging boundaries. Service/Diagnostic Data uses, actual region and complete downstream retention are unresolved. [2026-11-30] The November 25 vendor incident notice reports account metadata exposure for a customer subset and says vaults/keys were not affected. Account inclusion and Developer Environments applicability were not independently established. [2026-12-23] The December 17 root-cause report says account records of a subset of users in the US environment (1Password.com) were copied on November 19; Canadian and European environments were not affected, no evidence of vault access was found, and apps and extensions were not changed. It says all affected customers were notified. Developer Environments are not specifically addressed.",
           "action": "Keep the current metadata-only scope; verify the selected Environment authorization, consumer, mount and logging controls before use. No prompt/log secrets or arbitrary Vault/CLI fallback."
         },
         "sla": {
@@ -786,29 +828,32 @@
         "Continue only the existing authenticated connection and necessary metadata discovery; no additional purchase or contractual acceptance.",
         "Before selecting a new Environment confirm its explicit permission, beta/product and agreement scope, data/production suitability, consumer and exit path; this record grants no new secret or mount authority.",
         "Keep the existing September8 and October2 judgments. Renewed 2026-11-04 until 2026-12-04 UTC (previously 2026-10-04 until 2026-11-04); reassess on account/plan, processing, terms/subprocessor, incident or termination changes.",
-        "[2026-11-30] Do not expand existing metadata-only work or enable beta writes; verify official incident follow-up and account notices separately."
+        "[2026-11-30] Do not expand existing metadata-only work or enable beta writes; verify official incident follow-up and account notices separately.",
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
       ],
       "unresolved": [
         "Actual company contract, accepted DPA, plan, Developer Tools scope, beta designation, SLA, storage geography, diagnostic data, Environment migration/restoration and complete deletion remain unverified.",
-        "[2026-11-30] Vendor RCA, applicable notice to this account, and current local Developer Environments inventory were not verified."
+        "[2026-11-30] Vendor RCA, applicable notice to this account, and current local Developer Environments inventory were not verified.",
+        "[2026-12-23] The vendor RCA has now been read. Which environment this account uses, whether a notice was received and the local Environments inventory remain unverified."
       ],
       "evidence": [
         "docs/1password-developer-environments-operating-review-2026-10-02.md",
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
       "vendor_id": "postiz",
       "decision": "continue_existing_scope_with_conditions",
       "risk": "red",
-      "processing_scope": "Declared hosted Postiz consumer; existing suspended SNS authority and disabled scheduled path remain in force. Current account, connections and contract are unverified. [2026-11-04] Use ended: by owner decision (2026-10-20) #2139 (2026-10-23) retired the admin SNS feature (/admin returns 410) and disabled the three posting jobs; actual posting had stopped on 2026-08-12. Two Postiz credentials remain as repository secrets, issuer-side revocation is not recorded, and the account is not closed. [2026-11-30] GitHub copies of the retired credentials were removed as recorded by #2301 (2026-11-11). This corrects the November 4 inventory statement; it does not show issuer-side revocation or account closure.",
+      "processing_scope": "Declared hosted Postiz consumer; existing suspended SNS authority and disabled scheduled path remain in force. Current account, connections and contract are unverified. [2026-11-04] Use ended: by owner decision (2026-10-20) #2139 (2026-10-23) retired the admin SNS feature (/admin returns 410) and disabled the three posting jobs; actual posting had stopped on 2026-08-12. Two Postiz credentials remain as repository secrets, issuer-side revocation is not recorded, and the account is not closed. [2026-11-30] GitHub copies of the retired credentials were removed as recorded by #2301 (2026-11-11). This corrects the November 4 inventory statement; it does not show issuer-side revocation or account closure. [2026-12-23] Use remains stopped.",
       "account_applicability": "not_fully_verified",
       "findings": {
         "dpa": {
           "result": "risk",
-          "assessment": "Public May3,2026 policy offers a separately requested signed DPA for processor scope; our execution and applicability are unknown.",
+          "assessment": "Public May3,2026 policy offers a separately requested signed DPA for processor scope; our execution and applicability are unknown. [2026-12-23] The privacy policy was updated December 20; the difference from the October 19 version was not compared.",
           "action": "Verify actual hosted agreement, DPA and account scope before any expansion; do not record acceptance."
         },
         "data_use": {
@@ -832,7 +877,8 @@
         "Check the specific account, product, accepted conditions, consumer and exit before scope changes; unavailable or unverified is not success or verified empty data.",
         "Preserve all previous judgments and evidence. Renewed 2026-11-04 until 2026-12-04 UTC (previously 2026-10-04 until 2026-11-04); reassess on actual account, processing, terms, incident or exit changes.",
         "[2026-11-04] Use has ended; no posting path may be re-enabled. Credential revocation, secret removal and account closure are owner actions.",
-        "[2026-11-30] Keep the retired integration stopped and do not restore credentials."
+        "[2026-11-30] Keep the retired integration stopped and do not restore credentials.",
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
       ],
       "unresolved": [
         "Actual account, contract, accepted DPA, SLA and complete migration, restoration and deletion are unverified.",
@@ -843,14 +889,15 @@
         "docs/additional-channel-vendor-operating-review-2026-10-02.md",
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
       "vendor_id": "microsoft",
       "decision": "continue_existing_scope_with_conditions",
       "risk": "red",
-      "processing_scope": "Original Bing Webmaster site-statistics reader only; read permission, first verification and BING_API_ENABLED conditions stay unchanged. Current configured connection is unverified. [2026-11-04] Since 2026-10-14 23:44Z the Bing reader fails daily with auth_required (21 consecutive days to 2026-11-04; SEO Daily red); cause unknown and no code change since 2026-09-14. [2026-11-30] A late-November run still records Bing auth_required. No restoration or new permission was inferred.",
+      "processing_scope": "Original Bing Webmaster site-statistics reader only; read permission, first verification and BING_API_ENABLED conditions stay unchanged. Current configured connection is unverified. [2026-11-04] Since 2026-10-14 23:44Z the Bing reader fails daily with auth_required (21 consecutive days to 2026-11-04; SEO Daily red); cause unknown and no code change since 2026-09-14. [2026-11-30] A late-November run still records Bing auth_required. No restoration or new permission was inferred. [2026-12-23] The Bing reader collects again: auth_required was still present on November 30 and data was collected in the December 3 run; December 19 was partial and December 22 collected.",
       "account_applicability": "not_fully_verified",
       "findings": {
         "dpa": {
@@ -865,7 +912,7 @@
         },
         "sla": {
           "result": "not_identified",
-          "assessment": "MSA anticipates interruption; URL Submission API 99.9 percent is not the read-statistics API entitlement. [2026-11-04] Daily auth_required since 2026-10-14; re-consent is a human action.",
+          "assessment": "MSA anticipates interruption; URL Submission API 99.9 percent is not the read-statistics API entitlement. [2026-11-04] Daily auth_required since 2026-10-14; re-consent is a human action. [2026-12-23] The outage that began 2026-10-14 is over; its cause and the way it was restored are unknown.",
           "action": "Leave unverified connection unavailable and preserve other original readers. [2026-11-04] Re-consent only with the original read permission; no manage permission or URL submission."
         },
         "exit": {
@@ -877,24 +924,27 @@
       "conditions": [
         "Continue only the original permitted consumer scope and retain every suspension, activation gate, interval, verification and STOP. No new consent, purchase, contract, key, secret or personal-data scope is authorized.",
         "Check the specific account, product, accepted conditions, consumer and exit before scope changes; unavailable or unverified is not success or verified empty data.",
-        "Preserve all previous judgments and evidence. Renewed 2026-11-04 until 2026-12-04 UTC (previously 2026-10-04 until 2026-11-04); reassess on actual account, processing, terms, incident or exit changes."
+        "Preserve all previous judgments and evidence. Renewed 2026-11-04 until 2026-12-04 UTC (previously 2026-10-04 until 2026-11-04); reassess on actual account, processing, terms, incident or exit changes.",
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
       ],
       "unresolved": [
         "Actual account, contract, accepted DPA, SLA and complete migration, restoration and deletion are unverified.",
-        "[2026-11-04] Cause of the daily auth_required since 2026-10-14 (provider-side expiry or revoked consent) is unknown."
+        "[2026-11-04] Cause of the daily auth_required since 2026-10-14 (provider-side expiry or revoked consent) is unknown.",
+        "[2026-12-23] How access was restored and the scope of the current consent are unverified. No permission was added by this review."
       ],
       "evidence": [
         "docs/additional-channel-vendor-operating-review-2026-10-02.md",
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
       "vendor_id": "devto",
       "decision": "continue_existing_scope_with_conditions",
       "risk": "red",
-      "processing_scope": "Existing owned public-article consumer only; original postgate, interval, validation, STOP and publishing-key separation remain unchanged. Current key and agreement are unverified. [2026-11-04] Temporarily suspended since 2026-10-31 (#2212, owner-approved): the posting workflows fail closed without a private handoff and were disabled on 2026-11-02; resuming needs the private handoff, a re-audit and separate owner approval (no date). last post 2026-10-26; the posting key is not among the current repository secrets. [2026-11-30] The public terms were read and the existing fail-closed source guard was present on main. Account settings and independent manual publishing were not examined.",
+      "processing_scope": "Existing owned public-article consumer only; original postgate, interval, validation, STOP and publishing-key separation remain unchanged. Current key and agreement are unverified. [2026-11-04] Temporarily suspended since 2026-10-31 (#2212, owner-approved): the posting workflows fail closed without a private handoff and were disabled on 2026-11-02; resuming needs the private handoff, a re-audit and separate owner approval (no date). last post 2026-10-26; the posting key is not among the current repository secrets. [2026-11-30] The public terms were read and the existing fail-closed source guard was present on main. Account settings and independent manual publishing were not examined. [2026-12-23] Posting remains suspended. The public terms display November 21, 2024.",
       "account_applicability": "not_fully_verified",
       "findings": {
         "dpa": {
@@ -923,7 +973,8 @@
         "Check the specific account, product, accepted conditions, consumer and exit before scope changes; unavailable or unverified is not success or verified empty data.",
         "Preserve all previous judgments and evidence. Renewed 2026-11-04 until 2026-12-04 UTC (previously 2026-10-04 until 2026-11-04); reassess on actual account, processing, terms, incident or exit changes.",
         "[2026-11-04] Keep the 2026-10-31 suspension; resuming requires the conditions of #2212 and a separate owner approval.",
-        "[2026-11-30] Keep syndication suspended pending private handoff, re-audit and separate approval; preserve original articles and rights checks."
+        "[2026-11-30] Keep syndication suspended pending private handoff, re-audit and separate approval; preserve original articles and rights checks.",
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
       ],
       "unresolved": [
         "Actual account, contract, accepted DPA, SLA and complete migration, restoration and deletion are unverified."
@@ -932,14 +983,15 @@
         "docs/additional-channel-vendor-operating-review-2026-10-02.md",
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
       "vendor_id": "hatena",
       "decision": "continue_existing_scope_with_conditions",
       "risk": "red",
-      "processing_scope": "Existing owned public-blog AtomPub consumer; since 2026-10-03 the same account key also posts to a second owned blog (simplememofast.hatenadiary.jp), moved from a local browser task by owner choice. Original gate, interval, validation, STOP and publishing-key separation remain unchanged. Local scheduled-off is not an Actions-off proof. [2026-11-04] Temporarily suspended since 2026-10-31 (#2212, owner-approved): the posting workflows fail closed without a private handoff and were disabled on 2026-11-02; resuming needs the private handoff, a re-audit and separate owner approval (no date). last posts 2026-10-27 (hatenablog) and 2026-10-26 (hatenadiary); the posting key is not among the current repository secrets. [2026-11-30] Public terms and the main syndication guard were rechecked. Other read-only trend observations do not restart AtomPub publishing.",
+      "processing_scope": "Existing owned public-blog AtomPub consumer; since 2026-10-03 the same account key also posts to a second owned blog (simplememofast.hatenadiary.jp), moved from a local browser task by owner choice. Original gate, interval, validation, STOP and publishing-key separation remain unchanged. Local scheduled-off is not an Actions-off proof. [2026-11-04] Temporarily suspended since 2026-10-31 (#2212, owner-approved): the posting workflows fail closed without a private handoff and were disabled on 2026-11-02; resuming needs the private handoff, a re-audit and separate owner approval (no date). last posts 2026-10-27 (hatenablog) and 2026-10-26 (hatenadiary); the posting key is not among the current repository secrets. [2026-11-30] Public terms and the main syndication guard were rechecked. Other read-only trend observations do not restart AtomPub publishing. [2026-12-23] Posting remains suspended. The latest entry in the public terms history is July 1, 2023.",
       "account_applicability": "not_fully_verified",
       "findings": {
         "dpa": {
@@ -968,7 +1020,8 @@
         "Check the specific account, product, accepted conditions, consumer and exit before scope changes; unavailable or unverified is not success or verified empty data.",
         "Preserve all previous judgments and evidence. Renewed 2026-11-04 until 2026-12-04 UTC (previously 2026-10-04 until 2026-11-04); reassess on actual account, processing, terms, incident or exit changes.",
         "[2026-11-04] Keep the 2026-10-31 suspension; resuming requires the conditions of #2212 and a separate owner approval.",
-        "[2026-11-30] Keep the original two consumer boundaries and verify any independent manual activity separately before resumption."
+        "[2026-11-30] Keep the original two consumer boundaries and verify any independent manual activity separately before resumption.",
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
       ],
       "unresolved": [
         "Actual account, contract, accepted DPA, SLA and complete migration, restoration and deletion are unverified."
@@ -977,14 +1030,15 @@
         "docs/additional-channel-vendor-operating-review-2026-10-02.md",
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
       "vendor_id": "livedoor",
       "decision": "continue_existing_scope_with_conditions",
       "risk": "red",
-      "processing_scope": "Owned public blog (captio.livedoor.blog) AtomPub consumer since 2026-10-03, moved from a local browser task by owner choice; AI-written public development notes with disclosure; HTTPS Basic authentication with the AtomPub password held only as a repository secret. [2026-11-04] Correction: no article was ever posted through this AtomPub path (the public feed's latest article is 2026-09-22 from the earlier local workflow; the key was not found among repository secrets). Suspended with Devlog since 2026-10-31 (#2212). [2026-11-30] The investor notice records the November 13 share transfer agreement with SBINM; the proposed December 15 execution depends on the December 11 shareholder approval and other conditions. Completion and post-transfer blog terms are not established.",
+      "processing_scope": "Owned public blog (captio.livedoor.blog) AtomPub consumer since 2026-10-03, moved from a local browser task by owner choice; AI-written public development notes with disclosure; HTTPS Basic authentication with the AtomPub password held only as a repository secret. [2026-11-04] Correction: no article was ever posted through this AtomPub path (the public feed's latest article is 2026-09-22 from the earlier local workflow; the key was not found among repository secrets). Suspended with Devlog since 2026-10-31 (#2212). [2026-11-30] The investor notice records the November 13 share transfer agreement with SBINM; the proposed December 15 execution depends on the December 11 shareholder approval and other conditions. Completion and post-transfer blog terms are not established. [2026-12-23] The operator announced that it became a wholly owned subsidiary of SBI Holdings on December 15, 2026. The announcement does not mention terms or privacy changes. Posting remains suspended.",
       "account_applicability": "not_fully_verified",
       "findings": {
         "dpa": {
@@ -1004,7 +1058,7 @@
         },
         "exit": {
           "result": "risk",
-          "assessment": "MT export covers posts and comments but not images; blog deletion is irreversible and the subdomain cannot be retaken. A share transfer of the operator to the SBI group is planned for late December 2026 (disclosed 2026-09-17). [2026-11-04] No update on the operator share transfer was found for 2026-10-04..11-04 (TDnet listings scanned: no MINKABU disclosure, no related SBI disclosure); signing is still planned for mid-November and execution for late December.",
+          "assessment": "MT export covers posts and comments but not images; blog deletion is irreversible and the subdomain cannot be retaken. A share transfer of the operator to the SBI group is planned for late December 2026 (disclosed 2026-09-17). [2026-11-04] No update on the operator share transfer was found for 2026-10-04..11-04 (TDnet listings scanned: no MINKABU disclosure, no related SBI disclosure); signing is still planned for mid-November and execution for late December. [2026-12-23] The share transfer is complete; the policy shared with the former parent may change later.",
           "action": "Retain originals, article IDs and images; reassess terms and privacy when the operator change completes; treat consumer stop, key revocation and deletion as separate steps."
         }
       },
@@ -1013,15 +1067,18 @@
         "Check the specific account, product, accepted conditions, consumer and exit before scope changes; unavailable or unverified is not success or verified empty data.",
         "Preserve every original gate. Renewed 2026-11-04 until 2026-12-04 UTC (first reviewed 2026-10-04); reassess when the operator transfer completes or on account, processing, terms, incident or exit changes.",
         "[2026-11-04] Keep the 2026-10-31 suspension; read the signing disclosure when published. [2026-11-30] The signing disclosure was checked; verify completion and applicable terms before any reactivation.",
-        "[2026-11-30] Keep the AtomPub suspension and reassess data handling, terms and exit after verified transfer completion; signing is not completion."
+        "[2026-11-30] Keep the AtomPub suspension and reassess data handling, terms and exit after verified transfer completion; signing is not completion.",
+        "[2026-12-23] Before any reactivation, read the terms, privacy policy and exit conditions in force after the December 15 transfer."
       ],
       "unresolved": [
-        "Actual account, accepted terms, DPA/SLA, post-transfer terms and complete migration, restoration and deletion are unverified."
+        "Actual account, accepted terms, DPA/SLA, post-transfer terms and complete migration, restoration and deletion are unverified.",
+        "[2026-12-23] Terms and privacy conditions after the transfer have not been re-read in full."
       ],
       "evidence": [
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
@@ -1033,7 +1090,7 @@
       "findings": {
         "dpa": {
           "result": "risk",
-          "assessment": "GA terms (Japan, updated 2023-05-15; Google LLC) incorporate the Google Ads Data Processing Terms (v8.0) to the extent in scope; Google says pre-existing accounts outside the EEA, UK and Switzerland must accept them in Admin. Our acceptance is unverified. [2026-11-30] Google’s public Analytics help describes a distinct account-level data-terms mechanism; actual acceptance was not verified.",
+          "assessment": "GA terms (Japan, updated 2023-05-15; Google LLC) incorporate the Google Ads Data Processing Terms (v8.0) to the extent in scope; Google says pre-existing accounts outside the EEA, UK and Switzerland must accept them in Admin. Our acceptance is unverified. [2026-11-30] Google’s public Analytics help describes a distinct account-level data-terms mechanism; actual acceptance was not verified. [2026-12-23] No change was identified; the public data-processing terms page shows no date.",
           "action": "Check the account Data Processing Amendment status before any expansion; do not claim processor terms apply."
         },
         "data_use": {
@@ -1055,16 +1112,19 @@
       "conditions": [
         "Continue only the existing website measurement scope; no new identifiers, events, advertising or signals features.",
         "Before expanding use, confirm the account data-processing acceptance, sharing settings and retention.",
-        "Until its retention is decided, do not join GA4 export rows with app, email or account records (comparing daily aggregates is outside this limit)."
+        "Until its retention is decided, do not join GA4 export rows with app, email or account records (comparing daily aggregates is outside this limit).",
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
       ],
       "unresolved": [
         "Account owner, accepted Data Processing Amendment, data-sharing settings, GA retention, BigQuery export retention and complete deletion are unverified.",
-        "[2026-11-30] Effective cache-rule override, deployed client behavior across all regions, GA settings and warehouse data retention are unverified."
+        "[2026-11-30] Effective cache-rule override, deployed client behavior across all regions, GA settings and warehouse data retention are unverified.",
+        "[2026-12-23] Account acceptance, sharing and retention settings remain unverified."
       ],
       "evidence": [
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     },
     {
@@ -1081,7 +1141,7 @@
         },
         "data_use": {
           "result": "conditional",
-          "assessment": "Ahrefs states Web Analytics uses no cookies and does not store raw IP addresses (a daily-salted hash of IP and user agent). Retention is not stated.",
+          "assessment": "Ahrefs states Web Analytics uses no cookies and does not store raw IP addresses (a daily-salted hash of IP and user agent). Retention is not stated. [2026-12-23] The public product page states no cookies, a free allowance of one million events per month and unlimited history. The earlier note that retention is not stated is superseded for product history only; deletion terms remain unverified.",
           "action": "Keep counting-only use; no identifiers, secrets or customer data."
         },
         "sla": {
@@ -1098,7 +1158,8 @@
       "conditions": [
         "Continue the existing page-view counting and SEO observation only.",
         "Do not send identifiers, secrets or customer data; re-review before enabling new tracked events or integrations.",
-        "[2026-11-30] Keep the original counting-only scope and separate site analytics from backlink/account reports."
+        "[2026-11-30] Keep the original counting-only scope and separate site analytics from backlink/account reports.",
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
       ],
       "unresolved": [
         "Account owner, plan, DPA scope for Web Analytics, retention and deletion are unverified."
@@ -1106,7 +1167,8 @@
       "evidence": [
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
-        "docs/vendor-operating-review-renewal-2026-11-30.md"
+        "docs/vendor-operating-review-renewal-2026-11-30.md",
+        "docs/vendor-operating-review-renewal-2026-12-23.md"
       ]
     }
   ]
