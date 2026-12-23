@@ -19,7 +19,7 @@ spec = importlib.util.spec_from_file_location('tool', Path(__file__).with_name('
 tool = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
 
-ID, SECRET, CODE, ACCESS, REFRESH = VALUES = ('0123456789abcdef' * 2, 'client-secret-2', 'co+de/3%=', 'access-4', 'refresh-5')
+ID, SECRET, CODE, ACCESS, REFRESH = VALUES = ('client-id_1' + 'a' * 21, 'client-secret-' + '2' * 72, 'co+de/3%=', 'access-4', 'refresh-5')
 NAMES = ['BING_WEBMASTER_CLIENT_ID', 'BING_WEBMASTER_CLIENT_SECRET', 'BING_WEBMASTER_REFRESH_TOKEN']
 TOKEN = {'access_token': ACCESS, 'refresh_token': REFRESH, 'expires_in': 3600, 'scope': 'Read'}
 BACK = '/bing/callback?code=' + urllib.parse.quote(CODE, safe='+')  # 「+」がそのまま届いても変えない
@@ -118,6 +118,8 @@ class ReconsentTests(unittest.TestCase):
         for why, options in {
             '断られた（HTTP 400）。値の写し間違い': {'token': (400, echo)},
             '断られた（HTTP 302）': {'token': (302, echo)},
+            '断られた（HTTP 503）。Bing の側の不調': {'token': (503, echo)},  # 貼った値を疑わせない
+            '断られた（HTTP 429）。Bing の側の不調': {'read': (429, echo)},
             '返事に鍵が入っていない': {'token': (200, {'access_token': ACCESS, 'scope': 'Read'})},
             '読み取りより広い許可': {'token': (200, {**TOKEN, 'scope': 'Manage'})},
             '断られた（HTTP 403）。シンプルメモでないアカウント': {'read': (403, echo)},
@@ -126,7 +128,7 @@ class ReconsentTests(unittest.TestCase):
             '時間切れ': {'back': (), 'seconds': 0.1},
             '同じ値が2回': {'typed': (ID, ID)},
             'クライアント IDが空': {'typed': (' ', SECRET)},
-            'クライアント ID の形': {'typed': (SECRET, ID)},  # 逆に貼ったら、ブラウザを開く前に止める
+            'シークレットを貼っていないか': {'typed': (SECRET, ID)},  # 逆に貼ったら、ブラウザを開く前に止める
             'シークレットが空か、途中に空白': {'typed': (ID, SECRET + ' x')},
         }.items():
             with self.subTest(why):
