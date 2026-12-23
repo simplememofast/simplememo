@@ -31,16 +31,39 @@ Autopilot Health と Cron Health は、互いの起動を見張っている。**
 | `site-checks` | 毎日 10:37 の回 | 公開中のサイトの検査か、運転の記録の検査が落ちている。前者なら更新が公開されない | Main Daily Validation の最新の回。赤いジョブが `routine-health` だけなら、公開は止まっていない |
 | `autopilot-act` | 毎日 09:00 | GitHub の中の知らせが、台帳と日報のメールへ運ばれない | Autopilot Act の最新の回 |
 | `cron-health` | 毎日 07:00 | ほかの定期実行が落ちても、Issue が立たない | Cron Health の最新の回 |
-| `seo-daily` | 毎日 06:00 | 検索の数値の取り込みが止まる | SEO Daily の最新の回 |
+| `seo-daily` | 毎日 06:00 | 検索の数値の取り込みが止まる | SEO Daily の最新の回。赤いジョブが `Bing search read-only` だけなら、下の「Bing の許可を取り直す」 |
 | `index-status` | 毎日 12:17 | 登録状態の検査が止まる。急がない | [index-status.md](index-status.md) の「赤くなったとき」 |
 
 メールが来たら: 表の「最初に見る所」を開き、赤い段を読む（読み方は [no-ai-runbook.md](no-ai-runbook.md) の1）。
 `deadlines` だけは日付があるので先に見る。ほかは、その日のうちに気づけば足りる。
 直したあと「UP」に戻るのは、次の定期実行のとき。「Run workflow」で手で動かした回は合図を送らない。
 
-## 最初の設定（オーナー・1回だけ・無料）
+## Bing の許可を取り直す（約30日ごと・5分・AI なし）
 
-終わるまでは何も送らない。ジョブは「HC_PING_KEY が無いので何も送らない」と書いて成功で終わる。
+Bing の検索の数値を読む許可は、約30日で切れる（実測は1回）。前に取り直した日は、GitHub の Secrets の画面で
+`BING_WEBMASTER_REFRESH_TOKEN` の更新日を見る。切れる前に取り直してもよい。
+
+`simplememofast` で `gh auth login` してある Mac のターミナルに、2行とも貼る（リポジトリの写しは要らない）。
+
+```sh
+gh api -H 'Accept: application/vnd.github.raw' repos/simplememofast/simplememo/contents/scripts/bing-reconsent.py > ~/bing-reconsent.py
+python3 ~/bing-reconsent.py
+```
+
+案内のとおりに、Bing の画面から2つの値を写し、ブラウザで「許可」を押す。あとは道具が、読み取りを1回試してから
+GitHub の Secret 3つを入れ替える。値は画面にもファイルにも出ない。
+
+- 合格は、次の朝の `Bing search read-only` が成功したとき。
+- 止まるのは Bing の数値だけで、サイトもほかの数値も止まらない。ただし直すまで `seo-daily` は「DOWN」のままで、
+  ほかの失敗が重なっても気づけない。すぐに直せないなら、[変数の画面](https://github.com/simplememofast/simplememo/settings/variables/actions)で
+  `BING_API_ENABLED` を `false` にし、取り直したら `true` に戻す。**戻し忘れると、止まったまま知らせも来ない。**
+- 接続の名前と仕組みは [bing-webmaster-collection.md](../bing-webmaster-collection.md) の「Re-consent」。
+
+## 最初の設定（2026-12-23 に済み。作り直すときの手順）
+
+6つとも周期1日・猶予12時間にしてある。2026-12-23 の時点でまだ確かめていないのは、GitHub の定期実行からの最初の合図、
+6 の「Remind me daily」、設定のあいだだけ使った「API key」の「Revoke」。
+鍵が無い間は何も送らない。ジョブは「HC_PING_KEY が無いので何も送らない」と書いて成功で終わる。
 
 1. [healthchecks.io](https://healthchecks.io/) で登録する。要るのはメールアドレスだけ。
    無料の Hobbyist（20件まで。ここで使うのは6件）のままでよい。氏名・会社名は入れない。
@@ -58,6 +81,7 @@ Autopilot Health と Cron Health は、互いの起動を見張っている。**
 ## 知らせが届くかを試す
 
 GitHub 側は触らない。設定のあとに1回と、宛先を変えたときに行う。
+2026-12-23 に合格した（「DOWN」が 20:37、戻したあとの「UP」が 20:39 に届いた）。
 
 1. healthchecks.io で `index-status` を開き、「Change Schedule…」で Period と Grace Time を両方 1 minute にする。
 2. 「Ping Now!」を押す。**押さないとメールは出ない**（画面で周期を変えて「止まった」になったときは知らせない作り）。

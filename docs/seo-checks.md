@@ -91,10 +91,9 @@ curl -s -H 'Accept-Encoding: gzip' -o /tmp/sm.gz \
    検出URL数が `scripts/generate_sitemap.py` の出力件数と大きく乖離していないこと
 3. 乖離時は「インデックス作成 > ページ」で除外理由の内訳を確認
 
-**Bing Webmaster Tools**（未登録 — C8 のサイト所有権確認後に実施）
-1. https://www.bing.com/webmasters → サイト追加・所有権確認（BingSiteAuth.xml の配置は
-   C8 作業。手順は docs/indexnow-setup.md に追記予定）
-2. Sitemaps → `https://simplememofast.com/sitemap.xml` を送信
+**Bing Webmaster Tools**（登録済み。検索の数値は毎日 API でも読む → [bing-webmaster-collection.md](bing-webmaster-collection.md)）
+1. https://www.bing.com/webmasters → simplememofast.com →「サイトマップ」
+2. `https://simplememofast.com/sitemap.xml` の状態が「成功」であること。一覧に無ければ送信する
    （index 配下の sitemap-ja / sitemap-en / sitemap-locales は自動で追跡される）
 3. 「送信済み / インデックス済み」比率を上記の月次チェックに組み込む
    （ChatGPT 検索の索引は Bing 系依存のため重要）

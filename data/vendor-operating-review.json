@@ -9,7 +9,7 @@
   "contract_approved": false,
   "payment_authorized": false,
   "historical_human_reviews_replaced": false,
-  "inventory_sha256": "dad7eb66904e60b3b89fd3260f56dbfa35b30ead92e29d46a87d016e30033c88",
+  "inventory_sha256": "a0dd64a2f6ee97306303b5ed73edbbe82d7e41563abf8c75290462d3643c62b2",
   "recheck_on": [
     "account_or_plan_change",
     "processing_change",
@@ -128,7 +128,7 @@
     },
     {
       "path": "docs/vendor-healthchecks-review-2026-12-23.md",
-      "sha256": "2a7e127b2cb8416859a5d5a0dadeabf1646ae3cb21ad471e37fdf17f95de9102"
+      "sha256": "7b1dc65563319c1d4a6519274be3ad6375669a65851a7e442ffcd244012cc29b"
     }
   ],
   "decisions": [
@@ -908,7 +908,7 @@
       "vendor_id": "microsoft",
       "decision": "continue_existing_scope_with_conditions",
       "risk": "red",
-      "processing_scope": "Original Bing Webmaster site-statistics reader only; read permission, first verification and BING_API_ENABLED conditions stay unchanged. Current configured connection is unverified. [2026-11-04] Since 2026-10-14 23:44Z the Bing reader fails daily with auth_required (21 consecutive days to 2026-11-04; SEO Daily red); cause unknown and no code change since 2026-09-14. [2026-11-30] A late-November run still records Bing auth_required. No restoration or new permission was inferred. [2026-12-23] The Bing reader collects again: auth_required was still present on November 30 and data was collected in the December 3 run; December 19 was partial and December 22 collected.",
+      "processing_scope": "Original Bing Webmaster site-statistics reader only; read permission, first verification and BING_API_ENABLED conditions stay unchanged. Current configured connection is unverified. [2026-11-04] Since 2026-10-14 23:44Z the Bing reader fails daily with auth_required (21 consecutive days to 2026-11-04; SEO Daily red); cause unknown and no code change since 2026-09-14. [2026-11-30] A late-November run still records Bing auth_required. No restoration or new permission was inferred. [2026-12-23] The Bing reader collects again: auth_required was still present on November 30 and data was collected in the December 3 run; December 19 was partial and December 22 collected. The owner's re-consent on 2026-11-30 07:29Z restored access. At 11:38Z on December 23 the connection was replaced, at the owner's request, by a new OAuth client: the consent page listed only viewing data, the returned scope was Read, and one read was verified.",
       "account_applicability": "not_fully_verified",
       "findings": {
         "dpa": {
@@ -923,7 +923,7 @@
         },
         "sla": {
           "result": "not_identified",
-          "assessment": "MSA anticipates interruption; URL Submission API 99.9 percent is not the read-statistics API entitlement. [2026-11-04] Daily auth_required since 2026-10-14; re-consent is a human action. [2026-12-23] The outage that began 2026-10-14 is over; its cause and the way it was restored are unknown.",
+          "assessment": "MSA anticipates interruption; URL Submission API 99.9 percent is not the read-statistics API entitlement. [2026-11-04] Daily auth_required since 2026-10-14; re-consent is a human action. [2026-12-23] The outage that began 2026-10-14 ended with the owner's re-consent on 2026-11-30; why the consent stopped after about 30 days is unknown.",
           "action": "Leave unverified connection unavailable and preserve other original readers. [2026-11-04] Re-consent only with the original read permission; no manage permission or URL submission."
         },
         "exit": {
@@ -936,12 +936,12 @@
         "Continue only the original permitted consumer scope and retain every suspension, activation gate, interval, verification and STOP. No new consent, purchase, contract, key, secret or personal-data scope is authorized.",
         "Check the specific account, product, accepted conditions, consumer and exit before scope changes; unavailable or unverified is not success or verified empty data.",
         "Preserve all previous judgments and evidence. Renewed 2026-11-04 until 2026-12-04 UTC (previously 2026-10-04 until 2026-11-04); reassess on actual account, processing, terms, incident or exit changes.",
-        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event.",
+        "[2026-12-23] The owner's periodic re-consent with Webmaster.read only, and replacing the three existing secrets with its result, stay within the original scope. Manage permission, URL submission and API keys do not."
       ],
       "unresolved": [
         "Actual account, contract, accepted DPA, SLA and complete migration, restoration and deletion are unverified.",
-        "[2026-11-04] Cause of the daily auth_required since 2026-10-14 (provider-side expiry or revoked consent) is unknown.",
-        "[2026-12-23] How access was restored and the scope of the current consent are unverified. No permission was added by this review."
+        "[2026-11-04] Cause of the daily auth_required since 2026-10-14 (provider-side expiry or revoked consent) is unknown."
       ],
       "evidence": [
         "docs/additional-channel-vendor-operating-review-2026-10-02.md",
@@ -1186,7 +1186,7 @@
       "vendor_id": "healthchecks",
       "decision": "continue_existing_scope_with_conditions",
       "risk": "yellow",
-      "processing_scope": "Not in use yet: there is no account, and heartbeat.yml sends nothing until the owner registers and adds the HC_PING_KEY secret. After that, six scheduled workflows each send one signal a day (check name and success or failure, no body) to hc-ping.com, and the service e-mails the registered address when a signal fails or stops arriving. Free Hobbyist plan, 6 of 20 checks.",
+      "processing_scope": "In use since 2026-12-23. Six scheduled workflows each send one signal a day (check name and success or failure, no body) to hc-ping.com, and the service e-mails the registered address when a signal fails or stops arriving. Six checks; the free Hobbyist plan allows 20.",
       "account_applicability": "not_fully_verified",
       "findings": {
         "dpa": {
@@ -1213,11 +1213,13 @@
       "conditions": [
         "Only the owner creates the account and accepts the terms; this record does not replace that consent.",
         "Hobbyist plan only: no payment method, no second account to avoid limits.",
-        "Use the ping key only. Do not create or store the API key that can read or change checks.",
+        "Routine operation uses the ping key only. The condition before registration was not to create the API key that can change checks; on 2026-12-23 the owner approved using it once to configure them; it is stored neither in GitHub nor in this repository and must be revoked after use.",
         "Signals stay limited to a check name and an outcome."
       ],
       "unresolved": [
-        "Actual account, accepted terms version and delivery of the alert e-mail are unverified until the owner registers and runs the drill in docs/ops/alerts.md."
+        "No signal from a scheduled workflow has arrived yet as of 2026-12-23; the first ones are due on 2026-12-24.",
+        "The billing page (plan and payment method) has not been inspected.",
+        "The owner was asked to revoke the temporary API key; revocation is not confirmed as of 2026-12-23."
       ],
       "evidence": [
         "docs/vendor-healthchecks-review-2026-12-23.md"
