@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { pack, verifyHandoff, pushBranch, record, validateRequest, prPayload, openPr, checkWiring, gitEnv, checkTranslations,
   PublishError, RECORD_IDENTITY, MAX_REPAIR_TARGETS, handoffFileState, MAIN_EXECUTION_COPY,
   recordStepDiagnostic, defaultRunner } from './autopilot-publish.mjs';
+import { ARTICLE_ROUTE, activeMarkup, addsActiveMarkup, articlePathReason, catalogSizeReason, validateArticleRequest } from './lib/article-route.mjs';
 import { save as saveDiagnostics } from './autopilot-diagnostics.mjs';
 import { classifyAutopilotChange, hardDenyReason, isAutopilotBranch, RECORD_PATHS } from './lib/autopilot-paths.mjs';
 import { validate as validateRuns } from './autopilot-runs.mjs';
@@ -1242,4 +1243,106 @@ test('Act reads the split run (model job + publish job) with the same outcomes a
   const skipped = [{ name: 'Gate（秘密鍵・当日重複・死んだ占有の引き継ぎ）', conclusion: 'success' },
     { name: '判定コード: skip_already_shipped', conclusion: 'success' }, { name: 'Claude Code（Runbook 1イテレーション実行）', conclusion: 'skipped' }];
   assert.equal(run('success', skipped, null).outcome, 'skipped_gate');
+});
+
+// ── the owner-approved article route (--route cloudflare) ─────────────────
+const ARTICLE_PAGE = '<!doctype html><title>x</title><p>new</p><script type="application/ld+json">{}</script>\n';
+async function articleVerdict(f, { req = { action: 'pr', title: '記事', body: '本文' }, agents = { cloudflare: { stopped: false } }, listPrs = async () => [], ...rest } = {}) {
+  // main names the route (or not) after the fixture's base commit, as the real change would.
+  const seed = path.join(f.root, 'seed');
+  write(seed, 'data/emergency-stop.json', JSON.stringify({ stopped: false, agents }));
+  sh(seed, ['commit', '-q', '--allow-empty', '-am', 'route'], { name: 'SimpleMemo Developer', email: 'simplememo.com@gmail.com' }); sh(seed, ['push', '-q', f.origin, 'main']);
+  fs.writeFileSync(path.join(f.temp, 'autopilot-pr-request.json'), JSON.stringify(req));
+  const out = path.join(f.temp, `article-${Math.random().toString(36).slice(2)}`);
+  pack({ workspace: f.work, out, day: DAY, runnerTemp: f.temp });
+  try {
+    return await verifyHandoff({ handoff: out, repo: f.tools, day: DAY, modelOutcome: 'success', remote: f.origin, listPrs,
+      translations: () => null, route: 'cloudflare', ...rest });
+  } catch (error) { if (error instanceof PublishError) return { verdict: error.code }; throw error; }
+}
+
+test('article route: a page is published to its own branch, whatever another route recorded that day', async () => {
+  const f = fixture({ statusDate: `${DAY.slice(0, 4)}-${DAY.slice(4, 6)}-${DAY.slice(6)}` });
+  try {
+    commitPage(f, BOT, 'feat: page', 'obsidian/new/index.html', ARTICLE_PAGE);
+    const result = await articleVerdict(f);
+    assert.equal(result.verdict, 'publish');
+    assert.deepEqual(result.request, { action: 'pr', title: '記事', body: '本文' });
+    assert.equal(pushBranch({ repo: f.tools, sha: result.head, day: DAY, token: TOKEN, remote: f.origin, route: 'cloudflare' }), true);
+    assert.equal(sh(f.origin, ['rev-parse', `claude/article-${DAY}`]), result.head);
+    assert.equal(sh(f.origin, ['branch', '--list', BRANCH]), '', 'the Actions day branch is untouched');
+    assert.equal(prPayload(result.request, DAY, 'cloudflare').head, `claude/article-${DAY}`);
+    assert.equal((await articleVerdict(f)).verdict, 'duplicate', 'a second run on the same day');
+  } finally { f.cleanup(); }
+});
+
+test('article route: stopped unless main names it and leaves it on', async () => {
+  for (const agents of [{}, { cloudflare: {} }, { cloudflare: { stopped: true } }, { cloudflare: { stopped: 'no' } }, { actions: { stopped: false } }]) {
+    const f = fixture();
+    try { commitPage(f, BOT, 'feat: page', 'obsidian/new/index.html', ARTICLE_PAGE);
+      assert.equal((await articleVerdict(f, { agents })).verdict, 'stopped', JSON.stringify(agents)); } finally { f.cleanup(); }
+  }
+});
+
+test('article route: only pages, translations, images and registries, and never a deletion', async () => {
+  for (const file of ['obsidian/x/index.html', 'pt-BR/blog/a.html', 'vs/craft/index.html', 'assets/img/og/a.png', 'data/i18n/translations/zh-Hant.json',
+    'data/i18n/pages.json', 'sitemap-ja.xml', 'growth/content/coverage-queue.json']) assert.equal(articlePathReason(file, 'A'), null, file);
+  for (const file of ['index.html', 'privacy.html', 'scripts/x.mjs', '_redirects', 'functions/_middleware.js', 'data/emergency-stop.json', 'data/autopilot-runs.json',
+    'data/value-metrics.json', 'assets/js/a.js', 'assets/css/a.css', 'assets/img/a.svg', 'obsidian/x.js', 'fr/obsidian/a.html', 'docs/obsidian/AUTOPILOT_RUNBOOK.md'])
+    assert.equal(articlePathReason(file, 'M'), 'article_path', file);
+  assert.equal(articlePathReason('obsidian/x/index.html', 'D'), 'article_deletion');
+  for (const [file, code] of [['scripts/x.mjs', 'rejected_article_path'], ['data/autopilot-runs.json', 'rejected_article_path'], ['.github/workflows/x.yml', 'rejected_denied_github']]) {
+    const f = fixture();
+    try { commitPage(f, BOT, 'feat: page', file, '{}\n'); assert.equal((await articleVerdict(f)).verdict, code, file); } finally { f.cleanup(); }
+  }
+  const f = fixture();
+  try { fs.rmSync(path.join(f.work, 'obsidian/index.html')); sh(f.work, ['commit', '-qam', 'rm']);
+    assert.equal((await articleVerdict(f)).verdict, 'rejected_article_deletion'); } finally { f.cleanup(); }
+});
+
+test('article route: markup the owner cannot see in the text must already be on main', async () => {
+  for (const bad of ['<script>alert(1)</script>', '<script src="https://x.example/a.js"></script>', '<!--><script>1</script>-->', '<script type="application/ld+json" src="/a.js"></script>',
+    '<img src="/a.png" onerror="x()">', "<img src='/a.png'onerror=x()>", '<svg/onload=x()>', '<a href="javascript:x()">a</a>', '<a href="jav&#x61;script&colon;x()">a</a>', '<a href="java\nscript:x()">a</a>',
+    '<iframe src="/a"></iframe>', '<form action="/a"></form>', '<base href="https://x.example/">', '<meta http-equiv="refresh" content="0;url=/a">', '<link rel="stylesheet" href="https://x.example/a.css">',
+    '<img src="https://x.example/a.png">', '<img srcset="/a.png 1x, //x.example/b.png 2x">', '<p title="a onclick=x()>', '<script>1', '<svg><animate attributeName="href" to="javascript:x()"/></svg>']) {
+    assert.equal(addsActiveMarkup(bad, new Set()), true, bad);
+  }
+  for (const fine of [ARTICLE_PAGE, '<a href="https://obsidian.md/help">a</a>', '<img src="/a.png" alt="onload = 1">', '<img src="https://simplememofast.com/a.png">',
+    '<link rel="alternate" hreflang="ko" href="https://simplememofast.com/ko/">', '<p>JavaScript: の話</p>']) assert.equal(addsActiveMarkup(fine, new Set()), false, fine);
+  assert.equal(addsActiveMarkup('<form a="1"></form>', activeMarkup('<p></p><form a="1"></form>')), false, 'the same markup is on main');
+  const f = fixture();
+  try { commitPage(f, BOT, 'feat: page', 'obsidian/new/index.html', `${ARTICLE_PAGE}<img src="/a.png" onerror="x()">`);
+    assert.equal((await articleVerdict(f)).verdict, 'rejected_article_markup'); } finally { f.cleanup(); }
+});
+
+test('article route: a translation catalog is measured by its growth, every other file by the shared limit', async () => {
+  const MB = 1024 * 1024;
+  assert.equal(catalogSizeReason(12 * MB, 12 * MB - 1000), null);
+  for (const [size, before] of [[12 * MB, 10 * MB], [2 * MB, 0], [17 * MB, 17 * MB], [9 * MB, 12 * MB], [undefined, 0], [1, NaN]]) assert.equal(catalogSizeReason(size, before), 'article_catalog_size');
+  const catalog = 'data/i18n/translations/ko.json', big = '{"a":"' + 'x'.repeat(6 * MB) + '"}\n';
+  for (const [file, before, after, verdict] of [[catalog, big, big.replace('"a"', '"b"'), 'publish'], [catalog, '{}\n', big, 'rejected_article_catalog_size'],
+    ['data/i18n/pages.json', big, big.replace('"a"', '"b"'), 'rejected_denied_size']]) {
+    const f = fixture();
+    try {
+      const seed = path.join(f.root, 'seed');
+      write(seed, file, before); sh(seed, ['add', '-A']); sh(seed, ['commit', '-qm', 'big'], { name: 'SimpleMemo Developer', email: 'simplememo.com@gmail.com' }); sh(seed, ['push', '-q', f.origin, 'main']);
+      sh(f.work, ['pull', '-q', f.origin, 'main']); sh(f.work, ['fetch', '-q', 'origin']);
+      commitPage(f, BOT, 'feat: page', file, after);
+      assert.equal((await articleVerdict(f)).verdict, verdict, `${file} ${before.length}`);
+    } finally { f.cleanup(); }
+  }
+});
+
+test('article route: a request carries a title and a body only, and no option widens it', async () => {
+  assert.equal(validateArticleRequest({ action: 'pr', title: 'a', body: 'b' }).request.title, 'a');
+  for (const raw of [null, [], { action: 'none' }, { action: 'push_only' }, { action: 'pr', title: '', body: '' }, { action: 'pr', title: 'a\nb', body: '' }, { action: 'pr', title: 'a' },
+    { action: 'pr', title: 'a', body: 'b', run: { repair_of: ['ap-20261019-actions'] } }]) assert.ok(validateArticleRequest(raw).code, JSON.stringify(raw));
+  for (const extra of [{ force: true }, { takeover: true }]) {
+    const f = fixture();
+    try { commitPage(f, BOT, 'feat: page', 'obsidian/new/index.html', ARTICLE_PAGE);
+      assert.equal((await articleVerdict(f, extra)).verdict, 'rejected_article_option'); } finally { f.cleanup(); }
+  }
+  assert.equal(ARTICLE_ROUTE.branchPrefix, 'claude/article-');
+  assert.equal(isAutopilotBranch(`claude/article-${DAY}`), false);
+  assert.throws(() => prPayload({ title: 'a', body: 'b' }, DAY, 'toString'));
 });
