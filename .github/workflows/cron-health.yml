@@ -6,7 +6,8 @@ name: Cron Health
 # X日英・TikTokの自動投稿が全滅しても最長4日以上誰も気づけなかったため、
 # 「失敗があればIssue作成/追記、全回復したらクローズ」だけを行う小さな見張り。
 #
-# - 集計対象: 過去24hの event=schedule かつ conclusion=failure の run
+# - 集計対象: 過去28hの event=schedule で、failure・cancelled・timed_out で終わった run（日次24時間＋起動の遅れ4時間。
+#   2026-12-23 まで24h。日次検査を 10:37 へ移し、24h では起動が遅れた日に窓から漏れるため広げた）
 # - Decision Monitorは登録から3時間の猶予後、直近3時間に定期起動が無い場合も追跡する
 # - Main Daily Validationは登録から28時間の猶予後、直近28時間に定期起動が無い場合も追跡する
 #   日次24時間周期に遅延猶予4時間を加える。既定ブランチのscheduleだけを起動の証拠にする
@@ -15,9 +16,13 @@ name: Cron Health
 #   acquisition を立てる。GitHub で無効化すると起動欠落の観測そのものが落ちる
 # - SEO Daily と Index Status（2026-12-23〜）も同じ28時間。Index Status を止めるときは経路 index-status を
 #   立てる。対象の一覧は scripts/lib/cron-silence.mjs
+# - Autopilot Health と Autopilot Act（2026-12-23〜）も同じ28時間。この2つは無効化も起動欠落として書く
 # - 「回復」の判定: Issueに記録した全workflowの最新 scheduled run が成功したこと
-#   24hは新規検知の窓。古い故障はIssue本文・追記から追跡を継続する。
+#   28hは新規検知の窓。古い故障はIssue本文・追記から追跡を継続する。
+# - 失敗したジョブと段の名前も出す（2026-12-23）。#2008 のように長く開いた Issue では、新しい故障が
+#   「また赤い」に埋もれるため。復旧の判定は run の URL の行だけを読むので、別の行に書く
 # - Issueは label `ops/cron-failure` の open 1件に集約する（毎回コメントで追記）
+# - この見張り自身が止まったことは autopilot-health.yml の cron-health-alive が見る（2026-12-23）
 # - schedule トリガーはデフォルトブランチの定義でのみ動くため、
 #   このファイルの変更はmainへマージされて初めて有効になる（auto-merge.ymlと同じ性質）
 
@@ -66,10 +71,10 @@ jobs:
             const { confirmCronRecovery } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/lib/cron-recovery.mjs`);
             const { observeScheduleSilence, silenceMarker } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/lib/cron-silence.mjs`);
             const LABEL = 'ops/cron-failure';
-            const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+            const since = new Date(Date.now() - 28 * 60 * 60 * 1000).toISOString();
             const { owner, repo } = context.repo;
 
-            // 過去24hの scheduled run を status 別に収集。created はISO範囲指定。
+            // 過去28hの scheduled run を status 別に収集。created はISO範囲指定。
             const listRuns = async (status) => {
               const runs = [];
               for (let page = 1; page <= 5; page++) {
@@ -80,9 +85,11 @@ jobs:
                 runs.push(...data.workflow_runs);
                 if (data.workflow_runs.length < 100) return runs;
               }
-              throw new Error('過去24hの実行一覧がページ上限内に収まらず、監視を完了できない');
+              throw new Error('過去28hの実行一覧がページ上限内に収まらず、監視を完了できない');
             };
-            const failures = await listRuns('failure');
+            // ジョブの時間切れは、run では cancelled になる。failure だけを数えると、どこにも出ない。
+            const failures = [];
+            for (const status of ['failure', 'cancelled', 'timed_out']) failures.push(...await listRuns(status));
             const successes = await listRuns('success');
             // APIの不明・不完全を空一覧に置き換えず、Issueへ書く前に失敗させる。
             const silences = await observeScheduleSilence({ github, owner, repo, now: Date.now() });
@@ -104,6 +111,30 @@ jobs:
             }
             const stillFailing = [...byWf.values()].filter((e) => e.latestSuccess < e.latestFail);
 
+            // 失敗したジョブと段の名前。表示だけで、復旧の判定には使わない。
+            // 復旧の判定は「… JST — <run URL>」で終わる行だけを読むので、必ず別の行に書く。
+            // 読めないときは空にせず「取得できない」と書く（監視そのものは止めない）。
+            // 名前の中の URL も外す（run の URL で終わる名前を、復旧の判定が故障の行と読み違えないため）。
+            const plain = (s) => String(s ?? '').replace(/[\r\n`<>@]/g, ' ').replace(/https?:\/\//gi, '').trim().slice(0, 120);
+            const failedJobs = async (run_id) => {
+              try {
+                const { data } = await github.rest.actions.listJobsForWorkflowRun({
+                  owner, repo, run_id, filter: 'latest', per_page: 100,
+                });
+                const bad = data.jobs.filter((j) => !['success', 'skipped', 'neutral', null].includes(j.conclusion));
+                const names = bad.slice(0, 10).map((j) => {
+                  const steps = (j.steps ?? []).filter((s) => s.conclusion === 'failure').slice(0, 5).map((s) => plain(s.name));
+                  return plain(j.name) + (steps.length ? ` → ${steps.join('・')}` : `（${plain(j.conclusion)}）`);
+                });
+                const rest = Math.max(0, bad.length - names.length);
+                const unseen = data.total_count - data.jobs.length;
+                return (names.length ? names.join(' / ') : '一覧に失敗したジョブが無い')
+                  + (rest ? ` / ほか ${rest} 件` : '') + (unseen > 0 ? `（未確認のジョブ ${unseen} 件）` : '');
+              } catch (e) {
+                return `ジョブ名を取得できない（API status: ${Number.isInteger(e?.status) ? e.status : '不明'}）`;
+              }
+            };
+
             // レポート本文（Issue本文/コメント/ジョブサマリで共用）
             const lines = [];
             for (const [path, e] of [...byWf.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
@@ -111,16 +142,18 @@ jobs:
               lines.push(`- **${e.name}** (\`${path}\`) — 失敗 ${e.fails.length} 件${recovered ? '・回復済み（最新の scheduled run は成功）' : '・未回復'}`);
               for (const r of e.fails.sort((x, y) => startedMs(y) - startedMs(x)).slice(0, 5)) {
                 lines.push(`  - ${jst(startedMs(r))} JST — ${r.html_url}`);
+                lines.push(`    - 失敗した所: ${await failedJobs(r.id)}`);
               }
             }
             const body = [
-              `## ${jst(Date.now())} JST 時点の集計（過去24h・event=schedule・conclusion=failure）`,
+              `## ${jst(Date.now())} JST 時点の集計（過去28h・event=schedule・失敗と、時間切れ・取り消し）`,
               '',
               ...(lines.length ? lines : ['失敗した scheduled run はありません。']),
               '',
               '### 定期起動の欠落',
               ...(silences.length ? silences.flatMap(s => [
-                `- **${s.name}** (\`${s.workflow_path}\`) — 直近${s.max_silence_minutes}分に scheduled run がありません。手動・マージ後の起動とは区別しています。`,
+                `- **${s.name}** (\`${s.workflow_path}\`) — ` + (s.disabled ? `GitHub で無効になっています（${s.disabled}）。戻すまで定期実行は始まりません。`
+                  : `直近${s.max_silence_minutes}分に scheduled run がありません。手動・マージ後の起動とは区別しています。`),
                 silenceMarker(s, owner, repo, context.eventName ?? 'unknown'),
               ]) : ['対象workflowの定期起動を確認、または新設直後の猶予内です。']),
               '',
@@ -170,6 +203,17 @@ jobs:
             }
 
             await core.summary
-              .addHeading('Cron Health — 過去24hの scheduled run', 2)
+              .addHeading('Cron Health — 過去28hの scheduled run', 2)
               .addRaw(body, true)
               .write();
+
+  # 動いたことを GitHub の外の見張りへ合図する（docs/ops/alerts.md）。
+  heartbeat:
+    needs: [check]
+    if: always() && github.event_name == 'schedule'
+    uses: ./.github/workflows/heartbeat.yml
+    with:
+      slug: cron-health
+      ok: ${{ needs.check.result == 'success' }}
+    secrets:
+      HC_PING_KEY: ${{ secrets.HC_PING_KEY }}

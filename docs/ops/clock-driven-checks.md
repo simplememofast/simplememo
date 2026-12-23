@@ -19,7 +19,7 @@ Issue（label `ops/date-lookahead`）に出す。`scripts/health-intake.mjs` が
 
 - **Issue が開いていたら、期限の前に直す。**出ているのは「いまのデータのまま日付だけ進めたら落ちる」
   という予告で、直し方は検査ごとに違う（保留ならリンクを足すか新しい根拠で延長、定点観測なら実施、
-  確認日なら実物と突き合わせて台帳を更新）。期限が無くなれば、次の回が Issue を閉じる
+  確認日なら実物と突き合わせて台帳を更新）。期限が無くなり、いま落ちている検査も無ければ、次の回が Issue を閉じる
 - **手元で測る**: `sudo apt-get install -y faketime` のあと `node scripts/date-lookahead.mjs --run`
   （検査を1周するので15〜25分）。1本だけ確かめるなら
   `faketime '2026-11-15 00:30:00' node scripts/check-content-graph.mjs`（時刻は UTC で渡す）

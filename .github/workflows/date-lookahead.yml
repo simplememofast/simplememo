@@ -47,6 +47,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      soon: ${{ steps.issue.outputs.soon }}
     steps:
       # Full history: content-derived sitemap lastmod checks read it (same as SEO Validation).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -58,6 +60,22 @@ jobs:
         with:
           node-version-file: .github/node-version
           package-manager-cache: false
+
+      # AI が使えない週に、人が6語の観測を続けるための道具（docs/ops/no-ai-runbook.md）。
+      # 期限を測れなかった回でも手に入るよう先に作り、作れなくても先読みは止めない。
+      - name: Build the manual mentions tool
+        id: paste_tool
+        continue-on-error: true
+        run: node growth/scripts/mentions-paste-tool.mjs --out "$RUNNER_TEMP/mentions-paste-tool.html"
+      - name: Upload the manual mentions tool
+        if: steps.paste_tool.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mentions-paste-tool
+          path: ${{ runner.temp }}/mentions-paste-tool.html
+          if-no-files-found: error
+          retention-days: 14
 
       # SEO Validation と同じ依存（tools/ の検査がこれを要る）。入らなければ、その検査は
       # 本物の時計でも落ちるので「いまの赤」に分類され、予告には混ざらない。
@@ -102,6 +120,7 @@ jobs:
           fi
 
       - name: Open, update or close the lookahead issue
+        id: issue
         if: steps.lookahead.outputs.code == '0' || steps.lookahead.outputs.code == '1'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
@@ -110,20 +129,29 @@ jobs:
         with:
           script: |
             const fs = require('fs');
+            const { failingNow, isUrgent } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/date-lookahead.mjs`);
             const LABEL = 'ops/date-lookahead';
             const TITLE = '日付の先読み: 暦が進むだけで全PRの検証が落ちる検査があります';
             const { owner, repo } = context.repo;
             const report = JSON.parse(fs.readFileSync(process.env.REPORT_JSON, 'utf8'));
-            if (!['clear', 'cliffs'].includes(report.state) || !Array.isArray(report.cliffs)) {
+            if (!['clear', 'cliffs'].includes(report.state) || !Array.isArray(report.cliffs) || !Array.isArray(report.already_red)) {
               core.setFailed(`先読みの報告が想定の形でない（state=${report.state}）。Issue は触らない。`);
               return;
             }
+            // 外の見張りへ渡すのはこの1つだけ（下の heartbeat）。
+            core.setOutput('soon', String(isUrgent(report, Date.now())));
             // 期限の集合（検査と最初に落ちる時刻）。前回と同じならコメントを足さない。
             const signature = JSON.stringify(report.cliffs.map((c) => [c.check, c.first_fail]));
             const marker = `<!-- date-lookahead ${Buffer.from(signature).toString('base64')} -->`;
             const stamp = `_[date-lookahead.yml](${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}) による自動投稿_`;
             const markdown = fs.readFileSync(process.env.REPORT_MD, 'utf8').slice(0, 55000);
-            const body = `${markdown}\n${stamp}\n${marker}`;
+            const guide = `**AI を使わずに直す手順**: ${context.serverUrl}/${owner}/${repo}/blob/main/docs/ops/no-ai-runbook.md\n`
+              + '（`check-mentions.mjs` の6語の観測は、下の回の成果物 `mentions-paste-tool` を使う）';
+            // 期限を過ぎた検査は、下の表から消える。直ったと読まれないよう、先頭に出す。
+            const red = failingNow(report);
+            const overdue = red.length ? `**期限を過ぎたか、いま落ちている検査**: ${red.map((c) => `\`${c}\``).join(' / ')}`
+              + '\n直るまで、サイトの更新が公開されないことがある。下の「落ちる検査は無い」はこれから新しく落ちる物の話で、上の検査のことではない。\n\n' : '';
+            const body = `${overdue}${markdown}\n${guide}\n\n${stamp}\n${marker}`;
 
             const { data: openIssues } = await github.rest.issues.listForRepo({
               owner, repo, state: 'open', labels: LABEL, per_page: 10,
@@ -150,6 +178,9 @@ jobs:
                 }
                 core.notice(`期限 ${report.cliffs.length}件 — #${existing.number} を更新${changed ? '（変化あり）' : '（変化なし）'}`);
               }
+            } else if (existing && red.length) {
+              await github.rest.issues.update({ owner, repo, issue_number: existing.number, body });
+              core.warning(`#${existing.number} は閉じない: いま落ちている検査がある（${red.join(' / ')}）`);
             } else if (existing) {
               await github.rest.issues.createComment({ owner, repo, issue_number: existing.number,
                 body: `${report.horizon_days}日以内に、暦が進むだけで落ちる検査が無くなったためクローズします。\n\n${stamp}` });
@@ -158,3 +189,16 @@ jobs:
             } else {
               core.notice(`期限なし（${report.horizon_days}日以内）・open Issue なし`);
             }
+
+  # 動いたことを GitHub の外の見張りへ合図する（docs/ops/alerts.md）。
+  # 先読みが動かなかった日、期限まで3日を切った日、期限を過ぎて検査が落ちている日に「失敗」を送る。
+  # 週1回の観測を続けていれば3日は切らない。
+  heartbeat:
+    needs: [lookahead]
+    if: always() && github.event_name == 'schedule'
+    uses: ./.github/workflows/heartbeat.yml
+    with:
+      slug: deadlines
+      ok: ${{ needs.lookahead.result == 'success' && needs.lookahead.outputs.soon == 'false' }}
+    secrets:
+      HC_PING_KEY: ${{ secrets.HC_PING_KEY }}

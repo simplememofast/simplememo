@@ -102,3 +102,14 @@ jobs:
             const { publishIssue } = await import(`${process.env.GITHUB_WORKSPACE}/growth/lib/index-status-issue.mjs`);
             const read = (name) => fs.readFileSync(`${process.env.REPORT_DIR}/${name}`, 'utf8');
             await publishIssue({ github, context, core, report: JSON.parse(read('summary.json')), markdown: read('public.md') });
+
+  # 動いたことを GitHub の外の見張りへ合図する（docs/ops/alerts.md）。
+  heartbeat:
+    needs: [index-status]
+    if: always() && github.event_name == 'schedule'
+    uses: ./.github/workflows/heartbeat.yml
+    with:
+      slug: index-status
+      ok: ${{ needs.index-status.result == 'success' }}
+    secrets:
+      HC_PING_KEY: ${{ secrets.HC_PING_KEY }}

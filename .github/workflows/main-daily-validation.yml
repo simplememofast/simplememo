@@ -1,11 +1,14 @@
 name: Main Daily Validation
 
-# Validate the published main branch after the JST midnight report window.
+# Validate the published main branch after the morning ledger update.
+# [2026-12-23] Moved from 01:37 to 10:37 JST. Autopilot Act writes the previous day's row at 09:00 JST, so at
+# 01:37 the run ledger was always two days old on any day without an AI run (red every night since 12-13 and
+# on 11-26..28). The allowed lag stays one day: at 10:37 a day on which Act itself did not run is still red.
 # A separate caller name keeps a successful observation out of SEO Validation's
 # auto-merge workflow_run chain. Reuse the complete suite rather than a subset.
 on:
   schedule:
-    - cron: '37 16 * * *' # 01:37 JST, after the report monitor's midnight window
+    - cron: '37 1 * * *' # 10:37 JST, after Autopilot Act (09:00 JST) and its publication
   workflow_dispatch:
 
 permissions:
@@ -61,3 +64,15 @@ jobs:
   viewport-report:
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/viewport-full-report.yml
+
+  # 動いたことを GitHub の外の見張りへ合図する（docs/ops/alerts.md）。
+  # ここが失敗している間は、サイトの更新が公開されないことがある。
+  heartbeat:
+    needs: [validation, viewport-report]
+    if: always() && github.event_name == 'schedule'
+    uses: ./.github/workflows/heartbeat.yml
+    with:
+      slug: site-checks
+      ok: ${{ needs.validation.result == 'success' && needs.viewport-report.result == 'success' }}
+    secrets:
+      HC_PING_KEY: ${{ secrets.HC_PING_KEY }}

@@ -378,7 +378,10 @@ export async function selftest() {
       check(admitted({ event_name }), '従来の監視起動を止めた');
     }
   }
-  const source = workflow.split('          script: |\n')[1]?.split('\n').map(s => s.replace(/^            /, '')).join('\n');
+  // script の段だけを取り出す。字下げが浅くなった行から先は、別のジョブの定義。
+  const block = workflow.split('          script: |\n')[1]?.split('\n') ?? [];
+  const end = block.findIndex(s => s.trim() && !s.startsWith('            '));
+  const source = block.slice(0, end < 0 ? block.length : end).map(s => s.slice(12)).join('\n');
   check(Boolean(source?.includes('confirmCronRecovery')), 'workflowから復旧確認が切断されている');
   // MONITOR_LOGIN は github-script の既定トークン（GITHUB_TOKEN）の名義。差し替えると監視自身の追記を読まなくなる。
   check(!/^\s*github-token:/m.test(workflow), 'cron-health.ymlのトークンを差し替えた（追記の作者がMONITOR_LOGINと一致しない）');
@@ -388,7 +391,7 @@ export async function selftest() {
     const frozenNow = Date.parse('2026-09-04T00:00:00Z');
     class Clock extends Date { constructor(value = frozenNow) { super(value); } static now() { return frozenNow; } }
     async function workflowCase(options, { open = true, pullRequest = false, incomplete = false,
-      silent = false, silentWorkflow = null, unavailableLiveness = false, eventName = 'workflow_dispatch' } = {}) {
+      silent = false, silentWorkflow = null, unavailableLiveness = false, eventName = 'workflow_dispatch', newFailure = null, jobs = null } = {}) {
       const f = fixture(options); const writes = [];
       Object.assign(f.github.rest.issues, {
         listForRepo: async () => ({ data: open ? [{ ...f.args.issue, state: 'open', ...(pullRequest ? { pull_request: {} } : {}) }] : [] }),
@@ -413,7 +416,12 @@ export async function selftest() {
           created_at: '2026-09-03T23:59:00Z', conclusion: 'success' })];
         return { data: { total_count: rows.length, workflow_runs: rows } };
       };
-      f.github.rest.actions.listWorkflowRunsForRepo = async () => ({ data: { workflow_runs: incomplete ? Array(100).fill(failed) : [] } });
+      f.github.rest.actions.listWorkflowRunsForRepo = async p => ({ data: { workflow_runs: incomplete ? Array(100).fill(failed)
+        : newFailure && p.status === newFailure.conclusion ? [newFailure] : [] } });
+      f.github.rest.actions.listJobsForWorkflowRun = async () => {
+        if (!jobs) throw Object.assign(new Error('internal detail'), { status: 403 });
+        return { data: { total_count: jobs.length, jobs } };
+      };
       const summary = { addHeading() { return this; }, addRaw() { return this; }, async write() {} };
       let error = null;
       try {
@@ -436,6 +444,24 @@ export async function selftest() {
     check(!unavailable.error && !unavailable.writes.some(w => w.kind === 'update'), '実workflowが取得失敗で閉じた');
     const healthy = await workflowCase({}, { open: false });
     check(!healthy.error && healthy.writes.length === 0, '故障もIssueも無い日に書き込んだ');
+    // 失敗したジョブと段の名前を別の行に出す。復旧の判定が読む行（run の URL で終わる行）は変えない。
+    const newFailure = { ...failed, name: 'Autopilot Act', path: '.github/workflows/autopilot-act.yml', html_url: 'https://github.com/o/r/actions/runs/101' };
+    for (const [jobs, expected] of [
+      [[{ name: 'act', conclusion: 'failure', steps: [{ name: 'ok', conclusion: 'success' }, { name: '台帳の`検査`\n@all', conclusion: 'failure' }] },
+        { name: 'other', conclusion: 'skipped', steps: [] }], '    - 失敗した所: act → 台帳の 検査   all'],
+      [[{ name: 'act', conclusion: 'cancelled', steps: [] }], '    - 失敗した所: act（cancelled）'],
+      [null, '    - 失敗した所: ジョブ名を取得できない（API status: 403）'],
+    ]) {
+      const named = await workflowCase({}, { open: false, newFailure, jobs });
+      const body = named.writes.find(w => w.kind === 'create')?.body ?? '';
+      check(!named.error && body.split('\n').includes(expected), `失敗したジョブ名の行が違う: ${expected}`);
+      check(JSON.stringify(failureRefs([body], 'o', 'r')) === '[101]' && !body.includes('internal detail'), 'ジョブ名の行が復旧の判定に混ざった、または例外の文を出した');
+    }
+    // ジョブの時間切れは、run では cancelled になる。failure だけを数えると、時間切れの回がどこにも出ない。
+    for (const conclusion of ['cancelled', 'timed_out']) {
+      const stopped = await workflowCase({}, { open: false, newFailure: { ...newFailure, conclusion }, jobs: [{ name: 'act', conclusion, steps: [] }] });
+      check(!stopped.error && stopped.writes.some(w => w.kind === 'create' && w.body.includes(`act（${conclusion}）`)), `${conclusion} で終わった定期実行を見逃した`);
+    }
     const pr = await workflowCase({}, { pullRequest: true });
     check(!pr.error && pr.writes.length === 0, '監視ラベル付きPRに書き込んだ');
     const partial = await workflowCase({}, { incomplete: true });
