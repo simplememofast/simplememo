@@ -73,12 +73,14 @@
   "dateModified": "2026-10-01",
   "author": {
     "@type": "Person",
+    "@id": "https://simplememofast.com/about/#person",
     "name": "SimpleMemo Developer",
     "url": "https://simplememofast.com/about/"
   },
   "publisher": {
     "@type": "Organization",
-    "name": "SimpleMemo",
+    "@id": "https://simplememofast.com/#organization",
+    "name": "Simple Memo - for Obsidian",
     "url": "https://simplememofast.com/"
   },
   "image": "https://simplememofast.com/assets/img/og/obsidian-sync-conflict.png",
@@ -381,7 +383,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 - 確認する項目: 内部リンクの保存先を確認する。
 &gt;&gt;&gt;&gt;&gt;&gt;&gt; draft-b
 </code></pre></div></section>
-<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="preserve"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03">1. 把手上的两份原文分别留存</h2></div><div class="ce-chapter__body"><p>在开始编辑之前，将手边的各个版本，以知道原版本的名字分别保存。如果手边只有其中一个的话，请不要把另一个也保存下来，请确认Git的状态和使用方式的履历。从各服务的履历中恢复的操作，这次没有尝试。</p><p>在修复冲突之前确认恢复到以前的正文的准备时，也请参考<a href="/zh/obsidian/backup/">Git、File Recovery、保管库外副本的恢复例</a>。</p><p>在这个练习中，在<strong>merge之前，作者手动保留了方案A、方案B的副本</strong>。为了比较，在保管库里也放了<code>原文の控え/案A.md</code>和<code>原文の控え/案B.md</code>打开了。这些不是同步工具自动生成的conflicted copy。</p><figure class="shot"><a href="/assets/img/obsidian-sync-conflict/preserved-originals.png" rel="noopener" target="_blank"><img alt="用Obsidian的左右窗格比较原文的A和B" decoding="async" height="800" loading="lazy" src="/assets/img/obsidian-sync-conflict/preserved-originals.png" width="1024"/></a><figcaption>作者手动保留的原文A、B。左右显示用应用程序API辅助了。<a href="/assets/img/obsidian-sync-conflict/preserved-originals.png" rel="noopener" target="_blank">打开原始图像</a></figcaption></figure><div aria-label="可左右滚动的表格" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th scope="col">版</th><th scope="col">变化的确认项目</th><th scope="col">共同部分</th></tr></thead><tbody><tr><th scope="row">方案A</th><td data-label="确认项目">确认标题的顺序</td><td data-label="共同部分">标题、练习用笔记的说明、下一个确认的标题</td></tr><tr><th scope="row">方案B</th><td data-label="确认项目">确认内部链接的保存地址</td><td data-label="共同部分">和方案A一样</td></tr></tbody></table></div><p>不是只根据更新时间来判断，而是阅读文章并确认必要的信息。因为这次的两个作为不同的确认项目并存，所以作者决定按照<strong>A、B的顺序两行都采用</strong>。实际文章矛盾或重复时，需要根据其内容进行选择。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="preserve"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03">1. 把手上的两份原文分别留存</h2></div><div class="ce-chapter__body"><p>在开始编辑之前，将手边的各个版本，以知道原版本的名字分别保存。如果手边只有其中一个的话，请不要把另一个也保存下来，请确认Git的状态和使用方式的履历。从各服务的履历中恢复的操作，这次没有尝试。</p><p>如果想在解决冲突之前，先确认有办法恢复到以前的正文，也请参考<a href="/zh/obsidian/backup/">用 Git、File Recovery 和仓库外副本恢复的示例</a>。</p><p>在这次练习中，<strong>作者在 merge 之前手动保留了方案 A 和方案 B 的副本</strong>。为了便于比较，在仓库里也放了 <code>原文の控え/案A.md</code> 和 <code>原文の控え/案B.md</code> 并打开查看。它们不是同步工具自动生成的 conflicted copy。</p><figure class="shot"><a href="/assets/img/obsidian-sync-conflict/preserved-originals.png" rel="noopener" target="_blank"><img alt="用Obsidian的左右窗格比较原文的A和B" decoding="async" height="800" loading="lazy" src="/assets/img/obsidian-sync-conflict/preserved-originals.png" width="1024"/></a><figcaption>作者手动保留的原文A、B。左右显示用应用程序API辅助了。<a href="/assets/img/obsidian-sync-conflict/preserved-originals.png" rel="noopener" target="_blank">打开原始图像</a></figcaption></figure><div aria-label="可左右滚动的表格" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th scope="col">版</th><th scope="col">变化的确认项目</th><th scope="col">共同部分</th></tr></thead><tbody><tr><th scope="row">方案A</th><td data-label="确认项目">确认标题的顺序</td><td data-label="共同部分">标题、练习用笔记的说明、下一个确认的标题</td></tr><tr><th scope="row">方案B</th><td data-label="确认项目">确认内部链接的保存地址</td><td data-label="共同部分">和方案A一样</td></tr></tbody></table></div><p>不是只根据更新时间来判断，而是阅读文章并确认必要的信息。因为这次的两个作为不同的确认项目并存，所以作者决定按照<strong>A、B的顺序两行都采用</strong>。实际文章矛盾或重复时，需要根据其内容进行选择。</p></div></section>
 <section class="lp-section ce-chapter sd-chapter" id="save"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04">2. 在 Obsidian 中编辑定稿内容并确认保存</h2></div><div class="ce-chapter__body"><p>在实际的Obsidian编辑器中打开作業メモ.md，输入了选定的正文。在这个例子中，我们保留了共同的说明，将两个项目分开行，并删除了冲突标记。等待自动保存，确认在真实文件中保存了以下全文。</p><pre class="capture-code" data-evidence="resolved-note" tabindex="0"><code># 作業メモ
 
 ローカルの競合を確かめるために著者が作った練習用ノートです。

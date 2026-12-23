@@ -138,12 +138,14 @@ body{overflow-x:clip}
   "dateModified": "2026-10-03",
   "author": {
     "@type": "Person",
+    "@id": "https://simplememofast.com/about/#person",
     "name": "SimpleMemo Developer",
     "url": "https://simplememofast.com/about/"
   },
   "publisher": {
     "@type": "Organization",
-    "name": "SimpleMemo",
+    "@id": "https://simplememofast.com/#organization",
+    "name": "Simple Memo - for Obsidian",
     "url": "https://simplememofast.com/"
   },
   "image": "https://simplememofast.com/assets/img/og/obsidian-memos.png"
@@ -627,7 +629,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 </div></section>
 <section class="lp-section ce-chapter sd-chapter" id="storage"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="04" id="reading-04">即使自架，也不等於「直接持有 Markdown」</h2></div><div class="ce-chapter__body"><p>在 Obsidian 中，用檔案管理 App 開啟儲存庫，就能看到筆記的實體檔案。其他編輯器也能讀同一份 Markdown，換工具時就有退路。</p><p>memos 由伺服器讀寫資料庫並提供畫面。官方文件寫明預設是 SQLite，也可以選 MySQL 和 PostgreSQL。就「資料由自己掌控」來說，這是很大的優點；但它不能直接開啟 Obsidian 的儲存庫來搭配使用。如果打算搬過去，正式上線前應先用少量資料試試備份、還原，以及匯出成需要的格式。這些我們這次沒有驗證。</p></div></section>
 <section class="lp-section ce-chapter sd-chapter" id="operations"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="05" id="reading-05">選 memos，增加的多半是維運責任，而非筆記功能</h2></div><div class="ce-chapter__body"><p>就算只在家裡或公司內部使用，也需要更新和備份。如果要開放到網際網路，還得處理網域、反向代理、HTTPS、存取控制和故障復原。官方指南也說明，用執行檔安裝的使用者要自己管理升級、回復舊版、程序監控、資料權限和 HTTPS。</p><p><strong>如果你享受維運伺服器，或手上已有維運環境，自架 memos 很自然。</strong>只想專心寫筆記的話，直接處理本機檔案的 Obsidian 比較容易把責任範圍縮小。</p></div></section>
-<section class="lp-section ce-chapter sd-chapter" id="capture"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="06" id="reading-06">不論選哪個，外出時的記錄入口都要另外考慮</h2></div><div class="ce-chapter__body"><p>Obsidian 的設計是保存並串連知識，memos 則是把短紀錄送進時間軸。不過，從 Apple Watch 或 Siri 快速留下一句話，是另一個課題。SimpleMemo 在開啟 Obsidian 整合後，會一邊以郵件留底，一邊附加到 Obsidian 的每日筆記等位置。<strong>它沒有直接發布到 memos 的功能。</strong>如果目的地是 Obsidian，可以當作輔助入口。</p><aside class="tip-box"><strong>角色別混在一起：</strong> 自架的 memos 和 SimpleMemo 不會直接串接。請不要理解成兩者能互通，先決定實際的儲存位置。</aside></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="capture"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="06" id="reading-06">不論選哪個，外出時的記錄入口都要另外考慮</h2></div><div class="ce-chapter__body"><p>Obsidian 的設計是保存並串連知識，memos 則是把短紀錄送進時間軸。不過，從 Apple Watch 或 Siri 快速留下一句話，是另一個課題。SimpleMemo 在開啟 Obsidian 整合後，會一邊以郵件留底，一邊附加到 Obsidian 的每日筆記等位置。<strong>它沒有直接發布到 memos 的功能。</strong>如果目的地是 Obsidian，可以當作輔助入口。</p><aside class="tip-box"><strong>角色別混在一起：</strong> 自架的 memos 與 SimpleMemo 不會直接串接。如果兩者都用，請先決定哪些筆記要存在哪裡。</aside></div></section>
 <section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="07" id="reading-07">常見問題</h2></div><div class="ce-chapter__body">
 <details class="faq-item"><summary class="faq-summary">Obsidian 和 memos 該選哪一個？</summary><div class="faq-answer">想直接管理 Markdown 檔案，選 Obsidian；想用自己架設的網頁應用程式記短筆記，再從時間軸回顧，可以考慮 memos。</div></details>
 <details class="faq-item"><summary class="faq-summary">memos 可以直接使用 Obsidian 的儲存庫嗎？</summary><div class="faq-answer">不行。這次的標準啟動初始化的是 SQLite，它不是直接編輯 Obsidian 的 Markdown 資料夾的機制。</div></details>

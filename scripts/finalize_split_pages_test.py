@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from finalize_split_pages import finalize, finish_markup, finish_text_labels, finish_faq, finish_breadcrumbs, finish_schema_names, finish_product_schema
+from finalize_split_pages import BREADCRUMB_HOLD, EN_SECTION_NAMES, ROOT, finalize, finish_markup, finish_text_labels, finish_faq, finish_breadcrumbs, finish_schema_names, finish_product_schema
 from inject_faq_schema import JSONLD_RE
 from normalize_i18n_head import HeadInventory, build_block, replace_i18n_lines, set_html_lang
 
@@ -97,6 +97,41 @@ class SplitPageRegressionTests(unittest.TestCase):
         crumb = json.loads(next(JSONLD_RE.finditer(out))[1])['itemListElement'][0]
         self.assertEqual(crumb['name'], 'Guides')
         self.assertEqual(crumb['item'], 'https://simplememofast.com/en/guides/')
+
+    def trail(self, *paths):
+        src = '<script type="application/ld+json">' + json.dumps({'@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': i + 1, 'name': 'Old name', 'item': 'https://simplememofast.com' + path}
+            for i, path in enumerate(paths)]}) + '</script>'
+        documents = {'en/index.html': '<h1>Home headline</h1>', 'en/obsidian/index.html': '<h1>Write on iPhone.</h1>',
+                     'en/glossary/index.html': '<h1>Memo App Glossary</h1>'}
+        for path in paths:
+            documents.setdefault(path.lstrip('/') + 'index.html', '<h1>Page <em>headline</em></h1>')
+        out = finish_breadcrumbs(src, self.root, documents)
+        self.assertEqual(finish_breadcrumbs(out, self.root, documents), out)
+        return [row['name'] for row in json.loads(next(JSONLD_RE.finditer(out))[1])['itemListElement']]
+
+    def test_upper_levels_take_section_names_and_the_page_keeps_its_heading(self):
+        self.assertEqual(self.trail('/en/', '/en/obsidian/', '/en/obsidian/plugins/', '/en/obsidian/plugins/new/'),
+                         ['Home', 'Obsidian', 'Plugins', 'Page headline'])
+        # The hub itself is the page here, so its own headline stays.
+        self.assertEqual(self.trail('/en/', '/en/obsidian/'), ['Home', 'Write on iPhone.'])
+        # A section without a listed name keeps the hub's heading.
+        self.assertEqual(self.trail('/en/', '/en/glossary/', '/en/glossary/new/'), ['Home', 'Memo App Glossary', 'Page headline'])
+
+    def test_measured_pages_keep_their_trail(self):
+        for path in BREADCRUMB_HOLD:
+            self.assertEqual(self.trail('/en/', '/en/obsidian/', path), ['Home', 'Write on iPhone.', 'Page headline'])
+
+    def test_a_last_level_without_an_address_does_not_promote_its_parent(self):
+        src = '<script type="application/ld+json">' + json.dumps({'@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': 'Old name', 'item': 'https://simplememofast.com/en/obsidian/'},
+            {'@type': 'ListItem', 'position': 2, 'name': 'This page'}]}) + '</script>'
+        out = finish_breadcrumbs(src, self.root, {'en/obsidian/index.html': '<h1>Write on iPhone.</h1>'})
+        self.assertEqual([row['name'] for row in json.loads(next(JSONLD_RE.finditer(out))[1])['itemListElement']], ['Obsidian', 'This page'])
+
+    def test_listed_sections_and_held_pages_exist(self):
+        for path in [*EN_SECTION_NAMES, *BREADCRUMB_HOLD]:
+            self.assertTrue((ROOT / path.lstrip('/') / 'index.html').is_file(), path)
 
     def test_rewritten_schema_values_cannot_close_their_script_element(self):
         # Headings are read decoded and pruned payloads are re-serialized.

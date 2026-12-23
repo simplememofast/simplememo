@@ -103,6 +103,29 @@ EN_TEXT = {
 }
 
 
+# A breadcrumb's upper levels carry section names, as the Japanese trails do. A
+# hub's H1 is a headline ("Write on iPhone. Find it in your chosen Obsidian
+# note."), and a search result prints the parent's name next to the address.
+# A section that is not listed, and the page itself, keep the H1.
+EN_SECTION_NAMES = {
+    "/en/guides/": "Setup Guides",
+    "/en/methods/": "Productivity Methods",
+    "/en/obsidian/": "Obsidian",
+    "/en/obsidian/compare/": "Obsidian Comparisons",
+    "/en/obsidian/plugins/": "Plugins",
+    "/en/obsidian/sync/": "Sync",
+    "/en/siri/": "Siri Voice Notes",
+    "/en/use-cases/": "Use Cases",
+    "/en/vs/": "App Comparisons",
+}
+# These pages are being measured until 2027-01-13 (intent-2026-12-12-*). Their
+# trails stay as they were so that the review sees one change at a time. Remove
+# the set when those experiments are closed.
+BREADCRUMB_HOLD = {
+    "/en/obsidian/getting-started/", "/en/obsidian/pricing/", "/en/obsidian/what-is-vault/",
+}
+
+
 def finish_text_labels(text: str) -> str:
     class Labels(SourceParser):
         def __init__(self):
@@ -262,28 +285,42 @@ def finish_breadcrumbs(text: str, root: Path, documents: dict[str, str] | None =
     if re.search(r'<script[^>]+src=["\'][^"\']*/js/lang\.js', text):
         return text
     documents = documents or {}
-    def localize(value, breadcrumb=False):
+
+    def destination(row):
+        return english_target(row["item"], root) or row["item"]
+
+    def rename(row, section):
+        target = destination(row)
+        url = urlsplit(target)
+        if url.netloc not in ("", "simplememofast.com") or not url.path.startswith("/en/"):
+            return
+        rel = url.path.lstrip("/") + ("index.html" if url.path.endswith("/") else ".html")
+        path = root / rel
+        if rel not in documents and not path.is_file():
+            return
+        reader = MarkupReader()
+        reader.feed(documents[rel] if rel in documents else path.read_text(encoding="utf-8"))
+        heading = " ".join(" ".join(reader.heading).split())
+        if heading:
+            row["item"] = target
+            row["name"] = "Home" if url.path == "/en/" else section and EN_SECTION_NAMES.get(url.path) or heading
+
+    def localize(value):
         if isinstance(value, list):
             for item in value:
-                localize(item, breadcrumb)
+                localize(item)
         elif isinstance(value, dict):
-            if breadcrumb and value.get("@type") == "ListItem" and isinstance(value.get("item"), str):
-                original = value["item"]
-                target = english_target(original, root) or original
-                url = urlsplit(target)
-                if url.netloc in ("", "simplememofast.com") and url.path.startswith("/en/"):
-                    rel = url.path.lstrip("/") + ("index.html" if url.path.endswith("/") else ".html")
-                    path = root / rel
-                    if rel in documents or path.is_file():
-                        reader = MarkupReader()
-                        reader.feed(documents[rel] if rel in documents else path.read_text(encoding="utf-8"))
-                        heading = " ".join(" ".join(reader.heading).split())
-                        if heading:
-                            value["item"] = target
-                            value["name"] = "Home" if url.path == "/en/" else heading
-            for key, item in value.items():
+            if value.get("@type") == "BreadcrumbList":
+                trail = value.get("itemListElement")
+                trail = trail if isinstance(trail, list) else [trail]
+                rows = [row for row in trail if isinstance(row, dict)
+                        and row.get("@type") == "ListItem" and isinstance(row.get("item"), str)]
+                held = bool(rows) and urlsplit(destination(rows[-1])).path in BREADCRUMB_HOLD
+                for row in rows:
+                    rename(row, section=row is not trail[-1] and not held)
+            for item in value.values():
                 if isinstance(item, (dict, list)):
-                    localize(item, value.get("@type") == "BreadcrumbList" and key == "itemListElement")
+                    localize(item)
 
     return rewrite_jsonld(text, localize)
 

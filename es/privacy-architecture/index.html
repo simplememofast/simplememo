@@ -69,7 +69,7 @@
   },
   "publisher": {
     "@type": "Organization",
-    "name": "SimpleMemo",
+    "name": "Simple Memo - for Obsidian",
     "@id": "https://simplememofast.com/#organization",
     "url": "https://simplememofast.com/",
     "logo": {
@@ -121,7 +121,7 @@
   "name": "Diseño de privacidad",
   "url": "https://simplememofast.com/es/privacy-architecture/",
   "isPartOf": {
-    "@id": "https://simplememofast.com/es/#website"
+    "@id": "https://simplememofast.com/#website"
   }
 }</script>
 
@@ -449,17 +449,17 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
         <p class="lp-hero__sub"> <span>«Si escribo en mi Vault local, ¿por qué interviene un servidor?». Este recorrido responde a una pregunta frecuente entre quienes usan Obsidian. Explica cómo se añade texto al Vault local, cómo funciona la IA en el dispositivo y cómo nuestro servidor retransmite las notas sin guardar su contenido. También explica por qué el correo no usa E2EE.</span> </p>
         <p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem;"> <span>Autor: <a href="/es/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a> · Fecha de publicación: <time datetime="2026-08-11">11 de agosto de 2026</time> · Confirmación de la condición del análisis: <time datetime="2026-12-23">23 de diciembre de 2026</time></span> </p>
-      </div><nav class="sd-hero-index" aria-label="Contenido de esta página"><p>Contenido de esta página</p><a href="#reading-01"><span aria-hidden="true">01</span><span>Ruta de datos de Memo 1</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>Lo que queda en el servidor y lo que no</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>Protección de texto de memo y análisis de uso</span><span aria-hidden="true">↗</span></a></nav></div>
+      </div><nav class="sd-hero-index" aria-label="Contenido de esta página"><p>Contenido de esta página</p><a href="#reading-01"><span aria-hidden="true">01</span> <span>Ruta de datos de Memo 1</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span> <span>Lo que queda en el servidor y lo que no</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span> <span>Protección de texto de memo y análisis de uso</span><span aria-hidden="true">↗</span></a></nav></div>
 
       <!-- Data path -->
       <section class="lp-section ce-chapter sd-chapter">
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-01" data-ce-number="01"> <span>Memo 1 paso de datos</span> </h2></div><div class="ce-chapter__body">
         <ol class="flow-steps">
           <li><span class="flow-step__title">Creada en el dispositivo y protegida con AES-GCM-256</span> La nota entra primero en Outbox, la cola local de mensajes pendientes. Outbox y el historial de envíos se cifran con <strong>AES-GCM-256</strong> mediante CryptoKit de Apple. La clave simétrica de 256 bits se guarda en Apple Keychain y está configurada para no transferirse a otros dispositivos. La aplicación la lee al cifrar y descifrar. La copia de la clave incluida en una copia de seguridad tampoco funciona en otro dispositivo. Antes de cambiar de teléfono, confirma que las notas necesarias hayan llegado a su destino. <a href="/es/privacy">Detalles de la gestión de claves y explicación de Apple</a>. Sin conexión, las notas esperan aquí y se reenvían automáticamente cuando vuelve la red.</li>
-          <li><span class="flow-step__title">Escritura en Obsidian Vault: completamente local</span>Si está activada la integración con Obsidian, el contenido se añade a Vault mediante <strong>escritura directa de archivos en la carpeta Vault del dispositivo</strong>, con una alternativa mediante URI si no se puede abrir. No se utilizan complementos ni servidores externos. La vía de escritura en Vault no usa la red.</li>
-          <li><span class="flow-step__title">Etiquetado con IA: se completa en el dispositivo</span>Si configuras la integración con Obsidian y activas «AI Auto-Tagging» (etiquetas de IA automáticas), las etiquetas (hasta 3) las añade automáticamente <strong>la IA en el dispositivo con Apple Foundation Models</strong>, solo dentro del iPhone. <strong>El texto de la nota no se envía a ningún servidor externo para etiquetarla.</strong> En los modelos no compatibles con Apple Intelligence, se pasa automáticamente al procesamiento de texto ligero en el dispositivo.</li>
-          <li><span class="flow-step__title">Envío y conservación del correo</span>Solo al enviar el correo, el texto de la nota <strong>pasa</strong>, mediante TLS (HTTPS), por nuestra Relay API (Cloudflare Workers) y por el proveedor externo de correo (Resend). Nuestro servidor de retransmisión en producción no guarda el texto de la nota ni lo anota en sus registros. Resend conserva los correos enviados. El plazo de conservación que publica para sus planes estándar es de 30 días y estamos comprobando cuál se aplica en nuestro caso. El cliente usa <code>URLSessionConfiguration.ephemeral</code> y no conserva cookies ni caché.</li>
-          <li><span class="flow-step__title">A su bandeja de entrada — Entrega con SMTP estándar (=no E2EE)</span>La entrega final es estándar SMTP. Es por eso que puedes leerlo como está con tu aplicación de correo electrónico habitual, pero no es <strong>cifrado de extremo a extremo (E2EE)</strong>. Para esta decisión de diseño, consulte "Escribir honestamente" a continuación.</li>
+          <li><span class="flow-step__title">Escritura en Obsidian Vault: completamente local</span> Si está activada la integración con Obsidian, el contenido se añade a Vault mediante <strong>escritura directa de archivos en la carpeta Vault del dispositivo</strong>, con una alternativa mediante URI si no se puede abrir. No se utilizan complementos ni servidores externos. La vía de escritura en Vault no usa la red.</li>
+          <li><span class="flow-step__title">Etiquetado con IA: se completa en el dispositivo</span> Si configuras la integración con Obsidian y activas «AI Auto-Tagging» (etiquetas de IA automáticas), las etiquetas (hasta 3) las añade automáticamente <strong>la IA en el dispositivo con Apple Foundation Models</strong>, solo dentro del iPhone. <strong>El texto de la nota no se envía a ningún servidor externo para etiquetarla.</strong> En los modelos no compatibles con Apple Intelligence, se pasa automáticamente al procesamiento de texto ligero en el dispositivo.</li>
+          <li><span class="flow-step__title">Envío y conservación del correo</span> Solo al enviar el correo, el texto de la nota <strong>pasa</strong>, mediante TLS (HTTPS), por nuestra Relay API (Cloudflare Workers) y por el proveedor externo de correo (Resend). Nuestro servidor de retransmisión en producción no guarda el texto de la nota ni lo anota en sus registros. Resend conserva los correos enviados. El plazo de conservación que publica para sus planes estándar es de 30 días y estamos comprobando cuál se aplica en nuestro caso. El cliente usa <code>URLSessionConfiguration.ephemeral</code> y no conserva cookies ni caché.</li>
+          <li><span class="flow-step__title">A su bandeja de entrada — Entrega con SMTP estándar (=no E2EE)</span> La entrega final es estándar SMTP. Es por eso que puedes leerlo como está con tu aplicación de correo electrónico habitual, pero no es <strong>cifrado de extremo a extremo (E2EE)</strong>. Para esta decisión de diseño, consulte "Escribir honestamente" a continuación.</li>
         </ol>
       </div></section>
 
@@ -519,7 +519,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <span>Comprueba la ruta y luego pruébalo</span>
         </div>
         <div class="cta-box__desc">
-          <span>El texto se añade a tu bóveda de Obsidian en el dispositivo. Desde la versión 5.9.47, los usuarios nuevos necesitan Premium para guardar o enviar. Si cumples los requisitos, los primeros 7 días son gratis.<a href="/es/faq#pricing-ja">Precios y condiciones de la prueba gratuita</a></span>
+          <span>El texto se añade a tu bóveda de Obsidian en el dispositivo. Desde la versión 5.9.47, los usuarios nuevos necesitan Premium para guardar o enviar. Si cumples los requisitos, los primeros 7 días son gratis. <a href="/es/faq#pricing-ja">Precios y condiciones de la prueba gratuita</a></span>
         </div>
         <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="app-store-badge" aria-label="Descargar en App Store"> <img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="Descargar en App Store" loading="lazy"> </a>
       </div>

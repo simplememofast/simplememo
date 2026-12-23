@@ -135,7 +135,7 @@
   "inLanguage": "zh-Hans",
   "name": "iOS 26 SpeechAnalyzer 麦克风实时转写：设置、结果与排错",
   "isPartOf": {
-    "@id": "https://simplememofast.com/zh/#website"
+    "@id": "https://simplememofast.com/en/#website"
   },
   "url": "https://simplememofast.com/zh/blog/ios26-speechanalyzer-live-mic"
 }</script>
@@ -460,10 +460,10 @@ body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5f
 .capture-editorial main :is(.lp-section p,.lp-section__lead,.article-body p,.article-body li){font-size:17px;line-height:1.95;color:#c4c4d1;overflow-wrap:anywhere}
 .capture-editorial main :is(.lp-section p,.article-body p){margin:16px 0}
 .capture-editorial main :is(.lp-section strong,.article-body strong){color:#efe9f8}
-.capture-editorial main :is(pre,.file-tree){max-width:100%;overflow:auto;background:#0d0b12;border:1px solid #44334f;border-radius:14px;padding:22px;font-size:13px;line-height:1.8;color:#d6c6e7}
 .capture-editorial main code{overflow-wrap:anywhere;color:#d8c1f7}
-.capture-editorial main pre code{white-space:pre;color:inherit}
 .capture-editorial main .article-body{font-size:16px}
+.capture-editorial main .journal-toc{display:flex;flex-wrap:wrap;gap:8px}
+.capture-editorial main .journal-toc a{min-height:44px;padding:10px 12px}
 @media(max-width:800px){.capture-editorial main>.container{padding:0 20px}
 .capture-editorial main :is(.lp-hero__title,.page-content__title){font-size:clamp(29px,8.5vw,40px);line-height:1.24;margin-bottom:24px}
 .capture-editorial main :is(.lp-section p,.lp-section__lead,.article-body p,.article-body li){font-size:16px;line-height:1.9}
@@ -508,8 +508,6 @@ body.capture-editorial::after,body.capture-home::after{opacity:.45}
   padding:28px 32px;border:1px solid var(--reading-line);border-left:3px solid #a78bfa;border-radius:0 20px 20px 0;
   background:linear-gradient(120deg,rgba(139,92,246,.08),transparent),var(--reading-panel);font-size:16px;line-height:1.95;color:var(--reading-muted);
 }
-.capture-full main :is(pre,.note-sample,.journal-sample,.file-tree) { padding:28px 30px!important;border:1px solid var(--reading-line);border-radius:18px;background:#0b0c12!important;color:#d8cdec;font-size:14px;line-height:1.9;max-width:100%;overflow:auto; }
-.capture-full main pre code { font-size:14px;line-height:1.9;color:inherit!important; }
 @media(min-width:1100px){.capture-full .ce-chapter:not(.ce-chapter--wide)>.ce-chapter__head { position:sticky;top:110px; }
 }
 @media(max-width:1099px){.capture-editorial.capture-full main .ce-chapter { grid-template-columns:minmax(0,1fr);gap:28px; }
@@ -520,8 +518,6 @@ body.capture-editorial::after,body.capture-home::after{opacity:.45}
 .capture-full main .ce-chapter__head h2[data-ce-number]::before { margin-bottom:18px;padding-bottom:12px;font-size:12px; }
 .capture-editorial.capture-full main :is(.ce-chapter__body p,.ce-chapter__body li) { font-size:16px;line-height:1.95; }
 .capture-editorial.capture-full main :is(.tip-box,.callout,.tldr,.limitation-box,.disclosure) { padding:24px;font-size:15px; }
-.capture-full main :is(pre,.note-sample,.journal-sample,.file-tree) { padding:20px!important;font-size:13px; }
-.capture-full main pre code { font-size:13px; }
 }
 @media(prefers-reduced-motion:reduce){.capture-full main * { scroll-behavior:auto!important; }
 }
@@ -530,7 +526,6 @@ body.capture-full::before,body.capture-full::after { display:none!important; }
 .capture-full main,.capture-full main * { color:#111!important;-webkit-text-fill-color:currentColor!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;border-color:#aaa!important; }
 .capture-full .ce-chapter__head { position:static!important; }
 .capture-full main :is(.ce-chapter,.ce-spotlight-panel) { display:block!important; }
-.capture-full main pre code { white-space:pre-wrap!important;overflow-wrap:anywhere!important; }
 }
 }
 </style>
@@ -573,8 +568,6 @@ body.site-designed {
 .site-reading main :is(.tldr,.disclosure,.answer-block) { margin:24px 0 40px; }
 .site-reading main :is(.tldr,.disclosure,.answer-block)>:first-child { margin-top:0; }
 .site-reading main :is(.tldr,.disclosure,.answer-block)>:last-child { margin-bottom:0; }
-.site-reading main pre { border-color:var(--reading-line); }
-.site-reading main pre code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
 @media(max-width:1099px){.site-reading main .ce-chapter { gap:28px; }
 }
 @media(max-width:767px){.site-reading main>.container,.site-reading main>article.container { padding-inline:22px; }
@@ -744,7 +737,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
       <div class="page-content__body article-body">
 
 <p class="tldr"><strong>对于实时iOS 26麦克风管道，请检查设备和区域设置支持，准备模型资产，获取兼容的PCM格式，并在输入音频时消耗识别结果。</strong>将正常完成与取消分开处理，以便最后一句话可以成为最终。本指南遵循Apple的API文档和当前的<a href="https://github.com/simplememofast/ios26-speechanalyzer-live-mic" rel="noopener">SimpleMemo现场麦克风样本</a>；它还包括一个可单独下载的准备助手。</p>
-<nav class="speech-toc" aria-label="文章部分"><a href="#speech-sample">运行示例</a><a href="#speech-prepare">准备分析仪</a><a href="#speech-audio">馈电麦克风PCM</a><a href="#speech-finish">处理结果并停止</a><a href="#speech-vocabulary">词汇支持</a><a href="#speech-debug">故障排除</a><a href="#speech-validation">验证范围</a></nav>
+<nav class="speech-toc journal-toc" aria-label="文章部分"><a href="#speech-sample">运行示例</a> <a href="#speech-prepare">准备分析仪</a> <a href="#speech-audio">馈电麦克风PCM</a> <a href="#speech-finish">处理结果并停止</a> <a href="#speech-vocabulary">词汇支持</a> <a href="#speech-debug">故障排除</a> <a href="#speech-validation">验证范围</a></nav>
 <section id="speech-sample" class="ce-chapter sd-chapter"><div class="ce-chapter__head"><h2 id="reading-01" data-ce-number="01">先看完整示例，再检查处理流程</h2></div><div class="ce-chapter__body">
 <p><a href="https://github.com/simplememofast/ios26-speechanalyzer-live-mic" rel="noopener">MIT许可的存储库</a>将<code>SpeechSession</code>暴露为iOS 26主机应用程序的Swift包。在Xcode的软件包依赖项下添加存储库，并链接<code>SpeechAnalyzerLiveMic</code>产品。它的README显示一个SwiftUI视图，该视图显示<code>finalizedText</code>，单独渲染<code>volatileText</code>，并在会话准备时禁用开始。</p>
 <p>要获得完整的应用程序项目，请遵循README的XcodeGen路线。或者，将提供的应用程序源复制到新的iOS 26应用程序中。使用一个集成路线，这样您就不会两次定义相同的类型。该软件包不实现笔记存储、电子邮件发送或Obsidian集成。</p>

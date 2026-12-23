@@ -65,7 +65,7 @@
   },
   "publisher": {
     "@type": "Organization",
-    "name": "SimpleMemo",
+    "name": "Simple Memo - for Obsidian",
     "@id": "https://simplememofast.com/#organization",
     "url": "https://simplememofast.com/",
     "logo": {
@@ -133,7 +133,7 @@
   "name": "¿Qué es el cifrado E2E?",
   "url": "https://simplememofast.com/es/glossary/e2e-encryption/",
   "isPartOf": {
-    "@id": "https://simplememofast.com/es/#website"
+    "@id": "https://simplememofast.com/#website"
   }
 }</script>
 
@@ -685,7 +685,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
 
         <p class="lp-hero__sub"> <span>El cifrado E2E (cifrado de extremo a extremo) es un método que puede cifrar datos en el dispositivo del remitente y descifrarlos solo en el dispositivo del receptor. El contenido de los datos no se puede leer en el servidor intermedio. SimpleMemo protege la privacidad con un enfoque diferente de "no almacenar el cuerpo de la nota en el servidor permanentemente". </span> </p>
         <p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem;"> <span>Autor: <a href="/es/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a></span> <span> · Última actualización: <time datetime="2026-09-30">30 de septiembre de 2026</time></span></p>
-      </div><nav class="sd-hero-index" aria-label="Contenido de esta página"><p>Contenido de esta página</p><a href="#reading-01"><span aria-hidden="true">01</span><span>Mecanismo de cifrado E2E — Comprender el concepto en pasos de 4</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>La diferencia entre el cifrado de ruta de comunicación, el cifrado de almacenamiento y el cifrado E2E</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>Soporte de cifrado E2E para servicios principales</span><span aria-hidden="true">↗</span></a></nav></div>
+      </div><nav class="sd-hero-index" aria-label="Contenido de esta página"><p>Contenido de esta página</p><a href="#reading-01"><span aria-hidden="true">01</span> <span>Mecanismo de cifrado E2E — Comprender el concepto en pasos de 4</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span> <span>La diferencia entre el cifrado de ruta de comunicación, el cifrado de almacenamiento y el cifrado E2E</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span> <span>Soporte de cifrado E2E para servicios principales</span><span aria-hidden="true">↗</span></a></nav></div>
 
       <div class="definition-block">
         <div class="definition-block__label">Definición</div>
@@ -698,7 +698,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
         <div class="reason-cards">
           <div class="reason-card"><div class="reason-card__title"><span>1. El terminal crea un par de llaves</span></div><div class="reason-card__desc"><span>Cada terminal genera un par de claves públicas y privadas. La clave pública es una clave que se puede distribuir, y la clave privada es una clave que solo se puede colocar dentro del terminal. El proveedor de servicios solo desempeña el papel de una "libreta telefónica" que guarda la clave pública y se la da a la otra parte.</span></div></div>
           <div class="reason-card"><div class="reason-card__title"><span>2. Acordar una clave común con la otra parte</span></div><div class="reason-card__desc"><span>De la clave pública de la otra parte y su clave privada, derive una clave de sesión común que solo ambas partes pueden calcular (acuerdo de clave Diffie-Hellman). La clave en sí no fluye a través de la red, por lo que incluso si se graba toda la comunicación, no se puede determinar la clave.</span></div></div>
-          <div class="reason-card"><div class="reason-card__title"><span>3. Cifrar y enviar en el terminal de envío</span></div><div class="reason-card__desc"><span>Usa la tecla de sesión para el texto,<a href="/es/glossary/aes-gcm/">AES-GCM</a>y ChaCha20-Poly1305. El servidor solo recibe el texto cifrado, y el lado receptor verifica la etiqueta de autenticación y detecta la manipulación.</span></div></div>
+          <div class="reason-card"><div class="reason-card__title"><span>3. Cifrar y enviar en el terminal de envío</span></div><div class="reason-card__desc"><span>Usa la tecla de sesión para el texto, <a href="/es/glossary/aes-gcm/">AES-GCM</a> y ChaCha20-Poly1305. El servidor solo recibe el texto cifrado, y el lado receptor verifica la etiqueta de autenticación y detecta la manipulación.</span></div></div>
           <div class="reason-card"><div class="reason-card__title"><span>4 Solo el terminal receptor está descifrado</span></div><div class="reason-card__desc"><span>Los terminales en ambos extremos de la comunicación manejan las claves necesarias para el descifrado, no los servidores de retransmisión. Double Ratchet de Signal actualiza la clave para cada mensaje, lo que dificulta la eliminación de claves pasadas más tarde (encubrimiento hacia adelante). La naturaleza de la sustitución de nuevos materiales clave después de la infracción para volver a proteger las comunicaciones futuras se distingue como recuperación después de la infracción. La seguridad no está garantizada hasta que la terminal sea continuamente violada.</span></div></div>
         </div>
       </div></section>
@@ -773,7 +773,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
         <p class="lp-section__lead"> <span><strong>No. Simple Memo no proporciona cifrado de extremo a extremo (E2EE). </strong>El cuerpo del correo electrónico se entrega utilizando el protocolo estándar SMTP para que el destinatario pueda ser leído por el propio cliente de correo electrónico regular del destinatario (como Gmail / Apple Mail / Outlook). En cambio, protegemos la privacidad con un modelo llamado "cifrado en el terminal + minimización de datos". Para las aplicaciones que requieren E2EE, considere servicios dedicados como Standard Notes, Signal y ProtonMail. </span> </p>
         <div class="reason-cards">
           <div class="reason-card"><div class="reason-card__title"><span>Modelo de cifrado E2E</span></div><div class="reason-card__desc"><span>Servicios como Standard Notes y ProtonMail almacenan datos en el servidor en un estado cifrado. Incluso el operador del servidor no puede descifrar el contenido. La sincronización y la copia de seguridad son posibles, pero el texto cifrado seguirá existiendo permanentemente en el servidor. El destinatario descifra y lee con un cliente dedicado.</span></div></div>
-          <div class="reason-card"><div class="reason-card__title"><span>Modelo de Simple Memo</span></div><div class="reason-card__desc"><span>AES-GCM-256 cifrado de Outbox esperando la transmisión fuera de línea e historial de transmisión en el terminal. La clave es el llavero Apple. La comunicación es TLS.<strong>Dado que el cuerpo del correo electrónico se entrega en el estándar SMTP, puede ser visible desde el servidor intermedio o el servidor de correo entrante del canal de comunicación</strong>. Nuestro servidor no almacena el texto de forma permanente. El destinatario puede leerlo como está con la aplicación de correo electrónico habitual.</span></div></div>
+          <div class="reason-card"><div class="reason-card__title"><span>Modelo de Simple Memo</span></div><div class="reason-card__desc"><span>AES-GCM-256 cifrado de Outbox esperando la transmisión fuera de línea e historial de transmisión en el terminal. La clave es el llavero Apple. La comunicación es TLS. <strong>Dado que el cuerpo del correo electrónico se entrega en el estándar SMTP, puede ser visible desde el servidor intermedio o el servidor de correo entrante del canal de comunicación</strong>. Nuestro servidor no almacena el texto de forma permanente. El destinatario puede leerlo como está con la aplicación de correo electrónico habitual.</span></div></div>
           <div class="reason-card"><div class="reason-card__title"><span>¿Cuál debería elegir?</span></div><div class="reason-card__desc"><span>Depende del modelo de amenaza. Servicio dedicado E2EE (Standard Notes / Signal / ProtonMail, etc.) para contenido que no desea que los operadores de servidores de correo entrantes no vean, como registros médicos, consultas legales y denuncias. Si puede entregarlo a su Gmail como sus notas de ideas diarias, tareas pendientes y listas de compras, el modelo Simple Memo es práctico.</span></div></div>
         </div>
       </div></section>
@@ -814,11 +814,11 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-08" data-ce-number="08"><span>Páginas relacionadas</span></h2></div><div class="ce-chapter__body">
         <div class="internal-links">
           <a href="/es/glossary/"><span>Inicio del glosario</span></a>
-          <a href="/es/glossary/aes-gcm/"><span>¿Qué es el cifrado AES-GCM?</span></a>
-          <a href="/es/blog/memo-app-security-comparison"><span>Comparación de seguridad de aplicaciones de notas</span></a>
-          <a href="/es/blog/memo-app-encryption-comparison"><span>Comparar el cifrado de la aplicación de notas</span></a>
+          <a href="/es/glossary/aes-gcm/"><span>Qué es el cifrado AES-GCM</span></a>
+          <a href="/es/blog/memo-app-security-comparison"><span>Seguridad de las apps de notas: comparativa</span></a>
+          <a href="/es/blog/memo-app-encryption-comparison"><span>Comparativa del cifrado en apps de notas</span></a>
           <a href="/es/glossary/outbox-architecture/"><span>¿Qué es la arquitectura Outbox?</span></a>
-          <a href="/es/vs/standard-notes/"><span>Comparación Standard Notes</span></a>
+          <a href="/es/vs/standard-notes/"><span>Comparativa con Standard Notes</span></a>
           <a href="/es/guides/proton-mail/"><span>Guía de configuración de Proton Mail</span></a>
           <a href="/es/privacy-architecture/"><span>Diseño de privacidad (lo que no hay que guardar)</span></a>
           <a href="/es/glossary/smtp/"><span>Qué son SMTP e IMAP</span></a>
@@ -840,7 +840,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
   <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
     <li><a href="/es/blog/memo-app-service-shutdown-risk" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Cierre de apps de notas: garantías y cómo exportar cada una</a></li>
     <li><a href="/es/blog/memo-app-privacy" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Privacidad en 7 apps de notas: IA, almacenamiento y borrado</a></li>
-    <li><a href="/es/obsidian/backup/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Copias y restauración en Obsidian: Git y File Recovery</a></li>
+    <li><a href="/es/obsidian/backup/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Copia y restaura tu bóveda de Obsidian: Git o File Recovery</a></li>
     <li><a href="/es/blog/offline-memo-apps" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">7 apps de notas sin conexión: iPhone, Android y PC</a></li>
     <li><a href="/es/blog/google-keep-shutdown" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Cómo abrir tus notas de Google Keep sin la app de Chrome</a></li>
   </ul>

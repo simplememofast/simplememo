@@ -65,7 +65,7 @@
   },
   "publisher": {
     "@type": "Organization",
-    "name": "SimpleMemo",
+    "name": "Simple Memo - for Obsidian",
     "@id": "https://simplememofast.com/#organization",
     "url": "https://simplememofast.com/",
     "logo": {
@@ -133,7 +133,7 @@
   "name": "ما هو تشفير E2E",
   "url": "https://simplememofast.com/ar/glossary/e2e-encryption/",
   "isPartOf": {
-    "@id": "https://simplememofast.com/ar/#website"
+    "@id": "https://simplememofast.com/#website"
   }
 }</script>
 
@@ -547,13 +547,13 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
     <div class="container">
 
       <div class="lp-hero sd-hero"><div class="sd-hero-copy">
-        <div class="lp-hero__label"><span>مسرد المصطلحات — الأمن</span></div>
+        <div class="lp-hero__label"><span>مسرد المصطلحات — الأمان</span></div>
         <h1 class="lp-hero__title"><span>ما هو التشفير E2E <br>(من طرف إلى طرف)</span></h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">هذه الصفحة مترجمة آليًا من الأصل الياباني. <a href="/glossary/e2e-encryption/" hreflang="ja">اقرأ الأصل الياباني</a></p>
 
         <p class="lp-hero__sub"> <span>تشفير E2E (التشفير من طرف إلى طرف) هو طريقة تقوم بتشفير البيانات الموجودة على جهاز المرسل وفك تشفيرها فقط على جهاز المتلقي. لا يمكن قراءة محتويات البيانات على الخادم الوسيط. يحمي SimpleMemo الخصوصية بنهج مختلف يتمثل في "عدم تخزين نص المذكرة على الخادم بشكل دائم". </span> </p>
         <p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem;"> <span>المؤلف: <a href="/ar/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a></span> <span> · آخر تحديث: <time datetime="2026-09-30">30 سبتمبر 2026</time></span></p>
-      </div><nav class="sd-hero-index" aria-label="محتويات هذه الصفحة"><p>محتويات هذه الصفحة</p><a href="#reading-01"><span aria-hidden="true">01</span><span>آلية تشفير E2E - فهم المفهوم في خطوات 4</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>الفرق بين تشفير مسار الاتصال وتشفير التخزين وتشفير E2E</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>دعم تشفير E2E للخدمات الرئيسية</span><span aria-hidden="true">↗</span></a></nav></div>
+      </div><nav class="sd-hero-index" aria-label="محتويات هذه الصفحة"><p>محتويات هذه الصفحة</p><a href="#reading-01"><span aria-hidden="true">01</span> <span>آلية تشفير E2E - فهم المفهوم في خطوات 4</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span> <span>الفرق بين تشفير مسار الاتصال وتشفير التخزين وتشفير E2E</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span> <span>دعم تشفير E2E للخدمات الرئيسية</span><span aria-hidden="true">↗</span></a></nav></div>
 
       <div class="definition-block">
         <div class="definition-block__label">التعريف</div>
@@ -566,7 +566,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <div class="reason-cards">
           <div class="reason-card"><div class="reason-card__title"><span>1 تقوم المحطة الطرفية بإنشاء زوج مفاتيح</span></div><div class="reason-card__desc"><span>تقوم كل محطة بإنشاء زوج من المفاتيح العامة والخاصة. المفتاح العام هو مفتاح يمكن توزيعه، والمفتاح الخاص هو مفتاح لا يمكن وضعه إلا داخل المحطة. يلعب مزود الخدمة فقط دور "دفتر الهاتف" الذي يحتفظ بالمفتاح العام ويعطيه للطرف الآخر.</span></div></div>
           <div class="reason-card"><div class="reason-card__title"><span>2. اتفق على مفتاح مشترك مع الطرف الآخر</span></div><div class="reason-card__desc"><span>اشتق مفتاح جلسة مشترك لا يمكن حسابه إلا من قبل كلا الطرفين من المفتاح العام للطرف الآخر ومفتاحك الخاص (اتفاقية مفتاح Diffie-Hellman). المفتاح نفسه لا يتدفق عبر الشبكة، لذلك حتى لو تم تسجيل جميع الاتصالات، فلا يمكن تحديد المفتاح.</span></div></div>
-          <div class="reason-card"><div class="reason-card__title"><span>3. تشفير وإرسال على محطة الإرسال</span></div><div class="reason-card__desc"><span>استخدم مفتاح الجلسة للنص،<a href="/ar/glossary/aes-gcm/">AES-GCM</a>وChaCha20-Poly1305. يتلقى الخادم نص التشفير فقط، ويتحقق الجانب المتلقي من علامة المصادقة ويكتشف العبث.</span></div></div>
+          <div class="reason-card"><div class="reason-card__title"><span>3. تشفير وإرسال على محطة الإرسال</span></div><div class="reason-card__desc"><span>استخدم مفتاح الجلسة للنص، <a href="/ar/glossary/aes-gcm/">AES-GCM</a> وChaCha20-Poly1305. يتلقى الخادم نص التشفير فقط، ويتحقق الجانب المتلقي من علامة المصادقة ويكتشف العبث.</span></div></div>
           <div class="reason-card"><div class="reason-card__title"><span>4. يتم فك تشفير محطة الاستقبال فقط</span></div><div class="reason-card__desc"><span>المحطات الطرفية في كلا طرفي الاتصال هي التي تتعامل مع المفاتيح اللازمة لفك التشفير، وليس خادم الترحيل. يقوم السقاطة المزدوجة من Signal بتحديث مفتاح كل رسالة، مما يجعل من الصعب حذف المفاتيح السابقة لاحقا (الإخفاء إلى الأمام). تتميز طبيعة استبدال المواد الرئيسية الجديدة بعد التعدي لإعادة حماية الاتصالات المستقبلية على أنها الاسترداد بعد الانتهاك. السلامة غير مضمونة حتى يتم انتهاك المحطة باستمرار.</span></div></div>
         </div>
       </div></section>
@@ -607,7 +607,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
             <tr><th scope="row">Standard Notes</th><td class="yes">E2EE افتراضيا</td><td>جميع الملاحظات هي E2EE. إذا فقدت كلمة المرور الخاصة بك، فلا يمكنك استعادتها</td></tr>
             <tr><th scope="row">Apple مذكرة</th><td>اعتمادا على الإعداد</td><td>تحتفظ Apple بمفتاح الملاحظات العادية (E2EE مع "حماية البيانات المتقدمة"). يتم تشفير المذكرات المقفلة بمفاتيح مشتقة من كلمة المرور</td></tr>
             <tr><th scope="row">Notion</th><td class="no">ليس E2EE</td><td>التشفير فقط أثناء الاتصال والتخزين. تصميم للتحرير التعاوني والبحث على جانب الخادم</td></tr>
-            <tr><th scope="row">Obsidian Sync</th><td class="yes">E2EE (إذا قمت بتعيين كلمة مرور التشفير الخاصة بك)</td><td>لا يمكن فك تشفير شركة Obsidian أيضا. القبو المحلي نفسه غير مشفر</td></tr>
+            <tr><th scope="row">Obsidian Sync</th><td class="yes">E2EE (إذا قمت بتعيين كلمة مرور التشفير الخاصة بك)</td><td>لا تستطيع شركة Obsidian أيضًا فك التشفير. أما الخزنة المحلية نفسها فليست مشفّرة</td></tr>
             <tr><th scope="row">SimpleMemo</th><td class="no">ليس E2EE</td><td>قم بتشفير سجل Outbox والإرسال في المحطة باستخدام AES-GCM-256. يتم تسليم النص إلى صندوق الوارد الخاص بك باستخدام SMTP القياسي ولا يتم تخزينه بشكل دائم على الخادم</td></tr>
           </tbody>
         </table>
@@ -641,7 +641,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p class="lp-section__lead"> <span><strong>لا. لا يوفر Simple Memo تشفيرا شاملا (E2EE). </strong>يتم تسليم نص البريد الإلكتروني باستخدام بروتوكول SMTP القياسي بحيث يمكن قراءة المستلم بواسطة عميل البريد الإلكتروني العادي للمستلم (مثل Gmail / Apple Mail / Outlook). بدلا من ذلك، نحمي الخصوصية باستخدام نموذج يسمى "التشفير داخل المحطة الطرفية + تقليل البيانات". بالنسبة للتطبيقات التي تتطلب E2EE، يرجى مراعاة الخدمات المخصصة مثل Standard Notes و Signal و ProtonMail. </span> </p>
         <div class="reason-cards">
           <div class="reason-card"><div class="reason-card__title"><span>نموذج تشفير E2E</span></div><div class="reason-card__desc"><span>تقوم خدمات مثل Standard Notes وProtonMail بتخزين البيانات على الخادم في حالة مشفرة. حتى مشغل الخادم لا يمكنه فك تشفير المحتويات. المزامنة والنسخ الاحتياطي ممكنة، ولكن النص المشفر سيستمر في الوجود بشكل دائم على الخادم. يقوم المستلم بفك التشفير والقراءة مع عميل مخصص.</span></div></div>
-          <div class="reason-card"><div class="reason-card__title"><span>نموذج Simple Memo</span></div><div class="reason-card__desc"><span>تشفير Outbox وسجل الإرسال في انتظار الإرسال دون اتصال بالإنترنت في المحطة الطرفية AES-GCM-256. المفتاح هو سلسلة المفاتيح Apple. الاتصال هو TLS.<strong>نظرا لأن نص البريد الإلكتروني يتم تسليمه مع المعيار SMTP، فقد يكون مرئيا من الخادم الوسيط لمسار الاتصال أو خادم البريد الوارد</strong>. لا يقوم خادمنا بتخزين النص بشكل دائم. يمكن للمستلم قراءته كما هو مع تطبيق البريد الإلكتروني المعتاد.</span></div></div>
+          <div class="reason-card"><div class="reason-card__title"><span>نموذج Simple Memo</span></div><div class="reason-card__desc"><span>تشفير Outbox وسجل الإرسال في انتظار الإرسال دون اتصال بالإنترنت في المحطة الطرفية AES-GCM-256. المفتاح هو سلسلة المفاتيح Apple. الاتصال هو TLS. <strong>نظرا لأن نص البريد الإلكتروني يتم تسليمه مع المعيار SMTP، فقد يكون مرئيا من الخادم الوسيط لمسار الاتصال أو خادم البريد الوارد</strong>. لا يقوم خادمنا بتخزين النص بشكل دائم. يمكن للمستلم قراءته كما هو مع تطبيق البريد الإلكتروني المعتاد.</span></div></div>
           <div class="reason-card"><div class="reason-card__title"><span>أي واحد يجب أن أختار</span></div><div class="reason-card__desc"><span>يعتمد ذلك على نموذج التهديد. خدمة E2EE المخصصة (Standard Notes / Signal / ProtonMail، وما إلى ذلك) للمحتوى الذي لا تريد أن يراه مشغلو خادم البريد الوارد، مثل السجلات الطبية والاستشارات القانونية والإفواع عن المخالفات. إذا كان بإمكانك تسليمه إلى Gmail الخاص بك مثل مذكرات الأفكار اليومية وToDo وقوائم التسوق، فإن نموذج Simple Memo عملي.</span></div></div>
         </div>
       </div></section>
@@ -682,11 +682,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-08" data-ce-number="08"><span>الصفحات ذات الصلة</span></h2></div><div class="ce-chapter__body">
         <div class="internal-links">
           <a href="/ar/glossary/"><span>الصفحة الرئيسية للمسرد</span></a>
-          <a href="/ar/glossary/aes-gcm/"><span>ما هو تشفير AES-GCM</span></a>
-          <a href="/ar/blog/memo-app-security-comparison"><span>مقارنة الأمان لتطبيقات المذكرة</span></a>
-          <a href="/ar/blog/memo-app-encryption-comparison"><span>قارن تشفير تطبيقات المذكرة</span></a>
+          <a href="/ar/glossary/aes-gcm/"><span>ما هو تشفير AES-GCM؟</span></a>
+          <a href="/ar/blog/memo-app-security-comparison"><span>مقارنة أمان تطبيقات الملاحظات</span></a>
+          <a href="/ar/blog/memo-app-encryption-comparison"><span>مقارنة التشفير في تطبيقات الملاحظات</span></a>
           <a href="/ar/glossary/outbox-architecture/"><span>ما هي معمارية Outbox</span></a>
-          <a href="/ar/vs/standard-notes/"><span>مقارنة Standard Notes</span></a>
+          <a href="/ar/vs/standard-notes/"><span>مقارنة مع Standard Notes</span></a>
           <a href="/ar/guides/proton-mail/"><span>دليل إعداد Proton Mail</span></a>
           <a href="/ar/privacy-architecture/"><span>تصميم الخصوصية (ما لا يجب حفظه)</span></a>
           <a href="/ar/glossary/smtp/"><span>ما هما SMTP وIMAP؟</span></a>
@@ -708,7 +708,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
   <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
     <li><a href="/ar/blog/memo-app-service-shutdown-risk" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">استعدّ لإيقاف تطبيق ملاحظاتك: ضمانات الحفظ وطرق التصدير</a></li>
     <li><a href="/ar/blog/memo-app-privacy" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">مقارنة خصوصية 7 تطبيقات ملاحظات</a></li>
-    <li><a href="/ar/obsidian/backup/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">نسخ Obsidian الاحتياطي: ‏Git واستعادة الملفات والنسخ اليدوي</a></li>
+    <li><a href="/ar/obsidian/backup/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">نسخ Obsidian واستعادته: Git وFile Recovery وخارج الخزنة</a></li>
     <li><a href="/ar/blog/offline-memo-apps" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">7 تطبيقات ملاحظات دون اتصال</a></li>
     <li><a href="/ar/blog/google-keep-shutdown" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">هل توقفت خدمة Google Keep؟</a></li>
   </ul>

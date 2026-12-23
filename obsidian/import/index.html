@@ -20,10 +20,15 @@
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-10-01T00:00:00+09:00">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@simplememofast">
   <meta name="twitter:title" content="NotionやEvernoteからObsidianへ移行する方法｜OneNote・Google Keepも">
   <meta name="twitter:description" content="Notion・Evernote・OneNote・Google KeepのノートをObsidianへ移す手順です。公式プラグイン「Importer」の画面の進み方、移行元ごとの書き出し方、残るものと消えるもの、失敗の表示が出たときの直し方を、試した結果つきでまとめました。">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-import.png">
   <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon/site.webmanifest">
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
   <link rel="canonical" href="https://simplememofast.com/obsidian/import/">
   <link rel="alternate" hreflang="ja" href="https://simplememofast.com/obsidian/import/">
@@ -37,9 +42,10 @@
   <link rel="alternate" hreflang="ar" href="https://simplememofast.com/ar/obsidian/import/">
   <link rel="alternate" hreflang="tr" href="https://simplememofast.com/tr/obsidian/import/">
   <link rel="alternate" hreflang="x-default" href="https://simplememofast.com/obsidian/import/">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","@id":"https://simplememofast.com/obsidian/import/#article","url":"https://simplememofast.com/obsidian/import/","mainEntityOfPage":"https://simplememofast.com/obsidian/import/","inLanguage":"ja","headline":"NotionやEvernoteからObsidianへ移行する方法｜OneNote・Google Keepも","description":"Notion・Evernote・OneNote・Google KeepのノートをObsidianへ移す手順です。公式プラグイン「Importer」の画面の進み方、移行元ごとの書き出し方、残るものと消えるもの、失敗の表示が出たときの直し方を、試した結果つきでまとめました。","datePublished":"2026-10-01","dateModified":"2026-12-23","author":{"@type":"Person","name":"SimpleMemo Developer","url":"https://simplememofast.com/about/"},"publisher":{"@type":"Organization","@id":"https://simplememofast.com/#organization","name":"Obsidian連携シンプルメモ"},"image":"https://simplememofast.com/assets/img/og/obsidian-import.png"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","@id":"https://simplememofast.com/obsidian/import/#article","url":"https://simplememofast.com/obsidian/import/","mainEntityOfPage":"https://simplememofast.com/obsidian/import/","inLanguage":"ja","headline":"NotionやEvernoteからObsidianへ移行する方法｜OneNote・Google Keepも","description":"Notion・Evernote・OneNote・Google KeepのノートをObsidianへ移す手順です。公式プラグイン「Importer」の画面の進み方、移行元ごとの書き出し方、残るものと消えるもの、失敗の表示が出たときの直し方を、試した結果つきでまとめました。","datePublished":"2026-10-01","dateModified":"2026-12-23","author":{"@type":"Person","@id":"https://simplememofast.com/about/#person","name":"SimpleMemo Developer","url":"https://simplememofast.com/about/"},"publisher":{"@type":"Organization","@id":"https://simplememofast.com/#organization","name":"Obsidian連携シンプルメモ"},"image":"https://simplememofast.com/assets/img/og/obsidian-import.png"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://simplememofast.com/"},{"@type":"ListItem","position":2,"name":"Obsidian","item":"https://simplememofast.com/obsidian/"},{"@type":"ListItem","position":3,"name":"ノートの移行","item":"https://simplememofast.com/obsidian/import/"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://simplememofast.com/obsidian/import/#faq","inLanguage":"ja","mainEntity":[{"@type":"Question","name":"一度に全部を移したほうがよいですか？","acceptedAnswer":{"@type":"Answer","text":"練習で少し試したあとは、Notionならまとめて取り込みます。ページどうしのリンクを正しくつなぐために、公式も一度に取り込むことを勧めています。"}},{"@type":"Question","name":"スマホだけで移行できますか？","acceptedAnswer":{"@type":"Answer","text":"Importerはスマホ版のObsidianにも入ります。ただし、EvernoteとOneNoteのファイルは、パソコンで書き出します。Notionのワークスペース全体の書き出しも、スマホのアプリではできません。"}},{"@type":"Question","name":"移行したあと、NotionやEvernoteの変更はObsidianにも反映されますか？","acceptedAnswer":{"@type":"Answer","text":"反映されません。取り込みは、その時点の内容を写す作業です。元のアプリで書き足したら、もう一度取り込みます。NotionのZIPは、前に取り込んだ分を消してから入れ直します。"}},{"@type":"Question","name":"スマホのObsidianでも、移したノートを見られますか？","acceptedAnswer":{"@type":"Answer","text":"パソコンの保管庫をスマホと同期すると見られます。方法はObsidianの同期方法の比較から選べます。"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://simplememofast.com/obsidian/import/#webpage","inLanguage":"ja","name":"NotionやEvernoteからObsidianへ移行する方法｜OneNote・Google Keepも","url":"https://simplememofast.com/obsidian/import/","isPartOf":{"@id":"https://simplememofast.com/#website"}}</script>
   <style data-critical-css="safety-net.css">
 body {
   overflow-x: clip;
@@ -237,6 +243,7 @@ body.site-designed { --bg:#08070c;--panel:#100f17;--muted:#b7adbf; }
 .site-reading main :is(h1,h2,h3){word-break:auto-phrase}
 .cta-qr{display:none}@media(min-width:900px){.cta-qr{display:flex;flex-direction:column;align-items:center}}
 </style>
+  <script type="text/plain" data-ahrefs="async"></script>
 <!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
 <style data-critical-css="site-chrome.css">
 body [data-site-header][data-site-header],body [data-site-footer][data-site-footer]{--sc-ink:#f3f0f8;--sc-muted:#b7b1c7;--sc-accent:#d1b8ff;--sc-line:#ffffff21;box-sizing:border-box!important;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif!important;color:var(--sc-ink)!important;font-feature-settings:"palt" 0!important;line-height:1.6!important;text-align:start!important}

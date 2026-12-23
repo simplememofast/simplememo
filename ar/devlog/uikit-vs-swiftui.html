@@ -58,7 +58,7 @@
   "inLanguage": "ar",
   "name": "UIKit مقابل SwiftUI: اختيار سرعة بدء التشغيل",
   "isPartOf": {
-    "@id": "https://simplememofast.com/ar/#website"
+    "@id": "https://simplememofast.com/#website"
   },
   "url": "https://simplememofast.com/ar/devlog/uikit-vs-swiftui"
 }</script>
@@ -402,7 +402,7 @@
   "image": "https://simplememofast.com/assets/img/og/devlog-uikit-vs-swiftui.png",
   "publisher": {
     "@type": "Organization",
-    "name": "SimpleMemo",
+    "name": "Simple Memo - for Obsidian",
     "@id": "https://simplememofast.com/#organization",
     "url": "https://simplememofast.com/",
     "logo": {
@@ -710,14 +710,14 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>في SwiftUI، هناك نفقات عامة خاصة بإطار واجهة المستخدم، مثل تهيئة <code>@StateObject</code>، وإعادة تقييم <code>body</code>، والتحكم في توقيت <code>.onAppear</code>. يمكن تجاهلها في التطبيقات العامة، ولكن لا يمكن تجاهلها في المواقف التي يتم فيها متابعة التحسين في ميلي ثانية.</p>
           <p>من ناحية أخرى، المسار الذي يستدعي <code>becomeFirstResponder()</code> من <code>viewDidAppear</code> في UIKit هو <strong>سريع بشكل حاسم</strong>. دورة حياة ViewController واضحة، ويمكنك التحكم بدقة في وقت عرض لوحة المفاتيح.</p>
           <div class="metric-highlight">
-            <strong>قرار التصميم:</strong>يستخدم UIKit لتلبية المتطلبات غير الوظيفية للوقت إلى النص 500ms أو أقل. </div>
+            <strong>قرار التصميم:</strong> يستخدم UIKit لتلبية المتطلبات غير الوظيفية للوقت إلى النص 500ms أو أقل. </div>
 
           <h2 id="reading-02">2. سبب القضاء تماما على القصة المصورة</h2>
           <p>لا يكفي اختيار UIKit. تحتوي القصة المصورة أيضا على النفقات العامة التي تؤثر على أداء بدء التشغيل.</p>
           <ul>
-            <li><strong>تكلفة تحليل XML:</strong>Storyboard هو ملف XML داخلي ويجب تحليله عند بدء التشغيل</li>
-            <li><strong>تكلفة دقة Segue:</strong>يستغرق الأمر بعض الوقت لحل إعداد Segue للانتقال إلى الشاشة</li>
-            <li><strong>تعقيد غير ضروري:</strong>أدوات التصميم المرئي للوحة القصة المصورة مفرطة لتطبيقات المذكرة البسيطة</li>
+            <li><strong>تكلفة تحليل XML:</strong> Storyboard هو ملف XML داخلي ويجب تحليله عند بدء التشغيل</li>
+            <li><strong>تكلفة دقة Segue:</strong> يستغرق الأمر بعض الوقت لحل إعداد Segue للانتقال إلى الشاشة</li>
+            <li><strong>تعقيد غير ضروري:</strong> أدوات التصميم المرئي للوحة القصة المصورة مفرطة لتطبيقات المذكرة البسيطة</li>
           </ul>
           <p>، تم اعتماد طريقة إنشاء ViewController مباشرة باستخدام <code>SceneDelegate</code>.</p>
           <pre tabindex="0"><code>func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
@@ -746,15 +746,15 @@ private func activateTextInput() {
 }</code></pre>
           <p>يتم قياس <code>os_signpost</code> بدقة نانو ثانية. يسجل <code>PerformanceLogger.shared.endTimeToText()</code> حدث إنهاء اللافتات ويتيح التحليل التفصيلي في الأدوات.</p>
           <div class="metric-highlight">
-            <strong>نتائج القياس:</strong>الهدف هو 500ms أو أقل. في السجل الذي قاس الحالة من النقر على الرمز عن طريق تسجيل الشاشة (11 أغسطس 2026، iPhone 16e، بداية دافئة)، كان التركيز على حقل الإدخال 0.17 ثانية، وكان اكتمال عرض لوحة المفاتيح 0.4 ثانية. </div>
+            <strong>نتائج القياس:</strong> الهدف هو 500ms أو أقل. في السجل الذي قاس الحالة من النقر على الرمز عن طريق تسجيل الشاشة (11 أغسطس 2026، iPhone 16e، بداية دافئة)، كان التركيز على حقل الإدخال 0.17 ثانية، وكان اكتمال عرض لوحة المفاتيح 0.4 ثانية. </div>
 
           <h2 id="reading-04">4. آلية قياس الأداء</h2>
           <p>يتم اتخاذ قرارات التصميم بناء على البيانات الكمية، وليس الحكم الحسي "السريع".</p>
           <ul>
-            <li><strong>PerformanceLogger:</strong>مسجل مخصص ملفوف ب <code>os_signpost</code>. قم بقياس كل مرحلة من مراحل بدء التشغيل والإرسال وتحديث واجهة المستخدم</li>
-            <li><strong>تعاون الأدوات:</strong>تتبع دقة Nanosecond ممكن باستخدام أداة os_signpost من Xcode</li>
-            <li><strong>المقاييس الرئيسية:</strong>الوقت إلى النص (ابدأ → الإدخال ممكن)، إرسال إلى إعادة تعيين (زر إرسال → تهيئة واجهة المستخدم)</li>
-            <li><strong>المراقبة المستمرة:</strong>يتم إجراء قياس الأداء على جميع الإنشاءات قيد التطوير ويكتشف الانحدار على الفور</li>
+            <li><strong>PerformanceLogger:</strong> مسجل مخصص ملفوف ب <code>os_signpost</code>. قم بقياس كل مرحلة من مراحل بدء التشغيل والإرسال وتحديث واجهة المستخدم</li>
+            <li><strong>تعاون الأدوات:</strong> تتبع دقة Nanosecond ممكن باستخدام أداة os_signpost من Xcode</li>
+            <li><strong>المقاييس الرئيسية:</strong> الوقت إلى النص (ابدأ → الإدخال ممكن)، إرسال إلى إعادة تعيين (زر إرسال → تهيئة واجهة المستخدم)</li>
+            <li><strong>المراقبة المستمرة:</strong> يتم إجراء قياس الأداء على جميع الإنشاءات قيد التطوير ويكتشف الانحدار على الفور</li>
           </ul>
           <p>الأداء هو وظيفة. حتى لو لم يطلب المستخدمون صراحة "السرعة"، فلن يتم استخدام التطبيقات البطيئة دون وعي. لهذا السبب من المهم الاستمرار في إدارة الأداء عدديا.</p>
 
@@ -762,9 +762,9 @@ private func activateTextInput() {
           <p>UIKit ليس الخيار الوحيد. هناك بعض المواقف في التطبيق حيث يكون SwiftUI مناسبا.</p>
           <ul>
             <li><strong>شاشة الإعداد: </strong>على شاشة غير حرجة لا تؤثر على سرعة بدء التشغيل، تزيد واجهة المستخدم الإعلانية ل SwiftUI من الإنتاجية</li>
-            <li><strong>تعريف المسار الحرج:</strong>ابدأ → أدخل الملاحظات → إرسال يتم الحفاظ على التدفق الأساسي بواسطة UIKit</li>
-            <li><strong>التعقيد الهجين:</strong>يتطلب خلط UIKit وSwiftUI الاهتمام باتساق إدارة UIHostingController وتدفق البيانات</li>
-            <li><strong>الحكم في الوقت الحالي:</strong>واجهة المستخدم لتطبيق المذكرة بسيطة، ومن الأفضل توحيدها باستخدام UIKit بملء الشاشة للحفاظ على اتساق قاعدة التعليمات البرمجية</li>
+            <li><strong>تعريف المسار الحرج:</strong> ابدأ → أدخل الملاحظات → إرسال يتم الحفاظ على التدفق الأساسي بواسطة UIKit</li>
+            <li><strong>التعقيد الهجين:</strong> يتطلب خلط UIKit وSwiftUI الاهتمام باتساق إدارة UIHostingController وتدفق البيانات</li>
+            <li><strong>الحكم في الوقت الحالي:</strong> واجهة المستخدم لتطبيق المذكرة بسيطة، ومن الأفضل توحيدها باستخدام UIKit بملء الشاشة للحفاظ على اتساق قاعدة التعليمات البرمجية</li>
           </ul>
           <p>إذا تم تحسين أداء SwiftUI بشكل أكبر في المستقبل، فهناك مجال لإعادة التقييم، ولكن سيتم الحفاظ على المسار الحرج UIKit في الوقت الحالي.</p>
 
@@ -774,7 +774,7 @@ private func activateTextInput() {
 
             <div class="faq-item">
               <div class="faq-item__question">س. هل من المستحيل بدء تشغيل 500ms أو أقل في SwiftUI؟</div>
-              <div class="faq-item__answer">هذا ليس مستحيلا. ومع ذلك، في SwiftUI<code>@StateObject</code>و<code>body</code> تؤدي إعادة تقييمه إلى معالجة إضافية. في هذا التطوير الذي يستهدف السرعة، اخترنا UIKit لإمكانية التحكم الدقيق في دورة الحياة. لم يكن هذا الاختيار نتيجة قياس الإطارين ومقارنتهما في الظروف نفسها.</div>
+              <div class="faq-item__answer">هذا ليس مستحيلا. ومع ذلك، في SwiftUI<code>@StateObject</code> و<code>body</code> تؤدي إعادة تقييمه إلى معالجة إضافية. في هذا التطوير الذي يستهدف السرعة، اخترنا UIKit لإمكانية التحكم الدقيق في دورة الحياة. لم يكن هذا الاختيار نتيجة قياس الإطارين ومقارنتهما في الظروف نفسها.</div>
             </div>
 
             <div class="faq-item">
@@ -784,7 +784,7 @@ private func activateTextInput() {
 
             <div class="faq-item">
               <div class="faq-item__question">س. ما هي نتائج القياس على الجهاز الفعلي؟</div>
-              <div class="faq-item__answer">الهدف هو 500 مللي ثانية أو أقل. القياس المسجل أُجري عبر تسجيل الشاشة بدءًا من الضغط على الأيقونة، بتاريخ 11/8/2026 على iPhone 16e عند التشغيل الدافئ: 0.17 ثانية لوصول التركيز إلى حقل الإدخال، و0.4 ثانية لاكتمال ظهور لوحة المفاتيح. أثناء التطوير،<code>os_signpost</code>وتحليله باستخدام الأدوات.</div>
+              <div class="faq-item__answer">الهدف هو 500 مللي ثانية أو أقل. القياس المسجل أُجري عبر تسجيل الشاشة بدءًا من الضغط على الأيقونة، بتاريخ 11/8/2026 على iPhone 16e عند التشغيل الدافئ: 0.17 ثانية لوصول التركيز إلى حقل الإدخال، و0.4 ثانية لاكتمال ظهور لوحة المفاتيح. أثناء التطوير، <code>os_signpost</code> وتحليله باستخدام الأدوات.</div>
             </div>
 
             <div class="faq-item">

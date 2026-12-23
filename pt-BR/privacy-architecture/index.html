@@ -69,7 +69,7 @@
   },
   "publisher": {
     "@type": "Organization",
-    "name": "SimpleMemo",
+    "name": "Simple Memo - for Obsidian",
     "@id": "https://simplememofast.com/#organization",
     "url": "https://simplememofast.com/",
     "logo": {
@@ -121,7 +121,7 @@
   "name": "Design de privacidade",
   "url": "https://simplememofast.com/pt-BR/privacy-architecture/",
   "isPartOf": {
-    "@id": "https://simplememofast.com/pt-BR/#website"
+    "@id": "https://simplememofast.com/#website"
   }
 }</script>
 
@@ -449,17 +449,17 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
         <p class="lp-hero__sub"> <span>“Se o app grava no meu Vault local, por que passa por um servidor?” O percurso dos dados responde a essa dúvida frequente de quem usa Obsidian. Veja como o app acrescenta texto ao Vault local, executa a IA no aparelho e encaminha as notas sem armazenar o conteúdo no nosso servidor de retransmissão. Explicamos também por que o e-mail não usa E2EE.</span> </p>
         <p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem;"> <span>Autor: <a href="/pt-BR/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a> · Data de publicação: <time datetime="2026-08-11">11 de agosto de 2026</time> · Confirmação da condição de análise: <time datetime="2026-12-23">23 de dezembro de 2026</time></span> </p>
-      </div><nav class="sd-hero-index" aria-label="Conteúdo desta página"><p>Conteúdo desta página</p><a href="#reading-01"><span aria-hidden="true">01</span><span>Memo 1 caminho de dados</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>O que permanece no servidor e o que não permanece</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>Proteção e análise de utilização do corpo do memorando</span><span aria-hidden="true">↗</span></a></nav></div>
+      </div><nav class="sd-hero-index" aria-label="Conteúdo desta página"><p>Conteúdo desta página</p><a href="#reading-01"><span aria-hidden="true">01</span> <span>Memo 1 caminho de dados</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span> <span>O que permanece no servidor e o que não permanece</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span> <span>Proteção e análise de utilização do corpo do memorando</span><span aria-hidden="true">↗</span></a></nav></div>
 
       <!-- Data path -->
       <section class="lp-section ce-chapter sd-chapter">
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-01" data-ce-number="01"> <span>Memo 1 passagem de dados</span> </h2></div><div class="ce-chapter__body">
         <ol class="flow-steps">
           <li><span class="flow-step__title">Criado no terminal - Protegido com AES-GCM-256</span> O memorando que você escreveu entrará primeiro em Outbox (fila não transmitida) no terminal. Outbox e o histórico de transmissão são criptografados com <strong>AES-GCM-256</strong> pelo CryptoKit genuíno Apple, e a chave simétrica 256-bit é armazenada no Chaveiro Apple. A chave não é transferida para outro terminal, e o aplicativo a lê ao criptografar e descriptografar. Uma cópia da chave incluída no backup não pode ser usada em outro terminal. Antes de alterar o modelo, certifique-se de que as notas necessárias tenham sido entregues no endereço de armazenamento. <a href="/pt-BR/privacy">Detalhes do gerenciamento de chaves e explicação do Apple</a>. Se estiver offline, ele aguardará aqui e o reenviará automaticamente depois que a linha for restaurada.</li>
-          <li><span class="flow-step__title">Obsidian Adição ao Vault - Aqui, se o link local completo</span>Obsidian estiver ativado, a adição ao Vault é feita <strong>escrevendo o arquivo diretamente na pasta Vault no terminal</strong> (fallback URI se você não puder abri-lo), e nenhum plug-in ou servidor externo é usado. A rede não aparece na rota do pós-escrito Vault.</li>
-          <li><span class="flow-step__title">Atribuição de tags por IA — feita inteiramente no dispositivo</span>Quando você ativa “AI Auto-Tagging” (tags de IA automáticas) na integração com o Obsidian, a atribuição automática das tags (até 3) é feita pela <strong>IA no dispositivo, com o Apple Foundation Models</strong>, apenas dentro do iPhone. <strong>O texto da nota não é enviado a servidores externos para a atribuição de tags.</strong> Nos modelos incompatíveis com Apple Intelligence, o app passa automaticamente ao processamento leve de texto no dispositivo.</li>
-          <li><span class="flow-step__title">Retransmissão e armazenamento no envio de e-mails</span>Somente no envio, o texto da nota <strong>passa</strong>, via TLS (HTTPS), pela nossa Relay API (Cloudflare Workers) e pelo provedor externo de e-mail (Resend). Nosso servidor de retransmissão em produção não armazena o texto das notas nem o grava nos logs. A Resend armazena os e-mails enviados. O prazo que ela publica para os planos padrão é de 30 dias, e estamos confirmando qual prazo se aplica à nossa conta. O app usa <code>URLSessionConfiguration.ephemeral</code> e não mantém cookies nem cache.</li>
-          <li><span class="flow-step__title">Para sua caixa de entrada — Entrega com padrão SMTP (=não E2EE)</span>A entrega final é padrão SMTP. É por isso que você pode lê-lo como está com seu aplicativo de e-mail habitual, mas não é <strong>criptografia de ponta a ponta (E2EE)</strong>. Para esta decisão de design, consulte "Escreva honestamente" abaixo.</li>
+          <li><span class="flow-step__title">Obsidian Adição ao Vault - Aqui, se o link local completo</span> Obsidian estiver ativado, a adição ao Vault é feita <strong>escrevendo o arquivo diretamente na pasta Vault no terminal</strong> (fallback URI se você não puder abri-lo), e nenhum plug-in ou servidor externo é usado. A rede não aparece na rota do pós-escrito Vault.</li>
+          <li><span class="flow-step__title">Atribuição de tags por IA — feita inteiramente no dispositivo</span> Quando você ativa “AI Auto-Tagging” (tags de IA automáticas) na integração com o Obsidian, a atribuição automática das tags (até 3) é feita pela <strong>IA no dispositivo, com o Apple Foundation Models</strong>, apenas dentro do iPhone. <strong>O texto da nota não é enviado a servidores externos para a atribuição de tags.</strong> Nos modelos incompatíveis com Apple Intelligence, o app passa automaticamente ao processamento leve de texto no dispositivo.</li>
+          <li><span class="flow-step__title">Retransmissão e armazenamento no envio de e-mails</span> Somente no envio, o texto da nota <strong>passa</strong>, via TLS (HTTPS), pela nossa Relay API (Cloudflare Workers) e pelo provedor externo de e-mail (Resend). Nosso servidor de retransmissão em produção não armazena o texto das notas nem o grava nos logs. A Resend armazena os e-mails enviados. O prazo que ela publica para os planos padrão é de 30 dias, e estamos confirmando qual prazo se aplica à nossa conta. O app usa <code>URLSessionConfiguration.ephemeral</code> e não mantém cookies nem cache.</li>
+          <li><span class="flow-step__title">Para sua caixa de entrada — Entrega com padrão SMTP (=não E2EE)</span> A entrega final é padrão SMTP. É por isso que você pode lê-lo como está com seu aplicativo de e-mail habitual, mas não é <strong>criptografia de ponta a ponta (E2EE)</strong>. Para esta decisão de design, consulte "Escreva honestamente" abaixo.</li>
         </ol>
       </div></section>
 
@@ -519,7 +519,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <span>Verifique a passagem e depois experimente</span>
         </div>
         <div class="cta-box__desc">
-          <span>A gravação no cofre do Obsidian é feita no dispositivo. A partir da versão 5.9.47, novos usuários precisam do Premium para salvar ou enviar. Quem tem direito ao teste usa os primeiros 7 dias de graça.<a href="/pt-BR/faq#pricing-ja">Preços e condições do teste grátis</a></span>
+          <span>A gravação no cofre do Obsidian é feita no dispositivo. A partir da versão 5.9.47, novos usuários precisam do Premium para salvar ou enviar. Quem tem direito ao teste usa os primeiros 7 dias de graça. <a href="/pt-BR/faq#pricing-ja">Preços e condições do teste grátis</a></span>
         </div>
         <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="app-store-badge" aria-label="Baixar na App Store"> <img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="Baixar na App Store" loading="lazy"> </a>
       </div>

@@ -58,7 +58,7 @@
   "inLanguage": "tr",
   "name": "UIKit vs SwiftUI: Başlangıç hızı için seçim",
   "isPartOf": {
-    "@id": "https://simplememofast.com/tr/#website"
+    "@id": "https://simplememofast.com/#website"
   },
   "url": "https://simplememofast.com/tr/devlog/uikit-vs-swiftui"
 }</script>
@@ -402,7 +402,7 @@
   "image": "https://simplememofast.com/assets/img/og/devlog-uikit-vs-swiftui.png",
   "publisher": {
     "@type": "Organization",
-    "name": "SimpleMemo",
+    "name": "Simple Memo - for Obsidian",
     "@id": "https://simplememofast.com/#organization",
     "url": "https://simplememofast.com/",
     "logo": {
@@ -711,13 +711,13 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>SwiftUI'de, <code>@StateObject</code>'in başlatılması, <code>body</code>'in yeniden değerlendirilmesi ve <code>.onAppear</code>'nin zamanlama kontrolü gibi bildirimsel UI çerçevesine özgü bir ek yük vardır. Bunlar genel uygulamalarda göz ardı edilebilir, ancak optimizasyonun milisaniyeler içinde takip edildiği durumlarda göz ardı edilemez.</p>
           <p>Öte yandan, UIKit'in <code>viewDidAppear</code>'inden <code>becomeFirstResponder()</code>'i çağıran yol <strong>deterministik olarak hızlıdır</strong>. ViewController'ın yaşam döngüsü açıktır ve klavyenin ne zaman görüntüleneceğini doğru bir şekilde kontrol edebilirsiniz.</p>
           <div class="metric-highlight">
-            <strong>Tasarım kararı:</strong>UIKit, Time-to-Text 500ms veya daha azının işlevsel olmayan gereksinimlerini karşılamak için kullanılır. </div>
+            <strong>Tasarım kararı:</strong> UIKit, Time-to-Text 500ms veya daha azının işlevsel olmayan gereksinimlerini karşılamak için kullanılır. </div>
 
           <h2 id="reading-02">2 Storyboard'u tamamen ortadan kaldırmanın nedeni</h2>
           <p>Sadece UIKit'i seçmek yeterli değil. Storyboard ayrıca başlangıç performansını etkileyen ek yüke sahiptir.</p>
           <ul>
-            <li><strong>XML analiz maliyeti:</strong>Storyboard dahili bir XML dosyasıdır ve başlangıçta ayrıştırılması gerekir</li>
-            <li><strong>Segue çözünürlük maliyeti:</strong>Ekran geçişi için Segue ayarlarını çözmek zaman alır</li>
+            <li><strong>XML analiz maliyeti:</strong> Storyboard dahili bir XML dosyasıdır ve başlangıçta ayrıştırılması gerekir</li>
+            <li><strong>Segue çözünürlük maliyeti:</strong> Ekran geçişi için Segue ayarlarını çözmek zaman alır</li>
             <li><strong>Gereksiz karmaşıklık: </strong>Storyboard'un görsel tasarım araçları basit not uygulamaları için aşırı</li>
           </ul>
           <p>doğrudan <code>SceneDelegate</code> ile ViewController oluşturma yöntemini benimsedi.</p>
@@ -747,15 +747,15 @@ private func activateTextInput() {
 }</code></pre>
           <p>Ölçümler <code>os_signpost</code> ile nanosaniye doğruluğu ile gerçekleştirilir. <code>PerformanceLogger.shared.endTimeToText()</code>, Signpost sonlandırma olayını kaydeder ve Instruments'ta ayrıntılı analiz sağlar.</p>
           <div class="metric-highlight">
-            <strong>Ölçüm sonuçları:</strong>Hedef en fazla 500 ms’dir. Simgeye dokunuştan itibaren ekran kaydıyla ölçülen testte (11/8/2026, iPhone 16e, sıcak başlatma), metin alanı 0.17 saniyede odaklandı ve klavye 0.4 saniyede tamamen göründü. </div>
+            <strong>Ölçüm sonuçları:</strong> Hedef en fazla 500 ms’dir. Simgeye dokunuştan itibaren ekran kaydıyla ölçülen testte (11/8/2026, iPhone 16e, sıcak başlatma), metin alanı 0.17 saniyede odaklandı ve klavye 0.4 saniyede tamamen göründü. </div>
 
           <h2 id="reading-04">4. Performans ölçüm mekanizması</h2>
           <p>Tasarım kararları, "hızlı" duyusal bir yargıdan ziyade nicel verilere dayanarak verilir.</p>
           <ul>
-            <li><strong>Performans Kaydedici:</strong><code>os_signpost</code> ile sarılmış özel kaydedici. Başlangıç, iletim ve kullanıcı arayüzü güncellemesinin her aşamasını ölçün</li>
-            <li><strong>Enstrüman işbirliği:</strong>Xcode'un os_signpost Instrument ile nanosaniye doğruluk izleme mümkündür</li>
+            <li><strong>Performans Kaydedici:</strong> <code>os_signpost</code> ile sarılmış özel kaydedici. Başlangıç, iletim ve kullanıcı arayüzü güncellemesinin her aşamasını ölçün</li>
+            <li><strong>Enstrüman işbirliği:</strong> Xcode'un os_signpost Instrument ile nanosaniye doğruluk izleme mümkündür</li>
             <li><strong>Ana ölçümler: </strong>Metne Kadar Süre (başlangıç → giriş mümkün), Sıfırlamak için Gönder (gönder düğmesi → UI başlatma)</li>
-            <li><strong>Sürekli izleme:</strong>Geliştirilmekte olan tüm yapılarda performans ölçümleri yapın ve gerilemeyi anında tespit edin</li>
+            <li><strong>Sürekli izleme:</strong> Geliştirilmekte olan tüm yapılarda performans ölçümleri yapın ve gerilemeyi anında tespit edin</li>
           </ul>
           <p>Performans bir işlevdir. Kullanıcılar açıkça "hız" gerektirmese bile, yavaş uygulamalar bilinçsizce kullanılmayacaktır. Bu nedenle performansı sayısal olarak yönetmeye devam etmek önemlidir.</p>
 
@@ -763,8 +763,8 @@ private func activateTextInput() {
           <p>UIKit tek seçenek değil. Uygulamada SwiftUI'nin uygun olduğu bazı durumlar var.</p>
           <ul>
             <li><strong>Ayar ekranı: </strong>SwiftUI'nin bildirimsel kullanıcı arayüzü, başlangıç hızını etkilemeyen kritik olmayan ekranlarda üretkenliği artırır</li>
-            <li><strong>Kritik yolun tanımı:</strong>Başla → Notları girin → UIKit ile göndermenin temel akışını koruyun</li>
-            <li><strong>Hibrit karmaşıklık:</strong>UIKit ve SwiftUI'yi karıştırmak, UIHostingController yönetimi ve veri akışının tutarlılığına dikkat etmeyi gerektirir</li>
+            <li><strong>Kritik yolun tanımı:</strong> Başla → Notları girin → UIKit ile göndermenin temel akışını koruyun</li>
+            <li><strong>Hibrit karmaşıklık:</strong> UIKit ve SwiftUI'yi karıştırmak, UIHostingController yönetimi ve veri akışının tutarlılığına dikkat etmeyi gerektirir</li>
             <li><strong>Şu anda yargı: </strong> Not uygulamasının kullanıcı arayüzü basittir ve kod tabanlı tutarlılığı korumak için tam ekran bir UIKit ile birleştirmek daha iyidir</li>
           </ul>
           <p>SwiftUI'nin performansı gelecekte daha da iyileştirilirse, yeniden değerlendirmeye yer var, ancak kritik yol UIKit şimdilik korunacak.</p>
@@ -775,7 +775,7 @@ private func activateTextInput() {
 
             <div class="faq-item">
               <div class="faq-item__question">S. SwiftUI'de 500ms veya daha azını başlatmak imkansız mı?</div>
-              <div class="faq-item__answer">Bu imkansız değil. Ancak, SwiftUI'de<code>@StateObject</code>ve<code>body</code>'nın yeniden değerlendirilmesi için işlem eklenmiştir. En hızlıyı hedefleyen bu gelişmede, yaşam döngüsünü ayrıntılı olarak kontrol edebilen UIKit'i seçtik (ikisini aynı koşullar altında ölçmenin ve karşılaştırmanın sonucu değil).</div>
+              <div class="faq-item__answer">Bu imkansız değil. Ancak, SwiftUI'de<code>@StateObject</code> ve <code>body</code>'nın yeniden değerlendirilmesi için işlem eklenmiştir. En hızlıyı hedefleyen bu gelişmede, yaşam döngüsünü ayrıntılı olarak kontrol edebilen UIKit'i seçtik (ikisini aynı koşullar altında ölçmenin ve karşılaştırmanın sonucu değil).</div>
             </div>
 
             <div class="faq-item">
@@ -785,7 +785,7 @@ private func activateTextInput() {
 
             <div class="faq-item">
               <div class="faq-item__question">S. Gerçek makinedeki ölçüm sonuçları nelerdir?</div>
-              <div class="faq-item__answer">Hedef 500 ms veya altıdır. Kaydı bulunan ölçüm, simgeye dokunulduğu andan itibaren ekran kaydıyla yapılmıştır: 11/8/2026, iPhone 16e, sıcak başlatma. Giriş alanının odaklanması 0.17 saniye, klavyenin tamamen görünmesi 0.4 saniyedir. Geliştirme sırasında,<code>os_signpost</code>ile kaydedilir ve Instruments ile analiz edilir.</div>
+              <div class="faq-item__answer">Hedef 500 ms veya altıdır. Kaydı bulunan ölçüm, simgeye dokunulduğu andan itibaren ekran kaydıyla yapılmıştır: 11/8/2026, iPhone 16e, sıcak başlatma. Giriş alanının odaklanması 0.17 saniye, klavyenin tamamen görünmesi 0.4 saniyedir. Geliştirme sırasında, <code>os_signpost</code> ile kaydedilir ve Instruments ile analiz edilir.</div>
             </div>
 
             <div class="faq-item">

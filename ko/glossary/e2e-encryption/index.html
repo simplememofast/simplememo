@@ -65,7 +65,7 @@
   },
   "publisher": {
     "@type": "Organization",
-    "name": "SimpleMemo",
+    "name": "Simple Memo - for Obsidian",
     "@id": "https://simplememofast.com/#organization",
     "url": "https://simplememofast.com/",
     "logo": {
@@ -133,7 +133,7 @@
   "name": "E2E 암호화란",
   "url": "https://simplememofast.com/ko/glossary/e2e-encryption/",
   "isPartOf": {
-    "@id": "https://simplememofast.com/ko/#website"
+    "@id": "https://simplememofast.com/#website"
   }
 }</script>
 
@@ -780,7 +780,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
         <p class="lp-section__lead"> <span><strong>아니요. Simple Memo는 종단 간 암호화(E2EE)를 제공하지 않습니다.</strong> 메일 본문을 받는 사람인 사용자 본인이 평소 쓰는 메일 클라이언트(Gmail / Apple Mail / Outlook 등)에서 읽을 수 있도록, 표준 SMTP 프로토콜로 전달합니다. 대신 ‘기기 내 암호화 + 데이터 최소화’ 방식으로 개인정보를 보호합니다. E2EE가 필요한 용도라면 Standard Notes·Signal·ProtonMail 같은 전용 서비스를 검토해 주세요.</span> </p>
         <div class="reason-cards">
           <div class="reason-card"><div class="reason-card__title"><span>E2E 암호화 모델</span></div><div class="reason-card__desc"><span>Standard Notes나 ProtonMail 같은 서비스는 데이터를 암호화된 상태로 서버에 저장합니다. 서버 운영자도 내용을 복호화할 수 없습니다. 동기화와 백업이 가능하지만, 암호문이 서버에 계속 남습니다. 받는 사람은 전용 클라이언트에서 복호화해 읽습니다.</span></div></div>
-          <div class="reason-card"><div class="reason-card__title"><span>Simple Memo의 모델</span></div><div class="reason-card__desc"><span>오프라인에서 전송을 기다리는 Outbox와 전송 기록을 기기 안에서 AES-GCM-256으로 암호화합니다. 키는 Apple 키체인(Keychain)에 보관합니다. 통신은 TLS를 사용합니다.<strong>메일 본문은 표준 SMTP로 전달되므로 경로상의 중간 서버나 수신 메일 서버에 내용이 보일 가능성이 있습니다</strong>. 당사 서버에는 본문을 계속 저장하지 않습니다. 받는 사람은 평소 쓰는 메일 앱에서 그대로 읽을 수 있습니다.</span></div></div>
+          <div class="reason-card"><div class="reason-card__title"><span>Simple Memo의 모델</span></div><div class="reason-card__desc"><span>오프라인에서 전송을 기다리는 Outbox와 전송 기록을 기기 안에서 AES-GCM-256으로 암호화합니다. 키는 Apple 키체인(Keychain)에 보관합니다. 통신은 TLS를 사용합니다. <strong>메일 본문은 표준 SMTP로 전달되므로 경로상의 중간 서버나 수신 메일 서버에 내용이 보일 가능성이 있습니다</strong>. 당사 서버에는 본문을 계속 저장하지 않습니다. 받는 사람은 평소 쓰는 메일 앱에서 그대로 읽을 수 있습니다.</span></div></div>
           <div class="reason-card"><div class="reason-card__title"><span>어느 쪽을 선택해야 할까요</span></div><div class="reason-card__desc"><span>위협 모델에 따라 다릅니다. 의료 기록, 법률 상담, 내부 고발처럼 수신 메일 서버 운영자에게도 보이고 싶지 않은 내용이라면 E2EE 전용 서비스(Standard Notes / Signal / ProtonMail 등)를 쓰세요. 일상의 아이디어 메모, 할 일, 장보기 목록처럼 내 Gmail에 도착하기만 하면 된다면 Simple Memo의 방식이 실용적입니다.</span></div></div>
         </div>
       </div></section>

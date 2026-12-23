@@ -78,7 +78,7 @@
   "publisher": {
     "@type": "Organization",
     "@id": "https://simplememofast.com/#organization",
-    "name": "SimpleMemo",
+    "name": "Simple Memo - for Obsidian",
     "url": "https://simplememofast.com/",
     "logo": {
       "@type": "ImageObject",
@@ -135,7 +135,7 @@
   "inLanguage": "ko",
   "name": "개발일지 Day1 — Captio가 너무 좋아서 다시 그 경험을 만들고 싶어졌습니다",
   "isPartOf": {
-    "@id": "https://simplememofast.com/ko/#website"
+    "@id": "https://simplememofast.com/#website"
   },
   "url": "https://simplememofast.com/ko/devlog/day1"
 }</script>
@@ -745,12 +745,12 @@ const RATE_LIMITS = {
 
             <p>기기 단위, IP 단위, 글로벌 단위의 3 레이어에 레이트 제한을 적용함으로써 단일 기기의 폭주와 봇넷 공격을 차단할 수 있습니다.</p>
 
-            <p><strong>2026-09 추가:</strong>기기별 상한과 전체 1일 상한은 2026년 6월에 철거되었습니다. 현재 전송 상한은 IP 주소당 1 시간당 상한입니다.</p>
+            <p><strong>2026-09 추가:</strong> 기기별 상한과 전체 1일 상한은 2026년 6월에 철거되었습니다. 현재 전송 상한은 IP 주소당 1 시간당 상한입니다.</p>
 
             <h3>멱등성의 보증</h3>
             <p>네트워크의 불안정으로 인한 중복 전송을 방지하기 위해 각 메시지에 UUID를 할당하고, Relay API 측에서 중복 검사를 수행합니다. 동일한 UUID 메시지가 재전송된 경우, 2 이후부터는 메일 전송을 수행하지 않고 성공 응답을 반환합니다. 이로 인해 Outbox 패턴의 재시도 메커니즘과 결합해도 사용자가 동일한 메모를 이중으로 수신하지 않습니다.</p>
 
-            <p><strong>2026-10 추가:</strong>현재 전송용 서버는 중복 확인을 직접 수행하지 않았습니다. 메시지 ID를 Resend에 대한 요청의 멱등 키(Idempotency-Key)로 전달하고, Resend가 동일한 키를 24시간 기억하며, 동일한 내용의 요청에 대해서는 이전과 동일한 응답을 반환합니다. 따라서 24 시간 동안 동일한 메모가 중복 전송되지 않습니다(자세한 내용은 <a href="/ko/devlog/relay-api-design">Relay API 설계</a>).</p>
+            <p><strong>2026-10 추가:</strong> 현재 전송용 서버는 중복 확인을 직접 수행하지 않았습니다. 메시지 ID를 Resend에 대한 요청의 멱등 키(Idempotency-Key)로 전달하고, Resend가 동일한 키를 24시간 기억하며, 동일한 내용의 요청에 대해서는 이전과 동일한 응답을 반환합니다. 따라서 24 시간 동안 동일한 메모가 중복 전송되지 않습니다(자세한 내용은 <a href="/ko/devlog/relay-api-design">Relay API 설계</a>).</p>
           </div></section>
 
           <!-- Section 6 -->
@@ -823,7 +823,7 @@ func updateStatus(forMessageId id: UUID, status: SendStatus) {
             <h3>앱 스위처에서의 프라이버시 오버레이</h3>
             <p>iOS의 앱 스위처에서는 앱 화면이 썸네일로 표시됩니다. 앱 스위처 화면에서 메모 내용이 보이지 않도록, 앱이 백그라운드로 이동할 때 프라이버시 오버레이를 표시합니다.</p>
 
-            <p><strong>2026-09 추가:</strong>현재 앱에서는 이 보호가 활성화되어 있지 않습니다(표시용 처리는 소스에 남아 있지만 호출되지 않았습니다). 표시 중인 메모가 앱 스위처 이미지에 남아 있는 경우가 있습니다. 자세한 내용은 “프라이버시 설계” 기사를 확인해 주세요.</p>
+            <p><strong>2026-09 추가:</strong> 현재 앱에서는 이 보호가 활성화되어 있지 않습니다(표시용 처리는 소스에 남아 있지만 호출되지 않았습니다). 표시 중인 메모가 앱 스위처 이미지에 남아 있는 경우가 있습니다. 자세한 내용은 “프라이버시 설계” 기사를 확인해 주세요.</p>
 
             <h3>일시 URL 세션</h3>
             <p>일반적인 URL 세션은 캐시, 쿠키, 인증 정보를 디스크에 저장합니다. 우리는 `URLSessionConfiguration.ephemeral`를 사용함으로써 이러한 정보가 디스크에 전혀 남지 않도록 하고 있습니다. 통신 캐시로서 메모 내용이 스토리지에 남지 않도록 하기 위함이다.</p>
@@ -853,7 +853,7 @@ Logger.error("Send failed: \(type(of: error))")</code></pre>
 
             <p>지원 언어: 일본어, 영어, 스페인어, 프랑스어, 독일어, 이탈리아어, 포르투갈어, 한국어, 중국어(간체), 아라비아어.</p>
 
-            <p><strong>2026-09 추가:</strong>현재 App Store 표기에서는 지원 언어가 일본어, 영어, 스페인어, 프랑스어, 독일어, 포르투갈어, 러시아어, 중국어(간체), 중국어(번체), 아랍어인 10 언어입니다. 위 목록의 이탈리아어와 한국어는 현재 표기에 포함되지 않습니다.</p>
+            <p><strong>2026-09 추가:</strong> 현재 App Store 표기에서는 지원 언어가 일본어, 영어, 스페인어, 프랑스어, 독일어, 포르투갈어, 러시아어, 중국어(간체), 중국어(번체), 아랍어인 10 언어입니다. 위 목록의 이탈리아어와 한국어는 현재 표기에 포함되지 않습니다.</p>
 
             <p>특히<strong>아라비아어의 RTL(Right-to-Left) 대응</strong>은 기술적인 도전이었습니다. 텍스트 방향뿐만 아니라 UI 레이아웃 전체를 미러링해야 합니다. Auto Layout의 `leading`/`trailing` 제약을 일관되게 사용함으로써 RTL 환경에서도 자연스러운 레이아웃을 구현하고 있습니다.</p>
 

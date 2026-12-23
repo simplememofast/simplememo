@@ -70,7 +70,7 @@
   "publisher": {
     "@type": "Organization",
     "@id": "https://simplememofast.com/#organization",
-    "name": "SimpleMemo",
+    "name": "Simple Memo - for Obsidian",
     "url": "https://simplememofast.com/",
     "logo": {
       "@type": "ImageObject",
@@ -127,7 +127,7 @@
   "inLanguage": "id",
   "name": "Desain Privasi Pertama: Komitmen Paranoid",
   "isPartOf": {
-    "@id": "https://simplememofast.com/id/#website"
+    "@id": "https://simplememofast.com/#website"
   },
   "url": "https://simplememofast.com/id/devlog/privacy-first-design"
 }</script>
@@ -703,7 +703,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>Ide kerja, draf pribadi, catatan harian. Aplikasi memo mengumpulkan informasi sebelum menunjukkannya kepada orang lain. Sama pentingnya dengan mampu menulis dengan cepat, penting untuk memahami di mana itu disimpan dan ke mana itu dikirim.</p>
           <p>Dalam artikel ini, kami akan menjelaskan enkripsi, cache komunikasi, tampilan layar, log diagnostik, dan analisis penggunaan di terminal secara terpisah. Satu perlindungan tidak menjamin perlindungan rute lainnya.</p>
           <div class="philosophy-highlight">
-            <strong>6 September 2026 pembaruan:</strong>Sumber versi yang sama (5.8.17) sebagai versi publik dibandingkan, dan penjelasan perlindungan layar, log, dan analisis penggunaan dikoreksi. Tuliskan apa yang dapat Anda lakukan dan apa yang Anda batasi. </div>
+            <strong>6 September 2026 pembaruan:</strong> Sumber versi yang sama (5.8.17) sebagai versi publik dibandingkan, dan penjelasan perlindungan layar, log, dan analisis penggunaan dikoreksi. Tuliskan apa yang dapat Anda lakukan dan apa yang Anda batasi. </div>
 
           <h2 id="reading-02">2 Fungsi menyembunyikan catatan secara otomatis di pengalih aplikasi tidak diaktifkan</h2>
           <p>iOS menggunakan layar setelah aplikasi berpindah ke latar belakang sebagai snapshot. Apple memandu Anda untuk menghapus informasi rahasia di layar saat berpindah ke latar belakang.</p>
@@ -722,9 +722,9 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
     return URLSession(configuration: config)
 }()</code></pre>
           <ul>
-            <li><strong>Tidak ada cache disk:</strong>Jangan menyimpan cache Sesi URL ini ke disk</li>
-            <li><strong>Nonaktifkan penggunaan cookie:</strong>Sesi URL ini tidak menerima cookie dan tidak mengatur permintaan</li>
-            <li><strong>Pengabsahan cache URL:</strong>Atur penyimpanan cache itu sendiri ke <code>nil</code></li>
+            <li><strong>Tidak ada cache disk:</strong> Jangan menyimpan cache Sesi URL ini ke disk</li>
+            <li><strong>Nonaktifkan penggunaan cookie:</strong> Sesi URL ini tidak menerima cookie dan tidak mengatur permintaan</li>
+            <li><strong>Pengabsahan cache URL:</strong> Atur penyimpanan cache itu sendiri ke <code>nil</code></li>
             <li><strong>Konfigurasi yang tidak menggunakan penyimpanan persisten: </strong>Jangan menyimpan informasi sesi URLSession di disk</li>
           </ul>
           <p>Ini adalah perlindungan terkait cache URLSession dan sejenisnya, bukan fungsi yang menghilangkan peristiwa penggunaan yang disimpan dan dikirim aplikasi secara terpisah, ataupun catatan pengiriman di sisi server. Pengaitan melalui pengenal analisis penggunaan yang dilakukan oleh versi 5.9.32 dan sebelumnya juga berlangsung terpisah dari pengaturan ini.</p>

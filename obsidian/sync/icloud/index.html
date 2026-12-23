@@ -20,10 +20,15 @@
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-08-27T00:00:00+09:00">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@simplememofast">
   <meta name="twitter:title" content="ObsidianのiCloud同期を設定する方法｜iPhoneとMacで同じ保管庫を開く">
   <meta name="twitter:description" content="iPhoneとMacのObsidianをiCloud Driveで同期する手順です。保管庫の作り方とMacでの開き方に加えて、保管庫が検出されない、反映が遅い、ノートの中身が出ないといった症状の直し方を、画面の表示から引けるようにまとめました。">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-sync-icloud.png">
   <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon/site.webmanifest">
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
   <link rel="canonical" href="https://simplememofast.com/obsidian/sync/icloud/">
   <link rel="alternate" hreflang="ja" href="https://simplememofast.com/obsidian/sync/icloud/">
@@ -37,9 +42,10 @@
   <link rel="alternate" hreflang="ar" href="https://simplememofast.com/ar/obsidian/sync/icloud/">
   <link rel="alternate" hreflang="tr" href="https://simplememofast.com/tr/obsidian/sync/icloud/">
   <link rel="alternate" hreflang="x-default" href="https://simplememofast.com/obsidian/sync/icloud/">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","@id":"https://simplememofast.com/obsidian/sync/icloud/#article","url":"https://simplememofast.com/obsidian/sync/icloud/","mainEntityOfPage":"https://simplememofast.com/obsidian/sync/icloud/","inLanguage":"ja","headline":"ObsidianのiCloud同期を設定する方法｜iPhoneとMacで同じ保管庫を開く","description":"iPhoneとMacのObsidianをiCloud Driveで同期する手順です。保管庫の作り方とMacでの開き方に加えて、保管庫が検出されない、反映が遅い、ノートの中身が出ないといった症状の直し方を、画面の表示から引けるようにまとめました。","datePublished":"2026-08-27","dateModified":"2026-12-23","author":{"@type":"Person","name":"SimpleMemo Developer","url":"https://simplememofast.com/about/"},"publisher":{"@type":"Organization","@id":"https://simplememofast.com/#organization","name":"Obsidian連携シンプルメモ"},"image":"https://simplememofast.com/assets/img/og/obsidian-sync-icloud.png"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","@id":"https://simplememofast.com/obsidian/sync/icloud/#article","url":"https://simplememofast.com/obsidian/sync/icloud/","mainEntityOfPage":"https://simplememofast.com/obsidian/sync/icloud/","inLanguage":"ja","headline":"ObsidianのiCloud同期を設定する方法｜iPhoneとMacで同じ保管庫を開く","description":"iPhoneとMacのObsidianをiCloud Driveで同期する手順です。保管庫の作り方とMacでの開き方に加えて、保管庫が検出されない、反映が遅い、ノートの中身が出ないといった症状の直し方を、画面の表示から引けるようにまとめました。","datePublished":"2026-08-27","dateModified":"2026-12-23","author":{"@type":"Person","@id":"https://simplememofast.com/about/#person","name":"SimpleMemo Developer","url":"https://simplememofast.com/about/"},"publisher":{"@type":"Organization","@id":"https://simplememofast.com/#organization","name":"Obsidian連携シンプルメモ"},"image":"https://simplememofast.com/assets/img/og/obsidian-sync-icloud.png"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://simplememofast.com/"},{"@type":"ListItem","position":2,"name":"Obsidian","item":"https://simplememofast.com/obsidian/"},{"@type":"ListItem","position":3,"name":"同期","item":"https://simplememofast.com/obsidian/sync/"},{"@type":"ListItem","position":4,"name":"iCloudで同期","item":"https://simplememofast.com/obsidian/sync/icloud/"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://simplememofast.com/obsidian/sync/icloud/#faq","inLanguage":"ja","mainEntity":[{"@type":"Question","name":"iCloudでの同期に、料金はかかりますか？","acceptedAnswer":{"@type":"Answer","text":"Obsidianに払う料金はありません。iCloudの容量を写真やiPhoneのバックアップと分け合うので、足りないときは空きを作るか、容量を買い足します。"}},{"@type":"Question","name":"iPadでも同じ手順ですか？","acceptedAnswer":{"@type":"Answer","text":"はい。iPadもiPhoneと同じアプリで、公式ヘルプはiPadOSもiCloudの推奨に入れています。"}},{"@type":"Question","name":"消してしまったノートは戻せますか？","acceptedAnswer":{"@type":"Answer","text":"「ファイル」アプリかiCloud.comの最近削除した項目に30日残ります。Macで消したなら、Macのゴミ箱も見ます。書き換える前の中身は、編集した端末のファイルリカバリーに、初期設定で7日ぶん残っています。"}},{"@type":"Question","name":"iCloudからObsidian Syncへ替えるときは？","acceptedAnswer":{"@type":"Answer","text":"控えを取り、Macの保管庫をiCloud Driveの外へ移してから、Obsidian Syncにつなぎます。移すと、iCloudの側からは消えます。iPhoneでは、Obsidian Syncから新しい保管庫として受け取ります。"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://simplememofast.com/obsidian/sync/icloud/#webpage","inLanguage":"ja","name":"ObsidianのiCloud同期を設定する方法｜iPhoneとMacで同じ保管庫を開く","url":"https://simplememofast.com/obsidian/sync/icloud/","isPartOf":{"@id":"https://simplememofast.com/#website"}}</script>
   <style data-critical-css="safety-net.css">
 body {
   overflow-x: clip;
@@ -240,6 +246,7 @@ body.site-designed { --bg:#08070c;--panel:#100f17;--muted:#b7adbf; }
 .site-reading main :is(h1,h2,h3){word-break:auto-phrase}
 .cta-qr{display:none}@media(min-width:900px){.cta-qr{display:flex;flex-direction:column;align-items:center}}
 </style>
+  <script type="text/plain" data-ahrefs="async"></script>
 <!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
 <style data-critical-css="site-chrome.css">
 body [data-site-header][data-site-header],body [data-site-footer][data-site-footer]{--sc-ink:#f3f0f8;--sc-muted:#b7b1c7;--sc-accent:#d1b8ff;--sc-line:#ffffff21;box-sizing:border-box!important;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif!important;color:var(--sc-ink)!important;font-feature-settings:"palt" 0!important;line-height:1.6!important;text-align:start!important}
