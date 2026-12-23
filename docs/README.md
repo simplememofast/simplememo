@@ -38,7 +38,7 @@ CLAUDE.md の決まりの**理由**（経緯・実測・事故）は [ops/auto-m
 - [growth/measurement-coexistence-policy.md](growth/measurement-coexistence-policy.md) — 全サイトの観測と記事ごとの実験を両立させる決まり
 - [growth/site-acquisition-collection.md](growth/site-acquisition-collection.md)、[bing-webmaster-collection.md](bing-webmaster-collection.md) — 獲得と Bing の取り込み
 - [ops/index-status.md](ops/index-status.md) — 全ページの登録状態の毎日の検査。見方・赤くなったとき・止め方
-- [seo/AI-VISIBILITY-MEASUREMENT.md](seo/AI-VISIBILITY-MEASUREMENT.md)、[codex-ai-visibility.md](codex-ai-visibility.md) — AI 検索での見え方
+- [seo/AI-VISIBILITY-MEASUREMENT.md](seo/AI-VISIBILITY-MEASUREMENT.md)、[codex-ai-visibility.md](codex-ai-visibility.md) — AI 検索での見え方（週1回の観測は 2026-12-23 に停止）
 - [webkit-measurement-diagnostics.md](webkit-measurement-diagnostics.md)、[perf/lighthouse-chrome155-compatibility.md](perf/lighthouse-chrome155-compatibility.md) — 画面幅の検査と PageSpeed 監査が測れなかったとき
 - [prtimes-d14-capture.md](prtimes-d14-capture.md) — プレスリリースの14日後の指標
 

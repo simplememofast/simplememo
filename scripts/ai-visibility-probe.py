@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""Neutral, independent search-enabled model observations; never seed brand context."""
+"""Verify or reclassify the retained answers. No entry here calls a model.
+
+New collection ended: moved to Codex on 2026-09-13 and stopped on 2026-12-23 (docs/codex-ai-visibility.md).
+"""
 import datetime as dt
 import argparse
 import copy
 import html
 import json
-import os
 from pathlib import Path
 import re
-import shutil
-import subprocess
-import tempfile
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -153,67 +152,24 @@ def summarize(stream, exit_code):
             'error': error}
 
 
-def observe():
-    results = []
-    executable = shutil.which('claude')
-    if not executable:
-        raise RuntimeError('Claude CLI unavailable')
-    version = subprocess.check_output([executable, '--version'], text=True).strip()
-    for index, question in enumerate(QUESTIONS, 1):
-        # No repository, prior answers, memory, plugins or other model context.
-        with tempfile.TemporaryDirectory(prefix='neutral-visibility-') as cwd:
-            try:
-                result = subprocess.run([executable, '-p', question + '。Web検索で確認し、根拠リンク付きで200字程度で答えてください。',
-                    '--model', 'sonnet', '--safe-mode', '--strict-mcp-config',
-                    '--tools', 'WebSearch', '--allowedTools', 'WebSearch', '--permission-mode', 'dontAsk',
-                    '--output-format', 'stream-json', '--verbose', '--no-session-persistence', '--max-budget-usd', '0.25'],
-                    cwd=cwd, capture_output=True, text=True, timeout=120)
-                row = summarize(result.stdout, result.returncode)
-            except (subprocess.TimeoutExpired, ValueError) as error:
-                row = {'status': 'unverified', 'error': type(error).__name__, 'cost_usd': None, 'mention': None}
-        results.append({'question_id': f'Q{index}', 'question': question, **row})
-    valid = [row for row in results if row['status'] == 'ok']
-    # Q5 is explicitly branded and cannot be counted as unaided discovery.
-    unaided = [row for row in valid if row['question_id'] != 'Q5']
-    costs = [row['cost_usd'] for row in results]
-    return recalculate_report({'series': 'claude-sonnet-web-v1', 'observed_at': dt.datetime.now(dt.timezone.utc).isoformat(),
-            'run_url': os.getenv('PROBE_RUN_URL'), 'cli_version': version,
-            'protocol': {'independent_sessions': True, 'repository_context': False,
-                         'comparison_to_manual_three_provider_series': False, 'per_question_budget_usd': 0.25},
-            'status': 'ok' if len(valid) == len(QUESTIONS) else 'partial',
-            'observations': results, 'valid_questions': len(valid),
-            'unaided_valid_questions': len(unaided),
-            'unaided_mention_rate': sum(row['mention'] for row in unaided) / len(unaided) if unaided else None,
-            'total_cost_usd': sum(costs) if all(isinstance(c, (float, int)) for c in costs) else None})
-
-
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    modes = parser.add_mutually_exclusive_group()
+    modes = parser.add_mutually_exclusive_group(required=True)
     modes.add_argument('--recalculate', action='store_true', help='Reclassify stored answers without calling Claude')
     modes.add_argument('--check-report', action='store_true', help='Reject stale or incorrect stored metric values')
     parser.add_argument('--report', type=Path, default=ROOT / 'data/ai-visibility-probe.json')
     args = parser.parse_args()
-    if args.recalculate or args.check_report:
-        old = json.loads(args.report.read_text())
-        if args.check_report:
-            validate_report(old)
-            print('Stored AI prose mentions and citations match the retained answers.')
-        else:
-            updated = recalculate_report(old)
-            if updated != old:
-                updated.setdefault('measurement_correction', {
-                    'at': dt.datetime.now(dt.timezone.utc).isoformat(),
-                    'previous_unaided_mention_rate': old.get('unaided_mention_rate'),
-                    'previous_metrics_version': old.get('mention_metrics_version', 'answer-including-urls-v1'),
-                    'note': 'Reclassified existing answers to separate prose mentions from citations. Collection time, raw answers, search verification, models and costs are unchanged.'})
-                args.report.write_text(json.dumps(updated, ensure_ascii=False, indent=2) + '\n')
-            print(json.dumps({k: updated[k] for k in ['mention_metrics_version', 'unaided_mention_rate', 'unaided_own_site_citation_rate']}))
-        raise SystemExit(0)
-    result = observe()
-    path = ROOT / 'data/ai-visibility-probe.json'
-    path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
-    summary = {key: result[key] for key in ['status', 'valid_questions', 'unaided_mention_rate', 'total_cost_usd']}
-    summary['errors'] = {row['question_id']: row['error'] for row in result['observations'] if row.get('error')}
-    print(json.dumps(summary))
-    raise SystemExit(0 if result['status'] == 'ok' else 1)
+    old = json.loads(args.report.read_text())
+    if args.check_report:
+        validate_report(old)
+        print('Stored AI prose mentions and citations match the retained answers.')
+    else:
+        updated = recalculate_report(old)
+        if updated != old:
+            updated.setdefault('measurement_correction', {
+                'at': dt.datetime.now(dt.timezone.utc).isoformat(),
+                'previous_unaided_mention_rate': old.get('unaided_mention_rate'),
+                'previous_metrics_version': old.get('mention_metrics_version', 'answer-including-urls-v1'),
+                'note': 'Reclassified existing answers to separate prose mentions from citations. Collection time, raw answers, search verification, models and costs are unchanged.'})
+            args.report.write_text(json.dumps(updated, ensure_ascii=False, indent=2) + '\n')
+        print(json.dumps({k: updated[k] for k in ['mention_metrics_version', 'unaided_mention_rate', 'unaided_own_site_citation_rate']}))

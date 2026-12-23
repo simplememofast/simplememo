@@ -1,5 +1,9 @@
 # 週次AI検索露出調査 — Codexへの移管
 
+> **2026-12-23 停止（オーナー判断）。** 週1回の取得と、毎朝の鮮度の検査をやめた。
+> `--scheduled` と引数なしの実行は、モデルを呼ばずに `stopped_by_owner` を返して終わる。故障ではない。
+> 理由・失うもの・1回だけ測る方法・戻し方は、末尾の「2026-12-23: 停止」にある。以下は停止までの記録。
+
 2026-09-13、オーナーの「Codex側で巻き取るようにして」に基づく移管。
 Claudeの組織利用許可の変更・再認証は不要。旧失敗runやClaude実費は保存する。
 
@@ -104,3 +108,47 @@ main反映後の新監視が成功するまでAI担当で追跡し、成功確�
 この作業で過去の着手拒否を解除したとは記録しない。
 
 Codex実行の仕様: [OpenAI公式の非対話実行](https://learn.chatgpt.com/docs/non-interactive-mode)。
+
+## 2026-12-23: 停止（オーナー判断）
+
+### 理由
+
+- **続かなかった。** 取得は Codex の日次の運転に任せていて、それが動かない週は抜ける。AI の利用枠が切れた週もそうなる。
+  毎朝の検査は、9/13〜12/23 の定期実行102回のうち71回が失敗だった（9/28〜30、10/9〜12/12、12/21〜23）。
+  10月の最初の抜けは Codex の利用上限の期間と重なる。その後の抜けの原因は確かめられていない（Codex を使えていた週にも抜けた）。
+- **失敗の知らせが続き、本当の故障と見分けにくかった。** 監視の Issue（`ops/cron-failure`）に、毎朝同じ失敗が並んだ。
+- **測るたびに同じ結果だった。** Codex の系列の4回（9/13・9/20・9/30・12/12、日本時間）とも、
+  製品名を出さない4問での言及は 0/4、自社サイトの引用も 0/4。
+
+### 失うもの
+
+- AI 検索の回答に、製品名を出さなくてもシンプルメモが挙がるか・引用されるかの移り変わり。0 から増えても自動では気づかない。
+- Growth の見直し（`scripts/company-os.mjs`）に入る AI 検索の数字。8日を超えた観測は、これまでと同じく
+  `ai_visibility` の「使えない」（`existing_probe_health_validation_failed`）になる。停止の結果で、直す物ではない。
+  古い数字を判断に使わない決まりは変えていない。
+
+### 残すもの
+
+- これまでの観測（`data/ai-visibility-probe.json` と `data/ai-visibility-history/`）と、PR ごとの形式の検査。日付では落ちない。
+- 6つの検索語の週1回の記録（`growth/data/mentions/`）。別の観測で、止めていない。
+
+### 1回だけ測る（オーナーが頼んだときだけ）
+
+- AI で: 最新の main の専用 worktree で `python3 scripts/codex-ai-visibility-probe.py --owner-requested`。
+  できた2つのファイルを通常の PR で出す。5問そろわずに失敗で終わったら、ファイルが残っていても出さない。
+  マージしたら `AI Visibility Probe` を GitHub の「Run workflow」で動かし、成功を確かめる。
+- AI の枠が無いとき: 画面で聞いて記録する（[AI_PROBE_PROTOCOL.md](../growth/input/AI_PROBE_PROTOCOL.md)）。系列が違うので、上の数字とは比べない。
+
+### 戻し方
+
+先に、抜けた原因を確かめるか、Codex の日次の運転に頼らずに誰が測るかを決める。決めずに戻すと、また抜ける。
+次を1つの PR で行う。1 と 2 は、片方だけだとテストが落ちる。
+
+1. `scripts/codex-ai-visibility-probe.py` の `COLLECTION_STOPPED_ON` を `None` にする
+2. `.github/workflows/ai-visibility-probe.yml` の `on:` に `schedule`（`47 21 * * *`）を戻し、先頭の停止の注記を外す
+3. 新しい観測を入れる。入れないと、次の朝から失敗する
+4. 停止の記述を外す: この文書、`docs/autonomy/OPERATING_RUNBOOK.md`、`docs/autonomy/AUTOMATION_CONSOLIDATION.md`、
+   `growth/input/AI_PROBE_PROTOCOL.md`、`docs/seo/AI-VISIBILITY-MEASUREMENT.md`、`docs/ops/no-ai-runbook.md`、`docs/README.md`、
+   `data/automation-coverage.json`（この作業の注記と `known_limits` の1行。分類を移した後なら、分類と公開の数字も）
+5. Growth の `ai_citations` の計測を使うなら、`growth/lib/company-measurement.mjs` を先に直す。検査の時刻をミリ秒に
+   切り捨てるので、本物の観測が「未来の観測」として落ちる（2026-12-23 に確かめた。止めている間は影響が無い）

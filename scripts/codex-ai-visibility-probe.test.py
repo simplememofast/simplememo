@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -14,6 +15,51 @@ spec.loader.exec_module(probe)
 
 
 class CodexProbeTests(unittest.TestCase):
+    def test_owner_stop_blocks_every_collection_entry_except_an_owner_request(self):
+        with patch.object(probe, 'COLLECTION_STOPPED_ON', '2026-12-23'), patch.object(probe, 'collect') as collect, \
+                patch.object(probe, 'scheduled_collect') as scheduled, patch('builtins.print') as output:
+            for argv in [['--scheduled'], [], ['--scheduled', '--owner-requested']]:
+                output.reset_mock()
+                probe.main(argv)
+                result = json.loads(output.call_args.args[0])
+                self.assertEqual((result['status'], result['model_calls']), ('stopped_by_owner', 0))
+            collect.assert_not_called()
+            scheduled.assert_not_called()
+            probe.main(['--owner-requested'])
+            collect.assert_called_once_with()
+            scheduled.assert_not_called()
+
+    def test_clearing_the_stop_restores_both_collection_entries(self):
+        with patch.object(probe, 'COLLECTION_STOPPED_ON', None), patch.object(probe, 'collect') as collect, \
+                patch.object(probe, 'scheduled_collect', return_value={'status': 'not_due'}) as scheduled, \
+                patch('builtins.print'):
+            probe.main(['--scheduled'])
+            scheduled.assert_called_once_with()
+            collect.assert_not_called()
+            probe.main([])
+            collect.assert_called_once_with()
+
+    def test_stopped_entry_touches_no_login_reservation_or_report(self):
+        # 本物の入口を、codex が無い空の環境で動かす。止まっていれば何も探さず、何も作らない。
+        if not probe.COLLECTION_STOPPED_ON:
+            self.skipTest('collection is running')
+        before = probe.REPORT.read_bytes()
+        with tempfile.TemporaryDirectory() as home:
+            for flags in [['--scheduled'], []]:
+                done = subprocess.run([sys.executable, '-B', probe.__file__, *flags], capture_output=True, text=True,
+                                      timeout=30, env={'HOME': home, 'PATH': home})
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertEqual(json.loads(done.stdout)['status'], 'stopped_by_owner')
+            self.assertEqual(list(Path(home).iterdir()), [])
+        self.assertEqual(probe.REPORT.read_bytes(), before)
+
+    def test_collection_and_its_daily_freshness_check_stop_and_restart_together(self):
+        workflow = (probe.ROOT / '.github/workflows/ai-visibility-probe.yml').read_text()
+        lines = [line.split('#')[0].rstrip() for line in workflow.splitlines()]
+        self.assertIn('  workflow_dispatch:', lines)
+        self.assertEqual('  schedule:' in lines, not probe.COLLECTION_STOPPED_ON,
+                         'Restarting the collection needs its daily check, and stopping it removes both')
+
     def test_scheduled_slot_is_not_early_and_catches_up_after_wednesday(self):
         tz = dt.timezone(dt.timedelta(hours=9))
         with patch.object(probe, 'collect') as collect:
@@ -234,6 +280,21 @@ class CodexProbeTests(unittest.TestCase):
             output.assert_called_once()
             self.assertTrue(output.call_args.args[0].startswith('::error '))
         probe.validate_report(report)
+
+    def test_health_names_the_actual_reason_whether_or_not_collection_is_stopped(self):
+        old = self.report(); stamp = dt.datetime.fromisoformat(old['observed_at'])
+        partial = self.report()
+        partial['observations'][0]['status'] = 'unverified'; partial['status'] = 'partial'
+        partial = probe.legacy.recalculate_report(partial)
+        for stopped, context in [('2026-12-23', 'stopped by owner decision on 2026-12-23'), (None, 'Check the weekly collector')]:
+            for report, at, reason in [(old, stamp + dt.timedelta(days=9), 'over 8 days old'),
+                                       (partial, dt.datetime.fromisoformat(partial['observed_at']), 'incomplete')]:
+                with patch.object(probe, 'COLLECTION_STOPPED_ON', stopped), patch('builtins.print') as output, \
+                        self.assertRaisesRegex(ValueError, reason):
+                    probe.check_health(report, at=at)
+                message = output.call_args.args[0]
+                self.assertIn(reason, message)
+                self.assertIn(context, message)
 
     def test_branded_question_is_excluded(self):
         report = self.report(); report['observations'][-1]['answer'] = 'Simple Memo'
