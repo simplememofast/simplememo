@@ -90,9 +90,7 @@ awesome系リストのPR本文・外部サービスのプロフィール欄な�
   `autopilot-runs.json` と `autopilot-cost.json` は中身も見て、決まった追記・補完の形でないとき・読めないときも承認待ち。
   required reviewer に simplememofast がいなければマージしない。判定は `scripts/autopilot-approval-check.mjs` と
   `scripts/lib/ledger-append-only.mjs`。
-- **記事の経路 `claude/article-<YYYYMMDD>` の承認は1回だけ**（2026-12-23 オーナー判断）。オーナーが Cloudflare の承認の画面で
-  全文を読んで押したものだけを、その画面の仕組みが PR にする。GitHub の承認は待たず、検証が通れば自動マージ。
-  変えてよい範囲は `scripts/lib/article-route.mjs`。この名前のブランチを手で作らない。
+- `claude/article-*` は承認の画面の1回が承認（`docs/ops/auto-merge.md`）。手で作らない。
 - **ワークフローのファイルを触る PR が 403 で止まったら（ラベル `needs-main-sync`）、main を取り込んで push し直す。**
   head のそのファイルの blob がマージ結果と同じでないと拒まれる、という読み（GitHub の仕様としては未確認）。
   **反証条件:** head が main を全部含んでもなお 403 なら、この読みは外れている。
