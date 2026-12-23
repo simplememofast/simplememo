@@ -45,6 +45,20 @@ test('independent run/cost appends union without losing either side', () => {
   assert.deepEqual(resultDoc(result, COST).runs.map(r => r.run_id), ['100', '200', '300']);
   assert.equal(resultDoc(result, COST).runs.reduce((s, r) => s + r.total_cost_usd, 0), 3);
 });
+test('a stopped day is imported only in the exact shape the automatic recorder writes', () => {
+  const idle = { run_id: 'ap-20261224-none', date_jst: '2026-12-24', route: 'none', attempted: false, outcome: 'no_run', lane: null,
+    action: null, pr: null, artifact: null, external_ref: null, interventions: null, source: 'act-reconcile',
+    failure_class: 'route-absent', failure_stage: 'absent', failure_reason: 'stopped', detected_at: '2026-12-25T00:10:00Z',
+    detected_note: 'GitHub Actions API: fixture', stage_note: 'stopped' };
+  const x = fixture(); change(x, 'pending', RUNS, d => d.runs.push(idle));
+  assert.deepEqual(resultDoc(reconcileSnapshots(x), RUNS).runs.map(r => r.run_id), ['a', 'ap-20261224-none']);
+  for (const bad of [{ source: 'act-reconcile-session' }, { route: 'actions' }, { date_jst: '2026-12-02', run_id: 'ap-20261202-none' },
+    { failure_class: 'usage_limit' }, { detected_note: 'by hand' }, { attempted: true }]) {
+    const y = fixture(); change(y, 'pending', RUNS, d => d.runs.push({ ...idle, ...bad })); rejects(y, 'unverified_run_shape');
+  }
+  const y = fixture(); change(y, 'pending', RUNS, d => d.runs.push({ ...idle, interventions: [] })); rejects(y, 'unverified_run_shape');
+  const z = fixture(); change(z, 'pending', RUNS, d => d.runs.push({ ...idle, repair_of: ['a'] })); rejects(z, 'unknown_run_field');
+});
 test('same observed ID and payload is idempotent on repeated preparation', () => {
   const x = fixture();
   for (const side of ['main', 'pending']) change(x, side, RUNS, d => d.runs.push(run('shared', '200')));

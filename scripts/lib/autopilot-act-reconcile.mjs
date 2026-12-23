@@ -1,6 +1,7 @@
 // Offline preparation only. No GitHub, git mutations, model calls or ledger writes.
 // Never resolve a conflict by choosing a whole old file over current main.
 import { createHash } from 'node:crypto';
+import { automaticNoRunShape } from './no-run-shape.mjs';
 
 export const RUNS = 'data/autopilot-runs.json';
 export const COST = 'data/autopilot-cost.json';
@@ -81,6 +82,8 @@ const RUN_KEYS = new Set(['run_id', 'date_jst', 'route', 'attempted', 'outcome',
   'failure_stage', 'eligibility_verdict', 'gate_code', 'stage_note', 'failure_class', 'note', 'evidence']);
 function validRun(row) {
   if (Object.keys(row).some(k => !RUN_KEYS.has(k))) fail('unknown_run_field', RUNS, row.run_id);
+  // A stopped day has no GitHub run to name. Only the exact shape the automatic recorder writes is importable.
+  if (nonempty(row.run_id) && date(row.date_jst) && row.interventions == null && automaticNoRunShape(row)) return;
   if (!nonempty(row.run_id) || !date(row.date_jst) || row.route !== 'actions'
     || !numericId(row.external_ref) || row.source !== 'act-reconcile'
     || typeof row.attempted !== 'boolean' || !OUTCOMES.has(row.outcome)) fail('unverified_run_shape', RUNS, row.run_id);

@@ -105,7 +105,7 @@ test('actual preparation shell and local Git are idempotent after publishing an 
     for (const rel of ['scripts/autopilot-act-prepare.mjs', 'scripts/lib/autopilot-act-reconcile.mjs',
       'scripts/autopilot-runs.mjs', 'scripts/autopilot-budget.mjs', 'scripts/check-model-routing.mjs',
       'scripts/lib/read-ledger.mjs', 'scripts/lib/autopilot-gate-codes.mjs',
-      'scripts/lib/intervention-observation.mjs', 'scripts/lib/selftest.mjs']) {
+      'scripts/lib/intervention-observation.mjs', 'scripts/lib/no-run-shape.mjs', 'scripts/lib/selftest.mjs']) {
       const dest = path.join(r.cwd, rel); fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.copyFileSync(path.join(sourceRoot, rel), dest);
     }
     r.baseSha = r.commit('trusted preparation helpers'); r.git(r.cwd, 'push', 'origin', 'main');

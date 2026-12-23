@@ -63,6 +63,7 @@ import { completionOrigin, primaryJob, primarySteps } from './autopilot-completi
 import { deriveRoutineActions, routineResolved, routineSnapshotDigest, routineIntakeNeeded, routineIntakeDecision } from './lib/routine-actions.mjs';
 import { observeViewport, deriveViewportActions, viewportMeasured } from './lib/viewport-health.mjs';
 import { settleArtifactPr, settlementSelftest } from './lib/artifact-settlement.mjs';
+import { observeNoRunDays, unrecordedDays, noRunAppendArgs, noRunSelftest } from './lib/no-run-days.mjs';
 import { githubReader } from './autopilot-output.mjs';
 import { reconcileObservation } from './routine-observer.mjs';
 import { retirementStatus } from './check-routine-runs.mjs';
@@ -246,6 +247,16 @@ export const CLOSE_CHECKS = {
     return shipped.length
       ? { closed: true, evidence: `${since} より後に出荷が戻った（${[...new Set(shipped.map((r) => r.date_jst))].join(', ')}）` }
       : { closed: false, evidence: `${since} 以降どの経路も出荷していない` };
+  },
+
+  /** 終わった日のうち、行の無い日が残っていなければ閉じる。判定できない日は残っていると数える。 */
+  no_run_days_recorded(_params, ctx) {
+    if (!Array.isArray(ctx.runsDoc?.runs)) return { closed: false, evidence: '運転台帳を読めず判定不能' };
+    const missing = unrecordedDays(ctx.runsDoc, ctx.today);
+    const why = new Map((ctx.noRunDays?.undetermined ?? []).map((d) => [d.date, d.reason]));
+    return missing.length
+      ? { closed: false, evidence: `行の無い日: ${missing.map((d) => (why.has(d) ? `${d}（${why.get(d)}）` : d)).join(', ')}` }
+      : { closed: true, evidence: '終わった日はすべて台帳に行がある' };
   },
 
   /** 既知の Actions run がすべて運転台帳に載っていれば閉じる。 */
@@ -579,6 +590,7 @@ export function derive(ctx) {
   appendRepairActions(ctx, runs, out);
   appendCodexIntakeAction(ctx, out);
   appendWorkflowIntakeAction(ctx, runs, out);
+  appendNoRunDaysAction(ctx, out);
   appendOrphanActions(ctx, out);
   appendCostIntakeAction(ctx, runs, out);
   appendBranchDispatchCostActions(ctx, out);
@@ -726,6 +738,16 @@ function appendWorkflowIntakeAction(ctx, runs, out) {
       });
     }
   }
+}
+
+/** 止めていた日の記帳（lib/no-run-days.mjs）。証拠がそろった日だけで、判定できない日は書かない。 */
+function appendNoRunDaysAction(ctx, out) {
+  const rows = ctx.noRunDays?.rows ?? [];
+  if (rows.length) out.push({ id: 'act-no-run-days', source: 'ledger',
+    title: `運転の無かった日が台帳に ${rows.length}日ぶん載っていない`,
+    detail: `${rows.map((r) => r.date_jst).join(', ')}。主系は手動で無効化されていて run は0件。無運転（no_run）として書く。運転を再開した・直したという意味ではない。`,
+    touches: ['data/autopilot-runs.json'], auto: 'record-no-run-days',
+    close_check: { kind: 'no_run_days_recorded', params: {} } });
 }
 
 function appendOrphanActions(ctx, out) {
@@ -2444,6 +2466,17 @@ export const HANDLERS = {
     return { ok: true, changed, log: `Codex original outcomes appended: ${rows.length}; causes classified: ${classifications.length}; shipments not inferred` };
   },
 
+  /** 止めていた日を no_run として書く。証拠の判定は lib/no-run-days.mjs で、ここは書くだけ。 */
+  async 'record-no-run-days'(ctx, _action, { append = (args) => execFileSync(process.execPath,
+    [path.join(ROOT, 'scripts/autopilot-runs.mjs'), ...args], { cwd: ROOT, encoding: 'utf8' }) } = {}) {
+    if (!ctx.noRunDays) return { ok: false, changed: 0, log: '運転の無かった日を確かめられず、何も書かない' };
+    const automatic = ctx.completion ? ctx.completion.automatic === true : ['schedule', 'workflow_run'].includes(ctx.eventName);
+    const taken = new Set((ctx.runsDoc?.runs ?? []).map((r) => r.date_jst));
+    const rows = ctx.noRunDays.rows.filter((r) => !taken.has(r.date_jst));
+    for (const row of rows) append(noRunAppendArgs(row, automatic ? 'act-reconcile' : 'act-reconcile-session'));
+    return { ok: true, changed: rows.length, log: `無運転として記帳: ${rows.map((r) => r.date_jst).join(', ') || 'なし'}（再開・修理は意味しない）` };
+  },
+
   /**
    * 運転台帳の同期。Actions API の run を台帳へ落とす。
    * autopilot-runs.mjs --append を呼ぶ（検証を通す唯一の書き込み経路）。
@@ -3131,12 +3164,14 @@ function render(sum, applied, today) {
 async function selftest() {
   await codexIntakeSelftest();
   await settlementSelftest();
+  await noRunSelftest();
 
   const fails = [];
   // 件数は数える。**リテラルで書かない** —— 検査を足しても数字が動かないと、
   // 「32項目通った」が事実でなくなる（実際 54 項目あるのに 32 と出ていた）。
   let count = 0;
   const t = (name, cond) => { count += 1; if (!cond) fails.push(name); };
+  t('止めていた日は証拠がそろったときだけ no_run と書く（lib/no-run-days.mjs の自己検査を通過）', true);
   t('成果物PRの確定は2つの形だけで、他はすべて保留する（lib/artifact-settlement.mjs の自己検査を通過）', true);
   {
     // 2026-11-10 監査: 改変版の定義で起動した run を台帳の材料にしない。
@@ -5677,6 +5712,9 @@ async function buildContext(today, ledger = null) {
   }
   const droppedRuns = [];
   const workflowRuns = await fetchWorkflowRuns(repo, token, 30, droppedRuns);
+  // 停止の台帳が読めなければ null のまま渡す（「止まっていない」とも「止まっている」とも読まない）。
+  const noRunDays = token ? await observeNoRunDays({ runsDoc, routineDoc, today,
+    stopDoc: readJson(path.join(ROOT, 'data/emergency-stop.json'), null), get: githubReader(repo, token) }) : null;
   const orphans = await fetchOrphanedCommits(repo, token, today,
     { watchSince: orphanWatchSince(ledger) });
   // **issue_closed の材料。**取れなければ null のまま渡す（判定不能を回復と読ませない）。
@@ -5687,7 +5725,7 @@ async function buildContext(today, ledger = null) {
   if (issues === null) console.error('# 監視Issueの一覧を取得できず判定不能（台帳を解決扱いにしない）');
   // 台帳そのものも渡す。**handler が積んだ状態（除外一覧）を導出が読めないと、
   // 題と根拠で違う件数が出る。**判定には使わない —— 使うのは件数の表示だけ。
-  return { today, runsDoc, matrix, costDoc, statusDoc, routineDoc, selfheal, budget, workflowRuns, droppedRuns, orphans, issues, viewport,
+  return { today, runsDoc, matrix, costDoc, statusDoc, routineDoc, selfheal, budget, workflowRuns, droppedRuns, noRunDays, orphans, issues, viewport,
     ledgerDoc: ledger, repo, token, eventName: process.env.GITHUB_EVENT_NAME, completion,
     // 採点の方針（L4・読むだけ）。D8 の月次追認と、その閉じ条件が accepted_modes を見る
     scorePolicy: readJson(path.join(ROOT, 'data/autonomy-score.json')) };
