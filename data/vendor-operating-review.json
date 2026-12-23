@@ -9,7 +9,7 @@
   "contract_approved": false,
   "payment_authorized": false,
   "historical_human_reviews_replaced": false,
-  "inventory_sha256": "dcaa7f38fbfc51ba7a0255dc456095d627464e10293a1aa7b8679db22618da98",
+  "inventory_sha256": "1eb0c65c94f3339b6963cd0f6b274ea2163e52217a7180ef60702f79066e54e5",
   "recheck_on": [
     "account_or_plan_change",
     "processing_change",
@@ -121,6 +121,10 @@
     {
       "path": "docs/vendor-operating-review-renewal-2026-12-23.md",
       "sha256": "2d8e4af5830ff3439c13455a87ae7c14cd69ee46b409c6c6dd285ead476ec3b4"
+    },
+    {
+      "path": "docs/vendor-search-console-api-review-2026-12-23.md",
+      "sha256": "321906447a8de00ba11d45ecbe69dff47fe08b29d151c4a18829e22baee67c05"
     }
   ],
   "decisions": [
@@ -372,7 +376,7 @@
       "vendor_id": "search_console",
       "decision": "continue_existing_scope_with_conditions",
       "risk": "yellow",
-      "processing_scope": "Search property administration and retrieval of search queries, impressions, clicks and position aggregates. [2026-11-04] Since 2026-10-29 retrieval runs in a job without AI (#2126); since 2026-10-31 public job summaries and logs no longer print queries (#2209, reduction). The 2026-09-30 export gap was filled (the 2026-10-04 23:51Z window had all 28 days) and 2026-09-05..11-01 has no missing day. [2026-11-30] The November 30 snapshot (#2367) records data from the existing access path; #2422 bounds the separate redirect audit to owned hostnames, not a GSC scope expansion.",
+      "processing_scope": "Search property administration and retrieval of search queries, impressions, clicks and position aggregates. [2026-11-04] Since 2026-10-29 retrieval runs in a job without AI (#2126); since 2026-10-31 public job summaries and logs no longer print queries (#2209, reduction). The 2026-09-30 export gap was filled (the 2026-10-04 23:51Z window had all 28 days) and 2026-09-05..11-01 has no missing day. [2026-11-30] The November 30 snapshot (#2367) records data from the existing access path; #2422 bounds the separate redirect audit to owned hostnames, not a GSC scope expansion. [2026-12-23] index-status.yml adds read-only Search Console API calls (sites.get, sitemaps.list, urlInspection.index.inspect) for the owned property only, in a job without AI: up to 950 pages a day are selected and all calls stop at 1,000, so two consecutive days stay within the official 2,000 per site per day. Only public sitemap URLs are sent. The owner approved the Google-side access on 2026-12-23: the API is enabled and the existing service account is a restricted user of the property.",
       "account_applicability": "not_fully_verified",
       "findings": {
         "dpa": {
@@ -382,8 +386,8 @@
         },
         "data_use": {
           "result": "conditional",
-          "assessment": "Queries and property metrics are exported to a billed Cloud project; observed aggregation is not individual app behavior.",
-          "action": "Keep retrieval to the owned property and avoid asserting person-level attribution."
+          "assessment": "Queries and property metrics are exported to a billed Cloud project; observed aggregation is not individual app behavior. [2026-12-23] Google APIs Terms 5(e) restricts permanent copies and public display of returned content, so page-level results stay in encrypted artifacts and only counts are published. Each artifact expires after 90 days, but the latest row per page is carried forward daily while the job runs, and a change record can persist for about 180 days.",
+          "action": "Keep retrieval to the owned property and avoid asserting person-level attribution. Do not publish or commit page-level inspection results."
         },
         "sla": {
           "result": "not_identified",
@@ -400,10 +404,12 @@
         "Retain read-only owned-property observation.",
         "Use missing-data semantics in reports.",
         "[2026-11-30] Preserve aggregate-only AI inputs and do not treat unreadable or missing observations as zero.",
-        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event."
+        "[2026-12-23] Existing scope and suspensions continue unchanged until 2027-01-22 UTC; reassess earlier on any recheck event.",
+        "[2026-12-23] Index status inspection: webmasters.readonly only, no sitemap or indexing submission, the daily call cap stays below the official limit, and data/emergency-stop.json index-status stops it."
       ],
       "unresolved": [
-        "Search-specific DPA/remedies, actual account terms and complete historical portability remain unverified."
+        "Search-specific DPA/remedies, actual account terms and complete historical portability remain unverified.",
+        "Who the content owner is under Google APIs Terms 5(e) for a site's own index status, and whether the carried-forward encrypted record and the public counts are expressly permitted, are not stated by Google."
       ],
       "evidence": [
         "docs/vendor-review-source-addendum-2026-09-08.md",
@@ -412,7 +418,8 @@
         "docs/vendor-operating-review-renewal-2026-10-04.md",
         "docs/vendor-operating-review-renewal-2026-11-04.md",
         "docs/vendor-operating-review-renewal-2026-11-30.md",
-        "docs/vendor-operating-review-renewal-2026-12-23.md"
+        "docs/vendor-operating-review-renewal-2026-12-23.md",
+        "docs/vendor-search-console-api-review-2026-12-23.md"
       ]
     },
     {

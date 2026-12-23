@@ -1546,6 +1546,9 @@ jobs:
         run: node --test growth/lib/acquisition-handoff.test.mjs growth/lib/company-acquisition-handoff.test.mjs
       - name: Bing source boundaries and retry handling
         run: node --test growth/lib/bing-webmaster.test.mjs growth/lib/company-bing.test.mjs
+      # index-status.yml の契約（公開する物にページ名を入れない・失敗を変化に数えない・料金記事を候補に出さない）。
+      - name: Index status inspection contract
+        run: node --test growth/lib/index-status.test.mjs
       - name: Test GA4 funnel SQL with synthetic events
         run: |
           python3 -m venv "$RUNNER_TEMP/ga4-sql-tests"
