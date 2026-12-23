@@ -1,6 +1,6 @@
 /**
  * Cron HealthのIssueを閉じる前に、記録した故障の復旧を確認する。
- * 24hの新規検知窓から消えたことは復旧ではない。
+ * 28hの新規検知窓から消えたことは復旧ではない。
  * Issue本文と、この監視自身（github-actions[bot]）の追記にある失敗一覧から同一リポジトリのrunだけを読み、
  * 対象workflowの最新run（run_number順）がcompleted/successなら閉じられる。
  * API失敗・不完全な一覧・対象不明は未確認。ここではIssueを書き換えない。
