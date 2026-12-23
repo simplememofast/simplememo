@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/encryption/">
+  <title>Obsidian 的儲存庫會加密嗎？設定密碼的方法與能保護的範圍</title>
+  <meta name="description" content="Obsidian 不會加密裝置裡的儲存庫。本文依據官方資料，整理裝置加密、App 鎖定、Sync 和外掛各自能保護的範圍，以及加密現有筆記後仍會留下的副本。">
+  <meta name="theme-color" content="#070b14">
+  <meta property="og:title" content="Obsidian 的加密與密碼｜保護儲存庫的 4 種方法">
+  <meta property="og:description" content="Obsidian 不會加密裝置裡的儲存庫。本文依據官方資料，整理裝置加密、App 鎖定、Sync 和外掛各自能保護的範圍，以及加密現有筆記後仍會留下的副本。">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-23T00:00:00+09:00">
+  <meta property="og:url" content="https://simplememofast.com/zh-Hant/obsidian/encryption/">
+  <meta property="og:image" content="https://simplememofast.com/assets/img/og/obsidian-encryption.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="Simple Memo - for Obsidian">
+  <meta property="og:locale" content="zh_TW">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@simplememofast">
+  <meta name="twitter:title" content="Obsidian 的加密與密碼｜保護儲存庫的 4 種方法">
+  <meta name="twitter:description" content="Obsidian 不會加密裝置裡的儲存庫。本文依據官方資料，整理裝置加密、App 鎖定、Sync 和外掛各自能保護的範圍，以及加密現有筆記後仍會留下的副本。">
+  <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-encryption.png">
+  <!-- i18n: managed by scripts/normalize_i18n_head.py -->
+  <link rel="canonical" href="https://simplememofast.com/zh-Hant/obsidian/encryption/">
+  <link rel="alternate" hreflang="ja" href="https://simplememofast.com/obsidian/encryption/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://simplememofast.com/zh-Hant/obsidian/encryption/">
+  <link rel="alternate" hreflang="ko" href="https://simplememofast.com/ko/obsidian/encryption/">
+  <link rel="alternate" hreflang="x-default" href="https://simplememofast.com/obsidian/encryption/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon/site.webmanifest">
+  <link rel="stylesheet" href="/assets/css/style.min.css?v=aa4747a0f6">
+  <style>
+    .global-nav{position:sticky;top:0;z-index:1000;background:rgba(10,12,18,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(100,160,220,.1)}
+    .global-nav__inner{max-width:1200px;margin:auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px}
+    .global-nav__logo{display:flex;align-items:center;min-height:48px;gap:.5rem;text-decoration:none;color:#fff;font-weight:700}
+    .global-nav__logo img{border-radius:8px}.global-nav__links{display:flex;gap:.25rem;list-style:none;margin:0;padding:0}.global-nav__links a{color:rgba(255,255,255,.7);text-decoration:none;padding:.7rem;min-height:48px;display:inline-flex;align-items:center}.global-nav__cta{background:linear-gradient(135deg,#007aff,#5856d6);color:#fff!important;text-decoration:none;font-weight:700;padding:.55rem 1rem;border-radius:20px}.global-nav__hamburger{display:none}
+    .lp-hero{text-align:center;padding:4rem 0 3rem}.lp-hero__label{display:inline-block;font-size:.875rem;font-weight:700;color:var(--accent-bright);background:rgba(100,180,255,.08);border:1px solid rgba(100,180,255,.15);border-radius:20px;padding:.35rem 1rem;margin-bottom:1.5rem}.lp-hero__title{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.35;margin-bottom:1rem}.lp-hero__sub{font-size:1.02rem;color:var(--text-secondary);line-height:1.9;max-width:42rem;margin:0 auto 2rem}
+    .lp-section{padding:3rem 0}.lp-section__title{font-size:1.4rem;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}.lp-section__lead{color:var(--text-secondary);line-height:1.9;max-width:46rem}.tip-box{background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin:1rem 0;line-height:1.9}
+    .rt-table{width:100%;border-collapse:collapse;margin:1.25rem 0 2rem;font-size:.925rem}.rt-table th,.rt-table td{padding:.8rem .9rem;border:1px solid var(--border);text-align:left;line-height:1.75;vertical-align:top}.rt-table th{background:rgba(100,180,255,.06)}.rt-table tbody th{width:25%}
+    .steps-list{list-style:none;counter-reset:step;padding:0}.steps-list li{counter-increment:step;position:relative;padding:1.1rem 1.1rem 1.1rem 3.5rem;margin:.75rem 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);line-height:1.85}.steps-list li:before{content:counter(step);position:absolute;left:1rem;top:1.15rem;width:1.8rem;height:1.8rem;border-radius:50%;background:rgba(34,211,238,.12);color:#4fdcf0;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .shot{margin:1.5rem 0 2rem}.shot img{width:100%;height:auto;border:1px solid var(--border);border-radius:var(--radius-sm);display:block}.shot figcaption{font-size:.85rem;color:var(--text-muted);line-height:1.7;margin-top:.6rem}.faq-item{border-bottom:1px solid var(--border)}.faq-summary{padding:1rem 0;font-weight:700;cursor:pointer}.faq-answer{padding:0 0 1rem;color:var(--text-secondary);line-height:1.9}.internal-links{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.5rem 0}.internal-links a{color:var(--accent-bright);text-decoration:none;padding:.55rem .9rem;border:1px solid rgba(100,180,255,.22);border-radius:8px;min-height:48px;display:inline-flex;align-items:center}
+    @media(max-width:700px){.lp-hero__sub{text-align:left}.global-nav__links,.global-nav__cta{display:none}.rt-table,.rt-table tbody,.rt-table tr,.rt-table td,.rt-table tbody th{display:block;width:auto}.rt-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.rt-table tr{border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:.75rem;padding:.25rem 0}.rt-table tbody th,.rt-table td{border:0;padding:.5rem 1rem}.rt-table td:before{content:attr(data-label);display:block;font-size:.7rem;font-weight:700;color:var(--text-muted)}}
+  </style>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": "https://simplememofast.com/zh-Hant/obsidian/encryption/#article",
+  "inLanguage": "zh-Hant",
+  "headline": "Obsidian 的加密與密碼｜保護儲存庫的 4 種方法",
+  "description": "Obsidian 不會加密裝置裡的儲存庫。本文依據官方資料，整理裝置加密、App 鎖定、Sync 和外掛各自能保護的範圍，以及加密現有筆記後仍會留下的副本。",
+  "url": "https://simplememofast.com/zh-Hant/obsidian/encryption/",
+  "datePublished": "2026-12-23",
+  "dateModified": "2026-12-23",
+  "author": {
+    "@type": "Person",
+    "name": "SimpleMemo Developer",
+    "url": "https://simplememofast.com/about/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "SimpleMemo",
+    "url": "https://simplememofast.com/"
+  },
+  "image": "https://simplememofast.com/assets/img/og/obsidian-encryption.png"
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首頁",
+      "item": "https://simplememofast.com/zh-Hant/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Obsidian",
+      "item": "https://simplememofast.com/zh-Hant/obsidian/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "加密與密碼",
+      "item": "https://simplememofast.com/zh-Hant/obsidian/encryption/"
+    }
+  ]
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "可以為 Obsidian 的儲存庫設定密碼嗎？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Obsidian 的內建功能做不到。手機請用 App 鎖定，電腦請用裝置鎖定。連內容也想隱藏的筆記，請用外掛加密。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "使用 Obsidian Sync 的話，裝置裡的筆記也會加密嗎？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不會。加密的是通訊和伺服器上的副本。裝置裡的儲存庫不會加密。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "可以把整個儲存庫資料夾加密嗎？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "有其他軟體可以加密整個資料夾，但本文沒有試用過。如果要和手機同步，請先用練習用的儲存庫確認手機上的 Obsidian 能否打開。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "忘記加密密碼會怎麼樣？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "如果是 Obsidian Sync，將無法再連接新裝置，但裝置裡的筆記會保留。用外掛加密的筆記則無法再打開。"
+      }
+    }
+  ],
+  "inLanguage": "zh-Hant",
+  "@id": "https://simplememofast.com/zh-Hant/obsidian/encryption/#faq"
+}</script>
+<link rel="stylesheet" href="/assets/css/capture-editorial.css?v=c5d88c68f2">
+<link rel="stylesheet" href="/assets/css/capture-content.css?v=308eef75be">
+<link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b">
+<link rel="stylesheet" href="/assets/css/capture-eighth.css?v=45b683540d">
+<link rel="stylesheet" href="/assets/css/capture-ninth.css?v=6013ab9c18">
+<!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
+<link rel="stylesheet" href="/assets/css/site-chrome.css?v=1b96511de3">
+<script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
+</head>
+<body class="site-designed capture-editorial capture-full site-reading capture-eighth capture-ninth" data-design-family="reading">
+<nav aria-label="全站導覽" class="global-nav" data-site-header=""><div class="global-nav__inner"><a class="global-nav__logo site-brand" href="/zh-Hant/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>Obsidian 整合</small><strong>Simple Memo</strong></span></a><!-- site-chrome:quick --><div class="site-quick-links"><a href="/zh-Hant/guides/">使用指南</a><a href="/zh-Hant/use-cases/">使用情境</a><a href="/zh-Hant/vs/">比較</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks"><li><a href="/zh-Hant/guides/">使用指南</a></li><li><a href="/zh-Hant/use-cases/">使用情境</a></li><li><a href="/zh-Hant/vs/">比較</a></li><li><a href="/zh-Hant/blog/">部落格</a></li><li><a href="/zh-Hant/about/">關於開發者</a></li><li class="nav-cta-mobile"><a data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">下載</a></li></ul><a class="global-nav__cta" data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">下載</a><details class="site-languages"><summary aria-label="繁體中文 · 選擇語言"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>繁中</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="zh-Hant" dir="ltr"><p class="site-language-title">選擇語言</p><div class="site-language-grid"><a href="/obsidian/encryption/" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/obsidian/encryption/" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/obsidian/encryption/" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="zh-Hant" aria-current="page"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/ko/obsidian/encryption/" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/obsidian/encryption/" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/obsidian/encryption/" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/obsidian/encryption/" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/obsidian/encryption/" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/obsidian/encryption/" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details><button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="選單"><span>選單</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button></div></nav>
+<main class="page-content"><div class="container" style="max-width:880px">
+<header class="lp-hero sd-hero ce8-hero-media"><div class="sd-hero-copy"><div class="lp-hero__label">Obsidian 的安全</div><h1 class="lp-hero__title">Obsidian 的加密與密碼<br/>保護儲存庫的 4 種方法</h1>
+<p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">本頁面由日文原文機器翻譯而成。 <a href="/obsidian/encryption/" hreflang="ja">閱讀日文原文</a></p>
+<p class="lp-hero__sub">Obsidian 的內建功能無法為儲存庫設定密碼。裝置裡的筆記是一般的文字檔，能打開裝置的人就能直接閱讀。我們查證了官方資料，整理出在哪種情況下用什麼方法才能保護筆記。</p><p class="article-meta">作者：<a href="/zh-Hant/about/">SimpleMemo Developer</a>、發布與確認日期：<time datetime="2026-12-23">2026年12月23日</time></p></div><div aria-hidden="true" class="ce8-preview"><div class="ce8-preview-bar"><i></i><i></i><i></i></div><picture><img alt="" decoding="async" fetchpriority="high" height="649" loading="eager" src="/assets/img/obsidian/encryption-layers.png" width="1200"/></picture></div><nav aria-label="本頁內容" class="sd-hero-index"><p>本頁內容</p><a href="#reading-01"><span aria-hidden="true">01</span><span>結論：先保護裝置，只把機密筆記另外加密</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>Obsidian 的儲存庫沒有加密</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>方法 1：確認裝置的加密（最先要做的事）</span><span aria-hidden="true">↗</span></a></nav></header>
+<aside class="tip-box"><p>本頁介紹的是<strong>如何不讓別人看到自己的筆記</strong>。在公司使用前該確認的事項，請看<a href="/zh-Hant/obsidian/commercial-use/">Obsidian 的商業使用與安全性</a>。 </p></aside>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="answer" style="padding-top:1rem"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="01" id="reading-01">結論：先保護裝置，只把機密筆記另外加密</h2></div><div class="ce-chapter__body"><p class="lp-section__lead"><strong>對大多數人來說，確認裝置已加密並設定螢幕鎖定，再把同步設為端對端加密，就已足夠。</strong> 只有當你有特別不想被看到的筆記時，才需要加裝加密外掛。</p>
+<p>「端對端加密」是指只有在自己的裝置上才能打開內容的方式。經營中間伺服器的公司也無法閱讀。</p>
+<div aria-label="可左右捲動的表格" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>擔心的情況</th><th>使用工具</th><th>保護不了的內容</th></tr></thead><tbody>
+<tr><th>裝置遺失或遭竊</th><td data-label="使用工具">裝置加密與螢幕鎖定</td><td data-label="保護不了的內容">已解鎖的裝置被別人操作時</td></tr>
+<tr><th>借出裝置時，或被旁人打開</th><td data-label="使用工具">App 鎖定</td><td data-label="保護不了的內容">儲存庫的檔案被直接打開時</td></tr>
+<tr><th>從同步服務的公司或伺服器外洩</th><td data-label="使用工具">端對端加密的同步</td><td data-label="保護不了的內容">裝置裡的檔案</td></tr>
+<tr><th>只有特定的筆記，一定要隱藏</th><td data-label="使用工具">加密外掛</td><td data-label="保護不了的內容">檔名、圖片、先前留下的副本</td></tr>
+</tbody></table></div>
+<p>沒有哪 1 種方法能保護一切。先想清楚自己擔心哪種情況，就更容易選擇。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="not-encrypted"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="02" id="reading-02">Obsidian 的儲存庫沒有加密</h2></div><div class="ce-chapter__body"><p>Obsidian 的官方說明寫明，Obsidian 不會加密本機儲存庫（<a href="https://obsidian.md/zh-TW/help/sync/security" rel="noopener" target="_blank">安全與隱私</a>）。本機儲存庫是指存放在裝置裡的儲存庫。</p>
+<p>與其說這是缺陷，不如說是設計上的不同。筆記是一般的 Markdown 檔案，所以其他 App 也能打開，就算 Obsidian 不在了也能閱讀。相對地，能接觸到檔案的人也能閱讀。</p>
+<p>官方的開發計畫（<a href="https://obsidian.md/roadmap" rel="noopener" target="_blank">路線圖</a>）中，也沒有看到加密裝置內儲存庫的項目（2026年12月確認）。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="device"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="03" id="reading-03">方法 1：確認裝置的加密（最先要做的事）</h2></div><div class="ce-chapter__body"><p>裝置遺失時真正有用的，是裝置本身的加密。不只是儲存庫，照片和郵件也能一起受到保護。</p>
+<ul>
+<li><strong>iPhone、iPad：</strong> 設定密碼後，裝置裡的資料就會加密（<a href="https://support.apple.com/zh-tw/guide/personal-safety/ipsd0a253dd5/1.0/web/1.0" rel="noopener" target="_blank">Apple 的說明</a>）。</li>
+<li><strong>Mac：</strong> 在「系統設定」的「隱私權與安全性」中，查看 FileVault 是否已開啟。搭載 Apple 晶片的 Mac 從一開始就已加密，但開啟 FileVault 後，沒有登入密碼就無法讀取資料（<a href="https://support.apple.com/zh-tw/guide/mac-help/mh11785/mac" rel="noopener" target="_blank">Apple 的說明</a>）。</li>
+<li><strong>Windows：</strong> 如果「設定」的「隱私權與安全性」中有「裝置加密」，請查看是否已開啟。有些電腦不會顯示這個項目（<a href="https://support.microsoft.com/ja-JP/Windows/Security/Encryption/device-encryption-in-windows" rel="noopener" target="_blank">Microsoft 的說明</a>）。</li>
+</ul>
+<p><strong>請把 Mac 和 Windows 的復原金鑰記在該裝置以外的地方。</strong> 在 Mac 上，如果登入密碼和復原密鑰都遺失，檔案就無法救回。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="app-lock"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="04" id="reading-04">方法 2：為 App 上鎖</h2></div><div class="ce-chapter__body"><p>如果會把裝置交給別人，可以設定為打開 Obsidian 時要求驗證。</p>
+<p><strong>iPhone（iOS 18 或以上版本）：</strong> 在主畫面長按 Obsidian 的圖示，選擇「需要使用 Face ID」。再點一次同一個項目並完成驗證即可。依機型不同，可能會顯示 Touch ID 或密碼。鎖定後的 App，其內容不會再出現在通知預覽和搜尋中。這項設定不會套用到其他裝置（<a href="https://support.apple.com/zh-tw/guide/personal-safety/ipsd0be4c185/web" rel="noopener" target="_blank">Apple 的說明</a>）。</p>
+<p><strong>Android（15 或以上版本）：</strong> 放進「私人空間」的 App，可以用另一道鎖隱藏起來。不過，其中 App 的資料不會備份，如果忘記私人空間的鎖，就只能連同內容一起刪除後重建（<a href="https://support.google.com/android/answer/15341885?hl=en" rel="noopener" target="_blank">Google 的說明</a>）。是否把儲存庫放在這裡，請慎重考慮。</p>
+<p><strong>電腦：</strong> 有些外掛會在畫面上顯示密碼輸入欄。例如 Password Protection，作者說明它既不加密也不解密，只是鎖定 Obsidian（<a href="https://community.obsidian.md/plugins/password-protection" rel="noopener" target="_blank">外掛頁面</a>）。</p>
+<p><strong>App 鎖定是用來防止偷看的。</strong> 儲存庫的檔案維持原樣，直接打開就能閱讀。即使在 iPhone 上，也能從「檔案」App 打開儲存庫的資料夾。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="sync"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="05" id="reading-05">方法 3：把同步設為端對端加密</h2></div><div class="ce-chapter__body"><p>同步之後，伺服器上也會有一份筆記的副本。誰能打開這份副本，取決於同步的方法。</p>
+<div aria-label="可左右捲動的表格" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>同步方法</th><th>能打開伺服器上副本的人</th></tr></thead><tbody>
+<tr><th>Obsidian Sync（端對端加密，預設）</th><td data-label="能打開伺服器上副本的人">只有知道加密密碼的人</td></tr>
+<tr><th>Obsidian Sync（標準加密）</th><td data-label="能打開伺服器上副本的人">持有金鑰的 Obsidian 方面也能打開</td></tr>
+<tr><th>iCloud Drive（標準資料保護）</th><td data-label="能打開伺服器上副本的人">持有金鑰的 Apple 也能打開</td></tr>
+<tr><th>iCloud Drive（開啟「進階資料保護」）</th><td data-label="能打開伺服器上副本的人">只有自己信任的裝置</td></tr>
+<tr><th>GitHub 的私人儲存庫</th><td data-label="能打開伺服器上副本的人">自己和受邀的人。內容未加密，會直接顯示</td></tr>
+</tbody></table></div>
+<p>出處：<a href="https://obsidian.md/zh-TW/help/sync/security" rel="noopener" target="_blank">Obsidian Sync 的安全性</a>、<a href="https://support.apple.com/zh-tw/102651" rel="noopener" target="_blank">iCloud 的資料安全</a>。</p>
+<p>兩種方法都有同樣的注意事項。<strong>金鑰只有自己持有，一旦遺失，公司也無法救回。</strong></p>
+<ul>
+<li><strong>Obsidian Sync：</strong> 加密密碼連 Obsidian 也無法復原。就算忘記，仍留在裝置裡的筆記還是能閱讀。</li>
+<li><strong>進階資料保護：</strong> 開啟之前，先準備好復原聯絡人或復原密鑰。</li>
+</ul>
+<p>Sync 的費用和設定整理在<a href="/zh-Hant/obsidian/sync/official-sync/">Obsidian Sync 指南</a>，iCloud 的設定整理在<a href="/zh-Hant/obsidian/sync/icloud/">用 iCloud 同步的方法</a>。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="plugin"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="06" id="reading-06">方法 4：只用外掛加密機密筆記</h2></div><div class="ce-chapter__body"><p>如果想加密筆記內容本身，可以使用社群外掛。其中 1 個常用的是<a href="https://community.obsidian.md/plugins/meld-encrypt" rel="noopener" target="_blank">Meld Encrypt</a>。截至2026年12月23日，下載次數約 21萬 次，最新的 3.1.1 於10月26日推出。電腦和手機都支援。</p>
+<p>它能做 2 件事。</p>
+<ul>
+<li><strong>加密整篇筆記：</strong> 把內容加密後存成 <code>.mdenc</code> 檔案。</li>
+<li><strong>只加密選取的文字：</strong> 只隱藏一般筆記中的一部分。</li>
+</ul>
+<p>新增加密筆記的步驟如下。</p>
+<ol>
+<li>在「設定」的「社群外掛」中找到 Meld Encrypt，安裝並啟用。</li>
+<li>打開命令面板，選擇「Meld Encrypt: Create new encrypted note」。</li>
+<li>設定密碼後按「Encrypt」，再撰寫內文。</li>
+<li>寫完後，用「Meld Encrypt: Lock and close all open encrypted notes」關閉。</li>
+</ol>
+<h3>安裝前該知道的事</h3>
+<ul>
+<li><strong>沒有接受過獨立稽核。</strong> 作者本人寫明，使用風險須自行承擔。</li>
+<li><strong>忘記密碼就打不開。</strong> 作者也無法救回。</li>
+<li><strong>檔名、資料夾名稱和密碼提示不會隱藏。</strong> 請不要在標題寫機密內容。</li>
+<li><strong>貼上的圖片和 PDF 不會加密。</strong> 隱藏的只有文字。</li>
+<li><strong>使用 Obsidian Sync 時需要設定。</strong> <code>.mdenc</code> 不在預設同步的檔案類型中。請開啟同步其他所有類型檔案的選項，並確認在另外 1 台裝置上也能打開。</li>
+</ul>
+<p>規格的出處是作者撰寫的<a href="https://meld-cp.github.io/obsidian-encrypt/encryption-and-security.html" rel="noopener" target="_blank">加密說明</a>。</p>
+<p>另外，社群外掛安裝後可以讀寫電腦裡的檔案，也可以連線。Obsidian 說明，由於技術限制，無法確實限制外掛的權限（<a href="https://obsidian.md/zh-TW/help/plugin-security" rel="noopener" target="_blank">外掛安全</a>）。為了不讓用來保護的東西變成弱點，請只裝需要的 1 個。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="old-copies"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="07" id="reading-07">就算加密現有的筆記，先前的副本仍會留下</h2></div><div class="ce-chapter__body"><p>容易忽略的是加密之前的副本。就算把筆記加密，在那之前產生的副本也不會消失。</p>
+<div aria-label="可左右捲動的表格" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>存放處</th><th>大致保留多久</th><th>做得到的事</th></tr></thead><tbody>
+<tr><th>Obsidian 的「檔案還原」</th><td data-label="大致保留多久">預設 7 天</td><td data-label="做得到的事">在「設定」的「核心外掛」→「檔案還原」清除歷史記錄</td></tr>
+<tr><th>Obsidian Sync 的版本歷史</th><td data-label="大致保留多久">Standard 為 1 個月，Plus 為 12 個月</td><td data-label="做得到的事">等待期限過去</td></tr>
+<tr><th>自己做的備份</th><td data-label="大致保留多久">直到刪除為止</td><td data-label="做得到的事">確認舊的備份後刪除</td></tr>
+<tr><th>Git 的歷史記錄</th><td data-label="大致保留多久">一直保留</td><td data-label="做得到的事">一般刪除後仍會留在歷史記錄中。機密內容從一開始就不要放進去</td></tr>
+</tbody></table></div>
+<p>出處：<a href="https://obsidian.md/zh-TW/help/plugins/file-recovery" rel="noopener" target="_blank">檔案還原</a>、<a href="https://obsidian.md/zh-TW/help/sync/version-history" rel="noopener" target="_blank">版本歷史</a>。</p>
+<p>清除「檔案還原」的歷史記錄後，該儲存庫所有筆記的歷史都會消失，而且無法復原。請先做好<a href="/zh-Hant/obsidian/backup/">備份</a>，確認內容後再操作。</p>
+<p><strong>最穩當的做法，是從一開始就寫在加密筆記裡。</strong></p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="secrets"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="08" id="reading-08">不要把密碼和 PIN 碼寫在 Obsidian 裡</h2></div><div class="ce-chapter__body"><p>登入密碼、卡號和 PIN 碼不適合寫在筆記裡。請放進密碼管理 App。</p>
+<p>在筆記裡只寫「存在哪個 App」，之後就能找到。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="simplememo"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="09" id="reading-09">從 iPhone 傳送的筆記會怎樣</h2></div><div class="ce-chapter__body"><p>本站的 App「SimpleMemo」可以從 iPhone 把簡短的筆記傳送到 Obsidian 的筆記或郵件。關於加密，情況如下。</p>
+<ul>
+<li><strong>App 內：</strong> 等待傳送的筆記和傳送記錄，會在 iPhone 裡加密儲存。</li>
+<li><strong>儲存到 Obsidian 之後：</strong> 和其他筆記一樣，是一般文字。保護方法與本文的方法 1 到 3 相同。</li>
+<li><strong>傳送到郵件時：</strong> 一般的郵件傳送不是端對端加密。內文在收件匣裡可以正常閱讀。只提供給部分使用者的「加密傳送」則另當別論，它送達的是在裝置上加密過的筆記。</li>
+</ul>
+<p>被人看到會困擾的內容，不適合直接傳送到 Obsidian 或一般郵件。詳情請看<a href="/zh-Hant/privacy#technical">隱私權政策的技術資訊</a>。</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="10" id="reading-10">常見問題</h2></div><div class="ce-chapter__body"><details class="faq-item"><summary class="faq-summary">可以為 Obsidian 的儲存庫設定密碼嗎？</summary><div class="faq-answer">Obsidian 的內建功能做不到。手機請用 App 鎖定，電腦請用裝置鎖定。連內容也想隱藏的筆記，請用外掛加密。</div></details>
+<details class="faq-item"><summary class="faq-summary">使用 Obsidian Sync 的話，裝置裡的筆記也會加密嗎？</summary><div class="faq-answer">不會。加密的是通訊和伺服器上的副本。裝置裡的儲存庫不會加密。</div></details>
+<details class="faq-item"><summary class="faq-summary">可以把整個儲存庫資料夾加密嗎？</summary><div class="faq-answer">有其他軟體可以加密整個資料夾，但本文沒有試用過。如果要和手機同步，請先用練習用的儲存庫確認手機上的 Obsidian 能否打開。</div></details>
+<details class="faq-item"><summary class="faq-summary">忘記加密密碼會怎麼樣？</summary><div class="faq-answer">如果是 Obsidian Sync，將無法再連接新裝置，但裝置裡的筆記會保留。用外掛加密的筆記則無法再打開。</div></details></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="verification"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="11" id="reading-11">確認的範圍</h2></div><div class="ce-chapter__body"><div class="tip-box"><p><strong>在官方資料中確認的內容：</strong> 2026年12月23日，我們透過 Obsidian、Apple、Microsoft、Google 的官方頁面和外掛作者的說明，確認了加密範圍、設定位置和歷史記錄的保留期限。</p><p><strong>沒有確認的內容：</strong> 外掛的安裝、加密與解密、同步的運作，都沒有在實機上測試。加密的強度也沒有驗證。畫面上的名稱可能因 App 或系統版本而不同。</p></div>
+<p>本文並非與所介紹的外掛或服務合作撰寫。本網站由 YURIKA, K.K. 營運，也刊登獨立 App「SimpleMemo」的資訊。</p></div></section>
+<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/zh-Hant/obsidian/backup/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">接著閱讀</span><strong>Obsidian 的備份與還原</strong><span style="display:block;margin-top:.5rem">清除歷史記錄之前，先留一份備份。</span></a></aside>
+<nav aria-label="相關頁面" class="internal-links"><a href="/zh-Hant/obsidian/commercial-use/">Obsidian 的商業使用與安全性</a><a href="/zh-Hant/blog/memo-app-encryption-comparison">比較筆記 App 的加密</a><a href="/zh-Hant/obsidian/sync/">Obsidian 的同步方法</a></nav>
+</div></main>
+<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="zh-Hant" dir="ltr"><a class="site-brand" href="/zh-Hant/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>Obsidian 整合</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">記下一點想法，邁出下一步。</p><p class="site-footer-description">從 iPhone 將筆記傳送至 Obsidian 和電子郵件。</p></div></div><!-- /site-chrome:intro --><div class="container"><nav class="footer__nav" aria-label="頁尾導覽"><div class="footer__col"><p class="footer__col-title">產品</p><a href="/zh-Hant/download/" class="footer__link">下載</a><a href="/zh-Hant/" class="footer__link">首頁</a><a href="/zh-Hant/obsidian/" class="footer__link">Obsidian 整合</a></div><div class="footer__col"><p class="footer__col-title">比較與轉換</p><a href="/zh-Hant/vs/" class="footer__link">比較</a><a href="/zh-Hant/obsidian/compare/" class="footer__link">Obsidian比較</a></div><div class="footer__col"><p class="footer__col-title">支援</p><a href="/zh-Hant/about/" class="footer__link">關於開發者</a><a href="/zh-Hant/faq" class="footer__link">常見問題</a><a href="/zh-Hant/privacy" class="footer__link">隱私</a></div></nav><p class="footer__copyright">© 2026 Simple Memo - for Obsidian / 營運：YURIKA, K.K.</p></div></footer>
+<script type="text/plain" data-ga4="lang-ja-2"></script>
+<script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
+</body>
+</html>

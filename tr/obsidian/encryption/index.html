@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, follow">
+  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/encryption/">
+  <title>Obsidian kasaları şifreleniyor mu? Parola koyma yolları ve neyi koruduğu</title>
+  <meta name="description" content="Obsidian cihazdaki kasayı şifrelemez. Cihaz şifrelemesi, uygulama kilidi, Sync ve eklentilerin neyi koruduğunu, şifrelemeden sonra hangi kopyaların kaldığını derledik.">
+  <meta name="theme-color" content="#070b14">
+  <meta property="og:title" content="Obsidian şifreleme ve parola | Kasanızı korumanın 4 yolu">
+  <meta property="og:description" content="Obsidian cihazdaki kasayı şifrelemez. Cihaz şifrelemesi, uygulama kilidi, Sync ve eklentilerin neyi koruduğunu, şifrelemeden sonra hangi kopyaların kaldığını derledik.">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-23T00:00:00+09:00">
+  <meta property="og:url" content="https://simplememofast.com/tr/obsidian/encryption/">
+  <meta property="og:image" content="https://simplememofast.com/assets/img/og/obsidian-encryption.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="Simple Memo - for Obsidian">
+  <meta property="og:locale" content="tr_TR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@simplememofast">
+  <meta name="twitter:title" content="Obsidian şifreleme ve parola | Kasanızı korumanın 4 yolu">
+  <meta name="twitter:description" content="Obsidian cihazdaki kasayı şifrelemez. Cihaz şifrelemesi, uygulama kilidi, Sync ve eklentilerin neyi koruduğunu, şifrelemeden sonra hangi kopyaların kaldığını derledik.">
+  <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/obsidian-encryption.png">
+  <!-- i18n: managed by scripts/normalize_i18n_head.py -->
+  <link rel="canonical" href="https://simplememofast.com/tr/obsidian/encryption/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon/site.webmanifest">
+  <link rel="stylesheet" href="/assets/css/style.min.css?v=aa4747a0f6">
+  <style>
+    .global-nav{position:sticky;top:0;z-index:1000;background:rgba(10,12,18,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(100,160,220,.1)}
+    .global-nav__inner{max-width:1200px;margin:auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px}
+    .global-nav__logo{display:flex;align-items:center;min-height:48px;gap:.5rem;text-decoration:none;color:#fff;font-weight:700}
+    .global-nav__logo img{border-radius:8px}.global-nav__links{display:flex;gap:.25rem;list-style:none;margin:0;padding:0}.global-nav__links a{color:rgba(255,255,255,.7);text-decoration:none;padding:.7rem;min-height:48px;display:inline-flex;align-items:center}.global-nav__cta{background:linear-gradient(135deg,#007aff,#5856d6);color:#fff!important;text-decoration:none;font-weight:700;padding:.55rem 1rem;border-radius:20px}.global-nav__hamburger{display:none}
+    .lp-hero{text-align:center;padding:4rem 0 3rem}.lp-hero__label{display:inline-block;font-size:.875rem;font-weight:700;color:var(--accent-bright);background:rgba(100,180,255,.08);border:1px solid rgba(100,180,255,.15);border-radius:20px;padding:.35rem 1rem;margin-bottom:1.5rem}.lp-hero__title{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.35;margin-bottom:1rem}.lp-hero__sub{font-size:1.02rem;color:var(--text-secondary);line-height:1.9;max-width:42rem;margin:0 auto 2rem}
+    .lp-section{padding:3rem 0}.lp-section__title{font-size:1.4rem;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}.lp-section__lead{color:var(--text-secondary);line-height:1.9;max-width:46rem}.tip-box{background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin:1rem 0;line-height:1.9}
+    .rt-table{width:100%;border-collapse:collapse;margin:1.25rem 0 2rem;font-size:.925rem}.rt-table th,.rt-table td{padding:.8rem .9rem;border:1px solid var(--border);text-align:left;line-height:1.75;vertical-align:top}.rt-table th{background:rgba(100,180,255,.06)}.rt-table tbody th{width:25%}
+    .steps-list{list-style:none;counter-reset:step;padding:0}.steps-list li{counter-increment:step;position:relative;padding:1.1rem 1.1rem 1.1rem 3.5rem;margin:.75rem 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);line-height:1.85}.steps-list li:before{content:counter(step);position:absolute;left:1rem;top:1.15rem;width:1.8rem;height:1.8rem;border-radius:50%;background:rgba(34,211,238,.12);color:#4fdcf0;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .shot{margin:1.5rem 0 2rem}.shot img{width:100%;height:auto;border:1px solid var(--border);border-radius:var(--radius-sm);display:block}.shot figcaption{font-size:.85rem;color:var(--text-muted);line-height:1.7;margin-top:.6rem}.faq-item{border-bottom:1px solid var(--border)}.faq-summary{padding:1rem 0;font-weight:700;cursor:pointer}.faq-answer{padding:0 0 1rem;color:var(--text-secondary);line-height:1.9}.internal-links{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.5rem 0}.internal-links a{color:var(--accent-bright);text-decoration:none;padding:.55rem .9rem;border:1px solid rgba(100,180,255,.22);border-radius:8px;min-height:48px;display:inline-flex;align-items:center}
+    @media(max-width:700px){.lp-hero__sub{text-align:left}.global-nav__links,.global-nav__cta{display:none}.rt-table,.rt-table tbody,.rt-table tr,.rt-table td,.rt-table tbody th{display:block;width:auto}.rt-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.rt-table tr{border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:.75rem;padding:.25rem 0}.rt-table tbody th,.rt-table td{border:0;padding:.5rem 1rem}.rt-table td:before{content:attr(data-label);display:block;font-size:.7rem;font-weight:700;color:var(--text-muted)}}
+  </style>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": "https://simplememofast.com/tr/obsidian/encryption/#article",
+  "inLanguage": "tr",
+  "headline": "Obsidian şifreleme ve parola | Kasanızı korumanın 4 yolu",
+  "description": "Obsidian cihazdaki kasayı şifrelemez. Cihaz şifrelemesi, uygulama kilidi, Sync ve eklentilerin neyi koruduğunu, şifrelemeden sonra hangi kopyaların kaldığını derledik.",
+  "url": "https://simplememofast.com/tr/obsidian/encryption/",
+  "datePublished": "2026-12-23",
+  "dateModified": "2026-12-23",
+  "author": {
+    "@type": "Person",
+    "name": "SimpleMemo Developer",
+    "url": "https://simplememofast.com/about/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "SimpleMemo",
+    "url": "https://simplememofast.com/"
+  },
+  "image": "https://simplememofast.com/assets/img/og/obsidian-encryption.png"
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ana sayfa",
+      "item": "https://simplememofast.com/tr/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Obsidian",
+      "item": "https://simplememofast.com/tr/obsidian/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Şifreleme ve parola",
+      "item": "https://simplememofast.com/tr/obsidian/encryption/"
+    }
+  ]
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Obsidian kasasına parola koyabilir miyim?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Obsidian standart özellikleriyle koyamazsınız. Telefonda uygulama kilidini, bilgisayarda cihaz kilidini kullanın. İçeriğini de gizlemek istediğiniz notları eklentiyle şifreleyin."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Obsidian Sync kullanırsam cihazdaki notlar da şifrelenir mi?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Hayır. Şifrelenen, iletişim ve sunucudaki kopyadır. Cihazdaki kasa şifrelenmez."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Kasa klasörünün tamamını şifreleyebilir miyim?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Klasörün tamamını şifreleyen başka yazılımlar var, ancak bu yazı için denemedik. Telefonla senkronizasyon yapıyorsanız, telefondaki Obsidian uygulamasının kasayı açabildiğini önce bir deneme kasasıyla kontrol edin."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Şifreleme şifresini unutursam ne olur?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Obsidian Sync kullanıyorsanız yeni cihaz bağlayamazsınız, ancak cihazdaki notlar kalır. Eklentiyle şifrelediğiniz notlar ise artık açılamaz."
+      }
+    }
+  ],
+  "inLanguage": "tr",
+  "@id": "https://simplememofast.com/tr/obsidian/encryption/#faq"
+}</script>
+<link rel="stylesheet" href="/assets/css/capture-editorial.css?v=c5d88c68f2">
+<link rel="stylesheet" href="/assets/css/capture-content.css?v=308eef75be">
+<link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b">
+<link rel="stylesheet" href="/assets/css/capture-eighth.css?v=45b683540d">
+<link rel="stylesheet" href="/assets/css/capture-ninth.css?v=6013ab9c18">
+<style data-language-style="tr">html[lang="tr"] :is(body,body.site-designed,body .lpr,body [data-site-header][data-site-header],body [data-site-footer][data-site-footer]){font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif!important}</style>
+<!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
+<link rel="stylesheet" href="/assets/css/site-chrome.css?v=1b96511de3">
+<script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
+</head>
+<body class="site-designed capture-editorial capture-full site-reading capture-eighth capture-ninth" data-design-family="reading">
+<nav aria-label="Site gezinmesi" class="global-nav" data-site-header=""><div class="global-nav__inner"><a class="global-nav__logo site-brand" href="/tr/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>Obsidian için</small><strong>Simple Memo</strong></span></a><!-- site-chrome:quick --><div class="site-quick-links"><a href="/tr/guides/">Kılavuzlar</a><a href="/tr/use-cases/">Kullanım örnekleri</a><a href="/tr/vs/">Karşılaştır</a></div><!-- /site-chrome:quick --><ul class="global-nav__links" id="navLinks"><li><a href="/tr/guides/">Kılavuzlar</a></li><li><a href="/tr/use-cases/">Kullanım örnekleri</a></li><li><a href="/tr/vs/">Karşılaştır</a></li><li><a href="/tr/blog/">Blog</a></li><li><a href="/tr/about/">Geliştirici hakkında</a></li><li class="nav-cta-mobile"><a data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">İndir</a></li></ul><a class="global-nav__cta" data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">İndir</a><details class="site-languages"><summary aria-label="Türkçe · Dil seçin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>TR</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="tr" dir="ltr"><p class="site-language-title">Dil seçin</p><div class="site-language-grid"><a href="/obsidian/encryption/" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/en/obsidian/encryption/" hreflang="en" data-site-locale="en"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh/obsidian/encryption/" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh-Hant/obsidian/encryption/" hreflang="zh-Hant" data-site-locale="zh-Hant"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ko/obsidian/encryption/" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/obsidian/encryption/" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/obsidian/encryption/" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/obsidian/encryption/" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/obsidian/encryption/" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="tr" aria-current="page"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true">✓</span></span></div></div></details><button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="Menü"><span>Menü</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button></div></nav>
+<main class="page-content"><div class="container" style="max-width:880px">
+<header class="lp-hero sd-hero ce8-hero-media"><div class="sd-hero-copy"><div class="lp-hero__label">Obsidian güvenliği</div><h1 class="lp-hero__title">Obsidian şifreleme ve parola:<br/>Kasanızı korumanın 4 yolu</h1>
+<p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Bu sayfa Japonca aslından makine çevirisiyle hazırlanmıştır. <a href="/obsidian/encryption/" hreflang="ja">Japonca aslını okuyun</a></p>
+<p class="lp-hero__sub">Obsidian uygulamasının standart özellikleriyle kasaya parola konulamaz. Cihazdaki notlar sıradan metin dosyalarıdır; cihazı açabilen herkes bunları okuyabilir. Hangi durumda neyin koruma sağladığını resmî kaynaklardan doğrulayıp derledik.</p><p class="article-meta">Yazar: <a href="/tr/about/">SimpleMemo Developer</a> ・ Yayın ve onay tarihi: <time datetime="2026-12-23">23 Aralık 2026</time></p></div><div aria-hidden="true" class="ce8-preview"><div class="ce8-preview-bar"><i></i><i></i><i></i></div><picture><img alt="" decoding="async" fetchpriority="high" height="649" loading="eager" src="/assets/img/obsidian/encryption-layers.png" width="1200"/></picture></div><nav aria-label="Bu sayfanın içeriği" class="sd-hero-index"><p>Bu sayfanın içeriği</p><a href="#reading-01"><span aria-hidden="true">01</span><span>Kısaca: önce cihazı koruyun, yalnızca gizli notları ayrıca şifreleyin</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>Obsidian kasaları şifreli değildir</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>Yöntem 1: cihaz şifrelemesini kontrol edin (ilk yapılacak iş)</span><span aria-hidden="true">↗</span></a></nav></header>
+<aside class="tip-box"><p>Bu sayfa <strong>notlarınızı başkalarının görmesini önleme yollarını</strong> anlatır. İş yerinde kullanmadan önce bakılacaklar için <a href="/tr/obsidian/commercial-use/">Obsidian ticari kullanım ve güvenlik</a> sayfasına göz atın. </p></aside>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="answer" style="padding-top:1rem"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="01" id="reading-01">Kısaca: önce cihazı koruyun, yalnızca gizli notları ayrıca şifreleyin</h2></div><div class="ce-chapter__body"><p class="lp-section__lead"><strong>Çoğu kişi için cihaz şifrelemesini ve ekran kilidini kontrol etmek, senkronizasyonu da uçtan uca şifreli yapmak yeterlidir.</strong> Şifreleme eklentisini yalnızca özellikle görülmesini istemediğiniz notlar varsa ekleyin.</p>
+<p>Uçtan uca şifreleme, içeriğin yalnızca kendi cihazlarınızda açılabildiği yöntemdir. Aradaki sunucuları işleten şirket de içeriği okuyamaz.</p>
+<div aria-label="Yatay olarak kaydırılabilen tablo" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>Endişe edilen durum</th><th>Kullanılacak araç</th><th>Koruyamadığı şeyler</th></tr></thead><tbody>
+<tr><th>Cihaz kayboldu veya çalındı</th><td data-label="Kullanılacak araç">Cihaz şifrelemesi ve ekran kilidi</td><td data-label="Koruyamadığı şeyler">Kilidi açık cihazın başkası tarafından kullanılması</td></tr>
+<tr><th>Cihazı ödünç verdiniz veya yanınızdaki biri uygulamayı açtı</th><td data-label="Kullanılacak araç">Uygulama kilidi</td><td data-label="Koruyamadığı şeyler">Kasa dosyalarının doğrudan açılması</td></tr>
+<tr><th>Senkronizasyon şirketinden veya sunucudan sızıntı</th><td data-label="Kullanılacak araç">Uçtan uca şifreli senkronizasyon</td><td data-label="Koruyamadığı şeyler">Cihazdaki dosyalar</td></tr>
+<tr><th>Yalnızca belirli notlar mutlaka gizli kalsın</th><td data-label="Kullanılacak araç">Şifreleme eklentisi</td><td data-label="Koruyamadığı şeyler">Dosya adları, görseller ve daha önce oluşmuş kopyalar</td></tr>
+</tbody></table></div>
+<p>Her şeyi koruyan 1 yöntem yoktur. Önce hangi durumdan endişe ettiğinizi belirlerseniz seçim kolaylaşır.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="not-encrypted"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="02" id="reading-02">Obsidian kasaları şifreli değildir</h2></div><div class="ce-chapter__body"><p>Obsidian resmî yardım sayfasında, Obsidian uygulamasının yerel kasaları şifrelemediği yazıyor (<a href="https://obsidian.md/tr/help/sync/security" rel="noopener" target="_blank">Güvenlik ve gizlilik</a>). Yerel kasa, cihazınızın içindeki kasadır.</p>
+<p>Bu bir kusurdan çok bir tasarım tercihidir. Notlar sıradan Markdown dosyaları olduğu için başka uygulamalarla da açılır, Obsidian ortadan kalksa bile okunabilir. Buna karşılık dosyalara erişebilen kişiler de okuyabilir.</p>
+<p>Resmî geliştirme planında da (<a href="https://obsidian.md/roadmap" rel="noopener" target="_blank">yol haritası</a>) cihazdaki kasayı şifrelemeye yönelik bir madde bulamadık (kontrol tarihi: 2026 yılı Aralık ayı).</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="device"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="03" id="reading-03">Yöntem 1: cihaz şifrelemesini kontrol edin (ilk yapılacak iş)</h2></div><div class="ce-chapter__body"><p>Cihaz kaybolduğunda işe yarayan, cihazın kendi şifrelemesidir. Kasayla birlikte fotoğraflarınızı ve e-postalarınızı da korur.</p>
+<ul>
+<li><strong>iPhone ve iPad:</strong> Parola ayarladığınızda içindeki veriler şifrelenir (<a href="https://support.apple.com/tr-tr/guide/personal-safety/ipsd0a253dd5/1.0/web/1.0" rel="noopener" target="_blank">Apple açıklaması</a>).</li>
+<li><strong>Mac:</strong> Sistem Ayarları içinde Gizlilik ve Güvenlik bölümünü açıp FileVault özelliğinin açık olup olmadığına bakın. Apple çipli Mac bilgisayarlar baştan şifrelidir; FileVault açıkken veriler oturum açma parolası olmadan okunamaz (<a href="https://support.apple.com/tr-tr/guide/mac-help/mh11785/mac" rel="noopener" target="_blank">Apple açıklaması</a>).</li>
+<li><strong>Windows:</strong> Ayarlar içinde Gizlilik ve güvenlik bölümünü açın. Cihaz şifrelemesi görünüyorsa açık olup olmadığına bakın. Bazı bilgisayarlarda bu seçenek çıkmaz (<a href="https://support.microsoft.com/ja-JP/Windows/Security/Encryption/device-encryption-in-windows" rel="noopener" target="_blank">Microsoft açıklaması</a>).</li>
+</ul>
+<p><strong>Mac ve Windows kurtarma anahtarlarını o cihazın dışında bir yere not edin.</strong> Mac üzerinde hem oturum açma parolasını hem kurtarma anahtarını kaybederseniz dosyalar geri getirilemez.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="app-lock"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="04" id="reading-04">Yöntem 2: uygulamayı kilitleyin</h2></div><div class="ce-chapter__body"><p>Cihazınızı başkasına verdiğiniz oluyorsa, Obsidian açılırken kimlik doğrulaması istenmesini sağlayabilirsiniz.</p>
+<p><strong>iPhone (iOS 18 veya sonrası):</strong> Ana ekranda Obsidian simgesine uzun basın ve Face ID gerektiren seçeneği seçin. Aynı seçeneğe bir kez daha dokunup kimliğinizi doğrulayın. Modele göre Touch ID veya parola yazabilir. Kilitlenen uygulamanın içeriği bildirim önizlemelerinde ve aramada görünmez olur. Bu ayar diğer cihazlarınıza aktarılmaz (<a href="https://support.apple.com/tr-tr/guide/personal-safety/ipsd0be4c185/web" rel="noopener" target="_blank">Apple açıklaması</a>).</p>
+<p><strong>Android (15 veya sonrası):</strong> Özel alana koyduğunuz uygulamalar ayrı bir kilitle gizlenebilir. Ancak içindeki uygulamaların verileri yedeklenmez; alanın kilidini unutursanız alanı içindekilerle birlikte silip yeniden oluşturmanız gerekir (<a href="https://support.google.com/android/answer/15341885?hl=en" rel="noopener" target="_blank">Google açıklaması</a>). Kasayı burada tutmadan önce iyi düşünün.</p>
+<p><strong>Bilgisayar:</strong> Ekranda parola alanı gösteren eklentiler vardır. Örneğin Password Protection geliştiricisi, eklentinin şifreleme de şifre çözme de yapmadığını, yalnızca Obsidian uygulamasını kilitlediğini açıklıyor (<a href="https://community.obsidian.md/plugins/password-protection" rel="noopener" target="_blank">eklenti sayfası</a>).</p>
+<p><strong>Uygulama kilidi, meraklı gözleri engellemek içindir.</strong> Kasa dosyaları olduğu gibi kalır; doğrudan açılırsa okunur. iPhone üzerinde de kasa klasörü Dosyalar uygulamasından açılabilir.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="sync"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="05" id="reading-05">Yöntem 3: senkronizasyonu uçtan uca şifreli yapın</h2></div><div class="ce-chapter__body"><p>Senkronizasyon yaptığınızda notların bir kopyası sunucuda da oluşur. Bu kopyayı kimin açabileceği senkronizasyon yöntemine göre değişir.</p>
+<div aria-label="Yatay olarak kaydırılabilen tablo" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>Senkronizasyon yöntemi</th><th>Sunucudaki kopyayı açabilenler</th></tr></thead><tbody>
+<tr><th>Obsidian Sync (uçtan uca şifreleme, varsayılan ayar)</th><td data-label="Sunucudaki kopyayı açabilenler">Yalnızca şifreleme parolasını bilenler</td></tr>
+<tr><th>Obsidian Sync (standart şifreleme)</th><td data-label="Sunucudaki kopyayı açabilenler">Anahtarı elinde tutan Obsidian tarafı da açabilir</td></tr>
+<tr><th>iCloud Drive (standart veri koruma)</th><td data-label="Sunucudaki kopyayı açabilenler">Anahtarı elinde tutan Apple da açabilir</td></tr>
+<tr><th>iCloud Drive (Gelişmiş Veri Koruma açık)</th><td data-label="Sunucudaki kopyayı açabilenler">Yalnızca güvendiğiniz kendi cihazlarınız</td></tr>
+<tr><th>Özel GitHub deposu</th><td data-label="Sunucudaki kopyayı açabilenler">Siz ve davet ettiğiniz kişiler. İçerik şifrelenmeden gösterilir</td></tr>
+</tbody></table></div>
+<p>Kaynaklar: <a href="https://obsidian.md/tr/help/sync/security" rel="noopener" target="_blank">Obsidian Sync güvenliği</a> ve <a href="https://support.apple.com/tr-tr/102651" rel="noopener" target="_blank">iCloud veri güvenliği</a>.</p>
+<p>Her iki yöntemde de aynı noktaya dikkat edin. <strong>Anahtar yalnızca sizdedir; kaybederseniz şirket de verileri geri getiremez.</strong></p>
+<ul>
+<li><strong>Obsidian Sync:</strong> Şifreleme parolasını Obsidian da kurtaramaz. Unutsanız bile cihazda kalan notları okuyabilirsiniz.</li>
+<li><strong>Gelişmiş Veri Koruma:</strong> Açmadan önce bir kurtarma kişisi veya kurtarma anahtarı hazırlayın.</li>
+</ul>
+<p>Sync ücretleri ve ayarları <a href="/tr/obsidian/sync/official-sync/">Obsidian Sync kılavuzunda</a>, iCloud ayarları <a href="/tr/obsidian/sync/icloud/">iCloud ile senkronizasyon</a> sayfasında yer alıyor.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="plugin"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="06" id="reading-06">Yöntem 4: yalnızca gizli notları eklentiyle şifreleyin</h2></div><div class="ce-chapter__body"><p>Notun içeriğini şifrelemek istiyorsanız bir topluluk eklentisi kullanın. Yaygın kullanılan 1 seçenek <a href="https://community.obsidian.md/plugins/meld-encrypt" rel="noopener" target="_blank">Meld Encrypt</a> eklentisidir. 23 Aralık 2026 itibarıyla yaklaşık 210.000 kez indirildi; son sürümü olan 3.1.1, 26 Ekim yayımlandı. Hem bilgisayarda hem telefonda çalışır.</p>
+<p>Yapabildiği 2 şey var.</p>
+<ul>
+<li><strong>Notun tamamını şifrelemek:</strong> İçerik şifrelenip <code>.mdenc</code> dosyası olarak kaydedilir.</li>
+<li><strong>Yalnızca seçilen metni şifrelemek:</strong> Sıradan bir notun yalnızca bir bölümü gizlenir.</li>
+</ul>
+<p>Yeni bir şifreli not oluşturma adımları şöyledir.</p>
+<ol>
+<li>Ayarlar içinde Topluluk eklentileri bölümünü açın, Meld Encrypt eklentisini bulup yükleyin ve etkinleştirin.</li>
+<li>Komut paletini açıp "Meld Encrypt: Create new encrypted note" komutunu seçin.</li>
+<li>Bir parola belirleyip "Encrypt" düğmesine basın ve metni yazın.</li>
+<li>Bitince "Meld Encrypt: Lock and close all open encrypted notes" komutuyla kapatın.</li>
+</ol>
+<h3>Yüklemeden önce bilinmesi gerekenler</h3>
+<ul>
+<li><strong>Bağımsız bir denetimden geçmemiştir.</strong> Geliştiricinin kendisi, kullanım sorumluluğunun kullanıcıya ait olduğunu yazıyor.</li>
+<li><strong>Parolayı unutursanız not açılmaz.</strong> Geliştirici de geri getiremez.</li>
+<li><strong>Dosya adları, klasör adları ve parola ipuçları gizlenmez.</strong> Başlığa gizli bilgi yazmayın.</li>
+<li><strong>Eklediğiniz görseller ve PDF dosyaları şifrelenmez.</strong> Yalnızca metin gizlenir.</li>
+<li><strong>Obsidian Sync ile kullanırken ayar gerekir.</strong> <code>.mdenc</code> dosyaları varsayılan olarak senkronize edilen türler arasında değildir. Diğer tüm dosya türlerini senkronize etme seçeneğini açın ve notun 1 cihazda daha açıldığını kontrol edin.</li>
+</ul>
+<p>Bu bilgilerin kaynağı, geliştiricinin yazdığı <a href="https://meld-cp.github.io/obsidian-encrypt/encryption-and-security.html" rel="noopener" target="_blank">şifreleme açıklamasıdır</a>.</p>
+<p>Ayrıca topluluk eklentileri yüklendikten sonra bilgisayarınızdaki dosyaları okuyup yazabilir ve ağa bağlanabilir. Obsidian, teknik kısıtlar nedeniyle eklenti izinlerini güvenilir biçimde sınırlayamadığını açıklıyor (<a href="https://obsidian.md/tr/help/plugin-security" rel="noopener" target="_blank">Eklenti güvenliği</a>). Koruma için yüklediğiniz şeyin zayıf noktaya dönüşmemesi için yalnızca gereken 1 eklentiyi yükleyin.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="old-copies"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="07" id="reading-07">Var olan notu şifreleseniz de önceki kopyalar kalır</h2></div><div class="ce-chapter__body"><p>Şifrelemeden önceki kopyalar kolayca gözden kaçar. Notu şifrelemek, daha önce oluşmuş kopyaları silmez.</p>
+<div aria-label="Yatay olarak kaydırılabilen tablo" class="sd-table ce-table-scroll" role="region" tabindex="0"><table class="rt-table"><thead><tr><th>Notun kaldığı yer</th><th>Yaklaşık ne kadar kalır</th><th>Yapabilecekleriniz</th></tr></thead><tbody>
+<tr><th>Obsidian Dosya Kurtarma</th><td data-label="Yaklaşık ne kadar kalır">Varsayılan ayarda 7 gün</td><td data-label="Yapabilecekleriniz">Ayarlar içinde Çekirdek eklentiler, ardından Dosya Kurtarma bölümünü açıp geçmişi temizleyin</td></tr>
+<tr><th>Obsidian Sync sürüm geçmişi</th><td data-label="Yaklaşık ne kadar kalır">Standard planında 1 ay, Plus planında 12 ay</td><td data-label="Yapabilecekleriniz">Sürenin dolmasını bekleyin</td></tr>
+<tr><th>Kendi aldığınız yedekler</th><td data-label="Yaklaşık ne kadar kalır">Silinene kadar</td><td data-label="Yapabilecekleriniz">Eskileri kontrol edip silin</td></tr>
+<tr><th>Git geçmişi</th><td data-label="Yaklaşık ne kadar kalır">Süresiz</td><td data-label="Yapabilecekleriniz">Olağan yolla silseniz de geçmişte kalır. Gizli bilgileri baştan hiç koymayın</td></tr>
+</tbody></table></div>
+<p>Kaynaklar: <a href="https://obsidian.md/tr/help/plugins/file-recovery" rel="noopener" target="_blank">Dosya Kurtarma</a> ve <a href="https://obsidian.md/tr/help/sync/version-history" rel="noopener" target="_blank">Sürüm geçmişi</a>.</p>
+<p>Dosya Kurtarma geçmişini temizlerseniz o kasadaki tüm notların geçmişi silinir ve geri alınamaz. Önce <a href="/tr/obsidian/backup/">yedek</a> alın ve içeriğini kontrol edin.</p>
+<p><strong>En sağlam yol, baştan şifreli bir nota yazmaktır.</strong></p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="secrets"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="08" id="reading-08">Parolaları ve PIN kodlarını Obsidian notlarına yazmayın</h2></div><div class="ce-chapter__body"><p>Oturum açma parolaları, kart numaraları ve PIN kodları notlar için uygun değildir. Bunları bir parola yöneticisine koyun.</p>
+<p>Notunuza yalnızca hangi uygulamaya koyduğunuzu yazarsanız daha sonra bulabilirsiniz.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="simplememo"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="09" id="reading-09">iPhone üzerinden gönderilen notlar ne olur</h2></div><div class="ce-chapter__body"><p>Bu sitenin uygulaması SimpleMemo, iPhone üzerinden kısa notları Obsidian notlarına veya e-postaya gönderir. Şifreleme açısından durum şöyledir.</p>
+<ul>
+<li><strong>Uygulama içinde:</strong> Gönderilmeyi bekleyen notlar ve gönderim geçmişi iPhone içinde şifrelenerek saklanır.</li>
+<li><strong>Obsidian içine kaydedildikten sonra:</strong> Diğer notlar gibi düz metindir. Koruma yolu, bu yazıdaki 1 ile 3 arasındaki yöntemlerle aynıdır.</li>
+<li><strong>E-postayla gönderildiğinde:</strong> Olağan e-posta gönderimi uçtan uca şifreli değildir. Metin gelen kutusunda normal biçimde okunabilir. Yalnızca bazı kullanıcılara sunulan şifreli gönderim ise farklı çalışır ve cihazda şifrelenmiş notları iletir.</li>
+</ul>
+<p>Başkalarının görmesinden rahatsız olacağınız içeriği Obsidian uygulamasına veya olağan e-postaya olduğu gibi göndermek uygun değildir. Ayrıntılar <a href="/tr/privacy#technical">gizlilik politikasının teknik bilgiler bölümünde</a> yer alıyor.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="10" id="reading-10">Sık sorulan sorular</h2></div><div class="ce-chapter__body"><details class="faq-item"><summary class="faq-summary">Obsidian kasasına parola koyabilir miyim?</summary><div class="faq-answer">Obsidian standart özellikleriyle koyamazsınız. Telefonda uygulama kilidini, bilgisayarda cihaz kilidini kullanın. İçeriğini de gizlemek istediğiniz notları eklentiyle şifreleyin.</div></details>
+<details class="faq-item"><summary class="faq-summary">Obsidian Sync kullanırsam cihazdaki notlar da şifrelenir mi?</summary><div class="faq-answer">Hayır. Şifrelenen, iletişim ve sunucudaki kopyadır. Cihazdaki kasa şifrelenmez.</div></details>
+<details class="faq-item"><summary class="faq-summary">Kasa klasörünün tamamını şifreleyebilir miyim?</summary><div class="faq-answer">Klasörün tamamını şifreleyen başka yazılımlar var, ancak bu yazı için denemedik. Telefonla senkronizasyon yapıyorsanız, telefondaki Obsidian uygulamasının kasayı açabildiğini önce bir deneme kasasıyla kontrol edin.</div></details>
+<details class="faq-item"><summary class="faq-summary">Şifreleme şifresini unutursam ne olur?</summary><div class="faq-answer">Obsidian Sync kullanıyorsanız yeni cihaz bağlayamazsınız, ancak cihazdaki notlar kalır. Eklentiyle şifrelediğiniz notlar ise artık açılamaz.</div></details></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="verification"><div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="11" id="reading-11">Doğrulanan kapsam</h2></div><div class="ce-chapter__body"><div class="tip-box"><p><strong>Resmî kaynaklardan doğruladıklarımız:</strong> 23.12.2026 tarihinde Obsidian, Apple, Microsoft ve Google resmî sayfalarından ve eklenti geliştiricilerinin açıklamalarından şifrelemenin kapsamını, ayarların yerini ve geçmişin saklanma süresini kontrol ettik.</p><p><strong>Doğrulamadıklarımız:</strong> Eklentilerin yüklenmesini, şifreleme ve şifre çözmeyi, senkronizasyonu gerçek cihazlarda denemedik. Şifrelemenin gücünü de sınamadık. Ekrandaki adlar uygulama veya işletim sistemi sürümüne göre değişebilir.</p></div>
+<p>Bu yazı, tanıtılan eklenti veya hizmetlerle iş birliği kapsamında hazırlanmadı. Bu site YURIKA, K.K. tarafından işletilir ve bağımsız "SimpleMemo" uygulamasının bilgilerine de yer verir.</p></div></section>
+<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/tr/obsidian/backup/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">Sıradaki yazı</span><strong>Obsidian yedekleme ve geri yükleme</strong><span style="display:block;margin-top:.5rem">Geçmişi temizlemeden önce bir kopya alın.</span></a></aside>
+<nav aria-label="İlgili sayfalar" class="internal-links"><a href="/tr/obsidian/commercial-use/">Obsidian ticari kullanım ve güvenlik</a><a href="/tr/blog/memo-app-encryption-comparison">Not uygulamalarının şifrelemesini karşılaştırın</a><a href="/tr/obsidian/sync/">Obsidian senkronizasyon yöntemleri</a></nav>
+</div></main>
+<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="tr" dir="ltr"><a class="site-brand" href="/tr/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>Obsidian için</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">Küçük bir not. Bir sonraki adım.</p><p class="site-footer-description">iPhone'unuzdan Obsidian'a ve e-postaya not gönderin.</p></div></div><!-- /site-chrome:intro --><div class="container"><nav class="footer__nav" aria-label="Alt bilgi gezinmesi"><div class="footer__col"><p class="footer__col-title">Ürün</p><a href="/tr/download/" class="footer__link">İndir</a><a href="/tr/" class="footer__link">Ana sayfa</a><a href="/tr/obsidian/" class="footer__link">Obsidian entegrasyonu</a></div><div class="footer__col"><p class="footer__col-title">Karşılaştırma ve geçiş</p><a href="/tr/vs/" class="footer__link">Karşılaştır</a><a href="/tr/obsidian/compare/" class="footer__link">Obsidian karşılaştırması</a></div><div class="footer__col"><p class="footer__col-title">Destek</p><a href="/tr/about/" class="footer__link">Geliştirici hakkında</a><a href="/tr/faq" class="footer__link">Sık sorulan sorular</a><a href="/tr/privacy" class="footer__link">Gizlilik</a></div></nav><p class="footer__copyright">© 2026 Simple Memo - for Obsidian / İşleten: YURIKA, K.K.</p></div></footer>
+<script type="text/plain" data-ga4="lang-ja-2"></script>
+<script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
+</body>
+</html>
