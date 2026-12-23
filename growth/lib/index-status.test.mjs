@@ -700,7 +700,8 @@ test('Issue は自分が作った1件だけを書き換え、確認が要るこ�
 // ---- ワークフローと台帳の契約 ----
 
 test('鍵とトークンは別の段にだけ渡し、記録は次の回が探す名前と期間で残す', () => {
-  const yml = readText(WORKFLOW), steps = yml.split(/\n {6}- /).slice(1);
+  // 後ろの heartbeat は外の見張りへの合図だけのジョブ（契約は scripts/stop-alerts.test.mjs）。
+  const yml = readText(WORKFLOW), steps = yml.split('\n  heartbeat:\n')[0].split(/\n {6}- /).slice(1);
   const having = text => steps.filter(s => s.includes(text)).map(s => /name: (.+)/.exec(s)?.[1]);
   assert.deepEqual(having('secrets.'), ['Inspect']);
   assert.deepEqual(having('github.token'), ['Gate (emergency stop and the previous record)']);

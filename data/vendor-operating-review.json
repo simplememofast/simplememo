@@ -9,7 +9,7 @@
   "contract_approved": false,
   "payment_authorized": false,
   "historical_human_reviews_replaced": false,
-  "inventory_sha256": "1eb0c65c94f3339b6963cd0f6b274ea2163e52217a7180ef60702f79066e54e5",
+  "inventory_sha256": "dad7eb66904e60b3b89fd3260f56dbfa35b30ead92e29d46a87d016e30033c88",
   "recheck_on": [
     "account_or_plan_change",
     "processing_change",
@@ -124,7 +124,11 @@
     },
     {
       "path": "docs/vendor-search-console-api-review-2026-12-23.md",
-      "sha256": "321906447a8de00ba11d45ecbe69dff47fe08b29d151c4a18829e22baee67c05"
+      "sha256": "1d87efd0dbf76ea237e702098a89f0c4dfc65765deaf274cbe7c11eaceed76a5"
+    },
+    {
+      "path": "docs/vendor-healthchecks-review-2026-12-23.md",
+      "sha256": "2a7e127b2cb8416859a5d5a0dadeabf1646ae3cb21ad471e37fdf17f95de9102"
     }
   ],
   "decisions": [
@@ -1176,6 +1180,47 @@
         "docs/vendor-operating-review-renewal-2026-11-04.md",
         "docs/vendor-operating-review-renewal-2026-11-30.md",
         "docs/vendor-operating-review-renewal-2026-12-23.md"
+      ]
+    },
+    {
+      "vendor_id": "healthchecks",
+      "decision": "continue_existing_scope_with_conditions",
+      "risk": "yellow",
+      "processing_scope": "Not in use yet: there is no account, and heartbeat.yml sends nothing until the owner registers and adds the HC_PING_KEY secret. After that, six scheduled workflows each send one signal a day (check name and success or failure, no body) to hc-ping.com, and the service e-mails the registered address when a signal fails or stops arriving. Free Hobbyist plan, 6 of 20 checks.",
+      "account_applicability": "not_fully_verified",
+      "findings": {
+        "dpa": {
+          "result": "conditional",
+          "assessment": "The FAQ states that the operator acts as a controller and does not sign DPAs with customers. The only personal data it would hold is the registered e-mail address.",
+          "action": "Send no personal data in signals, names or bodies."
+        },
+        "data_use": {
+          "result": "conditional",
+          "assessment": "Signals carry check names that are already public in this repository. The operator keeps the time, outcome, runner IP address and user agent of the last 100 signals per check, on servers in Germany.",
+          "action": "Keep the request body empty and never put logs, metrics or page URLs in a signal."
+        },
+        "sla": {
+          "result": "risk",
+          "assessment": "No SLA or warranty. The FAQ says one person runs the service and multi-hour or multi-day outages are possible.",
+          "action": "Treat it as an addition to the GitHub issues, never as a replacement. A failed signal must not fail the job it reports on."
+        },
+        "exit": {
+          "result": "conditional",
+          "assessment": "Deleting the secret stops all signals. The software is BSD licensed and can be self-hosted. Deleted data can stay in backups for up to 2 months.",
+          "action": "Keep the endpoint in one file (heartbeat.yml) and delete the checks when signals stop."
+        }
+      },
+      "conditions": [
+        "Only the owner creates the account and accepts the terms; this record does not replace that consent.",
+        "Hobbyist plan only: no payment method, no second account to avoid limits.",
+        "Use the ping key only. Do not create or store the API key that can read or change checks.",
+        "Signals stay limited to a check name and an outcome."
+      ],
+      "unresolved": [
+        "Actual account, accepted terms version and delivery of the alert e-mail are unverified until the owner registers and runs the drill in docs/ops/alerts.md."
+      ],
+      "evidence": [
+        "docs/vendor-healthchecks-review-2026-12-23.md"
       ]
     }
   ]

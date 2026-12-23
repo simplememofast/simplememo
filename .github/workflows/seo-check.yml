@@ -470,6 +470,9 @@ jobs:
       # あとから見ると「あの週から言及が減った」に見えるが、減ったのは検索のほう。
       - name: Mention watch cadence
         run: node growth/scripts/check-mentions.mjs --check
+      # AI が使えない週に、人が同じ6語を観測するための道具（docs/ops/no-ai-runbook.md）の契約。通信はしない。
+      - name: Manual mentions tool contract
+        run: node --test growth/lib/mentions-paste.test.mjs
 
       # 【予算】台帳の形と、当月が上限に達していないかを見る。
       #
@@ -926,6 +929,9 @@ jobs:
       # **取り込みが行を閉じない**（回復判定は issue_closed の仕事で、2箇所に散らさない）。
       - name: Health intake
         run: node scripts/health-intake.mjs --check
+      # 止まったことの知らせ（外の見張りへの合図・Cron Health 自身の見張り）の契約。通信はしない。
+      - name: Stop alerts contract
+        run: node --test scripts/stop-alerts.test.mjs
 
       # 【日付の先読み】暦が進むだけで落ちる検査を、落ちる前に見つける道具
       # （.github/workflows/date-lookahead.yml が毎日回す）。ここで見るのは道具の側だけ:

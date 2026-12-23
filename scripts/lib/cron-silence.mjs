@@ -9,6 +9,13 @@ export const SCHEDULE_EXPECTATIONS = Object.freeze([
   // acquisition entry: index 1 stays the daily selftest case and acquisition stays last
   // (growth/lib/acquisition-handoff.test.mjs reads the last entry).
   Object.freeze({ path: '.github/workflows/date-lookahead.yml', max_silence_minutes: 1680 }),
+  // Autopilot Health watches Cron Health's own start (cron-health-alive.mjs); this is the other direction.
+  // Four starts a day; the daily allowance is enough because it only has to notice a full stop.
+  // Autopilot Act carries monitoring issues into the ledger and the daily report (2026-12-13..23 it did not).
+  // disabled_is_silence: a disabled watcher is reported as a missing start. Throwing here would stop
+  // Cron Health before it writes, and both watchers would go quiet together.
+  Object.freeze({ path: '.github/workflows/autopilot-health.yml', max_silence_minutes: 1680, disabled_is_silence: true }),
+  Object.freeze({ path: '.github/workflows/autopilot-act.yml', max_silence_minutes: 1680, disabled_is_silence: true }),
   // Daily Search Console / Bing ingest and the daily index-status inspection (2026-12-23). When either
   // stops starting, the numbers simply stop changing. Stop index-status through data/emergency-stop.json
   // agents.index-status, not "Disable workflow".
@@ -33,11 +40,16 @@ export async function observeScheduleSilence({ github, owner, repo, now = Date.n
   for (const policy of SCHEDULE_EXPECTATIONS) {
     const { data: workflow } = await github.rest.actions.getWorkflow({ owner, repo,
       workflow_id: policy.path.split('/').at(-1) });
-    if (!integer(workflow?.id) || workflow.path !== policy.path || workflow.state !== 'active'
+    const disabled = policy.disabled_is_silence && /^disabled_/.test(workflow?.state) ? workflow.state : null;
+    if (!integer(workflow?.id) || workflow.path !== policy.path || (workflow.state !== 'active' && !disabled)
       || !timestamp(workflow.created_at) || Date.parse(workflow.created_at) > now) {
       throw new Error(`${policy.path}: 有効な定期実行の対象を確認できない`);
     }
     const cutoff = now - policy.max_silence_minutes * 60_000;
+    const row = { workflow_id: workflow.id, workflow_path: policy.path,
+      name: workflow.name || policy.path, observed_at: new Date(now).toISOString(),
+      since: new Date(cutoff).toISOString(), max_silence_minutes: policy.max_silence_minutes };
+    if (disabled) { silent.push({ ...row, disabled }); continue; }
     // Newly registered workflows get the same grace period as an existing schedule.
     if (Date.parse(workflow.created_at) > cutoff) continue;
     const { data } = await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: workflow.id,
@@ -55,9 +67,7 @@ export async function observeScheduleSilence({ github, owner, repo, now = Date.n
     }
     // One real scheduled start is enough for liveness; completion belongs to recovery.
     if (data.workflow_runs.length) continue;
-    silent.push({ workflow_id: workflow.id, workflow_path: policy.path,
-      name: workflow.name || policy.path, observed_at: new Date(now).toISOString(),
-      since: new Date(cutoff).toISOString(), max_silence_minutes: policy.max_silence_minutes });
+    silent.push(row);
   }
   return silent;
 }
@@ -134,7 +144,10 @@ export async function selftest() {
       `${policy.path}: 新設直後の猶予を守らない`);
     const initialBoundary = await probe({ target, workflow: { ...metadata[target], created_at: cutoff } });
     check(initialBoundary.silent?.[0]?.workflow_path === policy.path, `${policy.path}: 初回猶予を過ぎても欠落を見逃した`);
-    for (const workflow of [null, { ...metadata[target], state: 'disabled_manually' }, { ...metadata[target], id: 0 },
+    const off = await probe({ target, workflow: { ...metadata[target], state: 'disabled_manually' }, rows: [runs[target]] });
+    check(policy.disabled_is_silence ? off.silent?.length === 1 && off.silent[0].disabled === 'disabled_manually' : Boolean(off.error),
+      `${policy.path}: 無効になったことを見逃した`);
+    for (const workflow of [null, { ...metadata[target], state: undefined }, { ...metadata[target], state: 'deleted' }, { ...metadata[target], id: 0 },
       { ...metadata[target], path: '.github/workflows/other.yml' }, { ...metadata[target], created_at: '2099-01-01' }]) {
       check(Boolean((await probe({ target, workflow })).error), `${policy.path}: 対象不明を正常または起動欠落にした`);
     }

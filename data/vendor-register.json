@@ -691,6 +691,25 @@
         "アカウントの持ち主・プラン（有料なら支払の許可リスト vendors に無い支払先）・DPA が Web Analytics を含むか",
         "保存期間と削除の手順"
       ]
+    },
+    {
+      "id": "healthchecks",
+      "name": "healthchecks.io（定期処理の死活監視）",
+      "status": "account_verification_pending",
+      "personal_data": "personal",
+      "observed_at": "2026-12-23",
+      "observation": "まだ使っていない。アカウントは無く、secret HC_PING_KEY が入るまで何も送らない。使い始めると、6つの定期処理の名前と成否だけを hc-ping.com へ1日1回ずつ送る。相手が持つ個人情報は登録するメールアドレスだけなので、分類を保守的に personal とする。利用者のデータは送らない。",
+      "contract_approved": false,
+      "payment_authorized": false,
+      "operating_review_id": "vendor-operating-decision-20261223",
+      "evidence": [
+        "docs/vendor-healthchecks-review-2026-12-23.md",
+        ".github/workflows/heartbeat.yml"
+      ],
+      "open_questions": [
+        "実アカウント・同意した規約の版・無料プランの適用（オーナーが登録したあとに確かめる）",
+        "合図が止まったときのメールが実際に届くこと（docs/ops/alerts.md「知らせが届くかを試す」）"
+      ]
     }
   ],
   "$operating_review": "2026-09-08: data/vendor-operating-review.json contains AI operating decisions for all 14 dependencies, covering DPA, data use, SLA and exit plans. Historical human dpa_reviewed dates are unchanged. account_verification_pending means the AI operating review is complete but actual agreement/account conditions remain unresolved; payment_authorized and contract_approved remain false.\n2026-10-04: Claude renewed the review at the owner's choice (「このセッションでやる」). All 22 dependencies (11 vendors + 11 discovered, including livedoor, google_analytics and ahrefs found on this date) were rechecked against the five triggers; see docs/vendor-operating-review-renewal-2026-10-04.md. Record id vendor-operating-decision-20261004, valid until 2026-11-04 UTC. Contract approval and payment authorization remain false.\n2026-12-23: Claude renewed the review after the owner approved the update; see docs/vendor-operating-review-renewal-2026-12-23.md. Record id vendor-operating-decision-20261223, valid until 2027-01-22 UTC. Contract approval and payment authorization remain false."

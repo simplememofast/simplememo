@@ -504,3 +504,14 @@ jobs:
         run: |
           echo '::error::Encrypted daily handoff failed; existing reports retained. Company must keep its admitted fallback.'
           exit 1
+
+  # 動いたことを GitHub の外の見張りへ合図する（docs/ops/alerts.md）。Bing は止めている間（skipped）だけ、失敗に数えない。
+  heartbeat:
+    needs: [bing, measure]
+    if: always() && github.event_name == 'schedule'
+    uses: ./.github/workflows/heartbeat.yml
+    with:
+      slug: seo-daily
+      ok: ${{ needs.measure.result == 'success' && (needs.bing.result == 'success' || needs.bing.result == 'skipped') }}
+    secrets:
+      HC_PING_KEY: ${{ secrets.HC_PING_KEY }}

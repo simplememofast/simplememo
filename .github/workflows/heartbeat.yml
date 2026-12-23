@@ -1,0 +1,56 @@
+name: Heartbeat
+
+# 【運用】定期処理が動いた・失敗したことを、GitHub の外の見張り（healthchecks.io）へ合図する。
+# 呼び出し側は、全部のジョブの後に1ジョブ足すだけ。名前の一覧・登録の手順・試し方は docs/ops/alerts.md。
+#
+# 【なぜ外に要るか】失敗を知らせる道（監視の Issue → Autopilot Act → 日報のメール）は、全部が GitHub の
+# 定期実行の上にある。2026-12-13〜23 は Act が落ち続け、知らせる側ごと止まって誰も気づかなかった。
+# 合図が来なくなったら外側がメールする形なら、どこで止まっても届く。AI は使わない。
+#
+# 【送る物】名前と成否だけ。本文・ログ・数値・URL は送らない。
+# 【鍵が無い間】secret HC_PING_KEY が無ければ、何も送らずに終わる。
+# 【失敗しても本体を赤くしない】送れなくても成功で終わる。来なかった合図は、外側が数える。
+on:
+  workflow_call:
+    inputs:
+      slug:
+        description: '見張りの名前'
+        required: true
+        type: string
+      ok:
+        description: 'この回が成功したか'
+        required: true
+        type: boolean
+    secrets:
+      HC_PING_KEY:
+        required: false
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Send the name and the outcome only
+        env:
+          HC_PING_KEY: ${{ secrets.HC_PING_KEY }}
+          SLUG: ${{ inputs.slug }}
+          OK: ${{ inputs.ok }}
+        run: |
+          if [ -z "$HC_PING_KEY" ]; then
+            echo '::notice title=Heartbeat::HC_PING_KEY が無いので何も送らない（docs/ops/alerts.md）'
+            exit 0
+          fi
+          if ! [[ "$HC_PING_KEY" =~ ^[A-Za-z0-9_-]{16,64}$ && "$SLUG" =~ ^[a-z0-9-]{1,50}$ ]]; then
+            echo '::warning title=Heartbeat::鍵か名前の形が違うので送らない'
+            exit 0
+          fi
+          if [ "$OK" = 'true' ]; then outcome=''; else outcome='/fail'; fi
+          # 鍵の入る URL は引数に出さず、標準入力で渡す。相手が長い Retry-After を返しても、このジョブの上限までは待たない。
+          status="$(printf 'url = "https://hc-ping.com/%s/%s%s?create=1"\n' "$HC_PING_KEY" "$SLUG" "$outcome" \
+            | curl --config - --silent --output /dev/null --max-time 15 --retry 4 --retry-connrefused --retry-max-time 60 --write-out '%{http_code}')" || true
+          case "$status" in
+            200|201) echo "::notice title=Heartbeat::$SLUG へ合図した（ok=$OK）" ;;
+            *) echo "::warning title=Heartbeat::$SLUG へ合図できなかった（HTTP ${status:-000}）。本体の結果には影響しない" ;;
+          esac

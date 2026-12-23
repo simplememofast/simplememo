@@ -192,6 +192,17 @@ export function classify(shiftedFailed, failsNow, knownArtifacts) {
   return out;
 }
 
+/** 先読みのジョブでは、いつも落ちる検査（ブラウザを入れない）。main が赤いこととは関係ない。 */
+const ENVIRONMENT_ONLY = ['--test scripts/viewport-pool-browser.test.mjs'];
+/**
+ * いま落ちている検査。**期限を過ぎた検査は cliffs から消えて、ここに移る。**
+ * cliffs だけを見て「期限が無くなった」とすると、サイトの更新が止まった日に「直った」と知らせることになる。
+ */
+export const failingNow = (report) => report.already_red.filter((label) => !ENVIRONMENT_ONLY.includes(label));
+/** 人へすぐ知らせるか: いま落ちている検査があるか、残り3日を切った期限がある。 */
+export const isUrgent = (report, nowMs) => failingNow(report).length > 0
+  || report.cliffs.some((c) => !(Date.parse(c.first_fail) - nowMs >= 3 * DAY));
+
 /**
  * 候補を「先の時刻で測り直しても落ちる」ものと、再現しないものに分ける。**純関数。**
  * 1周目の失敗を1回の観測のまま期限にしない —— 二分探索は horizon で落ちる前提で始めるので、
@@ -601,6 +612,14 @@ function selftest() {
       const r = buildReport({ nowMs: T0, horizonDays: 7, total: 246, shiftedFailed: [], classified: classify([], new Set(), []), cliffs: [] });
       eq([r.state, exitCodeOf(r)], ['clear', 0], 'state');
       assert(renderMarkdown(r).includes('落ちる検査は無い'), '本文');
+    }],
+    ['知らせ: **期限を過ぎた日に「直った」にしない**（過ぎた検査は cliffs から消え、いまの赤に移る）', () => {
+      const report = (already_red, first_fail = null) => ({ already_red, cliffs: first_fail ? [{ check: 'x.mjs', first_fail }] : [] });
+      const at = (days) => new Date(T0 + days * DAY).toISOString(), browser = '--test scripts/viewport-pool-browser.test.mjs';
+      eq([isUrgent(report([browser]), T0), isUrgent(report([browser], at(3)), T0), isUrgent(report([browser], at(2.9)), T0)], [false, false, true], 'soon');
+      eq([isUrgent(report([browser, 'check-mentions.mjs --check']), T0), failingNow(report([browser, 'check-mentions.mjs --check']))],
+        [true, ['check-mentions.mjs --check']], 'overdue');
+      eq(isUrgent(report([], '読めない時刻'), T0), true, 'unreadable');
     }],
     ['報告: 期限がある回は cliffs・exit 1 で、時刻と残り日数と出力を出す', () => {
       const cliffs = [{ check: 'check-content-graph.mjs', first_fail: '2026-11-14T15:30:00.000Z',

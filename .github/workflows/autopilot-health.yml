@@ -3,7 +3,7 @@ name: Autopilot Health
 # オートパイロットが「緑のまま何もしていない」状態を検知する。
 #
 # 【なぜ cron-health.yml では足りないか】cron-health は
-# `event=schedule && conclusion=failure` だけを集計する。ところが
+# 失敗した定期実行（時間切れ・取り消しを含む）だけを集計する。ところが
 # obsidian-autopilot.yml は秘密鍵が未設定のとき **Gateで正常終了（success）**
 # するよう意図的に設計されている（毎日赤い通知を出さないため）。つまり
 # 主系が一度も本稼働していなくても cron-health は永久に沈黙する。
@@ -79,6 +79,24 @@ permissions:
   contents: read
 
 jobs:
+  # cron-health はほかの定期実行を見張るが、自分が止まったことは知らせられない。別のワークフローのここから見る。
+  # 逆向き（このワークフローの起動）は cron-health が見る。どちらも「Disable workflow」で止めない。
+  # 上の「開く窓」の決まりは当日分の status JSON の話で、こちらには掛からない（28時間の起動だけを見る）。
+  cron-health-alive:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const { watchCronHealth } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/lib/cron-health-alive.mjs`);
+            await watchCronHealth({ github, context, core });
+
   check:
     runs-on: ubuntu-latest
     steps:

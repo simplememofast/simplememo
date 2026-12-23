@@ -4,6 +4,7 @@
 AI は使わない。費用は無料枠の中で、コミットも PR も作らない。
 
 - 動く所: [index-status.yml](../../.github/workflows/index-status.yml)、中身は `growth/scripts/index-status.mjs`
+- 止まったとき: 外の見張りからもメールが来る（`index-status`。設定は [alerts.md](alerts.md)）
 - 結果: ラベル [`ops/index-status`](https://github.com/simplememofast/simplememo/issues?q=is%3Aissue+label%3Aops%2Findex-status) の Issue 1件。毎日書き換わる
 - **しないこと**: 登録の申請、サイトマップの送信、ページの書き換え。登録を頼む公式の API は一般のページ向けに無い
 
@@ -44,7 +45,7 @@ Issue には出ない（下の「公開しない理由」）。見る方法は2�
 
 ## 最初の設定（1回だけ）
 
-2026-12-23 に済んだ。やり直すとき（鍵のアカウントを替えたときなど）の手順。記録が一度もできていないうちは「準備待ち」と出て、緑で終わる。
+2026-12-23 に済み、`probe` で「制限付き」のまま検査まで通った。やり直すとき（鍵のアカウントを替えたときなど）の手順。記録が一度もできていないうちは「準備待ち」と出て、緑で終わる。
 一度でも記録ができた後は、鍵のアカウントを替えたときも、権限が外れたときも、終わるまで「失敗」で赤くなる。
 
 1. Google Cloud（`GCP_SERVICE_ACCOUNT_JSON` のプロジェクト）で **Google Search Console API** を有効にする。
@@ -66,7 +67,7 @@ Issue の先頭に理由が出る。
 | 出る説明（語） | すること |
 | --- | --- |
 | 上限・時間切れ・Google 側の失敗（`quota` `call_limit` `time_limit` `unstable` `low_success` `server_error` `transport` `rejected` `malformed`） | 何もしない。残りは次の回が先に読む。3日続いたら、Issue の「失敗」の後ろに出る理由（`rejected 41` など）と実行の記録を見る |
-| 権限が無い（`permission_denied`） | 上の「最初の設定」の2。外れた理由も確かめる。`probe` の記録に `permission=siteRestrictedUser` まで出て、その後で断られたなら、「制限付き」では足りない。オーナーが「フル」に上げる（どちらが要るかは、公式の文書に書かれていない） |
+| 権限が無い（`permission_denied`） | 上の「最初の設定」の2。外れた理由も確かめる。`probe` の記録に `permission=siteRestrictedUser` まで出て、その後で断られたなら、Google 側の条件が変わったと見る（2026-12-23 は「制限付き」で通った）。オーナーが「フル」に上げるかを決める（要る権限は、公式の文書に書かれていない） |
 | API が有効でない（`api_disabled`） | 同じく1 |
 | 鍵で認証できない・読めない（`authentication_failed` `credential_unavailable`） | `data/credential-expiry.json` の `gcp_service_account` の手順で鍵を直す |
 | 一度に多く外れた（`mass_waiting`） | 次の日の結果を待つ。その間に本番のページが開けるか、noindex や robots.txt を変えていないかを見る |
@@ -105,6 +106,7 @@ cron-health が毎朝落ちる。
 - `.github/workflows/index-status.yml`、`growth/scripts/index-status.mjs`、`growth/lib/index-status*.mjs`、`.github/workflows/seo-check.yml` の試験の段
 - 台帳: `data/emergency-stop.json` の経路、`data/credential-expiry.json` の `agents`、`data/injection-surface.json`、`scripts/lib/cron-silence.mjs` の行
 - 文書: この手引き、`docs/README.md`・`scripts/README.md` の行
+- 外の見張り: `scripts/stop-alerts.test.mjs` の `CALLERS`、[alerts.md](alerts.md) の表、healthchecks.io の `index-status`（残すと「合図なし」のメールが来る）
 - **業者の台帳（`data/vendor-register.json`・`data/vendor-operating-review.json`）は、この PR では触らない。**用途の文を消すと、業者の審査のやり直しを
   求めて検査が落ちる。用途の文は、次の月の審査のときに消す
 

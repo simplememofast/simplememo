@@ -389,3 +389,14 @@ jobs:
               --body "$(cat /tmp/act.txt)"
           fi
 
+  # 動いたことを GitHub の外の見張りへ合図する（docs/ops/alerts.md）。毎朝の定期実行の回だけ。
+  # ここが止まると、監視の Issue が台帳と日報へ運ばれず、GitHub の中では誰も気づけない（2026-12-13〜23）。
+  heartbeat:
+    needs: [routine-intake, cron-recovery-intake, act]
+    if: always() && github.event_name == 'schedule'
+    uses: ./.github/workflows/heartbeat.yml
+    with:
+      slug: autopilot-act
+      ok: ${{ needs.act.result == 'success' }}
+    secrets:
+      HC_PING_KEY: ${{ secrets.HC_PING_KEY }}
