@@ -19,6 +19,8 @@ const OPERATIONAL_PATHS = new Set([
   'scripts/autopilot-act.mjs',
   'scripts/autopilot-runs.mjs',
   'scripts/lib/codex-run-intake.mjs',
+  'scripts/lib/no-run-days.mjs',
+  'scripts/lib/no-run-shape.mjs',
   'scripts/lib/routine-actions.mjs',
   '.github/workflows/autopilot-act.yml',
   '.github/workflows/obsidian-autopilot.yml',

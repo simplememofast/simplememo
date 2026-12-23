@@ -25,7 +25,7 @@ test('ledger, producer, consumer, schedule and operating instructions require ob
     'data/autopilot-actions-report.json', 'scripts/autopilot-runs.mjs',
     'scripts/check-routine-runs.mjs', 'scripts/routine-observer.mjs',
     'scripts/routine-observer-local.py', 'scripts/codex-routine-observer.py',
-    'scripts/lib/codex-run-intake.mjs', 'scripts/lib/routine-actions.mjs',
+    'scripts/lib/codex-run-intake.mjs', 'scripts/lib/no-run-days.mjs', 'scripts/lib/no-run-shape.mjs', 'scripts/lib/routine-actions.mjs',
     'scripts/autopilot-act.mjs', '.github/workflows/autopilot-act.yml',
     'docs/routine-observer.md', 'docs/routine-snapshot-setup.md', 'docs/codex-routine-observation.md',
     'docs/codex-autopilot-execution.md', 'docs/obsidian/AUTOPILOT_RUNBOOK.md']) {

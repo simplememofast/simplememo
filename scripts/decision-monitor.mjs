@@ -299,6 +299,12 @@ export function renderRunStreaks(html, runs) {
   return html.replace(region, () => content);
 }
 
+/** 「無運転日はN日です」の N を台帳から書く。止めているあいだは毎日1ずつ増えるので、手では合わせられない。 */
+export function renderNoRunDays(html, runs) {
+  const days = new Set(runs.filter(r => r.outcome === 'no_run').map(r => r.date_jst)).size;
+  return html.replace(/(無運転日は)\d+(日です)/g, (_, before, after) => `${before}${days}${after}`);
+}
+
 // The whole public report as --publish-report writes it, from the score context (autonomy-score's
 // loadContext(): the run ledger and the other score inputs). Pure. decision-ci calls this same
 // function to tell the record step's regenerated page from an authored one.
@@ -310,7 +316,7 @@ export function renderPublishedReport(html, context) {
     if (!['eligibility', 'execution', 'cost', 'absent'].includes(r.failure_stage)) throw new Error(`unclassified run: ${r.run_id}`);
     stages[r.failure_stage] = (stages[r.failure_stage] ?? 0) + 1;
   }
-  return renderRunStreaks(renderReport(html, autonomyScore(context), stages), runs);
+  return renderNoRunDays(renderRunStreaks(renderReport(html, autonomyScore(context), stages), runs), runs);
 }
 
 export async function publishReport() {
@@ -981,6 +987,10 @@ async function selftest() {
   const gapReport = renderRunStreaks(streakTemplate, [...shippingDays, { date_jst: '2026-09-04', outcome: 'shipped' }]);
   assert(gapReport.includes('連続稼働は現在<b>1</b>日で、'));
   assert(gapReport.includes('最長も<b>2</b>日'));
+  assert.equal(renderNoRunDays('無運転日は2日です（8月16日・17日）', [
+    { date_jst: '2026-08-16', outcome: 'no_run' }, { date_jst: '2026-08-16', outcome: 'skipped_gate' },
+    { date_jst: '2026-12-12', outcome: 'no_run' }, { date_jst: '2026-12-12', outcome: 'no_run' }, { date_jst: '2026-12-13', outcome: 'no_run' }]),
+  '無運転日は3日です（8月16日・17日）', 'no-run days are counted by date and nothing else is rewritten');
   // The paragraph is one generated-translation unit. Its shape must not depend on
   // the values, or the first shipped (or first no_run) day has no translation.
   const shape = runs => renderRunStreaks(streakTemplate, runs).replace(/\d+/g, 'N');

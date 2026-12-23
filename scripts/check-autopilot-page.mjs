@@ -337,6 +337,7 @@ export function compare(html, live) {
     // —— 照合しないままページに書くと「正の無い数字を公開面に置かない」に反する。
     { label: '連続出荷（現在）', re: /連続出荷は現在[^\d\n]{0,6}(\d+)[^\d\n]{0,4}日/g, key: 'ship_current' },
     { label: '連続出荷（最長）', re: /連続出荷の最長は[^\d\n]{0,6}(\d+)[^\d\n]{0,4}日/g, key: 'ship_longest' },
+    { label: '無運転日', re: /無運転日は[^\d\n]{0,6}(\d+)[^\d\n]{0,4}日/g, key: 'no_run_days' },
   ];
   for (const c of streakChecks) {
     const hits = [...html.matchAll(c.re)];
@@ -601,6 +602,11 @@ function selftest() {
   t('稼働だけ合っていても出荷がずれていれば落ちる',
     compare('連続稼働は現在<b>16</b>日で、最長も<b>16</b>日。連続出荷は現在<b>5</b>日', sk2).problems.length === 1);
 
+  // 無運転日 — 止めているあいだ毎日増える数。書いたまま古びさせない。
+  const sk3 = { ...md, streaks: { current: 0, longest: 34, no_run_days: 13 } };
+  t('無運転日が台帳と一致すれば通る', compare('無運転日は13日です（8月16日・17日）', sk3).problems.length === 0);
+  t('**無運転日がずれたら落ちる**', compare('無運転日は2日です（8月16日・17日）', sk3).problems.length === 1);
+
   // 配信済みの凍結 — **落とさないことと、見えなくすることは別。**
   const FZ = '<!-- numbers-frozen: 2026-09-03 配信済み -->';
   t('配信済みの記録は凍結を宣言できる',
@@ -775,6 +781,7 @@ if (isMain) {
     streaks = {
       current: st.current.days, longest: st.longest.days,
       ship_current: sh.current.days, ship_longest: sh.longest.days,
+      no_run_days: new Set(runsRows.filter((r) => r.outcome === 'no_run').map((r) => r.date_jst)).size,
       hands_off_current: ho.current.days, hands_off_longest: ho.longest.days,
     };
   } catch (e) {
