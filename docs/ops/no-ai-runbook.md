@@ -7,7 +7,7 @@ Claude も Codex も使えない日に、人だけでサイトの公開を止め
 
 - 期限が7日以内になると、[`ops/date-lookahead` の Issue](https://github.com/simplememofast/simplememo/issues?q=is%3Aissue+is%3Aopen+label%3Aops%2Fdate-lookahead) が立つ。表の「検査」の名前を、下の2で引く。
   期限を過ぎて落ちている間も、直るまで閉じない。
-- 残り3日を切ると、外の見張りから `deadlines` のメールが来る（[alerts.md](alerts.md)。設定してある場合）。
+- 残り3日を切ると、外の見張りから `deadlines` のメールが来る（[alerts.md](alerts.md)）。
 - もう止まっているとき: 赤い PR の「Checks」か、Main Daily Validation の最新の回を開く。`seo-check` は結果のまとめなので、
   それ以外の赤い名前（たいてい `seo-core`）を選び、**最初に赤い段**を開く。
   - 段の1行目（`Run node …`）に検査の名前が出る。それを下の2で引く。名前が出ない段は3つ:
@@ -17,7 +17,8 @@ Claude も Codex も使えない日に、人だけでサイトの公開を止め
   - 理由は、段の**いちばん下の10行**に出る。違うのは2つ: 右上の「Search logs」で、`seo-check.js` は「DEFERRAL」、`check-expiry.mjs` は「期限切れ間近」を探す。
   - 赤いジョブが `routine-health` だけなら、公開は止まっていない。
 
-AI が無くても勝手に動く物は、何もしなくてよい: 毎日の検索データの取得、登録状態の検査、サイトマップと IndexNow、
+AI が無くても勝手に動く物は、何もしなくてよい: 毎日の検索データの取得
+（Bing の分だけは、約30日ごとに[許可を取り直す](alerts.md)。切れてもサイトは止まらない）、登録状態の検査、サイトマップと IndexNow、
 日報、運転表のページ、監視。新しい記事・投稿は止まるが、サイトは止まらない。
 AI 検索での見え方の観測は、2026-12-23 にやめた（[理由と戻し方](../codex-ai-visibility.md)）。
 

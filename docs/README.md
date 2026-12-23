@@ -45,7 +45,7 @@ CLAUDE.md の決まりの**理由**（経緯・実測・事故）は [ops/auto-m
 **止める・調べる**
 
 - [ops/no-ai-runbook.md](ops/no-ai-runbook.md) — AI が使えない週に、期限を越えてサイトを止めない手順
-- [ops/alerts.md](ops/alerts.md) — 止まったこと・期限の知らせ。どこへ届くか、外の見張りの設定と試し方
+- [ops/alerts.md](ops/alerts.md) — 止まったこと・期限の知らせ。どこへ届くか、外の見張りの設定と試し方、Bing の許可の取り直し方
 - [stop-drill-runbook.md](stop-drill-runbook.md) — 止める仕組みの訓練
 - [canary-testflight.md](canary-testflight.md)、[canary-first-run.md](canary-first-run.md) — アプリの機能をサーバから止める確認、段階公開
 - [obsidian/PROGRESS_DIAGNOSTICS.md](obsidian/PROGRESS_DIAGNOSTICS.md) — 自律運転が途中で終わったとき

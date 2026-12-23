@@ -932,6 +932,9 @@ jobs:
       # 止まったことの知らせ（外の見張りへの合図・Cron Health 自身の見張り）の契約。通信はしない。
       - name: Stop alerts contract
         run: node --test scripts/stop-alerts.test.mjs
+      # Bing の許可（約30日で切れる）を取り直す道具の契約。Bing・gh・ブラウザは偽物で、通信はしない。
+      - name: Bing re-consent contract
+        run: python3 scripts/bing-reconsent.test.py
 
       # 【日付の先読み】暦が進むだけで落ちる検査を、落ちる前に見つける道具
       # （.github/workflows/date-lookahead.yml が毎日回す）。ここで見るのは道具の側だけ:
