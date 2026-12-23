@@ -48,11 +48,13 @@ Issue に出ないのは次の物。毎日の検査（`site-checks`）だけが�
 - 段「Locked tools dependency advisory gate」: 使っている部品に、新しい弱点が公表された。ターミナルで `cd tools`、
   `npm audit fix --package-lock-only --omit=dev`、`npm audit --omit=dev --audit-level=moderate`、`cd ..` の順に動かし、
   3つ目で「found 0 vulnerabilities」と出たら、変わったファイルで PR を作る（3 の「ターミナルで直すとき」）。
-  この直し方は、まだ本物の弱点では試していない。0 にならなければ、AI が使える日を待つ。
+  この直し方は、まだ本物の弱点では試していない。0 にならなければ人だけでは直さず、5 の1回で頼む（前の例は #2215 と #2464）。
 
 ## 3. GitHub の画面で直す（共通）
 
 1. 直すファイルを GitHub で開き、鉛筆の印を押して直す。「Commit changes…」を押す。
+   - `.json` に項目や行を足すときは、1つ前の項目の終わりに `,` を付ける。かっこの中の最後の項目の後ろには付けない
+     （最後の行を消したら、残った前の行の `,` も消す）。間違えると、検査が `SyntaxError … JSON` と出て落ちる。
 2. **「Create a new branch for this commit and start a pull request」を選ぶ。**
    「Commit directly to the main branch」のままだと、検査を通らずに本番へ出る。
 3. ブランチ名を `claude/` で始める（例 `claude/pr-times-check-20270110`）。この名前でないと自動で公開されない。
@@ -72,7 +74,8 @@ Issue に出ないのは次の物。毎日の検査（`site-checks`）だけが�
 - 6つの検索の記録（4-1）があるときは、それを最初の PR にして、ほかの直しを足していく。
 - すでにある PR に足すには、PR の題名の下にある `claude/…` の名前を押す。そのブランチのファイルが開くので、そこで直し、
   「Commit directly to the `claude/…` branch」のまま「Commit changes」を押す（`main` 以外なので、このときだけはこれでよい）。
-- ターミナルの直し（4-4〜4-6）を足すときは、始める前に `git fetch && git switch claude/…`（その PR のブランチの名前）で移る。
+- ターミナルの直し（4-4〜4-6）を足すときは、始める前に `git fetch && git switch claude/… && git pull --ff-only`
+  （`claude/…` は、その PR のブランチの名前）で移る。
   直した後は `git add -A && git commit -m "直した内容" && git push`。
 - `check-vendors.mjs` の期限（6の表）を過ぎると、ほかを全部直しても緑にならない。AI を使えるうちに、5 を先に済ませる。
 - Apple やドメインのように先に済ませられる物は、落ちる日より前に済ませておく。
@@ -155,8 +158,8 @@ git push -u origin HEAD
   `google.com/goto…` のままは写さない。
   **自分だけが見られるページ（メール・ドライブ・カレンダー・フォトなど）の結果は写さない。**この記録は公開される。
   **全部書き終えたら**、`diff_from_last` に「人が手で写した（上から5件ずつ）。前回とは比べない」と書く（空のままだと、書きかけとみなして検査が落ちる）。
-  11日目の朝9時を過ぎていたら、同じ PR で `growth/data/mentions/gaps.json` の `acknowledged` の最後にも、
-  `{ "from": "2026-12-22", "to": "2027-01-02", "days": 11, "why": "遅れた理由" }` の形で足す（1つ前の `}` の後ろに `,` を付ける）。
+  付けた日付が前の記録の日付から11日以上あとなら（朝9時より前でも）、同じ PR で `growth/data/mentions/gaps.json` の `acknowledged` の最後にも、
+  `{ "from": "2026-12-22", "to": "2027-01-02", "days": 11, "why": "遅れた理由" }` の形で足す。
 
 ### 4-2. PR TIMES の配信を確かめる
 

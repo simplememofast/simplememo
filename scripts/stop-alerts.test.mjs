@@ -106,8 +106,10 @@ test('期限を過ぎて検査が落ちている日は、期限の Issue を閉�
   const parts = await import(`${ROOT}/scripts/date-lookahead.mjs`);
   const run = new AsyncFunction('github', 'context', 'core', 'require', 'load', script.replace(/await import\(`[^`]+`\)/, 'load'));
   async function day(already_red) {
-    fs.writeFileSync(path.join(dir, 'r.json'), JSON.stringify({ state: 'clear', horizon_days: 7, cliffs: [], already_red }));
-    fs.writeFileSync(path.join(dir, 'r.md'), '本文');
+    const report = parts.buildReport({ nowMs: Date.now(), horizonDays: 7, total: 1, shiftedFailed: already_red,
+      classified: { already_red, artifacts: [], cliffs: [] }, cliffs: [] });
+    fs.writeFileSync(path.join(dir, 'r.json'), JSON.stringify(report));
+    fs.writeFileSync(path.join(dir, 'r.md'), parts.renderMarkdown(report));
     process.env.REPORT_JSON = path.join(dir, 'r.json'); process.env.REPORT_MD = path.join(dir, 'r.md');
     const f = fakeGitHub([], [{ number: 6, body: '' }]), out = {};
     f.core = { ...f.core, setOutput: (k, v) => { out[k] = v; }, setFailed: (m) => { throw new Error(m); } };

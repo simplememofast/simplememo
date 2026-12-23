@@ -290,6 +290,13 @@ export function renderMarkdown(report) {
       ...report.problems.map((p) => `- ${p}`), '');
     return lines.join('\n');
   }
+  // 期限を過ぎた検査は下の表から消える。直ったと読まれないよう、先頭に出す（Issue にもジョブ要約にも同じ文が出る）。
+  const names = (list) => list.map((l) => `\`${l}\``).join(' / ');
+  const red = failingNow(report), jobOnly = report.already_red.filter((l) => !red.includes(l));
+  if (red.length) {
+    lines.push(`**期限を過ぎたか、いま落ちている検査**: ${names(red)}`,
+      '直るまで、サイトの更新が公開されないことがある。下の「落ちる検査は無い」はこれから新しく落ちる物の話で、上の検査のことではない。', '');
+  }
   if (report.state === 'clear') {
     lines.push(`## 日付の先読み: ${report.horizon_days}日以内に、暦が進むだけで落ちる検査は無い`, '');
   } else {
@@ -313,13 +320,13 @@ export function renderMarkdown(report) {
   }
   lines.push(`- 測った時刻: ${jst(now)} ／ 先読みの範囲: ${jst(Date.parse(report.horizon_until))} まで`,
     `- 回した検査: ${report.commands}本（SEO Validation から導出）`);
-  if (report.already_red.length) {
+  if (jobOnly.length) {
     // [2026-11-11] 実ランナーの初回で `viewport-pool-browser.test.mjs` がここに出た。先読みのジョブは
     // ブラウザ（playwright-core）を入れないので、このジョブの中でだけ落ちる。前の文言
     // 「本物の時計でも落ちる検査」は **main が赤い**と読めた。どこで落ちたのかを本文に書く。
     lines.push('- **この先読みのジョブの中では**、本物の時計でも落ちた検査（日付のせいではないので先読みの対象外。'
       + '**SEO Validation で落ちているという意味ではない** —— このジョブが入れていない依存（ブラウザなど）が要る検査もここに出る。'
-      + `いま main が赤いかどうかは main の日次検証で見る）: ${report.already_red.map((l) => `\`${l}\``).join(' / ')}`);
+      + `いま main が赤いかどうかは main の日次検証で見る）: ${names(jobOnly)}`);
   }
   if (report.artifacts.length) {
     lines.push(`- 時計ずらしの副作用として除外した検査（data/date-lookahead.json）: ${report.artifacts.map((a) => `\`${a.check}\``).join(' / ')}`);
@@ -534,14 +541,24 @@ function selftest() {
       assert(renderMarkdown(r).includes('測り直すと通った検査') && renderMarkdown(r).includes('`x.test.mjs`'), '本文に再現しなかった検査が無い');
     }],
     ['**このジョブの中でだけ落ちた検査を「main が赤い」と読ませない**（2026-11-11 の初回でブラウザの検査が出た）', () => {
-      const r = buildReport({ nowMs: T0, horizonDays: 7, total: 248, shiftedFailed: ['--test needs-browser.test.mjs'],
-        classified: classify(['--test needs-browser.test.mjs'], new Set(['--test needs-browser.test.mjs']), []), cliffs: [] });
+      const browser = '--test scripts/viewport-pool-browser.test.mjs';
+      const r = buildReport({ nowMs: T0, horizonDays: 7, total: 248, shiftedFailed: [browser],
+        classified: classify([browser], new Set([browser]), []), cliffs: [] });
       eq([r.state, exitCodeOf(r)], ['clear', 0], 'state');
-      const line = renderMarkdown(r).split('\n').find((l) => l.includes('`--test needs-browser.test.mjs`'));
+      const line = renderMarkdown(r).split('\n').find((l) => l.includes(`\`${browser}\``));
       assert(line, '本文に、いまも落ちる検査の名前が無い');
       for (const needle of ['この先読みのジョブの中では', 'SEO Validation で落ちているという意味ではない', '先読みの対象外']) {
         assert(line.includes(needle), `いまも落ちる検査の行に「${needle}」が無い`);
       }
+    }],
+    ['**期限を過ぎて落ちている検査を先頭に出し、「日付のせいではない」の行に混ぜない**（2026-12-23）', () => {
+      const due = 'growth/scripts/check-mentions.mjs --check', browser = '--test scripts/viewport-pool-browser.test.mjs';
+      const r = buildReport({ nowMs: T0, horizonDays: 7, total: 248, shiftedFailed: [browser, due],
+        classified: classify([browser, due], new Set([browser, due]), []), cliffs: [] });
+      const lines = renderMarkdown(r).split('\n');
+      assert(lines[0].includes('いま落ちている検査') && lines[0].includes(due) && !lines[0].includes(browser), `先頭が違う: ${lines[0]}`);
+      eq(lines.filter((l) => l.includes(due)).length, 1, '期限を過ぎた検査が出る行の数');
+      assert(lines.some((l) => l.includes('先読みの対象外') && l.includes(browser)), 'このジョブの中でだけ落ちる検査の行が無い');
     }],
     ['台帳: 正しい形は通る', () => eq(validateLedger(goodLedger(), labelsWith()), [], 'problems')],
     ['台帳: **理由の無い除外は落ちる**（検査を黙らせる経路にしない）', () => {

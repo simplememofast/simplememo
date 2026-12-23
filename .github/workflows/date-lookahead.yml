@@ -147,11 +147,9 @@ jobs:
             const markdown = fs.readFileSync(process.env.REPORT_MD, 'utf8').slice(0, 55000);
             const guide = `**AI を使わずに直す手順**: ${context.serverUrl}/${owner}/${repo}/blob/main/docs/ops/no-ai-runbook.md\n`
               + '（`check-mentions.mjs` の6語の観測は、下の回の成果物 `mentions-paste-tool` を使う）';
-            // 期限を過ぎた検査は、下の表から消える。直ったと読まれないよう、先頭に出す。
+            // 期限を過ぎた検査は表から消える。markdown の先頭に名前が出る（date-lookahead.mjs の renderMarkdown）。
             const red = failingNow(report);
-            const overdue = red.length ? `**期限を過ぎたか、いま落ちている検査**: ${red.map((c) => `\`${c}\``).join(' / ')}`
-              + '\n直るまで、サイトの更新が公開されないことがある。下の「落ちる検査は無い」はこれから新しく落ちる物の話で、上の検査のことではない。\n\n' : '';
-            const body = `${overdue}${markdown}\n${guide}\n\n${stamp}\n${marker}`;
+            const body = `${markdown}\n${guide}\n\n${stamp}\n${marker}`;
 
             const { data: openIssues } = await github.rest.issues.listForRepo({
               owner, repo, state: 'open', labels: LABEL, per_page: 10,
@@ -186,6 +184,8 @@ jobs:
                 body: `${report.horizon_days}日以内に、暦が進むだけで落ちる検査が無くなったためクローズします。\n\n${stamp}` });
               await github.rest.issues.update({ owner, repo, issue_number: existing.number, state: 'closed' });
               core.notice(`期限なし — #${existing.number} をクローズ`);
+            } else if (red.length) {
+              core.warning(`いま落ちている検査がある（${red.join(' / ')}）。open Issue は無い`);
             } else {
               core.notice(`期限なし（${report.horizon_days}日以内）・open Issue なし`);
             }

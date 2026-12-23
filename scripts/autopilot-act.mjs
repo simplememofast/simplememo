@@ -1035,7 +1035,7 @@ function appendShippingActions(runs, out) {
       detail: `この経路の行は立っているが、${since} より後に出荷が1件も無い`
         + `（${silent.join(' / ')}）。\n\n`
         + `**失敗ではないので、失敗を見る監視には出ない。** cron-health は `
-        + `event=schedule かつ conclusion=failure だけを集計し、autopilot-health は `
+        + `失敗・時間切れ・取り消しで終わった定期実行だけを集計し、autopilot-health は `
         + `status JSON の日付だけを見る。**別の経路が出荷していれば当日分は更新される**ため、`
         + `ここが黙っていること自体はどちらにも現れない。\n\n`
         + `**冗長化の主張がここで未検証になる。**「主系が落ちても副系が出す」は、`
