@@ -10,8 +10,10 @@ Claude も Codex も使えない日に、人だけでサイトの公開を止め
 - 残り3日を切ると、外の見張りから `deadlines` のメールが来る（[alerts.md](alerts.md)。設定してある場合）。
 - もう止まっているとき: 赤い PR の「Checks」か、Main Daily Validation の最新の回を開く。`seo-check` は結果のまとめなので、
   それ以外の赤い名前（たいてい `seo-core`）を選び、**最初に赤い段**を開く。
-  - 段の1行目（`Run node …`）に検査の名前が出る。それを下の2で引く。名前が出ない段は2つ:
-    「Run SEO validation」は `seo-check.js`、「PR release ledger completeness」は `check-pr-release-ledger.mjs`。
+  - 段の1行目（`Run node …`）に検査の名前が出る。それを下の2で引く。名前が出ない段は3つ:
+    「Run SEO validation」は `seo-check.js`、「PR release ledger completeness」は `check-pr-release-ledger.mjs`、
+    「Locked tools dependency advisory gate」は 2 の終わり。
+    2 のどこにも無い名前なら、段の名前といちばん下の10行を控えて、AI が使える日に渡す。
   - 理由は、段の**いちばん下の10行**に出る。違うのは2つ: 右上の「Search logs」で、`seo-check.js` は「DEFERRAL」、`check-expiry.mjs` は「期限切れ間近」を探す。
   - 赤いジョブが `routine-health` だけなら、公開は止まっていない。
 
@@ -89,7 +91,7 @@ git config user.email "$(git log -1 --author='^SimpleMemo Developer <' --format=
 
 **後ろの2行を飛ばさない。**飛ばすと、パソコンに設定された名前が公開のコミットに入り、PR も公開されない。
 
-直すたびに、始める前に `git switch main && git pull --ff-only`。直し終わったら、下を貼る（変えるのは、ブランチの名前と `-m` の後ろの文だけ）。
+直すたびに、始める前に、ターミナルでこの `simplememo` のフォルダへ `cd` で移り、`git switch main && git pull --ff-only`。直し終わったら、下を貼る（変えるのは、ブランチの名前と `-m` の後ろの文だけ）。
 
 ```
 git switch -c claude/store-facts-20270201 &&
@@ -151,6 +153,7 @@ git push -u origin HEAD
   結果1件につき `{ "title"… }` を1つ、`, ` で並べる。6つの語の全部に、上から5件ずつ書く。自社のページは `includes_us` を `true` にする。
   題名の中の `"` は消す。URL が隠れている（`google.com/goto…` になる）ときだけ、結果を開いてアドレス欄の URL を写してよい（本文は読まない）。
   `google.com/goto…` のままは写さない。
+  **自分だけが見られるページ（メール・ドライブ・カレンダー・フォトなど）の結果は写さない。**この記録は公開される。
   **全部書き終えたら**、`diff_from_last` に「人が手で写した（上から5件ずつ）。前回とは比べない」と書く（空のままだと、書きかけとみなして検査が落ちる）。
   11日目の朝9時を過ぎていたら、同じ PR で `growth/data/mentions/gaps.json` の `acknowledged` の最後にも、
   `{ "from": "2026-12-22", "to": "2027-01-02", "days": 11, "why": "遅れた理由" }` の形で足す（1つ前の `}` の後ろに `,` を付ける）。
