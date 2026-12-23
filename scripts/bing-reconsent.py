@@ -51,6 +51,8 @@ def fetch(label, hint, url, data=None, headers=None):
         with urllib.request.build_opener(NoRedirect).open(request, timeout=20) as r:
             return json.loads(r.read(8 * 1024 * 1024))
     except urllib.error.HTTPError as e:
+        if e.code == 429 or e.code >= 500:
+            hint = 'Bing の側の不調か混雑らしい。しばらく置いてやり直す'
         raise Stop(f'{label}: 断られた（HTTP {e.code}）。{hint}') from None  # 本文は値を含みうるので出さない
     except (OSError, ValueError, http.client.HTTPException) as e:
         raise Stop(f'{label}: つながらないか、返事が読めない（{type(e).__name__}）') from None
@@ -132,8 +134,9 @@ def reconsent(gh, ask=getpass.getpass, browse=webbrowser.open, seconds=600):
     → 「{CLIENT}」を開き、「コピー」を押す
     「再生成」とゴミ箱は押さない''')
     client_id = ask_value(ask, 'クライアント ID')
-    if not re.fullmatch(r'[0-9A-Za-z]{32}', client_id):
-        raise Stop('クライアント ID の形（英数字32文字）ではない')  # シークレットを貼ると、ブラウザの履歴に残ってしまう
+    # ID は32文字、シークレットは86文字だった。逆に貼ると、シークレットがブラウザの履歴に残ってしまう
+    if not re.fullmatch(r'[0-9A-Za-z_-]{1,40}', client_id):
+        raise Stop('クライアント ID にしては長すぎるか、使えない文字がある。シークレットを貼っていないか見る')
     secret = ask_value(ask, 'クライアント シークレット')
     if client_id == secret:
         raise Stop('同じ値が2回貼られた')

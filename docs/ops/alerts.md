@@ -42,6 +42,7 @@ Autopilot Health と Cron Health は、互いの起動を見張っている。**
 
 Bing の検索の数値を読む許可は、約30日で切れる（実測は1回）。前に取り直した日は、GitHub の Secrets の画面で
 `BING_WEBMASTER_REFRESH_TOKEN` の更新日を見る。切れる前に取り直してもよい。
+2026-12-23 は、同じ手順を別の道具で本物の Bing に通した。下の道具で取り直すのは次が初めてなので、**最初の1回は AI が使える日に行う。**
 
 `simplememofast` で `gh auth login` してある Mac のターミナルに、2行とも貼る（リポジトリの写しは要らない）。
 
