@@ -51,7 +51,7 @@
   <link rel="manifest" href="/assets/favicon/site.webmanifest">
 
   <!-- JSON-LD: BlogPosting -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://simplememofast.com/devlog/privacy-first-design#article","headline":"プライバシーファースト設計：メモアプリにおける偏執的なこだわり","description":"iPhone版シンプルメモのプライバシー設計を解説。AES-GCMの端末内暗号化、通信キャッシュ、診断ログ、利用解析の範囲と、アプリスイッチャーでメモを隠さない現行仕様・メール配送の制限を説明します。Keychainの鍵管理、保存先に残る情報、AppsFlyerと自社解析の識別子による関連付けも明記します。","url":"https://simplememofast.com/devlog/privacy-first-design","inLanguage":"ja","datePublished":"2026-02-13","dateModified":"2026-12-18","author":{"@type":"Person","@id":"https://simplememofast.com/about/#person","name":"SimpleMemo Developer","url":"https://simplememofast.com/about/"},"publisher":{"@type":"Organization","@id":"https://simplememofast.com/#organization","name":"Obsidian連携シンプルメモ","url":"https://simplememofast.com/","logo":{"@type":"ImageObject","url":"https://simplememofast.com/assets/img/app-icon-256.png","width":256,"height":256},"alternateName":["Captio式シンプルメモ","シンプルメモ","SimpleMemoFast","Simple Memo","Simple Memo - for Obsidian"]},"image":"https://simplememofast.com/assets/img/og/devlog-privacy-first-design.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://simplememofast.com/devlog/privacy-first-design#webpage"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://simplememofast.com/devlog/privacy-first-design#article","headline":"プライバシーファースト設計：メモアプリにおける偏執的なこだわり","description":"iPhone版シンプルメモのプライバシー設計を解説。AES-GCMの端末内暗号化、通信キャッシュ、診断ログ、利用解析の範囲と、アプリスイッチャーでメモを隠さない現行仕様・メール配送の制限を説明します。Keychainの鍵管理、保存先に残る情報、AppsFlyerと自社解析の識別子による関連付けも明記します。","url":"https://simplememofast.com/devlog/privacy-first-design","inLanguage":"ja","datePublished":"2026-02-13","dateModified":"2026-12-23","author":{"@type":"Person","@id":"https://simplememofast.com/about/#person","name":"SimpleMemo Developer","url":"https://simplememofast.com/about/"},"publisher":{"@type":"Organization","@id":"https://simplememofast.com/#organization","name":"Obsidian連携シンプルメモ","url":"https://simplememofast.com/","logo":{"@type":"ImageObject","url":"https://simplememofast.com/assets/img/app-icon-256.png","width":256,"height":256},"alternateName":["Captio式シンプルメモ","シンプルメモ","SimpleMemoFast","Simple Memo","Simple Memo - for Obsidian"]},"image":"https://simplememofast.com/assets/img/og/devlog-privacy-first-design.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://simplememofast.com/devlog/privacy-first-design#webpage"}}</script>
 
   <!-- JSON-LD: BreadcrumbList -->
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://simplememofast.com/"},{"@type":"ListItem","position":2,"name":"開発日誌","item":"https://simplememofast.com/devlog/"},{"@type":"ListItem","position":3,"name":"プライバシーファースト設計","item":"https://simplememofast.com/devlog/privacy-first-design"}]}</script>
@@ -621,7 +621,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       </h1>
 
       <div class="article-meta">
-        <span lang="ja">2026年2月13日公開 ・ 保護・利用解析の説明更新：2026年9月6日 ・ 保存と利用解析のFAQと本文を訂正：2026年11月28日 ・ 最初の3画面の件数（5.9.46〜）を追記：2026年12月18日</span>
+        <span lang="ja">2026年2月13日公開 ・ 保護・利用解析の説明更新：2026年9月6日 ・ 保存と利用解析のFAQと本文を訂正：2026年11月28日 ・ 最初の3画面の件数（5.9.46〜）を追記：2026年12月18日 ・ ガイドの各画面の件数（5.9.49〜）を追記：2026年12月23日</span>
 
       </div>
 
@@ -664,7 +664,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p><code>PerformanceLogger</code>のログ出力は、<code>#if DEBUG</code>で囲まれている。DEBUGが定義されないビルドでは、このロガーのログ出力処理は含まれない。</p>
           <p>このロガーの<code>logError</code>は、エラーの詳細文ではなく型を記録する。たとえば<code>URLError</code>という種類を使い、ファイルパスやユーザー入力を含む可能性のある<code>localizedDescription</code>をそのまま出さない。</p>
           <p>一方、<code>logEvent</code>に渡すイベント名や追加文字列を自動ですべて無害化する仕組みではない。呼び出し元でメールアドレス・メモ本文・認証情報を渡さないことが必要になる。</p>
-          <p><strong>この説明を、アプリ・外部SDK・OS全体の「ログゼロ」という保証には広げない。</strong>5.9.32までの版では、自社の利用イベント送信とAppsFlyerが、版と設定により別の仕組みとして動くことがある。5.9.35〜5.9.45は、自社の利用イベントと購読状態の分析を送らず、AppsFlyer SDKも含まない（分析について送るのは、過去の分析データの削除と失効の要求だけ）。5.9.46からは、日本のApp Storeから新しく入れた端末だけ、初めて開いてから3日間、最初の3画面のどこまで進んだかと設定の「宛先」を開いたかを、端末や人を区別しない件数として送る（送り直しを含めて4日以内。<a href="/privacy#app-transmission">プライバシーポリシー17</a>）。取得範囲は本記事の利用解析FAQと<a href="/privacy#technical">プライバシーポリシー</a>で説明する。</p>
+          <p><strong>この説明を、アプリ・外部SDK・OS全体の「ログゼロ」という保証には広げない。</strong>5.9.32までの版では、自社の利用イベント送信とAppsFlyerが、版と設定により別の仕組みとして動くことがある。5.9.35〜5.9.45は、自社の利用イベントと購読状態の分析を送らず、AppsFlyer SDKも含まない（分析について送るのは、過去の分析データの削除と失効の要求だけ）。5.9.46からは、日本のApp Storeから新しく入れた端末だけ、初めて開いてから3日間、初回保存の手順のどこまで進んだか（5.9.49以降の対応版ではガイドの各画面の表示と移動を含む）と、設定の「宛先」を開いたかを、端末や人を区別しない件数として送る（送り直しを含めて4日以内。<a href="/privacy#app-transmission">プライバシーポリシー17</a>）。取得範囲は本記事の利用解析FAQと<a href="/privacy#technical">プライバシーポリシー</a>で説明する。</p>
 
           <h2 id="reading-05">5. AES-GCM暗号化Outboxの保護範囲</h2>
           <p>送信待ちのメモは、端末内のOutboxというキューで管理する。保存時にはAppleのCryptoKitを使って<a href="/glossary/aes-gcm/">AES-GCM</a>で暗号化する。新しい暗号鍵は256ビットで生成する。</p>
@@ -679,7 +679,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>メモ本文をイベント項目に含めない設計でも、識別子や送信記録の関連付けは残る。SDKを含む利用解析の範囲は、本文の暗号化とは別に確認する必要がある。項目と用途は<a href="/privacy#technical">プライバシーポリシー</a>で説明している。</p>
 
           <h2 id="reading-07">7. 保護の範囲を明示する</h2>
-          <p>端末内の暗号化、通信キャッシュの扱い、利用解析は、それぞれ異なる役割を持つ。Outboxの暗号化やephemeral URLSessionがあっても、それだけで利用イベントの収集がなくなるわけではない（利用イベントの送信は、5.9.35で別に止めた。5.9.46から送る最初の3画面の件数は、識別子を持たない別の仕組みである）。</p>
+          <p>端末内の暗号化、通信キャッシュの扱い、利用解析は、それぞれ異なる役割を持つ。Outboxの暗号化やephemeral URLSessionがあっても、それだけで利用イベントの収集がなくなるわけではない（利用イベントの送信は、5.9.35で別に止めた。5.9.46から送る最初の3日間の画面の件数は、識別子を持たない別の仕組みである）。</p>
           <p>メモを素早く残せることと、取得する情報を理解できることの両方を大切にする。利用解析の送信先、識別子、関連付けの範囲を説明し、アプリの変更に合わせて見直す。</p>
 
           <!-- FAQ Section -->
@@ -703,7 +703,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 
             <div class="faq-item">
               <div class="faq-item__question">Q. アナリティクスやトラッキングはありますか？</div>
-              <div class="faq-item__answer">アプリの版によって異なります。5.9.32までのアプリは、版と設定により、自社の利用イベントを送ったり、AppsFlyer SDKを使ったりすることがあります（プライバシーポリシー1(E)）。この記事が2026年9月6日に確認した5.8.17は両方を使い、自社解析と同じインストール識別子をAppsFlyerのCustomer User IDにも設定していました。アプリから設定するイベント項目にはメールアドレス・メモ本文・認証コードを直接含めませんが、自社解析の送信IDは宛先メールアドレスのハッシュと紐付くため、完全に匿名の情報ではありません。5.9.35のApp Storeのリリースノートは、利用状況と購読状況の任意の分析の終了を案内しています。5.9.35〜5.9.45は利用状況の分析を送りません。5.9.46からは、日本のApp Storeから新しく入れた端末だけ、最初の3画面の件数と設定の「宛先」を開いたかを識別子なしで送ります（<a href="/privacy#app-transmission">プライバシーポリシー17</a>）。現在の扱いは<a href="/privacy#technical">プライバシーポリシーの技術的な対策</a>をご覧ください。</div>
+              <div class="faq-item__answer">アプリの版によって異なります。5.9.32までのアプリは、版と設定により、自社の利用イベントを送ったり、AppsFlyer SDKを使ったりすることがあります（プライバシーポリシー1(E)）。この記事が2026年9月6日に確認した5.8.17は両方を使い、自社解析と同じインストール識別子をAppsFlyerのCustomer User IDにも設定していました。アプリから設定するイベント項目にはメールアドレス・メモ本文・認証コードを直接含めませんが、自社解析の送信IDは宛先メールアドレスのハッシュと紐付くため、完全に匿名の情報ではありません。5.9.35のApp Storeのリリースノートは、利用状況と購読状況の任意の分析の終了を案内しています。5.9.35〜5.9.45は利用状況の分析を送りません。5.9.46からは、日本のApp Storeから新しく入れた端末だけ、初回保存の手順のどこまで進んだか（5.9.49以降の対応版ではガイドの各画面の表示と移動を含みます）と、設定の「宛先」を開いたかを、識別子なしの件数として送ります（<a href="/privacy#app-transmission">プライバシーポリシー17</a>）。現在の扱いは<a href="/privacy#technical">プライバシーポリシーの技術的な対策</a>をご覧ください。</div>
             </div>
 
             <div class="faq-item">
