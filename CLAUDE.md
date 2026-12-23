@@ -188,7 +188,7 @@ Every public page except the homepages (`index.html`, `<locale>/index.html`),
 `admin/`, `memo-inbox/`, the reviewed routes in
 `scripts/perf/search-css-profiles.json`, the first-paint CSS routes in
 `scripts/perf/critical-css.json`, the pages `scripts/build-citation-assets.py`
-writes and the byte-pinned pages in `data/full-public-assets-manifest.json`
+writes (except `press/` and `en/press/`, which it writes inlined itself) and the byte-pinned pages in `data/full-public-assets-manifest.json`
 can deliver its shared stylesheets
 (`style.min.css`, `site-design.css`, `site-chrome.css`, `capture-*.css` and the
 like) as `<style data-inline-css="/assets/css/NAME.css?v=HASH" …>` blocks, cut
