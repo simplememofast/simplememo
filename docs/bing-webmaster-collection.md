@@ -21,7 +21,7 @@ Private API output, receipts and handoff health live in `~/.config/simplememo/co
 
 ## Re-consent
 
-Microsoft documents a refresh token as valid until the user revokes it, but the consent has stopped after about 30 days. This was observed once: the token stored on 2026-09-14 22:34 UTC last worked on 2026-10-14 00:10 UTC and was refused on 2026-10-14 23:44 UTC. The token stored on 2026-11-30 still worked on 2026-12-22 21:06 UTC, before it was replaced. The one stored on 2026-12-23 is therefore expected to stop around 2027-01-22. Only the `Bing search read-only` job fails then (`auth_required`), and the `seo-daily` signal turns DOWN ([alerts](ops/alerts.md)). Publication is not affected.
+Microsoft documents a refresh token as valid until the user revokes it, but the consent has stopped after about 30 days. This was observed once: the token stored on 2026-09-14 22:34 UTC last worked on 2026-10-14 00:10 UTC and was refused on 2026-10-14 23:44 UTC. The token stored on 2026-11-30 still worked on 2026-12-22 21:06 UTC, before it was replaced. The one stored on 2026-12-23 passed its first scheduled run the same day at 21:06 UTC, and is expected to stop around 2027-01-22. Only the `Bing search read-only` job fails then (`auth_required`), and the `seo-daily` signal turns DOWN ([alerts](ops/alerts.md)). Publication is not affected.
 
 Run this on a Mac where `gh` is signed in with access to this repository's secrets. It needs no AI:
 
