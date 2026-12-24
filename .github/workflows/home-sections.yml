@@ -4,16 +4,24 @@ on:
     paths:
       - 'index.html'
       - 'en/index.html'
+      # article_palette.mjs が開く2ページ。ここに無いと、記事の見た目が変わった PR では走らず、
+      # 次にトップページを触った無関係な PR で落ちる（2026-12-23 の #2673 → 12-24 の #2708）。
+      - 'blog/obsidian-voice-input.html'
+      - 'es/blog/obsidian-voice-input.html'
       - 'assets/css/**'
       - 'scripts/perf/section*.mjs'
+      - 'scripts/perf/article_palette.mjs'
       - '.github/workflows/home-sections.yml'
   push:
     branches: [main]
     paths:
       - 'index.html'
       - 'en/index.html'
+      - 'blog/obsidian-voice-input.html'
+      - 'es/blog/obsidian-voice-input.html'
       - 'assets/css/**'
       - 'scripts/perf/section*.mjs'
+      - 'scripts/perf/article_palette.mjs'
       - '.github/workflows/home-sections.yml'
 permissions:
   contents: read
