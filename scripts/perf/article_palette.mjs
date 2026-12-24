@@ -27,7 +27,9 @@ export async function checkArticlePalette(browser, url, output, engine) {
       assert.equal(await page.locator('body').evaluate(n => getComputedStyle(n).backgroundColor), 'rgb(255, 255, 255)', 'Print background remains white');
       await page.emulateMedia({media: 'screen'});
       await page.goto(url + '/es/blog/obsidian-voice-input.html', {waitUntil: 'networkidle'});
-      assert.equal(await page.locator('body').evaluate(n => getComputedStyle(n).backgroundColor), 'rgb(245, 243, 237)', 'Translated article palette remains unchanged');
+      // Until 2026-12-23 only the Japanese article was black. #2673 rewrote it in every
+      // language on the shared dark article layout, so the translation must match.
+      assert.equal(await page.locator('body').evaluate(n => getComputedStyle(n).backgroundColor), 'rgb(8, 7, 12)', 'Translated article shares the black article background');
       results.push({width, ...state, status: 'success'});
     } finally { await context.close(); }
   }
