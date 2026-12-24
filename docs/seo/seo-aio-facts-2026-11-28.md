@@ -73,6 +73,11 @@ Quick Capture と速さを比べた計測は無い。題・H1・canonical・CTA 
 
 - 日本の App Store の今の名前「Obsidian連携音声シンプルメモ」と、ほかの国・地域の「Simple Memo - Obsidian Voice」を書いた。以前の名前と旧名も残した。
 - SoftwareApplication（#app）の alternateName に、今のストア名を足した。トップと site-constants の分は、実験の評価の後に回す。
+- 2026-12-24 の追記：ストアに出る名前は、国ではなく**ストアを表示している言語**で決まる。
+  - 英語の表示では「Simple Memo - Obsidian Voice」。それ以外の言語では、日本の外でも「Obsidian音声シンプルメモ」。サイトの訳の8言語で、どれも同じだと確かめた。訳した名前は、どこにも出ない。
+  - 確かめ方は、Apple の公開の検索 API に国と言語を付けた32回と、ストアの公開ページ4枚。iPhone の App Store アプリでは見ていない。
+  - `/about/` と `/press/` の8言語は、この形に直した。`/download/` とプライバシーポリシーは「国・地域によっては」のまま。次に直すときに、この形へそろえる。
+  - ストアの名前を変えるときは、`scripts/site_translation_units.py` の `examples_for()` にある2つの名前と、`/press/` の訳に文字で入っている英語の名前も替える。
 
 ### 7. ページの不具合
 
