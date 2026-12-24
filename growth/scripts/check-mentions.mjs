@@ -57,6 +57,15 @@ export function queriesFromReadme(text) {
  */
 export const strayFiles = (names) => names
   .filter((f) => /\.json$/i.test(f) && f !== 'gaps.json' && !/^\d{4}-\d{2}-\d{2}\.json$/.test(f));
+/**
+ * ファイル名と、中の date が違う記録。
+ *
+ * [2026-12-24] 期限も間隔も中の date で数える。人が手順書の見本を貼って date を直し忘れると、
+ * **その日は緑で公開され、数日後に、記録したはずなのに落ちる。**
+ */
+export const misdated = (records) => records
+  .filter(({ file, date }) => typeof date !== 'string' || `${date}.json` !== file)
+  .map(({ file, date }) => `${file}: 中の date が${date ? ` ${date}` : '無い'} — ファイル名と同じ日付に直す（期限は中の date で数える）`);
 const strayProblem = (f) => `記録として読まれない JSON がある: ${f} — 名前を YYYY-MM-DD.json に直して入れ直し、これは消す`;
 
 /** クエリの照合は緩める（README は素の語、スナップショットは引用符つきのことがある）。 */
@@ -190,12 +199,20 @@ if (isMain && process.argv.includes('--selftest')) {
       const ack = fs.existsSync(GAPS)
         ? (JSON.parse(fs.readFileSync(GAPS, 'utf8')).acknowledged ?? []) : [];
       const { problems } = validate(snaps, want, new Date(), ack);
+      problems.push(...misdated(files.map((file, i) => ({ file, date: snaps[i].date }))));
       if (problems.length) throw new Error(problems[0]);
     }],
     ['**名前に (1) が付いた記録は落ちる**（緑で公開されたのに、数に入らないまま期限が来る）', () => {
       const names = ['2026-12-22.json', '2026-12-29 (1).json', '2026-12-29 (1).JSON', 'gaps.json', 'README.md'];
       const got = strayFiles(names).join();
       if (got !== '2026-12-29 (1).json,2026-12-29 (1).JSON') throw new Error(got);
+    }],
+    ['**中の date がファイル名と違えば落ちる**（見本の日付のまま公開すると、次の期限が早まる）', () => {
+      const got = misdated([{ file: '2026-12-29.json', date: '2026-12-29' },
+        { file: '2027-01-05.json', date: '2026-12-29' }, { file: '2027-01-12.json' },
+        { file: '2027-01-19.json', date: ['2027-01-19'] }]);
+      if (got.length !== 3 || !has(got, '2027-01-05.json: 中の date が 2026-12-29')
+        || !has(got, '2027-01-12.json: 中の date が無い')) throw new Error(JSON.stringify(got));
     }],
     // ── 欠測の許容（2026-09-02 追加）─────────────────────────
     // **記録は残したまま緑に戻せる経路。**枠だけ広げる道は塞いである。
@@ -288,6 +305,7 @@ if (isMain) {
   const acknowledged = fs.existsSync(GAPS)
     ? (JSON.parse(fs.readFileSync(GAPS, 'utf8')).acknowledged ?? []) : [];
   const { problems, rows } = validate(snapshots, want, new Date(), acknowledged);
+  problems.push(...misdated(files.map((file, i) => ({ file, date: snapshots[i].date }))));
   problems.push(...strayFiles(names).map(strayProblem));
 
   console.log('言及・競合ウォッチ — **やらなかった週に気づく**\n');
