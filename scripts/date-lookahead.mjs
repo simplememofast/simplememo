@@ -6,6 +6,7 @@
  *   node scripts/date-lookahead.mjs --check      # 台帳 data/date-lookahead.json の形（CI）
  *   node scripts/date-lookahead.mjs --run        # 先読み（libfaketime の `faketime` が要る）
  *   node scripts/date-lookahead.mjs --run --json out.json --markdown out.md
+ *   node scripts/date-lookahead.mjs --renewals   # Apple とドメインの更新が14日以内か
  *
  * 【なぜ作るか】
  * SEO Validation が通ったコミットだけが main に入る。その検査のいくつかは
@@ -202,6 +203,18 @@ export const failingNow = (report) => report.already_red.filter((label) => !ENVI
 /** 人へすぐ知らせるか: いま落ちている検査があるか、残り3日を切った期限がある。 */
 export const isUrgent = (report, nowMs) => failingNow(report).length > 0
   || report.cliffs.some((c) => !(Date.parse(c.first_fail) - nowMs >= 3 * DAY));
+
+/**
+ * オーナー本人しか更新できない物（Apple とドメイン）。期限の14日前から、済むまで別の名前で知らせる。
+ * 検査が落ちるのは期限の翌日なので、上の「残り3日」では Apple の有効期間の最後の日になる。
+ * 自動の支払い（ドメイン）は期限の30日前に1回だけ。その日から後に画面で確かめてあれば知らせない。
+ * 行が無い・日付が読めないときは知らせる。
+ */
+export const renewalsDue = (doc, nowMs) => ['apple-developer-program', 'domain-renewal'].filter((id) => {
+  const d = doc.deadlines?.find((x) => x.id === id), due = Date.parse(d?.next_due);
+  const checked = d?.auto_renew_confirmed === true && Date.parse(d.auto_renew_confirmed_at) >= due - 30 * DAY;
+  return !checked && !(due - Date.parse(jst(nowMs).slice(0, 10)) > 14 * DAY);
+});
 
 /**
  * 候補を「先の時刻で測り直しても落ちる」ものと、再現しないものに分ける。**純関数。**
@@ -638,6 +651,19 @@ function selftest() {
         [true, ['check-mentions.mjs --check']], 'overdue');
       eq(isUrgent(report([], '読めない時刻'), T0), true, 'unreadable');
     }],
+    ['知らせ: **Apple とドメインは期限の14日前から、済むまで知らせる**（残り3日では、有効期間の最後の日になる）', () => {
+      const rows = (apple = {}, domain = {}) => ({ deadlines: [
+        { id: 'apple-developer-program', next_due: '2027-01-30', auto_renew_confirmed: false, auto_renew_confirmed_at: '2026-09-01', ...apple },
+        { id: 'domain-renewal', next_due: '2027-01-30', auto_renew_confirmed: true, auto_renew_confirmed_at: '2026-09-01', ...domain }] });
+      const on = (day, doc = rows()) => renewalsDue(doc, Date.parse(`${day}T04:30:00+09:00`));
+      const both = ['apple-developer-program', 'domain-renewal'];
+      eq([on('2027-01-15'), on('2027-01-16'), on('2027-02-01')], [[], both, both], '始まりと、過ぎた後');
+      eq(on('2027-01-17', rows({ next_due: '2028-01-30' })), ['domain-renewal'], 'Apple だけ済んだ');
+      eq(on('2027-01-17', rows({ next_due: '2028-01-30' }, { auto_renew_confirmed_at: '2027-01-16' })), [], '両方済んだ');
+      eq(on('2027-01-17', rows({ next_due: '2028-01-30' }, { auto_renew_confirmed_at: '2026-12-31' })), [], '支払いの日に確かめた');
+      eq(on('2027-01-17', rows({ next_due: '2028-01-30' }, { auto_renew_confirmed_at: '2026-12-30' })), ['domain-renewal'], '支払いの前に見ただけ');
+      eq([on('2027-01-01', { deadlines: [] }), on('2027-01-01', rows({ next_due: 'そのうち' }))], [both, ['apple-developer-program']], '読めない');
+    }],
     ['報告: 期限がある回は cliffs・exit 1 で、時刻と残り日数と出力を出す', () => {
       const cliffs = [{ check: 'check-content-graph.mjs', first_fail: '2026-11-14T15:30:00.000Z',
         last_pass: '2026-11-14T00:30:00.000Z', monotonic: true, output: '[DEFERRAL] x has lapsed' }];
@@ -687,6 +713,12 @@ if (isMain) {
     }
     console.log(`日付の先読み: 台帳に問題なし（対象 ${commands.length} 本・除外 ${loadLedger().known_artifacts.length} 件）。`
       + '先読みそのものは日次の date-lookahead.yml が回す。');
+    process.exit(0);
+  }
+  if (argv.includes('--renewals')) {
+    const due = renewalsDue(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/corporate-obligations.json'), 'utf8')), Date.now());
+    console.error(due.length ? `更新が近い: ${due.join(' / ')}（docs/ops/no-ai-runbook.md の 4-3）` : '14日以内に更新する物は無い');
+    console.log(`renewals=${due.length > 0}`);
     process.exit(0);
   }
   if (argv.includes('--run')) {

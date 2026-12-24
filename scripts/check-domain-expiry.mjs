@@ -6,6 +6,8 @@
  *   node scripts/check-domain-expiry.mjs --check    # CI: 台帳との食い違いで exit 1
  *   node scripts/check-domain-expiry.mjs --selftest # 解析の自己検査（ネットを見ない）
  *   node scripts/check-domain-expiry.mjs --write    # 台帳の next_due を更新する
+ *   node scripts/check-domain-expiry.mjs --write --paid-confirmed
+ *                                                   # 更新が済んだのを確かめた後だけ
  *
  * 【なぜ要るか】
  * `data/corporate-obligations.json` の `domain-renewal` は long らく
@@ -27,6 +29,22 @@
  * 取得に失敗した回は `unknown` を返し、**台帳の値を消さない**。
  * ネットワークが塞がれている環境で走らせても「期限なし」にはならない。
  * このリポジトリが繰り返し踏んでいる誤り（読めなかった＝異常なし）を持ち込まない。
+ *
+ * 【期限の日から先は、動いた日付を「更新が済んだ」と書かない】
+ * [2026-12-24] .com は、更新されないまま期限が来ると、**支払いに失敗していても
+ * レジストリが自動で1年延ばす。**期限の後の RDAP は、どちらの場合も翌年の日付を返す。
+ * それまでの --write はこの日付をそのまま書く作りで、支払いに失敗していても「済み」に見えるところだった
+ * （実際に起きたことは無い）。
+ *
+ *   期限の前に動いた   … 更新が済んだ（自動の延長は、期限が来てから起きる）。書く
+ *   期限の日から動いた … `unconfirmed`。**書かない。**管理画面の契約期間で確かめて、--paid-confirmed で書く
+ *
+ * 書かなければ台帳の日付は過ぎたまま残り、check-corporate.mjs が期限の翌日
+ * （UTC の日付で見るので、日本時間の朝9時）に落ちる。**知らせはそこから出る。**
+ * だから --write は書かない回も 0 で終わる。seo-daily の週次の取り込みを止めない。
+ *
+ *   https://www.icann.org/resources/pages/epp-status-codes-2014-06-16-en （autoRenewPeriod）
+ *   https://www.icann.org/en/registry-agreements/com/com-registry-agreement-appendix-7-1-12-2012-en （3.1.3）
  */
 
 import fs from 'node:fs';
@@ -54,9 +72,12 @@ export const WARN_DAYS = 60;
  * 落ちると**自動更新設定がOFFになる**。カードを直しても再決済されない
  * （data/corporate-obligations.json の deadlines[domain-renewal].payment_attempt）。
  *
- * **RDAP は成功しても失敗しても同じ日付を返す。**つまり下の WARN_DAYS は
- * **どちらの場合も等しく鳴る** —— **鳴っていることは決済が通ったことを意味しない。**
- * 唯一の観測点は管理画面の「状態」欄で、ログインが要るのでここからは見えない。
+ * **[2026-12-24 訂正] 「RDAP は成功しても失敗しても同じ日付を返す」と書いていたのは誤り。**
+ * 期限の前に翌年へ動けば、更新は済んでいる。**失敗は日付に出ない。**期限の前は動かないだけで、
+ * 期限の日から先は、失敗していても1年延びる（冒頭を参照）。
+ * 上の WARN_DAYS は失敗していても鳴る。**鳴っていることは決済が通ったことを意味しない。**
+ * 成否が分かるのは「自動更新が完了しました」という件名のメールと管理画面で、
+ * どちらもここからは見えない。
  *
  * **だから機械にできるのは日付を出すところまで。**「いつ人が見に行けばよいか」を
  * 出しておかないと、60日警告を見た人が**何を確かめるべきか分からないまま消す。**
@@ -155,6 +176,8 @@ export function daysUntil(dueYmd, todayYmd) {
  *   stale     … 取得できて、台帳と違う（--write で直す）
  *   expiring  … 取得できて、残りが WARN_DAYS 未満
  *   expired   … 取得できて、すでに過ぎている
+ *   unconfirmed … 取得できて、台帳の期限の日を迎えた後に、それより先の日付が出ている。
+ *                 更新が済んだのか、レジストリが延ばしただけかは決められない。**台帳は触らない**
  */
 export function reconcile({ fetched, ledgerDue, today, warnDays = WARN_DAYS }) {
   if (!fetched) {
@@ -165,6 +188,13 @@ export function reconcile({ fetched, ledgerDue, today, warnDays = WARN_DAYS }) {
   if (days !== null && days < 0) {
     return { verdict: 'expired', due: fetched, days, why: '**すでに期限を過ぎている**' };
   }
+  // **当日から決められない扱いにする。**today は日本時間、RDAP の日付は UTC で、
+  // 当日の何時に期限を迎えるかは日付だけでは分からない。前日までなら、必ず期限の前。
+  // 台帳が未把握の行は、比べる期限が無いのでここに当たらない（下の stale で値を入れる）。
+  if (ledgerDue && today >= ledgerDue && fetched > ledgerDue) {
+    return { verdict: 'unconfirmed', due: fetched, days,
+             why: `台帳の期限 ${ledgerDue} を迎えた後なので、日付が ${fetched} でも**更新が済んだとは言えない**` };
+  }
   if (days !== null && days < warnDays) {
     return { verdict: 'expiring', due: fetched, days, why: `残り ${days} 日` };
   }
@@ -173,6 +203,43 @@ export function reconcile({ fetched, ledgerDue, today, warnDays = WARN_DAYS }) {
              why: `台帳は ${ledgerDue ?? '未把握'} だが RDAP は ${fetched}` };
   }
   return { verdict: 'fresh', due: fetched, days, why: '台帳と一致' };
+}
+
+/**
+ * --write で台帳の行に入れる値を返す。**純関数。**書かない回は null。
+ *
+ * 書かないのは、取れなかった回（unknown）と、更新が済んだか決められない回（unconfirmed）。
+ * unconfirmed は、確かめた後に --paid-confirmed を付けたときだけ書き、**確かめた日も残す。**
+ */
+export function ledgerPatch(r, { today, registrar = null, paidConfirmed = false } = {}) {
+  if (r.verdict === 'unknown') return null;
+  if (r.verdict === 'unconfirmed' && !paidConfirmed) return null;
+  const patch = {
+    next_due: r.due,
+    source: 'rdap',
+    unconfirmed_reason: null,
+    $derived: 'RDAP から取得。**手で書かない** — scripts/check-domain-expiry.mjs --write が正',
+  };
+  if (r.verdict === 'unconfirmed') {
+    patch.renewal_confirmed_at = today;
+    patch.$renewal_confirmed_at = `期限 ${r.due} への更新が済んだのを、管理画面の契約期間で確かめた日。`
+      + '期限の日から先は RDAP の日付だけでは決められないので、--write --paid-confirmed で書いた';
+  }
+  // [2026-08-28] **上位レジストラも同じ応答から拾う。**
+  // 規約（ムームードメイン §2）は上位レジストラ規約を丸ごと取り込むが、
+  // **誰が乗っているかは書いていない。**契約条項の registrar 行はそこで止まっている。
+  // 取れなければ書かない —— **取れなかったことを「無い」と混ぜない。**
+  if (registrar) {
+    patch.upstream_registrar = registrar.name;
+    patch.upstream_registrar_iana_id = registrar.ianaId;
+    patch.$upstream_registrar = '**RDAP から取得。手で書かない。**'
+      + 'ムームードメイン利用規約 §2 が上位レジストラの規約を取り込む構造なので、'
+      + '**誰が乗っているかで適用される責任条項が変わる**'
+      + '（お名前.com なら事業者登録者に一切責任を負わない / eNom なら Washington 州法・'
+      + 'JAMS 仲裁・上限 $400 以下）。contract_review の registrar 行の '
+      + '$governing_law がこの値を待っている';
+  }
+  return patch;
 }
 
 async function fetchExpiry(domain, { fetchImpl = fetch } = {}) {
@@ -270,6 +337,35 @@ export function selftest() {
   eq(reconcile({ fetched: '2026-09-01', ledgerDue: '2026-09-01', today: '2026-08-26' }).verdict,
      'expiring', '台帳と一致していると期限切れ間近を黙っている');
 
+  // 期限の日をまたいだ日付 —— **レジストリの自動の延長を「更新が済んだ」と読まない**
+  const moved = (today) => reconcile({ fetched: '2028-01-30', ledgerDue: '2027-01-30', today });
+  const written = (today, opt = {}) => ledgerPatch(moved(today), { today, ...opt });
+  eq(moved('2027-01-29').verdict, 'stale', '期限の前に動いた日付を、更新が済んだものとして扱っていない');
+  eq(written('2027-01-29')?.next_due, '2028-01-30', '期限の前に動いた日付を書いていない');
+  eq(moved('2027-01-30').verdict, 'unconfirmed', '**期限の当日に出た翌年の日付を、更新済みと読んでいる**');
+  eq(written('2027-01-30'), null, '**期限の当日に出た翌年の日付を、確かめずに書いている**');
+  eq(moved('2027-01-31').verdict, 'unconfirmed', '**期限の翌日に出た翌年の日付を、更新済みと読んでいる**');
+  eq(written('2027-01-31'), null, '**期限の翌日に出た翌年の日付を、確かめずに書いている**');
+  // 確かめないまま次の期限の60日前まで来ても、expiring に化けて書かれないこと
+  eq(written('2027-12-15'), null, '**長く放っておくと、確かめないまま書いている**');
+  // 明示の指定 —— 書いて、確かめた日を残す
+  const confirmed = written('2027-02-01', { paidConfirmed: true });
+  eq(confirmed?.next_due, '2028-01-30', '確かめた後の指定を付けても書けない');
+  eq(confirmed?.renewal_confirmed_at, '2027-02-01', '確かめた日が台帳に残らない');
+  eq(written('2027-01-29', { paidConfirmed: true })?.renewal_confirmed_at, undefined,
+     '日付だけで決まる回に、確かめた日を書いている');
+  eq(ledgerPatch(unk, { today: '2027-02-01', paidConfirmed: true }), null,
+     '**取れていないのに、確かめた指定だけで書いている**');
+  // ほかの場合の判定は変えない
+  eq(reconcile({ fetched: '2027-01-30', ledgerDue: '2027-01-30', today: '2027-01-30' }).verdict,
+     'expiring', '当日でも、日付が動いていなければ expiring のまま');
+  eq(reconcile({ fetched: '2027-01-30', ledgerDue: '2027-01-30', today: '2027-01-31' }).verdict,
+     'expired', '過ぎた日付のままなら expired のまま');
+  eq(reconcile({ fetched: '2028-01-30', ledgerDue: null, today: '2027-01-31' }).verdict,
+     'stale', '未把握の行は、期限の日を比べられないので stale のまま');
+  eq(reconcile({ fetched: '2027-06-30', ledgerDue: '2028-01-30', today: '2027-02-01' }).verdict,
+     'stale', '期限が短くなったときは stale のまま');
+
   // 決済試行日 —— **期限から引くだけ。取れていなければ出さない。**
   eq(paymentAttemptDate('2027-01-30'), '2026-12-31', '決済試行日を期限の30日前に置いていない');
   eq(paymentAttemptDate(null), null, '**期限が無いのに決済日を推定している**');
@@ -307,8 +403,11 @@ if (isMain) {
   const domain = entry.domain ?? 'simplememofast.com';
   const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); // JST
 
+  const ledgerDue = entry.next_due ?? null;
+  const paidConfirmed = argv.includes('--paid-confirmed');
+
   const { expiry, source, registrar } = await fetchExpiry(domain);
-  const r = reconcile({ fetched: expiry, ledgerDue: entry.next_due ?? null, today });
+  const r = reconcile({ fetched: expiry, ledgerDue, today });
 
   console.log(`ドメインの有効期限（${domain}）\n`);
   console.log(`  台帳: ${entry.next_due ?? '**未把握**'}`);
@@ -316,11 +415,20 @@ if (isMain) {
   console.log(`  判定: ${r.verdict} — ${r.why}`);
   // **警告だけ出して「何を見るか」を言わないと、見た人が消して終わる。**
   const attempt = paymentAttemptDate(r.due);
-  if (attempt) {
+  if (r.verdict === 'unconfirmed') {
+    console.log('\n  .com は、支払いに失敗していても、期限を過ぎると登録の大もと（レジストリ）が日付を1年延ばす。');
+    console.log('  **更新が済んだかは、ムームードメインの管理画面の「ドメイン一覧」で決める。**');
+    console.log(`  契約期間が${r.due.slice(0, 4)}年まで延びていれば、済んでいる。「自動更新中」の表示だけでは決めない。`);
+    console.log('  「自動更新が完了しました」という件名のメールは手がかり。よく似た偽のメールがあるので、リンクは開かない。');
+    console.log('  済んでいた   → node scripts/check-domain-expiry.mjs --write --paid-confirmed');
+    console.log('  済んでいない → 台帳は変えずに、すぐ管理画面から手で支払う');
+  } else if (attempt) {
     console.log(`\n  決済の試行: ${attempt} ごろ（期限の ${PAYMENT_ATTEMPT_DAYS_BEFORE} 日前・**1回だけ・再試行なし**）`);
-    console.log('  **失敗しても RDAP の日付は変わらない。**この検査では成功と区別がつかない。');
-    console.log('  → その数日後に管理画面の「状態」欄が「自動更新中」のままかを1回見ること');
-    console.log('     落ちていた場合、カードを直しても自動では再決済されない（手で支払う）');
+    console.log(`  → ${attempt} の数日後（**期限を待たない**）に、管理画面の「ドメイン一覧」で`);
+    console.log(`     契約期間が${Number(r.due.slice(0, 4)) + 1}年まで延びたかを1回見ること。「自動更新中」の表示だけでは決めない`);
+    console.log('     延びていなければ、期限の前に手で支払う（カードを直しても自動では再決済されない）');
+    console.log('  **失敗は RDAP の日付に出ない。**期限の前に翌年へ動けば、更新は済んでいる。');
+    console.log('  期限の日から先は、失敗していても登録の大もと（レジストリ）が日付を1年延ばす。');
   }
   if (r.verdict === 'unknown') {
     console.log('\n  **取得できなかったことを「期限なし」と読まないこと。**');
@@ -328,31 +436,22 @@ if (isMain) {
   }
 
   if (argv.includes('--write')) {
-    if (r.verdict === 'unknown') {
-      console.log('\n  → 書かない（取得できていない）');
-    } else {
-      entry.next_due = r.due;
-      entry.source = 'rdap';
-      entry.unconfirmed_reason = null;
-      entry.$derived = 'RDAP から取得。**手で書かない** — scripts/check-domain-expiry.mjs --write が正';
-      // [2026-08-28] **上位レジストラも同じ応答から拾う。**
-      // 規約（ムームードメイン §2）は上位レジストラ規約を丸ごと取り込むが、
-      // **誰が乗っているかは書いていない。**契約条項の registrar 行はそこで止まっている。
-      // 取れなければ書かない —— **取れなかったことを「無い」と混ぜない。**
-      const reg = registrar;
-      if (reg) {
-        entry.upstream_registrar = reg.name;
-        entry.upstream_registrar_iana_id = reg.ianaId;
-        entry.$upstream_registrar = '**RDAP から取得。手で書かない。**'
-          + 'ムームードメイン利用規約 §2 が上位レジストラの規約を取り込む構造なので、'
-          + '**誰が乗っているかで適用される責任条項が変わる**'
-          + '（お名前.com なら事業者登録者に一切責任を負わない / eNom なら Washington 州法・'
-          + 'JAMS 仲裁・上限 $400 以下）。contract_review の registrar 行の '
-          + '$governing_law がこの値を待っている';
-      }
+    const patch = ledgerPatch(r, { today, registrar, paidConfirmed });
+    if (patch) {
+      Object.assign(entry, patch);
       fs.writeFileSync(LEDGER_PATH, `${JSON.stringify(doc, null, 2)}\n`);
       console.log(`\n  → 台帳を更新（${r.due}）`);
+      if (patch.renewal_confirmed_at) console.log(`     確かめた日（${patch.renewal_confirmed_at}）も残した`);
+    } else {
+      console.log(r.verdict === 'unknown'
+        ? '\n  → 書かない（取得できていない）'
+        : '\n  → 書かない（更新が済んだかを、まだ確かめていない）');
     }
+    if (paidConfirmed && r.verdict !== 'unconfirmed') {
+      console.log('  --paid-confirmed は使っていない（効くのは判定が unconfirmed のときだけ）');
+    }
+  } else if (paidConfirmed) {
+    console.log('\n  → 書いていない（--paid-confirmed は --write と一緒に付ける）');
   }
 
   if (argv.includes('--check')) {
@@ -362,6 +461,10 @@ if (isMain) {
     if (r.verdict === 'stale') {
       problems.push(`台帳の next_due が RDAP と違う（台帳 ${entry.next_due ?? '未把握'} / RDAP ${r.due}）`
         + ' — `--write` を同じコミットに含めること');
+    }
+    if (r.verdict === 'unconfirmed') {
+      problems.push(`台帳の期限 ${ledgerDue} を迎えた後に、RDAP の日付が ${r.due} になっている`
+        + ' — 更新が済んだのを確かめてから、`--write --paid-confirmed` を同じコミットに含めること');
     }
     if (problems.length) {
       console.error('\nドメイン期限: 不整合');

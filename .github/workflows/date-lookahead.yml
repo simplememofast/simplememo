@@ -49,6 +49,7 @@ jobs:
     timeout-minutes: 60
     outputs:
       soon: ${{ steps.issue.outputs.soon }}
+      renewals: ${{ steps.renewals.outputs.renewals }}
     steps:
       # Full history: content-derived sitemap lastmod checks read it (same as SEO Validation).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -60,6 +61,12 @@ jobs:
         with:
           node-version-file: .github/node-version
           package-manager-cache: false
+
+      # オーナーしか払えない更新（Apple・ドメイン）。先読みを測れない回でも出せるよう、先に見る。
+      - name: Owner renewals
+        id: renewals
+        continue-on-error: true
+        run: node scripts/date-lookahead.mjs --renewals >> "$GITHUB_OUTPUT"
 
       # AI が使えない週に、人が6語の観測を続けるための道具（docs/ops/no-ai-runbook.md）。
       # 期限を測れなかった回でも手に入るよう先に作り、作れなくても先読みは止めない。
@@ -191,10 +198,22 @@ jobs:
             }
 
   # 動いたことを GitHub の外の見張りへ合図する（docs/ops/alerts.md）。
+  # Apple とドメインの更新は、別の名前で14日前から知らせる。deadlines に混ぜると、ほかの期限で
+  # 失敗のままの間は新しいメールが出ない（AI が要る期限は、AI が使えない間ずっと失敗のまま）。
+  renewals:
+    needs: [lookahead]
+    if: always() && github.event_name == 'schedule'
+    uses: ./.github/workflows/heartbeat.yml
+    with:
+      slug: renew-apple-domain
+      ok: ${{ needs.lookahead.outputs.renewals == 'false' }}
+    secrets:
+      HC_PING_KEY: ${{ secrets.HC_PING_KEY }}
+
   # 先読みが動かなかった日、期限まで3日を切った日、期限を過ぎて検査が落ちている日に「失敗」を送る。
   # 週1回の観測を続けていれば3日は切らない。
   heartbeat:
-    needs: [lookahead]
+    needs: [lookahead, renewals]
     if: always() && github.event_name == 'schedule'
     uses: ./.github/workflows/heartbeat.yml
     with:

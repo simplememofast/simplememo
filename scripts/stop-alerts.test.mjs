@@ -76,6 +76,16 @@ test('呼び出し側は、定期実行のときだけ・ほかのジョブの�
   assert.deepEqual(users.sort(), [...Object.keys(CALLERS), 'heartbeat.yml'].sort());
 });
 
+test('Apple とドメインの更新は、別の名前で、ほかの期限と関係なく知らせる', () => {
+  const job = workflow('date-lookahead.yml').split('\n  renewals:\n')[1].split('\n  heartbeat:\n')[0];
+  assert.match(job, /\n {4}if: always\(\) && github\.event_name == 'schedule'\n/);
+  assert.match(job, /\n {6}slug: renew-apple-domain\n {6}ok: \$\{\{ needs\.lookahead\.outputs\.renewals == 'false' \}\}\n/);
+  assert.match(workflow('date-lookahead.yml'), /\n {6}renewals: \$\{\{ steps\.renewals\.outputs\.renewals \}\}\n/);
+  assert.ok(fs.readFileSync(path.join(ROOT, 'docs/ops/alerts.md'), 'utf8').includes('`renew-apple-domain`'));
+  const run = spawnSync(process.execPath, [path.join(ROOT, 'scripts/date-lookahead.mjs'), '--renewals'], { encoding: 'utf8' });
+  assert.match(run.stdout, /^renewals=(true|false)\n$/);
+});
+
 test('成功と数えるのは、成功したときと、わざと止めた分（skipped）だけ', () => {
   // GitHub の式は、この範囲では JavaScript と同じ意味になる。
   const ok = (file, results, outputs = {}) => {
