@@ -180,6 +180,9 @@ def examples_for(rel):
   return ('^著者block','open','new','daily','unique','search','choose-vault','hook-get-address','vault','name','file','path','paneType','content','clipboard','silent','prepend','append','overwrite','x-success','x-error','split','window','tab','query','url','.md')
  if rel=='notion/index.html':
   return ('Captured',)
+ if rel in ('about/index.html','press/index.html'):
+  # The App Store shows one of these, by display language (English: the second). No store shows a translated name.
+  return ('Obsidian音声シンプルメモ','Simple Memo - Obsidian Voice')
  if rel=='obsidian/graph-view/index.html':
   return ('tag:#研究','path:研究')
  if rel=='obsidian/templates/index.html':

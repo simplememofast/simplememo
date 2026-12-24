@@ -201,6 +201,15 @@ class TranslationTests(unittest.TestCase):
         search=collect('<p>verificationで検索</p>',examples_for('guides/gmail/index.html'))[0]
         self.assertNotIn('verification',search['text'])
 
+    def test_store_names_are_shown_as_the_store_shows_them(self):
+        source='<p>Obsidian連携シンプルメモ（App Storeの表示名: Obsidian音声シンプルメモ、英語名: Simple Memo - Obsidian Voice）</p>'
+        for page in ('about/index.html','press/index.html'):
+            with self.subTest(page=page):
+                entry=collect(source,examples_for(page))[0]
+                self.assertEqual(entry['text'],'ZXQ0000（ZXQ0001の表示名: ZXQ0002、英語名: ZXQ0003）')
+                self.assertEqual(render(entry,'ZXQ0000 (ZXQ0001: «ZXQ0002» / «ZXQ0003»)',locale='es'),
+                                 'SimpleMemo (App Store: «Obsidian音声シンプルメモ» / «Simple Memo - Obsidian Voice»)')
+
     def test_jsonld_and_accessible_labels_are_extracted(self):
         source='<button aria-label="メニューを開く">開く</button><script type="application/ld+json">{"@type":"Question","name":"質問ですか？","url":"https://simplememofast.com/faq"}</script>'
         units=collect_extra(source)
