@@ -101,6 +101,11 @@ function formatTitle(title, slug) {
       main: 'Google KeepのWindowsアプリ',
       sub: '公式アプリの有無と、デスクトップから開く方法'
     },
+    // No separator in the page title, and an automatic break would split a phrase.
+    'blog-email-yourself-app-comparison': {
+      main: 'メモを自分にメールで送る',
+      sub: 'iPhoneアプリ13本を比較（2026年12月）'
+    },
     // The first half of the title is too long for one line and would leave 「る」 alone.
     'blog-memo-app-service-shutdown-risk': {
       main: 'メモアプリのサービス終了',
