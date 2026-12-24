@@ -11,11 +11,11 @@
     "ここがずれた系列は、グラフとして存在してはいけない。"
   ],
   "method": "AI実行タスク（ai_autonomous / ai_executes_gated）の証跡ファイルの初出コミット月を、その工程の稼働開始月とみなして累積する",
-  "denominator_note": "2026-09-13の現行事業スコープ192件を過去月にも固定した再構成。以前の199件系列はprevious_scope_seriesに保持。",
+  "denominator_note": "2026-12-24の現行事業スコープ191件を過去月にも固定した再構成。以前の199件・192件の系列はprevious_scope_seriesに保持。",
   "measured_point": {
     "month": "2026-09",
     "source": "node scripts/automation-rate.mjs",
-    "note": "2026-09-13。対象外7件の整理後159件→返金のテスト済み準備160件→全社月次予算の実適用161件→課金回復のテスト済み準備162件→障害案内のテスト済み準備163件。準備3件の本番初回は未観測。他月とコード著者率は維持。 2026-09-15、既存CPP業務の共通期間・一次指標・比較・同時施策を実測して記述的評価を完了し164件へ更新。因果効果は未確定。9月の業務件数と終点のみ更新し、過去月・コード著者率・分母は維持。"
+    "note": "2026-09-13。対象外7件の整理後159件→返金のテスト済み準備160件→全社月次予算の実適用161件→課金回復のテスト済み準備162件→障害案内のテスト済み準備163件。準備3件の本番初回は未観測。他月とコード著者率は維持。 2026-09-15、既存CPP業務の共通期間・一次指標・比較・同時施策を実測して記述的評価を完了し164件へ更新。因果効果は未確定。9月の業務件数と終点のみ更新し、過去月・コード著者率・分母は維持。 2026-12-24、オーナー判断で止めたAIプローブ1件（9月に計上）を対象外へ移し、AI実行163件・分母191件へ更新。9月の業務件数と、全月の分母だけを変えた。過去月の業務件数とコード著者率は維持。"
   },
   "launch_note": "App Store 初回リリースは 2026-04-24（PR① 配信日）。2026-04 の値がローンチ時点の水準",
   "known_limits": [
@@ -27,15 +27,16 @@
     "コード変更のAI比率は別の物差し。**月ごとに大きく振れる**ので、系列として読まない（伸びたのはコード以外）。**ここに実数を書き写さない** —— 2026-08時点で26件・85〜100% と書かれた記述が、実データと合わなくなったまま残っていた",
     "2026-09-13に不要な7件を対象外化。分母199の旧系列をprevious_scope_seriesに保存し、全月を192で再構成した。今回の変化は実行能力の増加ではない。",
     "課金回復準備の受入時点の記録：9月の追加29件のうち返金検出・課金失敗回復の2件は、所有者指定のテスト済み運用準備＋本番監視で計上。本番の実例は未観測。課金回復準備の直前は161件・総合83.854167%。",
-    "9月13日の障害案内準備受入時点の記録：9月の追加30件のうち返金検出・課金失敗回復・障害案内の3件は、所有者指定のテスト済み運用準備＋本番監視で計上。本番の各初回は未観測。障害案内準備の直前は162件・総合84.375%。"
+    "9月13日の障害案内準備受入時点の記録：9月の追加30件のうち返金検出・課金失敗回復・障害案内の3件は、所有者指定のテスト済み運用準備＋本番監視で計上。本番の各初回は未観測。障害案内準備の直前は162件・総合84.375%。",
+    "2026-12-24に、止めたAIプローブ1件を対象外へ移した。分母192の旧系列をprevious_scope_seriesに保存し、全月を191で割り直した。1月〜8月の率が上がって見えるのは分母が1件減ったためで、実行した業務は増えていない。証跡の初出月とコード著者率を3リポジトリの履歴から取り直す --rebuild は、この回では行っていない。"
   ],
-  "denominator_tasks": 192,
+  "denominator_tasks": 191,
   "points": [
     {
       "month": "2026-01",
       "newly_ai_executed": 1,
       "cumulative": 1,
-      "overall_automation_rate": 0.005208333333333333,
+      "overall_automation_rate": 0.005235602094240838,
       "code_ai_line_rate": 0,
       "code_ai_commit_rate": 0,
       "code_lines": 9573
@@ -44,7 +45,7 @@
       "month": "2026-02",
       "newly_ai_executed": 2,
       "cumulative": 3,
-      "overall_automation_rate": 0.015625,
+      "overall_automation_rate": 0.015706806282722512,
       "code_ai_line_rate": 0.9883703667046073,
       "code_ai_commit_rate": 0.8571428571428571,
       "code_lines": 20207
@@ -53,7 +54,7 @@
       "month": "2026-03",
       "newly_ai_executed": 13,
       "cumulative": 16,
-      "overall_automation_rate": 0.08333333333333333,
+      "overall_automation_rate": 0.08376963350785341,
       "code_ai_line_rate": 1,
       "code_ai_commit_rate": 1,
       "code_lines": 332224
@@ -62,7 +63,7 @@
       "month": "2026-04",
       "newly_ai_executed": 0,
       "cumulative": 16,
-      "overall_automation_rate": 0.08333333333333333,
+      "overall_automation_rate": 0.08376963350785341,
       "code_ai_line_rate": 1,
       "code_ai_commit_rate": 1,
       "code_lines": 8665
@@ -71,7 +72,7 @@
       "month": "2026-05",
       "newly_ai_executed": 6,
       "cumulative": 22,
-      "overall_automation_rate": 0.11458333333333333,
+      "overall_automation_rate": 0.11518324607329843,
       "code_ai_line_rate": 0.8752759894179193,
       "code_ai_commit_rate": 0.8465346534653465,
       "code_lines": 150821
@@ -80,7 +81,7 @@
       "month": "2026-06",
       "newly_ai_executed": 2,
       "cumulative": 24,
-      "overall_automation_rate": 0.125,
+      "overall_automation_rate": 0.1256544502617801,
       "code_ai_line_rate": 1,
       "code_ai_commit_rate": 1,
       "code_lines": 52122
@@ -89,7 +90,7 @@
       "month": "2026-07",
       "newly_ai_executed": 13,
       "cumulative": 37,
-      "overall_automation_rate": 0.19270833333333334,
+      "overall_automation_rate": 0.193717277486911,
       "code_ai_line_rate": 0.6245177232200916,
       "code_ai_commit_rate": 0.9290123456790124,
       "code_lines": 138406
@@ -98,16 +99,16 @@
       "month": "2026-08",
       "newly_ai_executed": 96,
       "cumulative": 133,
-      "overall_automation_rate": 0.6927083333333334,
+      "overall_automation_rate": 0.6963350785340314,
       "code_ai_line_rate": 0.7810784854792521,
       "code_ai_commit_rate": 0.826025459688826,
       "code_lines": 230119
     },
     {
       "month": "2026-09",
-      "newly_ai_executed": 31,
-      "cumulative": 164,
-      "overall_automation_rate": 0.8541666666666666,
+      "newly_ai_executed": 30,
+      "cumulative": 163,
+      "overall_automation_rate": 0.8534031413612565,
       "code_ai_line_rate": 0.12927600934297634,
       "code_ai_commit_rate": 0.1962338949454906,
       "code_lines": 444398
@@ -217,6 +218,100 @@
           "sha256": "8f8718605045909450030c4ed0441217078a607bbba9163e4f5f01d873c6b0c7"
         }
       ]
+    },
+    {
+      "preserved_on": "2026-12-24",
+      "denominator_tasks": 192,
+      "points": [
+        {
+          "month": "2026-01",
+          "newly_ai_executed": 1,
+          "cumulative": 1,
+          "overall_automation_rate": 0.005208333333333333,
+          "code_ai_line_rate": 0,
+          "code_ai_commit_rate": 0,
+          "code_lines": 9573
+        },
+        {
+          "month": "2026-02",
+          "newly_ai_executed": 2,
+          "cumulative": 3,
+          "overall_automation_rate": 0.015625,
+          "code_ai_line_rate": 0.9883703667046073,
+          "code_ai_commit_rate": 0.8571428571428571,
+          "code_lines": 20207
+        },
+        {
+          "month": "2026-03",
+          "newly_ai_executed": 13,
+          "cumulative": 16,
+          "overall_automation_rate": 0.08333333333333333,
+          "code_ai_line_rate": 1,
+          "code_ai_commit_rate": 1,
+          "code_lines": 332224
+        },
+        {
+          "month": "2026-04",
+          "newly_ai_executed": 0,
+          "cumulative": 16,
+          "overall_automation_rate": 0.08333333333333333,
+          "code_ai_line_rate": 1,
+          "code_ai_commit_rate": 1,
+          "code_lines": 8665
+        },
+        {
+          "month": "2026-05",
+          "newly_ai_executed": 6,
+          "cumulative": 22,
+          "overall_automation_rate": 0.11458333333333333,
+          "code_ai_line_rate": 0.8752759894179193,
+          "code_ai_commit_rate": 0.8465346534653465,
+          "code_lines": 150821
+        },
+        {
+          "month": "2026-06",
+          "newly_ai_executed": 2,
+          "cumulative": 24,
+          "overall_automation_rate": 0.125,
+          "code_ai_line_rate": 1,
+          "code_ai_commit_rate": 1,
+          "code_lines": 52122
+        },
+        {
+          "month": "2026-07",
+          "newly_ai_executed": 13,
+          "cumulative": 37,
+          "overall_automation_rate": 0.19270833333333334,
+          "code_ai_line_rate": 0.6245177232200916,
+          "code_ai_commit_rate": 0.9290123456790124,
+          "code_lines": 138406
+        },
+        {
+          "month": "2026-08",
+          "newly_ai_executed": 96,
+          "cumulative": 133,
+          "overall_automation_rate": 0.6927083333333334,
+          "code_ai_line_rate": 0.7810784854792521,
+          "code_ai_commit_rate": 0.826025459688826,
+          "code_lines": 230119
+        },
+        {
+          "month": "2026-09",
+          "newly_ai_executed": 31,
+          "cumulative": 164,
+          "overall_automation_rate": 0.8541666666666666,
+          "code_ai_line_rate": 0.12927600934297634,
+          "code_ai_commit_rate": 0.1962338949454906,
+          "code_lines": 444398
+        }
+      ],
+      "measured_point": {
+        "month": "2026-09",
+        "source": "node scripts/automation-rate.mjs",
+        "note": "2026-09-13。対象外7件の整理後159件→返金のテスト済み準備160件→全社月次予算の実適用161件→課金回復のテスト済み準備162件→障害案内のテスト済み準備163件。準備3件の本番初回は未観測。他月とコード著者率は維持。 2026-09-15、既存CPP業務の共通期間・一次指標・比較・同時施策を実測して記述的評価を完了し164件へ更新。因果効果は未確定。9月の業務件数と終点のみ更新し、過去月・コード著者率・分母は維持。"
+      },
+      "reason": "止めたAIプローブ1件を対象外へ移す前の分母固定系列。",
+      "launch_month": "2026-04"
     }
   ],
   "readiness_note": "9月の3件はテスト済み運用準備＋本番監視。初回の実返金・課金回復・障害案内は未観測。"

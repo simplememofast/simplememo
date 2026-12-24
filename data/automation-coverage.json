@@ -55,7 +55,7 @@
     "返金検出1件は、2026-09-13の明示承認によりテストでの運用準備完了と本番自動監視で計上。本番の返金初回検出やApple Sandbox REFUNDの完走実績ではない。返金の条件変更時点の比較は159/176=90.340909%（後続の月次予算・課金回復準備の加点前）。",
     "返金検出と課金失敗回復の2件は、所有者指定のテスト済み運用準備＋稼働確認済み本番監視で計上。本番の初回返金・初回課金回復は未観測。課金回復準備直前は161/177=90.960452%、直後162/178=91.011236%。この2件を実例必須として除いた参考値は160/176=90.909091%。",
     "返金検出・課金失敗回復・障害案内の3件は、所有者指定のテスト済み運用準備＋稼働確認済み本番監視で計上。本番の各初回は未観測。障害案内準備直前162/178=91.011236%、直後163/179=91.061453%。3件を実例必須として除いた参考値は160/176=90.909091%。案内APIの正常応答は全利用者への到達や法的通知完了を意味しない。",
-    "AIプローブ1件は、2026-12-23 にオーナー判断で停止した。分類（ai_executes_gated）は据え置きなので、率には実行側として入っている。除いた参考値は総合自動化率 163/191=85.340314%、AI実行率 163/179=91.061453%。"
+    "AIプローブ1件は、2026-12-23 にオーナー判断で停止し、2026-12-24 に対象外（intentional_no）へ移した。移す前は総合自動化率 164/192=85.416667%、AI実行率 164/180=91.111111%。移した後は総合自動化率 163/191=85.340314%、AI実行率 163/179=91.061453%。ほかの行の分類は measured_at の棚卸しのままで、この日に測り直していない。"
   ],
   "tasks": [
     {
@@ -660,15 +660,23 @@
     {
       "area": "③ 自律型マーケティング",
       "task": "AIプローブ（生成AI検索での露出確認）",
-      "executor": "ai_executes_gated",
+      "executor": "intentional_no",
       "evidence": [
         "growth/input/AI_PROBE_PROTOCOL.md",
         "scripts/ai-visibility-probe.py",
         ".github/workflows/ai-visibility-probe.yml",
         "data/ai-visibility-probe.json"
       ],
-      "note": "月1・オーナーが手動\n\n2026-09-06: 5固定質問をリポジトリ文脈無しの独立CLIセッションで実検索し、tool_use/tool_resultの成功対応を照合する週次経路を本番化。https://github.com/simplememofast/simplememo/actions/runs/34016914073 が成功。全5問有効・検索呼び出し6件、非指名4問の本文言及0件・自社引用2件（旧言及数は引用URL誤認のためPR #1002で訂正）、実費0.238017ドルを費用台帳へ記録。Claude Sonnetのみの新系列であり、旧手動3社比較の継続ではない。Q5は言及率から除外。予算不足・検索未実行・不完全回答は成功に数えない。観測結果と実費はPR #997で公開。\n\n2026-12-23: オーナー判断で週1回の観測を止めた（理由・失うもの・戻し方は docs/codex-ai-visibility.md）。**いまは動いていない。** 分類は ai_executes_gated のまま残し、known_limits に除いた参考値を書いた。intentional_no へ移すと、/autopilot/ の数字・図・訳と、トップページと data/pr-claims.json の数字が一緒に動くため、余裕があるときに別の PR で移す（移さなくても検査は落ちない）。要る物: 3リポジトリ（simplememo・simplememo-ios・simplememo-api）の全履歴での autonomy-timeline.mjs --rebuild と、続けて --svg",
-      "since": "2026-09"
+      "note": "月1・オーナーが手動\n\n2026-09-06: 5固定質問をリポジトリ文脈無しの独立CLIセッションで実検索し、tool_use/tool_resultの成功対応を照合する週次経路を本番化。https://github.com/simplememofast/simplememo/actions/runs/34016914073 が成功。全5問有効・検索呼び出し6件、非指名4問の本文言及0件・自社引用2件（旧言及数は引用URL誤認のためPR #1002で訂正）、実費0.238017ドルを費用台帳へ記録。Claude Sonnetのみの新系列であり、旧手動3社比較の継続ではない。Q5は言及率から除外。予算不足・検索未実行・不完全回答は成功に数えない。観測結果と実費はPR #997で公開。\n\n2026-12-23: オーナー判断で週1回の観測を止めた（理由・失うもの・戻し方は docs/codex-ai-visibility.md）。**いまは動いていない。**\n\n2026-12-24: 止めたことに合わせて、分類を ai_executes_gated から intentional_no（対象外）へ移した。AI実行が1件減り、分母も1件減る。旧分類・再開条件は scope_exclusion に保存。データの形式の検査は、PR ごとに引き続き動く。",
+      "scope_exclusion": {
+        "decided_on": "2026-12-23",
+        "reclassified_on": "2026-12-24",
+        "previous_executor": "ai_executes_gated",
+        "previous_since": "2026-09",
+        "reason": "オーナー判断で週1回の観測を止めた。続かず、失敗の知らせが続き、測るたびに同じ結果だった。",
+        "reactivate_when": "観測を再開した時点で、分類と公開の数字を戻す。手順は docs/codex-ai-visibility.md の「戻し方」。",
+        "evidence": "docs/codex-ai-visibility.md"
+      }
     },
     {
       "area": "③ 自律型マーケティング",
@@ -2765,6 +2773,34 @@
           "area": "⑬ アナログ領域",
           "task": "営業: 交渉・信頼形成・重要契約",
           "previous_executor": "human_only"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "basis": "owner_stopped_operation",
+      "document": "docs/codex-ai-visibility.md",
+      "before": {
+        "defined": 192,
+        "doing": 180,
+        "ai_executes": 164,
+        "ai_involved": 171,
+        "intentional_no": 11
+      },
+      "after": {
+        "defined": 191,
+        "doing": 179,
+        "ai_executes": 163,
+        "ai_involved": 170,
+        "intentional_no": 12
+      },
+      "execution_gain": -1,
+      "excluded": [
+        {
+          "task_index": 51,
+          "area": "③ 自律型マーケティング",
+          "task": "AIプローブ（生成AI検索での露出確認）",
+          "previous_executor": "ai_executes_gated"
         }
       ]
     }

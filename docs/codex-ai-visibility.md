@@ -149,6 +149,10 @@ Codex実行の仕様: [OpenAI公式の非対話実行](https://learn.chatgpt.com
 3. 新しい観測を入れる。入れないと、次の朝から失敗する
 4. 停止の記述を外す: この文書、`docs/autonomy/OPERATING_RUNBOOK.md`、`docs/autonomy/AUTOMATION_CONSOLIDATION.md`、
    `growth/input/AI_PROBE_PROTOCOL.md`、`docs/seo/AI-VISIBILITY-MEASUREMENT.md`、`docs/ops/no-ai-runbook.md`、`docs/README.md`、
-   `data/automation-coverage.json`（この作業の注記と `known_limits` の1行。分類を移した後なら、分類と公開の数字も）
-5. Growth の `ai_citations` の計測を使うなら、`growth/lib/company-measurement.mjs` を先に直す。検査の時刻をミリ秒に
+   `data/automation-coverage.json`（この作業の注記と `known_limits` の1行）
+5. 分類と公開の数字を戻す。2026-12-24 に、`data/automation-coverage.json` のこの作業を `ai_executes_gated` から
+   対象外（`intentional_no`）へ移した。戻すのは、分類・`since`・`scope_exclusion`、`data/autonomy-timeline.json` と図、
+   `/autopilot/` とその訳、トップページ、`data/pr-claims.json`。
+   数字は昔の値を書き戻さず、`node scripts/automation-rate.mjs` の出力に合わせる。`scope_revisions` には、戻した記録を1件足す（前の記録は消さない）
+6. Growth の `ai_citations` の計測を使うなら、`growth/lib/company-measurement.mjs` を先に直す。検査の時刻をミリ秒に
    切り捨てるので、本物の観測が「未来の観測」として落ちる（2026-12-23 に確かめた。止めている間は影響が無い）
