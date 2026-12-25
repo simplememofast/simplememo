@@ -136,6 +136,22 @@ Module imports are rewritten before hashing. Generated HTML loads only the
 runtime and localized scripts it uses. Utility language links preserve their
 query and fragment, and app-opening links retain their original root route.
 
+### Memo Inbox
+
+Start at the module referenced by `memo-inbox/index.html` (English). Its
+`app` module owns the editor and DOM events. `notebook` reads files and
+commits a new snapshot only after browser storage accepts it. Both import
+the same `core` module for the v1 backup format, merging and export.
+
+When editing a module, update its importers from the dependency outward.
+Name each file with the first 12 hex digits of its final SHA-256 and point
+the English page at the new app. Review the affected literals, ranges and
+hashes in `data/i18n/dynamic-text.json`. Run
+`python3 scripts/site_build.py --write` to regenerate the other languages.
+Keep the previous modules for cached pages. Run
+`node --test scripts/memo-inbox.test.mjs` to check storage compatibility,
+failure recovery and the module references.
+
 Catalogs are public build inputs in this public repository. They must contain
 no credentials, private paths, personal records or review screenshots. The
 site middleware does not serve `/data/i18n/`; browsers receive generated HTML

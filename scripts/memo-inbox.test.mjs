@@ -3,7 +3,8 @@
  * メモはその人のブラウザにしか無いので、壊れた保存や取り込みはあとから直せない。
  *
  *   core … バックアップの読み書き、取り込みの突き合わせ、書き出し
- *   app  … 保存する前に確かめる順序と、断ったあとに何が残るか
+ *   notebook … タブごとの保存と、取り込むファイルの検査
+ *   app  … 画面からの操作と、保存を断ったあとに何が残るか
  *
  * ファイル名には中身の番号が付く（app.<番号>.js）。名前はページと import から読むので、
  * 番号が変わってもこの試験は直さなくてよい。
@@ -21,7 +22,20 @@ const DIR = new URL('../memo-inbox/', import.meta.url);
 const page = fs.readFileSync(new URL('index.html', DIR), 'utf8');
 const [, appFile] = page.match(/<script type="module" src="(app\.[0-9a-f]{12}\.js)"><\/script>/);
 const appSource = fs.readFileSync(new URL(appFile, DIR), 'utf8');
-const [importLine, imported, coreFile] = appSource.match(/^import \{([^}]+)\} from '\.\/(core\.[0-9a-f]{12}\.js)';\n/);
+// 画面だけを代役の DOM で動かす。実際に import した名前だけを渡す。
+const namedImport = /^import \{([^}\n]+)\} from '\.\/([a-z-]+\.[0-9a-f]{12}\.js)';$/gm;
+const imports = [...appSource.matchAll(namedImport)];
+const appBindings = {};
+for (const [, names, file] of imports) {
+  const module = await import(new URL(file, DIR));
+  for (const name of names.split(',').map(value => value.trim())) {
+    assert.ok(Object.hasOwn(module, name), name);
+    assert.ok(!Object.hasOwn(appBindings, name), name);
+    appBindings[name] = module[name];
+  }
+}
+const [, , coreFile] = imports.find(([, , file]) => file.startsWith('core.'));
+const { Notebook } = appBindings;
 const core = await import(new URL(coreFile, DIR));
 const { STORAGE_KEY, MAX_IMPORT_BYTES, parseBackup, backup, mergeNotes, tagsFromText, filterNotes, exportEntries, zipBytes } = core;
 
@@ -125,12 +139,31 @@ test('Markdown の書き出しはゴミ箱を含めず、名前に使えない�
   assert.equal(at, end);
 });
 
-test('ファイル名の番号は、中身の SHA-256 の先頭12文字', () => {
-  const numbered = fs.readdirSync(DIR).filter(name => /\.[0-9a-f]{12}\.(js|css)$/.test(name));
-  assert.equal(numbered.length, 3);
+function checkAssets(directory, entry) {
+  const numbered = fs.readdirSync(directory).filter(name => /^(app|core|notebook|style)\..*\.(js|css)$/.test(name));
+  assert.ok(numbered.includes(entry), entry);
   for (const name of numbered) {
-    const digest = createHash('sha256').update(fs.readFileSync(new URL(name, DIR))).digest('hex');
+    const bytes = fs.readFileSync(new URL(name, directory));
+    if (name.endsWith('.js')) {
+      for (const [, , dependency] of bytes.toString().matchAll(namedImport))
+        assert.ok(numbered.includes(dependency), name + ' → ' + dependency);
+    }
+    const digest = createHash('sha256').update(bytes).digest('hex');
     assert.ok(name.includes(`.${digest.slice(0, 12)}.`), `${name}: 中身を直したら、名前と読み込み元を新しい番号にする`);
+  }
+}
+
+test('各ページが対応する言語のモジュールを読み、旧版も含めて内容の番号と依存先が合う', () => {
+  const site = new URL('../', DIR);
+  const { pages } = JSON.parse(fs.readFileSync(new URL('data/i18n/pages.json', site)));
+  const inbox = pages.find(topic => topic.source === 'memo-inbox/index.html');
+  const [, style] = page.match(/data-inbox-source="(style\.[0-9a-f]{12}\.css)"/);
+  assert.ok(fs.existsSync(new URL(style, DIR)));
+  for (const [locale, file] of Object.entries(inbox.pages)) {
+    const html = fs.readFileSync(new URL(file, site), 'utf8');
+    const [, prefix, entry] = html.match(/<script type="module" src="([^"]*?)(app\.[0-9a-f]{12}\.js)"><\/script>/);
+    assert.equal(prefix, locale === inbox.sourceLocale ? '' : '/js/i18n/' + locale + '/');
+    checkAssets(prefix ? new URL('.' + prefix, site) : DIR, entry);
   }
 });
 
@@ -164,7 +197,7 @@ function open(storage, { answer = true } = {}) {
   const downloads = [];
   const app = { parts, storage, downloads, answer, asked: 0 };
   const environment = {
-    ...core,
+    ...appBindings,
     document: { getElementById: id => parts[id] ?? null, createElement: () => new Part(), body: new Part() },
     window: windowEvents,
     localStorage: storage,
@@ -173,7 +206,7 @@ function open(storage, { answer = true } = {}) {
     URL: { createObjectURL: blob => { downloads.push(blob); return 'blob:'; }, revokeObjectURL() {} },
     setTimeout: () => {},
   };
-  vm.compileFunction(appSource.slice(importLine.length), Object.keys(environment), { filename: appFile })(...Object.values(environment));
+  vm.compileFunction(appSource.replace(namedImport, ''), Object.keys(environment), { filename: appFile })(...Object.values(environment));
   return Object.assign(app, {
     windowEvents,
     write(fields) { for (const [id, value] of Object.entries(fields)) { parts[id].value = value; parts[id].handlers.input(); } },
@@ -193,9 +226,82 @@ const TOO_BIG = 'NG The 4 MB storage limit was reached. Download a backup before
 const INVALID = 'NG This backup contains an invalid or duplicate note. Nothing was imported.';
 const FULL = 'NG Browser storage is full or unavailable. Your edit has not been saved. Copy the text or download a backup.';
 
-test('import は1行だけで、core が持っている名前だけを使う', () => {
-  assert.equal(appSource.match(/^\s*import\b/gm).length, 1);
-  for (const name of imported.split(',')) assert.ok(name.trim() in core, name);
+test('保存先を取得できないタブは、あとで取得できても読み直すまで書かない', () => {
+  const storage = storageWith(backup([note('a')]));
+  let accesses = 0;
+  const book = new Notebook(() => {
+    if (++accesses === 1) throw new Error('SecurityError');
+    return storage;
+  });
+  assert.equal(book.readOnly, true);
+  assert.deepEqual(book.notes, []);
+  refuses(() => book.merge([note('b')]), PAUSED.slice(3));
+  assert.equal(accesses, 1);
+  assert.equal(storage.writes, 0);
+});
+
+test('保存先が書き込みを受け付けるまで、一覧は直前の v1 のまま', () => {
+  const original = [note('a')];
+  const storage = storageWith(JSON.stringify({ format: 'memo-inbox', version: 1, notes: original }));
+  const book = new Notebook(() => storage);
+  const before = book.notes;
+  let during;
+  storage.setItem = (key, value) => { during = { key, value, snapshot: book.notes }; };
+  book.merge([note('b')]);
+  assert.deepEqual(during.snapshot, original);
+  assert.equal(during.snapshot, before);
+  assert.equal(during.key, 'memo-inbox-v1');
+  assert.equal(during.value, JSON.stringify({ format: 'memo-inbox', version: 1, notes: [...original, note('b')] }, null, 2));
+  assert.deepEqual(book.notes, [...original, note('b')]);
+});
+
+test('画面や書き出し側で、保存を経由せずに一覧・本文・タグを書き換えられない', () => {
+  const storage = storageWith(backup([note('a')]));
+  const book = new Notebook(() => storage);
+  const check = () => {
+    assert.throws(() => book.notes.pop(), TypeError);
+    assert.throws(() => { book.notes[0].body = '別の本文'; }, TypeError);
+    assert.throws(() => book.notes[0].tags.push('別のタグ'), TypeError);
+    assert.equal(backup(book.notes), storage.saved);
+  };
+  check();
+  book.save('a', { title: '題', body: '正しく保存した本文', tags: '読書' });
+  check();
+});
+
+test('5,000件のままなら編集できる。5,001件目を断った後も編集を続けられる', () => {
+  const storage = storageWith(backup(many(5000)));
+  const book = new Notebook(() => storage);
+  const edit = { title: '題', body: '追記', tags: '' };
+  refuses(() => book.save(null, edit), 'A backup can contain at most 5,000 notes.');
+  assert.equal(storage.writes, 0);
+  assert.equal(book.notes.length, 5000);
+  assert.equal(book.save('n4999', edit), 'n4999');
+  assert.equal(storage.writes, 1);
+  assert.equal(parseBackup(storage.saved)[4999].body, edit.body);
+});
+
+test('保存できる上限は整形後の UTF-8 で 4 MiB。1バイト超えたら前の内容を残す', () => {
+  const notes = Array.from({ length: 7 }, (_, i) => note('n' + i, { body: i ? 'あ'.repeat(200000) : '' }));
+  const remaining = MAX_IMPORT_BYTES - Buffer.byteLength(backup(notes));
+  notes[0].body = 'あ'.repeat(Math.floor(remaining / 3)) + 'a'.repeat(remaining % 3);
+  const storage = storageWith(null);
+  const book = new Notebook(() => storage);
+  book.merge(notes);
+  assert.equal(Buffer.byteLength(storage.saved), MAX_IMPORT_BYTES);
+  const { id, title, body } = notes[0];
+  refuses(() => book.save(id, { title, body: body + '!', tags: '' }), TOO_BIG.slice(3));
+  assert.equal(storage.writes, 1);
+  assert.equal(book.notes[0].body, body);
+  assert.equal(backup(book.notes), storage.saved);
+});
+
+test('画面は core と notebook を直接読み、同じ版の core を共有する', () => {
+  assert.equal(appSource.match(/^\s*import\b/gm).length, imports.length);
+  const files = imports.map(([, , file]) => file);
+  assert.deepEqual(files.map(file => file.split('.')[0]).sort(), ['core', 'notebook']);
+  const notebook = fs.readFileSync(new URL(files.find(file => file.startsWith('notebook.')), DIR), 'utf8');
+  assert.deepEqual([...notebook.matchAll(namedImport)].map(([, , file]) => file), [coreFile]);
 });
 
 test('書いたメモは、保存して開き直しても残る', () => {
