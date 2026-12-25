@@ -376,3 +376,88 @@ test('書き出すバックアップは、ゴミ箱も含めてそのまま読�
   app.press('export-markdown');
   assert.deepEqual(new Uint8Array(await app.downloads[1].arrayBuffer()), zipBytes(exportEntries(notes)));
 });
+
+test('容量不足で断った操作は一覧も編集欄も変えず、空きができたら1回だけ反映する', async () => {
+  for (const [kind, act, expected] of [
+    ['trash', app => app.press('trash-note'), notes => assert.ok(notes[0].deletedAt)],
+    ['restore', app => app.press('restore-note'), notes => assert.equal(notes[0].deletedAt, null)],
+    ['demo', app => app.press('demo'), notes => assert.deepEqual(notes.map(n => n.id), ['a', 'demo-reading', 'demo-idea'])],
+    ['backup', app => app.choose('backup-file', [new File([backup([note('b')])], 'b.json')]),
+      notes => assert.deepEqual(notes, [note('a'), note('b')])],
+    ['text', app => app.choose('text-files', [new File(['二つ目'], 'b.md')]),
+      notes => assert.deepEqual(notes.map(n => n.body), ['本文 a', '二つ目'])],
+  ]) {
+    const original = backup([note('a', { deletedAt: kind === 'restore' ? DAY : null })]);
+    const storage = storageWith(original);
+    const app = open(storage);
+    if (kind === 'restore') app.press('trash-tab');
+    app.openNote(0);
+    if (kind !== 'restore') app.write({ body: 'まだ保存していない編集' });
+    const before = app.editor();
+    const card = app.parts['note-list'].children[0];
+    storage.full = true;
+    assert.equal(await act(app), FULL, kind);
+    assert.deepEqual([storage.saved, storage.writes], [original, 0], kind);
+    assert.deepEqual(app.editor(), before, kind);
+    assert.equal(app.parts['note-list'].children[0], card, kind);
+    app.press('export-backup');
+    assert.equal(await app.downloads[0].text(), original, kind);
+    storage.full = false;
+    assert.doesNotMatch(await act(app), /^NG /, kind);
+    assert.equal(storage.writes, 1, kind);
+    expected(app.saved());
+    app.press('export-backup');
+    assert.equal(await app.downloads[1].text(), storage.saved, kind);
+  }
+});
+
+test('比較には読み込んだ文字列をそのまま使い、保存するたびに基準を移す', async () => {
+  const original = backup([note('a')]);
+  const storage = storageWith(original + '\n');
+  const app = open(storage);
+  app.openNote(0);
+  app.write({ body: '一度目' });
+  storage.saved = original; // 同じメモでも、タブを開いたときとは違う
+  assert.equal(app.save(), OTHER_TAB);
+  assert.equal(storage.writes, 0);
+  storage.saved += '\n';
+  assert.equal(app.save(), 'Note saved.');
+  app.write({ body: '二度目' });
+  assert.equal(app.save(), 'Note saved.');
+  assert.equal(storage.writes, 2);
+  storage.saved = null;
+  app.windowEvents.handlers.storage({ key: null });
+  assert.match(app.said(), /^NG Notes changed in another tab/);
+  app.write({ body: '三度目' });
+  assert.equal(app.save(), OTHER_TAB);
+  assert.equal(storage.saved, null);
+  assert.deepEqual(app.editor(), ['題 a', '三度目', '']);
+  app.press('export-backup');
+  assert.equal(parseBackup(await app.downloads[0].text())[0].body, '二度目');
+});
+
+test('ファイルを読んでいる間の同じタブの保存を残し、別タブでの保存は上書きしない', async () => {
+  for (const otherTab of [false, true]) {
+    for (const field of ['backup-file', 'text-files']) {
+      const storage = storageWith(null);
+      const app = open(storage);
+      const writer = otherTab ? open(storage) : app;
+      const pending = Promise.withResolvers();
+      const file = { name: 'b.txt', size: 10, text: () => pending.promise, arrayBuffer: () => pending.promise };
+      const importing = app.choose(field, [file]);
+      writer.write({ body: '読込中の保存' });
+      assert.equal(writer.save(), 'Note saved.');
+      const kept = storage.saved;
+      pending.resolve(field === 'backup-file' ? backup([note('b')]) : new TextEncoder().encode('本文 b'));
+      const result = await importing;
+      if (otherTab) {
+        assert.equal(result, OTHER_TAB);
+        assert.deepEqual([storage.saved, storage.writes], [kept, 1]);
+      } else {
+        assert.doesNotMatch(result, /^NG /);
+        assert.deepEqual(app.saved().map(n => n.body), ['読込中の保存', '本文 b']);
+        assert.equal(storage.writes, 2);
+      }
+    }
+  }
+});
