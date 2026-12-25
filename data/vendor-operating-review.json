@@ -9,7 +9,7 @@
   "contract_approved": false,
   "payment_authorized": false,
   "historical_human_reviews_replaced": false,
-  "inventory_sha256": "be7af32b410feb513e7786a7cd28e74cf8438076fc7008056cc6721012397c04",
+  "inventory_sha256": "517200b1398757ea7097c1a532a2e23f07e2ee9d25d7aa7f06adc22ae87cbd2e",
   "recheck_on": [
     "account_or_plan_change",
     "processing_change",
@@ -128,7 +128,7 @@
     },
     {
       "path": "docs/vendor-healthchecks-review-2026-12-23.md",
-      "sha256": "04a9655ad2949d6f3bb1ee2098980e44e93d2a1e612240ab11ef773835ec4ca7"
+      "sha256": "effdc5b5107dd24440dbcb0ef04ce9b054346dde502dd79e1129580878e2b9aa"
     }
   ],
   "decisions": [
@@ -1186,7 +1186,7 @@
       "vendor_id": "healthchecks",
       "decision": "continue_existing_scope_with_conditions",
       "risk": "yellow",
-      "processing_scope": "In use since 2026-12-23. Six scheduled workflows each send one signal a day (check name and success or failure, no body) to hc-ping.com, and the service e-mails the registered address when a signal fails or stops arriving. Six checks; the free Hobbyist plan allows 20. [2026-12-24] The first scheduled signals of all six arrived, and the e-mail sent at once on a failed signal was received in a test with the unused sample check. The date-lookahead workflow now also sends a second name, renew-apple-domain, for the two renewals only the owner can pay (seven checks in total, same kind of data). On December 23 the billing page showed the Hobbyist plan and no transactions.",
+      "processing_scope": "In use since 2026-12-23. Six scheduled workflows each send one signal a day (check name and success or failure, no body) to hc-ping.com, and the service e-mails the registered address when a signal fails or stops arriving. Six checks; the free Hobbyist plan allows 20. [2026-12-24] The first scheduled signals of all six arrived, and the e-mail sent at once on a failed signal was received in a test with the unused sample check. The date-lookahead workflow now also sends a second name, renew-apple-domain, for the two renewals only the owner can pay (seven checks in total, same kind of data). On December 23 the billing page showed the Hobbyist plan and no transactions. [2026-12-25] The daily reminder was received while the sample check stayed down.",
       "account_applicability": "not_fully_verified",
       "findings": {
         "dpa": {
@@ -1217,7 +1217,6 @@
         "Signals stay limited to a check name and an outcome."
       ],
       "unresolved": [
-        "The daily reminder sent while a check stays down has never been received.",
         "Moving to a self-hosted copy or another monitor has not been tested."
       ],
       "evidence": [
