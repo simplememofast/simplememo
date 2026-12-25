@@ -153,17 +153,34 @@ function checkAssets(directory, entry) {
   }
 }
 
+const site = new URL('../', DIR);
+const { pages } = JSON.parse(fs.readFileSync(new URL('data/i18n/pages.json', site)));
+const inbox = pages.find(topic => topic.source === 'memo-inbox/index.html');
+
 test('各ページが対応する言語のモジュールを読み、旧版も含めて内容の番号と依存先が合う', () => {
-  const site = new URL('../', DIR);
-  const { pages } = JSON.parse(fs.readFileSync(new URL('data/i18n/pages.json', site)));
-  const inbox = pages.find(topic => topic.source === 'memo-inbox/index.html');
-  const [, style] = page.match(/data-inbox-source="(style\.[0-9a-f]{12}\.css)"/);
-  assert.ok(fs.existsSync(new URL(style, DIR)));
   for (const [locale, file] of Object.entries(inbox.pages)) {
     const html = fs.readFileSync(new URL(file, site), 'utf8');
     const [, prefix, entry] = html.match(/<script type="module" src="([^"]*?)(app\.[0-9a-f]{12}\.js)"><\/script>/);
     assert.equal(prefix, locale === inbox.sourceLocale ? '' : '/js/i18n/' + locale + '/');
     checkAssets(prefix ? new URL('.' + prefix, site) : DIR, entry);
+  }
+});
+
+test('見出しの折り返しを含む専用 CSS は、リンクと埋め込みのどちらでも全言語で一致する', () => {
+  const [, style] = page.match(/data-inbox-source="(style\.[0-9a-f]{12}\.css)"/);
+  const css = fs.readFileSync(new URL(style, DIR), 'utf8');
+  // WebKit 26.0 で es の幅 390px、pt-BR の 320px など、手動改行のある見出しで描画が止まった。
+  assert.match(css, /\.intro h1:has\(br\)\s*\{\s*text-wrap:\s*wrap\s*;?\s*\}/);
+  for (const [locale, file] of Object.entries(inbox.pages)) {
+    const html = fs.readFileSync(new URL(file, site), 'utf8');
+    const expected = locale === inbox.sourceLocale ? style : '/memo-inbox/' + style;
+    const inline = html.match(/<style data-inbox-source="([^"]+)">([^<]*)<\/style>/);
+    if (inline) {
+      assert.equal(inline[1], expected, file);
+      assert.equal(inline[2], css, file);
+    } else {
+      assert.ok(html.includes('<link rel="stylesheet" href="' + expected + '">'), file);
+    }
   }
 });
 
