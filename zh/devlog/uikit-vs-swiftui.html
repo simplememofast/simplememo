@@ -8,11 +8,11 @@
     <!-- Google tag (gtag.js) -->
   <script type="text/plain" data-ga4="lang-path-4"></script>
   <title>UIKit 与 SwiftUI 对比｜SimpleMemo 为何选择 UIKit 来缩短启动时间</title>
-  <meta name="description" content="2026 年仍选 UIKit：以 Time-to-Text 500ms 以下为目标，不用 Storyboard、直接创建 VC、在 viewDidAppear 调用 becomeFirstResponder。">
+  <meta name="description" content="2026 年仍选 UIKit 的设计决策：以 Time-to-Text 500ms 以下为目标，不用 Storyboard、直接创建 VC、在 viewDidAppear 中调用 becomeFirstResponder。">
   <meta name="theme-color" content="#070b14">
   <!-- OGP -->
-  <meta property="og:title" content="UIKit vs SwiftUI：为了启动速度选择UIKit的理由">
-  <meta property="og:description" content="2026 年仍选 UIKit：以 Time-to-Text 500ms 以下为目标，不用 Storyboard、直接创建 VC、在 viewDidAppear 调用 becomeFirstResponder。">
+  <meta property="og:title" content="UIKit vs SwiftUI：为启动速度选择 UIKit 的理由">
+  <meta property="og:description" content="2026 年仍选 UIKit 的设计决策：以 Time-to-Text 500ms 以下为目标，不用 Storyboard、直接创建 VC、在 viewDidAppear 中调用 becomeFirstResponder。">
   <meta property="og:type" content="article">
   <meta property="article:published_time" content="2026-02-13T00:00:00+09:00">
   <meta property="og:url" content="https://simplememofast.com/zh/devlog/uikit-vs-swiftui">
@@ -26,8 +26,8 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@simplememofast">
-  <meta name="twitter:title" content="UIKit vs SwiftUI：为了启动速度选择UIKit的理由">
-  <meta name="twitter:description" content="2026 年仍选 UIKit：以 Time-to-Text 500ms 以下为目标，不用 Storyboard、直接创建 VC、在 viewDidAppear 调用 becomeFirstResponder。">
+  <meta name="twitter:title" content="UIKit vs SwiftUI：为启动速度选择 UIKit 的理由">
+  <meta name="twitter:description" content="2026 年仍选 UIKit 的设计决策：以 Time-to-Text 500ms 以下为目标，不用 Storyboard、直接创建 VC、在 viewDidAppear 中调用 becomeFirstResponder。">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/devlog-uikit-vs-swiftui.png">
 
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
@@ -56,7 +56,7 @@
   "@type": "WebPage",
   "@id": "https://simplememofast.com/zh/devlog/uikit-vs-swiftui#webpage",
   "inLanguage": "zh-Hans",
-  "name": "UIKit vs SwiftUI：启动速度的选择",
+  "name": "UIKit vs SwiftUI：为启动速度做出的选择",
   "isPartOf": {
     "@id": "https://simplememofast.com/#website"
   },
@@ -458,8 +458,8 @@ body{overflow-x:clip}
     "TechArticle"
   ],
   "@id": "https://simplememofast.com/zh/devlog/uikit-vs-swiftui#article",
-  "headline": "UIKit vs SwiftUI：为了启动速度选择UIKit的理由",
-  "description": "2026 年仍选 UIKit：以 Time-to-Text 500ms 以下为目标，不用 Storyboard、直接创建 VC、在 viewDidAppear 调用 becomeFirstResponder。",
+  "headline": "UIKit vs SwiftUI：为启动速度选择 UIKit 的理由",
+  "description": "2026 年仍选 UIKit 的设计决策：以 Time-to-Text 500ms 以下为目标，不用 Storyboard、直接创建 VC、在 viewDidAppear 中调用 becomeFirstResponder。",
   "url": "https://simplememofast.com/zh/devlog/uikit-vs-swiftui",
   "datePublished": "2026-02-13",
   "dateModified": "2026-10-04",
@@ -494,7 +494,7 @@ body{overflow-x:clip}
     "@id": "https://simplememofast.com/zh/devlog/uikit-vs-swiftui"
   },
   "inLanguage": "zh-Hans",
-  "keywords": "UIKit SwiftUI 性能，SwiftUI 启动速度，iOS app launch performance，UIKit vs SwiftUI 2026",
+  "keywords": "UIKit SwiftUI 性能, SwiftUI 启动速度, iOS app launch performance, UIKit vs SwiftUI 2026",
   "proficiencyLevel": "Expert",
   "dependencies": "UIKit, Xcode Instruments (os_signpost)"
 }</script>
@@ -770,7 +770,7 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
 
 
       <div class="article-meta">
-        <span>2026年2月13日、深入挖掘技术话题</span>
+        <span>2026年2月13日 · 技术专题详解</span>
 
       </div>
 
@@ -779,21 +779,21 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
         <div class="article-body">
 
           <h2 id="reading-01">1. 为什么在 2026 年仍选 UIKit</h2>
-          <p>Apple在每年的WWDC上强调了SwiftUI的进化，宣言性UI的便利性已经毋庸置疑了。</p>
-          <p>但是，这个软件有<strong>不能让步的要求</strong>。那就是将<strong>Time-to-Text（从启动到可以输入文本的时间）降到500ms以下</strong>。</p>
-          <p>在SwiftUI中，<code>@StateObject</code>的初始化、<code>body</code>的重新评估、<code>.onAppear</code>的定时控制等，存在声明性UI框架固有的开销。这些在一般的应用程序中是可以忽略的程度，但在追求以毫秒为单位的优化的场景中是不能忽视的。</p>
-          <p>另一方面，从UIKit的<code>viewDidAppear</code>呼叫<code>becomeFirstResponder()</code>的路径是<strong>决定论上高速</strong>。ViewController的生命周期很明确，可以准确地控制键盘何时显示。</p>
+          <p>Apple 每年都在 WWDC 上强调 SwiftUI 的进步，声明式 UI 的便利早已毋庸置疑。</p>
+          <p>但这款应用有一项<strong>不能让步的要求</strong>：<strong>把 Time-to-Text（从启动到可以输入文字的时间）控制在 500ms 以下</strong>。</p>
+          <p>SwiftUI 存在声明式 UI 框架特有的开销，例如 <code>@StateObject</code> 的初始化、<code>body</code> 的重新求值，以及 <code>.onAppear</code> 的时机控制。对一般的应用来说，这些开销小到可以忽略；但在追求毫秒级优化时，就不能忽略了。</p>
+          <p>而在 UIKit 中，从 <code>viewDidAppear</code> 调用 <code>becomeFirstResponder()</code> 这条路径<strong>速度快，而且结果可预期</strong>。ViewController 的生命周期十分明确，可以精确控制键盘何时出现。</p>
           <div class="metric-highlight">
-            <strong>设计判断：</strong>为了满足Time-to-Text 500ms以下的非功能要求，采用UIKit。 </div>
+            <strong>设计决策：</strong>为满足 Time-to-Text 不超过 500ms 这一非功能性需求，采用 UIKit。 </div>
 
           <h2 id="reading-02">2. 完全不用 Storyboard 的理由</h2>
-          <p>仅仅选择UIKit是不够的。Storyboard也有影响启动性能的开销。</p>
+          <p>只选用 UIKit 还不够。Storyboard 同样有影响启动性能的开销。</p>
           <ul>
-            <li><strong>XML解析成本：</strong>Storyboard内部是XML文件，启动时需要解析</li>
-            <li><strong>Segue解决成本：</strong>为了画面转换的Segue设置解决需要时间</li>
-            <li><strong>不必要的复杂性：</strong>简单的备忘录应用程序Storyboard的视觉设计工具过度</li>
+            <li><strong>XML 解析开销：</strong>Storyboard 本质上是 XML 文件，启动时需要解析</li>
+            <li><strong>Segue 解析开销：</strong>界面跳转所用的 Segue 配置，解析起来要花时间</li>
+            <li><strong>不必要的复杂性：</strong>对简单的笔记应用来说，Storyboard 的可视化设计工具是大材小用</li>
           </ul>
-          <p>代替，采用了用<code>SceneDelegate</code>直接生成ViewController的方式。</p>
+          <p>取而代之的做法是，在 <code>SceneDelegate</code> 中直接创建 ViewController。</p>
           <pre tabindex="0"><code>func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
            options connectionOptions: UIScene.ConnectionOptions) {
     PerformanceLogger.shared.signpostBegin(name: "SceneConnect")
@@ -805,10 +805,10 @@ html:is([lang="zh-Hans"],[lang="zh-Hant"],[lang="ko"]) :is(body,body.site-design
     window.makeKeyAndVisible()
     PerformanceLogger.shared.signpostEnd(name: "SceneConnect")
 }</code></pre>
-          <p>通过这种方法，实现了<strong>Storyboard的零解析时间、Segue解决时间零</strong>。通过从SceneDelegate直接生成ComposeViewController，从启动路径中完全排除了不必要的处理。</p>
+          <p>这样一来，<strong>Storyboard 的解析时间为零，Segue 的解析时间也为零</strong>。由 SceneDelegate 直接创建 ComposeViewController，启动路径上不必要的处理就被彻底去掉了。</p>
 
           <h2 id="reading-03">3. viewDidAppear 里 1 行代码搞定一切</h2>
-          <p>UIKit的最大优势是明确定义了ViewController的生命周期。<code>viewDidAppear(_:)</code>被调用时，视图完全显示在屏幕上。通过在这个确定的时机调用<code>becomeFirstResponder()</code>，可以最大限度地减少键盘显示的延迟。</p>
+          <p>UIKit 最大的优势，在于 ViewController 的生命周期有明确的定义。<code>viewDidAppear(_:)</code> 被调用时，视图已经完整显示在屏幕上。在这个确定的时机调用 <code>becomeFirstResponder()</code>，就能把键盘出现前的延迟降到最低。</p>
           <pre tabindex="0"><code>override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
     activateTextInput()
@@ -818,52 +818,52 @@ private func activateTextInput() {
     textView.becomeFirstResponder()
     PerformanceLogger.shared.endTimeToText()
 }</code></pre>
-          <p>通过<code>os_signpost</code>以纳秒精度进行测量。<code>PerformanceLogger.shared.endTimeToText()</code>记录了Signpost的结束事件，使Instruments的详细分析成为可能。</p>
+          <p>我们用 <code>os_signpost</code> 进行纳秒精度的测量。<code>PerformanceLogger.shared.endTimeToText()</code> 会记录 Signpost 的结束事件，之后便可在 Instruments 中详细分析。</p>
           <div class="metric-highlight">
-            <strong>测量结果：</strong>目标是500ms以下。在通过屏幕录像测量点击图标的样子的记录（2026年8月11日、iPhone 16e、暖启动）中，输入栏的焦点是0.17秒，键盘显示完成是0.4秒。 </div>
+            <strong>测量结果：</strong>目标是 500ms 以下。根据用屏幕录制测得的记录（2026年8月11日，iPhone 16e 暖启动），从点按图标算起，输入框获得焦点用了 0.17 秒，键盘完全显示用了 0.4 秒。 </div>
 
           <h2 id="reading-04">4. 性能测量机制</h2>
-          <p>不是“快”的感觉判断，而是根据定量数据进行设计判断。</p>
+          <p>做设计决策时，依据的是定量数据，而不是“感觉很快”。</p>
           <ul>
-            <li><strong>PerformanceLogger：</strong>包装<code>os_signpost</code>的定制记录器。测量启动、发送、UI更新的各个阶段</li>
-            <li><strong>Instruments合作：</strong>通过Xcode的os_signpost Instrument可以进行纳米秒精度的追踪</li>
-            <li><strong>主要指标：</strong>Time-to-Text（启动→可输入）、Send-to-Reset（发送按钮→UI初始化）</li>
-            <li><strong>持续监控：</strong>在开发中的所有构建中进行性能测量，即时检测回归</li>
+            <li><strong>PerformanceLogger：</strong>封装了 <code>os_signpost</code> 的自定义日志工具，测量启动、发送、UI 更新等各个阶段</li>
+            <li><strong>配合 Instruments：</strong>用 Xcode 的 os_signpost Instrument，可以做纳秒精度的追踪</li>
+            <li><strong>主要指标：</strong>Time-to-Text（启动→可输入）、Send-to-Reset（发送按钮→UI 重置）</li>
+            <li><strong>持续监控：</strong>对开发中的每个构建都测量性能，一出现性能回退就能立即发现</li>
           </ul>
-          <p>性能是功能。即使用户不明确要求“速度”，慢的应用程序也会不自觉地使用。正因如此，持续用数值管理性能很重要。</p>
+          <p>性能本身就是一项功能。用户即使没有明确要求“速度”，也会在不知不觉中不再使用反应慢的应用。正因如此，持续用数据来管理性能非常重要。</p>
 
-          <h2 id="reading-05">5. 有需要用 SwiftUI 的场景吗</h2>
-          <p>UIKit并不是一选。在应用内，也有适合SwiftUI的场景。</p>
+          <h2 id="reading-05">5. 有适合用 SwiftUI 的场景吗</h2>
+          <p>这并不是说只能选 UIKit。在应用内部，也有适合使用 SwiftUI 的场景。</p>
           <ul>
-            <li><strong>设置画面：</strong>在不影响启动速度的非关键画面中，SwiftUI的声明性UI可以提高生产力</li>
-            <li><strong>关键路径的定义：</strong>启动→输入备忘录→发送的核心流程由UIKit维持</li>
-            <li><strong>混合的复杂性：</strong>UIKit和SwiftUI混合时，需要注意UIHostingController的管理和数据流的一致性</li>
-            <li><strong>现在的判断：</strong>备忘录应用程序的UI很简单，用全屏UIKit统一的话可以保持代码基础的一致性</li>
+            <li><strong>设置界面：</strong>在不影响启动速度的非关键界面上，SwiftUI 的声明式 UI 能提高开发效率</li>
+            <li><strong>关键路径的界定：</strong>启动 → 输入笔记 → 发送，这条核心流程继续使用 UIKit</li>
+            <li><strong>混用的复杂性：</strong>UIKit 与 SwiftUI 混用时，要留意 UIHostingController 的管理和数据流的一致性</li>
+            <li><strong>目前的判断：</strong>笔记应用的 UI 很简单，所有界面统一用 UIKit，更能保持代码库的一致性</li>
           </ul>
-          <p>如果未来SwiftUI的性能进一步改善的话，还有重新评价的余地，但关键路径的UIKit是暂时维持的方针。</p>
+          <p>如果将来 SwiftUI 的性能进一步提升，可以重新评估；但关键路径上的 UIKit，目前打算继续保留。</p>
 
           <!-- FAQ Section -->
           <div class="faq-section">
             <h2 id="reading-06" data-ce-number="06">常见问题</h2>
 
             <div class="faq-item">
-              <div class="faq-item__question">问。SwiftUI不能启动500ms以下吗？</div>
-              <div class="faq-item__answer">不是不可能。但是，在SwiftUI中<code>@StateObject</code>的初始化和<code>body</code>的重新评价部分会增加处理。在以最快为目标的这个开发中，选择了可以精细控制生命周期的UIKit（两者不是在同一条件下测量比较的结果）。</div>
+              <div class="faq-item__question">问：用 SwiftUI 就没办法在 500ms 以内启动吗？</div>
+              <div class="faq-item__answer">并非不可能。只是在 SwiftUI 中，<code>@StateObject</code> 的初始化和 <code>body</code> 的重新求值会带来额外的处理。这次开发追求的是最快速度，所以选择了能精细控制生命周期的 UIKit（这并不是在相同条件下实测比较两者后得出的结论）。</div>
             </div>
 
             <div class="faq-item">
-              <div class="faq-item__question">问。不使用Storyboard的缺点是什么？</div>
-              <div class="faq-item__answer">UI的可视化成为代码库。无法在Interface Builder中进行拖放设计。但是备忘录应用程序的UI很简单，所以以代码为基础的UI构建不会成为问题。</div>
+              <div class="faq-item__question">问：不用 Storyboard 有什么缺点？</div>
+              <div class="faq-item__answer">界面只能通过代码来呈现，不能再用 Interface Builder 拖放设计。不过，笔记应用的 UI 很简单，用代码构建界面不成问题。</div>
             </div>
 
             <div class="faq-item">
-              <div class="faq-item__question">问题。实机的测量结果是什么？</div>
-              <div class="faq-item__answer">目标是500ms以下。记录下来的测量是通过屏幕录像测量图标点击的样子（2026年8月11日，iPhone 16e、暖启动），输入栏的焦点是0.17秒，键盘显示完成是0.4秒。开发中<code>os_signpost</code>记录区间，用Instruments进行分析。</div>
+              <div class="faq-item__question">问：真机上的测量结果如何？</div>
+              <div class="faq-item__answer">目标是 500ms 以下。留有记录的测量是用屏幕录制完成的（2026年8月11日，iPhone 16e 暖启动）：从点按图标算起，输入框获得焦点用了 0.17 秒，键盘完全显示用了 0.4 秒。开发过程中，由 <code>os_signpost</code> 负责记录各个区间，再用 Instruments 分析。</div>
             </div>
 
             <div class="faq-item">
-              <div class="faq-item__question">问。今后打算过渡到SwiftUI吗？</div>
-              <div class="faq-item__answer">临界路径（启动→输入→发送）维持UIKit。关于设置画面等非关键画面，有考虑采用SwiftUI的余地。</div>
+              <div class="faq-item__question">问：以后打算改用 SwiftUI 吗？</div>
+              <div class="faq-item__answer">关键路径（启动→输入→发送）会继续使用 UIKit。至于设置界面等非关键界面，可以考虑采用 SwiftUI。</div>
             </div>
           </div>
 
@@ -872,20 +872,20 @@ private func activateTextInput() {
             <h2 class="related-section__title" id="reading-07" data-ce-number="07">相关文章</h2>
             <div class="related-grid">
               <a href="/zh/devlog/day1" class="related-card">
-                <div class="related-card__title">【Day1】Captio太喜欢了，想再做一次“那个体验”</div>
-                <div class="related-card__desc">一键发送，防止溢出的设计。记录了所有技术判断的首次开发日志。</div>
+                <div class="related-card__title">【Day 1】太喜欢 Captio，想再做出“那种体验”</div>
+                <div class="related-card__desc">一键发送，加上防止笔记丢失的设计。第一篇开发日志，记录了所有技术决策。</div>
               </a>
               <a href="/zh/devlog/" class="related-card">
-                <div class="related-card__title">开发日志一览</div>
-                <div class="related-card__desc">SimpleMemo的技术决策记录。</div>
+                <div class="related-card__title">开发日志列表</div>
+                <div class="related-card__desc">SimpleMemo 的技术决策记录。</div>
               </a>
               <a href="/zh/devlog/outbox-architecture" class="related-card">
                 <div class="related-card__title">Outbox 架构：不漏掉笔记的设计</div>
-                <div class="related-card__desc">发送即UI清除，但是未发送的信息会留在终端上，重新发送。AES-GCM加密Outbox模式的全貌。</div>
+                <div class="related-card__desc">点下发送，界面立即清空；尚未发出的消息则留在设备上，之后重新发送。完整解析采用 AES-GCM 加密的 Outbox 模式。</div>
               </a>
               <a href="/zh/devlog/relay-api-design" class="related-card">
-                <div class="related-card__title">Relay API：用Cloudflare Workers构建邮件发送基础</div>
-                <div class="related-card__desc">不依赖邮箱的OAuth配合发送。从在边缘移动的转播API（Cloudflare Workers）用Resend发送。</div>
+                <div class="related-card__title">Relay API：用 Cloudflare Workers 搭建邮件发送基础设施</div>
+                <div class="related-card__desc">发送邮件不依赖邮箱的 OAuth 连接：由运行在边缘节点的中继 API（Cloudflare Workers）通过 Resend 发出。</div>
               </a>
             </div>
           </div>
@@ -899,10 +899,10 @@ private func activateTextInput() {
 <section class="references ce-chapter sd-chapter" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);">
   <div class="ce-chapter__head"><h2 style="font-size:1.1rem;margin-bottom:1rem;" id="reading-08" data-ce-number="08"> <span>参考文献</span> </h2></div><div class="ce-chapter__body">
   <ul style="font-size:.875rem;color:var(--text-muted);list-style:decimal;padding-left:1.5rem;line-height:1.8;">
-    <li><a href="https://developer.apple.com/documentation/uikit" target="_blank" rel="noopener" style="color:var(--accent);">Apple Developer — UIKit Documentation</a> — <span>SimpleMemo的UI构建采用的框架的官方参考</span></li>
+    <li><a href="https://developer.apple.com/documentation/uikit" target="_blank" rel="noopener" style="color:var(--accent);">Apple Developer — UIKit Documentation</a> — <span>构建 SimpleMemo 界面所用框架的官方参考文档</span></li>
     <li><a href="https://developer.apple.com/documentation/swiftui" target="_blank" rel="noopener" style="color:var(--accent);">Apple Developer — SwiftUI Documentation</a> — <span>对比研究过的声明式 UI 框架</span></li>
-    <li><a href="https://developer.apple.com/documentation/os/ossignposter" target="_blank" rel="noopener" style="color:var(--accent);">Apple Developer — os_signpost / OSSignposter</a> — <span>用于Time-to-Text测量的Instruments配合的性能测量API</span></li>
-    <li><a href="https://developer.apple.com/videos/play/wwdc2023/10160/" target="_blank" rel="noopener" style="color:var(--accent);">WWDC 2023 — Analyze hangs with Instruments</a> — <span>UI响应优化的参考WWDC会议</span></li>
+    <li><a href="https://developer.apple.com/documentation/os/ossignposter" target="_blank" rel="noopener" style="color:var(--accent);">Apple Developer — os_signpost / OSSignposter</a> — <span>用来测量 Time-to-Text、可配合 Instruments 使用的性能测量 API</span></li>
+    <li><a href="https://developer.apple.com/videos/play/wwdc2023/10160/" target="_blank" rel="noopener" style="color:var(--accent);">WWDC 2023 — Analyze hangs with Instruments</a> — <span>优化 UI 响应时参考的 WWDC 讲座</span></li>
   </ul>
 </div></section>
 
@@ -911,7 +911,7 @@ private func activateTextInput() {
        Exactly one destination per page. Adding a second defeats the purpose: the page
        already offers dozens of links and none of them gets clicked. -->
   <aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-    <a data-next-step="explore" href="/zh/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>接着看</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>用 Obsidian 联动，给笔记安个积累的地方</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>在 iPhone 上设置联动和保存位置后，发送的笔记也能留在 Obsidian 里。</span> </span> </a>
+    <a data-next-step="explore" href="/zh/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>接着看</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>接入 Obsidian，给笔记找个积累的地方</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>在 iPhone 上设置好集成和保存位置后，发送的笔记也能留在 Obsidian 里。</span> </span> </a>
   </aside>
 
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">
@@ -940,7 +940,7 @@ private func activateTextInput() {
       </div>
       <div class="footer__col">
         <p class="footer__col-title">比较与迁移</p>
-        <a href="/zh/captio/" class="footer__link"><span>Captio式</span> </a>
+        <a href="/zh/captio/" class="footer__link"><span>Captio 式</span> </a>
       </div>
       <div class="footer__col">
         <p class="footer__col-title">文章</p>

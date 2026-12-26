@@ -78,6 +78,32 @@ def localized_literal(raw):
     return None
 
 
+# A reader in Brazil, Indonesia or Turkey writes 0.4 as "0,4". The name of a version (1.15), a standard
+# (TLS 1.3) or a section (§9.1) keeps its point, so a decimal counts as an amount only by its company:
+# a unit or a currency, a rating, a word such as "average", or a cell that holds nothing but numbers.
+DECIMAL_COMMA = ('pt-BR', 'id', 'tr')
+DECIMAL = r'(?<![\d.,])\d+\.\d+(?![\d.,]*\d)'
+SERIES = rf'{DECIMAL}(?:\s*(?:[-–—〜~/、,・]|と|and\b|to\b|or\b)\s*\d+(?:\.\d+)?(?![\d.,]*\d))*'
+UNIT = (r'(?:秒|倍|時間|点|回|円|ドル|ユーロ|ポイント|%|％|kg|[KMGT]B|m?s\b|sec(?:onds?)?\b|minutes?\b|hours?\b'
+        r'|times\b|euros?\b|dollars?\b|(?:points?|stars?)\b|of 5\b)')
+AMOUNTS = re.compile('|'.join((
+    rf'{SERIES}\s*{UNIT}',
+    rf'(?:[$€£¥￥★☆]\s*|平均\s*|中央値\s*|範囲\s*|前日比\s*|前回\s*|[Mm]edian(?: of)? |[Aa]verage(?: of)? |[Rr]ange )[-−+]?{SERIES}',
+    rf'{DECIMAL}(?=\s*[（(、・·]\s*(?:最速値|\d+\s*(?:件|ratings?\b|reviews?\b)))',
+)))
+WORDLESS = re.compile(r'[^A-Za-z\u3040-\u30ff\u3400-\u9fff]*')
+
+
+def decimal_amounts(text):
+    """The places of the decimals in this text that are amounts, and not the name of a version."""
+    spans = [(0, len(text))] if WORDLESS.fullmatch(text) else [m.span() for m in AMOUNTS.finditer(text)]
+    return [m.start() for a, b in spans for m in re.finditer(DECIMAL, text) if a <= m.start() < b]
+
+
+def decimal_commas(raw):
+    return {locale: raw.replace('.', ',') for locale in DECIMAL_COMMA}
+
+
 def list_separators(text, locale):
     """Names and values that stay as they are still need the list separator of the language."""
     if locale in ('ja', 'zh-Hans', 'zh-Hant'):

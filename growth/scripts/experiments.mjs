@@ -6,10 +6,10 @@
  *   node growth/scripts/experiments.mjs due
  *   node growth/scripts/experiments.mjs show <id>
  *   node growth/scripts/experiments.mjs add --page /x/ --type title_test \
- *        --evaluate 2026-09-06 [--started 2026-08-09] [--hypothesis "..."] \
- *        [--metric ctr] [--baseline-clicks N --baseline-impressions N \
+ *        --evaluate 2026-09-06 --design plan.json [--started 2026-08-09] [--hypothesis "..."] \
+ *        [--metric ctr] --baseline-clicks N --baseline-impressions N \
  *         --baseline-ctr 0.0x --baseline-position N \
- *         --baseline-window YYYY-MM-DD..YYYY-MM-DD --baseline-source "..."]
+ *         --baseline-window YYYY-MM-DD..YYYY-MM-DD --baseline-source "..."
  *   node growth/scripts/experiments.mjs evaluate <id> --decision <decision> --snapshot <label> --note "..."
  *   node growth/scripts/experiments.mjs evaluate <id> --decision <d> --review /private/review.json
  *   node growth/scripts/experiments.mjs reschedule <id> --evaluate 2026-09-06 --note "why"
@@ -114,6 +114,19 @@ switch (cmd) {
     const type = flag('type') || die('--type is required (e.g. title_test, faq_add, cta_variant)');
     const evaluate = flag('evaluate') || die('--evaluate YYYY-MM-DD is required — an experiment with no evaluation date can never come due');
     const started = flag('started', today());
+    // Validate the comparison design together with the baseline, before the first write.
+    const file = flag('design') || die('--design <file.json> must supply control, min_sample and stop_conditions');
+    let design;
+    try {
+      design = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch (error) {
+      die('Cannot read experiment design: ' + error.message);
+    }
+    const allowed = ['control', 'min_sample', 'stop_conditions', 'measurement_scope', 'decision_rule',
+      'guardrails', 'before', 'after'];
+    if (!design || typeof design !== 'object' || Array.isArray(design)) die('--design must be a JSON object');
+    const unknown = Object.keys(design).filter(key => !allowed.includes(key));
+    if (unknown.length) die('Unknown design fields: ' + unknown.join(', '));
     const seq = String(ledger.experiments.length + 1).padStart(3, '0');
     const e = {
       id: flag('id', `${type.replace(/_/g, '-')}-${started}-${seq}`),
@@ -139,19 +152,13 @@ switch (cmd) {
       },
       target_metric: flag('metric', 'ctr'),
       decision: null, evaluated_at: null, notes: [],
+      ...design,
     };
     ledger.experiments.push(e);
     const problems = validate(ledger);
     if (problems.length) die(`refusing to write:\n  ${problems.join('\n  ')}`);
     saveLedger(ledger);
     console.log(`added ${e.id} (${e.page}), evaluate on ${e.evaluation_at}`);
-    if (!Object.values(e.baseline).some((v) => v != null)) {
-      console.log(
-        `\n  WARNING: no baseline recorded. On ${e.evaluation_at} there will be nothing to compare against,\n` +
-        `  and this experiment can only close as inconclusive — which is how title-2026-07-01-001/003/004 ended.\n` +
-        `  Fix now:  experiments.mjs add … --baseline-impressions <n> --baseline-ctr <0.0x> --baseline-position <n> --baseline-window <YYYY-MM-DD..YYYY-MM-DD>`
-      );
-    }
     break;
   }
 
@@ -211,7 +218,9 @@ switch (cmd) {
     saveLedger(ledger);
     console.log(`${e.id} → evaluated / ${decision} (evidence: ${evidence.kind})`);
     if (decision === 'revert') console.log(`Next: restore the previous title on ${e.page}:\n  ${e.before?.title ?? '(no recorded before-title)'}`);
-    if (decision === 'iterate') console.log(`Next: add the follow-up with \`experiments.mjs add --page ${e.page} --type title_test --evaluate <date>\``);
+    if (decision === 'iterate') console.log(
+      `Next: register the follow-up for ${e.page} with a new --design file, --evaluate date and measured baseline. See growth/README.md.`
+    );
     if (decision === 'abandoned') console.log('Closed administratively; this is not evidence of efficacy or an unreachable target.');
     break;
   }
@@ -239,7 +248,7 @@ switch (cmd) {
   list [--status <status>]        every experiment, or one status
   due                             everything past its evaluation date, with baselines
   show <id>                       full JSON for one experiment
-  add --page --type --evaluate    register a new experiment (evaluation date mandatory)
+  add --page --type --evaluate --design <file.json>    register with control, min_sample and stop_conditions
   evaluate <id> --decision <d>    record a reviewed outcome; see growth/EXPERIMENT_EVIDENCE.md
     --snapshot <label> --note     GSC exact scope and comparable periods
     --review <private.json>       source-specific comparison or measurement diagnostic

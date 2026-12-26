@@ -73,11 +73,31 @@ def korean_brand_particles(unit,target):
   return m[1]+m[2]+m[3]+pairs[particle][0 if consonant else 1]
  return re.sub(r'(ZXQ\d+)((?:</sm\d+>)*)(\s*)(이라는|이라고|이라면|이라도|라는|라고|라면|라도|이란|이나|이며|으로|란|나|며|은|는|이|가|을|를|과|와|로)(?:\((?:으로|은|는|이|가|을|를|과|와|로)\))?(?=$|[\s.,:;!?…])',replace,target)
 
+def arabic_counts(unit,target):
+ # After marker validation, spell out singulars and duals only for the
+ # specified noun forms. Step numbers and different token values stay literal.
+ singulars={'سطرٍ':'واحد','إصدارٍ':'واحد','تذكيرًا':'واحدًا',
+            'نسخةٍ':'واحدة','ملاحظةٍ':'واحدة','محادثةٌ':'واحدة','مرّةً':'واحدةً'}
+ duals={('لمدة','سنة'):'لمدة عامين',('إلى','علامة تبويب'):'إلى علامتَي تبويب',
+        ('إلى','مرحلة'):'إلى مرحلتين',('في','دقيقة أو أقل'):'في دقيقتين أو أقل'}
+ def singular(m):
+  if unit['tokens'][m[2]]['raw']!='1':return m[0]
+  return m[1]+' '+singulars[m[1]]
+ def dual(m):
+  if unit['tokens'][m[2]]['raw']!='2':return m[0]
+  return duals.get((m[1],m[3]),m[0])
+ target=re.sub(r'(سطرٍ|إصدارٍ|تذكيرًا|نسخةٍ|ملاحظةٍ|محادثةٌ|مرّةً) (ZXQ\d+)\b',singular,target)
+ return re.sub(r'(لمدة|إلى|في) (ZXQ\d+) (سنة|علامة تبويب|مرحلة|دقيقة أو أقل)\b',dual,target)
+
+# 株式会社ユリカ（YURIKA, K.K.） gives the company in two scripts. Outside Japanese both are the same name.
+COMPANY=re.compile(r'(YURIKA, K\.K\.) ?[(（]\1[)）]')
+
 def render(unit,target,attribute=False,locale='en'):
  error=validate(unit['text'],target,locale)
  if error:raise ValueError(error)
  target=normalize(target)
  if locale=='ko':target=korean_brand_particles(unit,target)
+ if locale=='ar':target=arabic_counts(unit,target)
  out=[];last=0
  for m in MARK.finditer(target):
   out.append(html.escape(html.unescape(target[last:m.start()]),quote=attribute));mark=m[0]
@@ -88,4 +108,4 @@ def render(unit,target,attribute=False,locale='en'):
    out.append(unit['tags'][mark.strip('</>')]['close' if mark.startswith('</') else 'open'])
   last=m.end()
  out.append(html.escape(html.unescape(target[last:]),quote=attribute))
- return unit.get('prefix','')+''.join(out)+unit.get('suffix','')
+ return unit.get('prefix','')+COMPANY.sub(r'\1',''.join(out))+unit.get('suffix','')

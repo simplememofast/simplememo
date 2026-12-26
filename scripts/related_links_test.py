@@ -86,12 +86,26 @@ class Writing(unittest.TestCase):
         self.assertEqual(site().render('d.html', 'ja', source), source)
         self.assertIn('href="/en/e"', site().render('a.html', 'en', page()))
 
-    def test_links_in_the_text_and_planned_links_are_not_repeated(self):
+    def test_main_text_excludes_an_existing_link_but_navigation_does_not(self):
         self.assertNotIn('/a', urls(site().render('d.html', 'ja', page(body='<a href="https://simplememofast.com/a?x=1#y">a</a>'))))
         self.assertIn('/b', urls(site().render('d.html', 'ja', page())), '本文の外（ナビ）のリンクは数えない')
-        # 英語のページに足す予定のリンクは、日本語の欄でも避ける（訳のページが同じ話題を使うので）
-        planned = {'en/d.html': [{'before': 'x', 'wraps': [{'href': '/en/a'}]}]}
-        self.assertNotIn('/a', urls(site(manifest=planned).render('d.html', 'ja', page())))
+
+    def test_a_planned_link_only_excludes_the_destination_in_the_file_receiving_it(self):
+        planned = {'en/d.html': [{'before': 'x', 'wraps': [{'href': '/en/a?src=guide#setup'}]}]}
+        pages = site(manifest=planned)
+        self.assertNotIn('/en/a', urls(pages.render('d.html', 'en', page())))
+        self.assertIn('/a', urls(pages.render('d.html', 'ja', page())))
+        self.assertIn('/en/a', urls(pages.render('c.html', 'en', page())))
+
+    def test_plans_for_different_languages_do_not_cancel_each_other(self):
+        planned = {'d.html': [{'wraps': [{'href': '/a'}, {'href': '/b'}]}],
+                   'en/d.html': [{'wraps': [{'href': '/en/c'}]}]}
+        pages = site(manifest=planned)
+        self.assertEqual(urls(pages.render('d.html', 'ja', page())), ['/c', '/e', '/g', '/f'])
+        en = urls(pages.render('d.html', 'en', page()))
+        self.assertIn('/en/a', en)
+        self.assertIn('/en/b', en)
+        self.assertNotIn('/en/c', en)
 
     def test_a_page_out_of_search_is_not_linked(self):
         hidden = lambda topic, locale: topic['source'] == 'a.html' and locale == 'ja'
@@ -139,6 +153,19 @@ class Translation(unittest.TestCase):
             source = links.fill(page(block=BLOCK.replace('OLD', '')), 'ko/d.html', built)
         self.assertEqual(urls(source)[:3], ['/ko/a', '/ko/b', '/ko/c'])
         self.assertIn('>a 사용법</a>', source)
+
+    def test_a_translated_page_keeps_the_topic_link_until_it_has_its_own_inline_link(self):
+        built = {f'ko/{name}.html': f'<title>{name} 사용법</title>' for name in 'abcdefg'}
+        planned = {'d.html': [{'wraps': [{'href': '/a'}]}]}
+        with patch.object(links, 'load', return_value=site(manifest=planned)):
+            source = links.fill(page(), 'ko/d.html', built)
+            self.assertIn('/ko/a', urls(source))
+            self.assertEqual(links.fill(source, 'ko/d.html', built), source)
+            linked = page(body='<a href="/ko/a#setup">설정</a>')
+            self.assertNotIn('/ko/a', urls(links.fill(linked, 'ko/d.html', built)))
+        planned['ko/d.html'] = [{'wraps': [{'href': '/ko/a'}]}]
+        with patch.object(links, 'load', return_value=site(manifest=planned)):
+            self.assertNotIn('/ko/a', urls(links.fill(page(), 'ko/d.html', built)))
 
     def test_a_page_that_is_not_there_yet_is_skipped(self):
         titles = {'ko/b.html': 'B', 'ko/c.html': 'C'}

@@ -733,7 +733,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
       <section class="lp-section ce-chapter" data-answer-block="logseq-or-obsidian" style="padding-top:1rem;">
         <header class="ce-chapter__head"><h2 class="lp-section__title" id="guide-section-1" data-ce-number="01"><span lang="ja">LogseqとObsidianはどちらが良いですか？</span></h2></header><div class="ce-chapter__body">
         <div lang="ja">
-          <p><strong>自由な形式のノート・長文・豊富なプラグイン（2026年8月14日の公式レジストリ実カウントで6,638個）を求めるならObsidian、すべてを箇条書きブロックとデイリージャーナル起点で書く運用が合うならLogseqが良い選択です。</strong>ただしLogseqは2.0（DB版）でノートの正本をMarkdownファイルからローカルデータベースへ移す移行期にあるため、「データをプレーンなMarkdownファイルとして持ち続けたい」を最優先する人の現時点の安全側はObsidian（または従来のファイル版Logseq OG）です。</p>
+          <p><strong>自由な形式のノート・長文・<a href="/obsidian/plugins/">豊富なプラグイン</a>（2026年8月14日の公式レジストリ実カウントで6,638個）を求めるならObsidian、すべてを箇条書きブロックとデイリージャーナル起点で書く運用が合うならLogseqが良い選択です。</strong>ただしLogseqは2.0（DB版）でノートの正本をMarkdownファイルからローカルデータベースへ移す移行期にあるため、「データをプレーンなMarkdownファイルとして持ち続けたい」を最優先する人の現時点の安全側はObsidian（または従来のファイル版Logseq OG）です。</p>
           <p>両者は同じフォルダで共存でき、このページの検証では相互の書き込みも成立しました。迷ったら、下の比較表と実験結果を見てから決めても遅くありません。</p>
         </div>
 
@@ -747,7 +747,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
         <div class="reason-cards">
           <div class="reason-card">
             <div class="reason-card__title">🪨 Obsidian</div>
-            <div class="reason-card__desc"><span lang="ja">ローカルのMarkdownファイルをそのまま「保管庫（Vault）」として扱うノートアプリ。ファイルは普通の<code>.md</code>で、<code>[[リンク]]</code>とグラフビューでノート同士をつなぎます。本体は個人・商用とも無料。開発元はDynalist Inc.（カナダ）で、ソースは非公開ですがデータは常に手元に残ります。</span></div>
+            <div class="reason-card__desc"><span lang="ja" data-i18n-unit>ローカルのMarkdownファイルをそのまま「保管庫（Vault）」として扱うノートアプリ。ファイルは普通の<code dir="ltr">.md</code>で、<code>[[リンク]]</code>とグラフビューでノート同士をつなぎます。本体は個人・商用とも無料。開発元はDynalist Inc.（カナダ）で、ソースは非公開ですがデータは常に手元に残ります。</span></div>
           </div>
           <div class="reason-card">
             <div class="reason-card__title">🧩 Logseq</div>
@@ -791,8 +791,8 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
             </tr>
             <tr>
               <th scope="row"><span lang="ja">デイリーノート</span></th>
-              <td data-label="Obsidian"><span lang="ja">任意機能（既定 <code>YYYY-MM-DD.md</code>・書式変更可）</span></td>
-              <td data-label="Logseq"><span lang="ja">中心機能。起動するとまずジャーナルが開く（ファイル版は <code>journals/2026_08_11.md</code> 形式）</span></td>
+              <td data-label="Obsidian"><span lang="ja">任意機能（既定 <code dir="ltr">YYYY-MM-DD.md</code>・書式変更可）</span></td>
+              <td data-label="Logseq"><span lang="ja">中心機能。起動するとまずジャーナルが開く（ファイル版は <code dir="ltr">journals/2026_08_11.md</code> 形式）</span></td>
             </tr>
             <tr>
               <th scope="row"><span lang="ja">プラグイン数<span style="color:var(--text-muted);font-weight:400">（実カウント）</span></span></th>
@@ -834,9 +834,9 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
           <span lang="ja">「ObsidianとLogseqは同じMarkdownフォルダを共有できる」とよく言われますが、実際に何が起きるかを示した日本語の記事はほとんどありません。そこで、3つのノートを入れたフォルダを用意し、Obsidian → Logseq（ファイル版）の順で同じフォルダを開き、双方から書き込んでみました。</span>
         </p>
         <ol class="steps-list">
-          <li><strong><span lang="ja">Obsidianで保管庫として開く</span></strong><br><span lang="ja">通常のノート・<code>[[リンク]]</code>・タグ・日付名のデイリーノート（<code>2026-08-11.md</code>）がそのまま機能。フォルダには設定用の <code>.obsidian/</code> だけが追加されました。</span></li>
-          <li><strong><span lang="ja">同じフォルダをLogseqで開く</span></strong><br><span lang="ja">Logseqは <code>logseq/</code>・<code>journals/</code>・<code>pages/</code> の3フォルダを追加しました。既存ノートは削除も変換もされず、<strong>ルートに置いてあった日付名ファイルを、その日のジャーナルとして自動で統合表示</strong>しました。</span></li>
-          <li><strong><span lang="ja">Logseq側から1行書き込む</span></strong><br><span lang="ja">ジャーナルに追加したブロックは、Logseq専用ファイルではなく<strong>Obsidianが作った <code>2026-08-11.md</code> そのものに「- 」形式で追記</strong>され、Obsidianを開き直すとそのまま表示されました。往復が成立します。</span></li>
+          <li><strong><span lang="ja">Obsidianで保管庫として開く</span></strong><br><span lang="ja">通常のノート・<code>[[リンク]]</code>・タグ・日付名のデイリーノート（<code dir="ltr">2026-08-11.md</code>）がそのまま機能。フォルダには設定用の <code dir="ltr">.obsidian/</code> だけが追加されました。</span></li>
+          <li><strong><span lang="ja">同じフォルダをLogseqで開く</span></strong><br><span lang="ja">Logseqは <code dir="ltr">logseq/</code>・<code dir="ltr">journals/</code>・<code dir="ltr">pages/</code> の3フォルダを追加しました。既存ノートは削除も変換もされず、<strong>ルートに置いてあった日付名ファイルを、その日のジャーナルとして自動で統合表示</strong>しました。</span></li>
+          <li><strong><span lang="ja">Logseq側から1行書き込む</span></strong><br><span lang="ja">ジャーナルに追加したブロックは、Logseq専用ファイルではなく<strong>Obsidianが作った <code dir="ltr">2026-08-11.md</code> そのものに「- 」形式で追記</strong>され、Obsidianを開き直すとそのまま表示されました。往復が成立します。</span></li>
         </ol>
 
         <pre class="note-sample" tabindex="0" role="region" aria-label="テキスト例（横にスクロールできます）"><code># 検証フォルダの変化（実測・2026-08-11）
@@ -886,7 +886,7 @@ pkm-vault/
 
         <div class="tip-box">
           <div class="tip-box__title"><span lang="ja">併用する場合の注意</span></div>
-          <p><span lang="ja">共存はしますが、思想は混ざりません。Logseqは<strong>全行をブロックとして扱う</strong>ため、Obsidianで書いた段落をLogseq側で編集すると箇条書き構造に組み替えられることがあります。またLogseqのジャーナル新規分は <code>journals/2026_08_11.md</code>（アンダースコア区切り）に作られ、Obsidianのデイリーノート既定（<code>2026-08-11.md</code>）と命名が食い違います。<strong>「読むのは両方・書くのは片方」に決めておく</strong>のが安全です。</span></p>
+          <p><span lang="ja">共存はしますが、思想は混ざりません。Logseqは<strong>全行をブロックとして扱う</strong>ため、Obsidianで書いた段落をLogseq側で編集すると箇条書き構造に組み替えられることがあります。またLogseqのジャーナル新規分は <code dir="ltr">journals/2026_08_11.md</code>（アンダースコア区切り）に作られ、Obsidianのデイリーノート既定（<code dir="ltr">2026-08-11.md</code>）と命名が食い違います。<strong>「読むのは両方・書くのは片方」に決めておく</strong>のが安全です。</span></p>
         </div>
       </div></section>
 
@@ -896,7 +896,7 @@ pkm-vault/
           <span lang="ja">書き味とグラフ — 同じ「つながるノート」でも思想が違う</span>
         </h2></header><div class="ce-chapter__body">
         <p class="lp-section__lead">
-          <span lang="ja">最大の分かれ目は<strong>「段落で書くか、ブロックで書くか」</strong>です。Obsidianは普通の文書のように書けて、リンクは書き手が張った分だけつながります。Logseqはすべてが箇条書きブロックで、タグやページ参照が自動的にネットワークになります。グラフビューにもその差がそのまま出ます。実測では、同じ3ノートのフォルダでも、Obsidianのグラフは「ノート3つ＋リンク1本」、Logseqのグラフは<strong>タグ（#アイデア・#PKM）までノード化されて6ノード</strong>になりました。</span>
+          <span lang="ja">最大の分かれ目は<strong>「段落で書くか、ブロックで書くか」</strong>です。Obsidianは普通の文書のように書けて、リンクは書き手が張った分だけつながります。Logseqはすべてが箇条書きブロックで、タグやページ参照が自動的にネットワークになります。グラフビューにもその差がそのまま出ます。実測では、同じ3ノートのフォルダでも、<a href="/obsidian/graph-view/">Obsidianのグラフ</a>は「ノート3つ＋リンク1本」、Logseqのグラフは<strong>タグ（#アイデア・#PKM）までノード化されて6ノード</strong>になりました。</span>
         </p>
         <div class="shot-pair">
           <figure class="shot">
@@ -1012,7 +1012,7 @@ pkm-vault/
           <span lang="ja">iPhoneでの「一瞬のメモ」</span>
         </h2></header><div class="ce-chapter__body">
         <p class="lp-section__lead">
-          <span lang="ja">ObsidianもLogseqも「書いた後の整理と接続」が主戦場です。iOS 26では、Obsidianに公式のQuick Captureがあり、ロック画面・コントロールセンター・ホーム画面ウィジェット・ショートカットから保管庫の読み込みを待たずに書けます（<a href="https://obsidian.md/changelog/2026-10-05-mobile-v1.14.4/" target="_blank" rel="noopener">2026年10月5日の公開版1.14</a>から。<a href="https://obsidian.md/changelog/2026-11-02-mobile-v1.15.0/" target="_blank" rel="noopener">11月2日の公開版1.15</a>からは話しながら文字にする音声キャプチャにも対応。2026年11月27日に公式の変更履歴で確認）。Obsidianだけに残すなら、まずこれを試せます。Apple Watchからも残したい場合や、同じメモを自分宛メールにも残したい場合は、保管庫（iCloud Drive上のフォルダ）へ直接追記する入力用アプリを足す構成もあります。Obsidian連携シンプルメモは、送信したメモを自分宛メールに残しつつ、連携をオンにしていれば<strong>Obsidianのデイリーノートへ追記</strong>します。SiriやApple Watchからも入ります。なお追記先はObsidian形式（<code>YYYY-MM-DD.md</code>等）で、<strong>Logseqの <code>journals/</code> 命名やブロック形式には対応していません</strong>。Logseqを選んだ方は<a href="/vs/logseq/">SimpleMemoとLogseqの比較</a>も参考にしてください。</span>
+          <span lang="ja">ObsidianもLogseqも「書いた後の整理と接続」が主戦場です。iOS 26では、Obsidianに公式の<a href="/obsidian/quick-capture/">Quick Capture</a>があり、ロック画面・コントロールセンター・ホーム画面ウィジェット・ショートカットから保管庫の読み込みを待たずに書けます（<a href="https://obsidian.md/changelog/2026-10-05-mobile-v1.14.4/" target="_blank" rel="noopener">2026年10月5日の公開版1.14</a>から。<a href="https://obsidian.md/changelog/2026-11-02-mobile-v1.15.0/" target="_blank" rel="noopener">11月2日の公開版1.15</a>からは話しながら文字にする音声キャプチャにも対応。2026年11月27日に公式の変更履歴で確認）。Obsidianだけに残すなら、まずこれを試せます。Apple Watchからも残したい場合や、同じメモを自分宛メールにも残したい場合は、保管庫（iCloud Drive上のフォルダ）へ直接追記する入力用アプリを足す構成もあります。Obsidian連携シンプルメモは、送信したメモを自分宛メールに残しつつ、連携をオンにしていれば<strong>Obsidianのデイリーノートへ追記</strong>します。SiriやApple Watchからも入ります。なお追記先はObsidian形式（<code dir="ltr">YYYY-MM-DD.md</code>等）で、<strong>Logseqの <code dir="ltr">journals/</code> 命名やブロック形式には対応していません</strong>。Logseqを選んだ方は<a href="/vs/logseq/">SimpleMemoとLogseqの比較</a>も参考にしてください。</span>
         </p>
         <div class="cta-box">
           <div class="cta-box__title"><span lang="ja">Obsidianを選んだ人へ — メールにも保管庫にも、同じ1行を</span></div>
@@ -1036,13 +1036,13 @@ pkm-vault/
         <div class="faq-item">
           <details class="faq-details">
             <summary class="faq-summary"><span lang="ja">ObsidianとLogseqは併用できますか？</span></summary>
-            <div class="faq-answer"><span lang="ja">できます。検証では、Obsidianは<code>.obsidian</code>、Logseqは<code>logseq</code>・<code>journals</code>・<code>pages</code>をそれぞれ作って共存し、互いの設定を壊しませんでした。Logseq（ファイル版）で入力したブロックは同じMarkdownファイルに「- 」形式で追記され、Obsidian側にも即座に表示されます。ただしLogseqはすべてを箇条書きブロックとして扱うため、長文の段落をLogseq側で編集すると構造が変わることがあります。書き込みは片方を主にしてください。</span></div>
+            <div class="faq-answer"><span lang="ja" data-i18n-unit>できます。検証では、Obsidianは<code dir="ltr">.obsidian</code>、Logseqは<code dir="ltr">logseq</code>・<code dir="ltr">journals</code>・<code dir="ltr">pages</code>をそれぞれ作って共存し、互いの設定を壊しませんでした。Logseq（ファイル版）で入力したブロックは同じMarkdownファイルに「- 」形式で追記され、Obsidian側にも即座に表示されます。ただしLogseqはすべてを箇条書きブロックとして扱うため、長文の段落をLogseq側で編集すると構造が変わることがあります。書き込みは片方を主にしてください。</span></div>
           </details>
         </div>
         <div class="faq-item">
           <details class="faq-details">
             <summary class="faq-summary"><span lang="ja">LogseqからObsidianへ移行できますか？</span></summary>
-            <div class="faq-answer"><span lang="ja">ファイル版Logseq（0.10系／Logseq OG）ならデータはMarkdownなので、そのフォルダをObsidianで開くだけで読めます。ただし全行が「- 」の箇条書きで、ジャーナルのファイル名が<code>2026_08_11.md</code>形式（アンダースコア）である点はObsidianの既定と異なります。移行後にデイリーノートの日付書式とフォルダを合わせてください。DB版（2.0）からはエクスポート機能を経由します。</span></div>
+            <div class="faq-answer"><span lang="ja">ファイル版Logseq（0.10系／Logseq OG）ならデータはMarkdownなので、そのフォルダをObsidianで開くだけで読めます。ただし全行が「- 」の箇条書きで、ジャーナルのファイル名が<code dir="ltr">2026_08_11.md</code>形式（アンダースコア）である点はObsidianの既定と異なります。移行後にデイリーノートの日付書式とフォルダを合わせてください。DB版（2.0）からはエクスポート機能を経由します。</span></div>
           </details>
         </div>
         <div class="faq-item">
@@ -1106,8 +1106,8 @@ pkm-vault/
     <span lang="ja">参考文献・データの出典</span>
   </h2>
   <ul style="font-size:.875rem;color:var(--text-muted);list-style:decimal;padding-left:1.5rem;line-height:1.8;">
-    <li><a href="https://github.com/obsidianmd/obsidian-releases" target="_blank" rel="noopener" style="color:var(--accent);">obsidianmd/obsidian-releases（GitHub）</a> — <span lang="ja">Obsidianの公式リリース・コミュニティプラグイン登録簿。プラグイン6,638個・テーマ691種は2026-08-14時点の<code>community-plugins.json</code>等の実カウント（初回計測2026-08-11時点は6,571個・680種）</span></li>
-    <li><a href="https://github.com/logseq/marketplace" target="_blank" rel="noopener" style="color:var(--accent);">logseq/marketplace（GitHub）</a> — <span lang="ja">Logseq公式マーケットプレイス登録簿。プラグイン546個・テーマ66種は2026-08-14時点の<code>packages/</code>の実カウント（2026-08-11時点から変動なし）</span></li>
+    <li><a href="https://github.com/obsidianmd/obsidian-releases" target="_blank" rel="noopener" style="color:var(--accent);">obsidianmd/obsidian-releases（GitHub）</a> — <span lang="ja">Obsidianの公式リリース・コミュニティプラグイン登録簿。プラグイン6,638個・テーマ691種は2026-08-14時点の<code dir="ltr">community-plugins.json</code>等の実カウント（初回計測2026-08-11時点は6,571個・680種）</span></li>
+    <li><a href="https://github.com/logseq/marketplace" target="_blank" rel="noopener" style="color:var(--accent);">logseq/marketplace（GitHub）</a> — <span lang="ja">Logseq公式マーケットプレイス登録簿。プラグイン546個・テーマ66種は2026-08-14時点の<code dir="ltr">packages/</code>の実カウント（2026-08-11時点から変動なし）</span></li>
     <li><a href="https://github.com/logseq/logseq/releases/tag/2.0.1" target="_blank" rel="noopener" style="color:var(--accent);">Logseq 2.0.1 リリースノート</a> — <span lang="ja">DB版ベータの公開（2026-07-13）と2系統への分岐に関する公式発表</span></li>
     <li><a href="https://github.com/logseq/docs/blob/master/db-version.md" target="_blank" rel="noopener" style="color:var(--accent);">Logseq docs — DB version</a> — <span lang="ja">DB版のデータ保存方式（SQLite）とファイル版（Logseq OG）の位置づけ</span></li>
     <li><a href="https://obsidian.md/sync" target="_blank" rel="noopener" style="color:var(--accent);">Obsidian Sync（公式）</a> — <span lang="ja">Obsidian Syncのプランと料金（Standard/Plus）</span></li>

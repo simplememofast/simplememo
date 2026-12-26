@@ -76,7 +76,12 @@ node growth/scripts/analyze.mjs --json          # for piping
 
 # experiments
 node growth/scripts/experiments.mjs due
-node growth/scripts/experiments.mjs add --page /obsidian/ --type title_test --evaluate 2026-09-06
+# plan.json supplies control (including confounders for pre_post), min_sample and stop_conditions.
+# Use measured baseline values for the same page and period. The numbers below illustrate the syntax.
+node growth/scripts/experiments.mjs add --page /example/ --type title_test --design plan.json \
+  --started 2026-08-09 --evaluate 2026-09-09 --baseline-window 2026-07-12..2026-08-08 \
+  --baseline-clicks 4 --baseline-impressions 200 --baseline-ctr 0.02 --baseline-position 7.5 \
+  --baseline-source growth/data/gsc/2026-08-09/pages.json
 # --snapshot: eligible single-page or exact query-page GSC CTR/position/impressions only
 node growth/scripts/experiments.mjs evaluate <id> --decision <decision> --snapshot <label> --note "comparison and limitations"
 # Other scopes, metrics and diagnostics: growth/EXPERIMENT_EVIDENCE.md

@@ -11,8 +11,8 @@
   <meta name="theme-color" content="#070b14">
 
   <!-- OGP -->
-  <meta property="og:title" content="Guardado automático de borradores - Cómo y cómo dejar notas en el terminal | SimpleMemo">
-  <meta property="og:description" content="Los memorandos introducidos se guardan automáticamente en el terminal con el cifrado AES-GCM. Incluso si la aplicación está cerrada o eliminada, puede escribir desde el último lugar guardado en el siguiente inicio. Destrúyelo inmediatamente después de enviarlo.">
+  <meta property="og:title" content="Autoguardado de borradores: cómo funciona | SimpleMemo">
+  <meta property="og:description" content="La nota que escribes se guarda sola en el dispositivo, cifrada con AES-GCM. Si la app se cierra o falla, al abrirla sigues desde lo último guardado. El borrador se elimina al enviar.">
   <meta property="og:type" content="article">
   <meta property="article:published_time" content="2026-05-30T00:00:00+09:00">
   <meta property="og:url" content="https://simplememofast.com/es/guides/draft-autosave/">
@@ -26,8 +26,8 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@simplememofast">
-  <meta name="twitter:title" content="Guardado automático de borradores - Cómo y cómo dejar notas en el terminal | SimpleMemo">
-  <meta name="twitter:description" content="Las notas de entrada se guardan automáticamente en el terminal con cifrado AES-GCM. Incluso si cierras la aplicación o se cae, desde el último lugar para guardarla la próxima vez que la inicies.">
+  <meta name="twitter:title" content="Autoguardado de borradores: cómo funciona | SimpleMemo">
+  <meta name="twitter:description" content="La nota que escribes se guarda sola en el dispositivo, cifrada con AES-GCM. Si la app se cierra o falla, al abrirla sigues desde lo último guardado.">
   <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/guides-draft-autosave.png">
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
   <link rel="canonical" href="https://simplememofast.com/es/guides/draft-autosave/">
@@ -69,7 +69,7 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "Guardado automático de borradores",
+      "name": "Autoguardado de borradores",
       "item": "https://simplememofast.com/es/guides/draft-autosave/"
     }
   ]
@@ -81,8 +81,8 @@
   "@type": "Article",
   "@id": "https://simplememofast.com/es/guides/draft-autosave/#article",
   "inLanguage": "es",
-  "headline": "Guardado automático de borradores - Cómo y cómo usar para dejar una nota escrita en el terminal",
-  "description": "Guardado automático de los borradores de SimpleMemo. Las notas que está ingresando se guardan automáticamente en el terminal con cifrado AES-GCM, e incluso si la aplicación está cerrada o eliminada, puede escribir desde el último lugar guardado en el siguiente inicio. Destrúyelo inmediatamente después de enviarlo.",
+  "headline": "Autoguardado de borradores: cómo se conservan en tu dispositivo las notas a medio escribir",
+  "description": "Autoguardado de borradores en SimpleMemo. La nota que escribes se guarda sola en el dispositivo, cifrada con AES-GCM; si la app se cierra o falla, al abrirla sigues desde lo último guardado. Al enviarla, el borrador se elimina.",
   "url": "https://simplememofast.com/es/guides/draft-autosave/",
   "datePublished": "2026-05-30",
   "dateModified": "2026-10-03",
@@ -127,50 +127,50 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "¿Dónde puedo encontrar el botón de guardar para el borrador?",
+      "name": "¿Dónde está el botón para guardar el borrador?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. El guardado es automático. Cuando dejas de escribir, el borrador se guarda sin necesidad de pulsar un botón. Aunque cierres la aplicación, encontrarás el texto sin terminar cuando vuelvas a abrirla."
+        "text": "No hay ninguno: se guarda solo. Cuando dejas de escribir, el borrador se guarda automáticamente, sin tocar ningún botón. Aunque cierres la app, la próxima vez que la abras encontrarás el texto tal como lo dejaste."
       }
     },
     {
       "@type": "Question",
-      "name": "Si la aplicación se cae, ¿desaparecerán las notas que estaba a punto de escribir?",
+      "name": "Si la app se cierra de golpe, ¿pierdo la nota que estaba escribiendo?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "El contenido de entrada se guarda automáticamente en el terminal unos 0.4 segundos después de que la entrada se detiene, y también se guarda cuando la aplicación se vuelve hacia atrás. Incluso si la aplicación se bloquea o el sistema operativo se cierra, el contenido hasta el último punto guardado volverá a la próxima vez que inicie (puede que no queden unos pocos caracteres justo antes de que se bloquee)."
+        "text": "El texto se guarda automáticamente en el dispositivo unos 0.4 segundos después de que dejes de escribir, y también cuando la app pasa a segundo plano. Aunque la app falle o el sistema la cierre, al abrirla de nuevo recuperas todo hasta lo último que se guardó (puede que falten las últimas letras que escribiste justo antes del fallo)."
       }
     },
     {
       "@type": "Question",
-      "name": "¿Dónde se guarda el borrador? ¿Se envía a la nube?",
+      "name": "¿Dónde se guardan los borradores? ¿Se envían a la nube?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "El borrador se cifrará y guardará en su iPhone con AES-GCM. La aplicación no envía un borrador a la nube o a nuestro servidor (la copia de seguridad de iPhone (como la copia de seguridad iCloud) puede incluirse en el cifrado, pero la clave no se mueve de la copia de seguridad a otro terminal, por lo que no se puede leer en otros terminales). La clave de cifrado es administrada por el llavero Apple."
+        "text": "Se guardan en tu iPhone, cifrados con AES-GCM. La app no envía borradores a la nube ni a nuestros servidores. Las copias de seguridad del iPhone (como la de iCloud) pueden incluirlos, siempre cifrados; como la clave no pasa de la copia a otro dispositivo, en los demás no se pueden leer. La clave de cifrado se gestiona en el llavero (Keychain) de Apple."
       }
     },
     {
       "@type": "Question",
-      "name": "¿Cuándo se restaurará? ¿Se sobrescribirá el contenido introducido?",
+      "name": "¿Cuándo se recupera el borrador? ¿Puede sobrescribir lo que ya he escrito?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "La restauración se realiza cuando se inicia la aplicación. El borrador se devuelve solo cuando el campo de entrada está vacío, por lo que si ya ha comenzado a escribir algo, no se sobrescribirá."
+        "text": "Se recupera al abrir la app, y solo si el campo de texto está vacío. Si ya has empezado a escribir algo, no se sobrescribe."
       }
     },
     {
       "@type": "Question",
-      "name": "¿El borrador permanecerá después de enviarlo?",
+      "name": "¿Queda el borrador después de enviar la nota?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No queda. Cuando envíe una nota, el borrador se descartará inmediatamente. La próxima vez que escribas, puedes empezar con una nueva hoja de papel en blanco."
+        "text": "No. En cuanto envías la nota, el borrador se elimina. La próxima vez empiezas con una nota en blanco."
       }
     },
     {
       "@type": "Question",
-      "name": "¿El guardado automático ralentiza la aplicación?",
+      "name": "¿El autoguardado hace que la app vaya más lenta?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Lo estoy haciendo para que no se pese. El guardado se realiza mediante un procesamiento de fondo dedicado, y no se escribe en el archivo durante el inicio, la entrada y el procesamiento de transmisión (la escritura es de aproximadamente 0.4 segundos después de que la entrada se detenga)."
+        "text": "Está diseñado para que no sea así. El guardado lo hace un proceso propio en segundo plano, y la app no escribe en el archivo mientras se abre, mientras escribes ni mientras envía (lo hace unos 0.4 segundos después de que dejes de escribir)."
       }
     }
   ]
@@ -182,7 +182,7 @@
   "@type": "WebPage",
   "@id": "https://simplememofast.com/es/guides/draft-autosave/#webpage",
   "inLanguage": "es",
-  "name": "Guardado automático de borradores - Cómo y cómo dejar notas en el terminal | SimpleMemo",
+  "name": "Autoguardado de borradores: cómo funciona | SimpleMemo",
   "url": "https://simplememofast.com/es/guides/draft-autosave/",
   "isPartOf": {
     "@id": "https://simplememofast.com/#website"
@@ -621,37 +621,37 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <!-- Hero -->
 <div class="lp-hero sd-hero"><div class="sd-hero-copy">
 <div class="lp-hero__label">
-<span>Cómo usar · Guardar automáticamente los borradores</span>
+<span>Guía de uso · Autoguardado de borradores</span>
 </div>
 <h1 class="lp-hero__title"> <span>Las notas a medio escribir se quedan en tu dispositivo.</span> </h1>
 <p class="machine-translation-note" data-machine-translation-note="" style="font-size:.85rem;opacity:.8;margin:.25rem 0 1rem">Esta página es una traducción automática del original en japonés. <a href="/guides/draft-autosave/" hreflang="ja">Leer el original en japonés</a></p>
 
-<p class="lp-hero__sub"> <span>La nota se guarda automáticamente cuando dejas de escribir. Si recibes una llamada, cierras la aplicación o esta se cierra inesperadamente, al volver a abrirla puedes continuar desde el último punto guardado. El texto se conserva <strong>cifrado con AES-GCM en el dispositivo</strong> y se elimina inmediatamente después del envío. No necesitas acordarte de guardar.</span> </p>
+<p class="lp-hero__sub"> <span>La nota que estás escribiendo se guarda sola cuando haces una pausa. Si te llaman, cierras la app o esta se cierra por un error, al volver a abrirla sigues desde lo último que se guardó. El borrador se guarda <strong>cifrado con AES-GCM en el dispositivo</strong> y se elimina en cuanto envías la nota. Ni siquiera tienes que pensar en guardar.</span> </p>
 <p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem;"> <span>Autor: <a href="/es/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a></span> </p>
-</div><nav aria-label="Contenido de esta página" class="sd-hero-index"><p>Contenido de esta página</p><a href="#reading-01"><span aria-hidden="true">01</span> <span>¿Tienes alguna experiencia como esta? </span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span> <span>Trabaja - 3 Tranquilidad</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span> <span>Privacidad y seguridad</span><span aria-hidden="true">↗</span></a></nav></div>
+</div><nav aria-label="Contenido de esta página" class="sd-hero-index"><p>Contenido de esta página</p><a href="#reading-01"><span aria-hidden="true">01</span> <span>¿Te ha pasado esto alguna vez?</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span> <span>Cómo funciona: 3 garantías de tranquilidad</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span> <span>Privacidad y seguridad</span><span aria-hidden="true">↗</span></a></nav></div>
 <!-- Answer-first -->
 <section class="lp-section" style="padding-top:1rem;">
 <div class="tip-box" style="font-size:.95rem;">
-<div class="tip-box__title"><span>En una palabra</span></div>
-<p><strong>El guardado automático de borradores</strong> es una función que automáticamente deja notas que están a punto de escribirse en el terminal. <strong>No hay botón de guardar</strong>——Cuando la entrada se detiene, se guarda automáticamente, e incluso después de que la aplicación se cierre o se bloquee, puede escribir desde el último lugar guardado en el próximo inicio. El borrador está <strong>AES-GCM cifrado</strong> y almacenado en iPhone, y se descartará inmediatamente cuando se envíe la nota.</p>
+<div class="tip-box__title"><span>En pocas palabras</span></div>
+<p><strong>El autoguardado de borradores</strong> conserva automáticamente en tu dispositivo las notas a medio escribir. <strong>No hay botón de guardar</strong>: el texto se guarda solo cuando dejas de escribir y, aunque la app se cierre o falle, la próxima vez que la abras sigues desde lo último que se guardó. El borrador se guarda <strong>cifrado con AES-GCM</strong> en tu iPhone y se elimina en cuanto envías la nota.</p>
 </div>
 </section>
 <!-- Problem -->
 <section class="lp-section ce-chapter sd-chapter ce-chapter--wide">
 <div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="01" id="reading-01"> <span>¿Te ha pasado esto alguna vez?</span> </h2></div><div class="ce-chapter__body">
-<p class="lp-section__lead"> <span> Lo más molesto de la aplicación de notas es que la escritura desaparece. Toqué la notificación en medio de escribir una frase larga, la batería se agotó, la aplicación se cerró en segundo plano - cada vez que dije: "Oh, ¿qué estabas escribiendo?", puedes terminarla. </span> </p>
+<p class="lp-section__lead"> <span>Lo que más rabia da en una app de notas es perder lo que estabas escribiendo. Tocas una notificación en mitad de un texto largo, te quedas sin batería, el sistema cierra la app en segundo plano… y otra vez: «¿Qué estaba escribiendo?». Eso se puede acabar.</span> </p>
 <div class="reason-cards">
 <div class="reason-card">
-<div class="reason-card__title">📞 <span>Resistente a las interrupciones</span></div>
-<div class="reason-card__desc"><span>Incluso si el teléfono, la notificación o el interruptor de la aplicación aparece mientras escribes, si vuelves, continúa.</span></div>
+<div class="reason-card__title">📞 <span>Aguanta las interrupciones</span></div>
+<div class="reason-card__desc"><span>Aunque te llamen, llegue una notificación o cambies de app mientras escribes, al volver sigues donde estabas.</span></div>
 </div>
 <div class="reason-card">
-<div class="reason-card__title">💥 <span>Resistente a los choques</span></div>
-<div class="reason-card__desc"><span>Incluso si la aplicación se cae o el sistema operativo se cierra, el contenido hasta el último punto guardado volverá en el próximo lanzamiento.</span></div>
+<div class="reason-card__title">💥 <span>Aguanta los cierres inesperados</span></div>
+<div class="reason-card__desc"><span>Aunque la app falle o el sistema la cierre, al abrirla de nuevo recuperas todo hasta lo último que se guardó.</span></div>
 </div>
 <div class="reason-card">
-<div class="reason-card__title">🧠 <span>No te distraigas</span></div>
-<div class="reason-card__desc"><span>Puedes concentrarte en escribir sin preocuparte por "Me pregunto si lo guardé".</span></div>
+<div class="reason-card__title">🧠 <span>Sin distracciones</span></div>
+<div class="reason-card__desc"><span>Te concentras en escribir, sin preguntarte si lo has guardado.</span></div>
 </div>
 </div>
 </div></section>
@@ -659,39 +659,39 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <section class="lp-section ce-chapter sd-chapter">
 <div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="02" id="reading-02"> <span>Cómo funciona: 3 garantías de tranquilidad</span> </h2></div><div class="ce-chapter__body">
 <ol class="steps-list">
-<li><strong>Guardado automático cuando la entrada se detiene</strong><br/> El borrador se guarda automáticamente aproximadamente 0.4 segundos después de que la entrada se detenga. No hay necesidad de guardar a intervalos que también tengan en cuenta la separación de la conversión de entrada japonesa (IME).</li>
-<li><strong>Guardar para confirmación justo antes de cerrar la aplicación</strong><br/> Guárdalo de nuevo por última vez en el momento en que la aplicación se vuelve hacia atrás, como volver a la página de inicio y cambiar de aplicación. Como resultado, incluso si el sistema operativo sale después de girar hacia atrás, el contenido hasta ese punto permanecerá.</li>
-<li><strong>Restablezca "solo cuando esté vacío" al inicio</strong><br/> La próxima vez que abra la aplicación, si el campo de entrada está vacío, el borrador se restaurará automáticamente. Si ya has empezado a escribir algo, no se sobrescribirá. Y <strong>En el momento en que lo envíes, el borrador se descartará</strong>, y puedes comenzar con una hoja de papel en blanco a continuación.</li>
+<li><strong>Se guarda solo cuando dejas de escribir</strong><br/>El borrador se guarda automáticamente unos 0.4 segundos después de que dejes de escribir. Ese intervalo también tiene en cuenta las pausas de conversión al escribir en japonés (IME). No tienes que hacer nada para guardar.</li>
+<li><strong>Y se guarda otra vez justo antes de salir de la app</strong><br/>Cuando la app pasa a segundo plano, por ejemplo al volver a la pantalla de inicio o cambiar de app, guarda el texto una última vez. Así, aunque después el sistema la cierre, se conserva lo escrito hasta ese momento.</li>
+<li><strong>Al abrir, se recupera solo si el campo está vacío</strong><br/>La próxima vez que abras la app, el borrador vuelve automáticamente si el campo de texto está vacío. Si ya has empezado a escribir algo, no lo sobrescribe. Y <strong>en cuanto envías la nota, el borrador se elimina</strong>, así que la siguiente empieza en blanco.</li>
 </ol>
 </div></section>
 <!-- Privacy -->
 <section class="lp-section ce-chapter sd-chapter">
 <div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="03" id="reading-03"> <span>Privacidad y seguridad</span> </h2></div><div class="ce-chapter__body">
 <div class="tip-box">
-<div class="tip-box__title"><span>Los borradores solo están en el terminal y están encriptados</span></div>
-<p>borrador se guardará en <strong>en su iPhone</strong>. La aplicación no envía borradores a la nube o a nuestro servidor. Al guardar, se cifra con <strong>AES-GCM</strong>, y la clave se administra con el llavero Apple. También utiliza protección de archivos que solo se puede leer después de desbloquear el terminal. Las copias de seguridad iPhone (como las copias de seguridad iCloud) pueden incluirse en el cifrado, pero la clave no se puede leer en otros terminales porque no se mueve de la copia de seguridad a otro terminal. Esto se basa en la misma filosofía de diseño de privacidad que <a href="/es/blog/memo-app-privacy" style="color:var(--accent);"> cola fuera de línea (Outbox) e historial de transmisión</a>.</p>
+<div class="tip-box__title"><span>Los borradores, solo en tu dispositivo y cifrados</span></div>
+<p>El borrador se guarda <strong>dentro de tu iPhone</strong>. La app no envía borradores a la nube ni a nuestros servidores. Al guardarse se cifra con <strong>AES-GCM</strong>, y la clave se gestiona en el llavero (Keychain) de Apple. Además, usa la protección de archivos, que solo permite leerlo una vez desbloqueado el dispositivo. Las copias de seguridad del iPhone (como la de iCloud) pueden incluir el borrador, siempre cifrado; como la clave no pasa de la copia a otro dispositivo, en los demás no se puede leer. Es el mismo diseño, con la privacidad por delante, que siguen <a href="/es/blog/memo-app-privacy" style="color:var(--accent);">la cola sin conexión (Outbox) y el historial de envíos</a>.</p>
 </div>
 </div></section>
 <!-- Try it -->
 <section class="lp-section ce-chapter sd-chapter">
 <div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="04" id="reading-04"> <span>Pruébalo</span> </h2></div><div class="ce-chapter__body">
 <ol class="steps-list">
-<li>Introduzca algunos caracteres en la pantalla de entrada de la nota (aún no se ha enviado).</li>
-<li>Cierre la aplicación con el botón de inicio/gesto de inicio o cambie a otra aplicación.</li>
-<li>Abre SimpleMemo de nuevo. El contenido de la escritura permanece como está.</li>
-<li>Si pulsas el botón de enviar, el borrador se descartará y la próxima vez comenzará con una hoja de papel en blanco.</li>
+<li>En la pantalla de escritura, escribe unas cuantas letras (sin enviar todavía).</li>
+<li>Cierra la app con el botón de inicio o con el gesto para ir a la pantalla de inicio, o cambia a otra app.</li>
+<li>Abre SimpleMemo otra vez. Lo que estabas escribiendo sigue ahí.</li>
+<li>Toca el botón de enviar: el borrador se elimina y la próxima vez empiezas en blanco.</li>
 </ol>
 </div></section>
 <!-- FAQ -->
 <section class="lp-section ce-chapter sd-chapter">
 <div class="ce-chapter__head"><h2 class="lp-section__title" data-ce-number="05" id="reading-05"> <span>Preguntas frecuentes</span> </h2></div><div class="ce-chapter__body">
 <div>
-<details class="faq-details faq-item"><summary class="faq-summary">¿Dónde puedo encontrar el botón de guardar para el borrador?</summary><div class="faq-answer"><p>No. El guardado es automático. Cuando dejas de escribir, el borrador se guarda sin necesidad de pulsar un botón. Aunque cierres la aplicación, encontrarás el texto sin terminar cuando vuelvas a abrirla.</p></div></details>
-<details class="faq-details faq-item"><summary class="faq-summary">Si la aplicación se cae, ¿desaparecerán las notas que estaba a punto de escribir?</summary><div class="faq-answer"><p>El contenido de entrada se guarda automáticamente en el terminal unos 0.4 segundos después de que la entrada se detiene, y también se guarda cuando la aplicación se vuelve hacia atrás. Incluso si la aplicación se bloquea o el sistema operativo se cierra, el contenido hasta el último punto guardado volverá a la próxima vez que inicie (puede que no queden unos pocos caracteres justo antes de que se bloquee).</p></div></details>
-<details class="faq-details faq-item"><summary class="faq-summary">¿Dónde se guarda el borrador? ¿Se envía a la nube?</summary><div class="faq-answer"><p>El borrador se cifrará y guardará en su iPhone con AES-GCM. La aplicación no envía un borrador a la nube o a nuestro servidor (la copia de seguridad de iPhone (como la copia de seguridad iCloud) puede incluirse en el cifrado, pero la clave no se mueve de la copia de seguridad a otro terminal, por lo que no se puede leer en otros terminales). La clave de cifrado es administrada por el llavero Apple.</p></div></details>
-<details class="faq-details faq-item"><summary class="faq-summary">¿Cuándo se restaurará? ¿Se sobrescribirá el contenido introducido?</summary><div class="faq-answer"><p>La restauración se realiza cuando se inicia la aplicación. El borrador se devuelve solo cuando el campo de entrada está vacío, por lo que si ya ha comenzado a escribir algo, no se sobrescribirá.</p></div></details>
-<details class="faq-details faq-item"><summary class="faq-summary">¿El borrador permanecerá después de enviarlo?</summary><div class="faq-answer"><p>No queda. Cuando envíe una nota, el borrador se descartará inmediatamente. La próxima vez que escribas, puedes empezar con una nueva hoja de papel en blanco.</p></div></details>
-<details class="faq-details faq-item"><summary class="faq-summary">¿El guardado automático ralentiza la aplicación?</summary><div class="faq-answer"><p>Lo estoy haciendo para que no se pese. El guardado se realiza mediante un procesamiento de fondo dedicado, y no se escribe en el archivo durante el inicio, la entrada y el procesamiento de transmisión (la escritura es de aproximadamente 0.4 segundos después de que la entrada se detenga).</p></div></details>
+<details class="faq-details faq-item"><summary class="faq-summary">¿Dónde está el botón para guardar el borrador?</summary><div class="faq-answer"><p>No hay ninguno: se guarda solo. Cuando dejas de escribir, el borrador se guarda automáticamente, sin tocar ningún botón. Aunque cierres la app, la próxima vez que la abras encontrarás el texto tal como lo dejaste.</p></div></details>
+<details class="faq-details faq-item"><summary class="faq-summary">Si la app se cierra de golpe, ¿pierdo la nota que estaba escribiendo?</summary><div class="faq-answer"><p>El texto se guarda automáticamente en el dispositivo unos 0.4 segundos después de que dejes de escribir, y también cuando la app pasa a segundo plano. Aunque la app falle o el sistema la cierre, al abrirla de nuevo recuperas todo hasta lo último que se guardó (puede que falten las últimas letras que escribiste justo antes del fallo).</p></div></details>
+<details class="faq-details faq-item"><summary class="faq-summary">¿Dónde se guardan los borradores? ¿Se envían a la nube?</summary><div class="faq-answer"><p>Se guardan en tu iPhone, cifrados con AES-GCM. La app no envía borradores a la nube ni a nuestros servidores. Las copias de seguridad del iPhone (como la de iCloud) pueden incluirlos, siempre cifrados; como la clave no pasa de la copia a otro dispositivo, en los demás no se pueden leer. La clave de cifrado se gestiona en el llavero (Keychain) de Apple.</p></div></details>
+<details class="faq-details faq-item"><summary class="faq-summary">¿Cuándo se recupera el borrador? ¿Puede sobrescribir lo que ya he escrito?</summary><div class="faq-answer"><p>Se recupera al abrir la app, y solo si el campo de texto está vacío. Si ya has empezado a escribir algo, no se sobrescribe.</p></div></details>
+<details class="faq-details faq-item"><summary class="faq-summary">¿Queda el borrador después de enviar la nota?</summary><div class="faq-answer"><p>No. En cuanto envías la nota, el borrador se elimina. La próxima vez empiezas con una nota en blanco.</p></div></details>
+<details class="faq-details faq-item"><summary class="faq-summary">¿El autoguardado hace que la app vaya más lenta?</summary><div class="faq-answer"><p>Está diseñado para que no sea así. El guardado lo hace un proceso propio en segundo plano, y la app no escribe en el archivo mientras se abre, mientras escribes ni mientras envía (lo hace unos 0.4 segundos después de que dejes de escribir).</p></div></details>
 </div>
 </div></section>
 <!-- CTA -->
@@ -711,8 +711,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <a href="/es/guides/"><span>Guías de configuración</span></a>
 <a href="/es/obsidian/"><span>Integración con Obsidian</span></a>
 <a href="/es/guides/gmail-star-todo/"><span>Convierte tu bandeja en una lista de tareas con las estrellas de Gmail</span></a>
-<a href="/es/blog/memo-app-privacy"><span>Privacidad de la aplicación Memo</span></a>
-<a href="/es/blog/offline-memo-apps"><span>Aplicación de notas compatible sin conexión</span></a>
+<a href="/es/blog/memo-app-privacy"><span>Privacidad en las apps de notas</span></a>
+<a href="/es/blog/offline-memo-apps"><span>Apps de notas que funcionan sin conexión</span></a>
 <a href="/es/faq"><span>Preguntas frecuentes</span></a>
 </div>
 </div></section>

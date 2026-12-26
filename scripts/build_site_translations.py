@@ -32,6 +32,7 @@ from urllib.parse import urljoin, urlsplit
 from finalize_split_pages import finish_breadcrumbs
 from inject_locale_seed import transform as seed_english
 from localization_registry import ROOT, groups, page_url, indexed
+from site_build_lib.assets import asset_url
 from site_build_lib.parallel import add_jobs_option, in_order
 from site_translation_units import collect, collect_extra, document_nodes, prepare_source, source_language, examples_for
 from site_translation_validation import render
@@ -153,6 +154,31 @@ class Page:
         return SITE + page_url(self.file)
 
 
+TASK_LABEL = re.compile(r'(^|[\s(・،])(و?)(@(?:Next|Waiting|Someday|Reference))(?![\w/-]|\.\w)')
+
+
+def isolate_task_labels(source, locale, file):
+    """Keep @ on the left of a Latin label in Arabic, without adding invisible characters when copied."""
+    if locale != 'ar' or not TASK_LABEL.search(source):
+        return source
+    changes = []
+
+    def visit(node):
+        if node.tag in {'bdi', 'bdo', 'code', 'pre', 'script', 'style', 'svg', 'textarea', 'template'}:
+            return
+        if node.tag == '#text':
+            text = source[node.start:node.end]
+            for m in TASK_LABEL.finditer(text):
+                changes.append((node.start + m.start(3), node.start + m.end(3), f'<bdi dir="ltr">{m[3]}</bdi>'))
+        for child in node.children:
+            visit(child)
+
+    for node in document_nodes(source):
+        if node.tag == 'main':
+            visit(node)
+    return replace_ranges(source, changes, file)
+
+
 def translate_document(group, locale, catalog, routes, script_paths=None, dynamic_rows=None):
     """The topic in this language, except the final delivery (see deliver).
 
@@ -167,6 +193,8 @@ def translate_document(group, locale, catalog, routes, script_paths=None, dynami
         source = add_spaces(source, locale)
     source = site_translation_code.localize(source, locale)
     source = synchronize_faq(original, source, page.canonical, locale)
+    # FAQ synchronization pairs original and translated elements before any new wrappers.
+    source = isolate_task_labels(source, locale, page.file)
     source = add_notice(source, page.source_file, locale)
     source = localize_addresses(page, source)
     source = localize_style_elements(page, source)
@@ -291,6 +319,22 @@ def replace_ranges(source, changes, file):
     return source
 
 
+JAPANESE_QR = re.compile(r'/assets/img/qr-([a-z0-9-]+)-ja\.svg(?:\?v=[a-z0-9]+)?')
+
+
+def localized_qr(file, src):
+    """Use the same App Store as the button, and version the actual SVG."""
+    match = JAPANESE_QR.fullmatch(src)
+    # The Traditional Chinese picker explicitly labels this QR as the Japan store.
+    if not match or file in MEASURED_PAGES or file == 'zh-Hant/download/index.html':
+        return src
+    # The English ranking has no custom product page. Its translations inherit
+    # the Japanese article's custom page, so they use a separate US-store QR.
+    variant = 'intl' if match[1] == 'blog-free-memo-apps-ranking' else 'en'
+    path = f'assets/img/qr-{match[1]}-{variant}.svg'
+    return asset_url(ROOT, path) if (ROOT / path).is_file() else src
+
+
 def localize_addresses(page, source):
     """Links, images and scripts of the markup, and the head metadata that names the page or its language."""
     def reference(match):
@@ -303,6 +347,8 @@ def localize_addresses(page, source):
             mapped = map_reference(value, page.source_file, page.locale, page.routes, document=key == 'href')
         if key == 'src' and page.locale != 'ja' and '/assets/img/app-store-badge-ja.' in mapped:
             mapped = mapped.replace('/assets/img/app-store-badge-ja.', '/assets/img/app-store-badge-en.')
+        elif key == 'src' and page.locale != 'ja' and '/assets/img/qr-' in mapped:
+            mapped = localized_qr(page.file, mapped)
         elif key == 'src' and page.locale == 'ja' and mapped in ('/assets/img/app-store-badge-en.svg', '/assets/img/app-store-badge-en.png'):
             mapped = mapped.replace('app-store-badge-en.', 'app-store-badge-ja.')
         if key == 'src' and urlsplit(mapped).path.endswith('.js') and urlsplit(mapped).path in page.scripts:
@@ -325,6 +371,17 @@ def localize_addresses(page, source):
         if node.tag == 'meta':
             property_name = (node.attrs.get('property') or node.attrs.get('name') or '').lower()
             value = meta_values.get(property_name)
+            # If the source links to the language being generated, the translated
+            # page should name the source as its alternate, never itself.
+            if (property_name == 'og:locale:alternate' and page.file not in MEASURED_PAGES
+                    and node.attrs.get('content') == OG_LOCALES[page.locale]):
+                value = OG_LOCALES[page.group['sourceLocale']]
+                if value == OG_LOCALES[page.locale] or any(
+                    other.tag == 'meta' and other.attrs.get('property', '').lower() == property_name
+                    and other.attrs.get('content') == value for other in document_nodes(source)
+                ):
+                    references.append((node.start, node.inner, ''))
+                    continue
             if value is not None:
                 updated = re.sub(r'(\bcontent\s*=\s*)(["\'])(.*?)\2',
                                  lambda m: m[1] + m[2] + html.escape(value, quote=True) + m[2],

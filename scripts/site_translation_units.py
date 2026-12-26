@@ -10,7 +10,7 @@ from html import unescape, escape
 from pathlib import Path
 import json, re, hashlib, sys
 from site_build_lib.html_text import VOID, SourceParser
-from site_translation_literals import QUANTITY, DAILY_LIMIT, quantity_value, localized_literal
+from site_translation_literals import QUANTITY, DAILY_LIMIT, quantity_value, localized_literal, decimal_amounts, decimal_commas
 ROOT=Path(__file__).resolve().parent.parent
 SKIP=set('script style svg math pre code kbd samp'.split())
 BLOCK=set('p h1 h2 h3 h4 h5 h6 li dt dd summary figcaption button a caption th td label legend option title textarea'.split())
@@ -81,6 +81,7 @@ def unit(n,s,verbatim=()):
   key=f'sm{len(tags)}';tags[key]={'open':s[c.start:c.inner],'close':s[c.end:c.stop]}
   return '<'+key+'>'+''.join(encode(x) for x in c.children)+'</'+key+'>'
  encoded = text(n) if n.tag=='#text' else ''.join(encode(c) for c in n.children)
+ write_decimals(encoded,tokens)
  lo,hi=(n.start,n.stop) if n.tag=='#text' else (n.inner,n.end)
  direct=not translatable(re.sub('ZXQ[0-9]+|</?sm[0-9]+>', '',encoded))
  if direct and not tokens:return None
@@ -89,6 +90,17 @@ def unit(n,s,verbatim=()):
  return {'id':hashlib.sha256(normalized.encode()).hexdigest()[:20],'text':normalized,'range':[lo,hi],'tags':tags,'tokens':tokens,'tag':n.tag,'direct':direct,
          'prefix':encoded[:len(encoded)-len(encoded.lstrip())],
          'suffix':encoded[len(encoded.rstrip()):]}
+def write_decimals(encoded,tokens):
+ # Whether 0.4 is an amount shows only in the whole sentence: 「<strong>0.4</strong>秒」.
+ plain='';places={}
+ for part in re.split(r'(ZXQ\d{4})',re.sub(r'</?sm\d+>','',encoded)):
+  raw=tokens[part]['raw'] if part in tokens else None
+  if raw is not None:places[len(plain)]=part
+  plain+=part if raw is None else ' ' if raw.startswith('<') else raw
+ for place in decimal_amounts(plain):
+  token=tokens.get(places.get(place))
+  if token and re.fullmatch(r'\d+\.\d+',token['raw']):token.setdefault('locales',decimal_commas(token['raw']))
+
 def collect(s,verbatim=()):
  p=Parser(s);result=[]
  def walk(n):
@@ -101,7 +113,10 @@ def collect(s,verbatim=()):
     u = unit(Node('#text', start, start, end, end), s, verbatim)
     if u:result.append(u)
    return
-  if n.tag=='#text' or (n.tag in BLOCK and inlines(n)):
+  # Opt in individual inline sentences where splitting around links or code
+  # would separate words that must move together in another language.
+  sentence = n.tag == 'span' and 'data-i18n-unit' in n.attrs
+  if n.tag=='#text' or ((n.tag in BLOCK or sentence) and inlines(n)):
    u=unit(n,s,verbatim)
    if u:result.append(u)
   else:

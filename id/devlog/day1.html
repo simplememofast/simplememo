@@ -587,7 +587,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
             <p>Untuk mengucapkan pengalaman Captio, saya mencoba memecahnya menjadi dua elemen 3.</p>
 
             <h3>Elemen 1: Peluncuran-ke-Input Instan</h3>
-            <p>Saat Anda memulai Captio, keyboard akan segera ditampilkan dan Anda dapat memasukkan teks. Layar utama ditampilkan setelah layar splash, dan tidak ada prosedur untuk menekan tombol pembuatan memo dari sana. Mulai = Masukan. Kami menyebut ini "waktu dari startup ke input teks" <strong>Time-to-Text</strong>. Captio kurang dari 0.5 detik dalam pengalaman.</p>
+            <p>Saat Anda memulai Captio, keyboard akan segera ditampilkan dan Anda dapat memasukkan teks. Layar utama ditampilkan setelah layar splash, dan tidak ada prosedur untuk menekan tombol pembuatan memo dari sana. Mulai = Masukan. Kami menyebut ini "waktu dari startup ke input teks" <strong>Time-to-Text</strong>. Captio kurang dari 0,5 detik dalam pengalaman.</p>
 
             <h3>Elemen 2: Menghilang segera setelah mengirim (Instan Jelas Setelah Mengirim)</h3>
             <p>Saat Anda menekan tombol kirim, layar akan segera dihapus. " Mengirim..." Saya tidak punya waktu untuk menunggu sambil menatap bilah kemajuan. Saat catatan yang Anda tulis menghilang, Anda dapat melanjutkan ke tindakan berikutnya dengan rasa aman "Oh, saya bisa mengirimkannya". Kami menyebut ini "waktu dari menekan tombol kirim ke UI dihapus" <strong>Send-to-Reset</strong>. Tujuannya adalah untuk mengosongkan layar sebelum Anda merasa telah menunggu.</p>
@@ -630,7 +630,7 @@ override func viewDidAppear(_ animated: Bool) {
 
             <p>Dengan kode 2 ini saja, jalur dari startup ke tampilan keyboard adalah yang terpendek.</p>
 
-            <p>Targetnya adalah 500ms atau kurang. Dalam catatan yang diukur kemudian dengan perekaman layar (2026 8 11, iPhone 16e, awal hangat), itu adalah 0.4 detik dari ketukan ikon ke tampilan keyboard. Di SwiftUI, sulit untuk mengontrol waktu `@FocusState` dan evaluasi ulang tubuh secara detail, dan sulit untuk mengemas jalur ini (keduanya tidak diukur dan dibandingkan dalam kondisi yang sama).</p>
+            <p>Targetnya adalah 500ms atau kurang. Dalam catatan yang diukur kemudian dengan perekaman layar (2026 8 11, iPhone 16e, awal hangat), itu adalah 0,4 detik dari ketukan ikon ke tampilan keyboard. Di SwiftUI, sulit untuk mengontrol waktu `@FocusState` dan evaluasi ulang tubuh secara detail, dan sulit untuk mengemas jalur ini (keduanya tidak diukur dan dibandingkan dalam kondisi yang sama).</p>
 
             <p>UIKit mungkin "tua". Namun, "cepat". Pada titik 1 ini, UIKit masih menjadi pilihan terbaik.</p>
           </div></section>
@@ -651,7 +651,7 @@ override func viewDidAppear(_ animated: Bool) {
             <p>Dalam alur ini, penundaan jaringan menjadi penundaan UI sebagaimana adanya. Aliran kami seperti ini:</p>
             <ol>
               <li>Tekan tombol kirim</li>
-              <li><strong>segera</strong> membersihkan UI (animasi: 0.25 detik)</li>
+              <li><strong>segera</strong> membersihkan UI (animasi: 0,25 detik)</li>
               <li>Transmisi jaringan di latar belakang</li>
               <li>Berhasil → Diam-diam hapus dari Outbox / Gagal → Coba lagi di latar belakang</li>
             </ol>
@@ -792,7 +792,7 @@ private func createStarButton() -> UIButton {
           <!-- Section 7 -->
           <section id="ja-section7" class="ce-chapter sd-chapter ce-chapter--wide">
             <div class="ce-chapter__head"><h2 id="reading-07">7. Ketidakkonsistenan status tampilan riwayat telah diselesaikan</h2></div><div class="ce-chapter__body">
-            <p>Saya melihat sebuah bug pada layar riwayat transmisi (Riwayat). Ada pesan bahwa statusnya tetap "Mengirim" meskipun transmisi telah selesai.</p>
+            <p>Saya menemukan bug di layar riwayat pengiriman (History). Ada pesan yang masih berstatus “Mengirim” padahal sudah terkirim.</p>
 
             <p>Sebagai hasil dari penyelidikan penyebabnya, ditemukan bahwa ada masalah dengan logika pembaruan status. Dalam implementasi sebelumnya, konten teks pesan digunakan sebagai kunci untuk memperbarui status. Namun, jika Anda mengirim catatan dengan konten yang sama lebih dari satu kali, pencarian berbasis teks tidak dapat mengidentifikasi pesan yang benar.</p>
 
@@ -902,7 +902,7 @@ func applyLanguageChange() {
             <div class="ce-chapter__head"><h2 id="reading-11">11. Lain kali (Day2) pratinjau</h2></div><div class="ce-chapter__body">
             <p>Day2 berencana untuk mengerjakan topik-topik berikut:</p>
             <ul>
-              <li><strong>Kecanggihan animasi transmisi</strong>: Dari 0.25 detik saat ini memudar menjadi animasi yang lebih nyaman</li>
+              <li><strong>Kecanggihan animasi transmisi</strong>: Dari 0,25 detik saat ini memudar menjadi animasi yang lebih nyaman</li>
               <li><strong>Optimasi waktu pembaruan status Riwayat</strong>: Perbandingan pembaruan waktu nyata vs pembaruan batch</li>
               <li><strong>Apakah Anda benar-benar membutuhkan roti panggang yang sukses? </strong>: Pertimbangan opsi "jangan tampilkan" untuk umpan balik transmisi yang berhasil</li>
             </ul>
@@ -1013,8 +1013,8 @@ func applyLanguageChange() {
     <li><a href="/id/blog/ios26-speechanalyzer-live-mic" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Transkripsi Mikrofon Real-Time dengan SpeechAnalyzer iOS 26</a></li>
     <li><a href="/id/blog/foundation-models-choose-not-write" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Foundation Models di iOS</a></li>
     <li><a href="/id/blog/engineer-code-snippets" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Cara Mengelola Code Snippet</a></li>
+    <li><a href="/id/glossary/aes-gcm/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Apa Itu Enkripsi AES-GCM dan Apa Bedanya dengan AES-CBC?</a></li>
     <li><a href="/id/blog/fastest-memo-app-benchmark" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Aplikasi Catatan Mana yang Tercepat? Uji 8 Aplikasi iPhone</a></li>
-    <li><a href="/id/voice-input/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Dikte catatan di iPhone: iOS 26 &amp; transkripsi lokal</a></li>
   </ul>
 </section>
 </main>
@@ -1030,7 +1030,7 @@ func applyLanguageChange() {
         <a href="/id/templates/" class="footer__link"><span>Templat</span> </a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">Perbandingan dan perpindahan</p>
+        <p class="footer__col-title">Perbandingan dan cara beralih</p>
         <a href="/id/captio/" class="footer__link"><span>Metode Captio</span> </a>
       </div>
       <div class="footer__col">

@@ -48,6 +48,18 @@ test('bilingual content may keep both storefronts on the same approved route', (
   assert.match(targets[1].url, /\/us\/app\//);
 });
 
+test('translated rankings use the US storefront with the source article’s custom product page', () => {
+  const slug = 'blog-free-memo-apps-ranking';
+  const pages = [['', 'ja'], ['/en', 'en'], ['/ko', 'intl']].map(([prefix, variant]) => ({
+    pagePath: `${prefix}/blog/free-memo-apps-ranking`,
+    html: `<img src="/assets/img/qr-${slug}-${variant}.svg">`,
+  }));
+  const targets = buildTargets(pages, { cpps: [{ ...row, match: ['^/blog/free-memo-apps-ranking$'] }] },
+    [{ slug, en: true, intl: true }]);
+  assert.deepEqual(targets.map((t) => t.ppid), [ppid, null, ppid]);
+  assert.equal(targets[2].url, `https://apps.apple.com/us/app/id6758438948?pt=128498560&ct=${slug}-intl__qr&mt=8&ppid=${ppid}`);
+});
+
 test('disabled or pending CPPs stay on the default page', () => {
   assert.equal(cppForQr('/obsidian/', { cpps: [{ ...row, asc_visible: false }] }), null);
   assert.equal(cppForQr('/obsidian/', { cpps: [{ ...row, ppid: null }] }), null);
