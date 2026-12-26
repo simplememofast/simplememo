@@ -253,6 +253,18 @@ SELECT *, ROW_NUMBER() OVER (PARTITION BY job_name,cron_expression ORDER BY star
 MAX(CASE WHEN errors>0 OR last_error IS NOT NULL THEN finished_at END)
   OVER (PARTITION BY job_name,cron_expression) AS failure_cutoff
 FROM cron_run_log WHERE started_at >= (unixepoch()-2592000)*1000
+), tagged AS (
+SELECT *,
+  CASE WHEN job_name='ops_alerts' AND started_at>failure_cutoff AND finished_at>=started_at
+    AND last_error IS NULL AND errors IS NULL THEN
+    CASE WHEN sent>0 THEN 'output'
+         WHEN skipped=1 AND reason='alert_email_unset' THEN 'unconfigured'
+         WHEN skipped=1 AND sent=0 AND instr(reason,'all_muted:')=1 THEN 'muted'
+         WHEN skipped=1 AND sent=0 AND (instr(reason,'billing:ok ')=1 OR instr(reason,'billing:unjudged(')=1
+           OR instr(reason,'billing_catalog_and_purchase_rate:unassessable ')=1) THEN 'no_notification'
+    END
+  END AS ops_disposition
+FROM recent
 )
 SELECT job_name,cron_expression,COUNT(*) AS runs,MAX(started_at) AS last_run,
 MAX(CASE WHEN COALESCE(errors,0)=0 AND last_error IS NULL THEN finished_at END) AS last_no_error,
@@ -269,8 +281,19 @@ COUNT(CASE WHEN started_at>failure_cutoff THEN 1 END) AS later_runs,
 COUNT(CASE WHEN started_at>failure_cutoff AND finished_at>=started_at
   AND last_error IS NULL AND errors=0 THEN 1 END) AS later_zero_errors,
 COUNT(CASE WHEN started_at>failure_cutoff AND finished_at>=started_at
-  AND last_error IS NULL AND errors IS NULL THEN 1 END) AS later_missing_errors
-FROM recent GROUP BY job_name,cron_expression"""
+  AND last_error IS NULL AND errors IS NULL THEN 1 END) AS later_missing_errors,
+COUNT(CASE WHEN (errors>0 OR last_error IS NOT NULL) AND (
+  (job_name='daily_actions' AND (instr(last_error,'daily_actions_delivery: ')=1
+    OR instr(' '||reason,' delivery_error=')>0))
+  OR (job_name='ops_alerts' AND errors>0 AND reason IN
+     ('send_failed','send_failed cloudflare:paused','send_failed cloudflare:unread'))
+  OR (job_name='reminder_event_retention' AND errors>0 AND reason='invalid_scheduled_time')
+) THEN 1 END) AS known_failures,
+COUNT(CASE WHEN ops_disposition='output' THEN 1 END) AS ops_later_output,
+COUNT(CASE WHEN ops_disposition='muted' THEN 1 END) AS ops_later_muted,
+COUNT(CASE WHEN ops_disposition='no_notification' THEN 1 END) AS ops_later_no_notification,
+COUNT(CASE WHEN ops_disposition='unconfigured' THEN 1 END) AS ops_later_unconfigured
+FROM tagged GROUP BY job_name,cron_expression"""
 
 
 

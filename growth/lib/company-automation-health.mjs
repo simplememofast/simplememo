@@ -83,6 +83,31 @@ export function currentCronEvidence(job,now,stateRoot) {
   return e;
 }
 
+// Only fixed result codes from the existing Worker. A bucket counts runs,
+// never recipients or successful deliveries. Older receipts have no detail.
+const failureKinds = new Map([
+  ['daily_actions','daily_report_delivery_failed'],
+  ['ops_alerts','alert_send_failed'],
+  ['reminder_event_retention','invalid_slot'],
+]);
+function historyDetail(row) {
+  const fields=['known_failures','ops_later_output','ops_later_muted','ops_later_no_notification','ops_later_unconfigured'];
+  if (fields.every(key=>!Object.hasOwn(row,key))) return null;
+  const values=fields.map(key=>row[key]);
+  const [matched,output,muted,silent,unset]=values;
+  const counted=output+muted+silent+unset;
+  const kind=failureKinds.get(row.job_name);
+  if (!kind || values.some(n=>!Number.isSafeInteger(n)||n<0) || matched>row.failures ||
+      !Number.isSafeInteger(counted) || counted>row.later_missing_errors ||
+      !Number.isSafeInteger(row.runs_with_output) || output>row.runs_with_output || row.runs_with_output>row.runs ||
+      (row.job_name!=='ops_alerts' && counted!==0)) throw Error('inconsistent historical disposition');
+  const detail={failure_kind:matched ? kind : null,matched_failures:matched,unclassified_failures:row.failures-matched};
+  if (row.job_name==='ops_alerts') detail.missing_error_counter={
+    output_recorded:output,muted,no_notification:silent,recipient_unset:unset,
+    unclassified:row.later_missing_errors-counted};
+  return detail;
+}
+
 // A fresh 30-day inventory can describe *past* runs of a daily job. It
 // cannot satisfy the two-hour latest-result gate for a current assessment.
 export function postFailureHistory(job,now,stateRoot,expression) {
@@ -96,7 +121,8 @@ export function postFailureHistory(job,now,stateRoot,expression) {
       e.latest_failure_ms>=row.last_run || e.latest_no_error_ms!==row.latest_finished ||
       row.latest_thrown!==0 || (row.latest_errors===0 ? !zero : row.latest_errors!==null || !missing))
     throw Error('inconsistent post-failure history');
-  return {schema_version:1,state:'post_failure_history',
+  const detail=historyDetail(row);
+  return {schema_version:1,state:'post_failure_history',...(detail ? {detail} : {}),
     source:{path:e.source,sha256:e.raw_sha256,observed_at:e.observed_at,
       last_failure_ms:e.latest_failure_ms,last_finished_ms:row.latest_finished},
     later_runs:later,finished_zero_errors:zero,finished_missing_errors:missing,

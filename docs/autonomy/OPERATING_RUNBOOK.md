@@ -253,6 +253,15 @@ runs with no count, and the remaining incomplete or unclassified runs.
 A missing count stays unknown. A later completion cannot establish that an
 earlier delivery succeeded or that a deletion was correct.
 
+The same query counts daily report delivery failures, operations alert send
+failures and invalid retention slots using fixed Worker codes. The private
+`detail` object includes matching and unclassified failure counts. For alerts
+without a counter, it splits later completions into recorded output, muted,
+no notification, missing recipient and unclassified. Every group retains its
+unknown error count. Older receipts lack this breakdown. New counters must
+agree with the original totals. A new reason or a change in unknown coverage
+can affect the review, while another routine completion alone stays quiet.
+
 Use the private JSON review for counts, observation time and receipt hash.
 The daily review flags a new failure or a change in missingness. Advancing the
 last run time alone stays quiet. A fresh inventory can describe older daily

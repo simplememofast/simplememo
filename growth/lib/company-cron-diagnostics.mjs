@@ -66,6 +66,10 @@ export function currentCronDiagnosticInput(job,now=new Date(),stateRoot) {
 export function cronDiagnosticMaterial(input) {
   if(input?.state==='post_failure_history')return {
     state:input.state,last_failure_ms:input.source.last_failure_ms,
+    ...(input.detail ? {matched_kind:input.detail.matched_failures ? input.detail.failure_kind : null,
+      unknown_failure:input.detail.unclassified_failures>0,
+      recipient_unset:(input.detail.missing_error_counter?.recipient_unset ?? 0)>0,
+      unknown_disposition:(input.detail.missing_error_counter?.unclassified ?? 0)>0} : {}),
     missing_error_counts:input.finished_missing_errors>0,incomplete_or_unclassified:input.incomplete_or_unclassified>0,
   };
   return input?{state:input.state,dispatch_counts:input.dispatch_counts??null,
