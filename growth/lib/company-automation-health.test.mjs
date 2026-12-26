@@ -6,7 +6,7 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {atomicJson,privateState,opportunities,auditObservation} from './company-loop.mjs';
-import {currentAutomationAssessment,failureReportingContext,failureReportingSummary,reportFailure} from './company-automation-health.mjs';
+import {currentCronEvidence,currentAutomationAssessment,failureReportingContext,failureReportingSummary,reportFailure} from './company-automation-health.mjs';
 import {recordAutomationDiagnosis} from './company-automation-diagnoses.mjs';
 import {formalMetrics} from './company-metrics.mjs';
 import {saveReview} from './company-review.mjs';
@@ -65,8 +65,8 @@ function fixture(t) {
   const rawFile=path.join(stateRoot,'discovery/cloudflare-cron-health.json'),metaFile=path.join(stateRoot,'discovery/cloudflare-cron-health-meta.json');
   const job={id:'cloudflare:simplememo-api:service_notice_monitor',name:row.job_name,owner:'existing monitor',execution_state:'observed',
     last_failure:{at:new Date(row.last_failure).toISOString()},health:{state:'errors_observed',runs_30d:21,failures_30d:1},history_scope:'30 days'};
-  const save=()=>{
-    atomicJson(rawFile,[{success:true,results:[row]}]);const raw_sha256=hash(fs.readFileSync(rawFile));
+  const save=(meta=undefined)=>{
+    atomicJson(rawFile,[{success:true,results:[row],meta}]);const raw_sha256=hash(fs.readFileSync(rawFile));
     const observed_at='2026-09-14T06:59:00Z';
     atomicJson(metaFile,{current_run_evidence_version:1,profile:'observe',method:'fixed aggregate SELECT',scope_days:30,raw_sha256,observed_at});
     job.current_observation={schema_version:1,source:'discovery/cloudflare-cron-health.json',raw_sha256,observed_at,
@@ -236,8 +236,16 @@ rows=[(1,'service_notice_monitor','0 * * * *',n-90000,n-89999,None,None,1,None,'
  (5,'tie','cron',n-30000,n-29999,1,1,0,None,'first'),
  (6,'tie','cron',n-30000,n-29999,0,0,1,None,'second'),
  (7,'unfinished','cron',n-30000,None,None,None,None,None,None),
- (8,'old','cron',n-40*86400000,n-40*86400000+1,1,1,0,None,'old')]
+ (8,'old','cron',n-40*86400000,n-40*86400000+1,1,1,0,None,'old'),
+ (9,'ops_alerts','cron',n-90000,n-89000,None,None,1,None,'earlier failure'),
+ (10,'ops_alerts','cron',n-80000,n-79000,None,None,0,None,'earlier completion'),
+ (11,'ops_alerts','cron',n-70000,n-69000,None,None,0,'failed','latest failure'),
+ (12,'ops_alerts','cron',n-69000,n-68000,None,None,0,None,'at cutoff'),
+ (13,'ops_alerts','cron',n-60000,n-59000,None,None,None,None,'unknown error count'),
+ (14,'ops_alerts','cron',n-50000,None,None,None,None,None,'unfinished'),
+ (15,'ops_alerts','cron',n-40000,n-39999,None,None,0,None,'completed')]
 db.executemany('INSERT INTO cron_run_log VALUES(?,?,?,?,?,?,?,?,?,?)',rows)
+db.execute('ALTER TABLE cron_run_log ADD COLUMN skipped INTEGER')
 legacy='SELECT job_name,cron_expression,COUNT(*) AS runs,MAX(started_at) AS last_run,MAX(CASE WHEN COALESCE(errors,0)=0 AND last_error IS NULL THEN finished_at END) AS last_no_error,MAX(CASE WHEN errors>0 OR last_error IS NOT NULL THEN finished_at END) AS last_failure,SUM(CASE WHEN errors>0 OR last_error IS NOT NULL THEN 1 ELSE 0 END) AS failures,SUM(CASE WHEN sent>0 THEN 1 ELSE 0 END) AS runs_with_output FROM cron_run_log WHERE started_at >= (unixepoch()-2592000)*1000 GROUP BY job_name,cron_expression'
 old=[dict(r) for r in db.execute(legacy)];new=[dict(r) for r in db.execute(m.CLOUDFLARE_HEALTH_SQL)]
 assert [{k:r[k] for k in old[0]} for r in new]==old
@@ -246,6 +254,8 @@ assert by['service_notice_monitor']['failures']==1 and by['service_notice_monito
 assert by['tie']['latest_reason']=='second' and by['tie']['latest_errors']==1
 assert by['vfu_regular']['latest_errors'] is None and by['unfinished']['latest_finished'] is None
 assert 'old' not in by
+assert [by['ops_alerts'][k] for k in ['failures','later_runs','later_zero_errors','later_missing_errors']]==[2,3,1,1]
+assert by['tie']['later_runs']==0 and by['unfinished']['later_runs']==0
 `],{encoding:'utf8'});
 });
 
@@ -373,4 +383,210 @@ test('reviews notify changed failure causes while an equivalent new run remains 
   assert.equal(saved.failures[0].health.failures_30d,1);assert.equal(saved.failures[0].diagnostic_input.source.errors,6);
   assert.deepEqual(saved.next.evidence.at(-1).provider_counts,{authentication:2});
   assert.match(fs.readFileSync(first.markdown,'utf8'),/authentication/);
+});
+
+test('later-run counts describe history without changing diagnosis, delivery, or current-owner freshness',t=>{
+  const f=fixture(t), meta={changed_db:false,rows_written:0};
+  const collect=()=>currentCronDiagnosticInput(f.job,now,f.stateRoot);
+  const asOf=new Date('2026-09-14T02:10:03Z').getTime();
+  for(const name of ['daily_actions','ops_alerts','reminder_event_retention']) {
+    Object.assign(f.job,{id:'cloudflare:simplememo-api:'+name,name});
+    Object.assign(f.row,{job_name:name,cron_expression:name==='reminder_event_retention'?'30 22 * * *':'0 * * * *',
+      latest_finished:asOf,last_run:asOf-1000,last_no_error:asOf,latest_reason:'private-example',
+      latest_errors:name==='ops_alerts'?null:0,later_runs:12,later_zero_errors:4,later_missing_errors:7});
+    f.save(meta);
+    const record=collect();
+    assert.equal(record.state,'post_failure_history');
+    assert.equal(record.later_runs,12);assert.equal(record.finished_zero_errors,4);
+    assert.equal(record.finished_missing_errors,7);assert.equal(record.incomplete_or_unclassified,1);
+    assert.equal(record.source.last_failure_ms,f.row.last_failure);
+    assert.equal(record.source.sha256,hash(fs.readFileSync(f.rawFile)));
+    assert(!JSON.stringify(record).includes('private-example'));
+    assert.equal(f.assess().needs_diagnosis,true);
+    assert.throws(()=>currentCronEvidence(f.job,now,f.stateRoot),/stale/);
+    const same={...record,later_runs:13,finished_zero_errors:5};
+    assert.deepEqual(cronDiagnosticMaterial(same),cronDiagnosticMaterial(record));
+    const changed={...record,source:{...record.source,last_failure_ms:asOf-5000}};
+    assert.notDeepEqual(cronDiagnosticMaterial(changed),cronDiagnosticMaterial(record));
+  }
+});
+
+test('the aggregate retains only bounded job-specific reasons and partitions missing counters', () => {
+  execFileSync('python3',['-B','-c',String.raw`
+import importlib.util,sqlite3,time
+spec=importlib.util.spec_from_file_location('discovery','scripts/company-discover.py')
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
+db.execute('CREATE TABLE cron_run_log(id INTEGER PRIMARY KEY,job_name TEXT,cron_expression TEXT,started_at INTEGER,finished_at INTEGER,eligible INTEGER,sent INTEGER,skipped INTEGER,errors INTEGER,last_error TEXT,reason TEXT)')
+n=int(time.time()*1000)
+def add(name,reason,errors=None,sent=0,skipped=1,exception=None,finished=True,schedule='hour'):
+    start=n-90000+db.total_changes*1000
+    db.execute('INSERT INTO cron_run_log VALUES(NULL,?,?,?,?,?,?,?,?,?,?)',
+               (name,schedule,start,start+1 if finished else None,None,sent,skipped,errors,exception,reason))
+ops='ops_alerts'
+add(ops,'billing:ok watch:ok')
+add(ops,'send_failed',1)
+add(ops,'send_failed cloudflare:paused',1)
+add(ops,'sendXfailed',1)
+add(ops,'other',1,exception='private example')
+add(ops,'billing:ok watch:ok')
+add(ops,'billing:unjudged(sample) watch:unjudged(sample)')
+add(ops,'billing_catalog_and_purchase_rate:unassessable watch_population_rate:unassessable')
+add(ops,'all_muted:private example')
+add(ops,'alert_email_unset',sent=None)
+add(ops,'private example',sent=1,skipped=None)
+add(ops,'allXmuted:not a match')
+add(ops,'billing:ok watch:ok',skipped=0)
+add(ops,'billing:ok watch:ok',errors=0)
+add(ops,'billing:ok watch:ok',finished=False)
+add(ops,'send_failed',1,schedule='other')
+add('daily_actions','summary delivery_error=unavailable',1,exception='daily_actions_delivery: unavailable')
+add('daily_actions','alert_email_unset',0)
+add('daily_actions','send_failed',1)
+add('reminder_event_retention','invalid_scheduled_time',1)
+add('reminder_event_retention','invalid_scheduled_time',0)
+add('other','send_failed',1)
+by={(r['job_name'],r['cron_expression']):r for r in db.execute(m.CLOUDFLARE_HEALTH_SQL)}
+r=by[ops,'hour']
+assert [r[k] for k in ('failures','known_failures','later_runs','later_missing_errors','later_zero_errors')]==[4,2,10,8,1]
+assert [r[k] for k in ('ops_later_output','ops_later_muted','ops_later_no_notification','ops_later_unconfigured')]==[1,1,3,1]
+assert by[ops,'other']['known_failures']==1 and by[ops,'other']['ops_later_output']==0
+assert [by[name,'hour']['known_failures'] for name in ('daily_actions','reminder_event_retention','other')]==[1,1,0]
+`],{encoding:'utf8'});
+});
+
+test('diagnostic detail never promotes omitted counters, exposes private text or changes the recovery gate', t => {
+  const f=fixture(t), meta={changed_db:false,rows_written:0};
+  const collect=()=>{f.save(meta);return currentCronDiagnosticInput(f.job,now,f.stateRoot);};
+  const job='ops_alerts';
+  Object.assign(f.job,{id:'cloudflare:simplememo-api:'+job,name:job});
+  Object.assign(f.row,{job_name:job,latest_reason:'sensitive output',latest_errors:null,
+    runs_with_output:1,later_runs:14,later_zero_errors:2,later_missing_errors:11});
+  const legacy=collect();
+  assert.equal(legacy.state,'post_failure_history');
+  assert.equal(legacy.detail,undefined);
+  const detail={known_failures:1,ops_later_output:1,ops_later_muted:2,ops_later_no_notification:6,ops_later_unconfigured:1};
+  Object.assign(f.row,detail);
+  const first=collect();
+  assert.equal(first.finished_missing_errors,11);
+  assert.equal(first.finished_zero_errors,2);
+  assert.equal(first.incomplete_or_unclassified,1);
+  assert.deepEqual(first.detail,{failure_kind:'alert_send_failed',matched_failures:1,unclassified_failures:0,
+    missing_error_counter:{output_recorded:1,muted:2,no_notification:6,recipient_unset:1,unclassified:1}});
+  assert(!JSON.stringify(first).includes('sensitive output'));
+  assert.equal(f.assess().needs_diagnosis,true);
+  f.row.known_failures=0;
+  const unknown=collect();
+  assert.equal(unknown.detail.failure_kind,null);
+  assert.equal(unknown.detail.unclassified_failures,1);
+  assert.notDeepEqual(cronDiagnosticMaterial(unknown),cronDiagnosticMaterial(first));
+  f.row.known_failures=1;
+  f.row.ops_later_no_notification++;f.row.later_missing_errors++;f.row.later_runs++;
+  assert.deepEqual(cronDiagnosticMaterial(collect()),cronDiagnosticMaterial(first));
+  f.row.ops_later_unconfigured=0;
+  assert.notDeepEqual(cronDiagnosticMaterial(collect()),cronDiagnosticMaterial(first));
+  Object.assign(f.row,{later_missing_errors:11,later_runs:14});
+  for(const bad of [{known_failures:2},{known_failures:-1},{ops_later_output:2},{ops_later_muted:1.5},
+    {ops_later_unconfigured:true},{ops_later_no_notification:9},{ops_later_output:undefined}]) {
+    Object.assign(f.row,detail,bad);assert.equal(collect().state,'unavailable');
+  }
+  for(const [name,kind] of [['daily_actions','daily_report_delivery_failed'],['reminder_event_retention','invalid_slot']]) {
+    Object.assign(f.job,{name,id:'cloudflare:simplememo-api:'+name});
+    Object.assign(f.row,detail,{job_name:name,cron_expression:name==='daily_actions'?'0 * * * *':'30 22 * * *'});
+    assert.equal(collect().state,'unavailable');
+    Object.assign(f.row,{ops_later_output:0,ops_later_muted:0,ops_later_no_notification:0,ops_later_unconfigured:0});
+    assert.deepEqual(collect().detail,{failure_kind:kind,matched_failures:1,unclassified_failures:0});
+  }
+});
+
+test('archived counts reject stale or altered data, unverified writes, wrong schedules and invalid totals',t=>{
+  const f=fixture(t), meta={changed_db:false,rows_written:0};
+  const collect=()=>currentCronDiagnosticInput(f.job,now,f.stateRoot);
+  Object.assign(f.job,{id:'cloudflare:simplememo-api:daily_actions',name:'daily_actions'});
+  Object.assign(f.row,{job_name:f.job.name,later_runs:20,later_zero_errors:20,later_missing_errors:0});
+  f.save(meta);assert.equal(collect().state,'post_failure_history');
+  const base={...f.row};
+  for(const change of [{later_runs:21},{later_runs:undefined},{later_zero_errors:0},
+    {later_missing_errors:1},{later_missing_errors:-1},{later_zero_errors:1.5},
+    {latest_errors:null},{latest_thrown:1},{last_failure:base.last_run},
+    {cron_expression:'30 22 * * *'}]) {
+    Object.assign(f.row,base,change);f.save(meta);assert.equal(collect().state,'unavailable');
+  }
+  Object.assign(f.row,base);
+  for(const m of [undefined,{...meta,rows_written:1},{...meta,changed_db:true}]) {
+    f.save(m);assert.equal(collect().state,'unavailable');
+  }
+  f.save(meta);
+  assert.equal(currentCronDiagnosticInput(f.job,new Date('2026-09-14T09:00:00Z'),f.stateRoot).state,'unavailable');
+  fs.appendFileSync(f.rawFile,'\n');assert.equal(collect().state,'unavailable');
+  f.save(meta);f.job.execution_state='disabled';assert.equal(collect().state,'unavailable');
+  assert.equal(f.assess().needs_diagnosis,true);
+});
+
+test('discovery selects only the pinned local CLI and validates it before granting the observe profile',()=>{
+  execFileSync('python3',['-B','-c',String.raw`
+import importlib.util, tempfile, hashlib
+from pathlib import Path
+from unittest.mock import patch
+spec=importlib.util.spec_from_file_location('discovery','scripts/company-discover.py')
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+calls=[]
+def fake(args,cwd,timeout):
+    calls.append((args,cwd,timeout))
+    return '[]'
+with tempfile.TemporaryDirectory() as tmp, patch.object(Path,'home',return_value=Path(tmp)):
+    home=Path(tmp)
+    book=home/'.config/cloudflare/simplememo/RUNBOOK.md'
+    book.parent.mkdir(parents=True);book.write_text('fixture')
+    m.run=fake
+    m.cloudflare_health()
+    fallback=calls.pop()[0]
+    assert fallback[1:5]==['observe','npx','wrangler@4.129.0','d1']
+    package=home/'.npm/_npx'/hashlib.sha512(b'wrangler@4.129.0').hexdigest()[:16]/'node_modules/wrangler'
+    for name in m.WRANGLER_FILES:
+        f=package/name;f.parent.mkdir(parents=True,exist_ok=True);f.write_text(name)
+    def rejects():
+        try: m.cloudflare_health()
+        except (OSError,ValueError): pass
+        else: raise AssertionError('unsafe CLI admitted')
+        assert not calls
+    rejects()
+    m.WRANGLER_FILES={k:hashlib.sha256(k.encode()).hexdigest() for k in m.WRANGLER_FILES}
+    launcher=package/'bin/wrangler.js'
+    launcher.chmod(0o600);rejects()
+    launcher.chmod(0o700)
+    m.cloudflare_health()
+    args,cwd,timeout=calls.pop()
+    assert args[:3]==[str(home/'.local/bin/simplememo-cf'),'observe',str(package/'bin/wrangler.js')]
+    assert args[3:]==fallback[4:]==['d1','execute','simplememo_reminders','--remote','--command',m.CLOUDFLARE_HEALTH_SQL,'--json']
+    assert cwd==home/'simplememo-api' and timeout==90
+    cli=package/'wrangler-dist/cli.js'
+    cli.write_bytes(b'wrong');rejects()
+    cli.write_text('wrangler-dist/cli.js')
+    cli.chmod(0o666);rejects()
+    cli.chmod(0o600)
+    moved=cli.with_suffix('.other');cli.rename(moved);cli.symlink_to(moved);rejects()
+    cli.unlink();moved.rename(cli)
+    parent=package/'bin';alternate=package/'other'
+    parent.rename(alternate);parent.symlink_to(alternate);rejects()
+    parent.unlink();alternate.rename(parent)
+    (package/'package.json').unlink();rejects()
+`],{encoding:'utf8'});
+});
+
+test('group reported GitHub startup holds once without clearing history or changing selector permission',()=>{
+  const check={state:'account_billing_or_spending_limit',run_id:91,run_attempt:2,runner_assigned:false,
+    steps:0,source_observed_at:'2026-12-26T04:00:00Z'};
+  const valid={id:'github:sample:1',execution_state:'scheduled',health:{state:'failure',startup_check:check}};
+  const retained=[valid,{...valid,id:'github:sample:2',execution_state:'disabled'},
+    {...valid,id:'github:sample:3',health:{state:'failure',startup_check:{...check,runner_assigned:true}}},
+    {...valid,id:'github:sample:4',health:{state:'failure',startup_check:{...check,steps:1}}},
+    {...valid,id:'github:sample:5',health:{state:'failure',startup_check:{state:'metadata_read_failed'}}}];
+  const s=failureReportingSummary(retained);
+  assert.equal(s.retained_failure_states,5);
+  assert.equal(s.counts.registered_owner_needs_verification,4);
+  assert.equal(s.counts.disabled_history,1);
+  assert.equal(s.counts.active_diagnosis_required,0);
+  assert.deepEqual(s.github_startup_holds, [{id:valid.id,run_id:91,attempt:2,observed_at:check.source_observed_at}]);
+  assert.equal(reportFailure(valid).reporting_context.existing_selector_diagnosis_candidate,false);
 });

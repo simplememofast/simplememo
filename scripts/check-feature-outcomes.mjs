@@ -5,6 +5,7 @@
  *   node scripts/check-feature-outcomes.mjs           # 表示
  *   node scripts/check-feature-outcomes.mjs --check   # CI
  *   node scripts/check-feature-outcomes.mjs --selftest
+ *   node scripts/check-feature-outcomes.mjs --review-expired-window FEATURE_ID PRIVATE_D1_RESULT [--write]
  *
  * 【なぜ要るか】
  * コンテンツ側は完走している —— growth/experiments/experiments.json が
@@ -37,7 +38,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { VERDICTS } from './check-operating-memory.mjs';
+import { reviewProblems, validDay, featureReviewQueue } from './lib/feature-review.mjs';
+import { LOST_WINDOW_ID, assessLostWindow, verifyLostWindow } from './lib/feature-evidence.mjs';
 import { selftestTally } from './lib/tally.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -49,16 +53,28 @@ export const GUARD_ONLY_METRICS = ['launch_ok', 'send_success'];
 /** 判定に「効いた／外した」を書くなら、数字の入った基準が要る。 */
 export const NEEDS_BASELINE = ['success', 'failure'];
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
+function backlogIds() {
+  const backlog = JSON.parse(fs.readFileSync(BACKLOG_PATH, 'utf8'));
+  if (!backlog.candidates?.length) throw new Error('機能の候補台帳が空');
+  return new Set(backlog.candidates.map(c => c.id));
+}
 
-export function validate(doc, { backlogIds = new Set(), today = new Date().toISOString().slice(0, 10) } = {}) {
+function readObservation(file) {
+  if (typeof file !== 'string' || !/^data\/obsidian-feature-observation-\d{8}\.json$/.test(file)) throw new Error('診断ファイル名が不正');
+  const input = path.join(ROOT, file);
+  if (!fs.lstatSync(input).isFile()) throw new Error('診断ファイルを確認できない');
+  return fs.readFileSync(input);
+}
+
+export function validate(doc, { backlogIds = new Set(), now = new Date(), today = now.toISOString().slice(0, 10) } = {}) {
   const problems = [];
   const warnings = [];
+  if (!Array.isArray(doc?.features)) return { problems: ['features must be an array'], warnings };
   const seen = new Set();
 
   for (const f of doc.features || []) {
-    const at = `feature ${f.id || '(id無し)'}`;
-    if (!f.id) { problems.push('id の無い行がある'); continue; }
+    if (typeof f?.id !== 'string' || !f.id.trim()) { problems.push('id の無い行がある'); continue; }
+    const at = `feature ${f.id}`;
     if (seen.has(f.id)) problems.push(`${at}: id が重複`);
     seen.add(f.id);
 
@@ -66,12 +82,12 @@ export function validate(doc, { backlogIds = new Set(), today = new Date().toISO
       problems.push(`${at}: backlog_id "${f.backlog_id}" が feature-backlog.json に無い`);
     }
     for (const k of ['declared_at', 'evaluation_at']) {
-      if (f[k] && !DATE.test(f[k])) problems.push(`${at}: ${k} が YYYY-MM-DD でない`);
+      if (f[k] && !validDay(f[k])) problems.push(`${at}: ${k} が YYYY-MM-DD でない`);
     }
 
     // --- ここが核心 -------------------------------------------------------
     if (f.shipped_at) {
-      if (!DATE.test(f.shipped_at)) problems.push(`${at}: shipped_at が YYYY-MM-DD でない`);
+      if (!validDay(f.shipped_at)) problems.push(`${at}: shipped_at が YYYY-MM-DD でない`);
       if (!f.declared_at) {
         problems.push(`${at}: 出荷済みなのに declared_at が無い`
           + ' — **出した後で指標を決めると、出た結果に合う指標を選べてしまう**');
@@ -101,6 +117,15 @@ export function validate(doc, { backlogIds = new Set(), today = new Date().toISO
       }
     }
 
+    for (const error of reviewProblems(f, today, now)) problems.push(`${at}: ${error}`);
+    if (f.evaluation_evidence?.kind === 'expired_obsidian_window'
+        || f.status === 'evaluated_with_expired_window' || (f.verdict && f.id === LOST_WINDOW_ID)) {
+      try {
+        verifyLostWindow(f, readObservation(f.observation));
+      } catch (error) {
+        problems.push(`${at}: 評価証拠の照合失敗（${error.message}）`);
+      }
+    }
     // 判定
     if (f.verdict) {
       if (!VERDICTS.includes(f.verdict)) {
@@ -114,10 +139,6 @@ export function validate(doc, { backlogIds = new Set(), today = new Date().toISO
           + ' — **効いた／外したは、比べる相手があって初めて言える。**'
           + ' 測っていないなら measurement_failed');
       }
-      if (!f.learning) {
-        problems.push(`${at}: 判定したのに learning が無い`
-          + ' — **判定で終わると、次の判断は変わらない**');
-      }
     } else if (f.evaluation_at && f.evaluation_at <= today && f.shipped_at) {
       // 評価日を過ぎたのに判定が無い。**落とさず鳴らす**
       // （出荷を人質にしない —— check-experiments.mjs と同じ理由）。
@@ -127,7 +148,44 @@ export function validate(doc, { backlogIds = new Set(), today = new Date().toISO
   return { problems, warnings };
 }
 
-/** 完走した機能の数。**「出荷した数」と混ぜない。** */
+// A successful SELECT is evidence about storage, not about product performance.
+// Only return a new ledger after the old and proposed records both validate.
+export function reviewExpiredWindow(doc, id, receipt, today = new Date().toISOString().slice(0, 10)) {
+  const options = { today, backlogIds: backlogIds() };
+  if (validate(doc, options).problems.length) throw new Error('有効な機能台帳が必要');
+  const next = structuredClone(doc);
+  const f = next.features.find(row => row.id === id);
+  if (!f?.shipped_at) throw new Error('出荷済みの有効な宣言が必要');
+  if (!Array.isArray(receipt) || receipt.length !== 1 || receipt[0]?.success !== true
+    || receipt[0].meta?.changed_db !== false || receipt[0].meta?.rows_written !== 0
+    || !Array.isArray(receipt[0].results) || receipt[0].results.length !== 1)
+    throw new Error('単一の読み取り専用集計を確認できない');
+  const { verdict, evidence } = assessLostWindow(f, readObservation(f.observation),
+    receipt[0].results[0], f.evaluation_evidence?.checked_on ?? today);
+  if (f.verdict || f.evaluation_evidence != null) {
+    if (f.verdict === verdict && isDeepStrictEqual(f.evaluation_evidence, evidence)) return doc;
+    throw new Error('既存の判定や証拠は変更できない');
+  }
+  Object.assign(f, {
+    status: 'evaluated_with_expired_window', verdict, evaluated_at: today,
+    evaluation_evidence: evidence,
+    learning: '部分集計の書き込みには保存先の分類がなく、元の観測期間を復元できない。'
+      + '次回は出荷前に対象版の分類と内部端末の除外を検証し、観測終了時に集計を確保する。'
+      + '後続版は別の計画で評価する。',
+  });
+  const { problems } = validate(next, options);
+  if (problems.length) throw new Error(problems.join(' / '));
+  return next;
+}
+
+// A broken input must not close a pending action or prevent other Act checks.
+export function observedFeatureReviews(doc, now = new Date()) {
+  const { problems } = validate(doc, { now, backlogIds: backlogIds() });
+  if (problems.length) throw new Error(problems.join(' / '));
+  return featureReviewQueue(doc, now);
+}
+
+/** completed は学びの記録件数。判定期限や測定の成否、業務移管の実績とは区別する。 */
 export function summarize(doc) {
   const fs_ = doc.features || [];
   return {
@@ -135,7 +193,10 @@ export function summarize(doc) {
     declared: fs_.filter((f) => f.declared_at).length,
     shipped: fs_.filter((f) => f.shipped_at).length,
     evaluated: fs_.filter((f) => f.verdict).length,
+    measurementFailed: fs_.filter((f) => f.verdict === 'measurement_failed').length,
     completed: fs_.filter((f) => f.shipped_at && f.verdict && f.learning).length,
+    conclusiveOnTime: fs_.filter(f => f.shipped_at && f.learning && validDay(f.evaluation_at)
+      && f.evaluated_at === f.evaluation_at && ['success', 'failure', 'no_change'].includes(f.verdict)).length,
   };
 }
 
@@ -178,16 +239,16 @@ function selftest() {
       metric: { key: 'k', numerator: 'a', higher_is_better: true, baseline: { note: '未記録' } } }))
       .some((p) => p.includes('baseline に数字が無い')));
   t('measurement_failed なら基準が無くても書ける',
-    P(base({ verdict: 'measurement_failed', evaluated_at: '2026-09-10', learning: 'x',
-      metric: { key: 'k', numerator: 'a', higher_is_better: true } })).length === 0);
+    validate(base({ verdict: 'measurement_failed', evaluated_at: '2026-09-10', learning: 'x',
+      metric: { key: 'k', numerator: 'a', higher_is_better: true } }), { today: '2026-09-10' }).problems.length === 0);
   t('判定したのに learning が無ければ落ちる',
     P(base({ verdict: 'no_change', evaluated_at: '2026-09-10' }))
       .some((p) => p.includes('learning が無い')));
 
   // 評価日超過は**鳴らすが落とさない**
   t('評価日超過は警告どまり（出荷を人質にしない）',
-    P(base({ evaluation_at: '2026-08-01' })).length === 0
-      && W(base({ evaluation_at: '2026-08-01' })).length === 1);
+    P(base({ evaluation_at: '2026-08-24' })).length === 0
+      && W(base({ evaluation_at: '2026-08-24' })).length === 1);
 
   t('存在しない backlog_id は落ちる',
     validate(base({ backlog_id: 'zzz' }), { backlogIds: new Set(['a']), today: '2026-08-25' })
@@ -197,7 +258,7 @@ function selftest() {
     { id: 'a', declared_at: 'x', shipped_at: 'y' },
     { id: 'b', declared_at: 'x', shipped_at: 'y', verdict: 'success', learning: 'z' },
   ] });
-  t('完走の数と出荷の数を分けて数える', s.shipped === 2 && s.completed === 1);
+  t('学びを記録した数と出荷の数を分けて数える', s.shipped === 2 && s.completed === 1);
 
   return finish();
 }
@@ -206,15 +267,37 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPat
 if (isMain) {
   if (process.argv.includes('--selftest')) process.exit(selftest());
 
-  const doc = JSON.parse(fs.readFileSync(LEDGER_PATH, 'utf8'));
-  const backlog = fs.existsSync(BACKLOG_PATH)
-    ? new Set((JSON.parse(fs.readFileSync(BACKLOG_PATH, 'utf8')).candidates || []).map((c) => c.id))
-    : new Set();
-  const { problems, warnings } = validate(doc, { backlogIds: backlog });
+  const previous = fs.readFileSync(LEDGER_PATH, 'utf8');
+  let doc = JSON.parse(previous);
+  if (process.argv[2] === '--review-expired-window') {
+    const [, , , id, file, mode] = process.argv;
+    if (!id || !file || (mode && mode !== '--write') || process.argv.length > 6)
+      throw new Error('Usage: --review-expired-window FEATURE_ID PRIVATE_D1_RESULT [--write]');
+    const next = reviewExpiredWindow(doc, id, JSON.parse(fs.readFileSync(file, 'utf8')));
+    if (next !== doc && mode === '--write') {
+      const temp = fs.mkdtempSync(path.join(path.dirname(LEDGER_PATH), '.feature-review-'));
+      try {
+        const target = path.join(temp, 'next.json');
+        fs.writeFileSync(target, JSON.stringify(next, null, 2) + '\n', { flush: true });
+        if (fs.readFileSync(LEDGER_PATH, 'utf8') !== previous) throw new Error('処理中に台帳が変更された');
+        fs.renameSync(target, LEDGER_PATH);
+      } finally {
+        fs.rmSync(temp, { recursive: true, force: true });
+      }
+      console.log('計測失敗の判定と学びを保存しました。');
+    } else console.log(next === doc ? '判定済み。変更なし。' : '確認のみ。変更なし。');
+    doc = next;
+  }
+  const { problems, warnings } = validate(doc, { backlogIds: backlogIds() });
+  if (problems.length) {
+    console.error('\n機能の改善サイクル: 不整合');
+    for (const p of problems) console.error(`  - ${p}`);
+    process.exit(1);
+  }
   const s = summarize(doc);
 
   console.log(`機能の改善サイクル — 宣言 ${s.declared} / 出荷 ${s.shipped}`
-    + ` / 判定 ${s.evaluated} / **完走 ${s.completed}**\n`);
+    + ` / 判定 ${s.evaluated} / 学びを記録 ${s.completed} / 計測失敗 ${s.measurementFailed} / 予定日に効果を判定 ${s.conclusiveOnTime}\n`);
   for (const f of doc.features || []) {
     const state = f.verdict ? `判定 ${f.verdict}` : (f.shipped_at ? '評価待ち' : '未出荷');
     console.log(`  [${state}] ${f.id}  ${f.title ?? ''}`);
@@ -226,10 +309,5 @@ if (isMain) {
   }
   for (const w of warnings) console.log(`\n  ⚠ ${w}`);
 
-  if (problems.length) {
-    console.error('\n機能の改善サイクル: 不整合');
-    for (const p of problems) console.error(`  - ${p}`);
-    process.exit(1);
-  }
   if (process.argv.includes('--check')) console.log('\n宣言の順序・指標の形・判定の条件に問題なし。');
 }

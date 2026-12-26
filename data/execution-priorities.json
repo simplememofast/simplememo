@@ -6,64 +6,73 @@
       "task": "D7/D28・課金・解約まで含む評価",
       "state": "wait",
       "estimated_minutes": null,
-      "observed_at": "2026-09-10T05:24:07.514630+00:00",
-      "expires_at": "2026-09-11T05:24:07.514630+00:00",
-      "next_step": "API306の日次結合評価は本番実行・保存済み。対象2週は初回起動context未計装で適格コホートが空。既存workflowの実観測・成熟・購読対応を確認し、完全な課金/解約履歴の不足も解消する。実装や旧集計の繰り返しでは加点しない。",
+      "observed_at": "2026-12-26T04:49:10+00:00",
+      "expires_at": "2026-12-27T04:49:10+00:00",
+      "next_step": "旧集計は終了。許可された同一コホートで初回受付、D7/D28の成熟、購読対応と課金・解約の履歴が揃ったときに評価する。旧集計を再開せず、空の観測を成功としない。",
       "evidence": [
-        "docs/subscription-observation-evidence-20260910.md"
+        "docs/subscription-observation-evidence-20260910.md",
+        "docs/autonomy/EXECUTION_REVIEW_2026-12-26.md"
       ]
     },
     {
       "area": "③ 自律型マーケティング",
       "task": "ahrefs / AppsFlyer / Firebase のデータ連携",
       "state": "wait",
-      "estimated_minutes": 120,
-      "observed_at": "2026-09-09T07:11:38.460422+00:00",
-      "expires_at": "2026-09-10T07:11:38.460422+00:00",
-      "next_step": "AppsFlyerの既存集計APIは成功。Ahrefsは認証済み画面を取得可能。Firebase iOSはデータ未受信・Analytics未実装。追加計測の必要性と経路を判断し、3サービスの有効な収集を揃える。",
+      "estimated_minutes": null,
+      "observed_at": "2026-12-26T04:49:10+00:00",
+      "expires_at": "2026-12-27T04:49:10+00:00",
+      "next_step": "AppsFlyerの日次収集は終了。旧連携は再開しない。承認済みの用途と継続取得経路が成立した場合に限り各サービスを確認する。Web計測でiOSのイベントを代替しない。",
       "evidence": [
-        "docs/execution-priority-review-20260909.md"
+        "docs/execution-priority-review-20260909.md",
+        "growth/ANALYTICS_API.md",
+        "docs/autonomy/EXECUTION_REVIEW_2026-12-26.md"
       ]
     },
     {
       "area": "③ 自律型マーケティング",
       "task": "PR TIMES への配信操作",
       "state": "wait",
-      "estimated_minutes": 60,
-      "observed_at": "2026-09-11T22:01:58Z",
-      "expires_at": "2026-09-18T22:01:58Z",
-      "next_step": "2026-09-12の最新ユーザー目標は未丸めの実測98%超。98%ちょうどは不可。本人同意と未配信業務を残す楽観上限197/199は数値条件を超えるが、実行可能性は保証しない。既存下書き10は前回保存から+3ポイント以上または達成後の最終同期時に更新し、evaluateDispatchの全条件が揃ってから来週中に配信・公開確認する。",
+      "estimated_minutes": null,
+      "observed_at": "2026-12-26T04:49:10+00:00",
+      "expires_at": "2026-12-27T04:49:10+00:00",
+      "next_step": "配信前の実測が未丸めで98%を超えたときに全条件を再確認する。草稿・料金・品質・公開済み状態を照合し、一度だけの配信と公開読戻しが完了するまで加点しない。",
       "evidence": [
         "docs/execution-priority-review-20260909.md",
-        "docs/ai-execution-999-2026-09.md"
+        "docs/ai-execution-999-2026-09.md",
+        "scripts/press-release-next.mjs",
+        "docs/autonomy/EXECUTION_REVIEW_2026-12-26.md"
       ]
     },
     {
       "area": "④ 自動本番デプロイ",
       "task": "App Store への公開（審査通過後）",
       "state": "wait",
-      "estimated_minutes": 30,
-      "observed_at": "2026-09-12T10:05:02Z",
-      "expires_at": "2026-09-13T10:05:02Z",
-      "next_step": "iOS494の同一確定週・直前公開版との健康度照合を本番実行済み。2026-09-12T10:05:02Zの材料は現行5.8.54・比較5.8.46が対象週内訳に無く、App Crashesも未受信で欠測。既存の日次収集で実報告の到着を確認し、両版100セッション以上と公開の独立条件が揃ってから実行する。健康度基盤の再実装や同じ欠測の反復取得を優先しない。既存公開を事前ゲート通過へ読み替えずhuman_onlyを維持。再提出・小幅TestFlightは不要。",
+      "estimated_minutes": null,
+      "observed_at": "2026-12-26T04:49:10+00:00",
+      "expires_at": "2026-12-27T04:49:10+00:00",
+      "next_step": "事前の独立ゲートを通る正当な公開候補が生じたときに、対象版の実機証拠・健康度・停止条件、公開要求と反映を照合する。審査後の自動公開や既存版を再提出しても代替できない。",
       "evidence": [
         "docs/execution-priority-review-20260909.md",
         "docs/delegated-review-gate-20260911.md",
         "data/delegated-review-acceptance-20260912.json",
         "docs/quota-physical-publication-20260912.md",
-        "docs/release-health-weekly-evidence-20260912.md"
+        "docs/release-health-weekly-evidence-20260912.md",
+        "docs/app-store-release-5.8.66-observation-20260919.md",
+        "docs/autonomy/EXECUTION_REVIEW_2026-12-26.md"
       ]
     },
     {
       "area": "④ 自動本番デプロイ",
       "task": "段階公開への自動昇格",
       "state": "wait",
-      "estimated_minutes": 30,
-      "observed_at": "2026-09-09T07:11:38.460422+00:00",
-      "expires_at": "2026-09-10T07:11:38.460422+00:00",
-      "next_step": "現在停止中のtf04_progressをスコア目的で再開しない。正当な次期カナリアの実データ・母数・寝かせが揃ってから昇格を検証する。",
+      "estimated_minutes": null,
+      "observed_at": "2026-12-26T04:49:10+00:00",
+      "expires_at": "2026-12-27T04:49:10+00:00",
+      "next_step": "自動昇格は停止中。上限・検知期間・必要母数を維持し、業務上の必要と正式な再開が揃ったときに、実際の選択・書込・反映まで確認する。",
       "evidence": [
-        "docs/execution-priority-review-20260909.md"
+        "docs/execution-priority-review-20260909.md",
+        "scripts/check-rollout-promotion.mjs",
+        "docs/autonomy/EXECUTION_REVIEW_2026-12-26.md"
       ]
     },
     {
@@ -71,16 +80,18 @@
       "task": "オンボーディング改善（課金導線）",
       "state": "wait",
       "estimated_minutes": null,
-      "observed_at": "2026-09-12T10:05:02Z",
-      "expires_at": "2026-09-13T10:05:02Z",
-      "next_step": "初回分岐の実機証拠は回収済みなので再実行しない。iOS494の週次健康度照合は本番稼働済みだが、2026-09-12T10:05:02Zには現行5.8.54・比較5.8.46の対象週セッションとApp Crashesが欠測。今後の実報告と公開側のkill・寝かせ等の独立条件、実適用の証拠が残る。健康度基盤の再実装・小幅TestFlight・既存公開の事後的なゲート通過扱いでは加点せずai_proposesを維持。",
+      "observed_at": "2026-12-26T04:49:10+00:00",
+      "expires_at": "2026-12-27T04:49:10+00:00",
+      "next_step": "初回分岐の確認は再実施しない。課金導線を含む同一版で、次に正当な委任公開を行う際の事前判定と公開後の反映を照合する。旧版の公開や単なる実機確認では解除しない。",
       "evidence": [
         "docs/execution-priority-review-20260909.md",
         "docs/ai-execution-999-2026-09.md",
         "docs/physical-device-evidence-20260910.md",
         "docs/quota-physical-publication-20260912.md",
         "docs/physical-quota-cold-session-20260912.md",
-        "docs/release-health-weekly-evidence-20260912.md"
+        "docs/release-health-weekly-evidence-20260912.md",
+        "docs/app-store-release-5.8.66-observation-20260919.md",
+        "docs/autonomy/EXECUTION_REVIEW_2026-12-26.md"
       ]
     },
     {
@@ -88,23 +99,28 @@
       "task": "本番改善サイクルの完走（機能側）",
       "state": "wait",
       "estimated_minutes": null,
-      "observed_at": "2026-09-11T12:05:00Z",
-      "expires_at": "2026-09-12T12:05:00Z",
-      "next_step": "公開5.8.46/1179と開始日を照合済み。実受信62件の分類属性欠損を診断し、iOS PR482で直下経路を修正し全CI成功後にマージ済み。単独TestFlightは出さず、修正版を配布する前に別評価を事前宣言する。元の28日観測・固定評価日2026-10-18は維持し、欠損から成功を推定しない。",
+      "observed_at": "2026-12-26T04:49:10+00:00",
+      "expires_at": "2026-12-27T04:49:10+00:00",
+      "next_step": "固定窓の判定は計測失敗。次に実需のある機能で事前宣言、対象版と除外条件の照合、窓の終了時の集計保全、固定日の判定と学びを完遂する。今回の期限後の記録に加点しない。",
       "evidence": [
-        "docs/obsidian-feature-observation-20260911.md"
+        "docs/obsidian-feature-observation-20260911.md",
+        "data/feature-outcomes.json",
+        "scripts/check-feature-outcomes.mjs",
+        "docs/autonomy/EXECUTION_REVIEW_2026-12-26.md"
       ]
     },
     {
       "area": "① 次期機能開発",
       "task": "North Star Metric（Zero-decision Capture Rate）の実測",
-      "state": "inspect",
+      "state": "wait",
       "estimated_minutes": null,
-      "observed_at": "2026-09-11T04:27:36.161871+00:00",
-      "expires_at": "2026-09-12T04:27:36.161871+00:00",
-      "next_step": "Capture前の外部witness待ちという余分な要件を撤回。新契約に従い全受付の永続台帳、操作順序、保存指示と全必要先への実到達、欠測・削除対応を実装し、同一版の全入口検証と実収集へ結ぶ。実機・配布担当と分担し、契約だけで加点しない。",
+      "observed_at": "2026-12-26T04:49:10+00:00",
+      "expires_at": "2026-12-27T04:49:10+00:00",
+      "next_step": "全入口の受付と本人の明示した指示を同一配布版で照合できることが必要。参加準備や修正がない期間を実測へ転用せず、許可された対象で分母を確立する。",
       "evidence": [
-        "docs/nsm-measurement-resumption-20260911.md"
+        "docs/nsm-measurement-resumption-20260911.md",
+        "docs/nsm-watch-participation-readiness-20260920.md",
+        "docs/autonomy/EXECUTION_REVIEW_2026-12-26.md"
       ]
     },
     {
@@ -112,11 +128,13 @@
       "task": "仕訳・請求・領収書・月次締めの統合",
       "state": "wait",
       "estimated_minutes": null,
-      "observed_at": "2026-09-11T08:34:20.636837+00:00",
-      "expires_at": "2026-09-12T08:34:20.636837+00:00",
-      "next_step": "原本・既存記帳・銀行残高照合を再利用する。会社帰属・期間・内訳・税区分・期首残高等を対象月全体で確定する新資料が得られた時に、重複登録せず月次締めを進める。個別カード精査や1件の記帳は直接加点0で、同じ不足資料の反復探索を優先しない。",
+      "observed_at": "2026-12-26T04:49:10+00:00",
+      "expires_at": "2026-12-27T04:49:10+00:00",
+      "next_step": "従来の原本照合を保持。同期後の原本、会社帰属、内訳、税区分、手数料と期首残高が揃った時に、記帳処理から締めまでを照合する。取込確認の失敗を残高ゼロとみなさない。",
       "evidence": [
-        "docs/finance-execution-priority-20260911.md"
+        "docs/finance-execution-priority-20260911.md",
+        "docs/accounting-readback-evidence-20260910.md",
+        "docs/autonomy/EXECUTION_REVIEW_2026-12-26.md"
       ]
     },
     {
@@ -124,11 +142,54 @@
       "task": "AI費用に対する粗利（AI原価の回収）",
       "state": "wait",
       "estimated_minutes": null,
-      "observed_at": "2026-09-11T08:34:20.636837+00:00",
-      "expires_at": "2026-09-12T08:34:20.636837+00:00",
-      "next_step": "比較期間の受取額、開発・運用AI費用、共有プランの配賦が揃った時に原価回収を評価する。未観測副系費用・未配賦をゼロ扱いしない。個別明細の追加精査だけで完了にせず、全体の比較が可能になる新資料を待つ。",
+      "observed_at": "2026-12-26T04:49:10+00:00",
+      "expires_at": "2026-12-27T04:49:10+00:00",
+      "next_step": "日別28日分には欠測があり、暦期間の受取額だけでは原価を判定できない。比較期間の開発・運用AI実費と共有費用の配賦が揃った時点で回収を照合する。",
       "evidence": [
-        "docs/finance-execution-priority-20260911.md"
+        "docs/finance-execution-priority-20260911.md",
+        "data/revenue-series.json",
+        "docs/autonomy/EXECUTION_REVIEW_2026-12-26.md"
+      ]
+    },
+    {
+      "area": "③ 自律型マーケティング",
+      "task": "資格情報失効からの復旧（再同意・鍵の再発行）",
+      "state": "wait",
+      "estimated_minutes": null,
+      "observed_at": "2026-12-26T04:49:10+00:00",
+      "expires_at": "2026-12-27T04:49:10+00:00",
+      "next_step": "以前の再同意と保存を繰り返さない。既存の接続について新しい状態証拠と実データ受信を確認できるまで保留する。停止した計測を再開しない。",
+      "evidence": [
+        "scripts/recover-ingest.mjs",
+        "growth/lib/company-connection-evidence.mjs",
+        "docs/autonomy/EXECUTION_REVIEW_2026-12-26.md"
+      ]
+    },
+    {
+      "area": "③ 自律型マーケティング",
+      "task": "SEOとASO間のカニバリゼーション判定",
+      "state": "wait",
+      "estimated_minutes": null,
+      "observed_at": "2026-12-26T04:49:10+00:00",
+      "expires_at": "2026-12-27T04:49:10+00:00",
+      "next_step": "確認済みのカタログには自然検索語のレポートを特定できない。別の正当な取得経路で同じ期間のApp Store自然検索語が観測できたときに、同一クエリ・地域・期間でサイト検索と比較する。",
+      "evidence": [
+        "growth/data/appstore/README.md",
+        "docs/autonomy/EXECUTION_REVIEW_2026-12-26.md"
+      ]
+    },
+    {
+      "area": "⑥ アプリ運営意思決定",
+      "task": "CAC・LTV・回収期間・粗利の統合",
+      "state": "wait",
+      "estimated_minutes": null,
+      "observed_at": "2026-12-26T04:49:10+00:00",
+      "expires_at": "2026-12-27T04:49:10+00:00",
+      "next_step": "同一コホート・同一期間の獲得費用とその分母、継続・課金・解約、粗利を照合する。日次の欠測を補い、獲得費を未観測のまま0とせず、LTVと回収期間を判定する。",
+      "evidence": [
+        "data/revenue-series.json",
+        "docs/finance-execution-priority-20260911.md",
+        "docs/autonomy/EXECUTION_REVIEW_2026-12-26.md"
       ]
     }
   ]

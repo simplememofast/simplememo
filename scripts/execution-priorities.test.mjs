@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { prioritize } from './execution-priorities.mjs';
-import { analyse, planTo, executionPlan, UNLOCKS } from './autonomy-gap.mjs';
+import { analyse, planTo, executionPlan, fullExecutionPlan, UNLOCKS, BLOCKERS } from './autonomy-gap.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const now = new Date('2026-09-09T07:00:00Z');
@@ -96,6 +97,24 @@ test('a new act assessment can resume held work but cannot override physical bou
   assert.ok(resumed.estimated_delta_pp_per_hour > 0);
   assert.equal(boundary.state, 'boundary');
   assert.equal(boundary.estimated_delta_pp_per_hour, null);
+});
+
+test('no held task can echo a conflicting execution instruction or its time estimate', () => {
+  const holds = Object.keys(BLOCKERS).filter(k=>BLOCKERS[k].klass !== 'reachable').map(blocker=>({blocker}));
+  holds.push({blocker:'not_started', unlock:'impl_analog'},
+    {blocker:'external_data', blocked_on:[{file:'data/does-not-exist.json'}]});
+  for (const hold of holds) {
+    const doc=structuredClone(coverage);
+    Object.assign(doc.tasks[1],hold);
+    const prior=assessment('transfer');
+    const row=prioritize(doc,{entries:[prior]},now).opportunities.find(r=>r.task==='transfer');
+    assert.notEqual(row.state,'act',hold.blocker);
+    assert.notEqual(row.next_step,prior.next_step,hold.blocker);
+    assert.ok(row.next_step.trim().length);
+    assert.equal(row.estimated_minutes,null);
+    assert.equal(row.estimated_delta_pp_per_hour,null);
+    assert.deepEqual(row.evidence,prior.evidence);
+  }
 });
 
 test('fresh waiting work never claims immediately executable score per hour', () => {
@@ -380,4 +399,147 @@ test('an unstarted held human task does not invent an active denominator', () =>
   const bound = prioritize(doc, { entries: [] }, now).pre_dispatch_execution_bound;
   assert.equal(bound.numerator, 195);
   assert.equal(bound.denominator, 198);
+});
+
+test('full execution requires every current transfer even after starting all idle tasks', () => {
+  const copy = structuredClone(coverage);
+  const plan = fullExecutionPlan(coverage);
+  assert.equal(plan.comparison, 'equal_to');
+  assert.equal(plan.achieved, false);
+  assert.equal(plan.active_remaining, 2);
+  assert.equal(plan.active_outside_reachable, 1);
+  assert.deepEqual(plan.active_by_blocker, { not_started: 1, physical_human: 1 });
+  assert.deepEqual(plan.scenarios.map(r => [r.active_transfers_required, r.numerator, r.denominator,
+    r.within_classified_reachable]), [[2, 3, 3, false], [2, 4, 4, false]]);
+  assert.deepEqual(coverage, copy);
+  const done = fullExecutionPlan({ tasks: [task('a', 'ai_autonomous'), task('b', 'ai_executes_gated'),
+    task('c', 'nobody'), task('d', 'intentional_no')] });
+  assert.equal(done.achieved, true);
+  assert.equal(done.scenarios[0].total_changes, 0);
+  assert.deepEqual(done.active_by_blocker, {});
+  assert.throws(() => fullExecutionPlan({ tasks: [task('a', 'nobody')] }));
+  assert.throws(() => fullExecutionPlan({ tasks: [task('a', 'human_only', 'constructor')] }));
+  assert.throws(() => executionPlan(coverage, 1));
+  assert.equal(executionPlan(coverage, 0.98).comparison, 'strictly_greater_than');
+});
+
+test('active execution can reach 100% while overall automation still has unstarted work', () => {
+  const doc = { tasks: [task('done', 'ai_autonomous'), task('start', 'nobody'),
+    task('scope', 'intentional_no')] };
+  const first = fullExecutionPlan(doc);
+  assert.equal(first.achieved, true);
+  assert.deepEqual(first.overall_automation, {
+    metric: 'overall_automation_rate', numerator: 1, denominator: 2, rate: 0.5,
+    remaining: 1, achieved: false, buckets: { reachable: 1, owner_only: 0, never: 0 },
+    classified_pre_dispatch_bound: { numerator: 2, denominator: 2, rate: 1 },
+  });
+  doc.tasks[1].executor = 'ai_executes_gated';
+  const finished = fullExecutionPlan(doc);
+  assert.equal(finished.achieved, true);
+  assert.equal(finished.overall_automation.achieved, true);
+  assert.equal(finished.overall_automation.remaining, 0);
+  assert.equal(finished.overall_automation.denominator, 2);
+});
+
+test('a verified start and transfer have equal overall credit but different active gains', () => {
+  const result = prioritize(coverage, {entries: []}, now);
+  const potential = name => result.opportunities.find(t => t.task === name).potential;
+  const a = potential('transfer'), b = potential('start');
+  assert.ok(a.delta_pp > b.delta_pp);
+  for (const p of [a, b]) {
+    assert.equal(p.overall_delta_pp, 25);
+    assert.equal(p.overall_automation_rate, 0.5);
+  }
+  assert.deepEqual(result.overall_automation, fullExecutionPlan(coverage).overall_automation);
+  assert.equal(result.overall_automation.remaining, 3);
+  assert.equal(result.overall_automation.rate, 0.25);
+});
+
+test('both pre-dispatch projections hold back publication, policy and consent', () => {
+  const doc = {tasks: [task('auto', 'ai_autonomous'),
+    {...task('dispatch', 'human_only'), unlock:'pr_dispatch_verified'},
+    task('transfer', 'ai_proposes'), task('start', 'nobody'),
+    task('owner', 'nobody', 'policy_boundary'), task('consent', 'ai_proposes', 'human_consent')]};
+  const plan = fullExecutionPlan(doc), all = plan.overall_automation;
+  assert.deepEqual(all.buckets, {reachable: 3, owner_only: 1, never: 1});
+  assert.deepEqual(all.buckets, analyse(doc).buckets);
+  assert.deepEqual(all.classified_pre_dispatch_bound, {numerator: 3, denominator: 6, rate: 0.5});
+  assert.equal(plan.classified_pre_dispatch_bound.numerator, 3);
+  assert.equal(plan.classified_pre_dispatch_bound.denominator, 5);
+  assert.equal(planTo(doc, 1).remaining_after_classified_transfers, 2);
+  assert.equal(planTo(doc, 0.5).remaining_after_classified_transfers, 0);
+});
+
+test('overall plan discloses a shortfall even if every classified candidate were to complete', () => {
+  const args = ['scripts/autonomy-gap.mjs','--plan','--target','100'];
+  const run = more => execFileSync(process.execPath, [...args, ...more], {cwd: ROOT, encoding:'utf8'});
+  const result = JSON.parse(run(['--json']));
+  const lines = run([]);
+  assert.equal(result.remaining_after_classified_transfers, result.denominator - result.ceiling);
+  if (result.ceiling < result.denominator) {
+    assert.ok(lines.includes('現行分類では目標未達'));
+    assert.ok(lines.includes(`あと${result.denominator - result.ceiling}件不足`));
+  }
+  assert.doesNotMatch(lines, /目標に届かせるのに要る|手数ゼロで届く|機械と時間だけで|までの最短路/);
+});
+
+test('the 100 percent CLI uses the original inventory without rounding or giving publication credit', () => {
+  const command = ['scripts/autonomy-gap.mjs', '--execution-plan', '--target'];
+  const run = target => JSON.parse(execFileSync(process.execPath, [...command, target, '--json'],
+    { cwd: ROOT, encoding: 'utf8' }));
+  const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/automation-coverage.json')));
+  const result = run('100');
+  assert.deepEqual(result, JSON.parse(JSON.stringify(fullExecutionPlan(doc))));
+  assert.equal(result.active_remaining, result.current.doing - result.current.ai_executes);
+  assert.ok(result.scenarios.every(r => r.active_transfers_required === result.active_remaining));
+  assert.deepEqual(run('98'), JSON.parse(JSON.stringify(executionPlan(doc, 0.98))));
+  for (const invalid of ['0', '101', 'NaN', 'Infinity']) {
+    assert.throws(() => execFileSync(process.execPath, [...command, invalid], { cwd: ROOT, stdio: 'pipe' }));
+  }
+});
+
+test('pre-dispatch bound respects every non-reachable blocker, including held idle rows', () => {
+  const doc = { tasks: [task('done', 'ai_autonomous'), task('move', 'ai_proposes'), dispatch(),
+    task('start', 'nobody'), task('no', 'intentional_no'), consent(),
+    task('physical', 'human_only', 'physical_human'), task('policy', 'human_only', 'policy_boundary'),
+    task('idle blocked', 'nobody', 'structural'), task('idle small', 'nobody', 'statistical_power')] };
+  const before = structuredClone(doc);
+  const r = prioritize(doc, { entries: [] }, now);
+  const bound = { numerator: 3, denominator: 7, rate: 3/7, transfers: 1, starts: 1, held_active: 4, held_unstarted: 2 };
+  assert.deepEqual(r.classified_pre_dispatch_bound, { ...bound, target_exceeds_upper_bound: true });
+  assert.deepEqual(fullExecutionPlan(doc).classified_pre_dispatch_bound, bound);
+  assert.equal(r.classified_ceiling.numerator, 4);
+  assert.ok(r.pre_dispatch_upper_bound.rate > bound.rate);
+  assert.deepEqual(doc, before);
+});
+
+test('a renamed dispatch stays held by its unlock, including a fresh act suggestion at exactly 98%', () => {
+  const doc = { tasks: [...Array.from({ length: 49 }, (_, i) => task('done' + i, 'ai_executes_gated')),
+    { ...task('dispatch renamed', 'human_only', 'verification_pending'), unlock: 'pr_dispatch_verified' }] };
+  const run = () => prioritize(doc, { entries: [assessment('dispatch renamed')] }, now);
+  let r = run();
+  assert.equal(r.current.ai_execution_rate, 0.98);
+  assert.equal(r.opportunities[0].state, 'wait');
+  assert.equal(r.opportunities[0].estimated_delta_pp_per_hour, null);
+  assert.doesNotMatch(r.opportunities[0].next_step, /Execute and verify/);
+  assert.equal(r.classified_pre_dispatch_bound.rate, 0.98);
+  assert.equal(r.classified_pre_dispatch_bound.target_exceeds_upper_bound, true);
+  doc.tasks.push(task('verified', 'ai_autonomous'));
+  r = run();
+  assert.equal(r.classified_pre_dispatch_bound.numerator, 50);
+  assert.equal(r.classified_pre_dispatch_bound.target_exceeds_upper_bound, false);
+  assert.equal(r.classified_pre_dispatch_bound.held_active, 1);
+  doc.tasks[49].executor = 'ai_executes_gated';
+  const finished = fullExecutionPlan(doc);
+  assert.equal(finished.achieved, true);
+  assert.equal(finished.classified_pre_dispatch_bound.held_active, 0);
+  assert.equal(finished.classified_pre_dispatch_bound.rate, 1);
+});
+
+test('a deferred dispatch in idle work is held out of both sides of the projection', () => {
+  const doc = { tasks: [task('done','ai_autonomous'), dispatch('nobody'), task('move','ai_proposes'), consent()] };
+  const p = fullExecutionPlan(doc);
+  assert.deepEqual(p.classified_pre_dispatch_bound, { numerator: 2, denominator: 3, rate: 2/3,
+    transfers: 1, starts: 0, held_active: 1, held_unstarted: 1 });
+  assert.equal(p.achieved, false);
 });

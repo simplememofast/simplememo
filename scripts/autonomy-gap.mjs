@@ -5,8 +5,9 @@
  *   node scripts/autonomy-gap.mjs            # 現在値・上限・95%に要る譲渡の内訳
  *   node scripts/autonomy-gap.mjs --json     # 機械可読
  *   node scripts/autonomy-gap.mjs --target 95
- *   node scripts/autonomy-gap.mjs --plan --target 70   # 目標までの最短路
+ *   node scripts/autonomy-gap.mjs --plan --target 70   # 総合自動化率の条件別の試算
  *   node scripts/autonomy-gap.mjs --execution-plan --target 90 # AI実行率を厳密に超える条件
+ *   node scripts/autonomy-gap.mjs --execution-plan --target 100 # 実施中と未着手を含む全体の両方を判定
  *   node scripts/autonomy-gap.mjs --check    # CI: 分類の網羅・登録語・算数の一致
  *   node scripts/autonomy-gap.mjs --selftest # 検査そのものの自己検査（台帳を読まない）
  *
@@ -132,11 +133,9 @@ export function analyse(doc, { target = 0.95 } = {}) {
  *          external_contract … 外部の鍵・契約が要る
  */
 export const UNLOCKS = {
-  credential_recovery_verified: { kind: 'external_contract', label: '承認済み再同意の下流接続が復旧したことを確認する',
-                       needs: '所有者の承認に基づく既存Apple Ads組織への再同意とAppsFlyerの設定保存は実施済み。'
-                            + '下流はInvalid credentials・データ受信Neverのままで、正常復旧の確認が残る。'
-                            + '接続成功と実データ受信を確認するまで加点せず、変化の根拠なく同じ再同意を反復しない。'
-                            + '所有者の委任を各利用者本人のApp Analytics共有同意へ置き換えない。' },
+  credential_recovery_verified: { kind: 'external_contract', label: '承認済み再同意後の接続と実受信を確認する',
+                       needs: '以前のApple Ads再同意と設定保存は完了。保存後の確認では復旧せず、現在の接続証拠も期限切れ。'
+                            + '同じ経路で実際の接続成功と受信を照合する。同じ再同意を繰り返さず、終了した日次収集や新たな同意を開始しない。' },
   delegated_device_verification: { kind: 'owner_input', label: '接続した実機の購入・復元の前提を整え、全項目の結果を揃える',
                        needs: 'ユーザーが接続・信頼し利用を指示した端末の実機テストは委任済み。'
                             + '現在の5.8.54(1342)は同じ配布版で5/6確認済みで、購入・復元が未完了。'
@@ -178,12 +177,10 @@ export const UNLOCKS = {
                             + '28日到達は日次観測範囲の条件に限り、これらの業務完了を証明しない。',
                        satisfied_when: [{ file: 'data/revenue-series.json', path: 'covered_days', atLeast: 28 }] },
   // Keep the legacy ID for historical plan references; search exports are not app cohorts.
-  bq_28d:            { kind: 'wait', label: '同一コホートの実観測・成熟・課金履歴を検証する（日次接続済み）',
-                       needs: 'API306で日次の購読cohort接続と本番保存は完了したが、対象2週は適格コホートが空。'
-                            + '元の初回起動context、購読との対応、D7/D28の成熟と計測範囲を実観測で照合する。'
-                            + '完全な課金・解約履歴の不足も残る。現在の状態・復元済み価格・通知カテゴリ合算で代用しない。'
-                            + 'Search Consoleの日数、空の評価ファイル、workflow成功だけではこの待ちは解除しない。'
-                            + '不足を具体化して必要な対応へ進み、詳細は非公開側に保持する。' },
+  bq_28d:            { kind: 'wait', label: '同一コホートの実観測・成熟・課金履歴を照合する',
+                       needs: '旧日次評価は終了。既存履歴は、同じ対象を追跡した完全な課金・解約の観測を満たさない。'
+                            + '許可された観測が揃ったとき、初回受付、D7/D28の成熟、購読との対応を確認する。'
+                            + 'Search Consoleの日数、状態在庫、復元価格、空の評価や処理の正常終了では代用しない。' },
   // [2026-08-28] **述語を書き直した。旧版は構造的に真になれなかった。**
   // `data/credential-expiry.json` の `apple_developer_enrolled_at` /
   // `domain_renewal_at` を見ていたが、**その名前のフィールドはリポジトリのどこにも無く、
@@ -399,8 +396,9 @@ export const UNLOCKS = {
                             + '\n\n改定検知は seo-daily の月曜ゲートで週1回。主URLの指紋は'
                             + 'リンク先の全文監視を保証しない。取得失敗・文字コードの変化・未読文書を'
                             + '未確認として扱い、最新の取得記録を参照する。' },
-  impl_product:      { kind: 'implement', label: 'プロダクト側を作る',
-                       needs: 'PRDの定型化 / カナリアを本番で1周 / 課金失敗の回復 / 障害案内の一斉配信' },
+  impl_product:      { kind: 'implement', label: '実際の機能改善を事前宣言から固定日の評価まで完走する',
+                       needs: '過去の観測は期限後に計測失敗を記録済み。次の実需で対象版、期間、分母、除外条件と判定規則を先に固定する。'
+                            + '観測終了時に集計を保全し、固定評価日に判定と学びを記録する。過去の期間を差し替えない。' },
   // [2026-08-27] オーナー判断「お金周りを除いて渡す」で、境界24件のうち15件が
   // policy_boundary から外れた。**外れた先は自動側ではなく実装側。**
   // 下の2つは、その15件が「何をすれば動くか」を分けたもの。
@@ -487,40 +485,14 @@ export const UNLOCKS = {
                             + '**塞いでいたのは書いてある規則で、機械の門ではなかった。**'
                             + '\n\n機会は次の出荷が要るときに来る。**確かめるためだけに起動しない** —— '
                             + 'TestFlight のビルド番号は再利用できないので、焼くだけで何も確かめていない' },
-  ship_execute:      { kind: 'implement', label: '出荷の実行側を作る（門はもう在る）',
-                       needs: '**門は 2026-08-28 に入った**（#708・`scripts/check-release-gate.mjs` の '
-                            + '`evaluateSubmission` / `evaluateRelease`）。権限表も同日に '
-                            + '`requires_approval: false` ＋ machine_gate へ動いている。'
-                            + '**残っているのは実行側** —— ASCへの提出・公開を実際に呼ぶ経路と、'
-                            + 'タグ作成の権限。**そのあとに `policy.enabled` を立てる操作が要り、'
-                            + 'そこは権限表で human_only**（AIが自分で立てる経路は作らない）。'
-                            + '\n\n**門ができたことを「動いた」と数えない** —— '
-                            + 'coverage 台帳の executor は据え置いてある' },
-  // [2026-09-01] kind を `wait` → `owner_input` へ。**待っても母数は貯まらない**ことを
-  // ガード自身が計算して出した（run 33497186518）。needs に全文と算数を置いてある。
-  rollout_first_pass:{ kind: 'owner_input',
-                       label: 'カナリアの母数を判定に届かせる（窓を広げるか、上限を上げる）',
-                       needs: '**[2026-09-01 訂正] 「待つだけ」は誤りだった。待っても母数は貯まらない。**'
-                            + '旧版はここに「作るものもオーナー操作も残っていない／残るのは48時間の'
-                            + '寝かせと各群30の母数で、どちらも実装では早められない」と書いていた。'
-                            + '**寝かせは 08-29 に明けており、それでも通っていない。**'
-                            + '\n\n門は毎日走っている（rollout-promote.yml・schedule）。'
-                            + '**2026-09-01 10:23Z の run 33497186518 が、止めている理由を自分で計算して出した:**'
-                            + '\n\n```\n露出 9 / 対照 45（版が古い 4 は除外済み）＝ 窓の母数 54\n'
-                            + '各群 30 が要る → 2群で最低 60。**54 < 60 で足りない**\n'
-                            + '露出を 30 にするには rollout 56% 以上\n'
-                            + '機械の上限は 50%（max_auto_rollout）→ 露出 27 で、**30 に届かない**\n```'
-                            + '\n\n**ガード自身の言葉: 「窓は転がるので、待っても母数は貯まらない」。**'
-                            + '窓は3日で、必要なのは約10日ぶん。**時間の問題ではなく窓幅と母数の問題。**'
-                            + '\n\n**したがって「門が効き始めるのは25%以降」も誤りだった** —— '
-                            + '25%でも50%でも、この母数では判定に届かない。動く道は2つしかない:'
-                            + '\n\n  (a) オーナーが rollout を 56% 以上へ上げる。**機械の上限 50% を超える**ので'
-                            + '委譲の外（`max_auto_rollout` を上げること自体がオーナー判断）'
-                            + '\n  (b) ガードの窓を 3日 → 約10日 へ広げる。実装で届くが、'
-                            + '**kill を持つガードの検知遅延を伸ばす**変更なので、率のために黙って倒さない'
-                            + '\n\n**分類は据え置いた。**(b) が実在する以上 `never` ではなく、'
-                            + '`statistical_power` へ倒すと「install が増えれば解ける」ことまで消える。'
-                            + '**変えたのは「誰が動かせば進むか」だけ** —— ⑨返金と④出荷でやったのと同じ訂正。' },
+  ship_execute:      { kind: 'implement', label: '独立ゲートで委任公開の要求と反映を照合する',
+                       needs: '実行経路は実装済み。次の正当な公開機会で同一版の実機記録・健康度・待機時間・停止条件を事前に確認する。'
+                            + '審査後の自動公開と委任公開は独立した経路。実際の公開要求と配信後の状態を結び、旧版は再提出しない。' },
+  // Keep the owner boundary. Time alone cannot authorize a restart or change
+  // the minimum sample size, rollout cap or kill-switch observation window.
+  rollout_first_pass:{ kind: 'owner_input', label: '正式な再開後、母数を満たした自動昇格を検証する',
+                       needs: '昇格処理は停止中。実需と正式な再開が前提。既存の安全条件を守り、選択から反映までの実行証拠を確認する。'
+                            + '待つだけで母数が揃うとは限らない。率を上げるために露出上限や停止判定の期間を変えない。' },
   // [2026-08-31] **`vendor_terms` から1行だけ切り出した。**
   // ⑦「定型／非定型契約の分類」は「人が規約を読む」を待っていたが、
   // **分類に要るのは規約本文ではなく台帳**（書面契約ゼロ ＋ 11社の terms_accepted_by）で、
@@ -541,7 +513,8 @@ export const UNLOCKS = {
   impl_backlog:      { kind: 'implement', label: 'バックログの作り方を直す',
                        needs: '**追加の候補しか持っていない。**減らす提案を採点対象に入れ、中期のロードマップを組み立てる経路を作る' },
   impl_measurement:  { kind: 'implement', label: 'North Star Metric を実測する',
-                       needs: '定義は VISION にある。**無いのは観測** — Capture後にユーザーが直したかをアプリ側で計装する' },
+                       needs: '本人の明示した指示、全入口の非空の受付、配送先と操作を同一配布版で照合する。'
+                            + '同意と分母を確認し、未修正を成功とみなさず、未観測は不明として残す。' },
   impl_qa:           { kind: 'implement', label: 'テストを減らす／直す経路を作る',
                        needs: '足す経路はあるが、flaky検出も未使用テストの検出も無い。放置すると「赤いのが普通」になる' },
   impl_seo:          { kind: 'implement', label: '検索意図の変化を時系列で見る',
@@ -554,10 +527,12 @@ export const UNLOCKS = {
                             + '運営が良くなるからではなく分母の都合。**それを一番上に置く並びは間違い**なので後置する' },
   trend_source:      { kind: 'external_contract', label: '外部トレンドを取る経路',
                        needs: 'Googleトレンド/はてブ/ランキングの取得手段' },
-  analytics_vendors: { kind: 'implement', label: 'ahrefs / AppsFlyer / Firebase の継続取得',
-                       needs: 'AppsFlyerの限定集計APIは取得成功。Ahrefsの継続取得とFirebase iOSの計測経路が残る。3社すべてが鍵待ちではない。WebのGA4をFirebase iOSのデータに代用しない。' },
-  impl_onboarding: { kind: 'implement', label: '初回オンボーディングの課金導線を改善する',
-                       needs: '2026-09-09の包括委任は受領済み。既存価格・権利を維持する提示とタイミングを設計・実装し、品質と配信の既存ゲートを通して適用する。未配信の設計や他業務の修正だけでは加点しない。' },
+  analytics_vendors: { kind: 'implement', label: '分析サービスごとの計測可否を検証する',
+                       needs: 'AppsFlyerの日次収集は終了。実需と権限の範囲で既存証拠を点検し、旧経路を再開しない。'
+                            + 'Ahrefsの閲覧、過去の部分取得、WebのGA4で3サービスの継続取得やFirebase iOSの実測を代用しない。' },
+  impl_onboarding:   { kind: 'implement', label: '確認済みの課金導線が独立ゲート経由で反映されたことを確認する',
+                       needs: '初回分岐の実機確認は完了。既存価格・権利を維持し、対象版の事前判定と公開後の状態を照合する。'
+                            + '同じ端末試験を繰り返さず、旧版の公開や別経路の審査通過を先取りしない。' },
   // Retain the historical ID; the existing feed and official journal export are now verified.
   bank_feed:         { kind: 'implement', label: '取得済みの会計資料から照合・仕訳処理・月次締めを統合する',
                        needs: '既存freeeの銀行明細・収入支出取引・公式仕訳帳と個人口座の公式銀行原本・振込詳細を取得済み。会社関連送金と実引落を照合した。'
@@ -596,7 +571,7 @@ export function planTo(doc, target) {
     got += g.tasks.length;
     steps.push({ ...g, kind: UNLOCKS[g.id]?.kind, cumulative: got, rate: got / a.denominator, after_target: done });
   }
-  return { ...a, steps };
+  return { ...a, steps, remaining_after_classified_transfers: Math.max(0, a.need - a.ceiling) };
 }
 
 /** AI execution uses active tasks; starting a nobody task grows both counts.
@@ -607,6 +582,50 @@ export function executionPlan(doc, target = 0.9) {
   if (!Number.isFinite(target) || target <= 0 || target >= 1) {
     throw new Error('AI実行率の目標は0超100未満で指定する');
   }
+  return executionScenarios(doc, target, 'strictly_greater_than');
+}
+
+// A dispatch cannot be counted in the evidence required before that same
+// dispatch. Recognize both the registered unlock and the original inventory.
+export function isDispatchTask(t) {
+  return t.unlock === 'pr_dispatch_verified'
+    || (t.area === '③ 自律型マーケティング' && t.task === 'PR TIMES への配信操作');
+}
+
+// Keep strict thresholds (including the publication gate) separate from
+// full coverage. No unstarted work can dilute a missing active transfer.
+export function fullExecutionPlan(doc) {
+  const plan = executionScenarios(doc, 1, 'equal_to');
+  const active = plan.tasks.filter(t => t.executor !== 'nobody');
+  const reasons = {};
+  for (const { blocker } of active) reasons[blocker] = (reasons[blocker] ?? 0) + 1;
+  const eligible = plan.tasks.filter(t => t.classification === 'reachable' && !isDispatchTask(t));
+  const starts = eligible.filter(t => t.executor === 'nobody').length;
+  const numerator = plan.current.ai_executes + eligible.length;
+  const denominator = plan.current.doing + starts;
+  // Overall automation already counts every unstarted row. Its denominator
+  // stays fixed even when a first execution raises the active denominator.
+  const { defined, ai_executes, overall_automation_rate } = plan.current;
+  const buckets = { reachable: 0, owner_only: 0, never: 0 };
+  for (const t of plan.tasks) buckets[t.classification]++;
+  const overall = {
+    metric: 'overall_automation_rate', numerator: ai_executes, denominator: defined,
+    rate: overall_automation_rate, remaining: plan.tasks.length, achieved: ai_executes === defined,
+    buckets, classified_pre_dispatch_bound: { numerator, denominator: defined, rate: numerator / defined },
+  };
+  return { ...plan, achieved: plan.current.ai_executes === plan.current.doing,
+    overall_automation: overall,
+    active_remaining: active.length, active_by_blocker: reasons,
+    active_outside_reachable: active.length - plan.reachable_active,
+    classified_pre_dispatch_bound: {
+      numerator, denominator, rate: numerator / denominator,
+      transfers: eligible.length - starts, starts,
+      held_active: active.length - (eligible.length - starts),
+      held_unstarted: plan.current.counts.nobody - starts,
+    } };
+}
+
+function executionScenarios(doc, target, comparison) {
   if (!Array.isArray(doc?.tasks) || doc.tasks.some((t) =>
     !t || (!AI.has(t.executor) && !NON_AI.has(t.executor) && t.executor !== 'intentional_no'))) {
     throw new Error('tasks又はexecutorが不正');
@@ -614,7 +633,7 @@ export function executionPlan(doc, target = 0.9) {
   const s = summarize(doc).overall;
   if (!s.doing) throw new Error('実施中タスクが無くAI実行率を計算できない');
   const outstanding = doc.tasks.filter((t) => NON_AI.has(t.executor));
-  if (outstanding.some((t) => !BLOCKERS[t.blocker])) throw new Error('未登録のblocker');
+  if (outstanding.some((t) => !Object.hasOwn(BLOCKERS, t.blocker))) throw new Error('未登録のblocker');
   const active = outstanding.filter((t) => t.executor !== 'nobody');
   const fresh = outstanding.filter((t) => t.executor === 'nobody');
   const reachableActive = active.filter((t) => BLOCKERS[t.blocker].klass === 'reachable').length;
@@ -623,9 +642,12 @@ export function executionPlan(doc, target = 0.9) {
   scenarios.unshift(0);
   const rows = scenarios.map((started) => {
     const denominator = s.doing + started;
-    let required = Math.floor(target * denominator) + 1;
-    // Correct floating-point products at integral thresholds, e.g. 58% of 50.
-    while (required / denominator <= target) required += 1;
+    let required = denominator;
+    if (comparison === 'strictly_greater_than') {
+      required = Math.floor(target * denominator) + 1;
+      // Correct floating-point products at integral thresholds, e.g. 58% of 50.
+      while (required / denominator <= target) required += 1;
+    }
     const transfer = Math.max(0, required - s.ai_executes - started);
     return {
       newly_started: started, active_transfers_required: transfer,
@@ -638,7 +660,7 @@ export function executionPlan(doc, target = 0.9) {
   const ceilingNumerator = s.ai_executes + reachableActive + reachableNew;
   const ceilingDenominator = s.doing + reachableNew;
   return {
-    metric: 'ai_execution_rate', comparison: 'strictly_greater_than', target,
+    metric: 'ai_execution_rate', comparison, target,
     current: s, reachable_active: reachableActive, reachable_nobody: reachableNew,
     classified_ceiling: { numerator: ceilingNumerator, denominator: ceilingDenominator,
       rate: ceilingNumerator / ceilingDenominator },
@@ -664,6 +686,10 @@ export function selftest() {
     ...Array.from({ length: 24 }, () => mk('nobody', 'not_started')),
     mk('intentional_no'),
   ] };
+  const full = fullExecutionPlan(execDoc);
+  if (full.achieved || full.active_remaining !== 34 || full.active_outside_reachable !== 34
+    || full.scenarios.some(row => row.active_transfers_required !== 34 || row.numerator !== row.denominator))
+    problems.push('100%には実施中の全業務のAI実行が要る');
   const ep = executionPlan(execDoc);
   if (ep.scenarios[0].active_transfers_required !== 17) problems.push('90%超に必要な既存移管数');
   if (ep.scenarios[24].active_transfers_required !== 15 || ep.scenarios[24].denominator !== 199)
@@ -1273,10 +1299,21 @@ if (isMain) {
   const target = ti >= 0 && argv[ti + 1] ? Number(argv[ti + 1]) / 100 : 0.95;
   if (argv.includes('--execution-plan')) {
     try {
-      const p = executionPlan(doc, ti < 0 ? 0.9 : Number(argv[ti + 1]) / 100);
+      const requested = ti < 0 ? 0.9 : Number(argv[ti + 1]) / 100;
+      const p = requested === 1 ? fullExecutionPlan(doc) : executionPlan(doc, requested);
       if (argv.includes('--json')) console.log(JSON.stringify(p, null, 2));
       else {
-        console.log(`AI実行率 ${pct(p.target)} 超（厳密な > 判定）`);
+        if (p.comparison === 'equal_to') {
+          const all = p.overall_automation;
+          console.log(`総合自動化率 ${all.numerator}/${all.denominator} = ${pct(all.rate)}。100%まで残り${all.remaining}件（未着手${p.current.counts.nobody}件を含む）。`);
+          console.log(`総合の配信前上限は ${all.classified_pre_dispatch_bound.numerator}/${all.denominator}（条件付きの試算）。`);
+          console.log('AI実行率 100%（実施中の全業務）' + (p.achieved ? ' 達成' : ' 未達'));
+          console.log(`実施中の残り ${p.active_remaining}件。うち現在の到達可能分類外 ${p.active_outside_reachable}件。`);
+          const b = p.classified_pre_dispatch_bound;
+          console.log(`配信前の条件付き上限 ${b.numerator}/${b.denominator} = ${pct(b.rate)}（既存${b.transfers}件の移管と未着手${b.starts}件の完遂を仮定）`);
+          for (const [key, count] of Object.entries(p.active_by_blocker))
+            console.log(`  ${BLOCKERS[key].label} ${count}件`);
+        } else console.log(`AI実行率 ${pct(p.target)} 超（厳密な > 判定）`);
         console.log(`現在 ${p.current.ai_executes}/${p.current.doing} = ${pct(p.current.ai_execution_rate)}`);
         console.log(`総合 ${pct(p.current.overall_automation_rate)} / 関与 ${pct(p.current.ai_involvement_rate)} / カバー ${pct(p.current.coverage_rate)}`);
         console.log(`現在の到達可能分類の楽観上限 ${p.classified_ceiling.numerator}/${p.classified_ceiling.denominator} = ${pct(p.classified_ceiling.rate)}`);
@@ -1299,9 +1336,13 @@ if (isMain) {
   if (argv.includes('--plan')) {
     const pl = planTo(doc, target);
     if (argv.includes('--json')) { console.log(JSON.stringify(pl, null, 2)); process.exit(0); }
-    console.log(`目標 ${pct(pl.target)} までの最短路（現在 ${pct(pl.now_rate)} / 上限 ${pct(pl.ceiling_rate)}）`);
+    console.log(`総合自動化率の目標 ${pct(pl.target)}（現在 ${pct(pl.now_rate)} / 分類上の上限 ${pct(pl.ceiling_rate)}）`);
     console.log(`  必要 ${pl.need}/${pl.denominator}  あと ${Math.max(0, pl.need - pl.now)} タスク\n`);
-    const KIND = { wait: '待つだけ', owner_input: 'オーナー入力', owner_decision: 'オーナー判断', implement: '実装', external_contract: '外部契約' };
+    if (pl.remaining_after_classified_transfers) {
+      console.log(`  現行分類では目標未達。候補${pl.buckets.reachable}件すべてを完遂しても ${pl.ceiling}/${pl.denominator} で、あと${pl.remaining_after_classified_transfers}件不足する。`);
+    }
+    console.log('  以下は条件を満たした場合の試算。現在の実行可否は node scripts/execution-priorities.mjs で確認する。');
+    const KIND = { wait: '条件待ち', owner_input: 'オーナー入力', owner_decision: 'オーナー判断', implement: '実装', external_contract: '外部契約' };
     for (const s2 of pl.steps) {
       const mark = s2.after_target ? '  ' : '→ ';
       console.log(`${mark}[${KIND[s2.kind].padEnd(6)}] ${UNLOCKS[s2.id].label}`);
@@ -1314,16 +1355,12 @@ if (isMain) {
     const upto = pl.steps.filter((x) => !x.after_target);
     const byKind = {};
     for (const x of upto) byKind[x.kind] = (byKind[x.kind] ?? 0) + x.tasks.length;
-    console.log('  目標までの内訳（誰がやるか）:');
+    console.log('  試算に含めた候補の内訳');
     for (const k of UNLOCK_ORDER) if (byKind[k]) console.log(`    ${KIND[k].padEnd(6)} ${byKind[k]} 件`);
-    const machine = (byKind.wait ?? 0) + (byKind.implement ?? 0);
     const ownerGroups = upto.filter((x) => x.kind === 'owner_input' || x.kind === 'owner_decision');
-    console.log(`\n  **機械と時間だけで ${pl.now + machine}/${pl.denominator} = ${pct((pl.now + machine) / pl.denominator)}。**`);
     if (ownerGroups.length) {
-      console.log(`  目標に届かせるのに要るオーナーの手数は ${ownerGroups.length} 件:`);
-      for (const g of ownerGroups) console.log(`    - ${UNLOCKS[g.id].label}（${g.tasks.length}タスクが動く）`);
-    } else {
-      console.log('  オーナーの手数ゼロで届く。');
+      console.log(`  オーナーの入力や判断を含む条件は ${ownerGroups.length} 件。`);
+      for (const g of ownerGroups) console.log(`    - ${UNLOCKS[g.id].label}（関連業務${g.tasks.length}件）`);
     }
     process.exit(0);
   }

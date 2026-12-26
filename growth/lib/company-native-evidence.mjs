@@ -58,7 +58,10 @@ export function appsflyerConsumerEvidence(options) {
   try {
     const {rows,failures}=nativeCollections(options);
     const latest=[...new Map(rows.map(r=>[r.event.native_origin.thread_id,r])).values()];
-    const attempted=rows.filter(r=>r.event.receipts.some(x=>x?.source==='appsflyer') || r.event.failures?.some(x=>x?.source==='appsflyer'));
+    // A deliberate non-read is neither an attempted retrieval nor a failure.
+    const attempted=rows.filter(r=>r.event.receipts.some(x=>x?.source==='appsflyer'
+      && !(x.receipt?.status==='retired' && x.receipt.new_reads===0))
+      || r.event.failures?.some(x=>x?.source==='appsflyer'));
     const latestSource=[...new Map(attempted.map(r=>[r.event.native_origin.thread_id,r])).values()];
     const successful=latestSource.filter(r=>!r.event.failures?.some(x=>x?.source==='appsflyer') &&
       r.event.receipts.some(x=>x?.source==='appsflyer' && x.receipt?.status==='verified'));

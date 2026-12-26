@@ -137,6 +137,11 @@ export function retainedDaily({stateRoot, now = new Date()}) {
   const dir = path.join(stateRoot, 'data/seo-daily'), file = path.join(dir, 'latest.json');
   if (!fs.existsSync(file)) return null;
   const receipt = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const {snapshot} = verifyDailySnapshot(dir, receipt, now);
+  return {snapshot, receipt};
+}
+
+function verifyDailySnapshot(dir, receipt, now) {
   assert.equal(receipt.status, 'verified');
   assert.equal(receipt.source, 'gsc_daily_handoff');
   assert(receipt.remote && typeof receipt.remote === 'object', 'verified remote provenance required');
@@ -147,5 +152,40 @@ export function retainedDaily({stateRoot, now = new Date()}) {
   const payload = JSON.parse(bytes), snapshot = snapshotFromDaily(payload, {now, remote: receipt.remote, gscJobProof: receipt.gsc_job_proof});
   assert.equal(String(receipt.run_id), payload.run_id); assert.equal(receipt.source_commit, payload.source_sha);
   assert.deepEqual(receipt.window, {start: snapshot.meta.period_start, end: snapshot.meta.period_end});
-  return {snapshot, receipt};
+  return {snapshot, observedAt: payload.observed_at};
+}
+
+// Only for a registered historical follow-up. The current detector above must
+// continue to enforce freshness against its actual observation clock.
+export function archivedDaily({stateRoot, run, windows, now = new Date()}) {
+  assert(typeof run === 'string' && /^[1-9]\d*-[1-9]\d*$/.test(run), 'Expected a daily run and attempt');
+  const root = path.join(stateRoot, 'data/seo-daily'), dir = path.join(root, run);
+  const file = path.join(dir, 'receipt.json'), output = path.join(dir, 'snapshot.json');
+  function check(target, directory, maximum = 0) {
+    const st = fs.lstatSync(target);
+    assert(directory ? st.isDirectory() : st.isFile() && st.size <= maximum);
+    assert.equal(st.uid, process.getuid());
+    assert.equal(st.mode & 0o077, 0, 'Daily review inputs must be private');
+  }
+  for (const folder of [path.join(stateRoot, 'data'), root, dir]) check(folder, true);
+  check(file, false, 2 * 1024 ** 2);
+  const bytes = fs.readFileSync(file), receipt = JSON.parse(bytes);
+  assert.equal(receipt.schema_version, 1);
+  assert.equal(receipt.new_queries, 0);
+  assert.equal(receipt.run_id + '-' + receipt.remote?.run_attempt, run);
+  // The collector records the physical directory (e.g. /private/var on macOS).
+  // Resolve only the checked directory, never a path supplied by the receipt.
+  assert.equal(receipt.output, path.join(fs.realpathSync(dir), 'snapshot.json'));
+  assert.equal(receipt.status, 'verified');
+  assert.equal(receipt.source, 'gsc_daily_handoff');
+  const captured = new Date(receipt.collected_at);
+  assert(Number.isFinite(+captured) && +captured <= +now && +captured >= Date.parse(receipt.remote.updated_at));
+  assert(dateOK(receipt.window?.start) && dateOK(receipt.window?.end));
+  if (!windows.has(receipt.window.start + '..' + receipt.window.end)) return null;
+  check(output, false, DAILY_LIMIT * 2);
+  const {snapshot, observedAt} = verifyDailySnapshot(dir, receipt, captured);
+  return {snapshot, observedAt, files: [
+    {name: run + '/receipt.json', sha256: dailyHash(bytes)},
+    {name: run + '/snapshot.json', sha256: receipt.sha256},
+  ]};
 }

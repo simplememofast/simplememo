@@ -48,6 +48,7 @@ export function compactGrowth(o, {stateRoot,now=new Date()}={}) {
   return { search: o.growth.search, aio: o.growth.aio, bing:o.growth.bing, decision_trace:o.growth.decision_trace, measurements:o.growth.measurements, mentions:compactMentions(o.growth.mentions),
     connections: Object.fromEntries(Object.entries(connections).filter(([,v]) => v?.status).map(([k,v]) => [k, { status: v.status,
       observed_at: v.observed_at ?? v.collection?.verified_at ?? v.collection?.observed_at ?? null,
+      ...(v.daily_collection ? {daily_collection:v.daily_collection} : {}),
       window: v.window ?? null, evidence: v.evidence ?? null, reason: v.reason ?? null }])),
     acquisition: connections.appsflyer ? { population: connections.appsflyer.population,
       metrics: connections.appsflyer.quality?.additive_metrics, caveats: connections.appsflyer.quality?.notes } : null,
@@ -57,6 +58,7 @@ export function compactGrowth(o, {stateRoot,now=new Date()}={}) {
     revenue: asc?.revenue ? Object.fromEntries(Object.entries(asc.revenue.granularities).map(([k,v]) => [k,
       { current: v.current ? { from: v.current.from, to: v.current.to, state: v.current.state, totals: v.current.totals } : null,
         previous: v.previous ? { from: v.previous.from, to: v.previous.to, state: v.previous.state, totals: v.previous.totals } : null }])) : null,
+    followup_daily_inputs: o.growth.followups?.daily_inputs ?? null,
     experiments: o.growth.experiments?.filter(e => e.status === 'RUNNING' || e.due).map(e=>({id:e.id,status:e.status,legacy_status:e.legacy_status,decision:e.decision,due:e.due,evaluation_date:e.evaluation_date,primary_kpi:e.primary_kpi,affected_area:e.affected_area})),
     top_opportunities: opportunities(o).slice(0, 5), pipeline_failures: o.failures,
     private_detail: 'data/connections.json and growth-status.json in the private company-os directory' };
@@ -67,23 +69,26 @@ export function saveReview(o, { stateRoot, cadence = 'daily', now = new Date() }
   const key = cadenceKey(cadence, now), file = path.join(dir, cadence + '-' + key + '.json');
   const baseline = JSON.parse(fs.readFileSync(path.join(stateRoot, 'metrics-baseline.json')));
   const comparison = compareMetrics(baseline, o.formal_metrics);
-  const payload = { growth: compactGrowth(o,{stateRoot,now}), comparison, human_touches: o.human_touches,
+  const progress = o.execution_progress ?? null;
+  const payload = { growth: compactGrowth(o,{stateRoot,now}), comparison, execution_progress: progress, human_touches: o.human_touches,
     native_resource_usage:nativeResourceStatus({stateRoot,now}),
     failures: o.automation.failures.map(reportFailure), failure_summary:failureReportingSummary(o.automation.failures),
     discovery_gaps: o.automation.discovery_gaps, next: opportunities(o)[0] ?? null };
   // Timestamps do not make unchanged evidence a new notification.
   const aio = structuredClone(payload.growth.aio);
   if (aio?.decision_input) delete aio.decision_input.checked_at;
-  const material = { metrics: comparison.metrics, failure_ids: payload.failures.map(j => [j.id,j.health.state]),
+  const material = { metrics: comparison.metrics, execution_progress: progress, failure_ids: payload.failures.map(j => [j.id,j.health.state]),
     native_resource_health:payload.native_resource_usage.status,
     diagnosis_dispositions:payload.failures.map(j=>[j.id,j.current_assessment?.state,j.current_assessment?.needs_diagnosis,j.current_assessment?.decision_id]),
     diagnostic_causes:payload.failures.map(j=>[j.id,cronDiagnosticMaterial(j.diagnostic_input)]),
     failure_execution_context:payload.failures.map(j=>[j.id,j.reporting_context.execution_state,j.reporting_context.category]),
+    github_startup_holds:payload.failure_summary.github_startup_holds.map(h=>[h.id,h.run_id,h.attempt]),
     next: payload.next?.id, search: payload.growth.search, aio, bing:payload.growth.bing,
     cta_measurement: payload.growth.cta_measurement,
     site_acquisition: acquisitionMaterial(payload.growth.site_acquisition),
     decision_trace: payload.growth.decision_trace,
     measurements: payload.growth.measurements,
+    followup_daily_inputs: payload.growth.followup_daily_inputs?.checks ?? null,
     mentions:payload.growth.mentions?{status:payload.growth.mentions.status,sha256:payload.growth.mentions.evidence?.sha256,decisions:payload.growth.mentions.decisions}:null,
     experiments: payload.growth.experiments?.map(e => [e.id,e.status,e.decision,e.due]),
     connections: Object.entries(payload.growth.connections).map(([k,v]) => [k,v.status,v.window]) };
@@ -94,10 +99,27 @@ export function saveReview(o, { stateRoot, cadence = 'daily', now = new Date() }
     'Private operating report. Source periods and populations remain separate.', '',
     '| Metric | Baseline | Current | Delta |', '|---|---:|---:|---:|'];
   for (const m of comparison.metrics) lines.push(`| ${m.id} | ${value(m,m.previous)} | ${value(m,m.current)} | ${m.comparable ? value(m,m.delta) : 'not comparable'} |`);
+  if (progress) {
+    const bound = progress.classified_pre_dispatch_bound;
+    const overall = progress.overall_automation;
+    if (overall) {
+      const before = overall.classified_pre_dispatch_bound;
+      lines.push('', '## Overall automation including unstarted tasks', '',
+        `AI executes ${overall.numerator} of ${overall.denominator} defined tasks. Completing all of them requires ${overall.remaining} more, including ${progress.not_started} unstarted tasks.`,
+        `Before dispatch, the conditional projection is ${before.numerator}/${before.denominator}. Every eligible start already counts in this denominator.`);
+    }
+    lines.push('', '## AI execution across active tasks', '',
+      `Inventory: ${progress.numerator}/${progress.denominator}. Active transfers still required for 100%: ${progress.active_remaining}. Of these, ${progress.active_outside_reachable} are outside the current reachable classification.`,
+      `Conditional ceiling before dispatch: ${bound.numerator}/${bound.denominator}, assuming ${bound.transfers} transfers and ${bound.starts} starts. This projection grants no credit or permission.`,
+      `Unstarted tasks remain separate: ${progress.not_started}. See execution_progress.active and execution_progress.unstarted in the private audit for each blocker.`);
+  }
   lines.push('', 'Human work transferred on the fixed baseline cohort: ' + comparison.existing_human_tasks_transferred.length,
     'Recorded manual starts: ' + o.human_touches.manual_starts + '; unobserved historical handoffs remain unknown.', '',
     '## Growth inputs', '', ...Object.entries(payload.growth.connections).map(([k,v]) => `- ${k}: ${v.status}; ${v.window ? v.window.start + '..' + v.window.end : 'see source period'}; ${v.reason ?? v.evidence ?? 'unknown evidence'}`), '',
     '## Decision and follow-up', '',
+    ...(payload.growth.followup_daily_inputs ? [
+      `Retained SEO Daily inputs matched ${payload.growth.followup_daily_inputs.matched_reviews} of ${payload.growth.followup_daily_inputs.due} due reviews across ${payload.growth.followup_daily_inputs.windows} registered windows. Inspect sample size, scope and overlapping changes before deciding.`
+    ] : []),
     `CTA measurement: ${payload.growth.cta_measurement?.status ?? 'unavailable'}. Retained landing-session observations can prepare a future baseline only after scope/quality review; they cannot repair historical CTA/QR baselines or prove installs.`, '',
     `Mention watch: ${payload.growth.mentions?.status ?? 'unavailable'}; ${payload.growth.mentions?.evidence?.date ?? 'no admitted source'}. Search snippets are not confirmed absence; inspect linked source evidence before selecting an action.`, '',
     payload.next ? `Next candidate: ${payload.next.title}. Growth ${payload.next.growth_opportunity_score.toFixed(1)} / Autonomy opportunity ${payload.next.autonomy_opportunity_score.toFixed(1)}. Native owner must apply existing selection/permission gates and execute the selected safe action in this run.` : 'No currently evidenced executable candidate.',
@@ -105,6 +127,9 @@ export function saveReview(o, { stateRoot, cadence = 'daily', now = new Date() }
     `Decision continuity: ${(payload.growth.decision_trace?.runs??[]).filter(r=>r.state==='verified').length} recorded verified traces; ${(payload.growth.decision_trace?.runs??[]).filter(r=>r.state!=='verified').length} deliveries without valid prospective trace. Original shipments and formal metrics are unchanged.`, '',
     ...((payload.growth.experiments ?? []).filter(e => e.due).map(e => `- Due: ${e.id}; existing evidence and maturity gates apply. Missing evidence remains INCONCLUSIVE.`)), '',
     '## Reliability and cost', '',
+    ...(payload.failure_summary.github_startup_holds.length ? [
+      `GitHub reported an account billing or spending limit hold before runner startup on ${payload.failure_summary.github_startup_holds.length} scheduled jobs. Check the original run and account status. Do not retry these as code failures or infer a particular payment issue.`
+    ] : []),
     `${payload.failures.length} retained failure states: ${payload.failure_summary.counts.active_diagnosis_required} active diagnosis candidates; ${payload.failure_summary.counts.active_current_disposition} with current dispositions; ${payload.failure_summary.counts.disabled_history} disabled-owner history; ${payload.failure_summary.counts.paused_or_ended_history} paused/ended history; ${payload.failure_summary.counts.event_or_manual_history} event/manual history; ${payload.failure_summary.counts.registered_owner_needs_verification} registered owners needing execution verification; ${payload.failure_summary.counts.unverified_execution_state} with unverified execution state. See audit.json for each original failure and its current evidence.`,
     'These categories do not erase failures, prove recovery or authorize retries, reactivation or publication. Formal metrics retain their original definitions and records.',
     ...payload.failures.filter(j=>j.diagnostic_input).map(j=>`Current diagnostic input — ${j.id}: ${JSON.stringify(cronDiagnosticMaterial(j.diagnostic_input))}. Source receipt and original run identity are retained in the private JSON review.`),

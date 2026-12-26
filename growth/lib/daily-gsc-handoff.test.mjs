@@ -11,6 +11,8 @@ import {collectDailyGsc} from './company-daily-gsc.mjs';
 import {companySearch} from './company-search.mjs';
 import {analyzeSnapshot} from './analysis.mjs';
 import {collectData} from './company-data.mjs';
+import {registerGrowthFollowup, evaluateGrowthFollowup, inspectGrowthFollowups} from './company-growth-followup.mjs';
+import {gscBaseline, gscScope} from './experiment-evidence.mjs';
 
 const now = new Date('2026-09-14T00:00:00Z'), label = '2026-09-13';
 const keys = crypto.generateKeyPairSync('rsa', {modulusLength: 3072,
@@ -97,7 +99,7 @@ test('tampering, missing days, unknown files, totals drift and stale snapshots a
   assert(!JSON.stringify(packDaily({directory: dir, label, env, now})).includes('must not be bundled'));
 });
 
-test('existing reader admits one exact remote artifact, caches by run/attempt, feeds the same Company detectors and only calls read APIs', t => {
+function readerFixture(t) {
   const {root, payload} = fixture(t), privateKeyFile = path.join(root, 'key.pem');
   fs.writeFileSync(privateKeyFile, keys.privateKey, {mode: 0o600});
   const envelope = seal(payload, keys.publicKey), calls = [];
@@ -112,6 +114,11 @@ test('existing reader admits one exact remote artifact, caches by run/attempt, f
       : {workflow_runs: [remote]});
   };
   const opts = {stateRoot: root, now, run, privateKeyFile};
+  return {root, payload, opts, calls};
+}
+
+test('existing reader admits one exact remote artifact, caches by run/attempt, feeds the same Company detectors and only calls read APIs', t => {
+  const {root, opts, calls, payload} = readerFixture(t);
   const receipt = collectDailyGsc(opts); assert.equal(receipt.status, 'verified'); assert.equal(receipt.new_queries, 0);
   assert.equal(fs.statSync(receipt.output).mode & 0o777, 0o600);
   const reused = collectDailyGsc(opts); assert.equal(reused.reused, true);
@@ -228,4 +235,107 @@ test('failed GSC cannot download or admit an artifact even if its sibling succee
   const result = collectDailyGsc({stateRoot: root, now, run});
   assert.equal(result.status, 'unavailable'); assert.equal(result.failures.length, 1);
   assert(!fs.existsSync(path.join(root, 'data/seo-daily/latest.json')));
+});
+
+function followupFixture(t) {
+  const {root, opts, calls} = readerFixture(t);
+  const receipt = collectDailyGsc(opts);
+  const received = calls.length;
+  const checkAt = new Date('2026-12-26T00:00:00Z');
+  const index = () => inspectGrowthFollowups({stateRoot:root, now:checkAt}).daily_inputs;
+  const register = (id, query, threshold=10, overrides={}) => {
+    const parent = {id, status:'evaluated', decision:'inconclusive', evaluated_at:'2026-08-10',
+      page:'/example/', type:'title_test', started_at:'2026-08-01', target_metric:'ctr',
+      baseline:{clicks:20, impressions:100, ctr:0.2, position:5, window:'2026-07-01..2026-07-28'},
+      min_sample:{metric:'clicks',threshold}};
+    if (query) parent.measurement_scope = {kind:'query_page', page:parent.page, query};
+    parent.evidence = {kind:'gsc_comparison', source:'gsc', target_metric:'ctr',
+      baseline:gscBaseline(parent), scope:gscScope(parent)};
+    return registerGrowthFollowup({stateRoot:root, experimentId:id, experiments:[parent],
+      evaluationDate:'2026-09-14', postStart:'2026-08-14', postEnd:'2026-09-10',
+      rationale:'Preserve exact window and original target', now:new Date('2026-08-12'), ...overrides}).id;
+  };
+  const evaluate = (id, overrides={}) => evaluateGrowthFollowup({stateRoot:root, id, dailyRun:'123-1',
+    decision:'keep', rationale:'Reviewed the original scope and competing edits', now:checkAt, ...overrides});
+  const ledger = () => fs.readFileSync(path.join(root, 'growth-followups.json'),'utf8');
+  t.after(() => assert.equal(calls.length, received, 'follow-up must not dispatch or retrieve another report'));
+  return {root, receipt, checkAt, index, register, evaluate, ledger};
+}
+
+test('one captured daily snapshot can supply mature follow-ups without turning it into current search data', t => {
+  const {root,receipt,checkAt,index,register,evaluate,ledger} = followupFixture(t);
+  const a = register('page'), b = register('exact','sample',80), c = register('wrong','not here');
+  const d = register('adjacent',null,10,{postStart:'2026-08-15',postEnd:'2026-09-11'});
+  const before = ledger();
+  assert.throws(() => retainedDaily({stateRoot:root,now:checkAt}));
+  const {checks,...summary} = index();
+  assert.deepEqual(summary,{due:4,windows:2,checked:1,unavailable:0,matched_reviews:2});
+  assert.deepEqual(checks.map(r=>r.candidates.map(v=>v.sample_sufficient)),[[true],[false],[],[]]);
+  assert.equal(checks[0].candidates[0].snapshot_sha256,receipt.sha256);
+  assert.equal(checks[2].unmatched_runs,1);
+  assert.equal(checks[3].unmatched_runs,0);
+  assert.equal(inspectGrowthFollowups({stateRoot:root, now:new Date('2026-09-12')}).daily_inputs.checked,0);
+  assert.throws(()=>evaluate(a,{now:new Date('2026-09-12')}),/due/);
+  assert.throws(()=>evaluate(a,{snapshotDirectory:root}),/Choose one/);
+  assert.throws(()=>evaluate(b),/sample/);
+  assert.throws(()=>evaluate(c,{decision:'inconclusive'}),/matching measurement row/);
+  assert.throws(()=>evaluate(d),/window/);
+  assert.equal(ledger(),before);
+  const page = evaluate(a);
+  assert.equal(page.evidence.post.clicks,112);
+  assert.equal(page.evidence.artifacts[1].sha256,receipt.sha256);
+  assert.equal(page.evidence.artifacts[0].name,'123-1/receipt.json');
+  const exact = evaluate(b,{decision:'inconclusive'});
+  assert.equal(exact.evidence.post.clicks,56);
+  assert.equal(exact.parent.decision,'inconclusive');
+  assert.throws(()=>evaluate(a),/due/);
+  assert.equal(index().due,2);
+  assert(!Object.hasOwn(JSON.parse(ledger()),'daily_inputs'));
+});
+
+test('historical GSC maturity uses the Pacific date at observation, including midnight in daylight time', t => {
+  const {receipt,index,register,evaluate,ledger} = followupFixture(t);
+  const id = register('page'), before = ledger();
+  const file = path.join(path.dirname(receipt.output), 'receipt.json');
+  const payload = JSON.parse(fs.readFileSync(receipt.output));
+  function observeAt(time) {
+    payload.observed_at = '2026-09-13T' + time + 'Z';
+    const bytes = JSON.stringify(payload);
+    fs.writeFileSync(receipt.output, bytes);
+    const run = {...receipt.remote, run_started_at:'2026-09-13T06:58:00Z', updated_at:'2026-09-13T07:05:00Z'};
+    fs.writeFileSync(file, JSON.stringify({...receipt, remote:run, sha256:dailyHash(bytes)}));
+  }
+  observeAt('06:59:59');
+  assert.throws(() => evaluate(id), /calendar days of lag/);
+  assert.equal(index().matched_reviews, 0);
+  assert.equal(ledger(), before);
+  observeAt('07:00:00');
+  assert.equal(index().matched_reviews, 1);
+  assert.equal(evaluate(id).status, 'EVALUATED');
+});
+
+test('retained daily review fails closed on mismatched provenance, clock, private files and changed input', t => {
+  const {receipt,index,register,evaluate,ledger} = followupFixture(t);
+  const id = register('page'), before = ledger();
+  const file = path.join(path.dirname(receipt.output),'receipt.json');
+  const original = fs.readFileSync(file);
+  const reject = () => {
+    assert.throws(()=>evaluate(id));
+    assert.equal(index().matched_reviews,0);
+    assert.equal(ledger(),before);
+  };
+  for(const dailyRun of ['../123-1','123-2','123','123-1/','00-1','/tmp']) assert.throws(()=>evaluate(id,{dailyRun}));
+  for(const change of [r=>r.remote.head_branch='other',r=>r.source_commit='d'.repeat(40),
+      r=>r.collected_at='2026-09-13T21:06:00Z',r=>r.collected_at='2030-01-01T00:00:00Z',
+      r=>r.collected_at='2026-09-21T00:00:00Z',r=>r.sha256='0'.repeat(64),
+      r=>r.output=path.join(path.dirname(r.output),'other'),r=>r.remote.run_attempt++,
+      r=>r.remote.conclusion='failure',r=>r.new_queries++,r=>r.window.end='2026-09-11']){
+    const bad=JSON.parse(original); change(bad); fs.writeFileSync(file,JSON.stringify(bad)); reject();
+  }
+  fs.writeFileSync(file,original);
+  fs.chmodSync(receipt.output,0o644);reject();fs.chmodSync(receipt.output,0o600);
+  fs.renameSync(file,file+'.save');fs.symlinkSync(file+'.save',file);reject();
+  fs.unlinkSync(file);fs.renameSync(file+'.save',file);
+  assert.equal(index().matched_reviews,1);
+  fs.appendFileSync(receipt.output,' ');reject();
 });

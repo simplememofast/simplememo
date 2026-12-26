@@ -33,7 +33,13 @@ export function failureReportingContext(job) {
 export function failureReportingSummary(jobs) {
   const counts = {active_diagnosis_required:0,active_current_disposition:0,disabled_history:0,paused_or_ended_history:0,event_or_manual_history:0,registered_owner_needs_verification:0,unverified_execution_state:0};
   for (const job of jobs) counts[failureReportingContext(job).category]++;
+  const holds = jobs.filter(j => j.execution_state === 'scheduled' && j.health?.state === 'failure'
+    && j.health.startup_check?.state === 'account_billing_or_spending_limit'
+    && j.health.startup_check.runner_assigned === false && j.health.startup_check.steps === 0)
+    .map(j => ({id:j.id, run_id:j.health.startup_check.run_id, attempt:j.health.startup_check.run_attempt,
+      observed_at:j.health.startup_check.source_observed_at}));
   return {version:'company-failure-context-v1',retained_failure_states:jobs.length,counts,
+    github_startup_holds:holds,
     scope:'All retained failure-state rows, not all automations or a formal autonomy metric. No failure is removed or declared recovered.'};
 }
 
@@ -44,7 +50,7 @@ export function reportFailure(job) {
 }
 
 // A fresh receipt establishes the current failure identity, not its recovery.
-export function currentCronEvidence(job,now,stateRoot) {
+function readCronReceipt(job,now,stateRoot) {
   const e=job.current_observation;
   if(e?.schema_version!==1 || e.source!=='discovery/cloudflare-cron-health.json' ||
       !/^[a-f0-9]{64}$/.test(e.raw_sha256??'') || e.latest_results?.length!==1)throw Error('current cron evidence unavailable');
@@ -66,9 +72,62 @@ export function currentCronEvidence(job,now,stateRoot) {
       rows[0].last_no_error!==e.latest_no_error_ms || rows[0].failures!==job.health?.failures_30d || rows[0].runs!==job.health?.runs_30d)throw Error('cron projection mismatch');
   const at=Date.parse(e.observed_at),r=e.latest_results[0],n=now.getTime();
   if([at,r.started_at_ms,r.finished_at_ms,e.latest_failure_ms,e.latest_no_error_ms].some(x=>!Number.isSafeInteger(x)||x<0) ||
-      at>n || n-at>2*3600000 || n-r.finished_at_ms>2*3600000 || r.started_at_ms>r.finished_at_ms || r.finished_at_ms>at ||
+      at>n || n-at>2*3600000 || r.started_at_ms>r.finished_at_ms || r.finished_at_ms>at ||
       e.latest_failure_ms>r.finished_at_ms || e.latest_no_error_ms>r.finished_at_ms || Date.parse(job.last_failure?.at)!==e.latest_failure_ms)throw Error('stale or inconsistent cron evidence');
+  return {e,row:rows[0],meta:raw[0].meta};
+}
+
+export function currentCronEvidence(job,now,stateRoot) {
+  const {e}=readCronReceipt(job,now,stateRoot);
+  if(now.getTime()-e.latest_results[0].finished_at_ms>2*3600000)throw Error('stale or inconsistent cron evidence');
   return e;
+}
+
+// Only fixed result codes from the existing Worker. A bucket counts runs,
+// never recipients or successful deliveries. Older receipts have no detail.
+const failureKinds = new Map([
+  ['daily_actions','daily_report_delivery_failed'],
+  ['ops_alerts','alert_send_failed'],
+  ['reminder_event_retention','invalid_slot'],
+]);
+function historyDetail(row) {
+  const fields=['known_failures','ops_later_output','ops_later_muted','ops_later_no_notification','ops_later_unconfigured'];
+  if (fields.every(key=>!Object.hasOwn(row,key))) return null;
+  const values=fields.map(key=>row[key]);
+  const [matched,output,muted,silent,unset]=values;
+  const counted=output+muted+silent+unset;
+  const kind=failureKinds.get(row.job_name);
+  if (!kind || values.some(n=>!Number.isSafeInteger(n)||n<0) || matched>row.failures ||
+      !Number.isSafeInteger(counted) || counted>row.later_missing_errors ||
+      !Number.isSafeInteger(row.runs_with_output) || output>row.runs_with_output || row.runs_with_output>row.runs ||
+      (row.job_name!=='ops_alerts' && counted!==0)) throw Error('inconsistent historical disposition');
+  const detail={failure_kind:matched ? kind : null,matched_failures:matched,unclassified_failures:row.failures-matched};
+  if (row.job_name==='ops_alerts') detail.missing_error_counter={
+    output_recorded:output,muted,no_notification:silent,recipient_unset:unset,
+    unclassified:row.later_missing_errors-counted};
+  return detail;
+}
+
+// A fresh 30-day inventory can describe *past* runs of a daily job. It
+// cannot satisfy the two-hour latest-result gate for a current assessment.
+export function postFailureHistory(job,now,stateRoot,expression) {
+  const {e,row,meta}=readCronReceipt(job,now,stateRoot);
+  const {runs,failures,later_runs:later,later_zero_errors:zero,later_missing_errors:missing}=row;
+  const counts=[runs,failures,later,zero,missing];
+  if(meta?.changed_db!==false || meta.rows_written!==0 || row.cron_expression!==expression ||
+      job.execution_state!=='observed' || job.health.state!=='errors_observed' ||
+      counts.some(n=>!Number.isSafeInteger(n)||n<0) || failures<1 || later+failures>runs || zero+missing>later ||
+      e.latest_failure_ms<Date.parse(e.observed_at)-30*86400000 ||
+      e.latest_failure_ms>=row.last_run || e.latest_no_error_ms!==row.latest_finished ||
+      row.latest_thrown!==0 || (row.latest_errors===0 ? !zero : row.latest_errors!==null || !missing))
+    throw Error('inconsistent post-failure history');
+  const detail=historyDetail(row);
+  return {schema_version:1,state:'post_failure_history',...(detail ? {detail} : {}),
+    source:{path:e.source,sha256:e.raw_sha256,observed_at:e.observed_at,
+      last_failure_ms:e.latest_failure_ms,last_finished_ms:row.latest_finished},
+    later_runs:later,finished_zero_errors:zero,finished_missing_errors:missing,
+    incomplete_or_unclassified:later-zero-missing,
+    interpretation:'Historical observations only. A missing error count is unknown. No recovery, delivery, business result or permission to replay is inferred.'};
 }
 
 export function currentAutomationAssessment(job,now=new Date(),stateRoot) {

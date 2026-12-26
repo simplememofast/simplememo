@@ -64,7 +64,7 @@
           "comparability": "Historical all-layout reference only; not a randomized control or a unique-capture rate."
         }
       },
-      "status": "observing_with_telemetry_gap",
+      "status": "evaluated_with_expired_window",
       "implementation_dependencies": [
         "iOS and API allowlisted category-only telemetry",
         "release version/build recorded before measurement",
@@ -106,7 +106,29 @@
         "anchor_note": "ASC phased release startDate is the observed rollout anchor, not proof of identical first availability in every storefront.",
         "evidence": "docs/obsidian-feature-observation-20260911.md"
       },
-      "observation": "data/obsidian-feature-observation-20260911.json"
+      "observation": "data/obsidian-feature-observation-20260911.json",
+      "verdict": "measurement_failed",
+      "evaluated_at": "2026-12-26",
+      "evaluation_evidence": {
+        "kind": "expired_obsidian_window",
+        "contract_sha256": "19ab9aa6bfd21eaeacf2df57980202fd031e65255a180ed57e4c9b5ba41d7629",
+        "observation_sha256": "0fc34f8a3538ccfd76f0e1ff2224054e59b3e4e876b82f81cb8cd7a00b1f6f85",
+        "checked_on": "2026-12-26",
+        "availability": {
+          "version": "5.8.46",
+          "build": "1179",
+          "start_utc": "2026-09-08T17:13:59Z",
+          "end_utc": "2026-10-06T17:13:59Z",
+          "earliest_retained_day": "2026-09-26",
+          "retained_events": 0
+        },
+        "unclassified_in_partial_snapshot": 62,
+        "internal_exclusion_verified": false,
+        "app_store_only_verified": false,
+        "eligible_attempts": null,
+        "feature_success_rate": null
+      },
+      "learning": "部分集計の書き込みには保存先の分類がなく、元の観測期間を復元できない。次回は出荷前に対象版の分類と内部端末の除外を検証し、観測終了時に集計を確保する。後続版は別の計画で評価する。"
     }
   ]
 }

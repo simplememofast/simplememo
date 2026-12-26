@@ -14,6 +14,7 @@ from pathlib import Path
 import plistlib
 import re
 import sqlite3
+import stat
 import subprocess
 _spec = importlib.util.spec_from_file_location('company_inventory', Path(__file__).with_name('company-inventory.py'))
 _inventory = importlib.util.module_from_spec(_spec)
@@ -81,6 +82,72 @@ def local_jobs():
 
 
 WORKFLOW_HISTORY_LIMIT = 24
+STARTUP_READ_LIMIT = 16
+# A runner was never assigned. Do not infer a particular account balance,
+# payment failure, or budget from GitHub's disjunctive annotation.
+STARTUP_MESSAGE = ('The job was not started because recent account payments have failed '
+                   'or your spending limit needs to be increased.')
+
+
+def github_startup_evidence(workflows):
+    reads = 0
+
+    def read(endpoint):
+        nonlocal reads
+        reads += 1
+        return json.loads(run(['gh', 'api', endpoint], timeout=12))
+
+    for w in workflows:
+        if not w['cron'] or w['state'] != 'active' or not w['observed_runs']:
+            continue
+        last = max(w['observed_runs'], key=lambda r: r['created_at'])
+        if (last.get('event'), last.get('status'), last.get('conclusion')) != ('schedule', 'completed', 'failure'):
+            continue
+        repo = 'simplememofast/' + w['repo']
+        run_id, attempt = last.get('id'), last.get('run_attempt')
+        check = w['startup_check'] = dict(state='unverified', run_id=run_id, run_attempt=attempt)
+        if (type(run_id) is not int or run_id < 1 or type(attempt) is not int or attempt < 1
+                or last.get('head_branch') != 'main'
+                or last.get('html_url') != f'https://github.com/{repo}/actions/runs/{run_id}'
+                or not re.fullmatch(r'[a-f0-9]{40}', last.get('head_sha') or '')):
+            continue
+        if reads + 2 > STARTUP_READ_LIMIT:
+            check['state'] = 'request_cap_reached'
+            continue
+        try:
+            page = read(f'repos/{repo}/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100')
+            jobs = page['jobs']
+            if not isinstance(jobs, list) or type(page['total_count']) is not int or page['total_count'] != len(jobs):
+                raise ValueError('Incomplete job list')
+            if len(jobs) != 1:
+                check['state'] = 'not_single_job'
+                continue
+            job = jobs[0]
+            job_id = job['id']
+            if (type(job_id) is not int or job_id < 1 or type(job['run_id']) is not int
+                    or type(job['run_attempt']) is not int or job['run_id'] != run_id or job['run_attempt'] != attempt
+                    or job['head_sha'] != last['head_sha'] or job['head_branch'] != 'main'
+                    or job['status'] != 'completed' or job['conclusion'] != 'failure'
+                    or job['check_run_url'] != f'https://api.github.com/repos/{repo}/check-runs/{job_id}'):
+                raise ValueError('Mismatched job')
+            if (job['steps'] != [] or type(job['runner_id']) is not int
+                    or job['runner_id'] != 0 or job['runner_name'] != ''):
+                check['state'] = 'runner_or_steps_present'
+                continue
+            annotations = read(f'repos/{repo}/check-runs/{job_id}/annotations?per_page=100')
+            if not isinstance(annotations, list) or len(annotations) >= 100:
+                raise ValueError('Unbounded annotation list')
+            matches = [a for a in annotations if a.get('annotation_level') == 'failure'
+                       and a.get('path') == '.github' and a.get('message', '').startswith(STARTUP_MESSAGE)]
+            if len(matches) == 1:
+                check.update(state='account_billing_or_spending_limit', job_id=job_id,
+                             head_sha=job['head_sha'], runner_assigned=False, steps=0,
+                             annotation_sha256=hashlib.sha256(matches[0]['message'].encode()).hexdigest())
+            else:
+                check['state'] = 'no_matching_annotation'
+        except (OSError, subprocess.SubprocessError, KeyError, ValueError, TypeError, AttributeError):
+            check['state'] = 'metadata_read_failed'
+    return {'limit': STARTUP_READ_LIMIT, 'requests': reads}
 
 
 def github():
@@ -159,14 +226,16 @@ def github():
                         lookup = {'state': 'workflow_page', 'additional_requests': 1}
                     except (subprocess.SubprocessError, OSError, ValueError, TypeError, AttributeError, KeyError):
                         lookup = {'state': 'workflow_read_failed', 'additional_requests': 1}
-            fields = ['id', 'created_at', 'updated_at', 'status', 'conclusion', 'event', 'head_sha', 'html_url']
+            fields = ['id', 'created_at', 'updated_at', 'status', 'conclusion', 'event', 'head_sha', 'html_url',
+                      'run_attempt', 'head_branch']
             workflows.append(dict(repo=name, sha=sha, **{k:w[k] for k in ['id', 'name', 'path', 'state']},
                 definition_present=bool(body), cron=cron, trigger_types=triggers,
                 code_paths=sorted(set(re.findall(r'(?:scripts|growth/scripts)/[A-Za-z0-9_./-]+\.(?:mjs|js|py|sh)', body))),
                 source_sha256=hashlib.sha256(body.encode()).hexdigest(),
                 observed_runs=[{k:r.get(k) for k in fields} for r in latest], run_read_complete=False,
                 history_scope=history_scope, history_lookup=lookup))
-    return dict(workflows=workflows, history_lookup_budget={'limit': WORKFLOW_HISTORY_LIMIT, 'requests': history_reads})
+    return dict(workflows=workflows, history_lookup_budget={'limit': WORKFLOW_HISTORY_LIMIT, 'requests': history_reads},
+                startup_lookup_budget=github_startup_evidence(workflows))
 
 
 def cloud_routines():
@@ -180,8 +249,22 @@ process.stdout.write(JSON.stringify(d));"""
 
 
 CLOUDFLARE_HEALTH_SQL = """WITH recent AS (
-SELECT *, ROW_NUMBER() OVER (PARTITION BY job_name,cron_expression ORDER BY started_at DESC,id DESC) AS newest
+SELECT *, ROW_NUMBER() OVER (PARTITION BY job_name,cron_expression ORDER BY started_at DESC,id DESC) AS newest,
+MAX(CASE WHEN errors>0 OR last_error IS NOT NULL THEN finished_at END)
+  OVER (PARTITION BY job_name,cron_expression) AS failure_cutoff
 FROM cron_run_log WHERE started_at >= (unixepoch()-2592000)*1000
+), tagged AS (
+SELECT *,
+  CASE WHEN job_name='ops_alerts' AND started_at>failure_cutoff AND finished_at>=started_at
+    AND last_error IS NULL AND errors IS NULL THEN
+    CASE WHEN sent>0 THEN 'output'
+         WHEN skipped=1 AND reason='alert_email_unset' THEN 'unconfigured'
+         WHEN skipped=1 AND sent=0 AND instr(reason,'all_muted:')=1 THEN 'muted'
+         WHEN skipped=1 AND sent=0 AND (instr(reason,'billing:ok ')=1 OR instr(reason,'billing:unjudged(')=1
+           OR instr(reason,'billing_catalog_and_purchase_rate:unassessable ')=1) THEN 'no_notification'
+    END
+  END AS ops_disposition
+FROM recent
 )
 SELECT job_name,cron_expression,COUNT(*) AS runs,MAX(started_at) AS last_run,
 MAX(CASE WHEN COALESCE(errors,0)=0 AND last_error IS NULL THEN finished_at END) AS last_no_error,
@@ -193,15 +276,68 @@ MAX(CASE WHEN newest=1 THEN errors END) AS latest_errors,
 MAX(CASE WHEN newest=1 THEN CASE WHEN last_error IS NULL THEN 0 ELSE 1 END END) AS latest_thrown,
 MAX(CASE WHEN newest=1 THEN eligible END) AS latest_eligible,
 MAX(CASE WHEN newest=1 THEN sent END) AS latest_sent,
-MAX(CASE WHEN newest=1 THEN reason END) AS latest_reason
-FROM recent GROUP BY job_name,cron_expression"""
+MAX(CASE WHEN newest=1 THEN reason END) AS latest_reason,
+COUNT(CASE WHEN started_at>failure_cutoff THEN 1 END) AS later_runs,
+COUNT(CASE WHEN started_at>failure_cutoff AND finished_at>=started_at
+  AND last_error IS NULL AND errors=0 THEN 1 END) AS later_zero_errors,
+COUNT(CASE WHEN started_at>failure_cutoff AND finished_at>=started_at
+  AND last_error IS NULL AND errors IS NULL THEN 1 END) AS later_missing_errors,
+COUNT(CASE WHEN (errors>0 OR last_error IS NOT NULL) AND (
+  (job_name='daily_actions' AND (instr(last_error,'daily_actions_delivery: ')=1
+    OR instr(' '||reason,' delivery_error=')>0))
+  OR (job_name='ops_alerts' AND errors>0 AND reason IN
+     ('send_failed','send_failed cloudflare:paused','send_failed cloudflare:unread'))
+  OR (job_name='reminder_event_retention' AND errors>0 AND reason='invalid_scheduled_time')
+) THEN 1 END) AS known_failures,
+COUNT(CASE WHEN ops_disposition='output' THEN 1 END) AS ops_later_output,
+COUNT(CASE WHEN ops_disposition='muted' THEN 1 END) AS ops_later_muted,
+COUNT(CASE WHEN ops_disposition='no_notification' THEN 1 END) AS ops_later_no_notification,
+COUNT(CASE WHEN ops_disposition='unconfigured' THEN 1 END) AS ops_later_unconfigured
+FROM tagged GROUP BY job_name,cron_expression"""
+
+
+
+# Use the exact existing npx installation when present. A stuck npm launch
+# must not prevent a read-only inventory. Check it before the profile launcher
+# supplies credentials. Never scan arbitrary CLI directories or try a new token.
+WRANGLER_SPEC = 'wrangler@4.129.0'
+WRANGLER_FILES = {
+    'package.json': '9deabb00f2b40ed3090db4b0ed350136b2e3bc268ba24cc1f9d20ea2079c59fd',
+    'bin/wrangler.js': '780661a508810f3b65786895b1ca9aacbc4f55d329ae6b8c1e49ec8433569f77',
+    'wrangler-dist/cli.js': '0a7bc2107ca92b2cc6db58b6a36d38d44b549eebd7db7ec34c36db9da7a91264',
+}
+
+
+def wrangler_command():
+    # npm's single-spec cache key. An absent install uses the original pin.
+    key = hashlib.sha512(WRANGLER_SPEC.encode()).hexdigest()[:16]
+    home = Path.home()
+    cache = home / '.npm' / '_npx' / key
+    if not os.path.lexists(cache):
+        return ['npx', WRANGLER_SPEC]
+    package = cache / 'node_modules' / 'wrangler'
+    for name, expected in WRANGLER_FILES.items():
+        file = package / name
+        item = home
+        for part in file.relative_to(home).parts:
+            item = item / part
+            info = item.lstat()
+            valid_kind = stat.S_ISREG(info.st_mode) if item == file else stat.S_ISDIR(info.st_mode)
+            if not valid_kind or info.st_uid != os.getuid() or info.st_mode & 0o022:
+                raise ValueError('Untrusted local Wrangler path')
+        if info.st_size > 32 * 1024 * 1024 or hashlib.sha256(file.read_bytes()).hexdigest() != expected:
+            raise ValueError('Unexpected local Wrangler installation')
+    launcher = package / 'bin' / 'wrangler.js'
+    if not os.access(launcher, os.X_OK):
+        raise ValueError('Local Wrangler launcher is not executable')
+    return [str(launcher)]
 
 
 def cloudflare_health():
     runbook = Path.home() / '.config/cloudflare/simplememo/RUNBOOK.md'
     if not runbook.is_file():
         raise ValueError('Read the existing Cloudflare runbook before diagnosis')
-    return json.loads(run([str(Path.home()/'.local/bin/simplememo-cf'),'observe','npx','wrangler@4.129.0','d1','execute','simplememo_reminders','--remote','--command',CLOUDFLARE_HEALTH_SQL,'--json'], cwd=Path.home()/'simplememo-api',timeout=90))
+    return json.loads(run([str(Path.home()/'.local/bin/simplememo-cf'),'observe',*wrangler_command(),'d1','execute','simplememo_reminders','--remote','--command',CLOUDFLARE_HEALTH_SQL,'--json'], cwd=Path.home()/'simplememo-api',timeout=90))
 
 
 def main():

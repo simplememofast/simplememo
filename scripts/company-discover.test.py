@@ -151,5 +151,92 @@ class MetadataTests(unittest.TestCase):
         self.assertEqual(result['workflows'][0]['observed_runs'][0]['conclusion'], 'failure')
 
 
+class StartupEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.row = dict(workflow(10), repo='simplememo', sha='a'*40, cron=['0 0 * * *'],
+                        trigger_types=['schedule'], history_lookup={'state': 'workflow_page'},
+                        observed_runs=[dict(observed(42, outcome='failure'), run_attempt=2, head_branch='main')])
+        self.job = dict(run_id=42, run_attempt=2, id=19, head_sha='a'*40, head_branch='main',
+                        status='completed', conclusion='failure', runner_name='', runner_id=0, steps=[],
+                        check_run_url=f'https://api.github.com/repos/{REPO}/check-runs/19')
+        self.note = dict(annotation_level='failure', path='.github', message=DISCOVERY.STARTUP_MESSAGE+' private detail')
+
+    def probe(self, rows, job=None, notes=None, total=1, failure=False, cap=16):
+        def get(args, **kwargs):
+            self.assertEqual(args[:2], ['gh','api'])
+            self.assertEqual(len(args), 3)
+            if failure:
+                raise subprocess.TimeoutExpired(args, 5)
+            if args[2] == f'repos/{REPO}/actions/runs/42/attempts/2/jobs?per_page=100':
+                return json.dumps(dict(total_count=total, jobs=[job if job is not None else self.job]))
+            self.assertEqual(args[2], f'repos/{REPO}/check-runs/19/annotations?per_page=100')
+            return json.dumps([self.note] if notes is None else notes)
+        with patch.object(DISCOVERY,'run',get), patch.object(DISCOVERY,'STARTUP_READ_LIMIT',cap):
+            return DISCOVERY.github_startup_evidence(rows)
+
+    def normalize(self, row):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp)/'github.json').write_text(json.dumps(dict(workflows=[row],observed_at='2026-09-14T08:00:00Z')))
+            registry = DISCOVERY._inventory.build(Path(tmp))
+            return next(j for j in registry['jobs'] if j['id']=='github:simplememo:10')
+
+    def test_only_this_attempt_with_explicit_runner_refusal_is_grouped(self):
+        self.assertEqual(self.probe([self.row]), {'limit':16, 'requests':2})
+        job = self.normalize(self.row)
+        self.assertEqual(job['execution_state'],'scheduled')
+        self.assertEqual(job['health']['state'],'failure')
+        self.assertEqual(job['health']['business_success'],'not_inferred')
+        check = job['health']['startup_check']
+        self.assertEqual(check['state'],'account_billing_or_spending_limit')
+        self.assertEqual((check['job_id'],check['run_id'],check['run_attempt']), (19,42,2))
+        self.assertEqual(len(check['annotation_sha256']),64)
+        self.assertNotIn('private detail',json.dumps(self.row))
+        self.row['observed_runs'][0]['run_attempt'] = 3
+        self.assertNotIn('startup_check',self.normalize(self.row)['health'])
+        self.row['observed_runs'][0]['run_attempt'] = 2
+        newer = dict(observed(43), run_attempt=1, head_branch='main',
+                     created_at='2026-09-14T01:00:00Z', updated_at='2026-09-14T01:01:00Z')
+        self.row['observed_runs'].append(newer)
+        job = self.normalize(self.row)
+        self.assertEqual(job['health']['state'],'success')
+        self.assertNotIn('startup_check',job['health'])
+        self.assertEqual(job['last_failure']['id'],42)
+        self.assertEqual(self.probe([self.row])['requests'],0)
+
+    def test_disabled_crons_and_event_runs_are_not_reported_as_running_or_retried(self):
+        for state in ['disabled_manually','disabled_inactivity']:
+            row = dict(self.row,state=state)
+            self.assertEqual(self.probe([row])['requests'],0)
+            job = self.normalize(row)
+            self.assertEqual(job['execution_state'],'disabled')
+            self.assertEqual(job['health']['state'],'inactive')
+            self.assertTrue(job['schedule'])
+        for event in ['workflow_dispatch','push','pull_request']:
+            row = dict(self.row,observed_runs=[dict(self.row['observed_runs'][0],event=event)])
+            self.assertEqual(self.probe([row])['requests'],0)
+        self.assertEqual(self.probe([dict(self.row,cron=[])])['requests'],0)
+
+    def test_unknowns_partial_lists_job_failures_and_mismatches_cannot_establish_a_hold(self):
+        cases = [dict(total=2), dict(total=0), dict(notes=[]), dict(notes=[self.note]*100),
+                 dict(notes=[self.note,self.note]), dict(notes=[dict(self.note,annotation_level='notice')]),
+                 dict(notes=[dict(self.note,path='test.log')]), dict(notes=[dict(self.note,message='limit exceeded')]),
+                 dict(notes=[None]), dict(failure=True)]
+        for change in [dict(steps=[{}]),dict(runner_name='runner'),dict(runner_id=1),dict(run_attempt=1),
+                       dict(runner_id=False),dict(runner_id=0.0),dict(steps=None),
+                       dict(head_branch='other'),dict(check_run_url='https://example.org'),
+                       dict(id=0),dict(head_sha='f'*40),dict(run_id=41),dict(conclusion='cancelled')]:
+            cases.append(dict(job=dict(self.job,**change)))
+        for case in cases:
+            with self.subTest(case=case):
+                self.probe([self.row],**case)
+                self.assertNotEqual(self.row['startup_check']['state'],'account_billing_or_spending_limit')
+                self.assertNotIn('annotation_sha256',self.row['startup_check'])
+                self.assertEqual(self.row['observed_runs'][0]['conclusion'],'failure')
+        row2=dict(self.row,id=11)
+        self.assertEqual(self.probe([self.row,row2],cap=3)['requests'],2)
+        self.assertEqual(row2['startup_check']['state'],'request_cap_reached')
+        self.assertEqual(self.normalize(dict(row2,id=10))['health']['state'],'failure')
+
+
 if __name__ == '__main__':
     unittest.main()

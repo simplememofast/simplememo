@@ -4,6 +4,7 @@ import { ROOT } from './company-metrics.mjs';
 import { privateState, atomicJson, acquireLock } from './company-loop.mjs';
 import { fingerprint, gscEvidence, gscBaseline, gscScope, period } from './experiment-evidence.mjs';
 import { isDeepStrictEqual } from 'node:util';
+import { archivedDaily } from './daily-gsc-handoff.mjs';
 
 const fileName = 'growth-followups.json';
 const date = value => {
@@ -68,25 +69,83 @@ export function registerGrowthFollowup({ stateRoot, experimentId, evaluationDate
   } finally { release(); }
 }
 
-export function evaluateGrowthFollowup({ stateRoot, id, snapshotDirectory, decision, rationale, now = new Date() }) {
+const windowKey = r => r.post_start + '..' + r.post_end;
+function meetsSample(r, evidence) {
+  const sample = r.parent.min_sample;
+  const value = evidence.post[sample?.metric];
+  return !sample || (Number.isFinite(value) && value >= sample.threshold);
+}
+
+function dailyComparison(r, source, decision) {
+  if (!source || source.snapshot.meta.period_start !== r.post_start || source.snapshot.meta.period_end !== r.post_end)
+    throw new Error('Daily snapshot does not match the registered follow-up window');
+  // Age since dispatch cannot make an immature original observation mature.
+  const asOf = new Intl.DateTimeFormat('en-CA', {timeZone:'America/Los_Angeles',
+    year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date(source.observedAt));
+  return gscEvidence(r.parent, source.snapshot, {asOf, decision, files: source.files});
+}
+
+// Check each matching retained run once per period, regardless of how many
+// experiments share it. Do not persist availability, decisions or samples here.
+export function inspectGrowthFollowups({ stateRoot, now = new Date() }) {
+  const doc = growthFollowups({stateRoot, now});
+  const due = doc.reviews.filter(r => r.due);
+  const windows = new Set(due.map(windowKey));
+  const checks = due.map(r => ({id: r.id, window: windowKey(r), candidates: [], unmatched_runs: 0}));
+  const daily = {due: due.length, windows: windows.size, checked: 0, unavailable: 0, matched_reviews: 0, checks};
+  if (!due.length) return {...doc, daily_inputs: daily};
+  const root = path.join(stateRoot, 'data/seo-daily');
+  if (fs.existsSync(root)) {
+    let runs = [];
+    try {
+      if (!fs.lstatSync(path.dirname(root)).isDirectory() || !fs.lstatSync(root).isDirectory()) throw new Error('Invalid archive');
+      runs = fs.readdirSync(root).filter(name => /^[1-9]\d*-[1-9]\d*$/.test(name)).sort();
+    } catch { daily.unavailable++; }
+    for (const run of runs) {
+      let source;
+      try { source = archivedDaily({stateRoot, run, windows, now}); daily.checked++; }
+      catch { daily.unavailable++; continue; }
+      if (!source) continue;
+      const key = source.snapshot.meta.period_start + '..' + source.snapshot.meta.period_end;
+      for (const [i, r] of due.entries()) {
+        if (windowKey(r) !== key) continue;
+        try {
+          const evidence = dailyComparison(r, source, 'inconclusive');
+          checks[i].candidates.push({run, snapshot_sha256: source.files[1].sha256,
+            sample_sufficient: meetsSample(r, evidence), value_observed: evidence.post.value !== null});
+        } catch { checks[i].unmatched_runs++; }
+      }
+    }
+  }
+  daily.matched_reviews = checks.filter(row => row.candidates.length > 0).length;
+  return {...doc, daily_inputs: daily};
+}
+
+export function evaluateGrowthFollowup({ stateRoot, id, snapshotDirectory, dailyRun, decision, rationale, now = new Date() }) {
   if (!['keep', 'iterate', 'inconclusive', 'revert'].includes(decision) || !rationale?.trim()) throw new Error('An explicit measured decision and rationale are required');
   const release = acquireLock(stateRoot, 'growth-followup.lock');
   if (!release) throw new Error('Growth follow-up is busy');
   try {
     const doc = growthFollowups({ stateRoot, now }), r = doc.reviews.find(x => x.id === id);
     if (!r || !r.due) throw new Error('Only a due, unevaluated Growth follow-up can be evaluated');
-    const directory = path.resolve(snapshotDirectory), files = [];
-    const read = name => {
-      const bytes = fs.readFileSync(path.join(directory, name + '.json'));
-      files.push({ name: name + '.json', sha256: fingerprint(bytes) }); return JSON.parse(bytes);
-    };
-    const snapshot = { label: path.basename(directory), meta: read('meta'), dates: read('dates') };
-    const queryPage = r.parent.measurement_scope?.kind === 'query_page';
-    snapshot[queryPage ? 'queryPages' : 'pages'] = read(queryPage ? 'query-pages' : 'pages');
-    if (snapshot.meta.period_start !== r.post_start || snapshot.meta.period_end !== r.post_end) throw new Error('Snapshot does not match the registered follow-up window');
-    const evidence = gscEvidence(r.parent, snapshot, { asOf: today(now), decision, files });
-    const sample = r.parent.min_sample;
-    if (decision !== 'inconclusive' && sample && !(Number.isFinite(evidence.post[sample.metric]) && evidence.post[sample.metric] >= sample.threshold)) throw new Error('Insufficient or unobserved registered sample; retain inconclusive');
+    if (!!snapshotDirectory === !!dailyRun) throw new Error('Choose one snapshot directory or retained daily run');
+    let evidence;
+    if (dailyRun) {
+      const source = archivedDaily({stateRoot, run: dailyRun, windows: new Set([windowKey(r)]), now});
+      evidence = dailyComparison(r, source, decision);
+    } else {
+      const directory = path.resolve(snapshotDirectory), files = [];
+      const read = name => {
+        const bytes = fs.readFileSync(path.join(directory, name + '.json'));
+        files.push({ name: name + '.json', sha256: fingerprint(bytes) }); return JSON.parse(bytes);
+      };
+      const snapshot = { label: path.basename(directory), meta: read('meta'), dates: read('dates') };
+      const queryPage = r.parent.measurement_scope?.kind === 'query_page';
+      snapshot[queryPage ? 'queryPages' : 'pages'] = read(queryPage ? 'query-pages' : 'pages');
+      if (snapshot.meta.period_start !== r.post_start || snapshot.meta.period_end !== r.post_end) throw new Error('Snapshot does not match the registered follow-up window');
+      evidence = gscEvidence(r.parent, snapshot, { asOf: today(now), decision, files });
+    }
+    if (decision !== 'inconclusive' && !meetsSample(r, evidence)) throw new Error('Insufficient or unobserved registered sample; retain inconclusive');
     Object.assign(r, { status: 'EVALUATED', due: false, evaluated_at: now.toISOString(), decision,
       evidence: { ...evidence, rationale }, learning: 'Keep decisions preserve the current implementation; no automatic WIN or causal inference. Revert requires a separately verified code action.' });
     atomicJson(path.join(stateRoot, fileName), doc); return r;

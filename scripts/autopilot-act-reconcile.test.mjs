@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
+import { actGitFixtureEnv } from './lib/act-git-fixture.mjs';
 import { reconcileSnapshots, assertPinnedRefs, canonical, RUNS, COST, ACTIONS, HISTORY, ELIGIBILITY, ALLOWED, REGENERATED, renderReconciliationReport } from './lib/autopilot-act-reconcile.mjs';
 import { GENERATED, GENERATED_LOCALES } from './lib/autopilot-paths.mjs';
 import { reportTranslationFiles } from './lib/report-publication.mjs';
@@ -180,8 +181,7 @@ test('CLI validates all files before output; existing destinations and symlinks 
 });
 test('explicit Git lease rejects a competing writer without losing its ledger', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'act-lease-test-'));
-  const env = { PATH: '/usr/bin:/bin', HOME: dir, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null',
-    GIT_AUTHOR_NAME: 'Fixture', GIT_AUTHOR_EMAIL: 'fixture@example.invalid', GIT_COMMITTER_NAME: 'Fixture', GIT_COMMITTER_EMAIL: 'fixture@example.invalid' };
+  const env = actGitFixtureEnv(dir);
   const git = (cwd, args, okay = true) => { const r = spawnSync('/usr/bin/git', args, { cwd, env, encoding: 'utf8', timeout: 10000 }); assert.ifError(r.error); if (okay) assert.equal(r.status, 0, r.stderr); return r; };
   try {
     git(dir, ['init', '--bare', 'remote.git']); git(dir, ['clone', path.join(dir, 'remote.git'), 'first']);
