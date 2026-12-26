@@ -81,6 +81,25 @@ class PageCssInlineTest(unittest.TestCase):
         self.assertNotIn(DEFER, inline_css.inline(own, 'guide.html', root))  # the page's own rule wins
         shutil.rmtree(root)
 
+    def test_inline_open_details_keep_their_links_stable_across_rebuilds(self):
+        from critical_css import DEFER
+        faq = ('<details><summary>Question</summary>'
+               '<a href="/notes/">Answer</a></details>')
+        body = CHAPTERS.replace('</section></main>', faq + '</section></main>')
+        source = page(body=body)
+        root = site(CSS, source)
+        self.addCleanup(shutil.rmtree, root)
+        previous = inline_css.inline(page(body=CHAPTERS), 'guide.html', root)
+        self.assertIn(DEFER, previous)
+        out = inline_css.inline(source, 'guide.html', root, previous=previous)
+        self.assertIn(':has(details[open] a[href])', out)
+        self.assertEqual(inline_css.inline(out, 'guide.html', root, previous=out), out)
+        self.assertEqual(inline_css.restore(out), source)
+        self.assertEqual(inline_css.inline(page(body=CHAPTERS), 'guide.html', root, previous=out), previous)
+        held = inline_css.inline(source, 'en/obsidian/what-is-vault/index.html', root, previous=previous)
+        self.assertIn(DEFER, held)
+        self.assertNotIn(':has(details[open] a[href])', held)
+
     def test_generators_keep_the_form_the_page_has_on_disk(self):
         root = site(CSS, page())
         self.assertEqual(apply(page(), 'guide.html', root), page())  # links stay links

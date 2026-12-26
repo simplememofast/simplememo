@@ -445,8 +445,12 @@ LANGUAGE_STYLE = {
 }
 
 
-def add_language_style(source, locale):
-    rules = LANGUAGE_STYLE.get(locale)
+def add_language_style(source, locale, file=None):
+    rules = LANGUAGE_STYLE.get(locale, '')
+    # WebKit 26 can close the page while laying out this Indonesian heading
+    # with text-wrap:pretty on narrow screens. Keep its authored line break.
+    if locale == 'id' and file == 'id/blog/iphone-memo-fukugen.html':
+        rules += 'html[lang="id"] main h1.lp-hero__title{text-wrap:wrap}'
     if not rules or 'data-language-style' in source:
         return source
     return re.sub(r'(?=</head>)', lambda match: f'<style data-language-style="{locale}">{rules}</style>\n',
@@ -473,7 +477,7 @@ def localize_head(page, source):
         source = noindex_head(source)
     if page.locale == 'en':
         source, _ = seed_english(source)
-    return add_language_style(source, page.locale)
+    return add_language_style(source, page.locale, page.file)
 
 
 def list_languages(page, source):

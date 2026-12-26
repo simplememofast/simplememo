@@ -199,6 +199,16 @@ class TranslationPipelineTests(unittest.TestCase):
         self.assertIn('system-ui', build.add_language_style(page, 'tr'))
         self.assertEqual(build.add_language_style(page, 'es'), page)
 
+    def test_recovery_heading_uses_normal_wrapping_only_on_its_indonesian_page(self):
+        route = 'id/blog/iphone-memo-fukugen.html'
+        page = '<html lang="id"><head></head><body><h1>First<br>Second</h1></body></html>'
+        result = build.add_language_style(page, 'id', route)
+        self.assertIn('html[lang="id"] main h1.lp-hero__title{text-wrap:wrap}', result)
+        self.assertEqual(result.split('</head>')[1], page.split('</head>')[1])
+        self.assertEqual(build.add_language_style(result, 'id', route), result)
+        self.assertEqual(build.add_language_style(page, 'id', 'id/blog/iphone-memo-line.html'), page)
+        self.assertEqual(build.add_language_style(page, 'es', route), page)
+
     def test_quoted_memos_and_templates_keep_their_line_breaks(self):
         for name in ('template-block', 'example-block__text', 'scenario-block__memo'):
             source = f'<div class="{name}">[会議名]\n誰が → 何を</div>'
