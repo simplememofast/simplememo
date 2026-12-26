@@ -18,6 +18,8 @@ import { companyAio } from './company-aio.mjs';
 import { companyCtaMeasurement } from './company-cta-measurement.mjs';
 import {measurementStatus} from './company-measurement.mjs';
 import { bingView } from './company-bing.mjs';
+import { executionInputs } from './company-execution-inputs.mjs';
+import { workflowEvidence } from './company-workflow-evidence.mjs';
 
 export const DEFAULT_STATE = path.join(os.homedir(), '.config/simplememo/company-os');
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -155,7 +157,11 @@ export function observe({ stateRoot = DEFAULT_STATE, now = new Date() } = {}) {
   mentions.decisions=decisions?.reviews??[];
   if(decisions?.failures.length)failures.push({source:'mention_decisions',state:'unavailable',reason:'retained_decision_evidence_invalid'});
   const actions = attempt('existing_actions', () => repoRead('data/autopilot-actions-report.json'), failures);
-  const touches = attempt('human_touches', () => humanTouchMetrics(repoRead('data/autopilot-runs.json')), failures);
+  const runs = attempt('autopilot_runs', () => repoRead('data/autopilot-runs.json'), failures);
+  const touches = runs ? attempt('human_touches', () => humanTouchMetrics(runs), failures) : null;
+  const costs = attempt('autopilot_costs', () => repoRead('data/autopilot-cost.json'), failures);
+  const mirror = attempt('revenue_mirror', () => repoRead('data/revenue-series.json'), failures);
+  const inputs = attempt('execution_inputs', () => executionInputs({ stateRoot, now, runs, costs, mirror, experiments }), failures);
   const gaps = search?.analysis ?? null;
   const stop = attempt('emergency_stop', () => repoRead('data/emergency-stop.json'), failures);
   const connectionsPath = path.join(stateRoot, 'data/connections.json');
@@ -170,10 +176,11 @@ export function observe({ stateRoot = DEFAULT_STATE, now = new Date() } = {}) {
     connections.appsflyer.scheduled_consumer_evidence=consumer;
   }
   const running = registry?.jobs.filter(j => ['scheduled', 'ACTIVE', 'enabled', 'loaded', 'observed'].includes(j.execution_state)) ?? [];
+  const ledger = coverage ? autonomyLedger(coverage, registry ?? undefined) : null;
   return {
     schema_version: 1, observed_at: now.toISOString(), date_jst: jst(now), failures,
     source_commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim(),
-    formal_metrics: metrics, execution_progress: progress, human_touches: touches,
+    formal_metrics: metrics, execution_progress: progress, execution_inputs: inputs, human_touches: touches,
     automation: { registered: registry?.jobs.length ?? null, active_or_observed: running.length,
       failures: registry?.jobs.filter(j => ['failure', 'FAILED', 'errors_observed'].includes(j.health?.state))
         .map(j=>({...j,current_assessment:currentAutomationAssessment(j,now,stateRoot),
@@ -181,7 +188,8 @@ export function observe({ stateRoot = DEFAULT_STATE, now = new Date() } = {}) {
       discovery_gaps: registry?.known_gaps ?? [],
       registry_generated_at: registry?.generated_at ?? null,
       note: 'Registry collection and individual source timestamps differ; historical errors do not establish a current incident.' },
-    autonomy_ledger: coverage ? autonomyLedger(coverage, registry ?? undefined) : null,
+    autonomy_ledger: ledger,
+    workflow_evidence: workflowEvidence({ ledger, registry, stateRoot, runs, now }),
     growth: {
       bing: attempt('bing_evidence', () => bingView({stateRoot,now}), failures),
       search: snapshot ? { snapshot: snapshot.label, period_start: snapshot.meta.period_start,
@@ -265,6 +273,8 @@ export function auditObservation(o) {
   return {
     schema_version: 1, observed_at: o.observed_at,
     execution_progress: o.execution_progress ?? null,
+    execution_inputs: o.execution_inputs ?? null,
+    workflow_evidence: o.workflow_evidence ?? null,
     coverage_gaps: o.autonomy_ledger?.filter(t => t.automation_status === 'nobody').map(t => ({ id: t.id, task: t.task, next: t.next_improvement })) ?? [],
     manual_handoffs: o.autonomy_ledger?.filter(t => ['H3', 'H4', 'H5'].includes(t.human_touch.level)).map(t => ({ id: t.id, task: t.task, human_touch: t.human_touch })) ?? [],
     stage_measurement_gaps: o.autonomy_ledger?.filter(t => t.human_touch.level === null).length ?? null,

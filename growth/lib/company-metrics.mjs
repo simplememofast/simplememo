@@ -171,6 +171,7 @@ export function executionProgress(coverage, formal) {
     active_remaining: active.length, active_outside_reachable: plan.active_outside_reachable,
     active_by_blocker: plan.active_by_blocker, not_started: plan.current.counts.nobody,
     classified_pre_dispatch_bound: plan.classified_pre_dispatch_bound,
+    pre_dispatch_with_handover: plan.pre_dispatch_with_handover,
     overall_automation: all, active, unstarted,
     source: 'data/automation-coverage.json', measured_at: coverage.measured_at ?? null };
 }

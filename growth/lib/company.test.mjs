@@ -10,6 +10,8 @@ import './company-cta-measurement.test.mjs';
 import './company-decision.test.mjs';
 import './company-evaluation.test.mjs';
 import './company-measurement.test.mjs';
+import './company-execution-inputs.test.mjs';
+import './company-workflow-evidence.test.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

@@ -91,6 +91,16 @@ test('source-derived AIO baseline stays private and cannot be prepared retrospec
   f.input.started_at='2026-09-15';f.write(f.inputFile,f.input);
   f.write(path.join(f.root,EXPERIMENTS),{experiments:[{...p.experiment,id:'existing-owner'}]});assert.throws(f.prepare,/owned by an active/);
 });
+test('the single-cohort GSC and AIO adapters cannot register a holdout from a label',t=>{
+  for (const source of ['gsc', 'ai_citations']) {
+    const f = fixture(t, { source });
+    f.input.control = { kind: 'holdout', note: 'No control assignment records supplied.' };
+    f.write(f.inputFile, f.input);
+    assert.throws(f.prepare, /holdout requires separate assignment/);
+    assert.equal(fs.existsSync(path.join(f.stateRoot, 'measurement-plan-' + f.input.id + '.json')), false);
+    assert.equal(f.read(path.join(f.root, EXPERIMENTS)).experiments.length, 0);
+  }
+});
 test('new Company content decisions require a plan for their exact target',t=>{
   const f=fixture(t),r={schema_version:3};
   assert.throws(()=>verifyMeasurementInput(r,{stateRoot:f.stateRoot,input:{scope:{artifact:f.page}},at:f.now.toISOString()}),/measurement plan required/);

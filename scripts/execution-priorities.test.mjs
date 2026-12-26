@@ -524,16 +524,43 @@ test('a renamed dispatch stays held by its unlock, including a fresh act suggest
   assert.doesNotMatch(r.opportunities[0].next_step, /Execute and verify/);
   assert.equal(r.classified_pre_dispatch_bound.rate, 0.98);
   assert.equal(r.classified_pre_dispatch_bound.target_exceeds_upper_bound, true);
+  assert.equal(r.pre_dispatch_with_handover.missing_transfers, 1);
+  assert.equal(r.pre_dispatch_with_handover.target_exceeds_upper_bound, true);
   doc.tasks.push(task('verified', 'ai_autonomous'));
   r = run();
   assert.equal(r.classified_pre_dispatch_bound.numerator, 50);
   assert.equal(r.classified_pre_dispatch_bound.target_exceeds_upper_bound, false);
   assert.equal(r.classified_pre_dispatch_bound.held_active, 1);
+  assert.equal(r.pre_dispatch_with_handover.missing_transfers, 0);
+  assert.equal(r.pre_dispatch_with_handover.target_exceeds_upper_bound, false);
   doc.tasks[49].executor = 'ai_executes_gated';
   const finished = fullExecutionPlan(doc);
   assert.equal(finished.achieved, true);
   assert.equal(finished.classified_pre_dispatch_bound.held_active, 0);
   assert.equal(finished.classified_pre_dispatch_bound.rate, 1);
+  assert.deepEqual(finished.pre_dispatch_with_handover, finished.classified_pre_dispatch_bound);
+});
+
+test('hypothetical handover includes owner decisions but excludes dispatch, consent and structural gaps', () => {
+  const doc = { tasks: [task('done', 'ai_autonomous'), task('move', 'ai_proposes'),
+    task('start', 'nobody'), task('owner transfer', 'human_only', 'policy_boundary'),
+    task('owner start', 'nobody', 'policy_boundary'), consent(), task('physical', 'human_only', 'physical_human'),
+    task('small', 'nobody', 'statistical_power'), task('excluded', 'intentional_no'),
+    { ...dispatch(), blocker: 'policy_boundary' }] };
+  const before = structuredClone(doc);
+  const r = prioritize(doc, { entries: [] }, now);
+  assert.deepEqual(r.pre_dispatch_with_handover, { numerator: 5, denominator: 8, rate: 5/8,
+    transfers: 2, starts: 2, held_active: 3, held_unstarted: 1, active_transfers_required: 5,
+    missing_transfers: 3, target_exceeds_upper_bound: true });
+  assert.equal(r.classified_pre_dispatch_bound.numerator, 3);
+  assert.equal(r.overall_automation.numerator, 1);
+  assert.equal(r.overall_automation.denominator, 9);
+  assert.deepEqual(doc, before);
+  doc.tasks.at(-1).executor = 'nobody';
+  const idle = fullExecutionPlan(doc).pre_dispatch_with_handover;
+  assert.equal(idle.held_unstarted, 2);
+  assert.equal(idle.starts, 2);
+  assert.equal(idle.denominator, 7);
 });
 
 test('a deferred dispatch in idle work is held out of both sides of the projection', () => {

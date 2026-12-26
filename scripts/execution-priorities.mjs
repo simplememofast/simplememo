@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fullExecutionPlan, isDispatchTask, BLOCKERS, UNLOCKS, stillBlocked } from './autonomy-gap.mjs';
+import { executionPlan, fullExecutionPlan, isDispatchTask, BLOCKERS, UNLOCKS, stillBlocked } from './autonomy-gap.mjs';
 
 import { OWNER_TARGET_AI_EXECUTION_RATE, exceedsOwnerTarget } from './press-release-next.mjs';
 
@@ -32,6 +32,9 @@ function upperBound(current, opportunities, held, assumption) {
 export function prioritize(coverage, assessments, now = new Date()) {
   if (!Array.isArray(assessments?.entries) || !Number.isFinite(now.getTime())) throw new Error('Invalid assessment document or clock');
   const plan = fullExecutionPlan(coverage);
+  const handover = plan.pre_dispatch_with_handover;
+  const required = executionPlan(coverage, OWNER_TARGET_AI_EXECUTION_RATE)
+    .scenarios[handover.starts].active_transfers_required;
   const current = plan.current;
   const known = new Map();
   for (const a of assessments.entries) {
@@ -122,6 +125,10 @@ export function prioritize(coverage, assessments, now = new Date()) {
     overall_automation: plan.overall_automation, classified_ceiling: plan.classified_ceiling,
     classified_pre_dispatch_bound: { ...plan.classified_pre_dispatch_bound,
       target_exceeds_upper_bound: !exceedsOwnerTarget(plan.classified_pre_dispatch_bound.rate) },
+    pre_dispatch_with_handover: { ...handover,
+      target_exceeds_upper_bound: !exceedsOwnerTarget(handover.rate),
+      active_transfers_required: required,
+      missing_transfers: Math.max(0, required - handover.transfers) },
     pre_dispatch_upper_bound: preDispatchUpperBound,
     pre_dispatch_execution_bound: preDispatchExecutionBound,
     active_remaining: opportunities.filter(t => t.executor !== 'nobody').length,
@@ -156,6 +163,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(bound.target_exceeds_upper_bound
       ? '現行分類では配信前に目標へ届かない。未配信業務や人の実行を先取りしない。'
       : '上限は実績と異なる。各業務の実行証拠と配信ゲートの確認が必要。');
+    const delegated = result.pre_dispatch_with_handover;
+    console.log(`権限判断の対象も全て完遂した仮定で配信前は ${delegated.numerator}/${delegated.denominator} = ${(100 * delegated.rate).toFixed(2)}%。`
+      + `未着手${delegated.starts}件の開始を含め、必要な実施中の移管は${delegated.active_transfers_required}件、試算との差は${delegated.missing_transfers}件。実績・委任・配信許可には含めない。`);
     for (const relaxed of [result.pre_dispatch_execution_bound, result.pre_dispatch_upper_bound])
       console.log(`参考・分類を緩めた仮定 ${relaxed.numerator}/${relaxed.denominator} = ${(relaxed.rate * 100).toFixed(6)}%（実行可能性の根拠には使わない）`);
     console.log('状態 | task | AI実行率の差分pt | 総合の差分pt | 見積分 | 次の作業');

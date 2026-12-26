@@ -11,6 +11,8 @@ import {bingReport} from './company-bing.mjs';
 import {reportFailure,failureReportingSummary} from './company-automation-health.mjs';
 import {siteAcquisition,acquisitionReport,acquisitionMaterial} from './company-acquisition.mjs';
 import {currentSiteAcquisition} from './company-data.mjs';
+import { executionInputMaterial, executionInputReport } from './company-execution-inputs.mjs';
+import { workflowMaterial, workflowReport } from './company-workflow-evidence.mjs';
 
 const percent = v => Number.isFinite(v) ? (100 * v).toFixed(2) + '%' : 'unknown';
 const value = (m, v) => m.id === 'autonomy_score' && Number.isFinite(v) ? v.toFixed(3) + '/100' : percent(v);
@@ -71,6 +73,8 @@ export function saveReview(o, { stateRoot, cadence = 'daily', now = new Date() }
   const comparison = compareMetrics(baseline, o.formal_metrics);
   const progress = o.execution_progress ?? null;
   const payload = { growth: compactGrowth(o,{stateRoot,now}), comparison, execution_progress: progress, human_touches: o.human_touches,
+    execution_inputs: o.execution_inputs ?? null,
+    workflow_evidence: o.workflow_evidence ?? null,
     native_resource_usage:nativeResourceStatus({stateRoot,now}),
     failures: o.automation.failures.map(reportFailure), failure_summary:failureReportingSummary(o.automation.failures),
     discovery_gaps: o.automation.discovery_gaps, next: opportunities(o)[0] ?? null };
@@ -78,6 +82,8 @@ export function saveReview(o, { stateRoot, cadence = 'daily', now = new Date() }
   const aio = structuredClone(payload.growth.aio);
   if (aio?.decision_input) delete aio.decision_input.checked_at;
   const material = { metrics: comparison.metrics, execution_progress: progress, failure_ids: payload.failures.map(j => [j.id,j.health.state]),
+    execution_inputs: executionInputMaterial(payload.execution_inputs),
+    workflow_evidence: workflowMaterial(payload.workflow_evidence),
     native_resource_health:payload.native_resource_usage.status,
     diagnosis_dispositions:payload.failures.map(j=>[j.id,j.current_assessment?.state,j.current_assessment?.needs_diagnosis,j.current_assessment?.decision_id]),
     diagnostic_causes:payload.failures.map(j=>[j.id,cronDiagnosticMaterial(j.diagnostic_input)]),
@@ -112,7 +118,12 @@ export function saveReview(o, { stateRoot, cadence = 'daily', now = new Date() }
       `Inventory: ${progress.numerator}/${progress.denominator}. Active transfers still required for 100%: ${progress.active_remaining}. Of these, ${progress.active_outside_reachable} are outside the current reachable classification.`,
       `Conditional ceiling before dispatch: ${bound.numerator}/${bound.denominator}, assuming ${bound.transfers} transfers and ${bound.starts} starts. This projection grants no credit or permission.`,
       `Unstarted tasks remain separate: ${progress.not_started}. See execution_progress.active and execution_progress.unstarted in the private audit for each blocker.`);
+    const handover = progress.pre_dispatch_with_handover;
+    if (handover) lines.push(
+      `If every owner decision were also delegated and executed, the pre-dispatch projection would be ${handover.numerator}/${handover.denominator}. It assumes ${handover.transfers} transfers and ${handover.starts} starts in total. Dispatch cannot satisfy its own prerequisite.`);
   }
+  lines.push(...executionInputReport(payload.execution_inputs));
+  lines.push(...workflowReport(payload.workflow_evidence));
   lines.push('', 'Human work transferred on the fixed baseline cohort: ' + comparison.existing_human_tasks_transferred.length,
     'Recorded manual starts: ' + o.human_touches.manual_starts + '; unobserved historical handoffs remain unknown.', '',
     '## Growth inputs', '', ...Object.entries(payload.growth.connections).map(([k,v]) => `- ${k}: ${v.status}; ${v.window ? v.window.start + '..' + v.window.end : 'see source period'}; ${v.reason ?? v.evidence ?? 'unknown evidence'}`), '',
