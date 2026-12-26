@@ -146,22 +146,11 @@ export const UNLOCKS = {
                             + '同一原稿・PR TIMESプレビュー、品質、宛先、日時、料金、未配信状態を'
                             + 'evaluateDispatchで照合し、allowed=trueの時だけ配信して公開URL・本文・日時を確認する。'
                             + '目標到達だけでは全条件の完了とせず、配信前の先取り加点もしない。' },
-  // [2026-08-26] **`wait` から外した。**「待つだけ」は待てば来るものに使う語で、これは来ない。
-  // Apple の Analytics Reports カタログ **156本を全部読んだ**（../simplememo-ios/data/asc/status.json
-  // の available_reports）。検索語のレポートは**1本も無い** —— 名前に search / term / query を
-  // 含むのは `Spotlight Query Performance` と `Visual Intelligence Image Search Usage` の2本で、
-  // どちらもストア検索語ではない。
-  //
-  // **確かめたのはこの経路だけ。**「Apple がくれない」と書く前に叩く、というのが
-  // om-2026-08-25-asc-landed の学びなので、まだ叩いていない面（Sales and Trends /
-  // Apple Search Ads / ASCのWeb UI）を到達不能と書かない。次にやることは探索であって待機ではない。
-  asc_search_terms:  { kind: 'implement', label: 'ストア検索語を取る面を探す（Analytics には無い）',
-                       needs: '**Analytics Reports のカタログ156本に検索語のレポートは無い**'
-                            + '（2026-08-26 に available_reports を全件確認）。'
-                            + 'Discovery and Engagement が持つのは Page Type / Source Type / Territory まで。'
-                            + '**待っても降りてこない** —— 残る面（Sales and Trends / Apple Search Ads / '
-                            + 'ASCのWeb UI）のどれが organic の検索語を返すかを叩いて確かめる。'
-                            + '**どれも返さないと分かった時点で never 側へ落とす**（それまでは推測で落とさない）' },
+  // Source boundaries and Apple references: docs/autonomy/EXECUTION_REVIEW_2026-12-26.md
+  asc_search_terms:  { kind: 'implement', label: 'ストア自然検索語の取得可否を照合する',
+                       needs: 'App Store Connectの従来の検索流入集計から自然検索語を特定できない。'
+                            + '既存の収集で新しい候補が見つかったら、列定義と実データで自然検索語を確認し、'
+                            + 'サイト検索と同一語・地域・期間で比較する。広告語、Spotlight、売上集計を代用しない。' },
   asc_dimension_read: { kind: 'implement', label: 'CPPの一次指標と比較期間を非公開側で確認する',
                        needs: '日次・週次Detailedのページ×種別集計はiOS PR #401/#402で本番稼働済み。'
                             + '観測したCPPセルは更新やImpressionで、初回DL・ページ閲覧とは異なる。'
@@ -513,7 +502,8 @@ export const UNLOCKS = {
   impl_backlog:      { kind: 'implement', label: 'バックログの作り方を直す',
                        needs: '**追加の候補しか持っていない。**減らす提案を採点対象に入れ、中期のロードマップを組み立てる経路を作る' },
   impl_measurement:  { kind: 'implement', label: 'North Star Metric を実測する',
-                       needs: '本人の明示した指示、全入口の非空の受付、配送先と操作を同一配布版で照合する。'
+                       needs: '新規計測の停止を維持し、許可済みの計測経路が確認できた場合に限り、'
+                            + '本人の明示した指示、全入口の非空の受付、配送先と操作を同一配布版で照合する。'
                             + '同意と分母を確認し、未修正を成功とみなさず、未観測は不明として残す。' },
   impl_qa:           { kind: 'implement', label: 'テストを減らす／直す経路を作る',
                        needs: '足す経路はあるが、flaky検出も未使用テストの検出も無い。放置すると「赤いのが普通」になる' },
@@ -599,10 +589,20 @@ export function fullExecutionPlan(doc) {
   const active = plan.tasks.filter(t => t.executor !== 'nobody');
   const reasons = {};
   for (const { blocker } of active) reasons[blocker] = (reasons[blocker] ?? 0) + 1;
-  const eligible = plan.tasks.filter(t => t.classification === 'reachable' && !isDispatchTask(t));
-  const starts = eligible.filter(t => t.executor === 'nobody').length;
-  const numerator = plan.current.ai_executes + eligible.length;
-  const denominator = plan.current.doing + starts;
+  // The dispatch cannot count toward its own prerequisite, even under
+  // hypothetical delegation. A start also expands the active denominator.
+  const beforeDispatch = includeOwner => {
+    const eligible = plan.tasks.filter(t => !isDispatchTask(t) &&
+      (t.classification === 'reachable' || (includeOwner && t.classification === 'owner_only')));
+    const starts = eligible.filter(t => t.executor === 'nobody').length;
+    const transfers = eligible.length - starts;
+    const numerator = plan.current.ai_executes + eligible.length;
+    const denominator = plan.current.doing + starts;
+    return { numerator, denominator, rate: numerator / denominator, transfers, starts,
+      held_active: active.length - transfers, held_unstarted: plan.current.counts.nobody - starts };
+  };
+  const bound = beforeDispatch(false);
+  const { numerator } = bound;
   // Overall automation already counts every unstarted row. Its denominator
   // stays fixed even when a first execution raises the active denominator.
   const { defined, ai_executes, overall_automation_rate } = plan.current;
@@ -617,12 +617,8 @@ export function fullExecutionPlan(doc) {
     overall_automation: overall,
     active_remaining: active.length, active_by_blocker: reasons,
     active_outside_reachable: active.length - plan.reachable_active,
-    classified_pre_dispatch_bound: {
-      numerator, denominator, rate: numerator / denominator,
-      transfers: eligible.length - starts, starts,
-      held_active: active.length - (eligible.length - starts),
-      held_unstarted: plan.current.counts.nobody - starts,
-    } };
+    classified_pre_dispatch_bound: bound,
+    pre_dispatch_with_handover: beforeDispatch(true) };
 }
 
 function executionScenarios(doc, target, comparison) {

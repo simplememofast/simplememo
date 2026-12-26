@@ -19,6 +19,7 @@ import { collectNativeResources } from './company-resource-usage.mjs';
 import { summarizeAscAcquisition, summarizeAscPeriods, summarizeAppsFlyerAcquisition, siteAcquisition } from './company-acquisition.mjs';
 import { collectAcquisitionHandoff, ga4ActionsGuard, appsflyerActionsGuard } from './company-acquisition-handoff.mjs';
 import { ACQUISITION_WORKFLOW } from './acquisition-handoff.mjs';
+import { ascWitnesses } from './company-asc-evidence.mjs';
 
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
@@ -117,14 +118,29 @@ export function collectAsc({ stateRoot, iosRepo = path.join(os.homedir(), 'simpl
     const failure={source:'app_store_connect',collected_at:now.toISOString(),status:'stale',reason:'remote_ref_refresh_failed',previous_outputs_retained:true};
     atomicJson(path.join(dir,'receipt.json'),failure);return failure;
   }
+  // A successful fetch can still lack required files. Invalidate the earlier
+  // receipt before changing any copies, including on an interrupted write.
+  atomicJson(path.join(dir, 'receipt.json'), { source: 'app_store_connect', collected_at: now.toISOString(),
+    status: 'stale', reason: 'snapshot_not_completed' });
   const sha = run('git', ['rev-parse', 'origin/main'], { cwd: iosRepo }).trim();
+  if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error('Expected a pinned iOS source revision');
   const files = ['data/asc/status.json', 'data/appstore/asc-metrics.json', 'data/revenue/periods/latest.json',
     'data/revenue/period-retrieval.json', 'data/asc-release-health/app-crashes.json'];
-  const artifacts = files.map(file => {
-    const raw = run('git', ['show', sha + ':' + file], { cwd: iosRepo });
+  const readSource = file => run('git', ['show', sha + ':' + file], { cwd: iosRepo });
+  const snapshot = files.map(file => {
+    const raw = readSource(file);
     const value = JSON.parse(raw);
-    atomicJson(path.join(dir, path.basename(file)), value);
-    return { path: file, sha256: hash(raw), observed_at: value.fetched_at ?? value.generated_at ?? null };
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Expected an ASC source object');
+    return { file, value, sha256: hash(raw) };
+  });
+  const latest = snapshot.find(s => s.file === 'data/revenue/periods/latest.json').value;
+  const artifacts = snapshot.map(({ file, value, sha256 }) => {
+    const local = path.join(dir, path.basename(file));
+    atomicJson(local, value);
+    // Git records and the normalized private copy can have different bytes.
+    const local_sha256 = hash(JSON.stringify(value, null, 2) + '\n');
+    if (hash(fs.readFileSync(local)) !== local_sha256) throw new Error('ASC local copy changed during collection');
+    return { path: file, sha256, local_sha256, observed_at: value.fetched_at ?? value.generated_at ?? null };
   });
   // Reuse the original Apple producer's actual acquisition rows, not just its
   // success/status flag. Optional reports never prevent revenue/crash ingestion.
@@ -177,6 +193,7 @@ export function collectAsc({ stateRoot, iosRepo = path.join(os.homedir(), 'simpl
   atomicJson(path.join(dir, 'site-acquisition.json'), acquisition);
   artifacts.push({path:'site-acquisition.json',sha256:hash(fs.readFileSync(path.join(dir,'site-acquisition.json'))),observed_at:acquisition.observed_at});
   const receipt = { source: 'app_store_connect', collected_at: now.toISOString(), commit: sha, artifacts,
+    execution_witnesses: ascWitnesses(latest, readSource),
     status: 'reused_existing_outputs', note: 'Provider absence and report maturity retain their original state; no new ASC fetch.' };
   atomicJson(path.join(dir, 'receipt.json'), receipt);
   return receipt;

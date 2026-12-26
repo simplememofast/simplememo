@@ -77,6 +77,9 @@ export function prepareMeasurement({stateRoot,evidenceFile,root=ROOT,now=new Dat
     const input=read(owned(evidenceFile,dir));
     assert(idOk(input.id)&&typeof input.page==='string'&&/^\/(?!\/)(?:[A-Za-z0-9/_-]+(?:\.html)?\/?)?$/.test(input.page),'exact same-site page and measurement ID required');
     assert(text(input.hypothesis)&&text(input.decision_rule),'prospective hypothesis and interpretation rule required');
+    // Both adapters observe one population over time. Neither records a
+    // concurrent control arm or the assignments needed to estimate lift.
+    assert(input.control?.kind !== 'holdout', 'A holdout requires separate assignment and outcome evidence. These adapters only compare time windows.');
     const original=ledger(root);validLedger(original);
     assert(!original.experiments.some(e=>e.id===input.id),'experiment ID already exists; never retrofit a plan');
     changeScope(input.page,input.change_paths,input.supporting_changes);
@@ -265,6 +268,7 @@ function revalidateGscBaseline(p,stateRoot) {
 export function measurementComparison({stateRoot,id,root=ROOT,now=new Date(),search=companySearch,decision='inconclusive',rationale='Source comparison only; the existing daily owner must review guardrails and interpretation.'}) {
   const dir=privateState(stateRoot),{e,p}=linkedExperiment({stateRoot:dir,id,root});
   assert(['running','frozen'].includes(e.status),'preserve existing evaluated outcomes');
+  assert(e.control?.kind !== 'holdout', 'A registered holdout cannot be evaluated as a before/after comparison.');
   assert(date(now)>=e.evaluation_at,'measurement is not due');
   const bytes=sourceBytes(p,dir),post=e.post_window;
   let evidence,sample;
