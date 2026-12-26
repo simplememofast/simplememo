@@ -10,7 +10,7 @@ import { isDue, validate as validateExperiments } from './ledger.mjs';
 import { nativeOrigin } from './company-origin.mjs';
 import { inspectGrowthFollowups } from './company-growth-followup.mjs';
 import { appsflyerConsumerEvidence } from './company-native-evidence.mjs';
-import { companyMentions,mentionCandidates } from './company-mentions.mjs';
+import { companyMentions,mentionCandidates,mentionReviewProgress } from './company-mentions.mjs';
 import { mentionDecisions } from './company-mention-decisions.mjs';
 import {decisionTraceStatus} from './company-decision.mjs';
 import { currentAutomationAssessment, failureReportingContext, failureReportingSummary } from './company-automation-health.mjs';
@@ -275,6 +275,7 @@ export function auditObservation(o) {
     execution_progress: o.execution_progress ?? null,
     execution_inputs: o.execution_inputs ?? null,
     workflow_evidence: o.workflow_evidence ?? null,
+    mention_review_progress: mentionReviewProgress(o.growth.mentions),
     coverage_gaps: o.autonomy_ledger?.filter(t => t.automation_status === 'nobody').map(t => ({ id: t.id, task: t.task, next: t.next_improvement })) ?? [],
     manual_handoffs: o.autonomy_ledger?.filter(t => ['H3', 'H4', 'H5'].includes(t.human_touch.level)).map(t => ({ id: t.id, task: t.task, human_touch: t.human_touch })) ?? [],
     stage_measurement_gaps: o.autonomy_ledger?.filter(t => t.human_touch.level === null).length ?? null,

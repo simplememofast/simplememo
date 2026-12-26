@@ -1,5 +1,6 @@
 import { ascEvidence } from './company-asc-evidence.mjs';
 import { operatingCosts } from './company-operating-costs.mjs';
+import { nativeCounterCoverage } from './company-resource-usage.mjs';
 
 // These diagnostics have no write path to coverage, decisions, or a release.
 function controlEvidence(experiments) {
@@ -19,14 +20,18 @@ function controlEvidence(experiments) {
 export function executionInputs({ stateRoot, now, mirror, runs, costs, experiments }) {
   const apple = ascEvidence({ stateRoot, now, mirror });
   const operating = operatingCosts({ runs, costs, now });
-  return { apple, operating, controls: controlEvidence(experiments),
+  return { apple, operating, native_counters:nativeCounterCoverage({stateRoot, runs, now}), controls: controlEvidence(experiments),
     gross_profit: null, payback: null, cac: null, ltv: null,
     outside_verified_scope: ['settled_receipts', 'same_period_allocated_ai_costs', 'acquisition_and_retention_cohorts'] };
 }
 
 export function executionInputMaterial(inputs) {
   if (!inputs) return null;
-  const { apple, ...other } = inputs;
+  const { apple, native_counters, ...other } = inputs;
+  if (native_counters) {
+    const {observed_at, ...coverage} = native_counters;
+    other.native_counters = coverage;
+  }
   const { capture, catalog, daily, purchases, release_health } = apple;
   const withoutClock = ({ as_of, ...values }) => values;
   return { ...other, capture, catalog: withoutClock(catalog), daily: withoutClock(daily),
@@ -70,6 +75,16 @@ export function executionInputReport(inputs) {
     for (const m of operating.months) lines.push(
       `| ${m.month_jst} | ${m.linked}/${m.attempted} | ${m.other_route} | ${m.no_github_id} | ${m.missing_charge} | ${m.conflicting_attempts} | ${m.analysis_only} | ${m.unresolved_charges} |`);
   } else lines.push('Operating expense records are unavailable.');
+  const counters = inputs.native_counters;
+  if (counters?.state === 'retained') {
+    lines.push('', '#### Native usage evidence', '',
+      `Retained samples as of ${counters.observed_at}. Collection status is ${counters.collection_status}. Counts cover matching scheduled turns. Failed turns can have samples. No charge or complete usage can be inferred.`, '',
+      '| Route | Session references | Ended with a sample | In progress | Missing sample | Missing record | Ambiguous |',
+      '|---|---:|---:|---:|---:|---:|---:|');
+    for (const [name, group] of [['Primary', counters.primary], ['Secondary', counters.secondary]]) {
+      lines.push(`| ${name} | ${group.references} | ${group.ended_with_sample} | ${group.in_progress} | ${group.missing_sample} | ${group.missing_record} | ${group.ambiguous} |`);
+    }
+  } else if (counters) lines.push('', 'Retained native counter coverage could not be verified.');
   lines.push('', 'JST operating records and UTC calendar estimates have different boundaries. Reconcile settlement, shared and development costs, acquisition and retention before assessing gross profit, CAC, LTV or payback. Missing amounts remain unknown.');
   return lines;
 }

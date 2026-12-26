@@ -981,6 +981,12 @@
       "expr": "f.shipped_at",
       "disposition": "報告のみ",
       "note": "2026-12-26: 出荷・判定・学びが揃った件数を表示する。欠けた行は数えない。AI実行率には使わない。"
+    },
+    {
+      "file": "scripts/autopilot-runs.mjs",
+      "expr": "names",
+      "disposition": "表示のみ",
+      "note": "2026-12-26。costReferenceNote は数値以外の参照と参照なしの両方が0件のときだけ注意書きを省く。経路名の一覧が空でも参照なしがあれば件数を表示する。同期と除外は別の判定。欠落だけのケースと数値参照だけのケースを自己検査で確認した。"
     }
   ],
   "coverage_measured_at": "2026-09-03",

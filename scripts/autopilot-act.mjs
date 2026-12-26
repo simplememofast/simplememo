@@ -58,7 +58,7 @@
 
 import { validTaskKindAbsence } from './autopilot-budget.mjs';
 import { codexRunIntake, codexAppendArgs, codexIntakeSelftest } from './lib/codex-run-intake.mjs';
-import { FAULT_GATE_CODES } from './autopilot-runs.mjs';
+import { FAULT_GATE_CODES, costReferences, costReferenceNote } from './autopilot-runs.mjs';
 import { completionOrigin, primaryJob, primarySteps } from './autopilot-completion.mjs';
 import { deriveRoutineActions, routineResolved, routineSnapshotDigest, routineIntakeNeeded, routineIntakeDecision } from './lib/routine-actions.mjs';
 import { LEDGER_PATH as FEATURE_PATH, observedFeatureReviews } from './check-feature-outcomes.mjs';
@@ -302,19 +302,12 @@ export const CLOSE_CHECKS = {
     // ——この台帳が潰したかった「堆積」そのものに戻る。
     // 除外は handler が実測（取得を試みて失敗）してから積む。最初から諦めない。
     const skip = new Set(exclude);
-    const attempted = (ctx.runsDoc?.runs ?? []).filter((r) => r.attempted && r.external_ref);
-    // **測る手段がある run だけを数える。**副系CCRの external_ref は
-    // セッションid（cse_…）で、Actions のジョブログは存在しない ——
-    // 台帳自身が「CCR経路の実費は観測手段が無い（cost は null で、0ではない）」と
-    // 書いているとおり。**ここを除外一覧に積むと「実費が存在しない」と書かれる**
-    // ので、構造的に測れないものは数の外に置き、件数だけを根拠に出す。
-    const unobservable = attempted.filter((r) => !isActionsRunRef(r.external_ref));
+    // 非数値の参照や参照の欠落は、費用の除外・同期の根拠にはしない。
+    const coverage = costReferenceNote(costReferences(ctx.runsDoc?.runs ?? []));
     const missing = costCandidates(ctx, pending_runs).filter((r) => costSyncNeeded(r, costed.get(String(r.external_ref)))
       && (costed.has(String(r.external_ref)) || !costExcluded(r, skip)));
     const note = skip.size > 0 ? `（実費が残っていない ${skip.size}件を除外: ${[...skip].join(', ')}）` : '';
-    const un = unobservable.length > 0
-      ? `（うち ${unobservable.length}件は副系CCRで**観測手段が無い** —— ゼロではない: ${unobservable.map((r) => r.run_id).join(', ')}）`
-      : '';
+    const un = coverage ? '。' + coverage : '';
     const unrouted = [...costed.values()].filter(validTaskKindAbsence);
     const kindNote = unrouted.length ? `（実行種別は導入前のため記録なし ${unrouted.length}件: ${unrouted.map(r => r.run_id).join(', ')}。費用は取得済み）` : '';
     return missing.length === 0
@@ -866,7 +859,7 @@ function appendCostIntakeAction(ctx, runs, out) {
     // **除外は handler が積んだ状態**なので、いまの台帳の行から読む。
     const excluded = new Set(((ctx.ledgerDoc?.actions ?? [])
       .find((a) => a.id === 'act-cost-sync')?.close_check?.params?.exclude) ?? []);
-    const unobservable = runs.filter((r) => r.attempted && r.external_ref && !isActionsRunRef(r.external_ref));
+    const coverage = costReferenceNote(costReferences(runs));
     const candidates = costCandidates(ctx);
     const missing = candidates.filter((r) => costSyncNeeded(r, costed.get(String(r.external_ref)))
       && (costed.has(String(r.external_ref)) || !costExcluded(r, excluded)));
@@ -877,10 +870,7 @@ function appendCostIntakeAction(ctx, runs, out) {
         detail: missing.map((r) => `${r.run_id}（run ${r.external_ref}）`).join(', ')
           + '。Runbook §5-3 は「翌日のセッションが入れる」としているが、手順は忙しい日から落ちる。'
           + (excluded.size > 0 ? `\n実測して取れなかったものを ${excluded.size}件 除外している: ${[...excluded].join(', ')}。` : '')
-          + (unobservable.length > 0
-            ? `\n副系CCRの ${unobservable.length}件（${unobservable.map((r) => r.run_id).join(', ')}）は`
-              + '**そもそも数えない** —— external_ref がセッションid で、Actions のジョブログが存在しない。**ゼロではない。**'
-            : ''),
+          + (coverage ? '\n' + coverage : ''),
         source: 'cost',
         touches: ['data/autopilot-cost.json'],
         auto: 'append-cost',
@@ -5028,6 +5018,26 @@ async function selftest() {
   t('**観測手段が無い run は未記録に数えない**（除外を積まなくても閉じる）', ccrRes.closed === true);
   t('**数えないことを隠さない**（件数と「ゼロではない」を根拠に出す）',
     ccrRes.evidence.includes('観測手段が無い') && ccrRes.evidence.includes('ゼロではない'));
+  {
+    const mixed = {today:'2026-09-03', statusDoc:null, selfheal:{targets:[]}, costDoc:{runs:[]},
+      runsDoc:{runs:[
+        {run_id:'charge', attempted:true, route:'actions', external_ref:'1234'},
+        {run_id:'primary', attempted:true, route:'actions', external_ref:'codex:primary'},
+        {run_id:'secondary', attempted:true, route:'ccr-0920', external_ref:'cse_secondary'},
+        {run_id:'manual', attempted:true, route:'owner-session', external_ref:'private-ref'},
+        {run_id:'unknown', attempted:true, route:'manual', external_ref:null},
+        {run_id:'skip', attempted:false, route:'actions', external_ref:'codex:skipped'}
+      ]}};
+    const action = derive(mixed).find(d=>d.id==='act-cost-sync');
+    const result = CLOSE_CHECKS.cost_covers_runs({},mixed);
+    const coverage = '数値以外の参照3件（主系1件、CCR1件、オーナー実行1件）、参照なし1件';
+    t('実費の経路をタイトルの対象・対象外で混ぜない', /1件/.test(action.title)
+      && action.detail.includes(coverage) && result.evidence.includes(coverage)
+      && !action.detail.includes('private-ref') && !result.closed);
+    t('実費の参照形式を分けても同期候補と除外条件を変えない', costCandidates(mixed).length === 1
+      && costCandidates(mixed)[0].run_id === 'charge'
+      && CLOSE_CHECKS.cost_covers_runs({exclude:['charge']},mixed).closed);
+  }
   // 題と根拠で違う件数を出さない（2026-09-03 に「4件」と「1件」が並んで出た）
   {
     const ctx0 = {

@@ -62,20 +62,58 @@ export function companyMentions({directory=path.join(ROOT,'growth/data/mentions'
   } catch {return {status:'unavailable',failures:['mention_source_read_or_schema_failed'],queries:[],evidence:null};}
 }
 
+// A source may appear twice for one query, or in several queries. Decisions
+// are keyed by the watch revision, query and exact URL, not by result row.
+function currentDecisions(mentions) {
+  if (mentions?.status !== 'ready') return [];
+  return (mentions.decisions ?? []).filter(d => d.snapshot_sha256 === mentions.evidence.sha256);
+}
+
+function sourceDecision(decisions, query, url) {
+  return decisions.find(d => d.query_id === query.id && d.url === url);
+}
+
+function resolved(decision) {
+  return decision && (decision.decision !== 'review_owned_page' || decision.resolution);
+}
+
+export function mentionReviewProgress(mentions) {
+  if (mentions?.status !== 'ready') return null;
+  const decisions = currentDecisions(mentions);
+  const progress = {query_urls:0, awaiting_source_review:0, awaiting_owned_page:0, resolved:0,
+    sources_by_method:{http_html:0, browser_visible_text:0, http_markdown:0}};
+  for (const query of mentions.queries) {
+    for (const url of new Set(query.rows.map(row => row.url))) {
+      progress.query_urls++;
+      const decision = sourceDecision(decisions, query, url);
+      if (!decision) {
+        progress.awaiting_source_review++;
+        continue;
+      }
+      progress.sources_by_method[decision.evidence.kind ?? 'http_html']++;
+      if (resolved(decision)) progress.resolved++;
+      else progress.awaiting_owned_page++;
+    }
+  }
+  return progress;
+}
+
 export function mentionCandidates(mentions,search,defaults) {
   if(mentions?.status!=='ready')return {search,candidates:[]};
+  const decisions = currentDecisions(mentions);
   const linked=search.map(candidate=>{
     const groups=mentions.queries.filter(q=>q.own_pages.includes(candidate.target_page));
     return groups.length?{...candidate,mention_context:{source:mentions.evidence,queries:groups,
-      source_decisions:(mentions.decisions??[]).filter(d=>groups.some(q=>q.id===d.query_id))},
+      source_decisions:decisions.filter(d=>groups.some(q=>q.id===d.query_id))},
       action_scope:candidate.action_scope+' Treat the linked watch as context only; verify source bodies before relying on its claims.'}:candidate;
   });
-  const pending=mentions.queries.map(q=>({...q,rows:q.rows.filter(row=>!(mentions.decisions??[]).some(d=>d.query_id===q.id && d.url===row.url && (d.decision!=='review_owned_page' || d.resolution)))}));
+  const pending=mentions.queries.map(q=>({...q,
+    rows:q.rows.filter(row=>!resolved(sourceDecision(decisions,q,row.url)))}));
   const candidates=pending.filter(q=>q.rows.length && !linked.some(c=>q.own_pages.includes(c.target_page))).map(q=>({
     id:'mention:review:'+q.id,kind:'review_mention_observation',title:'Verify existing watch evidence for '+q.query,
     permission:'AUTO',executable:true,owner:'existing Obsidian Autopilot selector',can_change_public_content:false,
     evidence:[mentions.evidence,{query:q.query,rows:q.rows,own_pages:q.own_pages,
-      source_decisions:(mentions.decisions??[]).filter(d=>d.query_id===q.id)}],
+      source_decisions:decisions.filter(d=>d.query_id===q.id)}],
     action_scope:'Read the existing referenced sources and current GSC evidence, resolve uncertain claims, then choose or reject an existing content opportunity through original noise-floor, experiment, permission and prospective-contract gates. This candidate authorizes research only; no outreach, past-post corrections, second monitor, paid probe or automatic page edit.',
     followup:'Keep source/date/hash and the actual decision in the existing Company run and Autopilot evidence. Verification alone is not publication, Growth impact or a new formal automation.',
     factors:{...defaults,frequency:45,human_time_saved:55,manual_touches:60,business_impact:60,growth_impact:65,reliability:55,ease:70}}));
@@ -85,7 +123,8 @@ export function mentionCandidates(mentions,search,defaults) {
 export function compactMentions(mentions) {
   if(!mentions)return null;
   return {status:mentions.status,evidence:mentions.evidence,failures:mentions.failures,
+    review_progress:mentionReviewProgress(mentions),
     queries:mentions.queries.map(q=>({query:q.query,observed_urls:q.rows.length,body_verified_urls:q.rows.filter(r=>r.body_verified).length,
-      own_pages:q.own_pages})),decisions:(mentions.decisions??[]).map(d=>({id:d.id,query_id:d.query_id,url:d.url,decision:d.decision,
+      own_pages:q.own_pages})),decisions:currentDecisions(mentions).map(d=>({id:d.id,query_id:d.query_id,url:d.url,decision:d.decision,
         conclusion:d.conclusion,rationale:d.rationale,target_page:d.target_page??null,resolution:d.resolution??null})),interpretation:mentions.interpretation};
 }
