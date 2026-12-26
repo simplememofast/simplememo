@@ -224,6 +224,30 @@ function runSelfTest() {
   const first = getMetaContent('<meta content="other" name="og:x"><meta content="wanted" name="description">', 'name', 'description');
   t('content を先に書いた meta でも正しい tag から読む', first === 'wanted');
 
+  // Check length after HTML character references are read, without changing tag parsing.
+  const snippetReport = (description, title = 't') => report(page({
+    head: head.replace('d'.repeat(120), description).replace('<title>t</title>', '<title>' + title + '</title>'),
+  }));
+  const escapedApostrophe = "Fix Obsidian when it&#x27;s slow or won&#x27;t open, on desktop and mobile. "
+    + 'Find slow plugins, test in Restricted mode, and understand the slow startup messages.';
+  t('[DESC] 151文字の説明がHTMLのエスケープで161文字に増えても警告しない',
+    !has(snippetReport(escapedApostrophe), '[DESC]'));
+  t('[DESC] 引用符と記号を含めて160文字なら上限内',
+    !has(snippetReport('d'.repeat(156) + '&quot;&amp;&#39;&#X27;'), '[DESC]'));
+  t('[DESC] 161文字を超過として表示する',
+    snippetReport('d'.repeat(160) + '&amp;').warnings.some(m => m.startsWith('[DESC]') && m.includes('(161 chars)')));
+  t('[DESC] 数値文字参照を含めて109文字なら短すぎる',
+    snippetReport('d'.repeat(108) + '&#x3042;').warnings.some(m => m.startsWith('[DESC]') && m.includes('(109 chars)')));
+  t('[DESC] &amp;quot; を二重に復号しない',
+    !has(snippetReport('d'.repeat(104) + '&amp;quot;'), '[DESC]'));
+  t('[TITLE] 70文字と71文字を区別する',
+    !has(snippetReport('d'.repeat(120), 't'.repeat(69) + '&amp;'), '[TITLE]')
+    && snippetReport('d'.repeat(120), 't'.repeat(70) + '&amp;').warnings.some(m => m.startsWith('[TITLE]') && m.includes('(71 chars)')));
+  t('空白の文字参照だけでは題名と説明にならない',
+    ['[TITLE]', '[DESC]'].every(tag => snippetReport('&#32;', '&nbsp;').errors.some(m => m.startsWith(tag))));
+  t('範囲外の数値文字参照で検査が止まらない',
+    !has(snippetReport('d'.repeat(159) + '&#x110000;'), '[DESC]'));
+
   // Exercise the actual recursive checker using an isolated site, including
   // the noindex-in-child case that the old index-only scan silently skipped.
   const mapDir = path.join(dir, 'site');
