@@ -113,6 +113,7 @@ if(command==='record-apple-ads-observation') {
     const baseline = path.join(stateRoot, 'metrics-baseline.json');
     result = { metrics: o.formal_metrics?.metrics, execution_progress: o.execution_progress,
       execution_inputs: o.execution_inputs,
+      workflow_evidence: o.workflow_evidence,
       comparison: fs.existsSync(baseline) && o.formal_metrics ? compareMetrics(JSON.parse(fs.readFileSync(baseline)), o.formal_metrics) : null,
       human_touches: o.human_touches, active_failures: o.automation.failures.map(reportFailure),
       active_failures_scope:'Legacy field retains all observed failure states, including disabled and event/manual history. Use reporting_context and failure_summary for current diagnosis; no rows are hidden.',
