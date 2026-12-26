@@ -223,6 +223,18 @@ class TranslationPipelineTests(unittest.TestCase):
                 self.assertEqual(build.add_language_style(page, 'en', route), page)
         self.assertEqual(build.add_language_style(page, 'id', f'id/{article}'), page)
 
+    def test_korean_capacities_hero_keeps_word_boundaries_and_wraps_normally(self):
+        page = '<html lang="ko"><head></head><body><main><h1 class="lp-hero__title"><span>A<br>B</span></h1></main></body></html>'
+        route = 'ko/vs/capacities/index.html'
+        rule = 'html[lang="ko"] main h1.lp-hero__title{text-wrap:wrap}'
+        result = build.add_language_style(page, 'ko', route)
+        self.assertIn('word-break:keep-all!important', result)
+        self.assertIn(rule, result)
+        self.assertEqual(result.split('</head>')[1], page.split('</head>')[1])
+        self.assertEqual(build.add_language_style(result, 'ko', route), result)
+        self.assertNotIn(rule, build.add_language_style(page, 'ko', 'ko/vs/dynalist/index.html'))
+        self.assertNotIn('text-wrap:wrap', build.add_language_style(page, 'es', route))
+
     def test_quoted_memos_and_templates_keep_their_line_breaks(self):
         for name in ('template-block', 'example-block__text', 'scenario-block__memo'):
             source = f'<div class="{name}">[会議名]\n誰が → 何を</div>'

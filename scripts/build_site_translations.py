@@ -453,6 +453,7 @@ def add_language_style(source, locale, file=None):
         ('id', 'id/blog/iphone-memo-fukugen.html'),
         ('es', 'es/blog/memo-app-service-shutdown-risk.html'),
         ('pt-BR', 'pt-BR/blog/memo-app-service-shutdown-risk.html'),
+        ('ko', 'ko/vs/capacities/index.html'),
     }:
         rules += f'html[lang="{locale}"] main h1.lp-hero__title{{text-wrap:wrap}}'
     if not rules or 'data-language-style' in source:
