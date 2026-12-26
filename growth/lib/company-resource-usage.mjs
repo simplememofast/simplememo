@@ -95,16 +95,77 @@ export function collectNativeResources({stateRoot,now=new Date(),run=execFileSyn
   } finally {release();}
 }
 
+function retainedResources(stateRoot, now) {
+  const file = path.join(stateRoot, 'data', FILE);
+  const marker = file + '.health.json';
+  const root = fs.realpathSync(stateRoot);
+  for (const name of [file, marker]) {
+    const stat = fs.lstatSync(name);
+    if (!stat.isFile() || stat.uid !== process.getuid() || stat.mode & 0o077 ||
+      !fs.realpathSync(name).startsWith(root + path.sep) || stat.size > 4 * 1024 * 1024) fail();
+  }
+  const d = readPrivate(file, now), health = JSON.parse(fs.readFileSync(marker, 'utf8'));
+  if (!Number.isFinite(+now) || health.source !== 'registered_native_original_turn_counters' ||
+    health.private_file !== FILE || health.billing_usd !== null || !Number.isFinite(instant(health.observed_at)) ||
+    instant(health.observed_at) > +now || instant(health.observed_at) < instant(d.observed_at)) fail();
+  const expected = d.runs.some(r => r.usage.state === 'unknown') ? 'partial' : 'verified';
+  if (health.status !== 'unavailable' && (health.observed_at !== d.observed_at || health.status !== expected)) fail();
+  const fresh = +now - instant(d.observed_at) <= 36 * 3600000;
+  return {d, status:health.status === 'unavailable' ? 'unavailable' : fresh ? health.status : 'stale'};
+}
+
+function referenceId(run) {
+  if (typeof run?.external_ref !== 'string') return null;
+  const id = run.external_ref.replace(/^codex:/, '');
+  return UUID.test(id) ? id : null;
+}
+
+// The route names come from codex-run-intake. A session reference in the
+// primary lane is not an Actions job ID. Check both identity and JST date.
+// Retained original-turn counters describe observation coverage only.
+export function nativeCounterCoverage({stateRoot, runs, now = new Date()}) {
+  try {
+    if (!Array.isArray(runs?.runs)) fail();
+    const {d, status} = retainedResources(stateRoot, now);
+    const sources = new Map(d.runs.map(r => [r.thread_id, r]));
+    const uses = new Map();
+    for (const row of runs.runs) {
+      const id = referenceId(row);
+      if (id) uses.set(id, (uses.get(id) ?? 0) + 1);
+    }
+    const counts = () => ({references:0, ended_with_sample:0, in_progress:0, missing_sample:0, missing_record:0, ambiguous:0});
+    const primary = counts(), secondary = counts();
+    for (const row of runs.runs) {
+      const id = referenceId(row);
+      if (!id || row.attempted !== true || !['actions','ccr-0920'].includes(row.route)) continue;
+      if (!row.external_ref.startsWith('codex:') && row.source !== 'codex-scheduled-thread') continue;
+      const main = row.route === 'actions';
+      const group = main ? primary : secondary;
+      group.references++;
+      const source = sources.get(id);
+      if (uses.get(id) !== 1) { group.ambiguous++; continue; }
+      if (!source) { group.missing_record++; continue; }
+      if (source.automation_id !== (main ? 'obsidian' : 'obsidian-2') || !source.original_turn_id ||
+        new Date(instant(source.started_at) + 9 * 3600000).toISOString().slice(0,10) !== row.date_jst) {
+        group.ambiguous++;
+        continue;
+      }
+      if (source.original_turn_state === 'in_progress') group.in_progress++;
+      else if (source.usage.state === 'observed') group.ended_with_sample++;
+      else group.missing_sample++;
+    }
+    return {state:'retained', observed_at:d.observed_at, collection_status:status, primary, secondary, billing_usd:null};
+  } catch {
+    return {state:'unavailable', billing_usd:null};
+  }
+}
+
 export function nativeResourceStatus({stateRoot,now=new Date()}) {
   try {
-    const file=path.join(stateRoot,'data',FILE),d=readPrivate(file,now);
-    const health=JSON.parse(fs.readFileSync(file+'.health.json','utf8'));
-    if(!['verified','partial','unavailable'].includes(health.status)||!Number.isFinite(instant(health.observed_at))||
-      instant(health.observed_at)>+now||(health.status!=='unavailable'&&health.observed_at!==d.observed_at))fail();
-    const fresh=+now-instant(d.observed_at)<=36*3600000;
+    const {d, status} = retainedResources(stateRoot, now);
     const rows=d.runs.filter(r=>r.usage.state==='observed');
     const sum=k=>{const n=rows.reduce((n,r)=>n+r.usage.counters[k],0);return Number.isSafeInteger(n)?n:null;};
-    return {status:health.status==='unavailable'?'unavailable':fresh?health.status:'stale',observed_at:d.observed_at,
+    return {status,observed_at:d.observed_at,
       scope:d.scope,registered_runs:d.runs.length,observed_counter_runs:rows.length,unknown_counter_runs:d.runs.length-rows.length,
       original_failed_runs_included:rows.filter(r=>['failed','aborted'].includes(r.original_turn_state)).length,
       recorded_counter_totals:rows.length?Object.fromEntries(FIELDS.map(k=>[k,sum(k)])):null,

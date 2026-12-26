@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {collectNativeResources,nativeResourceStatus,validateNativeResources} from './company-resource-usage.mjs';
+import {collectNativeResources,nativeResourceStatus,validateNativeResources,nativeCounterCoverage} from './company-resource-usage.mjs';
+import {executionInputMaterial} from './company-execution-inputs.mjs';
 
 const NOW=new Date('2026-09-15T04:00:00Z');
 const report=()=>({schema_version:2,observed_at:NOW.toISOString(),registered:['obsidian','obsidian-2'],
@@ -66,6 +67,84 @@ test('source disappearance or failure preserves prior evidence without claiming 
 test('resource observation expires even if no new original run appears',t=>{
   const stateRoot=setup(t);collectNativeResources({stateRoot,now:NOW,run:run(report())});
   assert.equal(nativeResourceStatus({stateRoot,now:new Date(+NOW+37*3600000)}).status,'stale');
+});
+
+function coverageFixture(t, edit = () => {}) {
+  const stateRoot = setup(t), doc = report(), row = doc.runs[0];
+  edit(row);
+  const receipt = collectNativeResources({stateRoot,now:NOW,run:run(doc)});
+  assert.notEqual(receipt.status, 'unavailable');
+  const attempt = {date_jst:'2026-09-15', attempted:true, external_ref:'codex:' + row.thread_id,
+    route:'actions', source:'codex-automation'};
+  const check = (rows = [attempt], now = NOW) => nativeCounterCoverage({stateRoot,runs:{runs:rows},now});
+  return {stateRoot, attempt, check, doc};
+}
+
+test('match native counters by original ID, schedule and JST day without assuming delivery or spend', t => {
+  const {check,attempt,doc} = coverageFixture(t, row => { row.started_at='2026-09-14T15:00:00Z'; });
+  const id = doc.runs[0].thread_id;
+  const observed = check();
+  assert.deepEqual(observed.primary, {references:1, ended_with_sample:1, in_progress:0,
+    missing_sample:0, missing_record:0, ambiguous:0});
+  assert.equal(observed.billing_usd, null);
+  assert(!JSON.stringify(observed).includes(id));
+  const legacy = {...attempt,source:'codex-scheduled-thread',external_ref:id};
+  assert.deepEqual(check([legacy]), observed);
+  assert.equal(check([legacy,attempt]).primary.ambiguous, 2);
+  assert.equal(check([{...attempt,date_jst:'2026-09-14'}]).primary.ambiguous, 1);
+  assert.equal(check([{...attempt,route:'ccr-0920'}]).secondary.ambiguous, 1);
+  assert.equal(check([{...attempt,external_ref:'codex:'+id.slice(0,-1)+'2'}]).primary.missing_record, 1);
+  const unrelated = [{...attempt,attempted:false},{...attempt,external_ref:id},
+    {...attempt,route:'owner-session'},{...attempt,external_ref:123},{...attempt,external_ref:'cse_abc'}];
+  assert.equal(check(unrelated).primary.references, 0);
+});
+
+test('unknown counter, in-progress turn, failed refresh and missing evidence stay distinct', t => {
+  const {check,stateRoot} = coverageFixture(t, row => {
+    row.automation_id = 'obsidian-2';
+    row.usage = {state:'unknown',reason:'usage_not_observed',counters:null,original_prefix_sha256:'b'.repeat(64)};
+  });
+  const secondary = {route:'ccr-0920',attempted:true,date_jst:'2026-09-15',external_ref:'codex:'+report().runs[0].thread_id};
+  const retained = check([secondary]);
+  assert.equal(retained.collection_status, 'partial');
+  assert.equal(retained.secondary.missing_sample, 1);
+  assert.equal(check([secondary], new Date(+NOW+37*3600000)).collection_status, 'stale');
+  collectNativeResources({stateRoot,now:NOW,run:()=>{throw Error('unavailable')}});
+  const failed = check([secondary]);
+  assert.equal(failed.collection_status,'unavailable');
+  assert.deepEqual(failed.secondary,retained.secondary);
+  assert.equal(failed.billing_usd,null);
+  const pending = coverageFixture(t,row => {
+    row.original_turn_state='in_progress';
+    row.finished_at=null;
+  }).check();
+  assert.equal(pending.primary.in_progress, 1);
+  assert.equal(pending.primary.ended_with_sample, 0);
+  fs.unlinkSync(path.join(stateRoot,'data/native-resource-usage.json'));
+  assert.deepEqual(check([secondary]),{state:'unavailable',billing_usd:null});
+});
+
+test('an invalid or public receipt fails independently and clock drift alone leaves reviews quiet', t => {
+  const {stateRoot,check} = coverageFixture(t);
+  const material = counters => executionInputMaterial({native_counters:counters,
+    apple:{capture:{},catalog:{},daily:{},purchases:{},release_health:{}}});
+  const valid = check();
+  assert.deepEqual(material({...valid,observed_at:'2026-09-15T04:01:00Z'}),material(valid));
+  assert.notDeepEqual(material({...valid,collection_status:'unavailable'}),material(valid));
+  const file = path.join(stateRoot,'data/native-resource-usage.json');
+  const marker = file + '.health.json';
+  const health = JSON.parse(fs.readFileSync(marker,'utf8'));
+  for (const patch of [{source:'another'}, {status:'partial'}, {billing_usd:0},
+    {observed_at:'2026-09-14T04:00:00Z'},{observed_at:'2026-09-16T04:00:00Z'}]) {
+    fs.writeFileSync(marker,JSON.stringify({...health,...patch}));
+    assert.equal(check().state,'unavailable');
+  }
+  fs.writeFileSync(marker,JSON.stringify(health));
+  fs.chmodSync(file,0o644);
+  assert.equal(check().state,'unavailable');
+  fs.chmodSync(file,0o600);
+  fs.writeFileSync(file,'{}');
+  assert.equal(check().state,'unavailable');
 });
 
 test('legacy private v1 upgrades once without relaxing the closed failed lifecycle',t=>{

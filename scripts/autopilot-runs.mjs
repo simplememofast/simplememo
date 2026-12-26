@@ -544,6 +544,32 @@ function timings(runs) {
 /** 主系（GitHub Actions）以外はすべて副系・代走とみなす。 */
 const isPrimary = (r) => r.route === 'actions';
 
+// The route is a scheduling label. Even a primary attempt may refer to a
+// native session instead of a GitHub run. This is independent of cost intake.
+export function costReferences(runs) {
+  const counts = { github: 0, missing: 0, primary: 0, ccr: 0, owner: 0, other: 0 };
+  for (const run of runs) {
+    if (!run.attempted) continue;
+    if (!run.external_ref) counts.missing++;
+    else if (/^\d+$/.test(String(run.external_ref))) counts.github++;
+    else if (isPrimary(run)) counts.primary++;
+    else if (/^ccr(?:-|$)/.test(run.route)) counts.ccr++;
+    else if (run.route === 'owner-session') counts.owner++;
+    else counts.other++;
+  }
+  return counts;
+}
+
+export function costReferenceNote(counts) {
+  const groups = [['主系', counts.primary], ['CCR', counts.ccr], ['オーナー実行', counts.owner], ['その他', counts.other]];
+  const names = groups.filter(([, count]) => count > 0).map(([label, count]) => label + count + '件');
+  if (!names.length && !counts.missing) return '';
+  const reasons = [];
+  if (names.length) reasons.push('数値以外の参照' + (counts.primary + counts.ccr + counts.owner + counts.other) + '件（' + names.join('、') + '）');
+  if (counts.missing) reasons.push('参照なし' + counts.missing + '件');
+  return reasons.join('、') + '。現在の参照だけではGitHubの実行ログに結び付かず、実費の観測手段が無い。金額は未確認（ゼロではない）。';
+}
+
 /**
  * **「連続稼働」を数字で言うための定義。**
  *
@@ -787,7 +813,9 @@ export function summarize(doc, { since = null, costDoc = null, statusDoc = null,
     costLinked = {
       linked_runs: linked.length,
       spent_usd: Number(linked.reduce((a, c) => a + c.total_cost_usd, 0).toFixed(4)),
+      // Preserve the legacy route count. Reference coverage is independent.
       unobservable_runs: runs.filter((r) => r.attempted && !isPrimary(r)).length,
+      reference_counts: costReferences(runs),
     };
   }
 
@@ -941,7 +969,8 @@ function render(s, doc) {
   if (s.cost) {
     o.push('');
     o.push(`  実費: $${s.cost.spent_usd.toFixed(4)}（${s.cost.linked_runs} run 分。data/autopilot-cost.json と結合）`);
-    o.push(`        ${s.cost.unobservable_runs} run は副系のため**観測手段が無い**（ゼロではない）`);
+    const note = costReferenceNote(s.cost.reference_counts);
+    if (note) o.push('        ' + note);
   }
   const gaps = doc.seeded?.known_gaps || [];
   if (gaps.length) {
@@ -965,6 +994,22 @@ function selftest() {
     n++;
     if (got !== want) { bad++; console.error(`  ✗ ${msg}\n      got=${JSON.stringify(got)} want=${JSON.stringify(want)}`); }
   };
+  {
+    const refs = costReferences([
+      {attempted:true,route:'actions',external_ref:'42'},
+      {attempted:true,route:'actions',external_ref:'codex:original'},
+      {attempted:true,route:'ccr-fallback-v2',external_ref:'session'},
+      {attempted:true,route:'ccr-0920',external_ref:'codex:secondary'},
+      {attempted:true,route:'owner-session',external_ref:'owner'},
+      {attempted:true,route:'manual',external_ref:'custom'},
+      {attempted:true,route:'actions'},
+      {attempted:false,route:'actions',external_ref:'not-attempted'}
+    ]);
+    eq(JSON.stringify(refs), JSON.stringify({github:1,missing:1,primary:1,ccr:2,owner:1,other:1}),
+      '実費の参照形式と実行経路を分ける');
+    eq(costReferenceNote(refs).includes('主系1件、CCR2件、オーナー実行1件、その他1件'), true, '実行経路の内訳');
+    eq(costReferenceNote(costReferences([])), '', '未観測がなければ注意書きは不要');
+  }
   {
     const ship = (id, interventions) => ({ run_id: id, date_jst: '2026-09-30', route: 'owner-session',
       attempted: true, outcome: 'shipped', pr: 1, source: 'session', interventions });
