@@ -16,6 +16,28 @@ function privateFile(file,root) {
   assert(resolved.startsWith(fs.realpathSync(root)+path.sep) && stat.isFile() && stat.uid===process.getuid() && !(stat.mode&0o077),'private evidence file required');
   return resolved;
 }
+// This is retained source material. Never render Markdown, follow its links,
+// or infer a decision from a keyword or a filename.
+function validateMarkdown(e, root) {
+  assert.equal(e.http_status, 200);
+  assert.equal(e.final_url, e.requested_url, 'Markdown must match the exact observed URL');
+  assert.equal(new URL(e.requested_url).protocol, 'https:');
+  assert.equal(e.observation, 'agent_inspected_source_body');
+  assert(typeof e.media_type === 'string' &&
+    /^text\/markdown(?:[ \t]*;[ \t]*charset=(?:utf-8|"utf-8"))?$/i.test(e.media_type),
+    'expected UTF-8 text/markdown');
+  assert(!Object.hasOwn(e, 'html_file') && !Object.hasOwn(e, 'html_sha256'), 'mixed evidence formats');
+  const file = privateFile(e.document_file, root);
+  const size = fs.statSync(file).size;
+  assert(size > 0 && size <= 5 * 1024 * 1024, 'invalid retained Markdown size');
+  const bytes = fs.readFileSync(file);
+  assert.equal(bytes.length, size);
+  assert.equal(hash(bytes), e.document_sha256, 'retained Markdown changed');
+  const text = new TextDecoder('utf-8', {fatal:true}).decode(bytes).trim();
+  assert(text.length >= 20 && !text.includes('\0') && !/<(?:!doctype\s+html|html(?:\s|>))/i.test(text),
+    'expected a Markdown source body');
+}
+
 function validateBody(e,{stateRoot,url,notBefore,now,exactRedirect=false}) {
   const at=Date.parse(e?.fetched_at);
   assert(Number.isFinite(at) && at>=Date.parse(notBefore) && at<=now.getTime(),'invalid source verification time');
@@ -23,6 +45,10 @@ function validateBody(e,{stateRoot,url,notBefore,now,exactRedirect=false}) {
   const final=new URL(e.final_url),original=new URL(url);
   assert(['http:','https:'].includes(final.protocol) && !final.username && !final.password && final.hostname===original.hostname,'unexpected source redirect');
   if(exactRedirect)assert.equal(final.href,original.href,'owned-page evidence must verify the actual target');
+  if(e.kind==='http_markdown') {
+    assert(!exactRedirect, 'Markdown research cannot verify owned-page resolution');
+    return validateMarkdown(e,stateRoot);
+  }
   if(e.kind==='browser_visible_text') {
     // Viewed sources are research observations, never HTTP or delivery receipts.
     assert(!exactRedirect,'browser research cannot verify owned-page resolution');

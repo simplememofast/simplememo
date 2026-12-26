@@ -98,6 +98,7 @@ export function saveReview(o, { stateRoot, cadence = 'daily', now = new Date() }
     mentions:payload.growth.mentions?{status:payload.growth.mentions.status,sha256:payload.growth.mentions.evidence?.sha256,decisions:payload.growth.mentions.decisions}:null,
     experiments: payload.growth.experiments?.map(e => [e.id,e.status,e.decision,e.due]),
     connections: Object.entries(payload.growth.connections).map(([k,v]) => [k,v.status,v.window]) };
+  const watch = payload.growth.mentions?.review_progress;
   const fingerprint = digest(material);
   const previous = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : null;
   const changed = previous?.fingerprint !== fingerprint;
@@ -133,6 +134,10 @@ export function saveReview(o, { stateRoot, cadence = 'daily', now = new Date() }
     ] : []),
     `CTA measurement: ${payload.growth.cta_measurement?.status ?? 'unavailable'}. Retained landing-session observations can prepare a future baseline only after scope/quality review; they cannot repair historical CTA/QR baselines or prove installs.`, '',
     `Mention watch: ${payload.growth.mentions?.status ?? 'unavailable'}; ${payload.growth.mentions?.evidence?.date ?? 'no admitted source'}. Search snippets are not confirmed absence; inspect linked source evidence before selecting an action.`, '',
+    ...(watch ? [
+      `Of ${watch.query_urls} query and URL pairs, ${watch.resolved} are resolved, ${watch.awaiting_source_review} need source review and ${watch.awaiting_owned_page} await an owned page decision.`,
+      `Reviewed sources include ${watch.sources_by_method.http_html} HTML, ${watch.sources_by_method.http_markdown} Markdown and ${watch.sources_by_method.browser_visible_text} browser observations. Resolving a review does not establish publication or business impact.`, '',
+    ] : []),
     payload.next ? `Next candidate: ${payload.next.title}. Growth ${payload.next.growth_opportunity_score.toFixed(1)} / Autonomy opportunity ${payload.next.autonomy_opportunity_score.toFixed(1)}. Native owner must apply existing selection/permission gates and execute the selected safe action in this run.` : 'No currently evidenced executable candidate.',
     'A report is not action completion. Read latest-run.json for EXECUTE / VERIFY and proof.',
     `Decision continuity: ${(payload.growth.decision_trace?.runs??[]).filter(r=>r.state==='verified').length} recorded verified traces; ${(payload.growth.decision_trace?.runs??[]).filter(r=>r.state!=='verified').length} deliveries without valid prospective trace. Original shipments and formal metrics are unchanged.`, '',

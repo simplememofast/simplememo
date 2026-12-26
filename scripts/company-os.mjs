@@ -6,6 +6,7 @@ import { compareMetrics } from '../growth/lib/company-metrics.mjs';
 import { collectData,collectAsc,currentSiteAcquisition } from '../growth/lib/company-data.mjs';
 import { collectAcquisitionHandoff,acquisitionHandoffStatus } from '../growth/lib/company-acquisition-handoff.mjs';
 import { compactGrowth, saveReview } from '../growth/lib/company-review.mjs';
+import { mentionReviewProgress } from '../growth/lib/company-mentions.mjs';
 import { finishIntegration, finishExistingRun, bindExistingRun } from '../growth/lib/company-proof.mjs';
 import { followUp } from '../growth/lib/company-followup.mjs';
 import { inspectGrowthFollowups, registerGrowthFollowup, evaluateGrowthFollowup } from '../growth/lib/company-growth-followup.mjs';
@@ -114,6 +115,7 @@ if(command==='record-apple-ads-observation') {
     result = { metrics: o.formal_metrics?.metrics, execution_progress: o.execution_progress,
       execution_inputs: o.execution_inputs,
       workflow_evidence: o.workflow_evidence,
+      mention_review_progress: mentionReviewProgress(o.growth.mentions),
       comparison: fs.existsSync(baseline) && o.formal_metrics ? compareMetrics(JSON.parse(fs.readFileSync(baseline)), o.formal_metrics) : null,
       human_touches: o.human_touches, active_failures: o.automation.failures.map(reportFailure),
       active_failures_scope:'Legacy field retains all observed failure states, including disabled and event/manual history. Use reporting_context and failure_summary for current diagnosis; no rows are hidden.',

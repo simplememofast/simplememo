@@ -107,6 +107,119 @@ function resolutionFixture(t) {
   const resolutionFile=path.join(f.stateRoot,'resolution.json');atomicJson(resolutionFile,resolution);
   return {...f,now:new Date('2026-09-14T05:03:00Z'),parent,resolution,resolutionFile,body};
 }
+function markdownReviewFixture(t) {
+  const f = reviewFixture(t);
+  const document_file = path.join(f.stateRoot, 'article.md');
+  const text = '# Taking notes\n\nA review of two systems, including their export and local storage formats.\n';
+  fs.writeFileSync(document_file, text, {mode:0o600});
+  const {requested_url, final_url, fetched_at, http_status} = f.review.evidence;
+  f.review.evidence = {kind:'http_markdown', requested_url, final_url, fetched_at, http_status,
+    media_type:'text/markdown; charset=utf-8', document_file, document_sha256:hash(text),
+    observation:'agent_inspected_source_body'};
+  f.review.conclusion = {mentions_us:null, relationship:'unknown'};
+  f.review.decision = 'no_action';
+  f.review.rationale = 'Comparison concerns other products. No editorial action based on this article.';
+  atomicJson(f.reviewFile, f.review);
+  return {...f, document_file};
+}
+
+test('Markdown research closes just one exact query and URL with matching retained evidence', t => {
+  const f = markdownReviewFixture(t), snapshot = fs.readFileSync(f.file);
+  const view = () => ({...f.mentions,decisions:mentionDecisions(f).reviews});
+  assert.equal(recordMentionReview(f).status, 'recorded');
+  assert.equal(recordMentionReview(f).status, 'already_recorded');
+  const report = compactMentions(view());
+  assert.deepEqual(report.review_progress, {
+    query_urls:4, awaiting_source_review:3, awaiting_owned_page:0, resolved:1,
+    sources_by_method:{http_html:0, browser_visible_text:0, http_markdown:1}
+  });
+  assert.equal(report.queries[0].body_verified_urls, 0);
+  assert.equal(report.decisions[0].conclusion.mentions_us, null);
+  assert(!JSON.stringify(report).includes(f.stateRoot));
+  assert.deepEqual(mentionCandidates(view(), [], {}).candidates.map(c=>c.evidence[1].rows.length), [1,2]);
+  assert.deepEqual(fs.readFileSync(f.file), snapshot);
+  fs.appendFileSync(f.document_file, 'altered');
+  assert.equal(mentionDecisions(f).failures.length, 1);
+  assert.equal(compactMentions(view()).review_progress.awaiting_source_review, 4);
+  assert.equal(compactMentions({...f.mentions,status:'unavailable'}).review_progress, null);
+  assert.deepEqual(mentionCandidates(view(), [], {}).candidates.map(c=>c.evidence[1].rows.length), [2,2]);
+});
+
+test('Markdown requires direct source, declared format, inspection and valid private text', t => {
+  const f = markdownReviewFixture(t);
+  const base = f.review.evidence;
+  const reject = patch => {
+    atomicJson(f.reviewFile, {...f.review, evidence:{...base,...patch}});
+    assert.throws(() => recordMentionReview(f));
+  };
+  for (const patch of [{media_type:'text/plain'}, {media_type:'text/markdown; charset=latin1'},
+    {media_type:'text/markdownx'}, {media_type:null}, {http_status:403}, {observation:null},
+    {final_url:base.requested_url+'/'}, {document_sha256:'0'.repeat(64)},
+    {html_file:base.document_file}, {fetched_at:'2026-09-14T06:00:00Z'}]) reject(patch);
+  for (const data of ['', ' '.repeat(46), '# A short title', Buffer.from([0xff,0xfe,0xfd]),
+    '# An article\n\nBody with an embedded NUL \0 sent instead of text.',
+    '<!doctype html><html><body>Sign in to continue</body></html>',
+    'x'.repeat(5 * 1024 * 1024 + 1)]) {
+    fs.writeFileSync(f.document_file, data);
+    reject({document_sha256:hash(data)});
+  }
+  assert.equal(mentionDecisions(f).reviews.length, 0);
+});
+
+test('mention progress counts one pair per query and URL and reopens research on a new snapshot', t => {
+  const f = markdownReviewFixture(t);
+  f.doc.queries[0].competitor_listicles.push({...f.doc.queries[0].competitor_listicles[0]});
+  atomicJson(f.file, f.doc);
+  f.mentions = companyMentions(f);
+  f.review.snapshot_sha256 = f.mentions.evidence.sha256;
+  f.review.evidence.media_type = 'Text/Markdown; charset="UTF-8"';
+  atomicJson(f.reviewFile, f.review);
+  assert.equal(recordMentionReview(f).status, 'recorded');
+  const decisions = mentionDecisions(f).reviews;
+  const reviewed = {...f.mentions, decisions};
+  assert.equal(compactMentions(reviewed).review_progress.query_urls, 4);
+  assert.equal(compactMentions(reviewed).review_progress.resolved, 1);
+  assert.equal(mentionCandidates(reviewed, [], {}).candidates[0].evidence[1].rows.length, 1);
+  const revised = {...reviewed, evidence:{...reviewed.evidence, sha256:'d'.repeat(64)}};
+  assert.equal(compactMentions(revised).review_progress.awaiting_source_review, 4);
+  assert.equal(compactMentions(revised).decisions.length, 0);
+  assert.equal(mentionCandidates(revised, [], {}).candidates[0].evidence[1].source_decisions.length, 0);
+  assert.equal(mentionCandidates(revised, [], {}).candidates[0].evidence[1].rows.length, 3);
+});
+
+test('Markdown decisions cannot use public files, redirected aliases or a different capture time', t => {
+  const f = markdownReviewFixture(t);
+  for (const patch of [{requested_url:f.review.url+'?new'}, {final_url:'https://www.example.org/compare'},
+    {http_status:null}, {fetched_at:'2026-09-11T10:00:00Z'}, {media_type:'text/html'},
+    {media_type:'text/markdown; charset=utf-8; ignored=1'}]) {
+    atomicJson(f.reviewFile, {...f.review,evidence:{...f.review.evidence,...patch}});
+    assert.throws(() => recordMentionReview(f));
+  }
+  atomicJson(f.reviewFile, f.review);
+  fs.chmodSync(f.document_file, 0o644);
+  assert.throws(() => recordMentionReview(f), /private/);
+});
+
+test('a source decision cannot replace verification of the owned page', async t => {
+  const f = resolutionFixture(t);
+  const evidence = f.resolution.owned_page_evidence;
+  const document_file = path.join(f.stateRoot, 'page.md');
+  const body = '# Updated target\n\nLocal description of the page under review.';
+  fs.writeFileSync(document_file, body, {mode:0o600});
+  const owned_page_evidence = {kind:'http_markdown', requested_url:evidence.requested_url,
+    final_url:evidence.final_url, fetched_at:evidence.fetched_at, http_status:200,
+    media_type:'text/markdown', observation:'agent_inspected_source_body', document_file, document_sha256:hash(body)};
+  atomicJson(f.resolutionFile, {...f.resolution,owned_page_evidence});
+  await assert.rejects(recordMentionResolution(f), /Markdown/);
+  const progress = () => compactMentions({...f.mentions,decisions:mentionDecisions(f).reviews}).review_progress;
+  assert.equal(progress().awaiting_owned_page, 1);
+  assert.equal(progress().resolved, 0);
+  atomicJson(f.resolutionFile, f.resolution);
+  await recordMentionResolution(f);
+  assert.equal(progress().awaiting_owned_page, 0);
+  assert.equal(progress().resolved, 1);
+});
+
 function browserReviewFixture(t) {
   const f=reviewFixture(t),document_file=path.join(f.stateRoot,'browser-visible.json');
   const document={schema_version:1,method:'cua_dom_inner_text',url:f.review.url,title:'Source profile',
