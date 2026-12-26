@@ -39,6 +39,31 @@ class TranslationPipelineTests(unittest.TestCase):
                          '<pre class="a"><code># 회의\n\n- [ ] {{date}} &lt;요점&gt;\n[[회의록]]</code></pre>'
                          '<pre><span>日記/</span> 日記/</pre>')
 
+    def test_uri_example_translates_the_values_and_keeps_the_javascript_and_evidence(self):
+        group = next(g for g in build.groups() if g['source'] == 'obsidian/uri-scheme/index.html')
+        source = (build.ROOT / group['source']).read_text(encoding='utf-8')
+
+        def examples(page):
+            return [s for _, _, tag, s in code.samples(page) if tag == 'pre']
+
+        original = examples(source)
+        example, = [s for s in original if s.startswith('const vault = encodeURIComponent')]
+        for locale in group['pages']:
+            if locale == 'ja':
+                continue
+            with self.subTest(locale=locale):
+                sample = code.table(locale)[code.key(example)]['text']
+                values = re.findall(r"encodeURIComponent\('([^'\n]+)'\)", sample)
+                self.assertEqual(len(values), 3)
+                self.assertRegex(values[1], r'^[^/]+/[^/]+ [^/]+$')
+                self.assertIn(r' # & ? + % / =\n', values[2])
+                self.assertNotRegex(sample, r'練習Vault|ノート/|日本語 メモ|二行目')
+                def structure(s):
+                    return re.sub(r"encodeURIComponent\('[^'\n]+'\)", 'encodeURIComponent()', s)
+                self.assertEqual(structure(sample), structure(example))
+                self.assertEqual(examples(code.localize(source, locale)),
+                                 [sample if s == example else s for s in original])
+
     def test_a_sample_translation_that_breaks_the_note_is_refused(self):
         source = '# 会議\n- [ ] {{date}}\n[[議事録]]'
         for text in ('회의\n- [ ] {{date}}\n[[회의록]]', '# 회의\n- {{date}}\n[[회의록]]',
@@ -141,6 +166,7 @@ class TranslationPipelineTests(unittest.TestCase):
                 self.assertNotRegex(source, r'¥[0-9]|￥[0-9]')
                 if cluster == 'other':
                     self.assertIn('日本 App Store 的 QR Code', source)
+                    self.assertIn('/assets/img/qr-download-ja.svg?', source)
                     self.assertIn('5.9.47', app['offers'][0]['description'])
                     self.assertIn('原有免費方案', source)
                     self.assertNotIn('data-japan-plan-prices', source)
@@ -172,6 +198,16 @@ class TranslationPipelineTests(unittest.TestCase):
         self.assertEqual(build.add_language_style(korean, 'ko'), korean)  # once is enough
         self.assertIn('system-ui', build.add_language_style(page, 'tr'))
         self.assertEqual(build.add_language_style(page, 'es'), page)
+
+    def test_recovery_heading_uses_normal_wrapping_only_on_its_indonesian_page(self):
+        route = 'id/blog/iphone-memo-fukugen.html'
+        page = '<html lang="id"><head></head><body><h1>First<br>Second</h1></body></html>'
+        result = build.add_language_style(page, 'id', route)
+        self.assertIn('html[lang="id"] main h1.lp-hero__title{text-wrap:wrap}', result)
+        self.assertEqual(result.split('</head>')[1], page.split('</head>')[1])
+        self.assertEqual(build.add_language_style(result, 'id', route), result)
+        self.assertEqual(build.add_language_style(page, 'id', 'id/blog/iphone-memo-line.html'), page)
+        self.assertEqual(build.add_language_style(page, 'es', route), page)
 
     def test_quoted_memos_and_templates_keep_their_line_breaks(self):
         for name in ('template-block', 'example-block__text', 'scenario-block__memo'):
@@ -642,6 +678,44 @@ class TranslationPipelineTests(unittest.TestCase):
             self.assertEqual((page['isPartOf']['@id'], article['publisher']['name'], app['name'], video['inLanguage']),
                              (site + '/ko/#website', 'SimpleMemo', 'SimpleMemo', 'ko'))
 
+    def test_decimals_follow_the_language_but_versions_keep_their_point(self):
+        def written(text, locale):
+            unit, = collect(f'<html><body><p>{text}</p></body></html>')
+            return render(unit, unit['text'], locale=locale)
+        for text, comma in (
+                ('Ready in 0.4 seconds', 'Ready in 0,4 seconds'),
+                ('Ready in <b>0.4</b> seconds', 'Ready in <b>0,4</b> seconds'),
+                ('Runs: 0.90, 1.55 and 1.45 s', 'Runs: 0,90, 1,55 and 1,45 s'),
+                ('From 0.366–0.433 s', 'From 0,366–0,433 s'),
+                ('It costs $2.99 a month', 'It costs $2,99 a month'),
+                ('Rated 4.3 (32 ratings)', 'Rated 4,3 (32 ratings)'),
+                ('Version 1.15 and 1.15.1', 'Version 1.15 and 1.15.1'),
+                ('TLS 1.3, AGPL-3.0, iOS 16.4 and RFC 8446 §9.1', 'TLS 1.3, AGPL-3.0, iOS 16.4 and RFC 8446 §9.1')):
+            for locale in ('pt-BR', 'id', 'tr'):
+                self.assertEqual(written(text, locale), comma)
+            for locale in ('en', 'es', 'ko', 'ar', 'zh-Hans'):
+                self.assertEqual(written(text, locale), text)
+        # A cell that holds nothing but numbers.
+        unit, = collect('<html><body><table><tr><td>0.90 / 1.55</td></tr></table></body></html>')
+        self.assertEqual(render(unit, unit['text'], locale='tr'), '0,90 / 1,55')
+
+    def test_the_code_leads_to_the_store_of_the_button(self):
+        group = next(g for g in build.groups() if g['source'] == 'obsidian/index.html')
+        def image(slug, locale, file='ko/obsidian/index.html'):
+            page = SimpleNamespace(file=file, locale=locale, source_file='obsidian/index.html', routes={}, scripts={}, canonical='', group=group)
+            return build.localize_addresses(page, f'<p><img src="/assets/img/qr-{slug}-ja.svg" alt=""></p>')
+        self.assertIn('/assets/img/qr-obsidian-guides-en.svg', image('obsidian-guides', 'ko'))
+        self.assertIn('/assets/img/qr-obsidian-guides-ja.svg', image('obsidian-guides', 'ja', 'obsidian/index.html'))
+        self.assertIn('/assets/img/qr-no-such-code-ja.svg', image('no-such-code', 'ko'))
+        self.assertIn('/assets/img/qr-blog-free-memo-apps-ranking-intl.svg', image('blog-free-memo-apps-ranking', 'ko'))
+        self.assertIn('/assets/img/qr-download-ja.svg', image('download', 'zh-Hant', 'zh-Hant/download/index.html'))
+        self.assertEqual(build.localized_qr('ko/download/index.html', '/assets/img/qr-download-ja.svg?v=old'),
+                         build.asset_url(build.ROOT, 'assets/img/qr-download-en.svg'))
+        for url in ('https://example.org/assets/img/qr-download-ja.svg', '/assets/img/qr-download-ja.svg?demo=1'):
+            self.assertEqual(build.localized_qr('ko/download/index.html', url), url)
+        for file in build.MEASURED_PAGES:
+            self.assertIn('/assets/img/qr-obsidian-guides-ja.svg', image('obsidian-guides', 'es', file))
+
     def test_words_that_meet_at_a_tag_are_separated(self):
         for locale, joined, separated in (
                 ('es', '<p>7 días gratis.<a href="/es/faq">Precios</a></p>', '<p>7 días gratis. <a href="/es/faq">Precios</a></p>'),
@@ -654,6 +728,10 @@ class TranslationPipelineTests(unittest.TestCase):
                 ('id', 'folder<code>.obsidian</code>', 'folder <code>.obsidian</code>'),
                 ('ko', '무엇인가요?</b>‘나중에’', '무엇인가요?</b> ‘나중에’'),
                 ('ar', 'افتح<b>الملاحظة</b>ثم', 'افتح <b>الملاحظة</b> ثم'),
+                ('ko', '이유는<a>여기</a>에 있습니다', '이유는 <a>여기</a>에 있습니다'),
+                ('ko', '긴 글에는<a>Bear</a>가', '긴 글에는 <a>Bear</a>가'),
+                ('ko', '<span>1</span>오늘 할 일', '<span>1</span> 오늘 할 일'),
+                ('ko', '<b>메모</b>함께 보내기', '<b>메모</b> 함께 보내기'),
                 ('ko', '무료입니다.<a>요금</a>', '무료입니다. <a>요금</a>')):
             self.assertEqual(add_spaces(joined, locale), separated)
             self.assertEqual(add_spaces(separated, locale), separated)
@@ -662,7 +740,8 @@ class TranslationPipelineTests(unittest.TestCase):
         for locale, text in (
                 ('en', 'two <b>note</b>s'), ('tr', '<b>kasa</b>da'), ('tr', "<b>iPhone</b>'da"), ('id', '<b>catatan</b>nya'),
                 ('ar', 'و<b>الملاحظة</b>'), ('ar', 'بال<b>ملاحظة</b>'), ('ko', '<b>Obsidian</b>에서'), ('ja', '無料です。<a>料金</a>'),
-                ('zh-Hans', '免费。<a>价格</a>'), ('es', '<b>1.</b>5 GB'), ('en', '<b>10:</b>30'), ('en', 'v<b>5.9</b>'),
+                ('ko', '<b>저장</b>됩니다'), ('ko', '<b>전송</b>하지만'), ('ko', '<b>메모</b>에서도'), ('ko', '<b>13.7</b>점'), ('ko', '<b>메모</b>(무료)'),
+                ('ko', '<a>가이드</a><a>활용</a>'), ('zh-Hans', '免费。<a>价格</a>'), ('es', '<b>1.</b>5 GB'), ('en', '<b>10:</b>30'), ('en', 'v<b>5.9</b>'),
                 ('en', 'H<sub>2</sub>O'), ('es', '<b>nota</b>, y'), ('id', '"<b>Zettelkasten</b>" milik'), ('en', '<b>Note</b>#Heading'), ('es', '<p>uno</p><p>dos</p>')):
             self.assertEqual(add_spaces(text, locale), text)
 
@@ -691,6 +770,35 @@ class TranslationPipelineTests(unittest.TestCase):
                 build.translate_document(group, 'en', {}, {})
             with self.assertRaisesRegex(ValueError, 'stale source'):
                 build.translate_document(group, 'en', {'ja:'+unit['id']: {'source': 'outdated', 'text': 'Description'}}, {})
+
+    def test_arabic_task_labels_keep_at_sign_on_the_left_only_in_main_text(self):
+        text = 'استخدم @Next・@Waiting و@Someday أو (@Reference).'
+        labels = ('استخدم <bdi dir="ltr">@Next</bdi>・<bdi dir="ltr">@Waiting</bdi> '
+                  'و<bdi dir="ltr">@Someday</bdi> أو (<bdi dir="ltr">@Reference</bdi>).')
+        page = ('<head><title>Label @Next</title></head><nav> @Next </nav>'
+                '<main><p title="Label @Waiting">' + text + '</p>'
+                '<p>hello@Next.com و@NextItem و@Waiting-room وhttps://example.org/@Next أو @Next.org.</p>'
+                '<script type="application/ld+json">{"description":"Label @Waiting"}</script>'
+                '<code>@Someday</code><pre>@Reference</pre><!-- @Next --></main>')
+        actual = build.isolate_task_labels(page, 'ar', 'example.html')
+        self.assertEqual(actual, page.replace(text, labels))
+        self.assertEqual(build.isolate_task_labels(actual, 'ar', 'example.html'), actual)
+        self.assertEqual(build.isolate_task_labels(page, 'en', 'example.html'), page)
+
+    def test_open_graph_alternate_never_points_at_the_generated_locale(self):
+        def alternates(source, target, values, file='test.html'):
+            group = {'source': 'source.html', 'sourceLocale': source, 'pages': {target: file}}
+            page = build.Page(group, target, {}, {}, {}, [])
+            tags = ''.join('<meta property="og:locale:alternate" content="' + code + '">' for code in values)
+            output = build.localize_addresses(page, '<html><head>' + tags + '</head><body></body></html>')
+            return re.findall(r'property="og:locale:alternate" content="([^"]+)"', output)
+        self.assertEqual(alternates('en', 'ja', ['ja_JP']), ['en_US'])
+        self.assertEqual(alternates('ja', 'en', ['en_US', 'ko_KR']), ['ja_JP', 'ko_KR'])
+        self.assertEqual(alternates('ja', 'es', ['en_US']), ['en_US'])
+        self.assertEqual(alternates('en', 'ja', ['ja_JP', 'en_US']), ['en_US'])
+        self.assertEqual(alternates('ja', 'en', []), [])
+        for file in build.MEASURED_PAGES:
+            self.assertEqual(alternates('ja', 'es', ['es_ES'], file), ['es_ES'])
 
     def test_document_preserves_root_attributes_and_sets_rtl(self):
         source = '<html class="theme" lang="ja"><head><title>説明</title><meta property="og:locale" content="ja_JP"><meta content=\'https://simplememofast.com/source\' property=\'og:url\'><meta name="twitter:url" content="https://simplememofast.com/source"><script type="application/ld+json">{"@type":"WebPage","url":"https://simplememofast.com/source","inLanguage":"ja"}</script></head><body><details class="site-languages"><summary>JA</summary></details><main><h1>説明</h1></main></body></html>'
@@ -726,6 +834,31 @@ class TranslationPipelineTests(unittest.TestCase):
         output = synchronize(source,translated,'https://simplememofast.com/es/example','es')
         self.assertEqual(extract_faqs(output,'es'),[('¿Pregunta?','Respuesta.')])
         self.assertEqual([row['state'] for row in audit_page('example',output)],['match'])
+
+    def test_localized_store_landing_keeps_a_working_link_and_script_targets(self):
+        from urllib.parse import parse_qs, urlsplit
+        from site_translation_units import document_nodes
+
+        group = next(g for g in build.groups() if g['source'] == 'tiktok/index.html')
+        for locale, file in group['pages'].items():
+            with self.subTest(locale=locale):
+                source = (build.ROOT / file).read_text(encoding='utf-8')
+                nodes = document_nodes(source)
+                ids = {n.attrs['id'] for n in nodes if n.attrs.get('id')}
+                # The original has two sets of instructions. Translations have one.
+                # Accessing the removed English labels used to abort initialization.
+                for element in re.findall(r"""document\.getElementById\(['"]([^'"]+)['"]\)""", source):
+                    self.assertIn(element, ids)
+                cta, = [n for n in nodes if n.attrs.get('id') == 'cta-button']
+                self.assertEqual(cta.tag, 'a')
+                self.assertEqual(cta.attrs.get('data-cta-placement'), 'hero')
+                link = urlsplit(html.unescape(cta.attrs['href']))
+                country = 'jp' if locale == 'ja' else 'us'
+                self.assertEqual((link.scheme, link.netloc, link.path),
+                                 ('https', 'apps.apple.com', f'/{country}/app/id{build.CONSTANTS["appStoreId"]}'))
+                self.assertEqual(parse_qs(link.query).get('ct'), ['web_other_v1'])
+                self.assertIn('noindex', next(n.attrs['content'] for n in nodes
+                                               if n.tag == 'meta' and n.attrs.get('name') == 'robots'))
 
     def test_localized_utility_keeps_code_and_app_route(self):
         source = '<html><head></head><body><h1>認証</h1><div id="codeDisplay">------</div><a id="appLinkJa">開く</a><div class="lang-divider"></div><h2>Verification</h2><a id="appLinkEn">Open</a><script>var here = window.location.href;document.getElementById(\'appLinkJa\').setAttribute(\'href\', here);document.getElementById(\'appLinkEn\').setAttribute(\'href\', here);</script></body></html>'

@@ -129,9 +129,23 @@ class EditorialInternalLinksTests(unittest.TestCase):
                      '//evil.com/path', 'https://evil.com/path', '/a/../b', '/%2e%2e/b', '/x?y=1'):
             with self.subTest(href=href), self.assertRaises(ValueError):
                 links.validate_manifest(plan(href=href))
-        data = plan()
-        data['pages']['../blog/evil.html'] = data['pages'].pop(FILE)
-        with self.assertRaises(ValueError):
+        for file in ('../blog/evil.html', '/blog/evil.html', 'blog/evil', 'blog/evil.html?x=1', 'blog//evil.html',
+                     'docs/report.html', 'scripts/fixture.html', 'admin/index.html', 'node_modules/a/index.html'):
+            data = plan()
+            data['pages'][file] = data['pages'].pop(FILE)
+            with self.subTest(file=file), self.assertRaises(ValueError):
+                links.validate_manifest(data)
+
+    def test_any_public_page_may_carry_links(self):
+        for file in ('faq.html', 'line-keep/index.html', 'obsidian/compare/logseq/index.html', 'en/vs/craft/index.html'):
+            data = plan()
+            data['pages'][file] = data['pages'].pop(FILE)
+            with self.subTest(file=file):
+                self.assertEqual(list(links.validate_manifest(data)), [file])
+        # A page kept as folder/index.html is the address of the folder: a link to it is a link to itself.
+        data = plan(href='/guides/notes/')
+        data['pages']['guides/notes/index.html'] = data['pages'].pop(FILE)
+        with self.assertRaisesRegex(ValueError, 'self-link'):
             links.validate_manifest(data)
 
     def test_repeated_target_overlap_offsets_and_count_rejected(self):

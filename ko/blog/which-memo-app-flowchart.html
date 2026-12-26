@@ -269,7 +269,7 @@
 
     /* Comparison Table */
     .comparison-table{width:100%;border-collapse:collapse;font-size:.875rem;margin:1rem 0}
-    .comparison-table th{background:var(--surface);border:1px solid var(--border);padding:.6rem .5rem;font-weight:700;text-align:center;white-space:nowrap;position:sticky;top:56px}
+    .comparison-table th{background:var(--surface);border:1px solid var(--border);padding:.6rem .5rem;font-weight:700;text-align:center;white-space:nowrap;position:sticky;top:0}
     .comparison-table td{border:1px solid var(--border);padding:.5rem;text-align:center;white-space:nowrap}
     .comparison-table td:first-child{text-align:left;font-weight:700;white-space:normal}
     .table-wrapper{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1rem 0}
@@ -490,7 +490,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
   outline-offset:-4px;
   border-radius:12px;
 }
-</style><style data-critical-css-defer>@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 600px){@media screen{html:not(.cv-off) main .lp-section~.lp-section~.lp-section:not(:focus-within),html:not(.cv-off) .capture-editorial.capture-full main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) .sm-article main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) main .lpr>section~section~section:not(:focus-within){content-visibility:auto;contain-intrinsic-block-size:auto 600px}html:not(.cv-off) main .lpr>section~section~section:not(:focus-within):has(details){content-visibility:visible}.sm-article main .ce-chapter~.ce-chapter~.ce-chapter>.ce-chapter__body>:last-child{margin-bottom:0}}}</style>
+</style><style data-critical-css-defer>@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 600px){@media screen{html:not(.cv-off) main .lp-section~.lp-section~.lp-section:not(:focus-within),html:not(.cv-off) .capture-editorial.capture-full main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) .sm-article main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) main .lpr>section~section~section:not(:focus-within){content-visibility:auto;contain-intrinsic-block-size:auto 600px}html:not(.cv-off) main .lpr>section~section~section:not(:focus-within):has(details){content-visibility:visible}main :is(.lp-section,.ce-chapter):has(details[open] a[href]){content-visibility:visible!important}.sm-article main .ce-chapter~.ce-chapter~.ce-chapter>.ce-chapter__body>:last-child{margin-bottom:0}}}</style>
 <script data-critical-css-defer>(function(){var d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];function off(){d.classList.add("cv-off");void d.offsetHeight}if(location.hash||(n&&n.type!=="navigate"))d.classList.add("cv-off");addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href*='#']");if(a&&a.hash&&a.pathname===location.pathname)off()},true);addEventListener("hashchange",off)})()</script>
 
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
@@ -586,8 +586,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem;">‘생각나는 순간에 쓰는’을 최우선으로 생각하는 분에게는 시작 속도와 조작의 단순함이 생명입니다. 메모 정리는 뒤로 미루어도 괜찮습니다. 먼저 캡처 속도로 선택합시다.</p>
         <div class="app-card">
           <div class="app-card__header"><span class="app-card__name">SimpleMemo</span><span class="app-card__rank">시작 0.4초(iPhone 16e·웜 실행 실측)</span></div>
-          <div class="app-card__desc">0.4초(iPhone 16e·웜 실행 실측)로 시작하고, 커서가 즉시 입력 위치에 맞춰집니다. 작성한 메모는 원터치으로 자신의 이메일 주소로 전송합니다. Cloudflare Workers + Resend API를 통해 전송하고, 메모 본문을 서버에 지속적으로 저장하지 않도록 설계되었습니다. 오프라인 상태에서도 AES-GCM 암호화된 Outbox에 저장되며, 연결 복구 시 자동으로 전송됩니다. 계정 생성은 필요 없으며, 보내는 이메일 주소를 확인하면 사용을 시작할 수 있습니다.</div>
-          <div class="app-card__meta"><span class="app-card__pros">0.4초 실행(iPhone 16e·웜 실행 실측) · 메일 전송 특화</span><span class="app-card__cons">iOS 전용 · 정리 기능 없음</span><span class="app-card__for"><a href="/ko/" style="color:var(--accent)">순간 캡처 파에 최적</a></span></div>
+          <div class="app-card__desc">iPhone 16e에서 앱이 메모리에 남아 있을 때 다시 실행하는 데 0.4초가 걸렸습니다. 메모를 내 이메일로 보내거나 호환되는 보관함을 설정해 Obsidian에만 저장할 수 있습니다. 이메일을 보내려면 먼저 받는 주소를 인증해야 합니다. 다운로드와 초안 작성은 무료이며, 신규 사용자가 메모를 저장하거나 보내려면 프리미엄을 구독해야 합니다.</div>
+          <div class="app-card__meta"><span class="app-card__pros">웜 스타트 실측 0.4초(iPhone 16e) · 이메일 전송 또는 Obsidian에 저장</span><span class="app-card__cons">iPhone 필요 · 메모는 저장한 곳에서 정리</span><span class="app-card__for"><a href="/ko/" style="color:var(--accent)">순간 캡처 파에 최적</a></span></div>
         </div>
         <div class="app-card">
           <div class="app-card__header"><span class="app-card__name">Drafts</span><span class="app-card__rank">입력까지 0.9초(최속값)</span></div>
@@ -597,7 +597,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <div class="app-card">
           <div class="app-card__header"><span class="app-card__name">Apple Notes(메모)</span><span class="app-card__rank">표준 탑재</span></div>
           <div class="app-card__desc">iPhone에 기본 탑재되어 있으며, 추가 설치가 필요 없습니다. 잠금 화면에서 제어 센터를 통해 새 메모를 만들 수 있습니다. 텍스트, 체크리스트, 손글씨, 사진 첨부, PDF 주석을 지원합니다. iCloud에서 모든 Apple 기기 간에 자동 동기화합니다.</div>
-          <div class="app-card__meta"><span class="app-card__pros">추가 설치 불필요 · 다기능</span><span class="app-card__cons">Apple 제품 한정</span><span class="app-card__for"><a href="/ko/vs/apple-notes/" style="color:var(--accent)">Apple 사용자의 만능 메모</a></span></div>
+          <div class="app-card__meta"><span class="app-card__pros">추가 설치 불필요 · 다기능</span><span class="app-card__cons">Apple 기기용 앱이며 iCloud 메모는 웹에서도 이용 가능</span><span class="app-card__for"><a href="/ko/vs/apple-notes/" style="color:var(--accent)">Apple 사용자의 만능 메모</a></span></div>
         </div>
 
         <h3 style="font-size:1.1rem;font-weight:700;margin:2rem 0 1rem;color:var(--accent);">B. 정리를 중시합니다(지식을 구축하고 싶습니다)</h3>
@@ -615,7 +615,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <div class="app-card">
           <div class="app-card__header"><span class="app-card__name">Bear</span><span class="app-card__rank">디자인 중시형</span></div>
           <div class="app-card__desc">Apple Design Award를 받은 아름다운 UI와 Markdown 지원이 특징입니다. 중첩 태그로 유연하게 정리할 수 있고, 다양한 내보내기 형식(PDF, HTML, DOCX, Markdown)과 집중 모드를 갖췄습니다. 유료인 Bear Pro(새로 시작하면 일본 App Store에서 월 600엔·연 6,000엔)를 구독하면 iCloud 동기화를 사용할 수 있습니다.</div>
-          <div class="app-card__meta"><span class="app-card__pros">아름다운 UI · Markdown · 태그 정리</span><span class="app-card__cons">Apple 전용 · 동기화는 유료입니다</span><span class="app-card__for"><a href="/ko/vs/bear/" style="color:var(--accent)">디자인에 집착하는 Apple 사용자용</a></span></div>
+          <div class="app-card__meta"><span class="app-card__pros">아름다운 UI · Markdown · 태그 정리</span><span class="app-card__cons">Apple 기기용 앱 · 동기화는 유료</span><span class="app-card__for"><a href="/ko/vs/bear/" style="color:var(--accent)">디자인에 집착하는 Apple 사용자용</a></span></div>
         </div>
 
         <h3 style="font-size:1.1rem;font-weight:700;margin:2rem 0 1rem;color:var(--accent);">C. 프라이버시 중시(암호화·보안)</h3>
@@ -623,7 +623,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <div class="app-card">
           <div class="app-card__header"><span class="app-card__name">SimpleMemo</span><span class="app-card__rank">자사 서버에 본문을 남기지 않음</span></div>
           <div class="app-card__desc">Cloudflare Workers를 통해 메일을 전송하고, 메모 본문을 서버에 영구적으로 저장하지 않도록 설계되었습니다. 오프라인 시 Outbox는 AES-GCM 암호화로 보호됩니다. 계정 등록은 필요하지 않습니다(받는 이메일 주소는 인증 코드로 확인합니다). 서버에서 누출될 수 있는 것을 설계로 줄이고 있습니다. 보낸 메모는 받은편지함에 도착하는 메일이므로, 종단 간 암호화가 아닙니다.</div>
-          <div class="app-card__meta"><span class="app-card__pros">AES-GCM 암호화 · 자체 서버에 본문을 남기지 않음</span><span class="app-card__cons">iOS 전용</span><span class="app-card__for"><a href="/ko/blog/memo-app-security-comparison" style="color:var(--accent)">데이터 유출의 영향을 설계로 줄이고자 하는 분들을 위해</a></span></div>
+          <div class="app-card__meta"><span class="app-card__pros">AES-GCM 암호화 · 자체 서버에 본문을 남기지 않음</span><span class="app-card__cons">iPhone 필요(Apple Watch도 지원)</span><span class="app-card__for"><a href="/ko/blog/memo-app-security-comparison" style="color:var(--accent)">데이터 유출의 영향을 설계로 줄이고자 하는 분들을 위해</a></span></div>
         </div>
         <div class="app-card">
           <div class="app-card__header"><span class="app-card__name">Standard Notes</span><span class="app-card__rank">E2E 암호화</span></div>
@@ -632,7 +632,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         </div>
         <div class="app-card">
           <div class="app-card__header"><span class="app-card__name">Joplin</span><span class="app-card__rank">오픈소스</span></div>
-          <div class="app-card__desc">완전 오픈소스 노트 앱입니다. E2E 암호화를 지원하며, 자체 서버(Nextcloud, Dropbox, OneDrive 등)와 동기화가 가능합니다. Markdown 지원, 웹 클리퍼 탑재. 데이터 저장 위치를 완전히 제어하고자 하는 사용자에게 최적입니다.</div>
+          <div class="app-card__desc">Markdown을 지원하고 웹 클리퍼를 제공하는 오픈 소스 노트 앱입니다. 직접 관리하는 Nextcloud 서버는 물론 Dropbox나 OneDrive와도 동기화할 수 있습니다. 종단 간 암호화는 설정에서 켤 수 있습니다.</div>
           <div class="app-card__meta"><span class="app-card__pros">오픈소스 · 자체 서버</span><span class="app-card__cons">UI가 다소 오래되었습니다</span><span class="app-card__for">데이터 저장 위치를 직접 관리하고 싶은 분들을 위해</span></div>
         </div>
 
@@ -640,12 +640,12 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem;">비용을 들이지 않고 메모를 관리하고 싶다면, 완전 무료인 앱이 최적입니다. 다음 3은 광고 없이, 기능 제한 없이(또는 최소한으로) 사용할 수 있습니다.</p>
         <div class="app-card">
           <div class="app-card__header"><span class="app-card__name">Apple Notes(메모)</span><span class="app-card__rank">완전 무료</span></div>
-          <div class="app-card__desc">iPhone에 기본 탑재. 텍스트, 손글씨, 체크리스트, 사진 첨부, PDF 주석, 스캔 기능까지 완전히 무료로 이용할 수 있습니다. iCloud에서 자동 동기화. 2025년 업데이트에서 AI 요약 기능도 추가되었습니다. Apple 제품을 사용하고 있다면, 먼저 이것을 시험해 보아야 합니다.</div>
-          <div class="app-card__meta"><span class="app-card__pros">완전 무료 · 고기능 · 안정</span><span class="app-card__cons">Apple 제품 한정</span><span class="app-card__for"><a href="/ko/vs/apple-notes/" style="color:var(--accent)">Apple 사용자의 대표</a></span></div>
+          <div class="app-card__desc">iPhone에 기본으로 설치되며 손글씨, 체크리스트, 사진 첨부, PDF에 주석 달기, 문서 스캔 기능을 무료로 쓸 수 있습니다. iCloud에서 메모를 켜면 기기 간에 메모가 동기화됩니다. 지원되는 기기와 언어에서는 Apple Intelligence로 녹음 전사문을 요약할 수 있습니다.</div>
+          <div class="app-card__meta"><span class="app-card__pros">완전 무료 · 고기능 · 안정</span><span class="app-card__cons">Apple 기기용 앱이며 iCloud 메모는 웹에서도 이용 가능</span><span class="app-card__for"><a href="/ko/vs/apple-notes/" style="color:var(--accent)">Apple 사용자의 대표</a></span></div>
         </div>
         <div class="app-card">
           <div class="app-card__header"><span class="app-card__name">Google Keep</span><span class="app-card__rank">완전 무료</span></div>
-          <div class="app-card__desc">Google 계정이 있으면 무료로 사용할 수 있는 카드형 메모 앱. 색 구분, 라벨, 리마인더, 이미지 OCR, 위치 정보 리마인더를 탑재했습니다. Android·iOS·Web에서 완전 동기화. 간단하고 가벼워서 일상적인 작은 메모와 리스트 관리에 최적입니다.</div>
+          <div class="app-card__desc">Google 계정이 있으면 무료로 쓸 수 있습니다. Android, iOS, 웹에서 메모를 동기화하고 색상과 라벨로 정리하거나 이미지에서 텍스트를 추출할 수 있습니다. 날짜와 시간을 지정한 리마인더는 Google Tasks에 저장됩니다. 이제 위치 기반 리마인더를 만들거나 받을 수 없습니다.</div>
           <div class="app-card__meta"><span class="app-card__pros">완전 무료 · 크로스 플랫폼</span><span class="app-card__cons">장문에 부적합</span><span class="app-card__for"><a href="/ko/vs/google-keep/" style="color:var(--accent)">간단한 메모와 리스트 관리용</a></span></div>
         </div>
         <div class="app-card">
@@ -655,22 +655,22 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
         </div>
 
         <h3 style="font-size:1.1rem;font-weight:700;margin:2rem 0 1rem;color:#f85149;">E. SimpleMemo가 맞지 않는 사람(솔직하게 씁니다)</h3>
-        <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem;">SimpleMemo는 “생각나는 순간에 작성하여 이메일로 전송”에 완전히 특화된 앱입니다. 따라서, 아래와 같은 사용 방법에는 적합하지 않습니다. 정직하게 전달한 뒤, 대체 앱을 추천드립니다.</p>
+        <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem;">SimpleMemo는 아이디어가 떠오른 순간 바로 적어 두기 좋은 앱입니다. 메모를 내 이메일로 보내거나 Obsidian 노트에 덧붙일 수 있습니다. 긴 글을 편집하거나 팀원과 함께 작업하는 일이 많다면 다음 앱도 살펴보세요.</p>
         <div class="app-card">
           <div class="app-card__header"><span class="app-card__name">긴 글의 노트를 쓰고 싶은 사람</span></div>
-          <div class="app-card__desc">SimpleMemo는 짧은 메모의 고속 캡처에 특화되어 있습니다. 1,000 문자 이상인 보고서, 회의록, 블로그 기사 초안 등에는 적합하지 않습니다. 긴 글 쓰기에는<a href="/ko/vs/obsidian/" style="color:var(--accent)">Obsidian</a>의 포커스 모드와<a href="/ko/vs/bear/" style="color:var(--accent)">Bear</a>의 Markdown 편집기를 추천합니다.</div>
+          <div class="app-card__desc"><span data-i18n-unit="">SimpleMemo는 짧은 메모를 빠르게 적을 때 편리합니다. 1,000자 이상의 보고서나 회의록, 블로그 글 초안처럼 긴 글을 Markdown으로 편집하려면 <a href="/ko/vs/obsidian/" style="color:var(--accent)">Obsidian</a>이나 <a href="/ko/vs/bear/" style="color:var(--accent)">Bear</a>를 써 보세요.</span></div>
         </div>
         <div class="app-card">
           <div class="app-card__header"><span class="app-card__name">팀에서 공유하고 싶은 사람</span></div>
-          <div class="app-card__desc">SimpleMemo는 이메일을 통한 개인 이용을 전제로 하며, 팀 공유 기능은 없습니다. 팀에서의 지식 공유에는<a href="/ko/vs/notion/" style="color:var(--accent)">Notion</a>의 팀 공간이 최적입니다. 대기업이라면<a href="/ko/vs/onenote/" style="color:var(--accent)">OneNote</a>와 Confluence도 좋은 선택입니다.</div>
+          <div class="app-card__desc"><span data-i18n-unit="">SimpleMemo에는 팀원과 노트를 공동 편집하는 기능이 없습니다. 사내 정보를 모아 공유하려면 <a href="/ko/vs/notion/" style="color:var(--accent)">Notion</a>의 팀스페이스나 <a href="/ko/vs/onenote/" style="color:var(--accent)">OneNote</a>의 공유 전자 필기장, Confluence를 고려해 보세요.</span></div>
         </div>
         <div class="app-card">
           <div class="app-card__header"><span class="app-card__name">이미지·파일을 첨부하고 싶은 사람</span></div>
-          <div class="app-card__desc">SimpleMemo는 텍스트 메모 전용입니다. 사진, 스크린샷, PDF 등 파일 첨부는 지원되지 않습니다. 리치 미디어를 포함하는 노트에는<a href="/ko/vs/evernote/" style="color:var(--accent)">Evernote</a> 또는 <a href="/ko/vs/onenote/" style="color:var(--accent)">OneNote</a>를 추천합니다.</div>
+          <div class="app-card__desc"><span data-i18n-unit="">SimpleMemo에서는 메모에 사진, 스크린샷, PDF 등의 파일을 첨부할 수 없습니다. 이미지나 문서를 메모와 함께 저장하려면 <a href="/ko/vs/evernote/" style="color:var(--accent)">Evernote</a>나 <a href="/ko/vs/onenote/" style="color:var(--accent)">OneNote</a>를 써 보세요.</span></div>
         </div>
         <div class="app-card">
           <div class="app-card__header"><span class="app-card__name">Android 사용자</span></div>
-          <div class="app-card__desc">SimpleMemo는 현재 iOS 전용 앱입니다. Android를 사용하시는 분께<a href="/ko/vs/google-keep/" style="color:var(--accent)">Google Keep</a>(무료·심플)와 Simplenote(무료·Markdown 대응)가 근접한 체험을 제공합니다. 크로스 플랫폼이 필요하다면<a href="/ko/vs/notion/" style="color:var(--accent)">Notion</a>도 검토해 주세요.</div>
+          <div class="app-card__desc"><span data-i18n-unit="">SimpleMemo를 사용하려면 iPhone이 필요합니다. Apple Watch에서도 메모를 입력할 수 있으며 Android 앱은 없습니다. Android에서는 사용하기 쉬운 <a href="/ko/vs/google-keep/" style="color:var(--accent)">Google Keep</a>이나 Markdown을 지원하는 Simplenote를 무료로 쓸 수 있습니다. 여러 운영 체제를 사용한다면 <a href="/ko/vs/notion/" style="color:var(--accent)">Notion</a>도 좋은 선택입니다.</span></div>
         </div>
       </div>
 
@@ -697,11 +697,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
               </tr>
             </thead>
             <tbody>
-              <tr><th scope="row"><a href="/ko/" style="color:var(--accent)">SimpleMemo</a></th><td style="color:#3fb950">&#9678;</td><td>&#10005;</td><td>&#9675;</td><td>무료~</td><td>순간 캡처</td></tr>
+              <tr><th scope="row"><a href="/ko/" style="color:var(--accent)">SimpleMemo</a></th><td style="color:#3fb950">&#9678;</td><td>&#10005;</td><td>&#9675;</td><td>초안 작성은 무료입니다. 신규 사용자가 저장하거나 보내려면 프리미엄 구독이 필요합니다.</td><td>순간 캡처</td></tr>
               <tr><th scope="row"><a href="/ko/vs/apple-notes/" style="color:var(--accent)">Apple Notes</a></th><td>&#9675;</td><td>&#9675;</td><td>&#9675;</td><td>무료</td><td>만능형</td></tr>
               <tr><th scope="row"><a href="/ko/vs/google-keep/" style="color:var(--accent)">Google Keep</a></th><td>&#9675;</td><td>&#9651;</td><td>&#9651;</td><td>무료</td><td>리스트 메모</td></tr>
               <tr><th scope="row"><a href="/ko/vs/notion/" style="color:var(--accent)">Notion</a></th><td>&#9651;</td><td style="color:#3fb950">&#9678;</td><td>&#9675;</td><td>무료~</td><td>프로젝트 관리</td></tr>
-              <tr><th scope="row"><a href="/ko/vs/evernote/" style="color:var(--accent)">Evernote</a></th><td>&#9651;</td><td style="color:#3fb950">&#9678;</td><td>&#9675;</td><td>유료</td><td>Web Clip·검색</td></tr>
+              <tr><th scope="row"><a href="/ko/vs/evernote/" style="color:var(--accent)">Evernote</a></th><td>&#9651;</td><td style="color:#3fb950">&#9678;</td><td>&#9675;</td><td>무료~</td><td>Web Clip·검색</td></tr>
               <tr><th scope="row"><a href="/ko/vs/obsidian/" style="color:var(--accent)">Obsidian</a></th><td>&#9651;</td><td style="color:#3fb950">&#9678;</td><td style="color:#3fb950">&#9678;</td><td>무료~</td><td>지식 그래프</td></tr>
               <tr><th scope="row"><a href="/ko/vs/bear/" style="color:var(--accent)">Bear</a></th><td>&#9675;</td><td>&#9675;</td><td>&#9675;</td><td>무료~</td><td>디자인 중시</td></tr>
               <tr><th scope="row"><a href="/ko/vs/onenote/" style="color:var(--accent)">OneNote</a></th><td>&#9651;</td><td>&#9675;</td><td>&#9675;</td><td>무료</td><td>자유 배치·MS 연동</td></tr>
@@ -779,7 +779,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
   <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;"> <span>관련 콘텐츠</span> </h3>
   <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
     <li><a href="/ko/blog/offline-memo-apps" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">오프라인에서 쓰는 메모 앱 7선</a></li>
-    <li><a href="/ko/blog/google-keep-shutdown" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Google Keep 서비스 종료될까? 저장한 메모 백업 방법</a></li>
+    <li><a href="/ko/blog/google-keep-shutdown" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Google Keep 서비스 종료설, 사실일까? 사라진 기능과 남은 기능</a></li>
     <li><a href="/ko/blog/google-keep-sharing" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Google Keep 메모는 남에게 보이나요? 공유 확인과 해제</a></li>
     <li><a href="/ko/blog/google-keep-windows" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Windows용 Google Keep 앱이 있을까? 바탕 화면에서 여는 방법</a></li>
     <li><a href="/ko/blog/business-memo-apps-2026" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">업무용 메모 앱 7종 비교</a></li>
@@ -804,6 +804,13 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       <section class="references" style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,0.1)">
         <h3 style="font-size:1rem;margin-bottom:0.75rem">참고문헌</h3>
         <ul style="font-size:0.85rem;line-height:1.6;list-style:none;padding:0">
+        <li><a href="https://support.google.com/tasks/answer/16540694" target="_blank" rel="noopener">Google Tasks의 Google Keep 리마인더</a></li>
+        <li><a href="https://evernote.com/compare-plans" target="_blank" rel="noopener">Evernote 무료 및 유료 요금제</a></li>
+        <li><a href="https://support.apple.com/121115" target="_blank" rel="noopener">Apple Intelligence 지원 기기 및 언어</a></li>
+        <li><a href="https://support.apple.com/guide/icloud/mm6704cac5/icloud" target="_blank" rel="noopener">브라우저에서 iCloud 메모를 사용하는 방법</a></li>
+        <li><a href="https://bear.app/faq/features-and-price-of-bear-pro/" target="_blank" rel="noopener">Bear Pro 동기화 기능 및 요금</a></li>
+        <li><a href="https://joplinapp.org/help/apps/sync/" target="_blank" rel="noopener">Joplin 동기화 옵션</a></li>
+        <li><a href="https://joplinapp.org/help/apps/sync/e2ee/" target="_blank" rel="noopener">Joplin의 종단 간 암호화</a></li>
         <li><a href="https://www.nngroup.com/articles/ten-usability-heuristics/" target="_blank" rel="noopener">Nielsen, J. (1994). 10 Usability Heuristics for User Interface Design. Nielsen Norman Group.</a></li>
         <li><a href="https://doi.org/10.1037/0022-3514.79.6.995" target="_blank" rel="noopener">Sheena S. Iyengar, Mark R. Lepper (2000). When choice is demotivating: Can one desire too much of a good thing?. Journal of Personality and Social Psychology 79(6), 995-1006.</a></li>
         </ul>

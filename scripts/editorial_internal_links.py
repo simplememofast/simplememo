@@ -19,6 +19,7 @@ SITE = 'https://simplememofast.com'
 BLOCKED = set('a h1 h2 h3 h4 h5 h6 nav header footer aside head script style template noscript code pre kbd samp button summary select textarea svg math'.split())
 EXCLUDED = re.compile(r'(?:^|[-_\s])(?:hero|intro|toc|breadcrumb|related|recommendations|cta|promotion|newsletter|share|social|navigation|hidden|sr-only)(?:$|[-_\s])', re.I)
 ENTITY = re.compile(r'&(?:#[xX][0-9a-fA-F]+|#\d+|[A-Za-z][A-Za-z0-9]+);')
+NOT_PUBLIC = frozenset('admin assets docs fixtures growth node_modules screenshots scripts tools'.split())
 
 
 def canonical(value, file='index.html'):
@@ -46,7 +47,9 @@ def validate_manifest(data):
     if not isinstance(data, dict) or set(data) != {'version', 'pages'} or type(data['version']) is not int or data['version'] != 1 or not isinstance(data['pages'], dict):
         raise ValueError('Invalid editorial link manifest')
     for file, patches in data['pages'].items():
-        if not isinstance(file, str) or not re.fullmatch(r'(?:[A-Za-z0-9_-]+/)*(?:blog|devlog)/[A-Za-z0-9_-]+\.html', file):
+        # Any public page may carry editorial links. The folders below hold no public pages.
+        if (not isinstance(file, str) or not re.fullmatch(r'(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.html', file)
+                or file.split('/')[0] in NOT_PUBLIC):
             raise ValueError('Invalid editorial source path: ' + str(file))
         if not isinstance(patches, list) or not patches:
             raise ValueError(file + ': empty or invalid patches')

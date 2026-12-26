@@ -186,7 +186,7 @@ def _defer_any():
     return DEFER_ANY
 
 
-def _with_defer(source):
+def _with_defer(source, route):
     """Inlined pages also skip rendering chapters below the first screen until they near the
     viewport: critical_css.DEFER, the rule first-paint and search-profile routes already use.
     With every rule in the head, the first layout otherwise lays out the whole article
@@ -200,14 +200,14 @@ def _with_defer(source):
     head styles keep only their rule. Like the inline blocks themselves, a page keeps the
     form it has on disk: only `--write --defer` adds the block to pages without it, so
     pages can move over in batches."""
-    from critical_css import DEFER
-    if not is_inlined(source) or DEFER in source:
+    from critical_css import defer_for
+    if not is_inlined(source) or _has_defer(source):
         return source
     head, rest = source.split('</head>', 1)
     if 'content-visibility' in BLOCK.sub('', head):
         return source
     end = list(BLOCK.finditer(head))[-1].end()
-    return head[:end] + DEFER + head[end:] + '</head>' + rest
+    return head[:end] + defer_for(rest, route) + head[end:] + '</head>' + rest
 
 
 def is_inlined(source):
@@ -247,7 +247,7 @@ def inline(source, route, root=ROOT, previous=None, fresh=False, defer=None):
         source = source.replace(tag, _render(name, digest, form, kept, root), 1)
     if defer is None:  # keep the form on disk; a new page gets the deferral
         defer = previous is None or _has_defer(previous)
-    return _with_defer(source) if defer and _deferrable(source) else source
+    return _with_defer(source, route) if defer and _deferrable(source) else source
 
 
 def _deferrable(source):
@@ -272,8 +272,8 @@ def _deferrable(source):
 
 
 def _has_defer(source):
-    from critical_css import DEFER
-    return DEFER in source
+    from critical_css import has_defer
+    return has_defer(source)
 
 
 def inlined_on_disk(route, root=ROOT):

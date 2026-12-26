@@ -14,7 +14,7 @@
   2. 話題の中で、自分の次に並ぶページ（どのページにも、必ずどこかから届くようにする）
   3. 次に読む話題（next）から1つ。足りない分も next で埋める
 
-欄に入れないもの: 自分、本文ですでにリンクしているページ、data/editorial-internal-links.json で本文に
+欄に入れないもの: 自分、本文ですでにリンクしているページ、data/editorial-internal-links.json でこの言語の本文に
 リンクを足す予定のページ、検索に出さないページ、測定の途中のページ（hold）。
 
 日本語と英語の編集ページは、この道具が書く。話題に入れたページに欄が無ければ、本文の終わりに足す
@@ -141,13 +141,11 @@ class Site:
         self.home = validate(data, {topic['pages']['ja'] for topic in topics})
         self.files = {topic['pages']['ja']: topic for topic in topics}
         self.owner = {file: (topic['pages']['ja'], locale) for topic in topics for locale, file in topic['pages'].items()}
-        # 訳のページも同じ話題を使うので、どの言語の予定でも避ける
-        self.planned = {}
-        route = {canonical(page_url(file)): page for file, (page, _) in self.owner.items()}
-        for file, patches in manifest.items():
-            for patch in patches:
-                for wrap in patch['wraps']:
-                    self.planned.setdefault(self.owner[file][0], set()).add(route.get(canonical(wrap['href'])))
+        # 本文リンクは実際に挿入するファイルだけで重複を避ける。別の言語には同じリンクが入るとは限らない。
+        self.planned = {
+            file: {canonical(wrap['href'], file) for patch in patches for wrap in patch['wraps']}
+            for file, patches in manifest.items()
+        }
 
     def held(self, page, locale):
         """測定の途中のページか。ここへのリンクを増やさない。"""
@@ -160,11 +158,11 @@ class Site:
 
     def targets(self, page, locale, source, name=lambda target: True):
         file = self.files[page]['pages'][locale]
-        linked = body_links(source, file)
+        linked = body_links(source, file) | self.planned.get(file, set())
 
         def allowed(target):
             other = self.files[target]['pages'][locale]
-            return not (self.held(target, locale) or target in self.planned.get(page, ()) or canonical(page_url(other)) in linked
+            return not (self.held(target, locale) or canonical(page_url(other)) in linked
                         or self.hidden(self.files[target], locale)) and bool(name(target))
         return choose(self.home[page], page, locale, allowed, self.data['next_only'])
 

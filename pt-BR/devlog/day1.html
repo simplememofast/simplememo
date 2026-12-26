@@ -587,7 +587,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
             <p>Para verbalizar a experiência de Captio, tentei dividi-la em dois elementos de 3.</p>
 
             <h3>Elemento 1: Lançamento Instantâneo para Entrada</h3>
-            <p>Captio, o teclado é exibido imediatamente e a entrada de texto é possível. A tela inicial é exibida após a tela inicial, e não há procedimento para pressionar o botão de criação de memorando a partir daí. Início = Entrada. Nós chamamos isso de "tempo desde a inicialização até a entrada de texto" <strong>Time-to-Text</strong>. O Captio teve menos de 0.5 segundos em experiência.</p>
+            <p>Captio, o teclado é exibido imediatamente e a entrada de texto é possível. A tela inicial é exibida após a tela inicial, e não há procedimento para pressionar o botão de criação de memorando a partir daí. Início = Entrada. Nós chamamos isso de "tempo desde a inicialização até a entrada de texto" <strong>Time-to-Text</strong>. O Captio teve menos de 0,5 segundos em experiência.</p>
 
             <h3>Elemento 2: Desaparece imediatamente após o envio (Limpar Instantânea Após o Envio)</h3>
             <p>Quando você pressionar o botão enviar, a tela será apagada imediatamente. " Enviando..." Não tenho tempo para esperar enquanto olho para a barra de progresso. No momento em que a nota que você escreveu desaparece, você pode passar para a próxima ação com uma sensação de segurança de "Oh, eu consegui enviá-la". Nós chamamos isso de "o tempo de pressionar o botão de envio para a interface do usuário é limpo" <strong>Send-to-Reset</strong>. O objetivo é esvaziar a tela antes que você sinta que estava esperando.</p>
@@ -630,7 +630,7 @@ override func viewDidAppear(_ animated: Bool) {
 
             <p>Com apenas este código 2, o caminho da inicialização para a exibição do teclado é o mais curto.</p>
 
-            <p>A meta era ficar em no máximo 500 ms. Em uma medição posterior por gravação de tela, feita no dia 11 de agosto de 2026 no iPhone 16e, com inicialização a quente, o intervalo entre tocar no ícone e o teclado estar totalmente visível foi de 0.4 segundos. Avaliei que otimizar esse caminho em SwiftUI seria difícil, por ser mais complicado controlar precisamente os momentos de atualização de `@FocusState` e de reavaliação de body. Não medi as duas implementações nas mesmas condições para compará-las.</p>
+            <p>A meta era ficar em no máximo 500 ms. Em uma medição posterior por gravação de tela, feita no dia 11 de agosto de 2026 no iPhone 16e, com inicialização a quente, o intervalo entre tocar no ícone e o teclado estar totalmente visível foi de 0,4 segundos. Avaliei que otimizar esse caminho em SwiftUI seria difícil, por ser mais complicado controlar precisamente os momentos de atualização de `@FocusState` e de reavaliação de body. Não medi as duas implementações nas mesmas condições para compará-las.</p>
 
             <p>O UIKit pode ser "antigo". No entanto, "rápido". Neste ponto 1, o UIKit ainda é a melhor escolha.</p>
           </div></section>
@@ -651,7 +651,7 @@ override func viewDidAppear(_ animated: Bool) {
             <p>Neste fluxo, o atraso da rede será o atraso da interface do usuário como está. Nosso fluxo é assim:</p>
             <ol>
               <li>Pressione o botão enviar</li>
-              <li><strong>Instantaneamente</strong> Limpe a interface do usuário (Animação: 0.25 segundos)</li>
+              <li><strong>Instantaneamente</strong> Limpe a interface do usuário (Animação: 0,25 segundos)</li>
               <li>Transmissão de rede em segundo plano</li>
               <li>Sucesso → Excluir silenciosamente do Outbox / Falha → Tente novamente em segundo plano</li>
             </ol>
@@ -902,7 +902,7 @@ func applyLanguageChange() {
             <div class="ce-chapter__head"><h2 id="reading-11">11. Da próxima vez (Day2) Aviso</h2></div><div class="ce-chapter__body">
             <p>Day2 trabalhará nos seguintes temas:</p>
             <ul>
-              <li><strong>Sofisticação da animação de transmissão</strong>: Do atual segundo 0.25 desaparece para uma animação mais agradável</li>
+              <li><strong>Sofisticação da animação de transmissão</strong>: Do atual segundo 0,25 desaparece para uma animação mais agradável</li>
               <li><strong>Otimização do tempo das atualizações de status do histórico</strong>: Comparação de atualizações em tempo real com atualizações em lote</li>
               <li><strong>Você realmente precisa de um brinde de sucesso? </strong>: Consideração da opção de "não exibir" para feedback sobre a transmissão bem-sucedida</li>
             </ul>
@@ -974,7 +974,7 @@ func applyLanguageChange() {
           </a>
           <a href="/pt-BR/note-to-email/" class="related-card">
             <div class="related-card__title">
-              <span>Como enviar uma nota para si mesmo por e-mail</span>
+              <span>Como enviar notas por e-mail para si mesmo</span>
 
             </div>
             <div class="related-card__desc">
@@ -1013,8 +1013,8 @@ func applyLanguageChange() {
     <li><a href="/pt-BR/blog/ios26-speechanalyzer-live-mic" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Transcrição ao vivo com o SpeechAnalyzer do iOS 26</a></li>
     <li><a href="/pt-BR/blog/foundation-models-choose-not-write" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Foundation Models na prática: o modelo escolhe, não escreve</a></li>
     <li><a href="/pt-BR/blog/engineer-code-snippets" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Como organizar snippets de código: tags, busca e equipe</a></li>
+    <li><a href="/pt-BR/glossary/aes-gcm/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Criptografia AES-GCM e as diferenças para o AES-CBC</a></li>
     <li><a href="/pt-BR/blog/fastest-memo-app-benchmark" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Qual app de notas abre mais rápido? Testamos 8 no iPhone</a></li>
-    <li><a href="/pt-BR/voice-input/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Ditar notas no iPhone: iOS 26 e transcrição no aparelho</a></li>
   </ul>
 </section>
 </main>

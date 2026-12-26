@@ -107,6 +107,32 @@ class FirstPaintCss(unittest.TestCase):
         self.assertEqual(cc.DEFER.count('<'), 4)
         self.assertNotIn('data-critical-css-defer', cc.apply(self.page, 'other.html', self.root))
 
+    def test_open_disclosure_keeps_its_chapter_rendered_when_summary_loses_focus(self):
+        block = ('<main><section class="lp-section"><details><summary>How?</summary>'
+                 '<p><a href="/guide/">Read the guide</a></p></details></section></main>')
+        page = self.page.replace('</body>', block + '</body>')
+        self.manifest['p.html']['tokens_sha256'] = cc.tokens_digest(page)
+        self.write_manifest()
+        out = cc.apply(page, 'p.html', self.root)
+        self.assertIn('main :is(.lp-section,.ce-chapter):has(details[open] a[href])'
+                      '{content-visibility:visible!important}', out)
+        self.assertIn('content-visibility:auto;contain-intrinsic-block-size:auto 600px', out)
+        self.assertEqual(out.count('<style data-critical-css-defer>'), 1)
+        self.assertEqual(cc.normalize(out, 'p.html', self.root), page)
+        self.assertEqual(cc.apply(out, 'p.html', self.root), out)
+        self.assertEqual(cc.defer_for(block, 'obsidian/getting-started/index.html'), cc.DEFER)
+        self.assertEqual(cc.defer_for(block, 'es/obsidian/what-is-vault/index.html'), cc.DEFER)
+        self.assertEqual(cc.defer_for(block.replace('<main>', '<header>').replace('</main>', '</header>'),
+                                      'p.html'), cc.DEFER)
+        self.assertEqual(cc.defer_for(block.replace(' href=', ' data-href='), 'p.html'), cc.DEFER)
+        toc = ('<main><details><summary>Contents</summary><a href="#a">A</a></details>'
+               '<section class="lp-section" id="a">A</section></main>')
+        self.assertEqual(cc.defer_for(toc, 'p.html'), cc.DEFER)
+        self.assertTrue(cc.has_defer(out))
+        self.assertFalse(cc.has_defer(out.replace('visible!important', 'hidden!important')))
+        outside = block.replace('<p>', '</details><p>').replace('</p></details>', '</p>')
+        self.assertEqual(cc.defer_for(outside, 'p.html'), cc.DEFER)
+
     def test_hero_webp_is_preloaded_after_charset_and_removed(self):
         hero = ('<picture><source type="image/webp" srcset="/assets/img/h-0123456789ab.webp">'
                 '<img alt="" fetchpriority="high" src="/assets/img/h.png"></picture>')

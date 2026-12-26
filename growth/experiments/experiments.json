@@ -4152,6 +4152,165 @@
         "2026-12-23（2回目）: 多くのページで共有している短い表示の、機械翻訳の誤りを直した（本文へ移動・記事を読む・QR の案内・App Store のボタンの名前・関連ページへのリンクの文字など9種類）。4桁の数字を、スペイン語の書き方に替えた（5,543 → 5543 など）。題・説明・見出し・本文の言い回しは変えていない。同じ訳と同じ書き方を全部のページで共有しているので、このページだけを除けない。オーナーの明示の依頼（2026-12-22、検索と AI 検索の対策）による変更で、新規の介入実験として登録していない。既存の開始日・評価日・基準値・判定基準は変更しない。前後差をこの変更の成果へ加点しない。本番の SHA と時刻は、読み戻してから growth/data/annotations.json に書く。",
         "2026-12-23（3回目）: 出典の一覧の日付1か所の書き方を、スペイン語の形に直した（2026 año 9 9 → 9 de septiembre de 2026）。日付の形を決める共通の規則の直しで、このページだけを除けない。題・説明・見出し・本文は変えていない。オーナーの明示の依頼（2026-12-22、検索と AI 検索の対策）による変更で、新規の介入実験として登録していない。既存の開始日・評価日・基準値・判定基準は変更しない。前後差をこの変更の成果へ加点しない。"
       ]
+    },
+    {
+      "id": "en-2026-12-26-icloud",
+      "page": "/en/obsidian/sync/icloud/",
+      "type": "content_rewrite",
+      "hypothesis": "iPhoneとMacのiCloud同期について、新規作成と既存の保管庫の移動、見つからないときの確認方法を明示するとCTRが上がる。",
+      "source": {
+        "pr": null,
+        "commit": null
+      },
+      "started_at": "2026-12-26",
+      "evaluation_at": "2027-01-26",
+      "status": "running",
+      "before": {
+        "title": "Obsidian iCloud Sync Setup for iPhone and Mac"
+      },
+      "after": {
+        "title": "Obsidian iCloud sync on iPhone and Mac: setup and fixes"
+      },
+      "baseline": {
+        "clicks": 1,
+        "impressions": 1149,
+        "ctr": 0.0008703220191470844,
+        "position": 10.357702349869452,
+        "window": "2026-11-26..2026-12-23",
+        "source": "Search Console 2026-12-25 取得（SEO Dailyの検証済み28日集計、BigQuery、WEB、当該URL、全端末・全地域）"
+      },
+      "target_metric": "ctr",
+      "decision": null,
+      "evaluated_at": null,
+      "notes": [],
+      "control": {
+        "kind": "pre_post",
+        "note": "GSCの太平洋時間で公開日を除外し、翌日以降のデータが揃う最初の28日間を同じURLの基準窓と比較。末日から3日以上待つ。対照群なし。",
+        "confounders": "2026年12月23日の#2688で英語125ページのパンくず名が変わった。前後差にはその影響、年末年始の需要、検索順位とクエリ構成の変化、関連ページの更新、相互リンクと各言語の翻訳の影響も含まれる。個別の因果は特定できない。"
+      },
+      "min_sample": {
+        "metric": "impressions",
+        "threshold": 575,
+        "rationale": "変更前の表示回数の半分に満たない場合は比較を保留する。統計的な検出力を保証する値ではない。"
+      },
+      "stop_conditions": [
+        "送信先・計測・操作手順に問題があれば比較を止めて修正する。",
+        "同じURLを再度書き直したときや計測の定義が変わったときは、当初の比較を中止する。"
+      ],
+      "measurement_scope": {
+        "kind": "page",
+        "page": "/en/obsidian/sync/icloud/"
+      },
+      "decision_rule": "最低表示数を満たし、平均順位の差が1位以内で検索意図に大きな変化がない場合に比較する。CTRが0.30ポイント以上上がりクリック数が3件以上増えたら維持候補。CTRが基準の半分以下でクリック数も減ったら再点検し、次の重ならない28日間も同じ条件で低下が続いた場合に限り再編集候補とする。初回の低下、欠測、途中変更、その他の結果は判定保留。",
+      "guardrails": [
+        "ストアへの遷移は参考指標。検索クリックをインストールや課金とみなさない。事実の訂正は測定より優先する。"
+      ]
+    },
+    {
+      "id": "en-2026-12-26-mail",
+      "page": "/en/iphone-shortcuts-email-guide/",
+      "type": "content_rewrite",
+      "hypothesis": "Show Compose Sheetの意味、オンとオフの違いを題と冒頭に置き、自分宛てにメールを送る設定に直結させるとCTRが上がる。",
+      "source": {
+        "pr": null,
+        "commit": null
+      },
+      "started_at": "2026-12-26",
+      "evaluation_at": "2027-01-26",
+      "status": "running",
+      "before": {
+        "title": "5 iPhone Email Shortcuts and the Show Compose Sheet Option"
+      },
+      "after": {
+        "title": "Show Compose Sheet in iPhone Shortcuts: On or Off?"
+      },
+      "baseline": {
+        "clicks": 3,
+        "impressions": 1256,
+        "ctr": 0.0023885350318471337,
+        "position": 6.804936305732484,
+        "window": "2026-11-26..2026-12-23",
+        "source": "Search Console 2026-12-25 取得（SEO Dailyの検証済み28日集計、BigQuery、WEB、当該URL、全端末・全地域）"
+      },
+      "target_metric": "ctr",
+      "decision": null,
+      "evaluated_at": null,
+      "notes": [],
+      "control": {
+        "kind": "pre_post",
+        "note": "GSCの太平洋時間で公開日を除外し、翌日以降のデータが揃う最初の28日間を同じURLの基準窓と比較。末日から3日以上待つ。対照群なし。",
+        "confounders": "2026年12月23日の#2688で英語125ページのパンくず名が変わった。前後差にはその影響、年末年始の需要、検索順位とクエリ構成の変化、関連ページの更新、相互リンクと各言語の翻訳の影響も含まれる。個別の因果は特定できない。"
+      },
+      "min_sample": {
+        "metric": "impressions",
+        "threshold": 628,
+        "rationale": "変更前の表示回数の半分に満たない場合は比較を保留する。統計的な検出力を保証する値ではない。"
+      },
+      "stop_conditions": [
+        "送信先・計測・操作手順に問題があれば比較を止めて修正する。",
+        "同じURLを再度書き直したときや計測の定義が変わったときは、当初の比較を中止する。"
+      ],
+      "measurement_scope": {
+        "kind": "page",
+        "page": "/en/iphone-shortcuts-email-guide/"
+      },
+      "decision_rule": "最低表示数を満たし、平均順位の差が1位以内で検索意図に大きな変化がない場合に比較する。CTRが0.30ポイント以上上がりクリック数が3件以上増えたら維持候補。CTRが基準の半分以下でクリック数も減ったら再点検し、次の重ならない28日間も同じ条件で低下が続いた場合に限り再編集候補とする。初回の低下、欠測、途中変更、その他の結果は判定保留。",
+      "guardrails": [
+        "ストアへの遷移は参考指標。検索クリックをインストールや課金とみなさない。事実の訂正は測定より優先する。"
+      ]
+    },
+    {
+      "id": "en-2026-12-26-sync",
+      "page": "/en/obsidian/sync/",
+      "type": "content_rewrite",
+      "hypothesis": "端末の組み合わせ別に同期方法と費用を冒頭で示し、Syncthingの設定と編集の競合処理に答えると、同期方法を比較する検索でCTRが上がる。",
+      "source": {
+        "pr": null,
+        "commit": null
+      },
+      "started_at": "2026-12-26",
+      "evaluation_at": "2027-01-26",
+      "status": "running",
+      "before": {
+        "title": "How to Sync Obsidian Across Devices in 4 Ways"
+      },
+      "after": {
+        "title": "How to sync Obsidian across devices: free and paid options"
+      },
+      "baseline": {
+        "clicks": 7,
+        "impressions": 3689,
+        "ctr": 0.0018975332068311196,
+        "position": 10.132827324478178,
+        "window": "2026-11-26..2026-12-23",
+        "source": "Search Console 2026-12-25 取得（SEO Dailyの検証済み28日集計、BigQuery、WEB、当該URL、全端末・全地域）"
+      },
+      "target_metric": "ctr",
+      "decision": null,
+      "evaluated_at": null,
+      "notes": [],
+      "control": {
+        "kind": "pre_post",
+        "note": "GSCの太平洋時間で公開日を除外し、翌日以降のデータが揃う最初の28日間を同じURLの基準窓と比較。末日から3日以上待つ。対照群なし。",
+        "confounders": "2026年12月23日の#2688で英語125ページのパンくず名が変わった。前後差にはその影響、年末年始の需要、検索順位とクエリ構成の変化、関連ページの更新、相互リンクと各言語の翻訳の影響も含まれる。個別の因果は特定できない。"
+      },
+      "min_sample": {
+        "metric": "impressions",
+        "threshold": 1845,
+        "rationale": "変更前の表示回数の半分に満たない場合は比較を保留する。統計的な検出力を保証する値ではない。"
+      },
+      "stop_conditions": [
+        "送信先・計測・操作手順に問題があれば比較を止めて修正する。",
+        "同じURLを再度書き直したときや計測の定義が変わったときは、当初の比較を中止する。"
+      ],
+      "measurement_scope": {
+        "kind": "page",
+        "page": "/en/obsidian/sync/"
+      },
+      "decision_rule": "最低表示数を満たし、平均順位の差が1位以内で検索意図に大きな変化がない場合に比較する。CTRが0.30ポイント以上上がりクリック数が3件以上増えたら維持候補。CTRが基準の半分以下でクリック数も減ったら再点検し、次の重ならない28日間も同じ条件で低下が続いた場合に限り再編集候補とする。初回の低下、欠測、途中変更、その他の結果は判定保留。",
+      "guardrails": [
+        "ストアへの遷移は参考指標。検索クリックをインストールや課金とみなさない。事実の訂正は測定より優先する。"
+      ]
     }
   ],
   "measurement_changes": [

@@ -181,7 +181,7 @@
 
     /* Comparison Table */
     .comparison-table{width:100%;border-collapse:collapse;font-size:.875rem;margin:1rem 0}
-    .comparison-table th{background:var(--surface);border:1px solid var(--border);padding:.6rem .5rem;font-weight:700;text-align:center;white-space:nowrap;position:sticky;top:56px}
+    .comparison-table th{background:var(--surface);border:1px solid var(--border);padding:.6rem .5rem;font-weight:700;text-align:center;white-space:nowrap;position:sticky;top:0}
     .comparison-table td{border:1px solid var(--border);padding:.5rem;text-align:center;white-space:nowrap}
     .comparison-table td:first-child{text-align:left;font-weight:700;white-space:normal}
     .table-wrapper{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1rem 0}
@@ -416,7 +416,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
   outline-offset:-4px;
   border-radius:12px;
 }
-</style><style data-critical-css-defer>@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 600px){@media screen{html:not(.cv-off) main .lp-section~.lp-section~.lp-section:not(:focus-within),html:not(.cv-off) .capture-editorial.capture-full main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) .sm-article main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) main .lpr>section~section~section:not(:focus-within){content-visibility:auto;contain-intrinsic-block-size:auto 600px}html:not(.cv-off) main .lpr>section~section~section:not(:focus-within):has(details){content-visibility:visible}.sm-article main .ce-chapter~.ce-chapter~.ce-chapter>.ce-chapter__body>:last-child{margin-bottom:0}}}</style>
+</style><style data-critical-css-defer>@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 600px){@media screen{html:not(.cv-off) main .lp-section~.lp-section~.lp-section:not(:focus-within),html:not(.cv-off) .capture-editorial.capture-full main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) .sm-article main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) main .lpr>section~section~section:not(:focus-within){content-visibility:auto;contain-intrinsic-block-size:auto 600px}html:not(.cv-off) main .lpr>section~section~section:not(:focus-within):has(details){content-visibility:visible}main :is(.lp-section,.ce-chapter):has(details[open] a[href]){content-visibility:visible!important}.sm-article main .ce-chapter~.ce-chapter~.ce-chapter>.ce-chapter__body>:last-child{margin-bottom:0}}}</style>
 <script data-critical-css-defer>(function(){var d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];function off(){d.classList.add("cv-off");void d.offsetHeight}if(location.hash||(n&&n.type!=="navigate"))d.classList.add("cv-off");addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href*='#']");if(a&&a.hash&&a.pathname===location.pathname)off()},true);addEventListener("hashchange",off)})()</script>
 
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
@@ -507,8 +507,8 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem;">If "write it down before I forget" is your top priority, launch speed and simplicity are everything. Organization can wait -- choose by capture speed first.</p>
 <div class="app-card">
 <div class="app-card__header"><span class="app-card__name">Simple Memo - for Obsidian (Captio-style)</span><span class="app-card__rank">Launch: 0.4s (warm launch, iPhone 16e)</span></div>
-<div class="app-card__desc">Launches in 0.4 seconds (warm launch, iPhone 16e) with cursor ready. Sends your memo to your email with one tap via Cloudflare Workers + Resend API. Memo bodies are not stored persistently on its servers. Offline Outbox is protected with AES-GCM encryption and auto-sends when reconnected. No account needed -- verify the address you send to and start writing.</div>
-<div class="app-card__meta"><span class="app-card__pros">0.4s launch (warm, iPhone 16e) - email delivery</span><span class="app-card__cons">iOS only - no organization</span><span class="app-card__for"><a href="/en/" style="color:var(--accent)">Best for instant capture</a></span></div>
+<div class="app-card__desc">Launches in 0.4 seconds (warm launch, iPhone 16e) with cursor ready. Sends your memo to your email with one tap via Cloudflare Workers + Resend API. Memo bodies are not stored persistently on its servers. Offline Outbox is protected with AES-GCM encryption and auto-sends when reconnected. You can also save directly to a compatible Obsidian vault without sending email. Drafts are free. New users need Premium to save or send, and email delivery requires a verified destination address.</div>
+<div class="app-card__meta"><span class="app-card__pros">0.4s launch (warm, iPhone 16e) - email or Obsidian</span><span class="app-card__cons">Requires iPhone · Organize notes at their destination</span><span class="app-card__for"><a href="/en/" style="color:var(--accent)">Best for instant capture</a></span></div>
 </div>
 <div class="app-card">
 <div class="app-card__header"><span class="app-card__name">Drafts</span><span class="app-card__rank">0.9s to type (fastest run)</span></div>
@@ -518,7 +518,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <div class="app-card">
 <div class="app-card__header"><span class="app-card__name">Apple Notes</span><span class="app-card__rank">Pre-installed</span></div>
 <div class="app-card__desc">Built into every iPhone -- no download required. Create new notes from the lock screen via Control Center. Supports text, checklists, handwriting, photo attachments, and PDF markup. Automatically syncs across all Apple devices via iCloud.</div>
-<div class="app-card__meta"><span class="app-card__pros">No install needed - feature-rich</span><span class="app-card__cons">Apple ecosystem only</span><span class="app-card__for"><a href="/en/vs/apple-notes/" style="color:var(--accent)">All-around app for Apple users</a></span></div>
+<div class="app-card__meta"><span class="app-card__pros">No install needed - feature-rich</span><span class="app-card__cons">Apple devices for the app, web access via iCloud</span><span class="app-card__for"><a href="/en/vs/apple-notes/" style="color:var(--accent)">All-around app for Apple users</a></span></div>
 </div>
 <h3 style="font-size:1.1rem;font-weight:700;margin:2rem 0 1rem;color:var(--accent);">B. Organization-First (Build Your Knowledge Base)</h3>
 <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem;">If you value connecting, searching, and structuring notes as much as writing them, you need an app built for organization. Compatibility with <a href="/en/methods/" style="color:var(--accent)">knowledge management methods</a> like Zettelkasten, GTD, and PARA is also key.</p>
@@ -535,14 +535,14 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <div class="app-card">
 <div class="app-card__header"><span class="app-card__name">Bear</span><span class="app-card__rank">Design-First</span></div>
 <div class="app-card__desc">Apple Design Award-winning UI with Markdown support. Nested tags for flexible organization, rich export formats (PDF, HTML, DOCX, Markdown), and focus mode. iCloud sync requires Bear Pro ($3.99/month or $39.99/year for new subscriptions).</div>
-<div class="app-card__meta"><span class="app-card__pros">Beautiful UI - Markdown - tag organization</span><span class="app-card__cons">Apple-only - sync is paid</span><span class="app-card__for"><a href="/en/vs/bear/" style="color:var(--accent)">For design-conscious Apple users</a></span></div>
+<div class="app-card__meta"><span class="app-card__pros">Beautiful UI - Markdown - tag organization</span><span class="app-card__cons">Apps for Apple devices · Sync requires a subscription</span><span class="app-card__for"><a href="/en/vs/bear/" style="color:var(--accent)">For design-conscious Apple users</a></span></div>
 </div>
 <h3 style="font-size:1.1rem;font-weight:700;margin:2rem 0 1rem;color:var(--accent);">C. Privacy-First (Encryption &amp; Security)</h3>
 <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem;">For business secrets, personal journals, medical notes, or anything you don't want others to see, encryption is non-negotiable. To keep content that must not be read by others, choose an app with end-to-end encryption; with apps that send by email, a sent memo is protected by your mail service.</p>
 <div class="app-card">
 <div class="app-card__header"><span class="app-card__name">Simple Memo - for Obsidian (Captio-style)</span><span class="app-card__rank">Memo bodies not kept on its servers</span></div>
 <div class="app-card__desc">Sends memos via Cloudflare Workers and Resend without keeping memo bodies on our servers. The offline Outbox is protected with AES-GCM encryption. No account registration is needed (the address you send to is verified with a one-time code). This reduces what a server breach could expose. Sent memos are ordinary emails in your inbox, so this is not end-to-end encryption.</div>
-<div class="app-card__meta"><span class="app-card__pros">AES-GCM encryption - memo bodies not kept on its servers</span><span class="app-card__cons">iOS only</span><span class="app-card__for"><a href="/en/blog/memo-app-security-comparison" style="color:var(--accent)">For reducing data breach exposure by design</a></span></div>
+<div class="app-card__meta"><span class="app-card__pros">AES-GCM encryption - memo bodies not kept on its servers</span><span class="app-card__cons">Requires iPhone · Also works with Apple Watch</span><span class="app-card__for"><a href="/en/blog/memo-app-security-comparison" style="color:var(--accent)">For reducing data breach exposure by design</a></span></div>
 </div>
 <div class="app-card">
 <div class="app-card__header"><span class="app-card__name">Standard Notes</span><span class="app-card__rank">E2E Encrypted</span></div>
@@ -551,19 +551,19 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 </div>
 <div class="app-card">
 <div class="app-card__header"><span class="app-card__name">Joplin</span><span class="app-card__rank">Open Source</span></div>
-<div class="app-card__desc">Fully open-source note app with E2E encryption support. Sync with your own server (Nextcloud, Dropbox, OneDrive, etc.). Markdown support and Web Clipper included. Ideal for users who want complete control over where their data is stored.</div>
+<div class="app-card__desc">This open-source note app supports Markdown and has a web clipper. You can sync with a self-hosted Nextcloud server or services such as Dropbox and OneDrive. End-to-end encryption is optional.</div>
 <div class="app-card__meta"><span class="app-card__pros">Open source - self-hosted sync</span><span class="app-card__cons">UI feels dated</span><span class="app-card__for">For users who want full data control</span></div>
 </div>
 <h3 style="font-size:1.1rem;font-weight:700;margin:2rem 0 1rem;color:var(--accent);">D. Free Apps (Zero Cost)</h3>
 <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem;">Want to manage notes without spending a dime? These three apps are completely free with no ads and no (or minimal) feature restrictions.</p>
 <div class="app-card">
 <div class="app-card__header"><span class="app-card__name">Apple Notes</span><span class="app-card__rank">100% Free</span></div>
-<div class="app-card__desc">Pre-installed on every iPhone. Text, handwriting, checklists, photo attachments, PDF markup, and document scanning -- all completely free. Automatic iCloud sync. The 2025 update added AI-powered summaries. If you use Apple devices, try this first.</div>
-<div class="app-card__meta"><span class="app-card__pros">Completely free - feature-rich - stable</span><span class="app-card__cons">Apple ecosystem only</span><span class="app-card__for"><a href="/en/vs/apple-notes/" style="color:var(--accent)">The default for Apple users</a></span></div>
+<div class="app-card__desc">Included with iPhone. You can use handwriting, checklists, photo attachments, PDF markup and document scanning for free. Turn on Notes in iCloud to sync your notes. On supported devices and in supported languages, Apple Intelligence can summarize audio transcripts in Notes.</div>
+<div class="app-card__meta"><span class="app-card__pros">Completely free - feature-rich - stable</span><span class="app-card__cons">Apple devices for the app, web access via iCloud</span><span class="app-card__for"><a href="/en/vs/apple-notes/" style="color:var(--accent)">The default for Apple users</a></span></div>
 </div>
 <div class="app-card">
 <div class="app-card__header"><span class="app-card__name">Google Keep</span><span class="app-card__rank">100% Free</span></div>
-<div class="app-card__desc">Free card-style memo app available with any Google account. Color coding, labels, reminders, image OCR, and location-based reminders. Full sync across Android, iOS, and web. Simple, lightweight, and ideal for everyday notes and lists.</div>
+<div class="app-card__desc">Free with a Google account. Sync notes across Android, iOS and the web, organize them with colors and labels, and extract text from images. Scheduled reminders are saved in Google Tasks. You can no longer create or receive location-based reminders.</div>
 <div class="app-card__meta"><span class="app-card__pros">Completely free - cross-platform</span><span class="app-card__cons">Not for long-form content</span><span class="app-card__for"><a href="/en/vs/google-keep/" style="color:var(--accent)">For simple notes and list management</a></span></div>
 </div>
 <div class="app-card">
@@ -572,14 +572,14 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <div class="app-card__meta"><span class="app-card__pros">Completely free - all platforms - no ads</span><span class="app-card__cons">No images - minimal formatting</span><span class="app-card__for">For people who only need text</span></div>
 </div>
 <h3 style="font-size:1.1rem;font-weight:700;margin:2rem 0 1rem;color:#f85149;">E. When Simple Memo - for Obsidian Is NOT the Right Choice (Honest Assessment)</h3>
-<p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem;">Simple Memo - for Obsidian is purpose-built for "think it, type it, email it." That focus means it's not the right tool for everyone. Here's an honest look at when you should use something else.</p>
+<p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem;">Simple Memo - for Obsidian lets you capture ideas quickly, send them to your inbox or append them to Obsidian. That focus means it's not the right tool for everyone. Here's an honest look at when you should use something else.</p>
 <div class="app-card">
 <div class="app-card__header"><span class="app-card__name">Long-Form Writing</span></div>
-<div class="app-card__desc">Simple Memo - for Obsidian is built for short, fast captures. Reports over 1,000 characters, meeting minutes, and blog drafts need a proper writing environment. Try <a href="/en/vs/obsidian/" style="color:var(--accent)">Obsidian's</a> focus mode or <a href="/en/vs/bear/" style="color:var(--accent)">Bear's</a> Markdown editor instead.</div>
+<div class="app-card__desc">Simple Memo - for Obsidian is built for short, fast captures. Reports over 1,000 characters, meeting minutes, and blog drafts need a proper writing environment. Try <a href="/en/vs/obsidian/" style="color:var(--accent)">Obsidian</a> or <a href="/en/vs/bear/" style="color:var(--accent)">Bear's</a> Markdown editor instead.</div>
 </div>
 <div class="app-card">
 <div class="app-card__header"><span class="app-card__name">Team Collaboration</span></div>
-<div class="app-card__desc">Simple Memo - for Obsidian is designed for personal use via email -- there are no team sharing features. For team knowledge sharing, <a href="/en/vs/notion/" style="color:var(--accent)">Notion's</a> team spaces are ideal. For large enterprises, consider <a href="/en/vs/onenote/" style="color:var(--accent)">OneNote</a> or Confluence.</div>
+<div class="app-card__desc">Simple Memo - for Obsidian does not offer a shared workspace for editing notes with a team. For team knowledge sharing, <a href="/en/vs/notion/" style="color:var(--accent)">Notion's</a> team spaces are ideal. For large enterprises, consider <a href="/en/vs/onenote/" style="color:var(--accent)">OneNote</a> or Confluence.</div>
 </div>
 <div class="app-card">
 <div class="app-card__header"><span class="app-card__name">Image &amp; File Attachments</span></div>
@@ -587,7 +587,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 </div>
 <div class="app-card">
 <div class="app-card__header"><span class="app-card__name">Android Users</span></div>
-<div class="app-card__desc">Simple Memo - for Obsidian is currently iOS-only. Android users should try <a href="/en/vs/google-keep/" style="color:var(--accent)">Google Keep</a> (free, simple) or Simplenote (free, Markdown). For cross-platform needs, <a href="/en/vs/notion/" style="color:var(--accent)">Notion</a> is also worth considering.</div>
+<div class="app-card__desc">Simple Memo - for Obsidian requires an iPhone. You can also capture notes on Apple Watch. There is no Android app. Android users should try <a href="/en/vs/google-keep/" style="color:var(--accent)">Google Keep</a> (free, simple) or Simplenote (free, Markdown). For cross-platform needs, <a href="/en/vs/notion/" style="color:var(--accent)">Notion</a> is also worth considering.</div>
 </div>
 </div>
 </div></section>
@@ -610,11 +610,11 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 </tr>
 </thead>
 <tbody>
-<tr><th scope="row"><a href="/en/" style="color:var(--accent)">Simple Memo - for Obsidian</a></th><td style="color:#3fb950">◎</td><td>✕</td><td>○</td><td>Free+</td><td>Instant capture</td></tr>
+<tr><th scope="row"><a href="/en/" style="color:var(--accent)">Simple Memo - for Obsidian</a></th><td style="color:#3fb950">◎</td><td>✕</td><td>○</td><td>Free drafts. New users need Premium to save or send.</td><td>Instant capture</td></tr>
 <tr><th scope="row"><a href="/en/vs/apple-notes/" style="color:var(--accent)">Apple Notes</a></th><td>○</td><td>○</td><td>○</td><td>Free</td><td>All-rounder</td></tr>
 <tr><th scope="row"><a href="/en/vs/google-keep/" style="color:var(--accent)">Google Keep</a></th><td>○</td><td>△</td><td>△</td><td>Free</td><td>Lists &amp; quick notes</td></tr>
 <tr><th scope="row"><a href="/en/vs/notion/" style="color:var(--accent)">Notion</a></th><td>△</td><td style="color:#3fb950">◎</td><td>○</td><td>Free+</td><td>Project management</td></tr>
-<tr><th scope="row"><a href="/en/vs/evernote/" style="color:var(--accent)">Evernote</a></th><td>△</td><td style="color:#3fb950">◎</td><td>○</td><td>Paid</td><td>Web Clip &amp; search</td></tr>
+<tr><th scope="row"><a href="/en/vs/evernote/" style="color:var(--accent)">Evernote</a></th><td>△</td><td style="color:#3fb950">◎</td><td>○</td><td>Free+</td><td>Web Clip &amp; search</td></tr>
 <tr><th scope="row"><a href="/en/vs/obsidian/" style="color:var(--accent)">Obsidian</a></th><td>△</td><td style="color:#3fb950">◎</td><td style="color:#3fb950">◎</td><td>Free+</td><td>Knowledge graph</td></tr>
 <tr><th scope="row"><a href="/en/vs/bear/" style="color:var(--accent)">Bear</a></th><td>○</td><td>○</td><td>○</td><td>Free+</td><td>Design-first</td></tr>
 <tr><th scope="row"><a href="/en/vs/onenote/" style="color:var(--accent)">OneNote</a></th><td>△</td><td>○</td><td>○</td><td>Free</td><td>Free-form + MS</td></tr>
@@ -723,6 +723,13 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
 <section class="references" lang="en" style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,0.1)">
 <h3 style="font-size:1rem;margin-bottom:0.75rem">References</h3>
 <ul style="font-size:0.85rem;line-height:1.6;list-style:none;padding:0">
+<li><a href="https://support.google.com/tasks/answer/16540694" rel="noopener" target="_blank">Google Keep reminders in Google Tasks</a></li>
+<li><a href="https://evernote.com/compare-plans" rel="noopener" target="_blank">Evernote free and paid plans</a></li>
+<li><a href="https://support.apple.com/121115" rel="noopener" target="_blank">Apple Intelligence device and language requirements</a></li>
+<li><a href="https://support.apple.com/guide/icloud/mm6704cac5/icloud" rel="noopener" target="_blank">Using Notes on iCloud.com</a></li>
+<li><a href="https://bear.app/faq/features-and-price-of-bear-pro/" rel="noopener" target="_blank">Bear Pro sync and pricing</a></li>
+<li><a href="https://joplinapp.org/help/apps/sync/" rel="noopener" target="_blank">Joplin sync options</a></li>
+<li><a href="https://joplinapp.org/help/apps/sync/e2ee/" rel="noopener" target="_blank">End-to-end encryption in Joplin</a></li>
 <li><a href="https://www.nngroup.com/articles/ten-usability-heuristics/" rel="noopener" target="_blank">Nielsen, J. (1994). 10 Usability Heuristics for User Interface Design. Nielsen Norman Group.</a></li>
 <li><a href="https://doi.org/10.1037/0022-3514.79.6.995" rel="noopener" target="_blank">Sheena S. Iyengar, Mark R. Lepper (2000). When choice is demotivating: Can one desire too much of a good thing?. Journal of Personality and Social Psychology 79(6), 995-1006.</a></li>
 </ul>

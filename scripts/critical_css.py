@@ -91,7 +91,7 @@ FRAGMENT_ANY = re.compile(r'<script data-critical-css-fragment>[^<]*</script>\n'
 # skipped section (the hub's own browser check does exactly that). Browsers without
 # :has() drop only that line.
 # Screen only; focused chapters render; browsers without support are unchanged.
-DEFER = (
+_DEFER_START = (
     '<style data-critical-css-defer>@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 600px)'
     '{@media screen{html:not(.cv-off) main .lp-section~.lp-section~.lp-section:not(:focus-within),'
     'html:not(.cv-off) .capture-editorial.capture-full main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),'
@@ -99,6 +99,8 @@ DEFER = (
     'html:not(.cv-off) main .lpr>section~section~section:not(:focus-within)'
     '{content-visibility:auto;contain-intrinsic-block-size:auto 600px}'
     'html:not(.cv-off) main .lpr>section~section~section:not(:focus-within):has(details){content-visibility:visible}'
+)
+_DEFER_END = (
     '.sm-article main .ce-chapter~.ce-chapter~.ce-chapter>.ce-chapter__body>:last-child{margin-bottom:0}}}</style>\n'
     '<script data-critical-css-defer>(function(){var d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];'
     'function off(){d.classList.add("cv-off");void d.offsetHeight}'
@@ -107,6 +109,15 @@ DEFER = (
     'if(a&&a.hash&&a.pathname===location.pathname)off()},true);addEventListener("hashchange",off)})()</script>\n'
 )
 
+DEFER = _DEFER_START + _DEFER_END
+# In WebKit, tapping a link can blur the summary before the click. Reinstating
+# layout containment at that point can move the link out from under the tap.
+# Keep only chapters with an open, linked disclosure rendered. Closed answers
+# retain the normal offscreen optimization, even on long pages.
+_LINKED_DEFER = (_DEFER_START
+                 + 'main :is(.lp-section,.ce-chapter):has(details[open] a[href])'
+                   '{content-visibility:visible!important}'
+                 + _DEFER_END)
 DEFER_ANY = re.compile(r'<style data-critical-css-defer>[^<]*</style>\n<script data-critical-css-defer>[^<]*</script>\n')
 
 # Pages whose length is not in chapters: the blog index (one .blog-grid of cards), flat
@@ -136,6 +147,39 @@ LONG_HOME = re.compile(r'class="(?:[^"]*\s)?(?:blog-grid|page-content__body|tabl
 def _long(rest):
     start, end = rest.find('<main'), rest.rfind('</main>')
     return LONG if start >= 0 and LONG_HOME.search(rest[start:end]) else ''
+
+# Preserve the current HTML of the December search comparisons and their
+# paired English routes. Revisit when those comparisons have closed.
+_DEFER_HOLD = frozenset({
+    prefix + route for prefix in ('', 'en/') for route in (
+        'obsidian/index.html', 'obsidian/getting-started/index.html',
+        'obsidian/pricing/index.html', 'obsidian/what-is-vault/index.html',
+        'blog/obsidian-voice-fastest-route.html',
+    )
+} | {'es/obsidian/what-is-vault/index.html'})
+_CHAPTER = re.compile(r'class="(?:[^"]*\s)?(?:lp-section|ce-chapter)(?:\s[^"]*)?"')
+_DETAILS = re.compile(r'<details(?:\s[^>]*)?>.*?</details\s*>', re.I | re.S)
+_LINK = re.compile(r'<a\b[^>]*\shref\s*=', re.I)
+
+
+def has_defer(source):
+    return DEFER in source or _LINKED_DEFER in source
+
+
+def defer_for(rest, route):
+    """Keep the extra selector out of pages without linked disclosures in main."""
+    start, end = rest.find('<main'), rest.rfind('</main>')
+    if start < 0 or end <= start or route in _DEFER_HOLD:
+        return DEFER
+    # A disclosure in the table of contents before the chapters is unaffected.
+    chapter = _CHAPTER.search(rest, start, end)
+    if not chapter:
+        return DEFER
+    for item in _DETAILS.finditer(rest, chapter.end(), end):
+        if _LINK.search(item[0]):
+            return _LINKED_DEFER
+    return DEFER
+
 
 # With first-paint CSS inline, the head is 10-90 KB, so the browser finds a screenshot
 # hero (the <picture> whose <img> has fetchpriority="high") only after most of the head
@@ -335,7 +379,7 @@ def apply(source, route, root=ROOT):
             head = re.sub(r'<link rel="stylesheet" href="(/[^"<>\s]+)" media="print" onload="this\.media=\'all\'">',
                           lambda m: _late_holder(m[1]), head)
             rest = rest[:cut] + LATE + rest[cut:]
-        source = head + _long(rest) + FRAGMENT + DEFER + '</head>' + rest
+        source = head + _long(rest) + FRAGMENT + defer_for(rest, route) + '</head>' + rest
     return source
 
 

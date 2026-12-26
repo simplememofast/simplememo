@@ -44,26 +44,27 @@ const APP_ID = 'id6758438948';
 const PROVIDER_TOKEN = '128498560';
 
 /**
- * Pages carrying a desktop QR. `en: true` means the page ships both languages
- * in one document and needs a code per store front. `placement` defaults to
+ * Pages carrying a desktop QR. `en: true` adds a US storefront code.
+ * `intl` adds a separate US code when generated translations use a different
+ * custom product page from the English article. `placement` defaults to
  * `qr` — the code that sits under the page's closing CTA — and a page may
  * repeat with another placement to carry a second code elsewhere.
  */
 export const QR_PAGES = [
   { slug: 'vs-logseq',                   en: true },
-  { slug: 'obsidian',                    en: false },
+  { slug: 'obsidian',                    en: true },
   // The desktop guide cohort shares one campaign per storefront. A new route
   // can only reuse the code while all pages resolve to the same approved CPP.
   { slug: 'obsidian-guides',             en: true },
   { slug: 'obsidian-examples',           en: true },
   { slug: 'memo-examples',               en: true },
-  { slug: 'blog-best-memo-apps-2026',    en: false },
+  { slug: 'blog-best-memo-apps-2026',    en: true },
   { slug: 'vs-dynalist',                 en: true },
-  { slug: 'blog-free-memo-apps-ranking', en: true },
+  { slug: 'blog-free-memo-apps-ranking', en: true, intl: true },
   { slug: 'blog-offline-memo-apps',      en: true },
   { slug: 'method-second-brain',         en: true },
   { slug: 'vs-capacities',               en: true },
-  { slug: 'apple-watch',                 en: false },
+  { slug: 'apple-watch',                 en: true },
   { slug: 'obsidian-logseq',             en: true },
   { slug: 'obsidian-getting-started',    en: true },
   { slug: 'obsidian-compare',           en: true },
@@ -94,10 +95,9 @@ export const QR_PAGES = [
   { slug: 'download', en: true },
   // /autopilot/ — the landing page the press release points at. Release traffic
   // skews desktop, and a reader who gets to the bottom of the ledger has already
-  // decided whether the app is worth a look. Japanese only: the page ships no
-  // English body copy, so a second code would send `en` readers to a page they
-  // cannot read.
-  { slug: 'autopilot', en: false },
+  // decided whether the app is worth a look. The page has been translated since
+  // 2026-10-08; the translations carry the second code.
+  { slug: 'autopilot', en: true },
   // Preserve the older campaign labels when bringing these two codes under verification.
   { slug: 'ai-tags', en: true, campaigns: { jp: 'ai-tags-qr-ja', en: 'ai-tags-qr-en' } },
   // Added 2026-11-12 with the homepage redesign. Search visits to the site are split
@@ -121,7 +121,7 @@ export const storeUrl = (slug, lang, placement = 'qr', ppid = null, campaign = `
  */
 const fileFor = (slug, lang, placement = 'qr') => {
   const where = placement.replace(/-?qr$/, '');
-  return `qr-${slug}${where ? `-${where}` : ''}-${lang === 'jp' ? 'ja' : 'en'}.svg`;
+  return `qr-${slug}${where ? `-${where}` : ''}-${lang === 'jp' ? 'ja' : lang}.svg`;
 };
 
 /** Match the real page path, not a filename slug: some EN codes moved to /en/. */
@@ -157,8 +157,8 @@ export function buildTargets(pages, map, definitions = QR_PAGES) {
       owners.get(file).push(pagePath);
     }
   }
-  const targets = definitions.flatMap(({ slug, en, placement, campaigns }) =>
-    (en ? ['jp', 'en'] : ['jp']).map((lang) => {
+  const targets = definitions.flatMap(({ slug, en, intl, placement, campaigns }) =>
+    ['jp', ...(en ? ['en'] : []), ...(intl ? ['intl'] : [])].map((lang) => {
       const file = fileFor(slug, lang, placement);
       const sources = owners.get(file);
       if (!sources?.length) throw new Error(`${file}: no referring HTML page`);

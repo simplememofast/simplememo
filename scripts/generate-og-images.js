@@ -67,6 +67,26 @@ function formatTitle(title, slug) {
       main: 'Google DriveでObsidianを同期',
       sub: 'OneDrive・Dropboxの方法と注意点も'
     },
+    'blog-google-keep-shutdown': {
+      main: 'Google Keepのサービス終了は本当？',
+      sub: '終わった機能と今も使える機能'
+    },
+    'blog-line-keep-alternative': {
+      main: 'LINEのKeepメモはどこ？',
+      sub: '開き方・保存期間と終了したKeepとの違い'
+    },
+    'en-obsidian-sync': {
+      main: 'How to sync Obsidian across devices',
+      sub: 'Free and paid options'
+    },
+    'en-obsidian-sync-icloud': {
+      main: 'Obsidian iCloud sync',
+      sub: 'Setup and fixes for iPhone and Mac'
+    },
+    'en-iphone-shortcuts-email-guide': {
+      main: 'Show Compose Sheet',
+      sub: 'When to turn it on or off in iPhone Shortcuts'
+    },
     'blog-google-keep-sharing': {
       main: 'Google Keepは他人に見られる？',
       sub: '共有相手の確認方法と外し方'
@@ -380,7 +400,9 @@ async function main() {
   // Ensure output directory exists
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
-  const files = getAllHtmlFiles(ROOT_DIR);
+  // English articles normally share artwork. Generate a separate card only
+  // for an explicitly requested English slug, keeping bulk runs unchanged.
+  const files = getAllHtmlFiles(onlySlug?.startsWith('en-') ? path.join(ROOT_DIR, 'en') : ROOT_DIR);
   const browser = await chromium.launch();
   let generated = 0;
   let skipped = 0;
@@ -388,7 +410,6 @@ async function main() {
   console.log(`Processing ${files.length} pages...`);
 
   for (const file of files) {
-    const content = fs.readFileSync(file, 'utf8');
     const slug = getPageSlug(file);
     const outputPath = path.join(OUTPUT_DIR, `${slug}.png`);
 
@@ -404,6 +425,7 @@ async function main() {
       continue;
     }
 
+    const content = fs.readFileSync(file, 'utf8');
     const title = getPageTitle(content);
     await generateImage(browser, title, slug, outputPath);
 

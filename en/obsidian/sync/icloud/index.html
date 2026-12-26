@@ -1,335 +1,34 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
-<meta content="index,follow,max-image-preview:large,max-snippet:-1" name="robots"/>
-<meta content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/sync/icloud/" name="apple-itunes-app"/>
-<script type="text/plain" data-ga4="lang-path-2"></script>
-<title>Obsidian iCloud Sync Setup for iPhone and Mac</title>
-<meta content="Set up Obsidian iCloud sync on iPhone and Mac. Check the account, vault location and downloaded files, then test Simple Memo writes and sync on another device." name="description"/>
-<meta content="#070b14" name="theme-color"/>
-<!-- OGP -->
-<meta content="How to sync your Obsidian vault with iCloud | Simple Memo" property="og:title"/>
-<meta content="Set up Obsidian iCloud sync on iPhone and Mac. Check the account, vault location and downloaded files, then test Simple Memo writes and sync on another device." property="og:description"/>
-<meta content="article" property="og:type"/>
-<meta content="2026-08-27T00:00:00+09:00" property="article:published_time"/>
-<meta content="https://simplememofast.com/en/obsidian/sync/icloud/" property="og:url"/>
-<meta content="https://simplememofast.com/assets/img/og/obsidian-sync-icloud.png" property="og:image"/>
-<meta content="1200" property="og:image:width"/>
-<meta content="630" property="og:image:height"/>
-<meta content="Simple Memo - for Obsidian" property="og:site_name"/>
-<meta content="en_US" property="og:locale"/>
-<!-- Twitter Card -->
-<meta content="summary_large_image" name="twitter:card"/>
-<meta content="@simplememofast" name="twitter:site"/>
-<meta content="How to sync your Obsidian vault with iCloud | Simple Memo" name="twitter:title"/>
-<meta content="Set up Obsidian iCloud sync on iPhone and Mac. Check the account, vault location and downloaded files, then test Simple Memo writes and sync on another device." name="twitter:description"/>
-<meta content="https://simplememofast.com/assets/img/og/obsidian-sync-icloud.png" name="twitter:image"/>
-
-<!-- Favicon -->
-<link href="/favicon.ico" rel="icon"/>
-<link href="/assets/favicon/favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
-<link href="/assets/favicon/favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
-<link href="/assets/favicon/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
-<link href="/assets/favicon/site.webmanifest" rel="manifest"/>
-<!-- JSON-LD: BreadcrumbList -->
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://simplememofast.com/en/"},{"@type":"ListItem","position":2,"name":"Obsidian","item":"https://simplememofast.com/en/obsidian/"},{"@type":"ListItem","position":3,"name":"Sync","item":"https://simplememofast.com/en/obsidian/sync/"},{"@type":"ListItem","position":4,"name":"How to sync your Obsidian vault with iCloud","item":"https://simplememofast.com/en/obsidian/sync/icloud/"}]}</script>
-<!-- JSON-LD: Article -->
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","@id":"https://simplememofast.com/en/obsidian/sync/icloud/#article","inLanguage":"en","headline":"How to sync your Obsidian vault with iCloud | Simple Memo","description":"Set up Obsidian iCloud sync on iPhone and Mac. Check the account, vault location and downloaded files, then test Simple Memo writes and sync on another device.","url":"https://simplememofast.com/en/obsidian/sync/icloud/","datePublished":"2026-08-27","dateModified":"2026-12-21","author":{"@type":"Person","@id":"https://simplememofast.com/about/#person","name":"SimpleMemo Developer","url":"https://simplememofast.com/about/"},"publisher":{"@type":"Organization","name":"Simple Memo - for Obsidian","@id":"https://simplememofast.com/#organization","url":"https://simplememofast.com/","logo":{"@type":"ImageObject","url":"https://simplememofast.com/assets/img/app-icon-256.png","width":256,"height":256},"alternateName":["シンプルメモ","SimpleMemoFast","Simple Memo","Simple Memo - for Obsidian","Obsidian連携シンプルメモ"]},"image":"https://simplememofast.com/assets/img/og/obsidian-sync-icloud.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://simplememofast.com/en/obsidian/sync/icloud/"}}</script>
-<!-- JSON-LD: FAQPage -->
-
-<!-- JSON-LD: WebPage with Speakable -->
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://simplememofast.com/en/obsidian/sync/icloud/#webpage","inLanguage":"en","name":"How to sync your Obsidian vault with iCloud | Simple Memo","url":"https://simplememofast.com/en/obsidian/sync/icloud/","isPartOf":{"@id":"https://simplememofast.com/#website"}}</script>
-<style data-critical-css="style.min.css">
-:root{color-scheme:dark;--bg:#070b14;--bg-secondary:#0a1020;--surface:rgba(148,178,255,0.05);--surface-elevated:rgba(155,185,255,0.08);--surface-raised:#121a2e;--border:rgba(148,178,230,0.14);--border-highlight:rgba(82,160,255,0.42);--border-strong:rgba(82,160,255,0.65);--text:#f2f6ff;--text-secondary:#dde5f7;--text-muted:#b9c6e2;--text-subtle:#93a2c1;--accent:#4da3ff;--accent-bright:#7cc4ff;--accent-neon:#22d3ee;--accent-violet:#8b7cff;--accent-warm:#f5a623;--glow:rgba(56,140,255,0.25);--glow-strong:rgba(56,140,255,0.45);--glow-neon:rgba(34,211,238,0.28);--grad-brand:linear-gradient(135deg,#22d3ee 0%,#4da3ff 45%,#8b7cff 100%);--grad-brand-soft:linear-gradient(135deg,rgba(34,211,238,0.18),rgba(77,163,255,0.12),rgba(139,124,255,0.10));--grad-cta:linear-gradient(135deg,#0a84ff 0%,#3b9eff 55%,#7c6cff 100%);--grad-text:linear-gradient(180deg,#ffffff 0%,#c4d6f7 100%);--grad-border:linear-gradient(135deg,rgba(76,196,255,0.55) 0%,rgba(124,108,255,0.32) 50%,rgba(139,124,255,0.22) 100%);--radius-xs:8px;--radius-sm:12px;--radius-md:14px;--radius-lg:18px;--radius-xl:22px;--radius-2xl:28px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;--space-16:64px;--space-20:80px;--space-24:96px;--text-xs:0.75rem;--text-sm:0.875rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.25rem;--text-2xl:1.5rem;--text-3xl:2rem;--text-4xl:2.5rem;--text-display:clamp(2.5rem,8vw,4.5rem);--text-display-sm:clamp(2rem,6vw,3rem);--blur:16px;--blur-strong:28px;--shadow-soft:0 8px 28px rgba(0,0,0,0.35);--shadow-card:0 10px 30px -10px rgba(0,0,0,0.5),0 2px 8px rgba(0,0,0,0.3);--shadow-lift:0 20px 50px -16px rgba(0,0,0,0.6),0 0 36px rgba(56,140,255,0.14);--shadow-glow:0 0 40px var(--glow);--transition:0.25s cubic-bezier(0.4,0,0.2,1);--transition-slow:0.5s cubic-bezier(0.4,0,0.2,1);--ease-out:cubic-bezier(0.22,1,0.36,1)}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Regular-ext.woff2?v=3aa6705943') format('woff2');font-weight:400;font-style:normal;font-display:optional;unicode-range:U+3400-4DBF,U+4E00-4E12,U+4E14-4E21,U+4E23-4E29,U+4E2B-4E33,U+4E35-4E39,U+4E3B-4E47,U+4E49-4E4A,U+4E4C-4E4D,U+4E4F-4E5E,U+4E60-4E65,U+4E67-4E7D,U+4E7F-4E8D,U+4E8F-4EA6,U+4EA8-4EBF,U+4EC1-4EC4,U+4EC6-4ECD,U+4ECF-4EEB,U+4EED-4F39,U+4F3B-4F5F,U+4F61-4F85,U+4F87-5008,U+500A-5010,U+5012-50A7,U+50A9-50B2,U+50B4,U+50B6-50C4,U+50C6-5131,U+5133-5145,U+5147-5166,U+5168-5172,U+5174-51DF,U+51E1-51FA,U+51FC-5263,U+5265-529D,U+529F-52A0,U+52A2-52A7,U+52A9-52DE,U+52E0-5322,U+5324-5338,U+533A-5346,U+5348-5354,U+5356-5383,U+5385,U+5387-53D0,U+53D2-53D7,U+53D9-53E5,U+53E7-53E8,U+53EB-540D,U+540F-5416,U+5418-542E,U+5430-54E9,U+54EB-5505,U+5507-555E,U+5560-55AD,U+55AF-55CD,U+55CF-5641,U+5643-565A,U+565C-56FD,U+56FF-5715,U+5717-5739,U+573B-573F,U+5741-57F8,U+57FA-5903,U+5905-5906,U+5908-590C,U+590E-5938,U+593A-593D,U+593F-5946,U+5948-59BA,U+59BC-5A91,U+5A93-5B77,U+5B79-5B82,U+5B84-5BEA,U+5BEC-5BF7,U+5BF9-5BFE,U+5C00-5C06,U+5C09,U+5C0B-5C6B,U+5C6D-5DF1,U+5DF3-5E2D,U+5E2F-5E6A,U+5E6C-5E75,U+5E77-5E7B,U+5E7D,U+5E7F-5E80,U+5E82-5E93,U+5E95-5EAC,U+5EAE-5EFF,U+5F01-5F26,U+5F28-5F51,U+5F53-5F54,U+5F56-5F6A,U+5F6C-5F9D,U+5F9F-6061,U+6063-609E,U+60A0-60F0,U+60F2-6190,U+6192-61B1,U+61B3-61C1,U+61C3-6215,U+6217-6236,U+6239-62A3,U+62A5-62D2,U+62D4-6376,U+6378-6388,U+638A-642B,U+642D-64D3,U+64D5-6535,U+6537-65BB,U+65BD-65DF,U+65E1-65E5,U+65E7-65F5,U+65F7-662E,U+6630-6659,U+665B-6681,U+6683-66A1,U+66A3-66A5,U+66A7-66AA,U+66AC-6702,U+6704-672C,U+672E-6741,U+6743-6780,U+6782-67AE,U+67B0-67B5,U+67B7-6806,U+6808-6836,U+6838-6862,U+6864-68B0,U+68B2-699B,U+699D-69DA,U+69DC-6A22,U+6A24-6A4A,U+6A4C-6A93,U+6A95-6ABA,U+6ABC-6B3D,U+6B3F-6B64,U+6B67-6B77,U+6B79-6BCE,U+6BD0-6C87,U+6C89-6C91,U+6C93-6CBA,U+6CBC-6DE7,U+6DE9-6E06,U+6E08-6F6F,U+6F71-7074,U+7076-70C7,U+70C9-7205,U+7207-72BF,U+72C1-72D8,U+72DA-7335,U+7337-73AF,U+73B1-740F,U+7411-7519,U+751B-756A,U+756C-7575,U+7577-7655,U+7657-7728,U+772A-7739,U+773B-786D,U+786F-796C,U+796E-79BA,U+79BC-7AD8,U+7ADA-7B13,U+7B15-7B7D,U+7B7F,U+7B81-7C3E,U+7C40-7C63,U+7C65-7C7A,U+7C7C-7C91,U+7C93-7CFF,U+7D01-7D2E,U+7D30-7D54,U+7D56-7D92,U+7D94-7EA5,U+7EA8-7EAE,U+7EB0-7EBE,U+7EC0-7ECE,U+7ED0-7ED2,U+7ED4-7ED8,U+7EDA-7EDB,U+7EDE,U+7EE0-7EE9,U+7EEB-7F50,U+7F52-7F6F,U+7F71-800B,U+800D-8053,U+8055-80AE,U+80B0-8119,U+811B-816F,U+8171-8206,U+8208-8265,U+8267-83EE,U+83F0-8654,U+8656-865E,U+8660-88C1,U+88C3-88DC,U+88DE-88E0,U+88E2-8985,U+8987-89C0,U+89C2-89F7,U+89F9-8A09,U+8A0B-8A86,U+8A88-8A94,U+8A96-8A9F,U+8AA1-8AA9,U+8AAB-8AE5,U+8AE7-8B7F,U+8B81-8B89,U+8B8B-8B92,U+8B94-8BA8,U+8BAA-8BAD,U+8BAF,U+8BB1-8BBD,U+8BBF-8BC3,U+8BC5-8BDC,U+8BDE-8BEC,U+8BEE-8BF3,U+8BF5-8BFA,U+8BFC-8CF3,U+8CF5-8D1E,U+8D20-8D25,U+8D27-8D2C,U+8D2E-8D38,U+8D3A-8D55,U+8D57-8DDE,U+8DE0-8F14,U+8F16-8F37,U+8F39-8F48,U+8F4A-8F65,U+8F67-8F6B,U+8F6D-8F7A,U+8F7C,U+8F7E-8F92,U+8F94-8FA5,U+8FA7-8FBD,U+8FC0-8FC6,U+8FC8-8FD7,U+8FDA,U+8FDD-9008,U+900A-9011,U+9013-9018,U+901A-9037,U+9039-9041,U+9043-9056,U+9058-9079,U+907B-90A2,U+90A4-90AD,U+90AF-90C9,U+90CB-91CB,U+91CD-925A,U+925C-9303,U+9305-94C0,U+94C2-952D,U+952F-95E7,U+95E9-95ED,U+95EF-95F3,U+95F5-9643,U+9645-9684,U+9686-9689,U+968B-968F,U+9691-96A6,U+96A9-96B0,U+96B2-96C6,U+96C8-96DB,U+96DD-96F5,U+96F7-9731,U+9733-9747,U+9749-9801,U+9803-9878,U+987A-9897,U+9899-989C,U+989E-9909,U+990B-9A5E,U+9A60-9AA3,U+9AA5-9AC3,U+9AC5-9AD3,U+9AD5-9B05,U+9B07-9EBB,U+9EBD-9EDD,U+9EDF-9FFF}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Bold-ext.woff2?v=72fd181895') format('woff2');font-weight:500 800;font-style:normal;font-display:optional;unicode-range:U+3400-4DBF,U+4E00-4E12,U+4E14-4E21,U+4E23-4E29,U+4E2B-4E33,U+4E35-4E39,U+4E3B-4E47,U+4E49-4E4A,U+4E4C-4E4D,U+4E4F-4E5E,U+4E60-4E65,U+4E67-4E7D,U+4E7F-4E8D,U+4E8F-4EA6,U+4EA8-4EBF,U+4EC1-4EC4,U+4EC6-4ECD,U+4ECF-4EEB,U+4EED-4F39,U+4F3B-4F5F,U+4F61-4F85,U+4F87-5008,U+500A-5010,U+5012-50A7,U+50A9-50B2,U+50B4,U+50B6-50C4,U+50C6-5131,U+5133-5145,U+5147-5166,U+5168-5172,U+5174-51DF,U+51E1-51FA,U+51FC-5263,U+5265-529D,U+529F-52A0,U+52A2-52A7,U+52A9-52DE,U+52E0-5322,U+5324-5338,U+533A-5346,U+5348-5354,U+5356-5383,U+5385,U+5387-53D0,U+53D2-53D7,U+53D9-53E5,U+53E7-53E8,U+53EB-540D,U+540F-5416,U+5418-542E,U+5430-54E9,U+54EB-5505,U+5507-555E,U+5560-55AD,U+55AF-55CD,U+55CF-5641,U+5643-565A,U+565C-56FD,U+56FF-5715,U+5717-5739,U+573B-573F,U+5741-57F8,U+57FA-5903,U+5905-5906,U+5908-590C,U+590E-5938,U+593A-593D,U+593F-5946,U+5948-59BA,U+59BC-5A91,U+5A93-5B77,U+5B79-5B82,U+5B84-5BEA,U+5BEC-5BF7,U+5BF9-5BFE,U+5C00-5C06,U+5C09,U+5C0B-5C6B,U+5C6D-5DF1,U+5DF3-5E2D,U+5E2F-5E6A,U+5E6C-5E75,U+5E77-5E7B,U+5E7D,U+5E7F-5E80,U+5E82-5E93,U+5E95-5EAC,U+5EAE-5EFF,U+5F01-5F26,U+5F28-5F51,U+5F53-5F54,U+5F56-5F6A,U+5F6C-5F9D,U+5F9F-6061,U+6063-609E,U+60A0-60F0,U+60F2-6190,U+6192-61B1,U+61B3-61C1,U+61C3-6215,U+6217-6236,U+6239-62A3,U+62A5-62D2,U+62D4-6376,U+6378-6388,U+638A-642B,U+642D-64D3,U+64D5-6535,U+6537-65BB,U+65BD-65DF,U+65E1-65E5,U+65E7-65F5,U+65F7-662E,U+6630-6659,U+665B-6681,U+6683-66A1,U+66A3-66A5,U+66A7-66AA,U+66AC-6702,U+6704-672C,U+672E-6741,U+6743-6780,U+6782-67AE,U+67B0-67B5,U+67B7-6806,U+6808-6836,U+6838-6862,U+6864-68B0,U+68B2-699B,U+699D-69DA,U+69DC-6A22,U+6A24-6A4A,U+6A4C-6A93,U+6A95-6ABA,U+6ABC-6B3D,U+6B3F-6B64,U+6B67-6B77,U+6B79-6BCE,U+6BD0-6C87,U+6C89-6C91,U+6C93-6CBA,U+6CBC-6DE7,U+6DE9-6E06,U+6E08-6F6F,U+6F71-7074,U+7076-70C7,U+70C9-7205,U+7207-72BF,U+72C1-72D8,U+72DA-7335,U+7337-73AF,U+73B1-740F,U+7411-7519,U+751B-756A,U+756C-7575,U+7577-7655,U+7657-7728,U+772A-7739,U+773B-786D,U+786F-796C,U+796E-79BA,U+79BC-7AD8,U+7ADA-7B13,U+7B15-7B7D,U+7B7F,U+7B81-7C3E,U+7C40-7C63,U+7C65-7C7A,U+7C7C-7C91,U+7C93-7CFF,U+7D01-7D2E,U+7D30-7D54,U+7D56-7D92,U+7D94-7EA5,U+7EA8-7EAE,U+7EB0-7EBE,U+7EC0-7ECE,U+7ED0-7ED2,U+7ED4-7ED8,U+7EDA-7EDB,U+7EDE,U+7EE0-7EE9,U+7EEB-7F50,U+7F52-7F6F,U+7F71-800B,U+800D-8053,U+8055-80AE,U+80B0-8119,U+811B-816F,U+8171-8206,U+8208-8265,U+8267-83EE,U+83F0-8654,U+8656-865E,U+8660-88C1,U+88C3-88DC,U+88DE-88E0,U+88E2-8985,U+8987-89C0,U+89C2-89F7,U+89F9-8A09,U+8A0B-8A86,U+8A88-8A94,U+8A96-8A9F,U+8AA1-8AA9,U+8AAB-8AE5,U+8AE7-8B7F,U+8B81-8B89,U+8B8B-8B92,U+8B94-8BA8,U+8BAA-8BAD,U+8BAF,U+8BB1-8BBD,U+8BBF-8BC3,U+8BC5-8BDC,U+8BDE-8BEC,U+8BEE-8BF3,U+8BF5-8BFA,U+8BFC-8CF3,U+8CF5-8D1E,U+8D20-8D25,U+8D27-8D2C,U+8D2E-8D38,U+8D3A-8D55,U+8D57-8DDE,U+8DE0-8F14,U+8F16-8F37,U+8F39-8F48,U+8F4A-8F65,U+8F67-8F6B,U+8F6D-8F7A,U+8F7C,U+8F7E-8F92,U+8F94-8FA5,U+8FA7-8FBD,U+8FC0-8FC6,U+8FC8-8FD7,U+8FDA,U+8FDD-9008,U+900A-9011,U+9013-9018,U+901A-9037,U+9039-9041,U+9043-9056,U+9058-9079,U+907B-90A2,U+90A4-90AD,U+90AF-90C9,U+90CB-91CB,U+91CD-925A,U+925C-9303,U+9305-94C0,U+94C2-952D,U+952F-95E7,U+95E9-95ED,U+95EF-95F3,U+95F5-9643,U+9645-9684,U+9686-9689,U+968B-968F,U+9691-96A6,U+96A9-96B0,U+96B2-96C6,U+96C8-96DB,U+96DD-96F5,U+96F7-9731,U+9733-9747,U+9749-9801,U+9803-9878,U+987A-9897,U+9899-989C,U+989E-9909,U+990B-9A5E,U+9A60-9AA3,U+9AA5-9AC3,U+9AC5-9AD3,U+9AD5-9B05,U+9B07-9EBB,U+9EBD-9EDD,U+9EDF-9FFF}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Regular-delta.woff2?v=978e976ab9') format('woff2');font-weight:400;font-style:normal;font-display:optional;unicode-range:U+4E08,U+4E0E,U+4E26,U+4E57,U+4E73,U+4E8C,U+4FEE,U+5199,U+5217,U+5230,U+523B,U+529F,U+52DD,U+534A,U+5375,U+5378,U+53E3,U+53F0,U+53F3,U+542B,U+547D,U+54C1,U+56E0,U+56E3,U+56F2,U+56FA,U+570F,U+57CB,U+57DF,U+5897,U+58F0,U+592B,U+592E,U+5951,U+5B09,U+5B85,U+5BA4,U+5BB3,U+5BDD,U+5BE9,U+5C71,U+5E03,U+5E33,U+5EAB,U+5F79,U+5F80,U+5F8B,U+5F93,U+6052,U+611B,U+6253,U+627F,U+629C,U+62BC,U+62C5,U+6355,U+636E,U+63A1-63A2,U+63B2,U+640D,U+653E,U+65BD,U+65E7,U+6620,U+666E-666F,U+6674,U+673A,U+6761,U+679A,U+67A0,U+67FB,U+6821,U+682A,U+68DA,U+6975,U+697D,U+6A29,U+6B04,U+6B32,U+6B69,U+6BCD,U+6CC1,U+6CE2,U+6D17,U+6DFB,U+6E21,U+6E80,U+7167,U+7248,U+725B,U+72AC,U+7389,U+754C,U+756A,U+75C7,U+767B,U+76E3-76E4,U+76F8,U+771F,U+795E,U+79C1,U+7A0E,U+7A2E,U+7A7A,U+7AF6,U+7B49,U+7BC0,U+7BC4,U+7C21,U+7CBE,U+7D14,U+7D1A,U+7D61,U+7DCF,U+7E3E,U+7E41,U+7FA4,U+805E,U+80B2,U+80CC,U+81F4,U+822C,U+8377,U+8535,U+88C5,U+88CF,U+88FD,U+89E6,U+8A55,U+8A5E,U+8A70,U+8AB0,U+8CAF,U+8CFC,U+8D70,U+8D85,U+8DB3,U+8DEF,U+8EAB,U+8FD1,U+9006,U+9053-9054,U+907F,U+9580,U+964D,U+969C,U+9759,U+97F3,U+9818,U+9996,U+99C5,U+99D0}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Bold-delta.woff2?v=4548bd5607') format('woff2');font-weight:500 800;font-style:normal;font-display:optional;unicode-range:U+4E08,U+4E0E,U+4E26,U+4E57,U+4E73,U+4E8C,U+4FEE,U+5199,U+5217,U+5230,U+523B,U+529F,U+52DD,U+534A,U+5375,U+5378,U+53E3,U+53F0,U+53F3,U+542B,U+547D,U+54C1,U+56E0,U+56E3,U+56F2,U+56FA,U+570F,U+57CB,U+57DF,U+5897,U+58F0,U+592B,U+592E,U+5951,U+5B09,U+5B85,U+5BA4,U+5BB3,U+5BDD,U+5BE9,U+5C71,U+5E03,U+5E33,U+5EAB,U+5F79,U+5F80,U+5F8B,U+5F93,U+6052,U+611B,U+6253,U+627F,U+629C,U+62BC,U+62C5,U+6355,U+636E,U+63A1-63A2,U+63B2,U+640D,U+653E,U+65BD,U+65E7,U+6620,U+666E-666F,U+6674,U+673A,U+6761,U+679A,U+67A0,U+67FB,U+6821,U+682A,U+68DA,U+6975,U+697D,U+6A29,U+6B04,U+6B32,U+6B69,U+6BCD,U+6CC1,U+6CE2,U+6D17,U+6DFB,U+6E21,U+6E80,U+7167,U+7248,U+725B,U+72AC,U+7389,U+754C,U+756A,U+75C7,U+767B,U+76E3-76E4,U+76F8,U+771F,U+795E,U+79C1,U+7A0E,U+7A2E,U+7A7A,U+7AF6,U+7B49,U+7BC0,U+7BC4,U+7C21,U+7CBE,U+7D14,U+7D1A,U+7D61,U+7DCF,U+7E3E,U+7E41,U+7FA4,U+805E,U+80B2,U+80CC,U+81F4,U+822C,U+8377,U+8535,U+88C5,U+88CF,U+88FD,U+89E6,U+8A55,U+8A5E,U+8A70,U+8AB0,U+8CAF,U+8CFC,U+8D70,U+8D85,U+8DB3,U+8DEF,U+8EAB,U+8FD1,U+9006,U+9053-9054,U+907F,U+9580,U+964D,U+969C,U+9759,U+97F3,U+9818,U+9996,U+99C5,U+99D0}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Regular-subset.woff2?v=a4c50a515e') format('woff2');font-weight:400;font-style:normal;font-display:optional}
-@font-face{font-family:'Noto Sans JP';src:url('/assets/fonts/NotoSansJP-Bold-subset.woff2?v=7c9688959a') format('woff2');font-weight:500 800;font-style:normal;font-display:optional}
-@font-face{font-family:'Noto Sans JP Fallback';src:local('Hiragino Sans'),local('Hiragino Kaku Gothic ProN'),local('sans-serif');size-adjust:100%;ascent-override:105%;descent-override:25%;line-gap-override:0%}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{font-size:16px;scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}
-*,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important}
-}
-body{font-family:'Noto Sans JP','Noto Sans JP Fallback',-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI','Hiragino Sans','Hiragino Kaku Gothic ProN',sans-serif;background:var(--bg);color:var(--text);font-weight:400;line-height:1.75;word-break:normal;word-break:auto-phrase;line-break:strict;overflow-wrap:break-word;-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto;font-feature-settings:"kern","liga","calt","ss01","palt";text-rendering:optimizeLegibility;min-height:100vh;overflow-x:hidden}
-h1,h2,h3,h4{word-break:normal;word-break:auto-phrase;overflow-wrap:break-word;text-wrap:balance}
-p,li,dd,dt,td,th,figcaption,summary,blockquote{text-wrap:pretty}
-body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 55% 45% at 18% 8%,rgba(40,120,255,0.16) 0%,transparent 55%),radial-gradient(ellipse 45% 40% at 82% 18%,rgba(124,108,255,0.13) 0%,transparent 55%),radial-gradient(ellipse 65% 50% at 48% 55%,rgba(34,211,238,0.05) 0%,transparent 55%),radial-gradient(ellipse 55% 40% at 25% 92%,rgba(60,90,220,0.10) 0%,transparent 55%);z-index:-2;pointer-events:none}
-body::after{content:'';position:fixed;inset:0;background-image:radial-gradient(rgba(170,200,255,0.07) 1px,transparent 1px);background-size:22px 22px;z-index:-1;pointer-events:none;mask-image:radial-gradient(ellipse 80% 60% at 50% 20%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 20%,#000 30%,transparent 80%)}
-:focus-visible{outline:2px solid var(--accent-bright);outline-offset:3px}
-@keyframes fadeInUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes scaleIn{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:scale(1)}}
-@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.container{width:100%;max-width:480px;margin:0 auto;padding:0 20px}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.6;transform:scale(0.85)}}
-@keyframes ctaHalo{0%,100%{box-shadow:0 0 22px rgba(56,140,255,0.30),0 0 0 0 rgba(56,140,255,0.0)}50%{box-shadow:0 0 40px rgba(56,140,255,0.55),0 0 70px rgba(124,108,255,0.22)}}
-section{padding:64px 0}
-.page-content{padding:45px 0 65px}
-@media (min-width:768px){.container{max-width:700px;padding:0 40px}
-section{padding:70px 0}
-}
-@media (min-width:1024px){.container{max-width:900px}
-section{padding:90px 0}
-}
-@media (min-width:1280px){.container{max-width:1000px}
-}
-.global-nav{background:rgba(7,11,20,0.78) !important;border-bottom:1px solid rgba(148,178,230,0.10) !important}
-.global-nav__logo{color:var(--text) !important}
-.global-nav__logo span{white-space:nowrap}
-@media (max-width:480px){.global-nav__logo{font-size:0.82rem !important}
-}
-@media (max-width:400px){.global-nav__logo{font-size:0.78rem !important}
-.global-nav__inner{padding:0 1rem !important}
-}
-.global-nav__logo img{box-shadow:0 0 0 1px rgba(148,178,230,0.18),0 2px 12px rgba(56,140,255,0.25) !important}
-.global-nav__links a{color:rgba(226,236,255,0.72) !important}
-.global-nav__links a:hover{color:#fff !important;background:rgba(148,178,255,0.07) !important}
-.global-nav__links a::after{background:var(--grad-brand) !important}
-.global-nav__hamburger{color:var(--text) !important}
-.global-nav__cta{background:var(--grad-cta) !important;color:#fff !important;box-shadow:0 1px 0 rgba(255,255,255,0.22) inset,0 6px 20px -4px rgba(40,120,255,0.55),0 2px 8px rgba(0,0,0,0.4) !important}
-.global-nav__cta:hover{box-shadow:0 1px 0 rgba(255,255,255,0.28) inset,0 10px 28px -4px rgba(40,120,255,0.7),0 4px 12px rgba(0,0,0,0.45) !important}
-[style*="rgba(15,20,30"],[style*="rgba(15,20,30"]{background:var(--surface) !important;color:var(--text-secondary) !important}
-::selection{background:rgba(77,163,255,0.35);color:#fff}
-p,li,dd,dt,td,th,blockquote,figcaption,.hero__subtitle,.entity-definition__text,.step__description,.feature-card__description,.faq-item__answer p,.faq-answer,.faq-answer p,.faq-summary,.page-content__body,.page-content__body p,.page-content__body li,.pricing-notes,.pricing-card__name,.pricing-card__limit,.footer__link,.footer__copyright,.lang-toggle__btn,.contact-info__label,.faq-preview .faq-summary,.faq-preview .faq-answer,.lp-hero__sub,.lp-hero__note,.reason-card__desc,.cta-box__desc,.tldr p,.spec-list,.spec-list dd,.compare-table th,.compare-table td,.lp-section__lead{font-weight:400;text-shadow:none}
-strong,b{font-weight:700;text-shadow:none}
-.entity-definition__text a,.page-content__body a,.faq-answer a,.faq-preview-cta a,.contact-info__email,.lang-dropdown__menu a.active,[style*="color:var(--accent)"],[style*="color:var(--accent)"]{font-weight:700;text-shadow:none}
-@keyframes heroRise{from{transform:translateY(28px)}to{transform:translateY(0)}}
-.cta-qr{display:none}
-@media(min-width:900px){.cta-qr{display:flex;flex-direction:column;align-items:center;margin:1.25rem 0 0}
-.cta-qr img{width:132px;height:132px;background:#fff;border-radius:12px;padding:6px;margin:0 0 .4rem}
-.cta-qr small{font-size:.72rem;color:var(--text-muted)}
-}
-.nav-cta-mobile{display:none}
-@media (max-width:768px){.global-nav__cta{display:none!important}
-}
-body{overflow-wrap:break-word}
-@media (max-width:1099px){.global-nav__links:not(.open){display:none!important}
-.global-nav__hamburger{display:block!important}
-}
-.global-nav__logo{min-width:0;flex-shrink:1}
-.global-nav__logo>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:359px){.global-nav__logo{font-size:0!important;gap:0!important}
-.global-nav__logo img{width:28px;height:28px}
-}
-body{overflow-x:clip}
-</style>
-<link rel="stylesheet" href="/assets/css/style.min.css?v=aa4747a0f6" media="print" onload="this.media='all'"><noscript><link href="/assets/css/style.min.css?v=aa4747a0f6" rel="stylesheet"/></noscript>
-<style>
-    .lang-switcher-container{display:flex;justify-content:flex-end;padding:1.25rem 0}
-    .lang-switcher{display:inline-flex;background:rgba(15,20,30,.6);border:1px solid rgba(100,160,220,.12);border-radius:22px;padding:3px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.2)}
-    .lang-switcher__btn{background:transparent;border:none;color:rgba(255,255,255,.5);padding:.75rem 1.1rem;min-height:48px;border-radius:19px;cursor:pointer;font-size:.875rem;font-weight:400;transition:all .25s cubic-bezier(.4,0,.2,1);letter-spacing:.02em}
-    .lang-switcher__btn:hover{color:rgba(255,255,255,.85)}
-    .lang-switcher__btn:focus-visible{outline:2px solid #6ab4ff;outline-offset:2px}
-    .lang-switcher__btn.active{background:rgba(100,180,255,.12);border:1px solid rgba(100,180,255,.2);color:#fff;box-shadow:0 0 12px rgba(100,180,255,.1)}
-    [data-lang="en"]{display:none} [data-lang].active{display:revert} span[data-lang].active{display:revert}
-    a.app-store-badge[data-lang].active{display:inline-flex}
-
-    .lp-hero{text-align:center;padding:4rem 0 3rem}
-    .lp-hero__label{display:inline-block;font-size:.875rem;font-weight:700;color:var(--accent-bright);background:rgba(100,180,255,.08);border:1px solid rgba(100,180,255,.15);border-radius:20px;padding:.35rem 1rem;margin-bottom:1.5rem;letter-spacing:.03em}
-    .lp-hero__title{font-size:clamp(1.8rem,5vw,2.6rem);font-weight:700;line-height:1.35;margin-bottom:1rem}
-    .lp-hero__sub{font-size:1.02rem;color:var(--text-secondary);line-height:1.9;max-width:38rem;margin:0 auto 2rem;text-align:left}
-    @media(min-width:721px){.lp-hero__sub{text-align:center}}
-
-    .lp-section{padding:3rem 0}
-    .lp-section__title{font-size:1.4rem;font-weight:700;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}
-    .lp-section__lead{font-size:1rem;color:var(--text-secondary);line-height:1.9;margin-bottom:2rem;max-width:44rem}
-
-    .steps-list{list-style:none;counter-reset:step;margin:1.5rem 0 2rem;padding-left:0}
-    .steps-list li{counter-increment:step;position:relative;padding:1.1rem 1.1rem 1.1rem 3.5rem;margin-bottom:.75rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.95rem;line-height:1.85}
-    .steps-list li strong{display:inline-block;margin-bottom:.15rem}
-    .steps-list li::before{content:counter(step);position:absolute;left:1rem;top:1.15rem;width:1.8rem;height:1.8rem;border-radius:50%;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);color:#4fdcf0;font-size:.875rem;font-weight:700;display:flex;align-items:center;justify-content:center}
-
-    .reason-cards{display:grid;grid-template-columns:1fr;gap:1rem;margin:1.5rem 0 2rem}
-    @media(min-width:720px){.reason-cards{grid-template-columns:repeat(2,1fr);gap:1.25rem}}
-    .reason-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.5rem}
-    .reason-card__title{font-size:1.05rem;font-weight:700;margin-bottom:.5rem;line-height:1.5}
-    .reason-card__desc{font-size:.95rem;color:var(--text-secondary);line-height:1.85}
-
-    .faq-item{border-bottom:1px solid var(--border)}
-    .faq-details{padding:0}
-    .faq-summary{padding:1rem 0;font-size:.98rem;font-weight:700;line-height:1.6;cursor:pointer;list-style:none;display:flex;gap:1rem;justify-content:space-between;align-items:flex-start}
-    .faq-summary::after{content:'+';flex:none;font-size:1.2rem;line-height:1.4;color:var(--accent-bright);transition:transform .2s}
-    .faq-details[open] .faq-summary::after{transform:rotate(45deg)}
-    .faq-answer{padding:0 0 1rem;font-size:.95rem;color:var(--text-secondary);line-height:1.9}
-
-    .cta-box{text-align:center;padding:2.5rem 1.5rem;margin:2rem 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg)}
-    .cta-box__title{font-size:1.25rem;font-weight:700;margin-bottom:.75rem;line-height:1.5}
-    .cta-box__desc{font-size:.95rem;color:var(--text-secondary);line-height:1.8;margin:0 auto 1.5rem;max-width:32rem}
-
-    .tip-box{background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);border-radius:var(--radius-sm);padding:1.25rem 1.5rem;margin:1rem 0;font-size:.95rem;line-height:1.9}
-    .tip-box__title{font-weight:700;color:#4fdcf0;margin-bottom:.4rem;font-size:.8rem;letter-spacing:.06em}
-
-    .internal-links{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.5rem 0}
-    .internal-links a{font-size:.9rem;color:var(--accent-bright);text-decoration:none;padding:.4rem .9rem;border:1px solid rgba(100,180,255,.22);border-radius:8px;transition:border-color .2s,background .2s;min-height:48px;display:inline-flex;align-items:center}
-    .internal-links a:hover{border-color:var(--accent);background:rgba(100,180,255,.07)}
-
-    /* 注意ブロック（つまずきどころを並べる） */
-    .cz{background:var(--surface);border:1px solid var(--border);border-left:3px solid rgba(255,183,52,.55);border-radius:var(--radius-sm);padding:1.35rem 1.3rem;margin:1rem 0}
-    .cz__n{font-size:.72rem;font-weight:700;letter-spacing:.08em;color:#ffc76b;margin-bottom:.4rem}
-    .cz__t{font-size:1.05rem;font-weight:700;line-height:1.6;margin:0 0 .55rem}
-    .cz p{font-size:.95rem;line-height:1.9;color:var(--text-secondary);margin:0 0 .7rem}
-    .cz p:last-child{margin-bottom:0}
-    .cz ol,.cz ul{margin:.2rem 0 .7rem;padding-left:1.35rem;font-size:.95rem;line-height:1.9;color:var(--text-secondary)}
-    .cz li{margin-bottom:.3rem}
-
-    code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:rgba(100,180,255,.09);border:1px solid rgba(100,180,255,.16);border-radius:5px;padding:.1rem .35rem;word-break:break-all}
-    pre.note-sample{background:rgba(10,14,22,.7);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;margin:1.25rem 0;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85rem;line-height:1.95;color:var(--text-secondary)}
-    pre.note-sample code{background:none;border:0;padding:0;font-size:1em}
-
-    /* ── 表 ──────────────────────────────────────── */
-    .rt-table{width:100%;border-collapse:collapse;margin:1.25rem 0 2rem;font-size:.925rem}
-    .rt-table th,.rt-table td{padding:.8rem .9rem;border:1px solid var(--border);text-align:left;line-height:1.75;vertical-align:top}
-    .rt-table th{background:rgba(100,180,255,.06);font-weight:700}
-    .rt-table thead th{white-space:nowrap}
-    .rt-table tbody th{width:28%;font-weight:700}
-    .mk-yes{color:#54cf68;font-weight:700}
-    .mk-no{color:#ff7089;font-weight:700}
-    .mk-part{color:#ffb734;font-weight:700}
-    @media(max-width:700px){
-      .rt-table,.rt-table tbody,.rt-table tr,.rt-table td,.rt-table tbody th{display:block;width:auto}
-      .rt-table{border-collapse:separate;border-spacing:0}
-      .rt-table thead{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-      .rt-table tr{border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);margin-bottom:.75rem;padding:.25rem 0}
-      .rt-table tbody th{border:0;padding:.55rem 1rem .15rem;font-size:1rem;background:none}
-      .rt-table td{border:0;padding:.5rem 1rem;color:var(--text-secondary)}
-      .rt-table td::before{content:attr(data-label);display:block;font-size:.68rem;font-weight:700;letter-spacing:.06em;color:var(--text-muted);margin-bottom:.15rem}
-    }
-    @media(prefers-reduced-motion:reduce){.lang-switcher__btn{transition:none}}
-
-    /* Global Navigation */
-    .global-nav {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background: rgba(10, 12, 18, 0.85);
-      -webkit-backdrop-filter: blur(20px);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(100, 160, 220, 0.1);
-    }
-    .global-nav__inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 56px;
-    }
-    .global-nav__logo {
-      display: flex;
-      align-items: center;
-      min-height: 48px;
-      gap: 0.5rem;
-      text-decoration: none;
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.95rem;
-      letter-spacing: -0.01em;
-    }
-    .global-nav__logo img {
-      border-radius: 8px;
-    }
-    .global-nav__links {
-      display: flex;
-      align-items: center;
-      gap: 0.25rem;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-    .global-nav__links a {
-      color: rgba(255,255,255,0.65);
-      text-decoration: none;
-      font-size: 0.875rem;
-      font-weight: 400;
-      padding: 0.4rem 0.7rem;
-      border-radius: 8px;
-      transition: color 0.2s, background 0.2s;
-      min-height: 48px;
-      display: inline-flex;
-      align-items: center;
-    }
-    .global-nav__links a:hover {
-      color: #fff;
-      background: rgba(100,180,255,0.08);
-    }
-    .global-nav__actions {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .global-nav__cta {
-      background: linear-gradient(135deg, #007AFF, #5856D6);
-      color: #fff !important;
-      text-decoration: none;
-      font-size: 0.875rem;
-      font-weight: 700;
-      padding: 0.45rem 1rem;
-      border-radius: 20px;
-      transition: opacity 0.2s;
-      min-height: 48px;
-      display: inline-flex;
-      align-items: center;
-    }
-    .global-nav__cta:hover { opacity: 0.85; }
-    .nav-cta-mobile { display: none; }
-    .global-nav__hamburger {
-      display: none;
-      background: none;
-      border: none;
-      color: #fff;
-      font-size: 1.5rem;
-      cursor: pointer;
-      min-width: 48px;
-      min-height: 48px;
-      padding: 0.5rem;
-      line-height: 1;
-    }
-    @media (max-width: 768px) {
-      .global-nav__links { display: none; }
-      .global-nav__cta { display: none; }
-      .global-nav__hamburger { display: block; }
-      .global-nav__links.open {
-        display: flex;
-        flex-direction: column;
-        position: absolute;
-        top: 56px;
-        left: 0;
-        right: 0;
-        background: rgba(10,12,18,0.95);
-        backdrop-filter: blur(20px);
-        padding: 0.5rem 1rem 1rem;
-        border-bottom: 1px solid rgba(100,160,220,0.1);
-        gap: 0.5rem;
-      }
-      .global-nav__links.open a { color: rgba(255,255,255,0.9);
-        padding: 0.7rem 1rem;
-        font-size: 0.9rem;
-        min-height: 48px;
-        display: flex;
-        align-items: center;
-      }
-      .global-nav__links.open .nav-cta-mobile {
-        display: block;
-        text-align: center;
-        margin-top: 0.5rem;
-        background: linear-gradient(135deg, #007AFF, #5856D6);
-        color: #fff;
-        border-radius: 12px;
-        padding: 0.8rem;
-        font-weight: 700;
-      }
-    }
-
-  </style>
-<script type="text/plain" data-ahrefs="async"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script type="text/plain" data-ga4="lang-path-4"></script>
+  <title>Obsidian iCloud sync on iPhone and Mac: setup and fixes</title>
+  <meta name="description" content="To sync Obsidian with iCloud, create the Obsidian folder on your iPhone first. Set up a new vault, move an existing one or fix a vault that won’t appear.">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <meta name="theme-color" content="#070b14">
+  <meta name="apple-itunes-app" content="app-id=6758438948, app-argument=https://simplememofast.com/obsidian/sync/icloud/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Obsidian iCloud sync on iPhone and Mac: setup and fixes">
+  <meta property="og:description" content="To sync Obsidian with iCloud, create the Obsidian folder on your iPhone first. Set up a new vault, move an existing one or fix a vault that won’t appear.">
+  <meta property="og:url" content="https://simplememofast.com/en/obsidian/sync/icloud/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Simple Memo - for Obsidian">
+  <meta property="og:image" content="https://simplememofast.com/assets/img/og/en-obsidian-sync-icloud.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-08-27T00:00:00+09:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@simplememofast">
+  <meta name="twitter:title" content="Obsidian iCloud sync on iPhone and Mac: setup and fixes">
+  <meta name="twitter:description" content="To sync Obsidian with iCloud, create the Obsidian folder on your iPhone first. Set up a new vault, move an existing one or fix a vault that won’t appear.">
+  <meta name="twitter:image" content="https://simplememofast.com/assets/img/og/en-obsidian-sync-icloud.png">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon/site.webmanifest">
   <!-- i18n: managed by scripts/normalize_i18n_head.py -->
   <link rel="canonical" href="https://simplememofast.com/en/obsidian/sync/icloud/">
   <link rel="alternate" hreflang="ja" href="https://simplememofast.com/obsidian/sync/icloud/">
@@ -343,10 +42,29 @@ body{overflow-x:clip}
   <link rel="alternate" hreflang="ar" href="https://simplememofast.com/ar/obsidian/sync/icloud/">
   <link rel="alternate" hreflang="tr" href="https://simplememofast.com/tr/obsidian/sync/icloud/">
   <link rel="alternate" hreflang="x-default" href="https://simplememofast.com/obsidian/sync/icloud/">
-  <!-- locale-seed: declare EN once so dual-DOM pages resolve to English (scripts/inject_locale_seed.py) -->
-  <script>try{var k='simple-memo-lang';if(!localStorage.getItem(k))localStorage.setItem(k,'en')}catch(e){}</script>
-  <!-- faq-schema: managed by scripts/inject_faq_schema.py -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://simplememofast.com/en/obsidian/sync/icloud/#faq","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Where in iCloud Drive should the vault live?","acceptedAnswer":{"@type":"Answer","text":"Not at the top level of iCloud Drive — inside the \"Obsidian\" folder within it. The official documentation spells out iCloud Drive/Obsidian/[Your Vault Name], tells you to use the folder carrying the Obsidian app icon, and warns against the plain folder without it. Check in the Files app: Browse → iCloud Drive, and confirm your vault is inside the Obsidian folder."}},{"@type":"Question","name":"Notes look empty or stale on my iPhone","acceptedAnswer":{"@type":"Answer","text":"Check the account, vault location and iCloud Drive state as well as whether files are downloaded. Obsidian’s guide explains that offloading can cause sync issues. On Mac, check Keep Downloaded on macOS 15 or later, or Optimize Mac Storage on macOS 14 or earlier. A Mac setting change alone does not guarantee that an iPhone issue is resolved."}},{"@type":"Question","name":"Can I run iCloud and Obsidian Sync together?","acceptedAnswer":{"@type":"Answer","text":"The official documentation says to avoid mixing sync services, naming Obsidian Sync plus iCloud as the example, to prevent data conflicts and corruption. Keep one sync method per vault. For a comparison of the methods themselves, see our sync methods overview."}},{"@type":"Question","name":"Does iCloud Drive on Windows work?","acceptedAnswer":{"@type":"Answer","text":"The official documentation lists iCloud's recommended systems as macOS, iOS, and iPadOS, and states that iCloud Drive on Windows may lead to file duplication or corruption. If Windows or Android needs to be in the loop, pick a different sync method."}},{"@type":"Question","name":"Can Simple Memo write into an iCloud vault?","acceptedAnswer":{"@type":"Answer","text":"Vault access, Obsidian integration and a destination are required. When direct folder access works, the app can append without opening Obsidian. First run the Obsidian write test and check the destination text; then open the same note on another device to check iCloud sync. Write success, sync time and concurrent editing are not guaranteed in all conditions."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","@id":"https://simplememofast.com/en/obsidian/sync/icloud/#article","url":"https://simplememofast.com/en/obsidian/sync/icloud/","mainEntityOfPage":"https://simplememofast.com/en/obsidian/sync/icloud/","inLanguage":"en","headline":"Obsidian iCloud sync on iPhone and Mac: setup and fixes","description":"To sync Obsidian with iCloud, create the Obsidian folder on your iPhone first. Set up a new vault, move an existing one or fix a vault that won’t appear.","datePublished":"2026-08-27","dateModified":"2026-12-26","author":{"@type":"Person","@id":"https://simplememofast.com/about/#person","name":"SimpleMemo Developer","url":"https://simplememofast.com/en/about/"},"publisher":{"@type":"Organization","@id":"https://simplememofast.com/#organization","name":"Simple Memo - for Obsidian","url":"https://simplememofast.com/","logo":{"@type":"ImageObject","url":"https://simplememofast.com/assets/img/app-icon-256.png","width":256,"height":256},"alternateName":["シンプルメモ","SimpleMemoFast","Simple Memo","Simple Memo - for Obsidian","Obsidian連携シンプルメモ"]},"image":"https://simplememofast.com/assets/img/og/en-obsidian-sync-icloud.png"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://simplememofast.com/en/"},{"@type":"ListItem","position":2,"name":"Obsidian","item":"https://simplememofast.com/en/obsidian/"},{"@type":"ListItem","position":3,"name":"Sync","item":"https://simplememofast.com/en/obsidian/sync/"},{"@type":"ListItem","position":4,"name":"How to sync Obsidian with iCloud on iPhone and Mac","item":"https://simplememofast.com/en/obsidian/sync/icloud/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://simplememofast.com/en/obsidian/sync/icloud/#faq","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Do plugins, themes, and settings sync through iCloud too?","acceptedAnswer":{"@type":"Answer","text":"Yes. They are in the vault’s hidden .obsidian folder. For separate settings on one device, use Settings → Files and links → Override config folder."}},{"@type":"Question","name":"Is an Obsidian vault in iCloud encrypted?","acceptedAnswer":{"@type":"Answer","text":"Yes. Apple encrypts iCloud Drive files in transit and on its servers. Under standard protection Apple holds the keys. Advanced Data Protection adds end-to-end encryption for iCloud Drive."}},{"@type":"Question","name":"Can I get back a note I deleted?","acceptedAnswer":{"@type":"Answer","text":"Usually, within 30 days, unless the file was permanently deleted. In Files, open Browse → Recently Deleted, touch and hold the note, and tap Recover."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://simplememofast.com/en/obsidian/sync/icloud/#webpage","inLanguage":"en","name":"Obsidian iCloud sync on iPhone and Mac: setup and fixes","url":"https://simplememofast.com/en/obsidian/sync/icloud/","isPartOf":{"@id":"https://simplememofast.com/#website"}}</script>
+  <style data-critical-css="safety-net.css">
+body {
+  overflow-x: clip;
+  overflow-wrap: break-word;   /* 折り返せない語（URL・英語の専門語）を箱から出さない */
+}
+.nav-cta-mobile { display: none; }
+@media (max-width: 768px){.global-nav__cta { display: none !important; }
+}
+@media (max-width: 1099px){.global-nav__links:not(.open) { display: none !important; }
+.global-nav__hamburger { display: block !important; }
+}
+.global-nav,
+.global-nav__inner {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.global-nav__logo { min-width: 0; flex-shrink: 1; }
+</style>
+<link rel="stylesheet" href="/assets/css/safety-net.css?v=b380c7e070" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/safety-net.css?v=b380c7e070"></noscript>
 <style data-critical-css="capture-editorial.css">
 body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5fd;--border-highlight:rgba(167,139,250,.5);--text:#e9e9f1;--text-secondary:#b5b5c7;--text-muted:#aaa7bd;--surface:#0d0e14;--border:rgba(255,255,255,.14);background:#07070b;color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;font-feature-settings:"palt" 0}
 .capture-editorial main,.capture-home main{--ce-line:rgba(255,255,255,.14);--ce-panel:#0d0e14;--ce-soft:#aaa7bd;--ce-purple:#c4b5fd;--ce-green:#7be2bd}
@@ -369,16 +87,15 @@ body.capture-editorial,body.capture-home{--accent:#c4b5fd;--accent-bright:#c4b5f
 .capture-editorial main :is(.lp-section strong,.article-body strong){color:#efe9f8}
 .capture-editorial main :is(.lp-section ul,.lp-section ol){padding-left:1.5rem;line-height:1.9}
 .capture-editorial main :is(.lp-section li,.article-body li){margin:.55rem 0}
-.capture-editorial main :is(.tip-box,.callout,.limitation-box){background:#191320;border:1px solid #59426f;border-left:3px solid #b08ade;border-radius:0 15px 15px 0;padding:22px;line-height:1.9;color:#d9cde8}
-.capture-editorial main :is(.tip-box__title,.reason-card__title){color:#f2eaff}
+.capture-editorial main :is(pre,.file-tree){max-width:100%;overflow:auto;background:#0d0b12;border:1px solid #44334f;border-radius:14px;padding:22px;font-size:13px;line-height:1.8;color:#d6c6e7}
 .capture-editorial main code{overflow-wrap:anywhere;color:#d8c1f7}
+.capture-editorial main pre code{white-space:pre;color:inherit}
 .capture-editorial main :is(img,video,svg){max-width:100%}
 @media(max-width:800px){.capture-editorial main>.container{padding:0 20px}
 .capture-editorial main .lp-hero,.capture-editorial main .ce-hero{grid-template-columns:1fr;gap:28px;padding:40px 0 32px}
 .capture-editorial main :is(.lp-hero__title,.page-content__title){font-size:clamp(29px,8.5vw,40px);line-height:1.24;margin-bottom:24px}
 .capture-editorial main .lp-section{padding:32px 0!important}
 .capture-editorial main :is(.lp-section p,.lp-section__lead,.article-body p,.article-body li){font-size:16px;line-height:1.9}
-.capture-editorial main :is(.tip-box,.callout,.limitation-box){padding:18px}
 }
 @media(prefers-reduced-motion:reduce){.capture-editorial main *,.capture-home main *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
@@ -413,23 +130,17 @@ body.capture-editorial::after,body.capture-home::after{opacity:.45}
 .capture-full .ce-chapter__body { min-width:0; }
 .capture-full .ce-chapter__body>:first-child { margin-top:0!important; }
 .capture-full .ce-chapter__body>:last-child { margin-bottom:0!important; }
+.capture-editorial.capture-full main .ce-chapter--wide { grid-template-columns:minmax(0,1fr);gap:36px; }
+.capture-full .ce-chapter--wide .ce-chapter__head { max-width:820px; }
 .capture-editorial.capture-full main :is(.ce-chapter__body p,.ce-chapter__body li,.ce-lede) { font-size:17px;line-height:1.95;color:var(--reading-muted); }
 .capture-full .ce-chapter__body>p { max-width:780px; }
-.capture-full .ce-chapter__body :is(h3,.reason-card__title,.app-card__name,.tip-box__title) { color:#fff;font-size:21px;line-height:1.6;font-weight:750;letter-spacing:-.02em; }
 .capture-full .ce-chapter__body a:not(.app-store-badge) { color:var(--reading-accent);text-decoration:underline;text-underline-offset:.25em; }
 .capture-full .ce-chapter__body>ul,.capture-full .ce-chapter__body>ol { margin:24px 0;padding-left:1.5em; }
 .capture-full .ce-chapter__body li::marker { color:var(--reading-accent); }
-.capture-editorial.capture-full main :is(.callout,.tip-box,.tldr,.limitation-box,.disclosure) {
-  padding:28px 32px;border:1px solid var(--reading-line);border-left:3px solid #a78bfa;border-radius:0 20px 20px 0;
-  background:linear-gradient(120deg,rgba(139,92,246,.08),transparent),var(--reading-panel);font-size:16px;line-height:1.95;color:var(--reading-muted);
-}
-.capture-full main :is(.steps-list,.start-check-list,.start-backup-list) { list-style:none;padding:0;counter-reset:reading-step; }
-.capture-full main :is(.steps-list,.start-check-list,.start-backup-list)>li { position:relative;padding:20px 0 20px 52px;margin:0;border-bottom:1px solid var(--reading-line);counter-increment:reading-step; }
-.capture-full main :is(.steps-list,.start-check-list,.start-backup-list)>li::before { content:counter(reading-step,decimal-leading-zero);position:absolute;left:0;top:24px;color:var(--reading-accent);font:600 13px/1.6 ui-monospace,monospace; }
+.capture-full main :is(pre,.note-sample,.journal-sample,.file-tree) { padding:28px 30px!important;border:1px solid var(--reading-line);border-radius:18px;background:#0b0c12!important;color:#d8cdec;font-size:14px;line-height:1.9;max-width:100%;overflow:auto; }
+.capture-full main pre code { font-size:14px;line-height:1.9;color:inherit!important; }
 .capture-full main .cta-qr { margin:24px 0 0;justify-content:flex-start;text-align:left; }
 .capture-full main .cta-qr small { color:var(--reading-muted);font-size:12px; }
-@media(min-width:1100px){.capture-full .ce-chapter:not(.ce-chapter--wide)>.ce-chapter__head { position:sticky;top:110px; }
-}
 @media(max-width:1099px){.capture-editorial.capture-full main .ce-chapter { grid-template-columns:minmax(0,1fr);gap:28px; }
 .capture-full .ce-chapter__head { max-width:780px; }
 }
@@ -437,7 +148,8 @@ body.capture-editorial::after,body.capture-home::after{opacity:.45}
 .capture-editorial.capture-full main .ce-chapter__head h2 { font-size:28px;line-height:1.45; }
 .capture-full main .ce-chapter__head h2[data-ce-number]::before { margin-bottom:18px;padding-bottom:12px;font-size:12px; }
 .capture-editorial.capture-full main :is(.ce-chapter__body p,.ce-chapter__body li) { font-size:16px;line-height:1.95; }
-.capture-editorial.capture-full main :is(.tip-box,.callout,.tldr,.limitation-box,.disclosure) { padding:24px;font-size:15px; }
+.capture-full main :is(pre,.note-sample,.journal-sample,.file-tree) { padding:20px!important;font-size:13px; }
+.capture-full main pre code { font-size:13px; }
 }
 @media(prefers-reduced-motion:reduce){.capture-full main * { scroll-behavior:auto!important; }
 }
@@ -446,6 +158,7 @@ body.capture-full::before,body.capture-full::after { display:none!important; }
 .capture-full main,.capture-full main * { color:#111!important;-webkit-text-fill-color:currentColor!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;border-color:#aaa!important; }
 .capture-full .ce-chapter__head { position:static!important; }
 .capture-full main :is(.ce-chapter,.ce-spotlight-panel) { display:block!important; }
+.capture-full main pre code { white-space:pre-wrap!important;overflow-wrap:anywhere!important; }
 }
 }
 </style>
@@ -491,10 +204,15 @@ body.site-designed {
 .site-reading main .ce-chapter { gap:64px;padding:64px 0!important;margin:0!important; }
 .site-reading main .ce-chapter__head h2 { text-align:start;font-weight:800; }
 .site-reading main .ce-chapter__body { min-width:0; }
-.site-reading main .ce-chapter__body>div[lang]>p { max-width:780px; }
-.site-reading main :is(.tip-card,.reason-card,.app-card,.scenario-box,.scenario-block,.comparison-card,.info-card,.use-case-card,.flow-card,.trouble-item,.answer-block,.callout,.tldr,.disclosure,.limitation-box,.note-box,.warning-box,.tip-box) { padding:28px 30px;border:1px solid var(--reading-line);border-radius:18px;background:var(--reading-panel);box-shadow:none;color:var(--reading-muted); }
-.site-reading main :is(.tip-card__name,.app-card__name,.reason-card__title,.tip-box__title) { color:var(--reading-ink);font-size:22px;line-height:1.65; }
-.site-reading main :is(.callout,.tldr,.disclosure,.answer-block,.limitation-box,.tip-box,.warning-box) { border-inline-start:3px solid #a78bfa;line-height:1.95; }
+.site-reading main .sd-table { max-width:100%;overflow:auto;overscroll-behavior-inline:contain;margin:32px 0;border:1px solid var(--reading-line);border-radius:16px;background:var(--reading-panel); }
+.site-reading main .sd-table table { display:table;min-width:640px;width:100%;margin:0!important;border-collapse:separate;border-spacing:0;font-size:15px;line-height:1.8;table-layout:auto; }
+.site-reading main .sd-table :is(th,td) { display:table-cell;padding:20px 24px;white-space:normal;word-break:normal;text-align:start;vertical-align:top;border:0;border-bottom:1px solid var(--reading-line);color:var(--reading-muted);background:transparent; }
+.site-reading main .sd-table th { background:#1a1522;color:#eadff6;font-weight:650; }
+.site-reading main .sd-table thead { display:table-header-group;position:static;width:auto;height:auto;clip:auto;clip-path:none;overflow:visible; }
+.site-reading main .sd-table tr { display:table-row; }
+.site-reading main .sd-table tr:last-child>* { border-bottom:0; }
+.site-reading main pre { border-color:var(--reading-line); }
+.site-reading main pre code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
 @media(max-width:1099px){.site-reading main .sd-hero { gap:40px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); }
 .site-reading main .ce-chapter { gap:28px; }
 }
@@ -508,8 +226,7 @@ body.site-designed {
 .site-reading main :is(p,li) { font-size:16px;line-height:1.95; }
 .site-reading main .ce-chapter { padding:44px 0!important; }
 .site-reading main .ce-chapter__head h2 { font-size:27px;line-height:1.5; }
-.site-reading main :is(.tip-card,.reason-card,.app-card,.scenario-box,.scenario-block,.comparison-card,.info-card,.use-case-card,.flow-card,.trouble-item,.answer-block,.callout,.tldr,.disclosure,.limitation-box,.note-box,.warning-box,.tip-box,.hub-card,.tool-card,.guide-card,.article-card) { padding:24px 20px;border-radius:14px; }
-.site-reading main :is(.tip-card__name,.app-card__name,.reason-card__title,.tip-box__title) { font-size:20px; }
+.site-reading main .sd-table :is(th,td) { padding:16px 18px; }
 }
 @media(prefers-reduced-motion:reduce){.site-designed { scroll-behavior:auto; }
 .site-reading main * { animation:none!important;transition:none!important; }
@@ -520,11 +237,35 @@ body.site-designed {
 .site-reading main .sd-hero,.site-reading main .ce-chapter { display:block!important; }
 .site-reading main .ce-chapter__head { position:static!important; }
 .site-reading main .sd-hero-index { display:none!important; }
+.site-reading main .sd-table { overflow:visible!important; }
+.site-reading main .sd-table table { min-width:0!important;table-layout:fixed; }
+.site-reading main .sd-table :is(td,th) { font-size:10pt;padding:8px; }
 }
-.site-reading main :not(pre)>code { background:#a78bfa12;color:#ddc4fa;border:1px solid #a78bfa24;border-radius:5px;padding:.1em .3em;font-size:.9em; }
 body.site-designed { --bg:#08070c;--panel:#100f17;--muted:#b7adbf; }
 </style>
 <link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/site-design.css?v=84e8e2a31b"></noscript>
+
+  <style>
+.guide-crumb{font-size:.85rem;margin:0 0 .75rem}
+.guide-answer{border-left:3px solid var(--reading-accent,#d8c7ff);padding:1.1rem 1.25rem;margin:0 0 2rem;background:rgba(216,199,255,.06);border-radius:0 12px 12px 0}
+.guide-answer>:first-child{margin-top:0}.guide-answer>:last-child{margin-bottom:0}
+.site-reading main .guide-shot{margin:1.5rem 0;max-width:720px}.guide-shot img{width:100%;height:auto;border-radius:12px;border:1px solid rgba(255,255,255,.14);display:block}
+.guide-shot figcaption{font-size:.85rem;line-height:1.7;margin-top:.6rem;opacity:.82}
+.site-reading main figure:is(.guide-code,.guide-shot){background:none}
+.guide-code{position:relative;margin:1.25rem 0}.guide-code pre{margin:0;padding:1.1rem 1.1rem;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:#0d0c12;overflow:auto}
+.guide-code figcaption{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.85rem;margin-bottom:.5rem}
+.guide-copy{min-height:44px;min-width:88px;padding:0 1rem;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:inherit;font:inherit;font-size:.85rem;cursor:pointer}
+.guide-copy:focus-visible{outline:2px solid #d8c7ff;outline-offset:3px}
+.guide-note{font-size:.9rem;line-height:1.8;opacity:.86}
+.site-reading main .sd-table table:not(:has(tr>:nth-child(3))){min-width:0}
+@media(max-width:640px){.site-reading main .sd-table table:has(tr>:nth-child(3)):not(:has(tr>:nth-child(4))){min-width:0;table-layout:fixed;font-size:14px;line-height:1.65}.site-reading main .sd-table table:has(tr>:nth-child(3)):not(:has(tr>:nth-child(4))) :is(th,td){padding:12px 10px;overflow-wrap:anywhere}.site-reading main .sd-table table:has(tr>:nth-child(3)):not(:has(tr>:nth-child(4))) tr>:first-child{width:100px;padding-inline:8px;font-size:13.5px;hyphens:auto}}
+.site-reading main .cta-box__title:lang(ja){word-break:auto-phrase}
+.site-reading main :is(h1,h2,h3){word-break:auto-phrase}
+.cta-qr{display:none}@media(min-width:900px){.cta-qr{display:flex;flex-direction:column;align-items:center}}
+</style>
+  <!-- locale-seed: declare EN once so dual-DOM pages resolve to English (scripts/inject_locale_seed.py) -->
+  <script>try{var k='simple-memo-lang';if(!localStorage.getItem(k))localStorage.setItem(k,'en')}catch(e){}</script>
+  <script type="text/plain" data-ahrefs="async"></script>
 <!-- site-chrome:bootstrap --><script>document.documentElement.classList.add('site-chrome-js');</script><!-- /site-chrome:bootstrap -->
 <style data-critical-css="site-chrome.css">
 body [data-site-header][data-site-header],body [data-site-footer][data-site-footer]{--sc-ink:#f3f0f8;--sc-muted:#b7b1c7;--sc-accent:#d1b8ff;--sc-line:#ffffff21;box-sizing:border-box!important;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif!important;color:var(--sc-ink)!important;font-feature-settings:"palt" 0!important;line-height:1.6!important;text-align:start!important}
@@ -626,14 +367,13 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
 <link rel="stylesheet" href="/assets/css/site-chrome.css?v=1b96511de3" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/site-chrome.css?v=1b96511de3"></noscript>
 <script src="/js/site-chrome.js?v=d3fa3a5bbd" defer onerror="document.documentElement.classList.remove('site-chrome-js')"></script>
 <script data-critical-css-fragment>(function(){var h=location.hash,m=0;if(!h)return;function u(){m=1}["wheel","touchstart","keydown","mousedown"].forEach(function(e){addEventListener(e,u,{once:true,passive:true})});addEventListener("load",function(){var t;try{t=document.getElementById(decodeURIComponent(h.slice(1)))}catch(e){}if(t&&!m&&location.hash===h)t.scrollIntoView({behavior:"instant"})})})()</script>
-<style data-critical-css-defer>@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 600px){@media screen{html:not(.cv-off) main .lp-section~.lp-section~.lp-section:not(:focus-within),html:not(.cv-off) .capture-editorial.capture-full main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) .sm-article main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) main .lpr>section~section~section:not(:focus-within){content-visibility:auto;contain-intrinsic-block-size:auto 600px}html:not(.cv-off) main .lpr>section~section~section:not(:focus-within):has(details){content-visibility:visible}.sm-article main .ce-chapter~.ce-chapter~.ce-chapter>.ce-chapter__body>:last-child{margin-bottom:0}}}</style>
+<style data-critical-css-defer>@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 600px){@media screen{html:not(.cv-off) main .lp-section~.lp-section~.lp-section:not(:focus-within),html:not(.cv-off) .capture-editorial.capture-full main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) .sm-article main .ce-chapter~.ce-chapter~.ce-chapter:not(:focus-within),html:not(.cv-off) main .lpr>section~section~section:not(:focus-within){content-visibility:auto;contain-intrinsic-block-size:auto 600px}html:not(.cv-off) main .lpr>section~section~section:not(:focus-within):has(details){content-visibility:visible}main :is(.lp-section,.ce-chapter):has(details[open] a[href]){content-visibility:visible!important}.sm-article main .ce-chapter~.ce-chapter~.ce-chapter>.ce-chapter__body>:last-child{margin-bottom:0}}}</style>
 <script data-critical-css-defer>(function(){var d=document.documentElement,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];function off(){d.classList.add("cv-off");void d.offsetHeight}if(location.hash||(n&&n.type!=="navigate"))d.classList.add("cv-off");addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href*='#']");if(a&&a.hash&&a.pathname===location.pathname)off()},true);addEventListener("hashchange",off)})()</script>
 <style data-install-path="nav">@media screen{body nav[data-site-header][data-site-header] a.global-nav__cta{display:inline-flex!important;flex-direction:column!important;flex-shrink:0!important;gap:2px!important;min-height:46px!important;padding:6px 16px!important;border:0!important;border-radius:14px!important;background:#deceff!important;color:#221436!important;font-size:13px!important;line-height:1.25!important;}body nav[data-site-header][data-site-header] a.global-nav__cta::before{content:"App Store ↗"!important;display:block!important;direction:ltr;font-size:12px!important;font-weight:600!important;line-height:1.2!important;color:#523c73!important;letter-spacing:.02em!important;}body nav[data-site-header][data-site-header] a[data-install-link="guide"]::before{content:"iPhone"!important}body nav[data-site-header][data-site-header] .site-brand{min-height:44px!important}body nav[data-site-header][data-site-header] a.global-nav__cta:is(:hover,:focus-visible){background:#f1eaff!important;text-decoration:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta:active{background:#c6adff!important}}@media screen and (max-width:767px){body nav[data-site-header][data-site-header]>.global-nav__inner{min-height:64px!important;padding:11px 14px!important;gap:8px!important}body nav[data-site-header][data-site-header] .site-brand{margin-inline-end:auto!important;gap:8px!important}body nav[data-site-header][data-site-header] .global-nav__actions{gap:8px!important}body nav[data-site-header][data-site-header] .site-languages>summary{min-width:44px!important;min-height:44px!important;gap:3px!important;padding:8px 4px!important}body nav[data-site-header][data-site-header] .site-languages>summary>svg:first-child{display:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta{padding-inline:11px!important;min-width:86px!important}}@media screen and (max-width:399px){body nav[data-site-header][data-site-header]>.global-nav__inner{padding-inline:clamp(9px,calc(10vw - 23px),14px)!important;gap:5px!important}body nav[data-site-header][data-site-header] .global-nav__actions{gap:5px!important}body nav[data-site-header][data-site-header] .site-brand strong{font-size:13px!important}body nav[data-site-header][data-site-header] a.global-nav__cta{padding-inline:7px!important;min-width:90px!important}body nav[data-site-header][data-site-header] a.global-nav__cta::before{font-size:11px!important}}@media screen and (max-width:359px){body nav[data-site-header][data-site-header] .site-brand img{display:none!important}body nav[data-site-header][data-site-header] a.global-nav__cta{font-size:12px!important}}</style>
 <link data-note-flight="1" rel="stylesheet" href="/assets/css/note-flight.css?v=4a1e251e16" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/css/note-flight.css?v=4a1e251e16"></noscript>
 <script defer src="/js/note-flight.js?v=6038aee134"></script>
 </head>
 <body class="site-designed capture-editorial capture-full site-reading" data-design-family="reading">
-<!-- Global Navigation -->
 <nav aria-label="Main navigation" class="global-nav" data-site-header="">
 <div class="global-nav__inner">
 <a class="global-nav__logo site-brand" href="/en/"><img src="/assets/img/app-icon-56.png" width="36" height="36" alt="" loading="eager"><span><small>for Obsidian</small><strong>Simple Memo</strong></span></a>
@@ -641,332 +381,67 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
 <li><a href="/en/guides/">Guides</a></li>
 <li><a href="/en/use-cases/">Use cases</a></li>
 <li><a href="/en/vs/">Compare</a></li>
-<li><a href="/en/methods/"><span lang="en">Methods</span></a></li>
-<li><a href="/en/blog/"><span lang="en">Blog</span></a></li>
-<li><a href="/en/glossary/"><span lang="en">Glossary</span></a></li>
+<li><a href="/en/methods/"><span>Methods</span></a></li>
+<li><a href="/en/blog/"><span>Blog</span></a></li>
+<li><a href="/en/glossary/"><span>Glossary</span></a></li>
 <li><a href="/en/faq">FAQ</a></li>
 <li><a href="/en/about/">About the developer</a></li>
 <li><a href="/en/devlog/">Development log</a></li>
-<li class="nav-cta-mobile"><a data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8"><span lang="en">Download</span></a></li>
+<li class="nav-cta-mobile"><a data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8"><span>Download</span></a></li>
 </ul>
 <div class="global-nav__actions"><details class="site-languages"><summary aria-label="English · Choose a language"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>EN</span><svg class="site-language-chevron" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></summary><div class="site-language-panel" lang="en" dir="ltr"><p class="site-language-title">Choose a language</p><div class="site-language-grid"><a href="/obsidian/sync/icloud/" hreflang="ja" data-site-locale="ja"><span lang="ja" dir="ltr">日本語</span><span class="site-language-check" aria-hidden="true"></span></a><span class="site-language-current" data-site-locale="en" aria-current="page"><span lang="en" dir="ltr">English</span><span class="site-language-check" aria-hidden="true">✓</span></span><a href="/zh/obsidian/sync/icloud/" hreflang="zh-Hans" data-site-locale="zh-Hans"><span lang="zh-Hans" dir="ltr">简体中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/zh-Hant/obsidian/sync/icloud/" hreflang="zh-Hant" data-site-locale="zh-Hant"><span lang="zh-Hant" dir="ltr">繁體中文</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ko/obsidian/sync/icloud/" hreflang="ko" data-site-locale="ko"><span lang="ko" dir="ltr">한국어</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/es/obsidian/sync/icloud/" hreflang="es" data-site-locale="es"><span lang="es" dir="ltr">Español</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/pt-BR/obsidian/sync/icloud/" hreflang="pt-BR" data-site-locale="pt-BR"><span lang="pt-BR" dir="ltr">Português</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/id/obsidian/sync/icloud/" hreflang="id" data-site-locale="id"><span lang="id" dir="ltr">Bahasa Indonesia</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/ar/obsidian/sync/icloud/" hreflang="ar" data-site-locale="ar"><span lang="ar" dir="rtl">العربية</span><span class="site-language-check" aria-hidden="true"></span></a><a href="/tr/obsidian/sync/icloud/" hreflang="tr" data-site-locale="tr"><span lang="tr" dir="ltr">Türkçe</span><span class="site-language-check" aria-hidden="true"></span></a></div></div></details>
-<a class="global-nav__cta" data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">
-<span lang="en">Download</span>
-</a>
+<a class="global-nav__cta" data-cta-cluster="obsidian" data-cta-placement="nav" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8"> <span>Download</span> </a>
 <button type="button" class="global-nav__hamburger" aria-controls="navLinks" aria-expanded="false" aria-label="Explore"><span>Explore</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16"/><path d="M4 16h16"/></svg></button>
 </div>
 </div>
 </nav>
-<main class="page-content">
-<div class="container">
-<!-- Hero -->
-<div class="lp-hero sd-hero"><div class="sd-hero-copy">
-<div class="lp-hero__label">
-<span lang="en">Setting up Obsidian with iCloud</span>
-</div>
-<h1 class="lp-hero__title">
-<span lang="en">How to sync your Obsidian vault with iCloud</span>
-</h1>
-<p class="lp-hero__sub">
-<span lang="en">Connect Obsidian on iPhone and Mac to the same vault in iCloud Drive. Check the Apple Account, vault location and downloaded files. To append from Simple Memo, also set up the integration and destination, then check the local write and sync on another device separately.</span>
-</p>
-<p class="article-meta" style="font-size:.875rem;color:var(--text-muted);margin-top:1rem;">
-<span lang="en">By <a href="/en/about/" style="color:var(--accent);text-decoration:none;">SimpleMemo Developer</a> · Published <time datetime="2026-08-27">August 27, 2026</time></span>
-</p>
-</div><nav class="sd-hero-index" aria-label="On this page"><p>On this page</p><a href="#reading-01"><span aria-hidden="true">01</span><span>How do I sync Obsidian with iCloud?</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>Step 1: Turn on iCloud Drive</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>Step 2: Create the vault inside iCloud</span><span aria-hidden="true">↗</span></a></nav></div>
-<!-- Answer block (AIO) -->
-<section class="lp-section ce-chapter sd-chapter" data-answer-block="obsidian-icloud-sync" style="padding-top:1rem;">
-<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-01" data-ce-number="01"><span lang="en">How do I sync Obsidian with iCloud?</span></h2></div><div class="ce-chapter__body">
-
-<div class="tip-box" lang="en">
-<div class="tip-box__title">SHORT ANSWER</div>
-<p style="margin:0 0 .6rem;"><strong>Turn on iCloud Drive, then create the vault inside the "Obsidian" folder in iCloud Drive.</strong> On iPhone that means toggling "Store in iCloud" while creating the vault; on Mac it means picking the Obsidian folder inside iCloud Drive in the file picker.</p>
-<p style="margin:0;">On the second device, choose "Open folder as vault" and point it at the same folder. Obsidian's documentation warns about <strong>the location</strong>: a vault outside <code>iCloud Drive/Obsidian/[Your Vault Name]</code> may have syncing issues.</p>
-</div>
-</div></section>
-<!-- Step 0: enable iCloud Drive -->
-<section class="lp-section ce-chapter sd-chapter">
-<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-02">
-<span lang="en">Step 1: Turn on iCloud Drive</span>
-</h2></div><div class="ce-chapter__body">
-<p class="lp-section__lead">
-<span lang="en">Sign in to the same Apple Account on the devices you want to sync and enable iCloud Drive. Setting names vary by OS version; refer to <a href="https://support.apple.com/en-us/118443" target="_blank" rel="noopener">Apple’s setup guide</a>.</span>
-</p>
-<ol class="steps-list">
-<li><strong><span lang="en">iPhone / iPad</span></strong><br/><span lang="en">Open Settings → your account → iCloud → Drive and turn on Sync this iPhone or Sync this iPad.</span></li>
-<li><strong><span lang="en">Mac</span></strong><br/><span lang="en">Open System Settings → your account → iCloud → Drive and turn on Sync this Mac.</span></li>
-</ol>
-</div></section>
-<!-- Step: create vault -->
-<section class="lp-section ce-chapter sd-chapter">
-<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03">
-<span lang="en">Step 2: Create the vault inside iCloud</span>
-</h2></div><div class="ce-chapter__body">
-<p class="lp-section__lead">
-<span lang="en">Do this once, on your first device. Either platform works, but <strong>the flow differs</strong>: iPhone gives you a toggle, Mac makes you pick the folder yourself.</span>
-</p>
-<h3 style="font-size:1.1rem;font-weight:700;margin:1.5rem 0 .5rem;"><span lang="en">Creating it on iPhone / iPad</span></h3>
-<ol class="steps-list">
-<li><span lang="en">Open Obsidian and tap <strong>Create new vault</strong>.</span></li>
-<li><span lang="en">Enter a name for the vault.</span></li>
-<li><span lang="en"><strong>Toggle on "Store in iCloud".</strong> This is the whole trick. Leave it off and the vault stays on that one device.</span></li>
-<li><span lang="en">Tap Create.</span></li>
-</ol>
-<h3 style="font-size:1.1rem;font-weight:700;margin:1.5rem 0 .5rem;"><span lang="en">Creating it on Mac</span></h3>
-<ol class="steps-list">
-<li><span lang="en">Open Obsidian and choose <strong>Create new vault</strong>.</span></li>
-<li><span lang="en">In the file picker, navigate to <strong>iCloud Drive → Obsidian</strong>.</span></li>
-<li><span lang="en">Create a folder for the vault and name it.</span></li>
-<li><span lang="en">Select Create to finish.</span></li>
-</ol>
-<div class="tip-box">
-<div class="tip-box__title"><span lang="en">WHY INSIDE THE "OBSIDIAN" FOLDER</span></div>
-<p style="margin:0;"><span lang="en">iCloud Drive gives apps their own area. The "Obsidian" folder carrying the app's icon is that area, and it is where Obsidian on iOS reads and writes. A plain folder you created yourself with the same name is a different thing — Obsidian's documentation says in so many words: <strong>do not use the plain folder without the app icon</strong>.</span></p>
-</div>
-</div></section>
-<!-- Step: open on second device -->
-<section class="lp-section ce-chapter sd-chapter">
-<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04">
-<span lang="en">Step 3: Open the same vault on your second device</span>
-</h2></div><div class="ce-chapter__body">
-<p class="lp-section__lead">
-<span lang="en">On the second device you <strong>do not create a vault</strong> — you open the existing folder. Creating one here leaves you with two vaults of the same name sitting side by side.</span>
-</p>
-<ol class="steps-list">
-<li><span lang="en">Open Obsidian on the other Mac or iPhone.</span></li>
-<li><span lang="en">Open the vault switcher and choose <strong>Open folder as vault</strong>.</span></li>
-<li><span lang="en">Navigate to <strong>iCloud Drive → Obsidian</strong> and select the vault folder you created on the first device.</span></li>
-</ol>
-</div></section>
-<!-- Pitfalls -->
-<section class="lp-section ce-chapter sd-chapter ce-chapter--wide">
-<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-05" data-ce-number="05">
-<span lang="en">Three checks from the official guide</span>
-</h2></div><div class="ce-chapter__body">
-<p class="lp-section__lead">
-<span lang="en">The official guide calls out <strong>vault location, file offloading and mixed sync services</strong>. Check these items, then use the same note to verify the result.</span>
-</p>
-<div class="cz">
-<div class="cz__n"><span lang="en">TRAP 1</span></div>
-<p class="cz__t"><span lang="en">The vault sits outside the "Obsidian" folder</span></p>
-<p><span lang="en">The correct location is <code>iCloud Drive/Obsidian/[Your Vault Name]</code>. A vault created directly in iCloud Drive, or inside Documents, either isn't visible to Obsidian on iOS or causes syncing problems. Here's how to check.</span></p>
-<ol>
-<li><span lang="en">Open the Files app on iPhone.</span></li>
-<li><span lang="en">Tap Browse, then select <strong>iCloud Drive</strong> under Locations.</span></li>
-<li><span lang="en">Confirm the vault is inside the <strong>Obsidian</strong> folder. Before changing its location, save a separate backup and avoid overwriting a vault with the same name. Afterwards, open it in Obsidian and check the notes and sync on another device.</span></li>
-</ol>
-</div>
-<div class="cz">
-<div class="cz__n"><span lang="en">TRAP 2</span></div>
-<p class="cz__t"><span lang="en">iCloud has offloaded the files</span></p>
-<p><span lang="en">iCloud can push the contents of unused files off the device and keep them only in the cloud. <strong>Obsidian reads the vault's files directly, so when the contents aren't there, the files read as missing.</strong> The official FAQ states plainly that this offloading causes sync issues. The fix depends on your macOS version.</span></p>
-<div style="overflow-x:auto" class="sd-table" tabindex="0" role="region" aria-label="Scrollable table">
-<table class="rt-table">
-<thead>
-<tr>
-<th scope="col"><span lang="en">Environment</span></th>
-<th scope="col"><span lang="en">What to do</span></th>
-<th scope="col"><span lang="en">Scope</span></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<th scope="row"><span lang="en">macOS 15 (Sequoia) or later</span></th>
-<td data-label="What to do"><span lang="en">Right-click the <strong>Obsidian</strong> folder in iCloud Drive and choose <strong>Keep Downloaded</strong></span></td>
-<td data-label="Scope"><span class="mk-yes"><span lang="en">Only the Obsidian folder</span></span></td>
-</tr>
-<tr>
-<th scope="row"><span lang="en">macOS 14 (Sonoma) or earlier</span></th>
-<td data-label="What to do"><span lang="en">Turn <strong>Optimize Mac Storage off</strong> in iCloud settings</span></td>
-<td data-label="Scope"><span class="mk-part"><span lang="en">All iCloud storage on that device</span></span></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><span lang="en">Obsidian's documentation calls this optional but strongly recommended for keeping load times fast. Note that <strong>on macOS 14 and earlier the switch reaches beyond Obsidian</strong> — it affects everything iCloud stores on that Mac.</span></p>
-</div>
-<div class="cz">
-<div class="cz__n"><span lang="en">TRAP 3</span></div>
-<p class="cz__t"><span lang="en">Two sync methods layered on one vault</span></p>
-<p><span lang="en">Obsidian's documentation has a dedicated note — <strong>avoid mixing sync services</strong> — telling you not to sync one vault through several services at once, giving Obsidian Sync plus iCloud as the example. The reason is data conflicts and corruption. If you're on iCloud and want to try the official Sync, <strong>move to one or the other</strong> rather than running both.</span></p>
-<p><span lang="en">For the same reason, <strong>skip iCloud Drive on Windows</strong>. The documentation lists iCloud's recommended systems as macOS, iOS, and iPadOS, and states that iCloud Drive on Windows <strong>may lead to file duplication or corruption</strong>. If Windows or Android is in your mix, iCloud isn't the method to pick.</span></p>
-</div>
-</div></section>
-<!-- What actually syncs -->
-<section class="lp-section ce-chapter sd-chapter">
-<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-06" data-ce-number="06">
-<span lang="en">iCloud carries the whole folder, settings included</span>
-</h2></div><div class="ce-chapter__body">
-<p class="lp-section__lead">
-<span lang="en">A vault is <a href="/en/obsidian/what-is-vault/">just a folder</a>, and alongside your Markdown files it holds a <code>.obsidian</code> folder with your settings. iCloud Drive syncs at the folder level, so <strong>your settings ride along with your notes</strong>. For most people that's the convenient default — same theme, same hotkeys, both devices.</span>
-</p>
-<p class="lp-section__lead">
-<span lang="en">If you'd rather keep settings separate per device, the documentation points to a <strong>per-device configuration folder</strong> feature. (The Syncthing section says to exclude <code>.obsidian</code> from syncing when you want separate settings — which is also confirmation that settings live inside the vault.) iCloud has no exclude list, so on iCloud that feature is the way to do it.</span>
-</p>
-</div></section>
-<section class="lp-section ce-chapter sd-chapter"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-07" data-ce-number="07"><span lang="en">Official sources and the limits of this check</span></h2></div><div class="ce-chapter__body"><p><span lang="en">We reread Obsidian’s English and Japanese sync guides on September 30, 2026, for their guidance on vault location, downloaded files and mixing sync services. Translations may have different update dates; check the English guide if the steps differ. <strong>Reading documentation or source code is separate from confirming sync between devices.</strong> This update did not measure iCloud sync time or concurrent editing on physical devices.</span></p></div></section>
-<!-- SimpleMemo tie-in -->
-<section class="lp-section ce-chapter sd-chapter ce-chapter--wide">
-<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-08" data-ce-number="08">
-<span lang="en">Writing into an iCloud vault from outside Obsidian</span>
-</h2></div><div class="ce-chapter__body">
-<p class="lp-section__lead">
-<span lang="en">Simple Memo can append directly to a vault folder you have allowed it to access. Writing on iPhone and syncing through iCloud to another device are separate stages. Check the destination file first, then open the same note on your Mac or another device.</span>
-</p>
-<div class="reason-cards">
-<div class="reason-card">
-<div class="reason-card__title">📁 <span lang="en">Enable the integration and vault access</span></div>
-<div class="reason-card__desc"><span lang="en">On iPhone, enable Obsidian integration, select the vault folder available in the Files picker and allow access. The app retains access information, but a move or permission change may require selecting it again. When direct folder access works, it can append without opening Obsidian.</span></div>
-</div>
-<div class="reason-card">
-<div class="reason-card__title">📝 <span lang="en">Where it writes</span></div>
-<div class="reason-card__desc"><span lang="en">The destination is the configured daily note or Inbox note. Check the filename and location, run the Obsidian write test, and open the indicated note to find the test text. See <a href="/en/obsidian/daily-note/">the daily-note guide</a> for more.</span></div>
-</div>
-<div class="reason-card">
-<div class="reason-card__title">🤝 <span lang="en">Process writes in order</span></div>
-<div class="reason-card__desc"><span lang="en">The implementation uses <code>NSFileCoordinator</code> to coordinate file access and processes writes through a queue. These are measures against conflicts; they do not guarantee that the entire workflow, including concurrent edits on other devices and iCloud sync, cannot lose an entry.</span></div>
-</div>
-<div class="reason-card">
-<div class="reason-card__title">⏳ <span lang="en">When the write can't happen</span></div>
-<div class="reason-card__desc"><span lang="en">On supported delivery paths, an item that cannot be written immediately is held on the device and retried when the app returns to the foreground or another retry occurs. The implementation stores held text encrypted with AES-GCM. Check pending or failure states and the destination note. Sync time on another device varies with connectivity and file state; there is no fixed number of seconds.</span></div>
-</div>
-</div>
-<div class="cta-box">
-<div class="cta-box__title"><span lang="en">Check a write into your vault</span></div>
-<p class="cta-box__desc"><span lang="en">Enable integration, choose the vault and target, and check a short test entry. The write test sends no email; verify iCloud sync on another device afterwards. Saving and sending need Premium, which eligible subscribers can try free for the first 7 days.</span></p>
-<p class="cta-box__desc"><a href="/en/download/#vault-preview">Compare two days of notes</a> · <a href="/en/faq#pricing-en">Pricing and trial eligibility</a></p>
-<a aria-label="Download on the App Store" class="app-store-badge" data-cta-cluster="obsidian" data-cta-placement="mid" data-cta-position="mid" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8">
-<img alt="Download on the App Store" class="badge-img" height="40" loading="lazy" src="/assets/img/app-store-badge-en.svg" width="109"/>
-</a>
-<div class="cta-qr">
-
-<img alt="QR code to download on the App Store" height="132" lang="en" loading="lazy" src="/assets/img/qr-obsidian-sync-icloud-en.svg?v=89cdf45d47" width="132"/>
-<small><span lang="en">On desktop? Scan with your phone</span></small>
-</div>
-</div>
-</div></section>
-<!-- FAQ -->
-<section class="lp-section ce-chapter sd-chapter">
-<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-09" data-ce-number="09">
-<span lang="en">FAQ</span>
-</h2></div><div class="ce-chapter__body">
-<div class="faq-item">
-<details class="faq-details">
-<summary class="faq-summary"><span lang="en">Where in iCloud Drive should the vault live?</span></summary>
-<div class="faq-answer"><span lang="en">Not at the top level of iCloud Drive — inside the "Obsidian" folder within it. The official documentation spells out <code>iCloud Drive/Obsidian/[Your Vault Name]</code>, tells you to use the folder carrying the Obsidian app icon, and warns against the plain folder without it. Check in the Files app: Browse → iCloud Drive, and confirm your vault is inside the Obsidian folder.</span></div>
-</details>
-</div>
-<div class="faq-item">
-<details class="faq-details">
-<summary class="faq-summary"><span lang="en">Notes look empty or stale on my iPhone</span></summary>
-<div class="faq-answer"><span lang="en">Check the account, vault location and iCloud Drive state as well as whether files are downloaded. Obsidian’s guide explains that offloading can cause sync issues. On Mac, check Keep Downloaded on macOS 15 or later, or Optimize Mac Storage on macOS 14 or earlier. A Mac setting change alone does not guarantee that an iPhone issue is resolved.</span></div>
-</details>
-</div>
-<div class="faq-item">
-<details class="faq-details">
-<summary class="faq-summary"><span lang="en">Can I run iCloud and Obsidian Sync together?</span></summary>
-<div class="faq-answer"><span lang="en">The official documentation says to avoid mixing sync services, naming Obsidian Sync plus iCloud as the example, to prevent data conflicts and corruption. Keep one sync method per vault. For a comparison of the methods themselves, see our <a href="/en/obsidian/sync/">sync methods overview</a>.</span></div>
-</details>
-</div>
-<div class="faq-item">
-<details class="faq-details">
-<summary class="faq-summary"><span lang="en">Does iCloud Drive on Windows work?</span></summary>
-<div class="faq-answer"><span lang="en">The official documentation lists iCloud's recommended systems as macOS, iOS, and iPadOS, and states that iCloud Drive on Windows may lead to file duplication or corruption. If Windows or Android needs to be in the loop, pick a different sync method.</span></div>
-</details>
-</div>
-<div class="faq-item">
-<details class="faq-details">
-<summary class="faq-summary"><span lang="en">Can Simple Memo write into an iCloud vault?</span></summary>
-<div class="faq-answer"><span lang="en">Vault access, Obsidian integration and a destination are required. When direct folder access works, the app can append without opening Obsidian. First run the Obsidian write test and check the destination text; then open the same note on another device to check iCloud sync. Write success, sync time and concurrent editing are not guaranteed in all conditions.</span></div>
-</details>
-</div>
-</div></section>
-<!-- Verification scope -->
-<section class="lp-section">
-<div class="tip-box">
-<div class="tip-box__title"><span lang="en">TEST ENVIRONMENT &amp; SCOPE</span></div>
-<p style="margin:0;"><span lang="en">Update checked September 30, 2026: we compared Obsidian’s sync guide, Apple’s iCloud Drive setup guide, and Simple Memo source for vault access, writing and pending items. <strong>No physical-device measurement was performed.</strong> This does not verify sync time, concurrent-editing outcomes or every condition in the distributed app. The documentation comparison described on August 27, 2026 in Linux was also not a physical iCloud test. After changing settings, check a short test entry at the destination and on another device.</span></p>
-</div>
-</section>
-<!-- Internal Links -->
-<section class="lp-section ce-chapter sd-chapter">
-<div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-10" data-ce-number="10">
-<span lang="en">Related pages</span>
-</h2></div><div class="ce-chapter__body">
-<div class="internal-links">
-<a href="/en/obsidian/sync/official-sync/"><span lang="en">Setting up Obsidian Sync</span></a>
-<a href="/en/obsidian/sync/"><span lang="en">Sync methods compared</span></a>
-<a href="/en/obsidian/"><span lang="en">Obsidian integration</span></a>
-<a href="/en/obsidian/daily-note/"><span lang="en">Appending to your daily note</span></a>
-<a href="/en/obsidian/what-is-vault/"><span lang="en">What is a vault</span></a>
-<a href="/en/obsidian/getting-started/"><span lang="en">Getting started with Obsidian</span></a>
-<a href="/en/obsidian/pricing/"><span lang="en">Obsidian pricing</span></a>
-<a href="/en/faq"><span lang="en">FAQ</span></a>
-</div>
-</div></section>
-</div>
-<section class="references" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);">
-<div class="container ce-chapter sd-chapter">
-<div class="ce-chapter__head"><h2 style="font-size:1.1rem;margin-bottom:1rem;" id="reading-11" data-ce-number="11">
-<span lang="en">References</span>
-</h2></div><div class="ce-chapter__body">
-<ul style="font-size:.875rem;color:var(--text-muted);list-style:decimal;padding-left:1.5rem;line-height:1.8;">
-<li><a href="https://github.com/obsidianmd/obsidian-help/blob/master/en/Getting%20started/Sync%20your%20notes%20across%20devices.md" rel="noopener" style="color:var(--accent);" target="_blank">Obsidian Help — Sync your notes across devices (original English source)</a> — <span lang="en">Official documentation source, reread on September 30, 2026. Published at help.obsidian.md/sync-notes</span></li>
-<li><a href="https://github.com/obsidianmd/obsidian-help/blob/master/ja/%E3%81%AF%E3%81%98%E3%82%81%E3%81%AB/%E3%83%87%E3%83%90%E3%82%A4%E3%82%B9%E9%96%93%E3%81%A7%E3%83%8E%E3%83%BC%E3%83%88%E3%82%92%E5%90%8C%E6%9C%9F%E3%81%99%E3%82%8B.md" rel="noopener" style="color:var(--accent);" target="_blank">Obsidian Help — Sync notes between devices (Japanese version)</a> — <span lang="en">The Japanese locale of the same document, used for the parity comparison</span></li>
-<li><a href="https://github.com/obsidianmd/obsidian-help" rel="noopener" style="color:var(--accent);" target="_blank">obsidianmd/obsidian-help</a> — <span lang="en">Source for the policy that English is the source of truth and every page exists 1:1 per locale</span></li>
-<li><a href="/en/obsidian/sync/" style="color:var(--accent);"><span lang="en">Obsidian sync methods compared (this site)</span></a> — <span lang="en">Where we measured how Git and Syncthing break on conflict, and where iCloud sits among the options</span></li>
-<li><a data-cta-cluster="obsidian" data-cta-placement="reference" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948" rel="noopener" style="color:var(--accent);" target="_blank">Simple Memo - for Obsidian — App Store</a> — <span lang="en">App Store download page</span></li>
-</ul>
-</div></div>
-</section>
-<!-- SEO: Auto-generated related content links -->
-<!-- One named next step — scripts/add-next-step.py, docs/SEO_AIO_PLAN_2026-08.md §4 P1-1.
-       Exactly one destination per page. -->
-<aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-<a data-next-step="explore" href="/en/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;">
-<span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;">
-<span lang="en">Read next</span>
-</span>
-<span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;">
-<span lang="en">Give your notes somewhere to accumulate</span>
-</span>
-<span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;">
-<span lang="en">Set up the integration and target on iPhone to also save your notes in Obsidian.</span>
-</span>
-</a>
-</aside>
-<section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
-<div class="container">
-<h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">
-<span lang="en">Related content</span>
-</h3>
-<ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
+<main class="page-content" id="main-content"><article class="container" style="max-width:880px">
+<header class="lp-hero sd-hero"><div class="sd-hero-copy"><p class="guide-crumb"><a href="/en/obsidian/">Obsidian</a> / <a href="/en/obsidian/sync/">Sync</a></p><span class="lp-hero__label">iCloud setup</span><h1 class="lp-hero__title">How to sync Obsidian with iCloud<br>on iPhone and Mac</h1><p class="lp-hero__sub">Start on your iPhone so Obsidian can create its own folder in iCloud Drive. On the Mac, open the vault inside that folder. Back up existing notes before moving them.</p><p class="article-meta">By <a href="/en/about/">SimpleMemo Developer</a> · Published <time datetime="2026-08-27">August 27, 2026</time> · Updated <time datetime="2026-12-26">December 26, 2026</time></p></div><nav class="sd-hero-index" aria-label="On this page"><p>On this page</p><a href="#reading-01"><span aria-hidden="true">01</span><span>Before you connect Obsidian to iCloud</span><span aria-hidden="true">↗</span></a><a href="#reading-02"><span aria-hidden="true">02</span><span>Create an Obsidian vault in iCloud on your iPhone</span><span aria-hidden="true">↗</span></a><a href="#reading-03"><span aria-hidden="true">03</span><span>Open the iCloud vault on your Mac</span><span aria-hidden="true">↗</span></a></nav></header>
+<div class="guide-answer" id="answer"><p>To sync Obsidian with iCloud, keep your vault (the folder that holds your notes) in the <strong>Obsidian</strong> folder of iCloud Drive, the one with the app’s icon. Create a vault on the iPhone or iPad with <strong>iCloud</strong> as its location, which also creates that folder. Then open the vault on the Mac with <strong>Open folder as vault</strong>. If you have notes already, <a href="#prepare">choose the steps for their current location</a>.</p><p>If you see “Your iCloud vault was not detected,” <a href="#not-syncing">check the folder and the account</a>. For Windows or Android, <a href="#windows-android">pick another sync method</a>.</p></div>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="prepare"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-01" data-ce-number="01">Before you connect Obsidian to iCloud</h2></div><div class="ce-chapter__body"><p>Sign in to the same Apple Account on both devices and <a href="https://support.apple.com/en-us/118443" target="_blank" rel="noopener noreferrer">turn on iCloud Drive</a>:</p><ul><li>iPhone: <strong>Settings</strong> → your name → <strong>iCloud</strong> → <strong>Drive</strong> → <strong>Sync this iPhone</strong></li><li>Mac: Apple menu → <strong>System Settings</strong> → your name → <strong>iCloud</strong> → <strong>Drive</strong> → <strong>Sync this Mac</strong></li></ul><p>The finished setup looks like this:</p><pre tabindex="0"><code>iCloud Drive
+└─ Obsidian      (has the app icon)
+   └─ My vault   (the folder you open)
+      └─ your notes</code></pre><p>If you have notes already, <a href="/en/obsidian/backup/">back up the vault</a> first, because deletions sync too.</p><div class="sd-table" tabindex="0" role="region" aria-label="Scrollable table"><table class="rt-table"><thead><tr><th scope="col">Your notes now</th><th scope="col">What to do</th></tr></thead><tbody><tr><th scope="row">No vault yet</th><td data-label="What to do"><a href="#new-vault">Create it on the iPhone</a>, then <a href="#open-mac">open it on the Mac</a></td></tr><tr><th scope="row">On the Mac, or in another iCloud Drive folder</th><td data-label="What to do"><a href="#from-mac">Move the Mac vault</a></td></tr><tr><th scope="row">Only on the iPhone</th><td data-label="What to do"><a href="#from-iphone">Move the iPhone vault</a>, then <a href="#open-mac">open it on the Mac</a></td></tr></tbody></table></div></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="new-vault"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-02" data-ce-number="02">Create an Obsidian vault in iCloud on your iPhone</h2></div><div class="ce-chapter__body"><h3>If Obsidian is new on this iPhone</h3><ol><li>Tap <strong>Create a vault</strong>, then <strong>Set up sync</strong>. Avoid <strong>Continue without sync</strong>: that vault stays on this iPhone.</li><li>Select <strong>iCloud</strong> and tap <strong>Use iCloud</strong>.</li><li>Enter a <strong>Vault name</strong> and tap <strong>Create a vault</strong>.</li></ol><h3>If the app already has a vault</h3><ol><li>Swipe right to open the left sidebar and tap the vault name.</li><li>Choose <strong>Manage vaults...</strong>, tap <strong>Create new vault</strong>, and enter a <strong>Vault name</strong>.</li><li>Under <strong>Vault location</strong>, select <strong>iCloud</strong> instead of <strong>Device storage</strong>. Then tap <strong>Create a vault</strong>.</li></ol><p class="guide-note">These labels are for the interface around Obsidian <a href="https://obsidian.md/changelog/2026-12-22-mobile-v1.16.2/" target="_blank" rel="noopener noreferrer">1.16.2 (December 22, 2026)</a>. If your version shows the older <strong>Store in iCloud</strong> switch, turn it on when creating the vault.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="open-mac"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03" data-ce-number="03">Open the iCloud vault on your Mac</h2></div><div class="ce-chapter__body"><ol><li>In Finder, open the Obsidian folder in iCloud Drive and wait until your vault’s folder appears.</li><li>In Obsidian, open <strong>Manage vaults...</strong> from the vault name at the bottom left. On a Mac without a vault, this window opens first.</li><li>Next to <strong>Open folder as vault</strong>, click <strong>Open</strong>. Select the folder with your vault’s name, not the Obsidian folder around it.</li></ol><p>As a test, write a line on each device and look for it on the other. An iPad or second iPhone lists the vault by itself.</p><p>If Finder doesn’t show the Obsidian folder, press Shift-Command-G and enter <code>~/Library/Mobile Documents/iCloud~md~obsidian/Documents</code>. For some users, <a href="https://forum.obsidian.md/t/not-able-to-sync-through-icloud/97859/23" target="_blank" rel="noopener noreferrer">it then appears in iCloud Drive too</a>.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="from-mac"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-04" data-ce-number="04">Move a vault from your Mac to iCloud Drive</h2></div><div class="ce-chapter__body"><ol><li>On the iPhone, <a href="#new-vault">create a small vault in iCloud</a> with a different name from your Mac vault. This <a href="https://forum.obsidian.md/t/ios-your-icloud-vault-was-not-detected/115862/10" target="_blank" rel="noopener noreferrer">creates the Obsidian folder</a>.</li><li>On the Mac, wait until that folder appears in iCloud Drive with the app’s icon. If it doesn’t, <a href="#open-mac">enter its path</a>.</li><li>In Obsidian, open <strong>Manage vaults...</strong>, then close the window of the vault you want to move.</li><li>Click <strong>More options</strong> next to that vault, choose <a href="https://obsidian.md/help/manage-vaults" target="_blank" rel="noopener noreferrer"><strong>Move vault...</strong></a>, and select the Obsidian folder.</li><li>On the iPhone, open <strong>Manage vaults...</strong>, tap your vault, and tap <strong>Open vault</strong>. If it isn’t in the list yet, try again later. Once it opens, you can delete the small vault.</li></ol><p>Use <strong>Move vault...</strong> rather than dragging the folder, or <a href="https://obsidian.md/help/plugins/file-recovery" target="_blank" rel="noopener noreferrer">File recovery may lose</a> its older copies of your notes.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="from-iphone"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-05" data-ce-number="05">Move a vault from your iPhone to iCloud</h2></div><div class="ce-chapter__body"><p>Obsidian <a href="https://obsidian.md/help/sync/switch" target="_blank" rel="noopener noreferrer">can’t move vaults within the mobile app</a>. Use Files to copy your folder. Keep the original until the copy opens on both devices.</p><ol><li>In Obsidian, <a href="#new-vault">create a small vault in iCloud</a> with a different name. Then close Obsidian in the app switcher.</li><li>In <strong>Files</strong>, open <strong>On My iPhone</strong> → <strong>Obsidian</strong>, touch and hold your vault’s folder, and tap <strong>Copy</strong>.</li><li>Go to <strong>iCloud Drive</strong> → <strong>Obsidian</strong>. Touch and hold an empty area, then tap <strong>Paste</strong>. If a folder already has that name, stop and compare the contents before replacing anything.</li><li>In Obsidian, open <strong>Manage vaults...</strong> and tap the vault with the cloud icon. Check your notes there before you delete an old copy under On My iPhone.</li></ol></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="keep-downloaded"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-06" data-ce-number="06">Keep the vault downloaded on both devices</h2></div><div class="ce-chapter__body"><p>iCloud can take files off a device to save space, and <a href="https://obsidian.md/help/sync-notes" target="_blank" rel="noopener noreferrer">Obsidian can’t open those files</a>. Its help strongly recommends keeping the folder downloaded:</p><ul><li>macOS 15 or later: in Finder, Control-click the Obsidian folder in iCloud Drive and choose <a href="https://support.apple.com/guide/mac-help/mchl1a02d711/mac" target="_blank" rel="noopener noreferrer"><strong>Keep Downloaded</strong></a>.</li><li>macOS 14 or earlier: turn off <strong>Optimize Mac Storage</strong> in the iCloud Drive settings. This affects all your iCloud files, so check your free space first.</li><li>iOS 18 or later: in Files, touch and hold the Obsidian folder and tap <strong>Keep Downloaded</strong>, as <a href="https://forum.obsidian.md/t/icloud-data-loss-issue-sync-conflict-handling/113584/4" target="_blank" rel="noopener noreferrer">a forum moderator advises</a>.</li></ul></div></section>
+<div class="cta-box"><div class="cta-box__title">Add a line to today’s note from your iPhone</div><div class="cta-box__desc">Simple Memo appends one line to a note in your iCloud vault without opening Obsidian. Downloading and drafting are free. Saving and sending require a Premium subscription. Eligible subscribers can try it free for the first 7 days.</div><a data-cta-variant="v1" data-cta-cluster="obsidian" data-cta-placement="mid" data-cta-position="mid" href="https://apps.apple.com/us/app/id6758438948?ppid=1408d7a4-3249-4c87-a079-e13032312579&amp;pt=128498560&amp;ct=web_obsidian_v1&amp;mt=8" class="app-store-badge" aria-label="Download on the App Store"><img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="Download on the App Store" loading="lazy"></a><div class="cta-qr"><img src="/assets/img/qr-obsidian-sync-icloud-en.svg?v=89cdf45d47" width="132" height="132" alt="QR code to download on the App Store" loading="lazy"><small>On a computer? Scan with your phone</small></div></div>
+<section class="lp-section ce-chapter sd-chapter ce-chapter--wide" id="not-syncing"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-07" data-ce-number="07">Obsidian iCloud not syncing: what to check</h2></div><div class="ce-chapter__body"><ol><li><strong>Location on the iPhone.</strong> In <strong>Manage vaults...</strong>, tap the vault. <strong>Vault location</strong> must say <strong>iCloud</strong>. If it says <strong>On this device</strong>, <a href="#from-iphone">move the vault</a>.</li><li><strong>Location on the Mac.</strong> If the iPhone doesn’t list the vault, open <strong>Manage vaults...</strong> on the Mac. The app’s iCloud container path includes <code>iCloud~md~obsidian</code>. If you see <code>com~apple~CloudDocs</code>, it is in an ordinary folder, even one named Obsidian. <a href="#from-mac">Move it</a>.</li><li><strong>Account.</strong> Both devices need the same Apple Account, with iCloud Drive turned on.</li><li><strong>Upload.</strong> In the Finder sidebar, hold the pointer over iCloud Drive and <a href="https://support.apple.com/guide/mac-help/mchle5a61431/mac" target="_blank" rel="noopener noreferrer">click the status icon</a>. If your iCloud storage is full (<a href="https://support.apple.com/en-us/108047" target="_blank" rel="noopener noreferrer">Apple includes 5 GB for free</a>), new notes stay on the Mac until there is space.</li></ol><div class="sd-table" tabindex="0" role="region" aria-label="Scrollable table"><table class="rt-table"><thead><tr><th scope="col">What you see</th><th scope="col">What to do</th></tr></thead><tbody><tr><th scope="row">“Your iCloud vault was not detected”</th><td data-label="What to do">Do checks 2 and 3, and wait until the vault’s folder shows up in Files. Then close and reopen Obsidian and check the vault list again. If that fails, turn Obsidian off and on under <strong>Apps Syncing to iCloud Drive</strong> and <a href="https://forum.obsidian.md/t/ios-your-icloud-vault-was-not-detected/115862/3" target="_blank" rel="noopener noreferrer">restart the iPhone</a>.</td></tr><tr><th scope="row">“…because it’s disabled for Obsidian,” or no <strong>Vault location</strong> to choose</th><td data-label="What to do"><a href="#prepare">Turn on <strong>Sync this iPhone</strong></a>. On the same screen, open <strong>Apps Syncing to iCloud Drive</strong> and turn on Obsidian.</td></tr><tr><th scope="row">Each folder shows up as its own vault</th><td data-label="What to do">Your notes sit directly in the Obsidian folder. Back up the files first. On the Mac, make a folder for this vault there, move only its files into it and open that folder as the vault. <a href="https://obsidian.md/help/data-storage" target="_blank" rel="noopener noreferrer">Command-Shift-Period</a> shows the hidden <code>.obsidian</code> folder.</td></tr><tr><th scope="row">A note is empty or old</th><td data-label="What to do">Don’t type in it. In <a href="https://forum.obsidian.md/t/icloud-data-loss-issue-sync-conflict-handling/113584" target="_blank" rel="noopener noreferrer">one forum report</a>, the empty copy replaced the full note. <a href="#keep-downloaded">Keep the folder downloaded</a>, then close and reopen Obsidian.</td></tr><tr><th scope="row">Text is missing after edits on two devices</th><td data-label="What to do">Obsidian’s help doesn’t say how iCloud handles this. Use <a href="/en/obsidian/backup/#sync-lost">File recovery on the device where you wrote the text</a>, and edit on one device at a time.</td></tr><tr><th scope="row">The same note appears twice</th><td data-label="What to do">Back up both files, compare the contents and keep all changes you need. iCloud Drive on Windows is a known cause.</td></tr><tr><th scope="row">The vault opens slowly</th><td data-label="What to do">Keep it downloaded and update Obsidian. Before 1.16.2, opening “Notes” could also download “Notes archive.” Then try <a href="/en/obsidian/troubleshooting/slow-startup/">the other startup fixes</a>.</td></tr></tbody></table></div></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="windows-android"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-08" data-ce-number="08">Obsidian and iCloud on Windows and Android</h2></div><div class="ce-chapter__body"><p>Apple offers iCloud for Windows, but Obsidian warns that <a href="https://obsidian.md/help/sync-notes" target="_blank" rel="noopener noreferrer">iCloud Drive on Windows can duplicate or corrupt files</a>. Even if you only read, <a href="https://forum.obsidian.md/t/official-guidelines-for-use-of-obsidian-use-in-icloud/83058/4" target="_blank" rel="noopener noreferrer">opening tabs changes settings files</a> in the vault, which can conflict too.</p><p>On Android, the app says “iCloud syncing is only available on Apple devices.”</p><p><a href="/en/obsidian/sync/official-sync/">Obsidian Sync</a> covers all of these devices, or you can <a href="/en/obsidian/sync/">compare every method</a>. Take the vault out of iCloud first: two sync services on one vault can cause conflicts.</p></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="faq"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-09" data-ce-number="09">Frequently asked questions</h2></div><div class="ce-chapter__body"><div class="faq-item"><details class="faq-details"><summary class="faq-summary">Do plugins, themes, and settings sync through iCloud too?</summary><div class="faq-answer"><p>Yes. They are in the vault’s hidden <code>.obsidian</code> folder. For separate settings on one device, use <strong>Settings</strong> → <strong>Files and links</strong> → <a href="https://obsidian.md/help/configuration-folder" target="_blank" rel="noopener noreferrer"><strong>Override config folder</strong></a>.</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">Is an Obsidian vault in iCloud encrypted?</summary><div class="faq-answer"><p>Yes. <a href="https://support.apple.com/en-us/102651" target="_blank" rel="noopener noreferrer">Apple encrypts iCloud Drive files</a> in transit and on its servers. Under standard protection Apple holds the keys. Advanced Data Protection adds end-to-end encryption for iCloud Drive.</p></div></details></div><div class="faq-item"><details class="faq-details"><summary class="faq-summary">Can I get back a note I deleted?</summary><div class="faq-answer"><p>Usually, within 30 days, unless the file was permanently deleted. In <strong>Files</strong>, open <strong>Browse</strong> → <strong>Recently Deleted</strong>, touch and hold the note, and tap <a href="https://support.apple.com/en-us/104953" target="_blank" rel="noopener noreferrer"><strong>Recover</strong></a>.</p></div></details></div></div></section>
+<section class="lp-section ce-chapter sd-chapter" id="evidence"><div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-10" data-ce-number="10">What we checked, and sources</h2></div><div class="ce-chapter__body"><p>On December 26, 2026, we checked Obsidian’s help, its <a href="https://github.com/obsidianmd/obsidian-translations" target="_blank" rel="noopener noreferrer">published interface labels</a>, Apple’s guides and the forum reports linked above. We did not move a live vault on an iPhone or measure sync times. Menu names vary by version.</p><ul><li><a href="https://obsidian.md/help/sync-notes" target="_blank" rel="noopener noreferrer">Obsidian Help: Sync your notes across devices</a></li><li><a href="https://obsidian.md/help/manage-vaults" target="_blank" rel="noopener noreferrer">Obsidian Help: Manage vaults</a></li><li><a href="https://obsidian.md/help/sync/switch" target="_blank" rel="noopener noreferrer">Obsidian Help: Switch to Obsidian Sync (moving a vault on iPhone)</a></li><li><a href="https://obsidian.md/changelog/2026-12-22-mobile-v1.16.2/" target="_blank" rel="noopener noreferrer">Obsidian changelog: 1.16.2 for mobile</a></li><li><a href="https://forum.obsidian.md/t/ios-your-icloud-vault-was-not-detected/115862" target="_blank" rel="noopener noreferrer">Obsidian Forum: “Your iCloud vault was not detected”</a></li><li><a href="https://support.apple.com/en-us/118443" target="_blank" rel="noopener noreferrer">Apple Support: Set up iCloud Drive</a></li><li><a href="https://support.apple.com/guide/mac-help/mchl1a02d711/mac" target="_blank" rel="noopener noreferrer">Apple Support: Work with folders and files in iCloud Drive</a></li><li><a href="https://support.apple.com/en-us/102651" target="_blank" rel="noopener noreferrer">Apple Support: iCloud data security overview</a></li><li><a data-cta-cluster="obsidian" data-cta-placement="reference" data-cta-variant="v1" href="https://apps.apple.com/us/app/id6758438948" target="_blank" rel="noopener noreferrer">Simple Memo on the App Store</a></li></ul></div></section>
+<aside class="next-step" style="margin:2rem 0 3rem"><a data-next-step="explore" href="/en/obsidian/sync/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit"><span style="display:block;font-size:.8rem;color:var(--accent);margin-bottom:.5rem">Read next</span> <strong>Compare the other ways to sync Obsidian</strong></a></aside></article>
+    <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(100,160,220,0.10));">
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">Related Content</h3>
+      <ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;">
     <li><a href="/en/obsidian/publish/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Obsidian Publish: costs, Quartz and GitHub Pages</a></li>
-    <li><a href="/en/obsidian/troubleshooting/slow-startup/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Why Is Obsidian Slow to Start? How to Check Your Vault</a></li>
     <li><a href="/en/obsidian/troubleshooting/sync-conflict/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">How to Resolve Git Sync Conflicts in Obsidian</a></li>
-    <li><a href="/en/obsidian/backup/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">How to Back Up Obsidian and Restore Earlier Note Versions</a></li>
     <li><a href="/en/blog/obsidian-iphone-memo" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">6 Ways to Capture Notes in Obsidian on iPhone</a></li>
     <li><a href="/en/obsidian/templates/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">10 Obsidian Templates You Can Copy and Paste</a></li>
+    <li><a href="/en/obsidian/daily-note/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">3 Ways to Append to an Obsidian Daily Note on iPhone</a></li>
   </ul>
-</div>
-</section>
+    </section>
 </main>
-<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="en" dir="ltr"><a class="site-brand" href="/en/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>for Obsidian</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">A small note. A next step.</p><p class="site-footer-description">Send notes from your iPhone to Obsidian and email.</p></div></div><!-- /site-chrome:intro -->
-<div class="container">
-<nav aria-label="Footer navigation" class="footer__nav">
+
+<footer class="footer" data-site-footer=""><!-- site-chrome:intro --><div class="site-footer-intro" lang="en" dir="ltr"><a class="site-brand" href="/en/"><img src="/assets/img/app-icon-56.png" width="48" height="48" alt="" loading="lazy"><span><small>for Obsidian</small><strong>Simple Memo</strong></span></a><div><p class="site-footer-title">A small note. A next step.</p><p class="site-footer-description">Send notes from your iPhone to Obsidian and email.</p></div></div><!-- /site-chrome:intro --><div class="container"><nav aria-label="Footer navigation" class="footer__nav capture-footer-wide">
 <div class="footer__col">
 <p class="footer__col-title">Product</p>
 <a class="footer__link" href="/en/download/">Download</a>
 <a class="footer__link" href="/en/">Home</a>
-<a class="footer__link" href="/en/apple-watch/">Apple Watch</a>
-<a class="footer__link" href="/en/obsidian/">Obsidian integration</a>
 <a class="footer__link" href="/en/use-cases/">Use cases</a>
 <a class="footer__link" href="/en/guides/">Guides</a>
 </div>
 <div class="footer__col">
-<p class="footer__col-title">Compare & Switch</p>
+<p class="footer__col-title">Compare and switch</p>
+<a class="footer__link" href="/en/captio-alternative/"><span>Captio alternatives</span></a>
 <a class="footer__link" href="/en/note-to-email/">Notes to email</a>
 <a class="footer__link" href="/en/vs/">Compare</a>
+</div>
+<div class="footer__col">
+<p class="footer__col-title">Articles</p>
+<a class="footer__link" href="/en/blog/"><span>Blog</span></a>
 </div>
 <div class="footer__col">
 <p class="footer__col-title">Support</p>
@@ -977,14 +452,7 @@ body [data-site-header][data-site-header] .site-language-title{font-size:16px!im
 <a class="footer__link" href="/en/privacy">Privacy</a>
 <a class="footer__link" href="/en/contact">Contact</a>
 </div>
-</nav>
-<p class="footer__copyright">
-        © 2026 Simple Memo - for Obsidian / YURIKA, K.K.
-      </p>
-</div>
-</footer>
-
-
-<script defer="" src="/js/app-store-tracking.js?v=4d5f67122e"></script>
+</nav><p class="footer__copyright"> © 2026 Simple Memo - for Obsidian / YURIKA, K.K.</p></div></footer>
+  <script src="/js/app-store-tracking.js?v=4d5f67122e" defer></script>
 </body>
 </html>

@@ -87,6 +87,23 @@ class SearchCssProfilesTest(unittest.TestCase):
                     self.assertRegex(head, r'<a [^>]*class="(?:global-nav__cta|header-cta)"')
                     self.assertEqual(main.split('</main>', 1)[0].count('/assets/img/qr-'), 1)
 
+    def test_article_qr_preserves_one_matching_code_and_rejects_wrong_destinations(self):
+        route = 'blog/google-keep-shutdown.html'
+        code = install_path.guide_qr(ROOT, 'ja', 'memo-examples')
+        src = re.search(r'<img src="([^"]+)"', code)[1]
+        authored = f'<div class="cta-qr"><img src="{src}"></div>'
+
+        def added(content):
+            return install_path.article_qr(ROOT, 'ja', 'memo-examples', content, route)
+
+        self.assertEqual(added('<p>Text</p>'), code)
+        self.assertEqual(added(authored), '')
+        for extra in (authored * 2, authored.replace('-ja.svg', '-en.svg'),
+                      authored.replace('memo-examples', 'obsidian-guides'),
+                      authored.replace('?v=', '?v=old'), code):
+            with self.assertRaisesRegex(ValueError, 'unexpected article QR'):
+                added(extra)
+
     def test_inline_examples_match_the_guide_and_language(self):
         expected = {prefix + file for file in install_path.EXAMPLES for prefix in ('', 'en/')}
         expected.update(
@@ -112,9 +129,18 @@ class SearchCssProfilesTest(unittest.TestCase):
                     campaign = install_path.ARTICLE_QR.get(base)
                     if campaign:
                         qr = install_path.guide_qr(ROOT, 'en' if prefix else 'ja', campaign)
-                        self.assertEqual(main.count(qr), 1)
                         self.assertEqual(main.count('/assets/img/qr-'), 1)
-                        self.assertNotIn(qr, normalize(delivered, route))
+                        original = normalize(delivered, route)
+                        if route == 'blog/google-keep-shutdown.html':
+                            # This article supplies the same campaign at the main store button.
+                            src = re.search(r'<img src="([^"]+)"', qr)[1]
+                            authored = f'<div class="cta-qr"><img src="{src}"'
+                            self.assertEqual(main.count(authored), 1)
+                            self.assertIn(authored, original)
+                            self.assertNotIn(qr, main)
+                        else:
+                            self.assertEqual(main.count(qr), 1)
+                        self.assertNotIn(qr, original)
                     else:
                         self.assertNotIn('qr-memo-examples-', main)
                         self.assertNotIn('qr-obsidian-examples-', main)

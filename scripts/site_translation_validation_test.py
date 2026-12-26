@@ -9,6 +9,38 @@ from site_translation_units import collect, collect_extra, prepare_source, examp
 from site_translation_validation import validate, render
 
 class TranslationTests(unittest.TestCase):
+    def test_arabic_counts_keep_step_numbers_and_validate_before_inflection(self):
+        unit, = collect('<p>手順2は、2つのタブに分かれたためです。1行だけ。</p>')
+        target = 'الخطوة ZXQ0000 لتقسيم القائمة إلى ZXQ0001 علامة تبويب في سطرٍ ZXQ0002.'
+        self.assertEqual(render(unit, target, locale='ar'),
+                         'الخطوة 2 لتقسيم القائمة إلى علامتَي تبويب في سطرٍ واحد.')
+        with self.assertRaisesRegex(ValueError, 'markers'):
+            render(unit, target.replace('ZXQ0002', 'واحد'), locale='ar')
+        unit, = collect('<p>2年間、1件、3年。</p>')
+        self.assertEqual(render(unit, 'لمدة ZXQ0000 سنة، تذكيرًا ZXQ0001، لمدة ZXQ0002 سنة.', locale='ar'),
+                         'لمدة عامين، تذكيرًا واحدًا، لمدة 3 سنة.')
+
+    def test_arabic_time_and_step_counts_preserve_the_meaning_of_each_marker(self):
+        unit, = collect('<p>手順2。2分以内、週1回、2段階です。</p>')
+        target = 'الخطوة ZXQ0000. في ZXQ0001 دقيقة أو أقل، مرّةً ZXQ0002 في الأسبوع، إلى ZXQ0003 مرحلة.'
+        self.assertEqual(render(unit, target, locale='ar'),
+                         'الخطوة 2. في دقيقتين أو أقل، مرّةً واحدةً في الأسبوع، إلى مرحلتين.')
+        with self.assertRaisesRegex(ValueError, 'markers'):
+            render(unit, target.replace('ZXQ0001', '2'), locale='ar')
+        unit, = collect('<p>3分以内、2回、1段階、2年、2分、2つ。</p>')
+        unrelated = ('في ZXQ0000 دقيقة أو أقل، مرّةً ZXQ0001، إلى ZXQ0002 مرحلة، '
+                     'في ZXQ0003 سنة، في ZXQ0004 دقيقة، إلى ZXQ0005 مرحلتين.')
+        self.assertEqual(render(unit, unrelated, locale='ar'),
+                         'في 3 دقيقة أو أقل، مرّةً 2، إلى 1 مرحلة، في 2 سنة، في 2 دقيقة، إلى 2 مرحلتين.')
+
+    def test_opt_in_sentence_can_move_links_and_code_as_a_unit(self):
+        inner = '通常の<a href="/mail/">送信</a>と<code>.md</code>への保存は別です。'
+        unit, = collect('<div><span lang="ja" data-i18n-unit>' + inner + '</span></div>')
+        self.assertEqual(unit['text'], '通常の<sm0>送信</sm0>とZXQ0000への保存は別です。')
+        self.assertEqual(unit['tokens']['ZXQ0000']['value'], '<code>.md</code>')
+        self.assertEqual(unit['tags']['sm0']['open'], '<a href="/mail/">')
+        self.assertGreater(len(collect('<div><span lang="ja">' + inner + '</span></div>')), 1)
+
     def test_japanese_is_valid_only_for_japanese_target(self):
         self.assertIsNone(validate('Save your note.', 'メモを保存します。', 'ja'))
         self.assertEqual(validate('Save your note.', 'メモを保存します。', 'es'), 'untranslated_japanese')
@@ -219,6 +251,12 @@ class TranslationTests(unittest.TestCase):
     def test_company_and_product_names_are_approved_names(self):
         units=collect('<p>株式会社ユリカのObsidian連携シンプルメモ</p>')
         self.assertEqual([t['value'] for t in units[0]['tokens'].values()],['YURIKA, K.K.','SimpleMemo'])
+
+    def test_the_company_name_in_two_scripts_is_written_once(self):
+        unit=collect('<p>開発元は株式会社ユリカ（YURIKA, K.K.）です。</p>')[0]
+        self.assertEqual(render(unit,'The developer is ZXQ0000 (ZXQ0001).'),'The developer is YURIKA, K.K..')
+        self.assertEqual(render(unit,'开发商是ZXQ0000（ZXQ0001）。',locale='zh-Hans'),'开发商是YURIKA, K.K.。')
+        self.assertEqual(render(unit,'ZXQ0001 develops it: ZXQ0000.'),'YURIKA, K.K. develops it: YURIKA, K.K..')
 
     def test_developer_byline_uses_the_approved_identity_in_every_locale(self):
         unit=collect('<p>執筆: シンプルメモ開発者</p>')[0]

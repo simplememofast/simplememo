@@ -110,4 +110,4 @@ def _styles(source, route, root):
     # these pages are long tables and chapters too, and their stylesheets are already
     # complete in the head, so only the deferral is added.
     head, rest = source.split('</head>', 1)
-    return head + critical_css.DEFER + '</head>' + rest
+    return head + critical_css.defer_for(rest, route) + '</head>' + rest

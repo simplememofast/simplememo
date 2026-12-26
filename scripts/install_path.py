@@ -260,6 +260,19 @@ def guide_qr(root, locale, campaign='obsidian-guides'):
             f'alt="{alt}" loading="lazy" decoding="async"></picture>')
 
 
+def article_qr(root, locale, campaign, content, route):
+    """Keep the preview link when the article already supplies its desktop QR."""
+    if not campaign:
+        return ''
+    if '/assets/img/qr-' not in content:
+        return guide_qr(root, locale, campaign)
+    # A different campaign or multiple codes need editorial review.
+    expected = asset_url(root, f'assets/img/qr-{campaign}-{locale}.svg')
+    if content.count('/assets/img/qr-') != 1 or f'<div class="cta-qr"><img src="{expected}"' not in content:
+        raise ValueError(f'{route}: unexpected article QR')
+    return ''
+
+
 def insert_example(content, position, label, text, destination, qr=''):
     example = (f'<aside data-install-path="example"><span>{escape(label)}</span>'
                f'<a data-install-link="example" href="{destination}#vault-preview">{escape(text)}</a>{qr}</aside>')
@@ -341,7 +354,7 @@ def apply(source, route, root):
         position = chapter_end(content, article[index], route)
         label = 'シンプルメモ · iPhone' if locale == 'ja' else 'Simple Memo · iPhone'
         campaign = ARTICLE_QR.get(base)
-        qr = guide_qr(root, locale, campaign) if campaign else ''
+        qr = article_qr(root, locale, campaign, content, route)
         content = insert_example(content, position, label, article[index + 2], destination, qr)
         styles += css(root, 'example')
         if qr:

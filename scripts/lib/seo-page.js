@@ -137,13 +137,25 @@ function checkLanguageMarkup(content, { rel, errors, warnings }) {
   }
 }
 
+// Decode the references used in generated titles and descriptions once, after
+// parsing. Decoding the markup itself would turn &quot; into an attribute delimiter.
+const SNIPPET_ENTITIES = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: '\u00a0' };
+function snippetText(raw) {
+  return (raw ?? '').replace(/&(amp|AMP|quot|QUOT|apos|lt|LT|gt|GT|nbsp|#\d+|#[xX][\da-fA-F]+);/g, (_, key) => {
+    if (key[0] !== '#') return SNIPPET_ENTITIES[key.toLowerCase()];
+    const n = key[1].toLowerCase() === 'x' ? parseInt(key.slice(2), 16) : Number(key.slice(1));
+    return n > 0 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff) ? String.fromCodePoint(n) : '\ufffd';
+  });
+}
+
 function checkDocumentHead(content, { rel, errors, warnings, pageUrl, getSiteUrls }) {
   // 1. Title tag
   const titleMatch = content.match(/<title[^>]*>([^<]*)<\/title>/i);
-  if (!titleMatch || !titleMatch[1].trim()) {
+  const title = snippetText(titleMatch?.[1]);
+  if (!title.trim()) {
     errors.push(`[TITLE] Missing or empty <title> tag: ${rel}`);
-  } else if (titleMatch[1].length > 70) {
-    warnings.push(`[TITLE] Title too long (${titleMatch[1].length} chars): ${rel}`);
+  } else if (title.length > 70) {
+    warnings.push(`[TITLE] Title too long (${title.length} chars): ${rel}`);
   }
 
   // 2. Meta description
@@ -158,8 +170,8 @@ function checkDocumentHead(content, { rel, errors, warnings, pageUrl, getSiteUrl
   //     (`<meta content="…" name="description"/>`): the pattern anchored on
   //     an earlier `<meta content="…">` tag and swallowed everything up to
   //     the description, reporting 1,400+ chars.
-  const desc = getMetaContent(content, 'name', 'description');
-  if (desc === null || !desc.trim()) {
+  const desc = snippetText(getMetaContent(content, 'name', 'description'));
+  if (!desc.trim()) {
     errors.push(`[DESC] Missing meta description: ${rel}`);
   } else if (desc.length > 160) {
     warnings.push(`[DESC] Description too long (${desc.length} chars): ${rel}`);

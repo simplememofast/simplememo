@@ -588,7 +588,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
             <p>Captio deneyimini sözlü olarak ifade etmek için onu 3'in iki unsuruna ayırmaya çalıştım.</p>
 
             <h3>Öğe 1: Anında Başlatmadan Girişe</h3>
-            <p>Captio'i başlattığınızda klavye hemen görüntülenir ve metin girebilirsiniz. Ana ekran, açılış ekranından sonra görüntülenir ve oradan not oluşturma düğmesine basmak için bir prosedür yoktur. Başlangıç = Giriş. Buna "başlangıçtan metin girişine kadar süre" <strong>Metne-Süre</strong> diyoruz. Captio'in deneyimi 0.5 saniyeden azdı.</p>
+            <p>Captio'i başlattığınızda klavye hemen görüntülenir ve metin girebilirsiniz. Ana ekran, açılış ekranından sonra görüntülenir ve oradan not oluşturma düğmesine basmak için bir prosedür yoktur. Başlangıç = Giriş. Buna "başlangıçtan metin girişine kadar süre" <strong>Metne-Süre</strong> diyoruz. Captio'in deneyimi 0,5 saniyeden azdı.</p>
 
             <h3>Öğe 2: Gönderdikten Sonra Anında Temizle (Gönderdikten Sonra Anında Temizle)</h3>
             <p>Gönder düğmesine bastığınızda ekran hemen temizlenecektir. Gönderiyorum..." İlerleme çubuğuna bakarken bekleyecek zamanım yok. Yazdığınız not kaybolduğu anda, "Ah, gönderebildim" güvenlik duygusuyla bir sonraki eyleme geçebilirsiniz. Buna "gönder düğmesine basmaktan kullanıcı arayüzünün temizlenmesine kadar olan süre" <strong>Send-to-Reset</strong> diyoruz. Amaç, beklediğinizi hissetmeden önce ekranı boşaltmaktır.</p>
@@ -631,7 +631,7 @@ override func viewDidAppear(_ animated: Bool) {
 
             <p>Yalnızca bu 2 koduyla, başlangıçtan klavye ekranına giden yol en kısa yoldur.</p>
 
-            <p>Hedef 500 ms veya altıdır. Daha sonra ekran kaydıyla yapılan ölçümde, 11/8/2026 tarihinde iPhone 16e üzerinde sıcak başlatmada, simgeye dokunmaktan klavyenin tamamen görünmesine kadar 0.4 saniye geçti. SwiftUI içinde `@FocusState` ve body yeniden değerlendirmesinin zamanlamasını hassas denetlemek zor olduğundan bu yolu hızlandırmanın güç olduğuna karar verdik. İki yaklaşımı aynı koşullarda ölçüp karşılaştırmış değiliz.</p>
+            <p>Hedef 500 ms veya altıdır. Daha sonra ekran kaydıyla yapılan ölçümde, 11/8/2026 tarihinde iPhone 16e üzerinde sıcak başlatmada, simgeye dokunmaktan klavyenin tamamen görünmesine kadar 0,4 saniye geçti. SwiftUI içinde `@FocusState` ve body yeniden değerlendirmesinin zamanlamasını hassas denetlemek zor olduğundan bu yolu hızlandırmanın güç olduğuna karar verdik. İki yaklaşımı aynı koşullarda ölçüp karşılaştırmış değiliz.</p>
 
             <p>UIKit "eski" olabilir. Ancak, "hızlı". Bu 1 noktasında, UIKit hala en iyi seçimdir.</p>
           </div></section>
@@ -652,7 +652,7 @@ override func viewDidAppear(_ animated: Bool) {
             <p>Bu akışta, ağ gecikmesi olduğu gibi kullanıcı arayüz gecikmesi haline gelir. Akışımız şöyle:</p>
             <ol>
               <li>gönder düğmesine basın</li>
-              <li><strong>hemen</strong> temizle kullanıcı arayüzü (animasyon: 0.25 saniye)</li>
+              <li><strong>hemen</strong> temizle kullanıcı arayüzü (animasyon: 0,25 saniye)</li>
               <li>Arka planda ağ iletimi</li>
               <li>Başarılı → Outbox'den sessizce silin / Başarısız → Arka planda tekrar deneyin</li>
             </ol>
@@ -903,7 +903,7 @@ func applyLanguageChange() {
             <div class="ce-chapter__head"><h2 id="reading-11">11. Bir dahaki sefere (Day2) önizleme</h2></div><div class="ce-chapter__body">
             <p>Day2 aşağıdaki konularda çalışacaktır:</p>
             <ul>
-              <li><strong>İletim animasyonunun sofistikeliği</strong>: Mevcut 0.25 saniyelik solmadan daha rahat bir animasyona</li>
+              <li><strong>İletim animasyonunun sofistikeliği</strong>: Mevcut 0,25 saniyelik solmadan daha rahat bir animasyona</li>
               <li><strong>Geçmiş durum güncellemelerinin zamanlama optimizasyonu</strong>: Gerçek zamanlı güncellemelerin toplu güncellemelerle karşılaştırılması</li>
               <li><strong>Başarı bildirimi gerçekten gerekli mi?</strong> Gönderimin başarılı olduğuna ilişkin geri bildirimde, hiç bildirim göstermeme seçeneğini değerlendirme</li>
             </ul>
@@ -1004,7 +1004,7 @@ func applyLanguageChange() {
        Exactly one destination per page. Adding a second defeats the purpose: the page
        already offers dozens of links and none of them gets clicked. -->
   <aside class="next-step" style="margin:3rem auto 0;max-width:800px;">
-    <a data-next-step="explore" href="/tr/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>Sırada</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>Obsidian entegrasyonuyla notlarınız bir yerde birikin</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>iPhone'da entegrasyonu ve kayıt yerini ayarlarsanız gönderdiğiniz notlar Obsidian'da da kalır.</span> </span> </a>
+    <a data-next-step="explore" href="/tr/obsidian/" style="display:block;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);text-decoration:none;color:inherit;"> <span style="display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;"> <span>Sırada</span> </span> <span style="display:block;font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:.3rem;"> <span>Obsidian entegrasyonuyla notlarınız tek bir yerde biriksin</span> </span> <span style="display:block;font-size:.875rem;color:var(--text-secondary);line-height:1.7;"> <span>iPhone'da entegrasyonu ve kayıt yerini ayarlarsanız gönderdiğiniz notlar Obsidian'da da kalır.</span> </span> </a>
   </aside>
 
 <section class="related-links" style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border,rgba(82, 160, 255, 0.10));">
@@ -1014,8 +1014,8 @@ func applyLanguageChange() {
     <li><a href="/tr/blog/ios26-speechanalyzer-live-mic" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iOS 26 SpeechAnalyzer ile mikrofondan canlı yazıya dökme</a></li>
     <li><a href="/tr/blog/foundation-models-choose-not-write" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Apple Foundation Models kullanımı</a></li>
     <li><a href="/tr/blog/engineer-code-snippets" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Kod parçacıkları (snippet) nasıl saklanır? 4 yöntem</a></li>
+    <li><a href="/tr/glossary/aes-gcm/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">AES-GCM nedir, nasıl çalışır? AES-CBC'den farkı</a></li>
     <li><a href="/tr/blog/fastest-memo-app-benchmark" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">En hızlı not uygulaması hangisi? 8 uygulamayı test ettik</a></li>
-    <li><a href="/tr/voice-input/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">iPhone'da sesle not: iOS 26 ayarı ve döküm</a></li>
   </ul>
 </section>
 </main>

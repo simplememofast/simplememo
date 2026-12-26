@@ -553,7 +553,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <p>Berikut ini adalah keseluruhan alur dari mengetuk tombol kirim hingga mengirim pesan.</p>
           <ol class="flow-list">
             <li><strong>Kirim ketukan → Pertama, enkripsi AES-GCM ke Outbox dan simpan secara permanen</strong><br> Saat pengguna mengetuk tombol kirim, pesan dienkripsi dengan AES-GCM 256bit dan disimpan secara permanen di penyimpanan lokal perangkat. UI tidak akan dihapus sampai langkah ini selesai. Dengan kata lain, penyimpanan Outbox akan menjadi pemecah gelombang pertama untuk mencegah tumpahan.</li>
-            <li><strong>Segera hapus UI (pengguna dapat mulai menulis catatan berikutnya)</strong><br>Outbox Saat penyimpanan berhasil, hapus tampilan teks dan putar animasi transmisi. Dari sudut pandang pengguna, itu identik dengan "terkirim". Saya tidak menunggu respons jaringan apa pun. Tujuan dari Send-to-Reset adalah menjadi singkat tanpa merasa menunggu (0.25 detik termasuk animasi).</li>
+            <li><strong>Segera hapus UI (pengguna dapat mulai menulis catatan berikutnya)</strong><br>Outbox Saat penyimpanan berhasil, hapus tampilan teks dan putar animasi transmisi. Dari sudut pandang pengguna, itu identik dengan "terkirim". Saya tidak menunggu respons jaringan apa pun. Tujuan dari Send-to-Reset adalah menjadi singkat tanpa merasa menunggu (0,25 detik termasuk animasi).</li>
             <li><strong>Mengirim email lewat Relay API di latar belakang</strong><br>Bersamaan dengan pengosongan UI, SendManager mengirim permintaan HTTP ke Relay API di Cloudflare Workers. Proses ini sepenuhnya asinkron dan tidak memblokir main thread.</li>
             <li><strong>Jika berhasil, hapus dari Outbox</strong><br>Relay Setelah menerima respons 200 dari API, hapus pesan yang sesuai dari Outbox dengan aman. Ini melengkapi siklus hidup pesan.</li>
             <li><strong>Jika gagal, itu akan secara otomatis mengirim ulang</strong> Dalam kasus kesalahan jaringan <br> atau kesalahan server, biarkan menunggu transmisi, ketika saluran kembali, ketika aplikasi dibuka, pemrosesan latar belakang (BGTaskScheduler. Waktu eksekusi ditentukan oleh iOS) dan mengirimkannya kembali. Ada batas atas pada berapa kali untuk mengirim ulang secara otomatis.</li>
@@ -671,7 +671,7 @@ func send(message: String, onSaved: () -&gt; Void,
     }
 }</code></pre>
           <p>Dalam contoh sederhana ini, <code>onSaved</code> hanya dipanggil setelah penyimpanan di perangkat berhasil; setelah itu animasi dijalankan dan teks masukan dihapus. Jika penyimpanan gagal, teks tetap dipertahankan. <code>completion</code> adalah pemberitahuan terpisah tentang hasil pengiriman atau penambahan ke antrean; pengosongan UI tidak menunggu respons jaringan.</p>
-          <p>Tujuan dari Send-to-Reset adalah <strong>kependekan yang tidak terasa menunggu</strong>. 0.25 detik termasuk animasi. Segera setelah mengetuk tombol kirim, pengguna dapat mulai menulis catatan berikutnya. Ini adalah UX gaya Captio.</p>
+          <p>Tujuan dari Send-to-Reset adalah <strong>kependekan yang tidak terasa menunggu</strong>. 0,25 detik termasuk animasi. Segera setelah mengetuk tombol kirim, pengguna dapat mulai menulis catatan berikutnya. Ini adalah UX gaya Captio.</p>
 
           <!-- FAQ -->
           <h2 id="reading-07" data-ce-number="07">Pertanyaan umum</h2>
@@ -746,8 +746,8 @@ func send(message: String, onSaved: () -&gt; Void,
     <li><a href="/id/blog/ios26-speechanalyzer-live-mic" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Transkripsi Mikrofon Real-Time dengan SpeechAnalyzer iOS 26</a></li>
     <li><a href="/id/blog/foundation-models-choose-not-write" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Foundation Models di iOS</a></li>
     <li><a href="/id/blog/engineer-code-snippets" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Cara Mengelola Code Snippet</a></li>
+    <li><a href="/id/glossary/aes-gcm/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Apa Itu Enkripsi AES-GCM dan Apa Bedanya dengan AES-CBC?</a></li>
     <li><a href="/id/blog/fastest-memo-app-benchmark" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Aplikasi Catatan Mana yang Tercepat? Uji 8 Aplikasi iPhone</a></li>
-    <li><a href="/id/voice-input/" style="display:inline-flex;align-items:center;padding:8px 16px;font-size:.875rem;color:var(--accent,#6ab4ff);border:1px solid var(--border-highlight,rgba(100,180,255,0.22));border-radius:8px;text-decoration:none;min-height:48px;transition:all .25s ease;">Dikte catatan di iPhone: iOS 26 &amp; transkripsi lokal</a></li>
   </ul>
 </section>
 </main>
@@ -764,7 +764,7 @@ func send(message: String, onSaved: () -&gt; Void,
         <a href="/id/templates/" class="footer__link"><span>Templat</span> </a>
       </div>
       <div class="footer__col">
-        <p class="footer__col-title">Perbandingan dan perpindahan</p>
+        <p class="footer__col-title">Perbandingan dan cara beralih</p>
         <a href="/id/captio/" class="footer__link"><span>Metode Captio</span> </a>
       </div>
       <div class="footer__col">
