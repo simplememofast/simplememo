@@ -447,10 +447,14 @@ LANGUAGE_STYLE = {
 
 def add_language_style(source, locale, file=None):
     rules = LANGUAGE_STYLE.get(locale, '')
-    # WebKit 26 can close the page while laying out this Indonesian heading
-    # with text-wrap:pretty on narrow screens. Keep its authored line break.
-    if locale == 'id' and file == 'id/blog/iphone-memo-fukugen.html':
-        rules += 'html[lang="id"] main h1.lp-hero__title{text-wrap:wrap}'
+    # WebKit 26 can close these pages when text-wrap:pretty lays out the
+    # multi-line hero. Normal wrapping preserves the authored line break.
+    if (locale, file) in {
+        ('id', 'id/blog/iphone-memo-fukugen.html'),
+        ('es', 'es/blog/memo-app-service-shutdown-risk.html'),
+        ('pt-BR', 'pt-BR/blog/memo-app-service-shutdown-risk.html'),
+    }:
+        rules += f'html[lang="{locale}"] main h1.lp-hero__title{{text-wrap:wrap}}'
     if not rules or 'data-language-style' in source:
         return source
     return re.sub(r'(?=</head>)', lambda match: f'<style data-language-style="{locale}">{rules}</style>\n',

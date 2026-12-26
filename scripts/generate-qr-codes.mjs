@@ -58,9 +58,11 @@ export const QR_PAGES = [
   { slug: 'obsidian-guides',             en: true },
   { slug: 'obsidian-examples',           en: true },
   { slug: 'memo-examples',               en: true },
-  { slug: 'blog-best-memo-apps-2026',    en: true },
+  { slug: 'blog-best-memo-apps-2026',    en: true,
+    campaigns: { jp: 'best-memo-2026-jp__qr', en: 'best-memo-2026-en__qr' } },
   { slug: 'vs-dynalist',                 en: true },
-  { slug: 'blog-free-memo-apps-ranking', en: true, intl: true },
+  { slug: 'blog-free-memo-apps-ranking', en: true, intl: true,
+    campaigns: { jp: 'free-app-rank-jp__qr', en: 'free-app-rank-en__qr', intl: 'free-app-rank-intl__qr' } },
   { slug: 'blog-offline-memo-apps',      en: true },
   { slug: 'method-second-brain',         en: true },
   { slug: 'vs-capacities',               en: true },
@@ -70,7 +72,8 @@ export const QR_PAGES = [
   { slug: 'obsidian-compare',           en: true },
   { slug: 'obsidian-vault',             en: true },
   { slug: 'obsidian-plugins',           en: true },
-  { slug: 'obsidian-plugins-dataview',  en: true },
+  { slug: 'obsidian-plugins-dataview',  en: true,
+    campaigns: { jp: 'obsidian-dataview-jp__qr', en: 'obsidian-dataview-en__qr' } },
   { slug: 'obsidian-pricing',            en: true },
   { slug: 'obsidian-sync',               en: true },
   { slug: 'obsidian-sync-icloud',        en: true },
@@ -79,7 +82,8 @@ export const QR_PAGES = [
   // (6 against 20-38 in the 2026-08-11 snapshot), so expect little volume — but a
   // QR costs nothing and this is the page the whole measurement workstream feeds
   // into. Someone reading a launch-speed benchmark is already comparison shopping.
-  { slug: 'blog-fastest-memo-app-benchmark', en: true },
+  { slug: 'blog-fastest-memo-app-benchmark', en: true,
+    campaigns: { jp: 'memo-app-benchmark-jp__qr', en: 'memo-app-benchmark-en__qr' } },
   // Added 2026-08-12 ahead of the 2026-08-18 PR TIMES release, which points
   // readers at /siri/. This page gets two codes rather than the usual one: press
   // release traffic skews desktop and lands on the hero, and /siri/ is long
@@ -107,11 +111,19 @@ export const QR_PAGES = [
   { slug: 'home', en: false },
 ];
 
-/** Campaign token follows the site convention: <slug>-<lang>__<placement>. */
-export const storeUrl = (slug, lang, placement = 'qr', ppid = null, campaign = `${slug}-${lang}__${placement}`) =>
-  `https://apps.apple.com/${lang === 'jp' ? 'jp' : 'us'}/app/${APP_ID}`
-  + `?pt=${PROVIDER_TOKEN}&ct=${encodeURIComponent(campaign)}&mt=8`
-  + (ppid ? `&ppid=${ppid}` : '');
+// https://developer.apple.com/help/app-store-connect-analytics/acquisition/campaign-links/
+export function storeUrl(slug, lang, placement = 'qr', ppid = null, campaign = `${slug}-${lang}__${placement}`) {
+  // Keep the two original QR images stable during the getting-started comparison.
+  const held = slug === 'obsidian-getting-started' && (lang === 'jp' || lang === 'en')
+    && placement === 'qr' && campaign === `obsidian-getting-started-${lang}__qr`;
+  if (typeof campaign !== 'string' || !campaign || campaign.trim() !== campaign
+      || (!held && campaign.length > 30)) {
+    throw new Error(`${slug}/${lang}: QR campaign must be 1–30 characters with no outer spaces`);
+  }
+  return `https://apps.apple.com/${lang === 'jp' ? 'jp' : 'us'}/app/${APP_ID}`
+    + `?pt=${PROVIDER_TOKEN}&ct=${encodeURIComponent(campaign)}&mt=8`
+    + (ppid ? `&ppid=${ppid}` : '');
+}
 
 /**
  * `qr-<slug>-<lang>.svg`, with the placement in the middle when it is not the
@@ -167,6 +179,12 @@ export function buildTargets(pages, map, definitions = QR_PAGES) {
       return { file, sources, ppid: ppids[0], url: storeUrl(slug, lang, placement, ppids[0], campaigns?.[lang]) };
     })
   );
+  const seen = new Set();
+  for (const { file, url } of targets) {
+    const name = new URL(url).searchParams.get('ct');
+    if (seen.has(name)) throw new Error(`${file}: duplicate QR campaign ${name}`);
+    seen.add(name);
+  }
   for (const file of owners.keys()) {
     if (!targets.some((t) => t.file === file)) throw new Error(`${file}: referenced QR missing from generator`);
   }
@@ -184,19 +202,48 @@ export function siteTargets() {
 
 /* ── generate ──────────────────────────────────────────────────────────── */
 
+// The first group includes shared images. Keep their bytes stable through
+// the current page experiments, including the English sync comparison.
+const keepCrispEdges = new Set([
+  'qr-memo-examples-en.svg', 'qr-obsidian-examples-en.svg', 'qr-obsidian-ja.svg',
+  'qr-obsidian-getting-started-en.svg', 'qr-obsidian-getting-started-ja.svg',
+  'qr-obsidian-pricing-en.svg', 'qr-obsidian-pricing-ja.svg',
+  'qr-obsidian-sync-en.svg', 'qr-obsidian-sync-icloud-en.svg',
+  'qr-obsidian-vault-en.svg', 'qr-obsidian-vault-ja.svg',
+  // These five already scanned at their published sizes in both browsers.
+  'qr-blog-offline-memo-apps-ja.svg', 'qr-download-en.svg', 'qr-download-ja.svg',
+  'qr-vs-capacities-ja.svg', 'qr-vs-logseq-ja.svg',
+]);
+
+// Rendering tests with jsQR and Core Image at 80, 120, 124, 128 and 132px.
+// The extra white border shifts the module grid relative to the device pixels.
+// The encoder's default mask was still unreliable for the three Obsidian codes.
+const displayOptions = new Map([
+  ['qr-obsidian-en.svg', { margin: 6, maskPattern: 3 }],
+  ['qr-obsidian-sync-official-en.svg', { margin: 5, maskPattern: 3 }],
+  ['qr-obsidian-sync-official-ja.svg', { margin: 5, maskPattern: 3 }],
+  ['qr-blog-offline-memo-apps-en.svg', { margin: 5 }],
+  ['qr-method-second-brain-en.svg', { margin: 5 }],
+  ['qr-method-second-brain-ja.svg', { margin: 5 }],
+]);
+
+export async function renderQrSvg(file, url) {
+  const svg = await require('qrcode').toString(url, {
+    type: 'svg',
+    errorCorrectionLevel: 'M',
+    // Always include a quiet zone inside the image, independent of CSS padding.
+    margin: 4,
+    width: 264,
+    ...displayOptions.get(file),
+  });
+  // WebKit can thicken the module strokes when crispEdges snaps them to
+  // device pixels at a fractional scale (for example 264px displayed at 132px).
+  return keepCrispEdges.has(file) ? svg : svg.replace('shape-rendering="crispEdges"', 'shape-rendering="auto"');
+}
+
 async function generate(targets) {
-  const QRCode = require('qrcode');
   for (const { file, url } of targets) {
-    const svg = await QRCode.toString(url, {
-      type: 'svg',
-      errorCorrectionLevel: 'M',
-      // Four modules is the spec's quiet zone. An earlier revision of these
-      // codes used 1 to make the code look larger in the same box; scanners
-      // tolerate it unevenly, and the CSS padding around the image is not a
-      // substitute because the SVG travels without it.
-      margin: 4,
-      width: 264,
-    });
+    const svg = await renderQrSvg(file, url);
     fs.writeFileSync(path.join(OUT, file), svg);
     console.log(`  wrote ${file}`);
   }
@@ -248,7 +295,8 @@ async function check(targets) {
   for (const { file, url } of targets) {
     const p = path.join(OUT, file);
     if (!fs.existsSync(p)) { console.log(`  MISSING   ${file}`); bad++; continue; }
-    const { m, size } = matrixFromSvg(fs.readFileSync(p, 'utf8'));
+    const svg = fs.readFileSync(p, 'utf8');
+    const { m, size } = matrixFromSvg(svg);
     const { data, w } = toRgba(m, size);
     const res = jsQR(data, w, w);
 
@@ -263,6 +311,12 @@ async function check(targets) {
     }
     if (quiet < MIN_QUIET_ZONE) {
       console.log(`  QUIET ZONE ${quiet} < ${MIN_QUIET_ZONE}  ${file}`);
+      bad++;
+      continue;
+    }
+    // Matrix decoding alone cannot detect a changed rasterization hint.
+    if (svg !== await renderQrSvg(file, url)) {
+      console.log(`  STALE SVG  ${file}`);
       bad++;
       continue;
     }

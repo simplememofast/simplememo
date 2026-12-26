@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { buildTargets, cppForQr, qrReferences, storeUrl, matrixFromSvg, toRgba } from './generate-qr-codes.mjs';
+import { QR_PAGES, buildTargets, cppForQr, qrReferences, storeUrl, matrixFromSvg, renderQrSvg, toRgba } from './generate-qr-codes.mjs';
 
 const require = createRequire(import.meta.url);
 const QRCode = require('qrcode');
@@ -55,9 +55,41 @@ test('translated rankings use the US storefront with the source article’s cust
     html: `<img src="/assets/img/qr-${slug}-${variant}.svg">`,
   }));
   const targets = buildTargets(pages, { cpps: [{ ...row, match: ['^/blog/free-memo-apps-ranking$'] }] },
-    [{ slug, en: true, intl: true }]);
+    QR_PAGES.filter((p) => p.slug === slug));
   assert.deepEqual(targets.map((t) => t.ppid), [ppid, null, ppid]);
-  assert.equal(targets[2].url, `https://apps.apple.com/us/app/id6758438948?pt=128498560&ct=${slug}-intl__qr&mt=8&ppid=${ppid}`);
+  assert.equal(targets[2].url, `https://apps.apple.com/us/app/id6758438948?pt=128498560&ct=free-app-rank-intl__qr&mt=8&ppid=${ppid}`);
+});
+
+test('QR campaigns respect the App Store limit without truncation or collisions', () => {
+  const token = (campaign) => new URL(storeUrl('example', 'jp', 'qr', null, campaign)).searchParams.get('ct');
+  assert.equal(token('x'.repeat(30)), 'x'.repeat(30));
+  for (const invalid of ['x'.repeat(31), '', ' x', 'x ']) {
+    assert.throws(() => token(invalid), /QR campaign/);
+  }
+  assert.throws(() => storeUrl('x'.repeat(24), 'jp'), /QR campaign/);
+  const pages = [{ pagePath: '/obsidian/', html: html + '<img src="/assets/img/qr-obsidian-en.svg">' }];
+  assert.throws(() => buildTargets(pages, map, [
+    { slug: 'obsidian', en: true, campaigns: { jp: 'same', en: 'same' } },
+  ]), /duplicate QR campaign/);
+});
+
+test('only the two measured getting-started codes retain a long campaign', () => {
+  const held = 'obsidian-getting-started';
+  const long = [];
+  const names = new Set();
+  for (const { slug, en, intl, placement, campaigns } of QR_PAGES) {
+    for (const lang of ['jp', ...(en ? ['en'] : []), ...(intl ? ['intl'] : [])]) {
+      const url = new URL(storeUrl(slug, lang, placement, null, campaigns?.[lang]));
+      const name = url.searchParams.get('ct');
+      assert.equal(names.has(name), false, name);
+      names.add(name);
+      if (name.length > 30) long.push(name);
+    }
+  }
+  assert.deepEqual(long, ['obsidian-getting-started-jp__qr', 'obsidian-getting-started-en__qr']);
+  assert.throws(() => storeUrl(held, 'en', 'qr', null, 'x'.repeat(31)), /QR campaign/);
+  assert.throws(() => storeUrl(held, 'intl'), /QR campaign/);
+  assert.throws(() => storeUrl(held, 'jp', 'hero-qr'), /QR campaign/);
 });
 
 test('disabled or pending CPPs stay on the default page', () => {
@@ -93,6 +125,25 @@ test('only actual local image references determine ownership', () => {
     <img src='https://other.example/assets/img/qr-wrong.svg'>
     <img src='../assets/img/qr-right-ja.svg?v=2'>`, '/obsidian/');
   assert.deepEqual(refs, ['qr-right-ja.svg']);
+});
+
+test('rendering preserves experiment assets and selects tested module spacing for smaller images', async () => {
+  const url = storeUrl('obsidian', 'en', 'qr', ppid);
+  const old = await QRCode.toString(url, { type: 'svg', errorCorrectionLevel: 'M', margin: 4, width: 264 });
+  for (const file of ['qr-obsidian-ja.svg', 'qr-memo-examples-en.svg', 'qr-obsidian-sync-icloud-en.svg']) {
+    assert.equal(await renderQrSvg(file, url), old, file);
+  }
+  for (const [file, quiet] of [
+    ['qr-obsidian-en.svg', 6], ['qr-obsidian-sync-official-en.svg', 5],
+    ['qr-obsidian-guides-en.svg', 4], ['qr-new-page-en.svg', 4],
+  ]) {
+    const svg = await renderQrSvg(file, url);
+    assert.match(svg, /shape-rendering="auto"/);
+    const { m, size } = matrixFromSvg(svg);
+    assert.equal(m.findIndex((row) => row.some(Boolean)), quiet, file);
+    const { data, w } = toRgba(m, size);
+    assert.equal(jsQR(data, w, w)?.data, url, file);
+  }
 });
 
 test('an independent decoder distinguishes the old default destination from a CPP destination', async () => {
