@@ -503,6 +503,20 @@ test('active execution progress reconciles with the source cohort without modify
   const progress = executionProgress(inventory, formal);
   const ledger = autonomyLedger(inventory);
   const metric = formal.metrics.find(m => m.id === 'ai_execution_rate');
+  const all = formal.metrics.find(m => m.id === 'overall_automation_rate');
+  const total = progress.overall_automation;
+  assert.equal(total.numerator, all.numerator);
+  assert.equal(total.denominator, all.denominator);
+  assert.equal(total.rate, all.value);
+  assert.equal(total.remaining, all.denominator - all.numerator);
+  assert.equal(total.remaining, progress.active.length + progress.unstarted.length);
+  assert.equal(total.achieved, total.remaining === 0);
+  assert.equal(progress.unstarted.length, progress.not_started);
+  for (const row of progress.unstarted) {
+    assert.equal(row.id, ledger[row.source_index].id);
+    assert.equal(ledger[row.source_index].automation_status, 'nobody');
+    assert.equal(row.executor, 'nobody');
+  }
   assert.equal(progress.rate, metric.value);
   assert.equal(progress.active_remaining, metric.denominator - metric.numerator);
   assert.equal(progress.achieved, metric.denominator === metric.numerator);
@@ -522,6 +536,12 @@ test('active execution progress reconciles with the source cohort without modify
     o => o.metrics.find(m => m.id === progress.metric).numerator++,
     o => o.metrics.find(m => m.id === progress.metric).denominator++,
     o => o.metrics.find(m => m.id === progress.metric).value = -1,
+    o => o.metrics.find(m => m.id === all.id).value = -1,
+    o => o.metrics.find(m => m.id === all.id).denominator++,
+    o => o.metrics.find(m => m.id === all.id).numerator++,
+    o => o.metrics = o.metrics.filter(m => m.id !== all.id),
+    o => o.metrics.push({ ...all }),
+    o => o.metrics.push({ ...metric }),
     o => o.metrics = []
   ]) {
     const bad = structuredClone(formal); edit(bad);

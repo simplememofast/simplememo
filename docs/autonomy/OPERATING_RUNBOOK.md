@@ -149,16 +149,24 @@ New Company observations use receipt schema 3. Every content action must carry a
 
 The registry, existing reports, schedules, original formal score formulas and historical runs remain canonical. Rollback is a normal revert PR; retain private plans, evidence and old registry history. This integration establishes prospective measurement/delivery continuity, not proof that an unobserved future treatment improved SEO/AIO.
 
-## Full AI execution on the current inventory
+## Overall automation and AI execution on the current inventory
 
-`node scripts/autonomy-gap.mjs --execution-plan --target 100 --json` checks
-whether every *active* task is executed by AI. The task inventory still excludes
-unstarted work from this rate. Each newly started task adds one to the denominator.
-Closing a review, creating an implementation or changing a forecast gives no credit.
+`node scripts/autonomy-gap.mjs --execution-plan --target 100 --json` checks both
+original rates. `overall_automation.achieved` covers all defined tasks, including
+unstarted work. The top-level `achieved` covers active tasks. Both exclude
+intentionally omitted work. Completing a previously unstarted task adds one to
+both numerators and only the active denominator. A review, implementation or
+forecast alone gives no credit.
+
+Use `node scripts/autonomy-gap.mjs --plan --target 100 --json` for the original
+classification groups. `remaining_after_classified_transfers` counts the shortfall
+even if every candidate in the plan succeeds. This projection includes dispatch
+itself. For a decision before dispatch, use the separate pre-dispatch bounds.
 
 `autonomy-status`, `autonomy-audit` and existing cadence reviews include
-`execution_progress` when the task cohort and formal AI execution metric agree.
-Match `active[].id` with the autonomy ledger for the original evidence and handoff.
+`execution_progress` when the task cohort and both formal rates agree.
+Match `active[].id` and `unstarted[].id` with the autonomy ledger for the
+original evidence and handoff.
 The inventory date can be older than today's review. The projection holds all
 current policy, consent, physical and other non-reachable rows plus any outstanding
 PR TIMES dispatch. It assumes all other eligible tasks complete, including

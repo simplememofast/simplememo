@@ -423,6 +423,66 @@ test('full execution requires every current transfer even after starting all idl
   assert.equal(executionPlan(coverage, 0.98).comparison, 'strictly_greater_than');
 });
 
+test('active execution can reach 100% while overall automation still has unstarted work', () => {
+  const doc = { tasks: [task('done', 'ai_autonomous'), task('start', 'nobody'),
+    task('scope', 'intentional_no')] };
+  const first = fullExecutionPlan(doc);
+  assert.equal(first.achieved, true);
+  assert.deepEqual(first.overall_automation, {
+    metric: 'overall_automation_rate', numerator: 1, denominator: 2, rate: 0.5,
+    remaining: 1, achieved: false, buckets: { reachable: 1, owner_only: 0, never: 0 },
+    classified_pre_dispatch_bound: { numerator: 2, denominator: 2, rate: 1 },
+  });
+  doc.tasks[1].executor = 'ai_executes_gated';
+  const finished = fullExecutionPlan(doc);
+  assert.equal(finished.achieved, true);
+  assert.equal(finished.overall_automation.achieved, true);
+  assert.equal(finished.overall_automation.remaining, 0);
+  assert.equal(finished.overall_automation.denominator, 2);
+});
+
+test('a verified start and transfer have equal overall credit but different active gains', () => {
+  const result = prioritize(coverage, {entries: []}, now);
+  const potential = name => result.opportunities.find(t => t.task === name).potential;
+  const a = potential('transfer'), b = potential('start');
+  assert.ok(a.delta_pp > b.delta_pp);
+  for (const p of [a, b]) {
+    assert.equal(p.overall_delta_pp, 25);
+    assert.equal(p.overall_automation_rate, 0.5);
+  }
+  assert.deepEqual(result.overall_automation, fullExecutionPlan(coverage).overall_automation);
+  assert.equal(result.overall_automation.remaining, 3);
+  assert.equal(result.overall_automation.rate, 0.25);
+});
+
+test('both pre-dispatch projections hold back publication, policy and consent', () => {
+  const doc = {tasks: [task('auto', 'ai_autonomous'),
+    {...task('dispatch', 'human_only'), unlock:'pr_dispatch_verified'},
+    task('transfer', 'ai_proposes'), task('start', 'nobody'),
+    task('owner', 'nobody', 'policy_boundary'), task('consent', 'ai_proposes', 'human_consent')]};
+  const plan = fullExecutionPlan(doc), all = plan.overall_automation;
+  assert.deepEqual(all.buckets, {reachable: 3, owner_only: 1, never: 1});
+  assert.deepEqual(all.buckets, analyse(doc).buckets);
+  assert.deepEqual(all.classified_pre_dispatch_bound, {numerator: 3, denominator: 6, rate: 0.5});
+  assert.equal(plan.classified_pre_dispatch_bound.numerator, 3);
+  assert.equal(plan.classified_pre_dispatch_bound.denominator, 5);
+  assert.equal(planTo(doc, 1).remaining_after_classified_transfers, 2);
+  assert.equal(planTo(doc, 0.5).remaining_after_classified_transfers, 0);
+});
+
+test('overall plan discloses a shortfall even if every classified candidate were to complete', () => {
+  const args = ['scripts/autonomy-gap.mjs','--plan','--target','100'];
+  const run = more => execFileSync(process.execPath, [...args, ...more], {cwd: ROOT, encoding:'utf8'});
+  const result = JSON.parse(run(['--json']));
+  const lines = run([]);
+  assert.equal(result.remaining_after_classified_transfers, result.denominator - result.ceiling);
+  if (result.ceiling < result.denominator) {
+    assert.ok(lines.includes('現行分類では目標未達'));
+    assert.ok(lines.includes(`あと${result.denominator - result.ceiling}件不足`));
+  }
+  assert.doesNotMatch(lines, /目標に届かせるのに要る|手数ゼロで届く|機械と時間だけで|までの最短路/);
+});
+
 test('the 100 percent CLI uses the original inventory without rounding or giving publication credit', () => {
   const command = ['scripts/autonomy-gap.mjs', '--execution-plan', '--target'];
   const run = target => JSON.parse(execFileSync(process.execPath, [...command, target, '--json'],

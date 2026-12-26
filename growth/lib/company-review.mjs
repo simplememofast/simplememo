@@ -101,10 +101,17 @@ export function saveReview(o, { stateRoot, cadence = 'daily', now = new Date() }
   for (const m of comparison.metrics) lines.push(`| ${m.id} | ${value(m,m.previous)} | ${value(m,m.current)} | ${m.comparable ? value(m,m.delta) : 'not comparable'} |`);
   if (progress) {
     const bound = progress.classified_pre_dispatch_bound;
+    const overall = progress.overall_automation;
+    if (overall) {
+      const before = overall.classified_pre_dispatch_bound;
+      lines.push('', '## Overall automation including unstarted tasks', '',
+        `AI executes ${overall.numerator} of ${overall.denominator} defined tasks. Completing all of them requires ${overall.remaining} more, including ${progress.not_started} unstarted tasks.`,
+        `Before dispatch, the conditional projection is ${before.numerator}/${before.denominator}. Every eligible start already counts in this denominator.`);
+    }
     lines.push('', '## AI execution across active tasks', '',
       `Inventory: ${progress.numerator}/${progress.denominator}. Active transfers still required for 100%: ${progress.active_remaining}. Of these, ${progress.active_outside_reachable} are outside the current reachable classification.`,
       `Conditional ceiling before dispatch: ${bound.numerator}/${bound.denominator}, assuming ${bound.transfers} transfers and ${bound.starts} starts. This projection grants no credit or permission.`,
-      `Unstarted tasks remain separate: ${progress.not_started}. See execution_progress.active in the private audit for each blocker.`);
+      `Unstarted tasks remain separate: ${progress.not_started}. See execution_progress.active and execution_progress.unstarted in the private audit for each blocker.`);
   }
   lines.push('', 'Human work transferred on the fixed baseline cohort: ' + comparison.existing_human_tasks_transferred.length,
     'Recorded manual starts: ' + o.human_touches.manual_starts + '; unobserved historical handoffs remain unknown.', '',

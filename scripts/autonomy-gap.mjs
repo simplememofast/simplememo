@@ -5,9 +5,9 @@
  *   node scripts/autonomy-gap.mjs            # 現在値・上限・95%に要る譲渡の内訳
  *   node scripts/autonomy-gap.mjs --json     # 機械可読
  *   node scripts/autonomy-gap.mjs --target 95
- *   node scripts/autonomy-gap.mjs --plan --target 70   # 目標までの最短路
+ *   node scripts/autonomy-gap.mjs --plan --target 70   # 総合自動化率の条件別の試算
  *   node scripts/autonomy-gap.mjs --execution-plan --target 90 # AI実行率を厳密に超える条件
- *   node scripts/autonomy-gap.mjs --execution-plan --target 100 # 実施中の全業務の実行条件
+ *   node scripts/autonomy-gap.mjs --execution-plan --target 100 # 実施中と未着手を含む全体の両方を判定
  *   node scripts/autonomy-gap.mjs --check    # CI: 分類の網羅・登録語・算数の一致
  *   node scripts/autonomy-gap.mjs --selftest # 検査そのものの自己検査（台帳を読まない）
  *
@@ -571,7 +571,7 @@ export function planTo(doc, target) {
     got += g.tasks.length;
     steps.push({ ...g, kind: UNLOCKS[g.id]?.kind, cumulative: got, rate: got / a.denominator, after_target: done });
   }
-  return { ...a, steps };
+  return { ...a, steps, remaining_after_classified_transfers: Math.max(0, a.need - a.ceiling) };
 }
 
 /** AI execution uses active tasks; starting a nobody task grows both counts.
@@ -603,7 +603,18 @@ export function fullExecutionPlan(doc) {
   const starts = eligible.filter(t => t.executor === 'nobody').length;
   const numerator = plan.current.ai_executes + eligible.length;
   const denominator = plan.current.doing + starts;
+  // Overall automation already counts every unstarted row. Its denominator
+  // stays fixed even when a first execution raises the active denominator.
+  const { defined, ai_executes, overall_automation_rate } = plan.current;
+  const buckets = { reachable: 0, owner_only: 0, never: 0 };
+  for (const t of plan.tasks) buckets[t.classification]++;
+  const overall = {
+    metric: 'overall_automation_rate', numerator: ai_executes, denominator: defined,
+    rate: overall_automation_rate, remaining: plan.tasks.length, achieved: ai_executes === defined,
+    buckets, classified_pre_dispatch_bound: { numerator, denominator: defined, rate: numerator / defined },
+  };
   return { ...plan, achieved: plan.current.ai_executes === plan.current.doing,
+    overall_automation: overall,
     active_remaining: active.length, active_by_blocker: reasons,
     active_outside_reachable: active.length - plan.reachable_active,
     classified_pre_dispatch_bound: {
@@ -1293,6 +1304,9 @@ if (isMain) {
       if (argv.includes('--json')) console.log(JSON.stringify(p, null, 2));
       else {
         if (p.comparison === 'equal_to') {
+          const all = p.overall_automation;
+          console.log(`総合自動化率 ${all.numerator}/${all.denominator} = ${pct(all.rate)}。100%まで残り${all.remaining}件（未着手${p.current.counts.nobody}件を含む）。`);
+          console.log(`総合の配信前上限は ${all.classified_pre_dispatch_bound.numerator}/${all.denominator}（条件付きの試算）。`);
           console.log('AI実行率 100%（実施中の全業務）' + (p.achieved ? ' 達成' : ' 未達'));
           console.log(`実施中の残り ${p.active_remaining}件。うち現在の到達可能分類外 ${p.active_outside_reachable}件。`);
           const b = p.classified_pre_dispatch_bound;
@@ -1322,9 +1336,13 @@ if (isMain) {
   if (argv.includes('--plan')) {
     const pl = planTo(doc, target);
     if (argv.includes('--json')) { console.log(JSON.stringify(pl, null, 2)); process.exit(0); }
-    console.log(`目標 ${pct(pl.target)} までの最短路（現在 ${pct(pl.now_rate)} / 上限 ${pct(pl.ceiling_rate)}）`);
+    console.log(`総合自動化率の目標 ${pct(pl.target)}（現在 ${pct(pl.now_rate)} / 分類上の上限 ${pct(pl.ceiling_rate)}）`);
     console.log(`  必要 ${pl.need}/${pl.denominator}  あと ${Math.max(0, pl.need - pl.now)} タスク\n`);
-    const KIND = { wait: '待つだけ', owner_input: 'オーナー入力', owner_decision: 'オーナー判断', implement: '実装', external_contract: '外部契約' };
+    if (pl.remaining_after_classified_transfers) {
+      console.log(`  現行分類では目標未達。候補${pl.buckets.reachable}件すべてを完遂しても ${pl.ceiling}/${pl.denominator} で、あと${pl.remaining_after_classified_transfers}件不足する。`);
+    }
+    console.log('  以下は条件を満たした場合の試算。現在の実行可否は node scripts/execution-priorities.mjs で確認する。');
+    const KIND = { wait: '条件待ち', owner_input: 'オーナー入力', owner_decision: 'オーナー判断', implement: '実装', external_contract: '外部契約' };
     for (const s2 of pl.steps) {
       const mark = s2.after_target ? '  ' : '→ ';
       console.log(`${mark}[${KIND[s2.kind].padEnd(6)}] ${UNLOCKS[s2.id].label}`);
@@ -1337,16 +1355,12 @@ if (isMain) {
     const upto = pl.steps.filter((x) => !x.after_target);
     const byKind = {};
     for (const x of upto) byKind[x.kind] = (byKind[x.kind] ?? 0) + x.tasks.length;
-    console.log('  目標までの内訳（誰がやるか）:');
+    console.log('  試算に含めた候補の内訳');
     for (const k of UNLOCK_ORDER) if (byKind[k]) console.log(`    ${KIND[k].padEnd(6)} ${byKind[k]} 件`);
-    const machine = (byKind.wait ?? 0) + (byKind.implement ?? 0);
     const ownerGroups = upto.filter((x) => x.kind === 'owner_input' || x.kind === 'owner_decision');
-    console.log(`\n  **機械と時間だけで ${pl.now + machine}/${pl.denominator} = ${pct((pl.now + machine) / pl.denominator)}。**`);
     if (ownerGroups.length) {
-      console.log(`  目標に届かせるのに要るオーナーの手数は ${ownerGroups.length} 件:`);
-      for (const g of ownerGroups) console.log(`    - ${UNLOCKS[g.id].label}（${g.tasks.length}タスクが動く）`);
-    } else {
-      console.log('  オーナーの手数ゼロで届く。');
+      console.log(`  オーナーの入力や判断を含む条件は ${ownerGroups.length} 件。`);
+      for (const g of ownerGroups) console.log(`    - ${UNLOCKS[g.id].label}（関連業務${g.tasks.length}件）`);
     }
     process.exit(0);
   }

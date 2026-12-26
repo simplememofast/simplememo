@@ -143,26 +143,36 @@ export function humanTouchMetrics(runsDoc) {
   };
 }
 
-// A diagnostic projection of the original AI execution metric. Keep it out
+// A diagnostic projection of both original inventory metrics. Keep it out
 // of the scored metrics, baseline comparison and dispatch authorization.
 export function executionProgress(coverage, formal) {
   const plan = fullExecutionPlan(coverage);
-  const m = formal?.metrics?.find(row => row.id === plan.metric);
-  if (!m || m.numerator !== plan.current.ai_executes || m.denominator !== plan.current.doing
+  const metrics = Array.isArray(formal?.metrics) ? formal.metrics : [];
+  const all = plan.overall_automation;
+  const activeMetrics = metrics.filter(row => row?.id === plan.metric);
+  const overallMetrics = metrics.filter(row => row?.id === all.metric);
+  const [m] = activeMetrics, [overall] = overallMetrics;
+  if (activeMetrics.length !== 1 || overallMetrics.length !== 1
+      || overall.numerator !== all.numerator || overall.denominator !== all.denominator || overall.value !== all.rate
+      || m.numerator !== plan.current.ai_executes || m.denominator !== plan.current.doing
       || m.value !== plan.current.ai_execution_rate || formal.task_cohort?.length !== coverage.tasks.length
       || coverage.tasks.some((t, i) => taskKey(t) !== formal.task_cohort[i]?.key
         || t.executor !== formal.task_cohort[i]?.executor)) throw new Error('Execution inventory and formal metric disagree');
-  const active = coverage.tasks.flatMap((t, index) => ['human_only','ai_proposes'].includes(t.executor)
+  const outstanding = coverage.tasks.flatMap((t, index) => ['human_only','ai_proposes','nobody'].includes(t.executor)
     ? [{ id: taskKey(t), source_index: index, task: t.task, executor: t.executor,
       blocker: t.blocker, classification: BLOCKERS[t.blocker].klass,
       requires_dispatch: isDispatchTask(t), unlock: t.unlock ?? null }] : []);
-  if (active.length !== m.denominator - m.numerator) throw new Error('Execution gap does not reconcile');
+  const active = outstanding.filter(t => t.executor !== 'nobody');
+  const unstarted = outstanding.filter(t => t.executor === 'nobody');
+  if (active.length !== m.denominator - m.numerator || outstanding.length !== overall.denominator - overall.numerator
+      || unstarted.length !== overall.denominator - m.denominator) throw new Error('Execution gap does not reconcile');
   return { metric: m.id, target: plan.target, comparison: plan.comparison, achieved: plan.achieved,
     numerator: m.numerator, denominator: m.denominator, rate: m.value,
     active_remaining: active.length, active_outside_reachable: plan.active_outside_reachable,
     active_by_blocker: plan.active_by_blocker, not_started: plan.current.counts.nobody,
     classified_pre_dispatch_bound: plan.classified_pre_dispatch_bound,
-    active, source: 'data/automation-coverage.json', measured_at: coverage.measured_at ?? null };
+    overall_automation: all, active, unstarted,
+    source: 'data/automation-coverage.json', measured_at: coverage.measured_at ?? null };
 }
 
 export function autonomyLedger(coverage, registry = { jobs: [] }) {

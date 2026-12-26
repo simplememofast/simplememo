@@ -90,7 +90,8 @@ export function prioritize(coverage, assessments, now = new Date()) {
       materials_satisfied: prerequisites.materials_satisfied ?? null,
       unmet_prerequisites: unmet,
       remaining_verification: prerequisites.scope === 'materials_only' ? UNLOCKS[t.unlock].needs : null,
-      potential: { numerator, denominator, ai_execution_rate: numerator / denominator, delta_pp: delta * 100 },
+      potential: { numerator, denominator, ai_execution_rate: numerator / denominator, delta_pp: delta * 100,
+        overall_automation_rate: numerator / current.defined, overall_delta_pp: 100 / current.defined },
       estimated_delta_pp_per_hour: state === 'act' && minutes ? delta * 100 * 60 / minutes : null,
       next_step: nextStep,
       evidence: fresh || heldAssessment ? a.evidence : [],
@@ -118,7 +119,7 @@ export function prioritize(coverage, assessments, now = new Date()) {
   const preDispatchExecutionBound = upperBound(current, opportunities, executionHeld,
     '本人同意・未配信・現地での実作業・採用等の人の判断を保持し、ほかは全件完遂できたとしても届く上限。手配・補助・承認を別の実行行為に読み替えない。現在の実行能力と棚卸し定義の下での条件付き上限であり、実績ではない。');
   return { observed_at: now.toISOString(), metric: 'ai_execution_rate', target_ai_execution_rate: OWNER_TARGET_AI_EXECUTION_RATE, target_comparison: 'strictly_greater', current,
-    classified_ceiling: plan.classified_ceiling,
+    overall_automation: plan.overall_automation, classified_ceiling: plan.classified_ceiling,
     classified_pre_dispatch_bound: { ...plan.classified_pre_dispatch_bound,
       target_exceeds_upper_bound: !exceedsOwnerTarget(plan.classified_pre_dispatch_bound.rate) },
     pre_dispatch_upper_bound: preDispatchUpperBound,
@@ -127,7 +128,7 @@ export function prioritize(coverage, assessments, now = new Date()) {
     not_started: opportunities.filter(t => t.executor === 'nobody').length,
     opportunities,
     limitations: ['加点は各業務を実際に完遂した場合の仮定。見積もり・優先順位・閲覧だけで台帳を変更しない。',
-      '各行の差分は現在値から独立に計算する。未着手を始めると分母も増えるため、単純加算しない。',
+      '各行の差分は現在値から独立に計算する。未着手の初回完遂でAI実行率の分母は増える。総合自動化率の分母は変わらない。',
       '所要時間は実行証拠が揃うまでの作業見積もり。待機時間や外部審査の短縮を保証しない。',
       'actは現行の権限・品質ゲートを通して進める候補。古いactはinspectへ戻し、未知を簡単とみなさない。',
       'materials_onlyは観測材料の条件。充足しても業務全体の解除・完遂を意味せず、残る検証をinspectで確認する。',
@@ -143,6 +144,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   else {
     const pct = n => (n * 100).toFixed(1) + '%';
     const c = result.current;
+    const all = result.overall_automation;
+    console.log(`総合自動化率 ${all.numerator}/${all.denominator}。100%まで残り${all.remaining}件（実施中${result.active_remaining}件、未着手${result.not_started}件）。`);
     console.log(`AI実行率 ${c.ai_executes}/${c.doing} = ${pct(c.ai_execution_rate)} / 総合 ${pct(c.overall_automation_rate)} / AI関与 ${pct(c.ai_involvement_rate)} / カバー ${pct(c.coverage_rate)}`);
     const ceiling = result.classified_ceiling;
     console.log(`現行分類での上限 ${ceiling.numerator}/${ceiling.denominator} = ${(ceiling.rate * 100).toFixed(6)}%（実績ではない）`);
@@ -155,8 +158,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       : '上限は実績と異なる。各業務の実行証拠と配信ゲートの確認が必要。');
     for (const relaxed of [result.pre_dispatch_execution_bound, result.pre_dispatch_upper_bound])
       console.log(`参考・分類を緩めた仮定 ${relaxed.numerator}/${relaxed.denominator} = ${(relaxed.rate * 100).toFixed(6)}%（実行可能性の根拠には使わない）`);
-    console.log('状態 | task | 完遂時の差分pt | 見積分 | 次の作業');
-    for (const t of result.opportunities) console.log(`${t.state} | ${t.task_index}: ${t.task} | +${t.potential.delta_pp.toFixed(3)} | ${t.estimated_minutes ?? '未評価'} | ${t.next_step}`);
+    console.log('状態 | task | AI実行率の差分pt | 総合の差分pt | 見積分 | 次の作業');
+    for (const t of result.opportunities) console.log(`${t.state} | ${t.task_index}: ${t.task} | +${t.potential.delta_pp.toFixed(3)} | +${t.potential.overall_delta_pp.toFixed(3)} | ${t.estimated_minutes ?? '未評価'} | ${t.next_step}`);
     for (const line of result.limitations) console.log(line);
   }
 }
