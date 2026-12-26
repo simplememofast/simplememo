@@ -1009,6 +1009,10 @@ function selftest() {
       '実費の参照形式と実行経路を分ける');
     eq(costReferenceNote(refs).includes('主系1件、CCR2件、オーナー実行1件、その他1件'), true, '実行経路の内訳');
     eq(costReferenceNote(costReferences([])), '', '未観測がなければ注意書きは不要');
+    eq(costReferenceNote(costReferences([{attempted:true,route:'actions',external_ref:null}])).includes('参照なし1件'),
+      true, '参照なしの実行しかなくても警告を出す');
+    eq(costReferenceNote(costReferences([{attempted:true,route:'actions',external_ref:'42'}])), '',
+      'GitHubの数値参照だけなら参照形式の警告は出さない');
   }
   {
     const ship = (id, interventions) => ({ run_id: id, date_jst: '2026-09-30', route: 'owner-session',
