@@ -209,6 +209,20 @@ class TranslationPipelineTests(unittest.TestCase):
         self.assertEqual(build.add_language_style(page, 'id', 'id/blog/iphone-memo-line.html'), page)
         self.assertEqual(build.add_language_style(page, 'es', route), page)
 
+    def test_shutdown_hero_wraps_normally_only_in_the_two_affected_translations(self):
+        article = 'blog/memo-app-service-shutdown-risk.html'
+        for locale in ('es', 'pt-BR'):
+            with self.subTest(locale=locale):
+                page = f'<html lang="{locale}"><head></head><body><main><h1>A<br>B</h1></main></body></html>'
+                route = f'{locale}/{article}'
+                result = build.add_language_style(page, locale, route)
+                self.assertIn(f'html[lang="{locale}"] main h1.lp-hero__title{{text-wrap:wrap}}', result)
+                self.assertEqual(result.split('</head>')[1], page.split('</head>')[1])
+                self.assertEqual(build.add_language_style(result, locale, route), result)
+                self.assertEqual(build.add_language_style(page, locale, f'{locale}/blog/other.html'), page)
+                self.assertEqual(build.add_language_style(page, 'en', route), page)
+        self.assertEqual(build.add_language_style(page, 'id', f'id/{article}'), page)
+
     def test_quoted_memos_and_templates_keep_their_line_breaks(self):
         for name in ('template-block', 'example-block__text', 'scenario-block__memo'):
             source = f'<div class="{name}">[会議名]\n誰が → 何を</div>'
