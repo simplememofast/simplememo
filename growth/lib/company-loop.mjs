@@ -4,11 +4,11 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { ROOT, digest, formalMetrics, compareMetrics, humanTouchMetrics, autonomyLedger } from './company-metrics.mjs';
+import { ROOT, digest, formalMetrics, compareMetrics, humanTouchMetrics, autonomyLedger, executionProgress } from './company-metrics.mjs';
 import { companySearch, searchCandidates, contentCandidateOwnership } from './company-search.mjs';
 import { isDue, validate as validateExperiments } from './ledger.mjs';
 import { nativeOrigin } from './company-origin.mjs';
-import { growthFollowups } from './company-growth-followup.mjs';
+import { inspectGrowthFollowups } from './company-growth-followup.mjs';
 import { appsflyerConsumerEvidence } from './company-native-evidence.mjs';
 import { companyMentions,mentionCandidates } from './company-mentions.mjs';
 import { mentionDecisions } from './company-mention-decisions.mjs';
@@ -125,10 +125,20 @@ function attempt(name, callback, failures) {
   catch { failures.push({ source: name, state: 'unavailable', reason: 'read_or_validation_failed' }); return null; }
 }
 
+// See ANALYTICS_API.md and acquisition-gate.mjs. This only describes the
+// retired daily reader. Historical receipts, missing evidence and the separate
+// record of original scheduled execution keep their independent verdicts.
+const dailyRetirement = Object.freeze({status:'retired', effective_jst:'2026-11-30'});
+function appsflyerDailyRetired(observedAt) {
+  return Date.parse(observedAt) >= Date.parse(dailyRetirement.effective_jst + 'T00:00:00+09:00');
+}
+
 export function observe({ stateRoot = DEFAULT_STATE, now = new Date() } = {}) {
   const failures = [];
   const registry = attempt('automation_registry', () => read(path.join(stateRoot, 'automation-registry.json')), failures);
-  const metrics = attempt('formal_metrics', () => formalMetrics({ now }), failures);
+  const coverage = attempt('coverage', () => repoRead('data/automation-coverage.json'), failures);
+  const metrics = coverage ? attempt('formal_metrics', () => formalMetrics({ coverage, now }), failures) : null;
+  const progress = metrics ? attempt('execution_progress', () => executionProgress(coverage, metrics), failures) : null;
   const search = attempt('gsc_snapshot', () => companySearch({stateRoot, now}), failures);
   const snapshot = search?.snapshot;
   failures.push(...(search?.failures ?? []));
@@ -145,7 +155,6 @@ export function observe({ stateRoot = DEFAULT_STATE, now = new Date() } = {}) {
   mentions.decisions=decisions?.reviews??[];
   if(decisions?.failures.length)failures.push({source:'mention_decisions',state:'unavailable',reason:'retained_decision_evidence_invalid'});
   const actions = attempt('existing_actions', () => repoRead('data/autopilot-actions-report.json'), failures);
-  const coverage = attempt('coverage', () => repoRead('data/automation-coverage.json'), failures);
   const touches = attempt('human_touches', () => humanTouchMetrics(repoRead('data/autopilot-runs.json')), failures);
   const gaps = search?.analysis ?? null;
   const stop = attempt('emergency_stop', () => repoRead('data/emergency-stop.json'), failures);
@@ -156,6 +165,7 @@ export function observe({ stateRoot = DEFAULT_STATE, now = new Date() } = {}) {
   const consumer = appsflyerConsumerEvidence({stateRoot,now});
   if(consumer.failures.length)failures.push({source:'native_consumer_evidence',state:'unavailable',reason:'native_evidence_unverified'});
   if(connections?.appsflyer) {
+    if (appsflyerDailyRetired(now.toISOString())) connections.appsflyer.daily_collection = dailyRetirement;
     connections.appsflyer.scheduled_consumer_verified=consumer.state==='verified';
     connections.appsflyer.scheduled_consumer_evidence=consumer;
   }
@@ -163,7 +173,7 @@ export function observe({ stateRoot = DEFAULT_STATE, now = new Date() } = {}) {
   return {
     schema_version: 1, observed_at: now.toISOString(), date_jst: jst(now), failures,
     source_commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim(),
-    formal_metrics: metrics, human_touches: touches,
+    formal_metrics: metrics, execution_progress: progress, human_touches: touches,
     automation: { registered: registry?.jobs.length ?? null, active_or_observed: running.length,
       failures: registry?.jobs.filter(j => ['failure', 'FAILED', 'errors_observed'].includes(j.health?.state))
         .map(j=>({...j,current_assessment:currentAutomationAssessment(j,now,stateRoot),
@@ -182,7 +192,7 @@ export function observe({ stateRoot = DEFAULT_STATE, now = new Date() } = {}) {
         impressions: snapshot.dates?.reduce((n, r) => n + r.impressions, 0) ?? null } : null,
       connections, experiments, content_gaps: gaps, search_input: search?.evidence ?? null,mentions,
       cta_measurement: ctaMeasurement,
-      followups: attempt('growth_followups', () => growthFollowups({stateRoot, now}), failures),
+      followups: attempt('growth_followups', () => inspectGrowthFollowups({stateRoot, now}), failures),
       aio, decision_trace: attempt('company_decision_trace',()=>decisionTraceStatus({stateRoot}),failures),
       measurements: attempt('growth_measurements',()=>measurementStatus({stateRoot,now}),failures),
     },
@@ -216,7 +226,8 @@ export function opportunities(observation) {
       factors: { ...defaults, frequency: 95, business_impact: 85, growth_impact: 65, reliability: 80 } });
   }
   const af = observation.growth.connections?.appsflyer;
-  if (af?.status === 'CONNECTED' && !af.consumer_integrated) candidates.push({
+  if (af?.status === 'CONNECTED' && !af.consumer_integrated
+    && !appsflyerDailyRetired(observation.observed_at)) candidates.push({
     id: 'integrate:appsflyer-consumer', kind: 'integrate_existing_reader', title: 'Move AppsFlyer report collection from manual start into the existing daily owner',
     permission: 'AUTO', executable: true, owner: 'Codex obsidian master loop', evidence: [af.evidence],
     action_scope: 'Reuse the fixed aggregate reader; no new credential, attribution definition or overlapping collector',
@@ -248,8 +259,12 @@ export function opportunities(observation) {
 }
 
 export function auditObservation(o) {
+  const retired = appsflyerDailyRetired(o.observed_at);
+  const af = o.growth.connections?.appsflyer;
+  const verified = af?.consumer_integrated === true && af.scheduled_consumer_evidence?.state === 'verified';
   return {
     schema_version: 1, observed_at: o.observed_at,
+    execution_progress: o.execution_progress ?? null,
     coverage_gaps: o.autonomy_ledger?.filter(t => t.automation_status === 'nobody').map(t => ({ id: t.id, task: t.task, next: t.next_improvement })) ?? [],
     manual_handoffs: o.autonomy_ledger?.filter(t => ['H3', 'H4', 'H5'].includes(t.human_touch.level)).map(t => ({ id: t.id, task: t.task, human_touch: t.human_touch })) ?? [],
     stage_measurement_gaps: o.autonomy_ledger?.filter(t => t.human_touch.level === null).length ?? null,
@@ -260,14 +275,15 @@ export function auditObservation(o) {
       ...(j.diagnostic_input?{diagnostic_input:j.diagnostic_input}:{}),
       current_assessment:j.current_assessment??null, reporting_context:failureReportingContext(j) })),
     failure_summary: failureReportingSummary(o.automation.failures),
+    followup_daily_inputs: o.growth.followups?.daily_inputs ?? null,
     missing_followup: o.growth.experiments?.filter(e => e.status === 'RUNNING' && !e.evaluation_date).map(e => e.id) ?? [],
     due_experiments: o.growth.experiments?.filter(e => e.due).map(e => e.id) ?? [],
     report_only_handoffs: [
-      ...(o.growth.connections?.appsflyer?.consumer_integrated===true &&
-        o.growth.connections.appsflyer.scheduled_consumer_evidence?.state==='verified' ? [] :
+      ...(retired || verified ? [] :
         ['AppsFlyer daily consumer configuration or original scheduled execution remains unverified']),
       'Historical mention suggestions require current canonical selector execution'],
-    handoff_evidence: {appsflyer:o.growth.connections?.appsflyer?.scheduled_consumer_evidence ?? null},
+    handoff_evidence: {appsflyer:af?.scheduled_consumer_evidence ?? null,
+      ...(retired ? {appsflyer_daily:dailyRetirement} : {})},
     decision_trace: o.growth.decision_trace,
     measurements: o.growth.measurements,
     discovery_gaps: o.automation.discovery_gaps,

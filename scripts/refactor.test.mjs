@@ -3,6 +3,7 @@ import './admin-retirement.test.mjs';
 import './autopilot-act-publish.test.mjs';
 import './autopilot-act-reconcile.test.mjs';
 import './autopilot-act-prepare.test.mjs';
+import './feature-review.test.mjs';
 import './lib/preflight.test.mjs';
 import './lib/refactor-behavior.test.mjs';
 import assert from 'node:assert/strict';

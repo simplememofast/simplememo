@@ -149,7 +149,8 @@ def build(discovery, root=ROOT):
                          'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
         return d
 
-    for w in source('github.json').get('workflows', []):
+    github = source('github.json')
+    for w in github.get('workflows', []):
         history_lookup = w.get('history_lookup', {'state': 'legacy_repository_window'})
         if history_lookup.get('state') in ['request_cap_reached', 'workflow_read_failed']:
             history_gaps.append({'id': 'github-history:' + w['repo'] + ':' + str(w['id']), 'state': 'partial',
@@ -157,6 +158,22 @@ def build(discovery, root=ROOT):
         runs = w.get('observed_runs', [])
         success = [r for r in runs if r.get('conclusion') == 'success']
         failures = [r for r in runs if r.get('conclusion') in ['failure', 'timed_out', 'cancelled']]
+        health = status(runs, w['state'] == 'active')
+        startup = w.get('startup_check')
+        execution = 'scheduled' if w['cron'] else 'event_or_manual'
+        if w['state'] != 'active':
+            execution = 'disabled' if w['state'].startswith('disabled_') else 'unknown'
+        if startup and execution == 'scheduled' and health['state'] == 'failure':
+            newest = max(runs, key=lambda r: r['created_at'])
+            if (startup['state'] in ('request_cap_reached', 'metadata_read_failed', 'unverified')
+                    or newest['id'] != startup['run_id'] or newest.get('run_attempt') != startup.get('run_attempt')
+                    or newest.get('event') != 'schedule' or newest.get('head_branch') != 'main'
+                    or (startup['state'] == 'account_billing_or_spending_limit'
+                        and startup.get('head_sha') != newest.get('head_sha'))):
+                history_gaps.append({'id': 'github-startup:' + w['repo'] + ':' + str(w['id']), 'state': 'partial',
+                                     'reason': 'Scheduled failure startup metadata unavailable or mismatched'})
+            else:
+                health['startup_check'] = dict(startup, source_observed_at=github.get('observed_at'))
         paths = [w['path'], *w.get('code_paths', [])]
         prefix = '' if w['repo'] == 'simplememo' else '../' + w['repo'] + '/'
         references = [prefix + p for p in paths]
@@ -170,10 +187,10 @@ def build(discovery, root=ROOT):
             code_path=references, source_sha=w['sha'],
             last_successful_run=max(success, key=lambda r: r['created_at']) if success else None,
             last_failure=max(failures, key=lambda r: r['created_at']) if failures else None,
-            health=status(runs, w['state'] == 'active'),
+            health=health, workflow_state=w['state'],
             history_scope=w.get('history_scope', 'latest five observed executions; null does not mean never failed'),
             history_lookup=history_lookup,
-            execution_state='scheduled' if w['cron'] else 'event_or_manual',
+            execution_state=execution,
             autonomy_contribution=contribution))
 
     codex = source('codex.json')

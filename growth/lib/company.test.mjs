@@ -18,7 +18,7 @@ import crypto from 'node:crypto';
 import {spawn,execFileSync} from 'node:child_process';
 import { boundedRead, privateState, acquireLock, cadenceKey, prioritize, experimentView } from './company-loop.mjs';
 import { collectionWindow, collectAppsFlyer, verifyAppsFlyer, collectAnalytics, connectionView, collectData, collectAsc } from './company-data.mjs';
-import { formalMetrics, compareMetrics, humanTouchMetrics } from './company-metrics.mjs';
+import { formalMetrics, compareMetrics, humanTouchMetrics, executionProgress, autonomyLedger, ROOT as companyRoot } from './company-metrics.mjs';
 import { nativeOrigin } from './company-origin.mjs';
 import { evaluateOperationalFollowup } from './company-followup.mjs';
 import { growthFollowups, registerGrowthFollowup, evaluateGrowthFollowup } from './company-growth-followup.mjs';
@@ -494,4 +494,37 @@ test('follow-up cannot turn elapsed time or manual bootstraps into natural execu
   assert.equal(evaluateOperationalFollowup(e,native,new Date('2026-09-13T00:00:00Z')).status,'WIN');
   native[0].receipts[0].receipt.status='failed';
   assert.equal(evaluateOperationalFollowup(e,native,new Date('2026-09-13T00:00:00Z')).status,'LOSS');
+});
+
+test('active execution progress reconciles with the source cohort without modifying the score', () => {
+  const inventory = JSON.parse(fs.readFileSync(path.join(companyRoot, 'data/automation-coverage.json')));
+  const formal = formalMetrics({ coverage: inventory });
+  const before = structuredClone({ inventory, formal });
+  const progress = executionProgress(inventory, formal);
+  const ledger = autonomyLedger(inventory);
+  const metric = formal.metrics.find(m => m.id === 'ai_execution_rate');
+  assert.equal(progress.rate, metric.value);
+  assert.equal(progress.active_remaining, metric.denominator - metric.numerator);
+  assert.equal(progress.achieved, metric.denominator === metric.numerator);
+  assert.equal(progress.measured_at, inventory.measured_at);
+  assert.equal(progress.active.length, progress.active_remaining);
+  assert.equal(progress.active.reduce((n, t) => n + Number(t.classification !== 'reachable'), 0), progress.active_outside_reachable);
+  assert.equal(Object.values(progress.active_by_blocker).reduce((a,b)=>a+b,0), progress.active.length);
+  assert.equal(progress.not_started, ledger.filter(t => t.automation_status === 'nobody').length);
+  for (const row of progress.active) {
+    assert.equal(row.id, ledger[row.source_index].id);
+    assert.equal(row.executor, ledger[row.source_index].automation_status);
+    assert.ok(['human_only','ai_proposes'].includes(row.executor));
+  }
+  assert.deepEqual({ inventory, formal }, before);
+  for (const edit of [
+    o => o.task_cohort.reverse(), o => o.task_cohort.pop(), o => o.task_cohort[0].executor = 'missing',
+    o => o.metrics.find(m => m.id === progress.metric).numerator++,
+    o => o.metrics.find(m => m.id === progress.metric).denominator++,
+    o => o.metrics.find(m => m.id === progress.metric).value = -1,
+    o => o.metrics = []
+  ]) {
+    const bad = structuredClone(formal); edit(bad);
+    assert.throws(() => executionProgress(inventory, bad), /disagree/);
+  }
 });

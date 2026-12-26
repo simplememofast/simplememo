@@ -1441,6 +1441,36 @@
         ],
         "new_guardrail": "test/restore.test.tsの実CLI子プロセス検査（legacy manifest欠測、正常--out、改変rawの--restore）を保持する。元CLI入口でexit・期待拒否・出力を確かめ、wrapper-importや構文検査だけを代用しない。今回v2からv3で39件の期待値は緩和していない。"
       }
+    },
+    {
+      "id": "om-2026-12-26-obsidian-window",
+      "seeded": false,
+      "area": "① 次期機能開発",
+      "signal": "階層保存先の書き込み結果62件は分類できず、10月18日の評価日を過ぎても判定の記録がなかった。",
+      "hypothesis": "公開版の階層群と直下群を28日間観測すれば、事前の運用品質基準を確認できる。",
+      "decision": "当時の対象版・期間と欠測時の規則を維持し、12月26日に保管状況と最初の部分集計を照合した。",
+      "execution": {
+        "repo": "simplememo",
+        "commit": "b457095b15acfa28f4443f4abcee25cc19869d22",
+        "files": [
+          "data/feature-outcomes.json",
+          "data/obsidian-feature-observation-20260911.json"
+        ]
+      },
+      "verification": "docs/measurements/obsidian-nested-availability-20261226.sql の読み取りで最古の保存日は9月26日。対象期間の5.8.46/1179に残存する対象イベントは0件。部分集計からの分母復元もできない。",
+      "outcome": "原期間の成功率は不明。後続版や不明な属性で分母を補わず、実際の判定日を記録した。",
+      "verdict": "measurement_failed",
+      "learning": {
+        "lesson_key": "retain-feature-aggregates-at-window-close",
+        "text": "観測終了時に集計を保管する。出荷前に分類と除外条件を確認し、修正版は新たに測定計画を宣言する。",
+        "changed": [
+          "scripts/autopilot-act.mjs",
+          "scripts/lib/feature-review.mjs",
+          "scripts/check-feature-outcomes.mjs",
+          "scripts/feature-review.test.mjs"
+        ],
+        "new_guardrail": "日次Actで観測終了と評価日を同じ依頼として追跡する。別の版、異なる指標、空の学び、改変された欠測判定では閉じない。"
+      }
     }
   ]
 }

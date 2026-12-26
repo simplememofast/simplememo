@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import {appsflyerConsumerEvidence} from './company-native-evidence.mjs';
-import {auditObservation,observe,atomicJson,privateState} from './company-loop.mjs';
+import {auditObservation,observe,atomicJson,privateState,opportunities} from './company-loop.mjs';
 import {connectionView} from './company-data.mjs';
+import {compactGrowth} from './company-review.mjs';
 
 const thread='11111111-1111-1111-1111-111111111111',turn='22222222-2222-2222-2222-222222222222';
 const now=new Date('2026-09-14T02:00:00Z');
@@ -98,4 +99,38 @@ test('observe revalidates cached success and keeps independent Growth data when 
   assert.equal(o.growth.connections.ga4.fixture_marker,'independent');
   assert.ok(o.failures.some(x=>x.source==='native_consumer_evidence'));
   assert.equal(warned(auditObservation(o)),true);
+});
+
+test('retired daily collection is neither a native AppsFlyer attempt nor a successful handoff', t => {
+  const f = fixture(t);
+  atomicJson(path.join(f.events,'retired.json'), {...event, receipts:[
+    {source:'appsflyer', receipt:{status:'retired',new_reads:0}},
+    {source:'ga4-funnel', receipt:{status:'verified'}}]});
+  const evidence=appsflyerConsumerEvidence(f);
+  assert.equal(evidence.observed_native_runs,1);
+  assert.equal(evidence.appsflyer_attempted_native_runs,0);
+  assert.equal(evidence.successful_native_runs,0);
+  assert.equal(evidence.state,'not_observed');
+});
+
+test('an archived verified report cannot queue a retired reader or hide original evidence gaps', t => {
+  const f=fixture(t);
+  atomicJson(path.join(f.events,'native.json'),event);
+  atomicJson(path.join(f.stateRoot,'data/connections.json'),{appsflyer:{
+    status:'CONNECTED',consumer_integrated:false,evidence:'retained.csv',scheduled_consumer_verified:true,
+    scheduled_consumer_evidence:{state:'verified'}}});
+  const before = observe({stateRoot:f.stateRoot,now:new Date('2026-11-29T14:59:59Z')});
+  const after = observe({stateRoot:f.stateRoot,now:new Date('2026-11-29T15:00:00Z')});
+  const proposed = o => opportunities(o).some(c=>c.id==='integrate:appsflyer-consumer');
+  assert.equal(proposed(before),true);
+  assert.equal(proposed(after),false);
+  const report=auditObservation(after);
+  assert.equal(warned(auditObservation(before)),true);
+  assert.equal(warned(report),false);
+  assert.equal(report.handoff_evidence.appsflyer.state,'unverified');
+  assert.equal(report.handoff_evidence.appsflyer_daily.status,'retired');
+  assert.equal(after.growth.connections.appsflyer.scheduled_consumer_verified,false);
+  assert.equal(after.growth.connections.appsflyer.status,'CONNECTED');
+  assert.ok(after.failures.some(x=>x.source==='native_consumer_evidence'));
+  assert.equal(compactGrowth(after).connections.appsflyer.daily_collection.status,'retired');
 });

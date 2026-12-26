@@ -3,12 +3,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { executionPlan, BLOCKERS, UNLOCKS, stillBlocked } from './autonomy-gap.mjs';
+import { fullExecutionPlan, isDispatchTask, BLOCKERS, UNLOCKS, stillBlocked } from './autonomy-gap.mjs';
 
 import { OWNER_TARGET_AI_EXECUTION_RATE, exceedsOwnerTarget } from './press-release-next.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ORDER = ['act', 'inspect', 'wait', 'boundary', 'defer'];
+const BOUNDARY_STEP = {
+  policy_boundary: '案件ごとの権限表を確認し、委任されていない判断や実行は人に残す。',
+  physical_human: '準備と本人による実施を分け、現地作業や法的責任を伴う行為の代行はしない。',
+  human_consent: '必要な同意は本人が行う。説明や同意画面の実装を同意の取得として扱わない。',
+  statistical_power: '既存の観測で必要な標本数が見込めるまで、群の比較と効果判定を保留する。',
+  structural: '利用可能な一次記録が変わった時に再点検する。観測できない値を推計で埋めない。',
+  circular_prerequisite: '実行前に満たせる独立した条件が確認できるまで保留する。完了の先取りはしない。',
+};
 
 function upperBound(current, opportunities, held, assumption) {
   const heldIndexes = new Set(held.map(task => task.task_index));
@@ -23,7 +31,7 @@ function upperBound(current, opportunities, held, assumption) {
 
 export function prioritize(coverage, assessments, now = new Date()) {
   if (!Array.isArray(assessments?.entries) || !Number.isFinite(now.getTime())) throw new Error('Invalid assessment document or clock');
-  const plan = executionPlan(coverage, OWNER_TARGET_AI_EXECUTION_RATE);
+  const plan = fullExecutionPlan(coverage);
   const current = plan.current;
   const known = new Map();
   for (const a of assessments.entries) {
@@ -57,12 +65,24 @@ export function prioritize(coverage, assessments, now = new Date()) {
     const prerequisites = stillBlocked(t);
     const unmet = (prerequisites.results ?? []).filter(result => !result.ok).map(result => result.pred);
     if (unmet.length && !constrained && state !== 'defer') state = 'wait';
+    const belowDispatchTarget = isDispatchTask(t) && !exceedsOwnerTarget(current.ai_execution_rate);
+    if (belowDispatchTarget && !constrained && state !== 'defer') state = 'wait';
     const inspectMaterials = state === 'act' && prerequisites.scope !== 'complete';
     if (inspectMaterials) state = 'inspect';
     const starts = t.executor === 'nobody' ? 1 : 0;
     const numerator = current.ai_executes + 1, denominator = current.doing + starts;
     const delta = numerator / denominator - current.ai_execution_rate;
-    const minutes = fresh ? a.estimated_minutes : null;
+    // A recommendation and its effort estimate belong to the assessed action.
+    // Keep evidence for review even when the actual gate overrides that action.
+    const matches = (fresh || heldAssessment) && a.state === state;
+    const minutes = fresh && matches ? a.estimated_minutes : null;
+    let nextStep = '現在の解除条件と実行証拠を確認してから作業量を見積もる。';
+    if (belowDispatchTarget) nextStep = '配信前の実測AI実行率が未丸めの目標を超えていない。配信を保留し、到達後も全配信条件を別途確認する。';
+    else if (constrained) nextStep = BOUNDARY_STEP[t.blocker] ?? BLOCKERS[t.blocker].label;
+    else if (inspectMaterials) nextStep = '観測材料の条件だけでは業務を解除できない。' + (UNLOCKS[t.unlock]?.needs ?? '解除条件を確認する。');
+    else if (matches) nextStep = a.next_step;
+    else if (state === 'defer') nextStep = UNLOCKS[t.unlock]?.needs ?? '実需が生じた時に再評価する。';
+    else if (unmet.length) nextStep = '台帳の前提条件が未達。条件を満たす証拠が得られるまで実行を保留する。';
     return [{ task_index: index, area: t.area, task: t.task, executor: t.executor,
       blocker: t.blocker, state, estimated_minutes: minutes, assessment_stale: !!a?.stale,
       last_assessed_at: a?.observed_at ?? null,
@@ -72,8 +92,7 @@ export function prioritize(coverage, assessments, now = new Date()) {
       remaining_verification: prerequisites.scope === 'materials_only' ? UNLOCKS[t.unlock].needs : null,
       potential: { numerator, denominator, ai_execution_rate: numerator / denominator, delta_pp: delta * 100 },
       estimated_delta_pp_per_hour: state === 'act' && minutes ? delta * 100 * 60 / minutes : null,
-      next_step: inspectMaterials ? '観測材料の条件だけでは業務を解除できない。' + (UNLOCKS[t.unlock]?.needs ?? '解除条件を確認する。')
-        : fresh || heldAssessment ? a.next_step : '現在の解除条件と実行証拠を確認してから作業量を見積もる。',
+      next_step: nextStep,
       evidence: fresh || heldAssessment ? a.evidence : [],
     }];
   });
@@ -86,7 +105,7 @@ export function prioritize(coverage, assessments, now = new Date()) {
   // Other boundaries are deliberately relaxed here: this is an upper bound,
   // not a claim that those tasks can actually be transferred.
   const held = opportunities.filter(t => (t.area === '⑪ データ・プライバシー' && t.task === '収集同意')
-    || (t.area === '③ 自律型マーケティング' && t.task === 'PR TIMES への配信操作'))
+    || isDispatchTask(coverage.tasks[t.task_index]))
     .map(task => ({ ...task, reason: task.task === '収集同意' ? 'human_consent' : 'dispatch_after_target' }));
   const preDispatchUpperBound = upperBound(current, opportunities, held,
     '未実行の収集同意と配信操作だけを保持した緩い上限。現地作業・採用等の人の判断まで移せる仮定なので、実行可能性の根拠には使わない。');
@@ -100,6 +119,8 @@ export function prioritize(coverage, assessments, now = new Date()) {
     '本人同意・未配信・現地での実作業・採用等の人の判断を保持し、ほかは全件完遂できたとしても届く上限。手配・補助・承認を別の実行行為に読み替えない。現在の実行能力と棚卸し定義の下での条件付き上限であり、実績ではない。');
   return { observed_at: now.toISOString(), metric: 'ai_execution_rate', target_ai_execution_rate: OWNER_TARGET_AI_EXECUTION_RATE, target_comparison: 'strictly_greater', current,
     classified_ceiling: plan.classified_ceiling,
+    classified_pre_dispatch_bound: { ...plan.classified_pre_dispatch_bound,
+      target_exceeds_upper_bound: !exceedsOwnerTarget(plan.classified_pre_dispatch_bound.rate) },
     pre_dispatch_upper_bound: preDispatchUpperBound,
     pre_dispatch_execution_bound: preDispatchExecutionBound,
     active_remaining: opportunities.filter(t => t.executor !== 'nobody').length,
@@ -126,15 +147,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const ceiling = result.classified_ceiling;
     console.log(`現行分類での上限 ${ceiling.numerator}/${ceiling.denominator} = ${(ceiling.rate * 100).toFixed(6)}%（実績ではない）`);
     console.log(`現在の実行候補 ${result.opportunities.filter(task => task.state === 'act').length}件 / 期限切れ評価 ${result.opportunities.filter(task => task.assessment_stale).length}件（期限切れだけでは再開しない）`);
-    const bound = result.pre_dispatch_execution_bound;
-    console.log(`必要な人の行為を残した配信前上限 ${bound.numerator}/${bound.denominator} = ${(bound.rate * 100).toFixed(6)}% / 目標 ${(result.target_ai_execution_rate * 100).toFixed(0)}%超`);
+    const bound = result.classified_pre_dispatch_bound;
+    console.log(`現行分類を維持した配信前上限 ${bound.numerator}/${bound.denominator} = ${(bound.rate * 100).toFixed(6)}% / 配信条件 ${(result.target_ai_execution_rate * 100).toFixed(0)}%超`);
+    console.log(`既存${bound.transfers}件の移管と未着手${bound.starts}件の完遂を仮定。配信前に残る実施中業務は${bound.held_active}件。`);
     console.log(bound.target_exceeds_upper_bound
-      ? '現行条件では配信前に目標へ届かない。人の実行・未配信業務の先取りや棚卸し変更で埋めない。追加実装だけでこの制約は解消しない。'
-      : 'この上限だけでは目標を否定できない。各業務の実行証拠と配信ゲートの確認が必要。');
-    console.log(bound.assumption);
-    for (const task of bound.held_tasks) console.log(`上限に残す業務 ${task.task_index}: ${task.task}（${task.reason}）`);
-    const relaxed = result.pre_dispatch_upper_bound;
-    console.log(`参考・2業務だけを保持した緩い上限 ${relaxed.numerator}/${relaxed.denominator} = ${(relaxed.rate * 100).toFixed(6)}%（実行可能性の根拠ではない）`);
+      ? '現行分類では配信前に目標へ届かない。未配信業務や人の実行を先取りしない。'
+      : '上限は実績と異なる。各業務の実行証拠と配信ゲートの確認が必要。');
+    for (const relaxed of [result.pre_dispatch_execution_bound, result.pre_dispatch_upper_bound])
+      console.log(`参考・分類を緩めた仮定 ${relaxed.numerator}/${relaxed.denominator} = ${(relaxed.rate * 100).toFixed(6)}%（実行可能性の根拠には使わない）`);
     console.log('状態 | task | 完遂時の差分pt | 見積分 | 次の作業');
     for (const t of result.opportunities) console.log(`${t.state} | ${t.task_index}: ${t.task} | +${t.potential.delta_pp.toFixed(3)} | ${t.estimated_minutes ?? '未評価'} | ${t.next_step}`);
     for (const line of result.limitations) console.log(line);

@@ -8,7 +8,7 @@ import { collectAcquisitionHandoff,acquisitionHandoffStatus } from '../growth/li
 import { compactGrowth, saveReview } from '../growth/lib/company-review.mjs';
 import { finishIntegration, finishExistingRun, bindExistingRun } from '../growth/lib/company-proof.mjs';
 import { followUp } from '../growth/lib/company-followup.mjs';
-import { growthFollowups, registerGrowthFollowup, evaluateGrowthFollowup } from '../growth/lib/company-growth-followup.mjs';
+import { inspectGrowthFollowups, registerGrowthFollowup, evaluateGrowthFollowup } from '../growth/lib/company-growth-followup.mjs';
 import { recordCommand, recordHumanTouch, observabilityStatus } from '../growth/lib/company-observability.mjs';
 import {registerGoalFollowup,goalWake,acknowledgeGoalWake} from '../growth/lib/company-goal-followup.mjs';
 import {recordMentionReview,recordMentionResolution} from '../growth/lib/company-mention-decisions.mjs';
@@ -62,7 +62,7 @@ if(command==='record-apple-ads-observation') {
   result={failures:[]};
   try { Object.assign(result, followUp({stateRoot})); }
   catch { result.operational=null; result.failures.push({source:'operational_followup',state:'unavailable',reason:'read_or_validation_failed'}); }
-  try { result.growth=growthFollowups({stateRoot}); }
+  try { result.growth=inspectGrowthFollowups({stateRoot}); }
   catch { result.growth=null; result.failures.push({source:'growth_followup',state:'unavailable',reason:'read_or_validation_failed'}); }
   try {result.measurements=measurementStatus({stateRoot});}
   catch {result.measurements=null;result.failures.push({source:'growth_measurements',state:'unavailable',reason:'read_or_validation_failed'});}
@@ -80,7 +80,7 @@ if(command==='record-apple-ads-observation') {
   result=registerGrowthFollowup({stateRoot, experimentId:option('experiment'), evaluationDate:option('evaluate'),
     postStart:option('post-start'), postEnd:option('post-end'), rationale:option('rationale')});
 } else if (command === 'evaluate-growth-followup') {
-  result=evaluateGrowthFollowup({stateRoot, id:option('id'), snapshotDirectory:option('snapshot-directory'),
+  result=evaluateGrowthFollowup({stateRoot, id:option('id'), snapshotDirectory:option('snapshot-directory'), dailyRun:option('daily-run'),
     decision:option('decision'), rationale:option('rationale')});
 } else if (command === 'observability-status') {
   result=observabilityStatus({stateRoot});
@@ -111,7 +111,7 @@ if(command==='record-apple-ads-observation') {
   const o = observe({ stateRoot });
   if (command === 'autonomy-status') {
     const baseline = path.join(stateRoot, 'metrics-baseline.json');
-    result = { metrics: o.formal_metrics?.metrics,
+    result = { metrics: o.formal_metrics?.metrics, execution_progress: o.execution_progress,
       comparison: fs.existsSync(baseline) && o.formal_metrics ? compareMetrics(JSON.parse(fs.readFileSync(baseline)), o.formal_metrics) : null,
       human_touches: o.human_touches, active_failures: o.automation.failures.map(reportFailure),
       active_failures_scope:'Legacy field retains all observed failure states, including disabled and event/manual history. Use reporting_context and failure_summary for current diagnosis; no rows are hidden.',

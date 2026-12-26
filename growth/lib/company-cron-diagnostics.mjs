@@ -1,5 +1,10 @@
-import {currentCronEvidence} from './company-automation-health.mjs';
+import {currentCronEvidence,postFailureHistory} from './company-automation-health.mjs';
 
+const HISTORY=new Map([
+  ['cloudflare:simplememo-api:daily_actions','0 * * * *'],
+  ['cloudflare:simplememo-api:ops_alerts','0 * * * *'],
+  ['cloudflare:simplememo-api:reminder_event_retention','30 22 * * *'],
+]);
 const JOB='cloudflare:simplememo-api:vfu_regular';
 const DISPATCH=new Set(['token_lost','kv_unavailable','not_configured','suppressed','resend_failed','exception','unknown']);
 // Existing API331 diagnostic vocabulary; never pass provider body/error text.
@@ -22,6 +27,10 @@ function counts(text,allowed) {
 }
 
 export function currentCronDiagnosticInput(job,now=new Date(),stateRoot) {
+  if(HISTORY.has(job.id)) {
+    try {return postFailureHistory(job,now,stateRoot,HISTORY.get(job.id));}
+    catch {return {schema_version:1,state:'unavailable',reason:'post_failure_history_unavailable'};}
+  }
   if(job.id!==JOB)return null;
   try {
     const e=currentCronEvidence(job,now,stateRoot),r=e.latest_results[0];
@@ -55,6 +64,10 @@ export function currentCronDiagnosticInput(job,now=new Date(),stateRoot) {
 
 // A new original run/hash/timestamp is not itself a new diagnosis or notice.
 export function cronDiagnosticMaterial(input) {
+  if(input?.state==='post_failure_history')return {
+    state:input.state,last_failure_ms:input.source.last_failure_ms,
+    missing_error_counts:input.finished_missing_errors>0,incomplete_or_unclassified:input.incomplete_or_unclassified>0,
+  };
   return input?{state:input.state,dispatch_counts:input.dispatch_counts??null,
     provider_counts:input.provider_counts??null,provider_coverage:input.provider_coverage??null}:null;
 }

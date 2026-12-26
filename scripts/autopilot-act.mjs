@@ -61,6 +61,8 @@ import { codexRunIntake, codexAppendArgs, codexIntakeSelftest } from './lib/code
 import { FAULT_GATE_CODES } from './autopilot-runs.mjs';
 import { completionOrigin, primaryJob, primarySteps } from './autopilot-completion.mjs';
 import { deriveRoutineActions, routineResolved, routineSnapshotDigest, routineIntakeNeeded, routineIntakeDecision } from './lib/routine-actions.mjs';
+import { LEDGER_PATH as FEATURE_PATH, observedFeatureReviews } from './check-feature-outcomes.mjs';
+import { deriveFeatureReviews, featureReviewed } from './lib/feature-review.mjs';
 import { observeViewport, deriveViewportActions, viewportMeasured } from './lib/viewport-health.mjs';
 import { settleArtifactPr, settlementSelftest } from './lib/artifact-settlement.mjs';
 import { observeNoRunDays, unrecordedDays, noRunAppendArgs, noRunSelftest } from './lib/no-run-days.mjs';
@@ -159,6 +161,7 @@ export const CLOSE_CHECKS = {
   },
 
   viewport_measured: viewportMeasured,
+  feature_reviewed: featureReviewed,
   routine_resolved: routineResolved,
   ep_ratified_or_window: epRatifiedOrWindow,
   /** 対象の run が selfheal の未修理リストから消えたら閉じる。 */
@@ -602,6 +605,7 @@ export function derive(ctx) {
   appendRoutineFreshnessAction(ctx, out);
   appendBudgetReviewActions(ctx, out);
   appendRatificationAction(ctx, out);
+  out.push(...deriveFeatureReviews(ctx));
   return out;
 }
 
@@ -5722,11 +5726,17 @@ async function buildContext(today, ledger = null) {
     .map(a => a.close_check.params?.issue);
   const issues = await fetchOpenHealthIssues(repo, token, { watched });
   const viewport = await observeViewport({ repo, token });
+  let featureReviews;
+  try {
+    featureReviews = observedFeatureReviews(readJson(FEATURE_PATH));
+  } catch {
+    console.error('# 機能の評価台帳を照合できず、未完了の評価依頼を保留');
+  }
   if (issues === null) console.error('# 監視Issueの一覧を取得できず判定不能（台帳を解決扱いにしない）');
   // 台帳そのものも渡す。**handler が積んだ状態（除外一覧）を導出が読めないと、
   // 題と根拠で違う件数が出る。**判定には使わない —— 使うのは件数の表示だけ。
   return { today, runsDoc, matrix, costDoc, statusDoc, routineDoc, selfheal, budget, workflowRuns, droppedRuns, noRunDays, orphans, issues, viewport,
-    ledgerDoc: ledger, repo, token, eventName: process.env.GITHUB_EVENT_NAME, completion,
+    featureReviews, ledgerDoc: ledger, repo, token, eventName: process.env.GITHUB_EVENT_NAME, completion,
     // 採点の方針（L4・読むだけ）。D8 の月次追認と、その閉じ条件が accepted_modes を見る
     scorePolicy: readJson(path.join(ROOT, 'data/autonomy-score.json')) };
 }

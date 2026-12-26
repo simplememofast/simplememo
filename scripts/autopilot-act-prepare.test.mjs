@@ -4,14 +4,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
+import { actGitFixtureEnv } from './lib/act-git-fixture.mjs';
 import { prepareBranch } from './autopilot-act-prepare.mjs';
 const branch = 'claude/autopilot-act-20261105';
 const run = (id, ref) => ({ run_id: id, external_ref: ref, date_jst: '2026-11-05', route: 'actions', source: 'act-reconcile',
  attempted: false, outcome: 'skipped_gate', failure_stage: 'eligibility', eligibility_verdict: 'declined_by_design', gate_code: 'skip_repair_limit', interventions: null });
 function repository() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'act-git-prepare-'));
-  const env = { PATH: '/usr/bin:/bin', HOME: dir, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null',
-    GIT_AUTHOR_NAME: 'Fixture', GIT_AUTHOR_EMAIL: 'fixture@example.invalid', GIT_COMMITTER_NAME: 'Fixture', GIT_COMMITTER_EMAIL: 'fixture@example.invalid' };
+  const env = actGitFixtureEnv(dir);
   const git = (cwd, ...args) => execFileSync('/usr/bin/git', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   git(dir, 'init', '--bare', 'origin.git'); git(dir, 'clone', path.join(dir, 'origin.git'), 'work');
   const cwd = path.join(dir, 'work');
