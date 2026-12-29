@@ -1264,9 +1264,9 @@ async function endToEnd(kind) {
 }
 
 // A shipped case declares a page edit. value-contracts refuses it unless each of the last 14 days has a row in the ledger
-// (yesterday's reaches main at about 09:30 JST, a branch that is behind lacks it, and one missing day refuses for two
-// weeks) and their median can still rise. Asked once before the first case: on 2026-12-29 that case took 31 minutes under
-// load, and only then did the other two fail, within 3 seconds.
+// (a branch that is behind lacks rows, one missing day refuses for two weeks, and while the daily run is switched off
+// yesterday's row reaches main at about 09:25 JST) and their median can still rise. Asked once before the first case: on
+// 2026-12-29 that case took 31 minutes under load, and only then did the other two fail, within 3 seconds each.
 let refused = null;
 test('end to end (first): a page edit can be declared today', { skip: E2E_SKIP }, () => {
   refused = 'value-contracts --readiness gave no answer';
