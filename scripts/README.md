@@ -119,7 +119,7 @@ CI全体の成功を意味しない。対象の一覧は `--list`、
 - check-generators / check-guard-shapes の走査は **top-level の *.mjs のみ**。
   write-flag やピン済みガード式を lib/ へ動かすと台帳との照合が壊れる
 
-迷ったら `node scripts/preflight.mjs` を回してから触ること。
+迷ったら `node scripts/preflight.mjs --changed` を回してから触ること。
 
 ## 2026-09-06: 言語切替ツールの回帰検査
 

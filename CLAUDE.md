@@ -75,7 +75,7 @@ awesome系リストのPR本文・外部サービスのプロフィール欄な�
    （選んだ理由は `--changed --list`）。**通ったら、引数なしの全検査を重ねない。**全部は CI が回す
 4. 変更をコミットしてpushし、PRを作成する
 
-検索は `rg` か `git grep -F`。`git grep -E '.{30}語'` は1回で CPU を5分使う。
+検索は `git grep -F` か `rg --hidden`。`git grep -E '.{30}語'` は CPU を5分使う。
 
 ### 自動マージの挙動（.github/workflows/auto-merge.yml）
 
