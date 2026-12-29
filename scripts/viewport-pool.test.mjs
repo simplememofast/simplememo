@@ -1,7 +1,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import vm from 'node:vm';
 import { measureViewportJobs } from './lib/viewport-pool.mjs';
+import { serve } from './check-viewport-overflow.mjs';
+
+test('measurement servers cache only successful static assets for the run', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'viewport-assets-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const file of ['index.html', 'page.html', 'data.json', 'site.css', 'app.js', 'icon.svg', 'font.woff2']) {
+    fs.writeFileSync(path.join(root, file), file);
+  }
+  for (const options of [undefined, { cacheAssets: true }]) {
+    const { srv, port } = await serve(root, options);
+    try {
+      for (const route of ['/', '/page', '/data.json', '/site.css?v=1', '/app.js', '/icon.svg', '/font.woff2', '/missing.css']) {
+        const response = await fetch(`http://127.0.0.1:${port}${route}`);
+        await response.text();
+        assert.equal(response.status, route === '/missing.css' ? 404 : 200);
+        const cached = options?.cacheAssets && ['/site.css?v=1', '/app.js', '/icon.svg', '/font.woff2'].includes(route);
+        assert.equal(response.headers.get('cache-control'), cached ? 'private, max-age=3600' : null, route);
+      }
+    } finally {
+      await new Promise(resolve => srv.close(resolve));
+    }
+  }
+});
 
 const origin = 'http://127.0.0.1:1234';
 function fixture({ failOnce, failReset = false } = {}) {
