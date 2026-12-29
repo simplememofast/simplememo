@@ -14,7 +14,7 @@ import { ARTICLE_ROUTE, activeMarkup, addsActiveMarkup, articlePathReason, catal
 import { save as saveDiagnostics } from './autopilot-diagnostics.mjs';
 import { classifyAutopilotChange, hardDenyReason, isAutopilotBranch, RECORD_PATHS } from './lib/autopilot-paths.mjs';
 import { validate as validateRuns } from './autopilot-runs.mjs';
-import { runTranslationCheck, translationsVerdict } from './lib/translation-check.mjs';
+import { localTranslationJobs, runLocalTranslationCheck, runTranslationCheck, translationsVerdict } from './lib/translation-check.mjs';
 
 process.env.GIT_CONFIG_GLOBAL = '/dev/null'; // the developer's global git config must not shape the result
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -292,6 +292,79 @@ test('the ledgers that gate the Autopilot change only as the runbook asks, push_
     assert.equal(await verdictOf(f), 'publish');
   } finally { f.cleanup(); }
 });
+
+test('local translation workers respect host limits and leave CI and publishing serial', async () => {
+  const host = { cpus: 12, memory: 16 * 2 ** 30, platform: 'darwin', env: {} };
+  assert.equal(localTranslationJobs(host), 6);
+  assert.equal(localTranslationJobs({ ...host, cpus: 2, platform: 'linux' }), 2);
+  assert.equal(localTranslationJobs({ ...host, memory: 4 * 2 ** 30 }), 3);
+  for (const limits of [{ cpus: 1 }, { memory: 0 }, { memory: 2 * 2 ** 30 }, { platform: 'win32' },
+    { env: { CI: 'true' } }, { env: { GITHUB_ACTIONS: 'true' } }]) {
+    assert.equal(localTranslationJobs({ ...host, ...limits }), 1);
+  }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'translations-local-'));
+  const saved = process.env.TRANSLATION_TEST_SECRET;
+  try {
+    process.env.TRANSLATION_TEST_SECRET = 'sentinel';
+    const script = 'scripts/build_site_translations.py';
+    const setup = `import os, sys
+assert sys.flags.ignore_environment and sys.flags.no_user_site
+assert 'TRANSLATION_TEST_SECRET' not in os.environ and 'GITHUB_OUTPUT' not in os.environ
+assert sys.argv[1:] == ['--check']
+print('25 translations; 0 stale')
+`;
+    write(dir, script, setup);
+    assert.equal(runTranslationCheck(dir), null, 'the publisher does not request a pool');
+    assert.equal(await runLocalTranslationCheck(dir, { ...host, env: { CI: 'true' } }), null);
+    if (process.platform === 'win32') return;
+    const parallel = setup.replace("['--check']", "['--check', '--jobs', '6']");
+    write(dir, script, parallel);
+    assert.equal(await runLocalTranslationCheck(dir, host), null);
+    write(dir, script, parallel.replace('0 stale', '2 stale') + 'sys.exit(1)\n');
+    assert.equal(await runLocalTranslationCheck(dir, host), 'stale');
+    write(dir, script, parallel + "sys.exit('2 incomplete translations; no HTML written.')\n");
+    assert.equal(await runLocalTranslationCheck(dir, host), 'incomplete');
+    assert.equal(await runLocalTranslationCheck(path.join(dir, 'missing'), host), 'unchecked', 'spawn error');
+  } finally {
+    if (saved === undefined) delete process.env.TRANSLATION_TEST_SECRET;
+    else process.env.TRANSLATION_TEST_SECRET = saved;
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('local translation timeout closes inherited worker pipes and removes signal handlers',
+  { skip: process.platform === 'win32', timeout: 30_000 }, async t => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'translations-timeout-'));
+    const ready = path.join(dir, 'ready');
+    const listeners = () => ['SIGINT', 'SIGTERM', 'SIGHUP', 'exit'].map(event => process.listenerCount(event));
+    const before = listeners();
+    const timer = globalThis.setTimeout;
+    let expire;
+    t.mock.method(globalThis, 'setTimeout', (fn, ms, ...args) => {
+      if (ms === 9 * 60_000) expire = fn;
+      return timer(fn, ms, ...args);
+    });
+    try {
+      // A grandchild holds both pipes open. If only the interpreter dies, it writes 'leaked' before close.
+      write(dir, 'scripts/build_site_translations.py', `import os, subprocess, sys, time
+assert os.getpgrp() == os.getpid()
+subprocess.Popen([sys.executable, '-E', '-s', '-c', '''
+import pathlib, time
+pathlib.Path("ready").touch()
+time.sleep(8)
+pathlib.Path("leaked").touch()
+'''])
+time.sleep(12)
+`);
+      const check = runLocalTranslationCheck(dir, { env: {}, platform: 'linux', cpus: 2, memory: 8 * 2 ** 30 });
+      for (let n = 0; n < 500 && !fs.existsSync(ready); n++) await new Promise(done => timer(done, 20));
+      assert(fs.existsSync(ready));
+      expire();
+      assert.equal(await check, 'unchecked');
+      assert(!fs.existsSync(path.join(dir, 'leaked')));
+      assert.deepEqual(listeners(), before);
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
 
 test('a PR is opened only with its translations: checked before anything is pushed, with trusted code', async () => {
   // 2026-10-27 (run 40433175978): a refresh day changed eight text units of a translated page without translations;

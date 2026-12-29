@@ -61,6 +61,16 @@ maps the same section to its actual ID in each locale. Shared-page metadata
    fails the build. Re-run the full repository validation and check the
    deployed pages after merging.
 
+## Local pre-PR check
+
+After committing, run `node scripts/decision-ci.mjs --verify-local`. When the
+change requires translation verification, the command checks the whole site
+with `python3 -E -s scripts/build_site_translations.py --check`. On macOS and
+Linux outside CI, it uses up to six workers, limited by available CPUs and
+memory. The publish job keeps its single process. Both checks have a
+nine-minute limit. An interrupted or timed-out check is reported as
+`unchecked` and must pass before opening the PR.
+
 ## Protected content
 
 ### Page-specific editorial links

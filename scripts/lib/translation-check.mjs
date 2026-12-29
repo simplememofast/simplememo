@@ -6,7 +6,8 @@
 // record step stopped on "8 incomplete translations", and the PR stayed red without its run row. decision-ci
 // --verify-local (the session) and verifyHandoff (the publish job, with trusted code) now run the same check first.
 
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { availableParallelism, totalmem } from 'node:os';
 import { LEDGER, LEDGER_ADDED_ONLY } from './autopilot-paths.mjs';
 
 /**
@@ -36,14 +37,69 @@ export function translationsVerdict({ status, stdout = '', stderr = '', error = 
 // The check reads model-written data: no token, and no file a step reads back as workflow commands.
 const CHILD_ENV_DROP = /TOKEN|SECRET|PASSWORD|CREDENTIAL|^ACTIONS_|^GITHUB_(?:ENV|OUTPUT|PATH|STATE|STEP_SUMMARY)$/i;
 
-/**
- * Runs the check in a tree (about four to six minutes on the whole site). Nine minutes at most, so that the publish
- * job (25 minutes) still has time for the record step after a slow pass; a run that does not finish is 'unchecked'.
- */
-export function runTranslationCheck(cwd, runner = spawnSync) {
+// -E -s ignores PYTHON* variables and the user site, as the record step runs it.
+const CHECK = ['-E', '-s', 'scripts/build_site_translations.py', '--check'];
+
+function checkOptions(cwd) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !CHILD_ENV_DROP.test(key)));
-  return translationsVerdict(runner('python3', ['-E', '-s', 'scripts/build_site_translations.py', '--check'], {
-    // python3 -E -s ignores PYTHON* variables and the user site, as the record step runs it.
-    cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 9 * 60_000, env,
-  }));
+  return { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 9 * 60_000, env };
+}
+
+// The trusted publish job keeps its single process and nine-minute budget, leaving time for the record step.
+export function runTranslationCheck(cwd, runner = spawnSync) {
+  return translationsVerdict(runner('python3', [...CHECK], checkOptions(cwd)));
+}
+
+// -E selects one process in site_build_lib/parallel.py. Only the local CLI opts into the builder's ordered
+// process pool. Allow a GiB per worker (catalogs alone take about 300 MB), reserving one for the parent.
+export function localTranslationJobs({
+  platform = process.platform, env = process.env, cpus = availableParallelism(),
+  memory = Math.min(totalmem(), process.constrainedMemory() || Infinity),
+} = {}) {
+  if (!['darwin', 'linux'].includes(platform) || env.CI || env.GITHUB_ACTIONS) return 1;
+  return Math.max(1, Math.min(6, cpus, Math.floor(memory / 2 ** 30) - 1));
+}
+
+// spawnSync's timeout terminates only the interpreter. A worker that inherited its pipes could keep the
+// caller waiting. Give the local pool its own POSIX process group and cancel the whole group on interruption.
+export async function runLocalTranslationCheck(cwd, resources) {
+  const jobs = localTranslationJobs(resources);
+  if (jobs === 1) return runTranslationCheck(cwd);
+  const { env, timeout, maxBuffer } = checkOptions(cwd);
+  return new Promise(resolve => {
+    const child = spawn('python3', [...CHECK, '--jobs', String(jobs)], {
+      cwd, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let cancelled = false;
+    function cancel() {
+      if (cancelled) return;
+      cancelled = true;
+      if (child.pid) {
+        try { process.kill(-child.pid, 'SIGKILL'); } catch (error) {
+          if (error.code !== 'ESRCH') throw error;
+        }
+      }
+    }
+    const timer = setTimeout(cancel, timeout);
+    const signals = ['SIGINT', 'SIGTERM', 'SIGHUP', 'exit'];
+    for (const event of signals) process.once(event, cancel);
+    child.once('error', cancel);
+    function collect(stream) {
+      const chunks = [];
+      let size = 0;
+      stream.on('error', cancel);
+      stream.on('data', chunk => {
+        size += chunk.length;
+        if (size > maxBuffer) cancel();
+        else if (!cancelled) chunks.push(chunk);
+      });
+      return () => Buffer.concat(chunks).toString('utf8');
+    }
+    const stdout = collect(child.stdout), stderr = collect(child.stderr);
+    child.once('close', status => {
+      clearTimeout(timer);
+      for (const event of signals) process.off(event, cancel);
+      resolve(cancelled ? 'unchecked' : translationsVerdict({ status, stdout: stdout(), stderr: stderr() }));
+    });
+  });
 }
