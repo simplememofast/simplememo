@@ -74,7 +74,7 @@ export function makeMirror(root, { git = (args, cwd) => spawnSync('git', args, {
 const labelOf = ({ script, args }) => `${script} ${args.join(' ')}`.trim().replace(/^scripts\//, '');
 
 /** Generators rewrite files, so this one only ever runs inside the disposable copy, with nothing else beside it. */
-export const rewritesTree = ({ script, args }) => script.endsWith('check-generators.mjs') && args.includes('--run');
+const rewritesTree = ({ script, args }) => script.endsWith('check-generators.mjs') && args.includes('--run');
 
 // These checks already split the whole site across Python processes, so only one
 // of them runs at a time; a pool per slot would start jobs * 8 processes.

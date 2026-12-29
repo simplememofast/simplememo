@@ -147,9 +147,10 @@ test('the generators run first, then the page checks and the longest tests start
   'the lines keep the order of the workflow');
 });
 
-test('a failure is checked again without company, except for the generators, which had none', (t) => {
+test('every failure is checked again alone, also the generators, which work in another worktree may have slowed', (t) => {
   const { dir, write, run } = fixture(t, {
-    'check-generators.mjs': 'import fs from "node:fs"; fs.appendFileSync(process.env.CALLS, "g"); process.exit(1);',
+    'check-generators.mjs': `import fs from "node:fs"; const first = !fs.existsSync(process.env.CALLS);
+      fs.appendFileSync(process.env.CALLS, "g"); process.exit(first ? 1 : 0);`,
   });
   write('scripts/sync_shared_chrome.py', 'import os\nwith open(os.environ["CALLS"], "a") as f: f.write("p")\nraise SystemExit("stale page")');
   write('.github/workflows/seo-check.yml', 'run: python3 scripts/sync_shared_chrome.py --check\nrun: node scripts/check-generators.mjs --run\n');
@@ -161,9 +162,9 @@ test('a failure is checked again without company, except for the generators, whi
   t.after(() => { delete process.env.CALLS; });
   const result = run('--jobs', '2');
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.equal(fs.readFileSync(calls, 'utf8'), 'gpp');
-  assert.match(result.stdout, /同時に回して落ちた 1 本/);
-  assert.match(result.stdout, /2 本中 2 本失敗/);
+  assert.equal(fs.readFileSync(calls, 'utf8'), 'gppg');
+  assert.match(result.stdout, /同時に回して落ちた 2 本/);
+  assert.match(result.stdout, /2 本中 1 本失敗/);
   assert.match(result.stdout, /stale page/);
 });
 

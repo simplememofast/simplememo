@@ -23,7 +23,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { rewritesTree, runChecks, runChecksParallel } from './lib/preflight-runner.mjs';
+import { runChecks, runChecksParallel } from './lib/preflight-runner.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WORKFLOW = path.join(ROOT, '.github/workflows/seo-check.yml');
@@ -513,13 +513,10 @@ const session = { root: ROOT, onDone: (time) => times.push(time),
   jobs: options['--jobs'] || options['--changed'] ? jobs : undefined };
 let failed = jobs === 1 ? runChecks(cmds, session) : await runChecksParallel(cmds, session);
 if (jobs > 1 && failed.length) {
-  // もともと単独で回したものの失敗はそのまま残す。並行実行の影響だけを切り分ける。
-  const retry = failed.map(({ command }) => command).filter(command => !rewritesTree(command));
-  if (retry.length) {
-    console.log(`\n同時に回して落ちた ${retry.length} 本を、1本ずつ回し直す（こちらの結果を採る）`);
-    const again = runChecks(retry, session);
-    failed = [...failed.filter(({ command }) => rewritesTree(command)), ...again];
-  }
+  // CI は1本ずつ回す。同時に回したせい（時間切れなど）で落ちた物を、壊れた物と区別する。
+  // 先に単独で回す生成器の検査も回し直す。別の作業コピーの検査と重なると、時間切れになることがある。
+  console.log(`\n同時に回して落ちた ${failed.length} 本を、1本ずつ回し直す（こちらの結果を採る）`);
+  failed = runChecks(failed.map(({ command }) => command), session);
 }
 const elapsed = performance.now() - started;
 

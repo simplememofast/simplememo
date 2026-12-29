@@ -9,8 +9,8 @@ macOS の python3（3.9）で起動しても、python3.13 か 3.12 で動かし�
 
 「変えた物」は、origin/main から分かれた後のコミットと、まだコミットしていない変更。
 --base で比べる相手を変える。--all は、変えた物にかかわらず全部の手順を選ぶ。
---jobs は同時に回す手順の数で、1つの手順がページごとに作る子プロセスの上限でもある。
-ページごとに処理する手順は、同時には1つだけ回す。
+--jobs は同時に回す手順の数。ページごとに分ける手順（ページの設計・共有の枠・訳のページ）には、
+子プロセスの上限としても渡す。この3つは、同時には1つだけ回す。
 
 手順の並びと、その順でなければならない理由は、下の STEPS だけに書く。文書からはここを指す。
 ある手順がどのファイルを読むかは、その道具のコードに出てくる名前から求める（reads）。
@@ -378,7 +378,7 @@ def options(argv=None):
     mode.add_argument('--selftest', action='store_true', help='この道具の自己試験（scripts/site_build_test.py）')
     parser.add_argument('--all', action='store_true', help='変えた物にかかわらず、全部の手順を選ぶ')
     parser.add_argument('--base', default='origin/main', help='どこからの変更を見るか（既定: origin/main）')
-    parser.add_argument('--jobs', type=int, default=4, help='同時に回す手順の数と、1つの手順が作る子プロセスの上限（既定: 4）')
+    parser.add_argument('--jobs', type=int, default=4, help='同時に回す手順の数。ページごとに分ける手順には、子プロセスの上限としても渡す（既定: 4）')
     parser.add_argument('--allow-blocking-css', action='store_true', help='初回表示の CSS が外れたページがあっても 0 で終わる')
     return parser.parse_args(argv)
 
