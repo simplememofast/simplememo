@@ -75,6 +75,13 @@ const labelOf = ({ script, args }) => `${script} ${args.join(' ')}`.trim().repla
 /** Generators rewrite files, so this one only ever runs inside the disposable copy. */
 const rewritesTree = ({ script, args }) => script.endsWith('check-generators.mjs') && args.includes('--run');
 
+/**
+ * The sitemap check reads thousands of old page versions to date the pages. On this machine it may remember what it
+ * found in them: a committed version never changes (scripts/sitemap_signatures.py). CI runs the command as written.
+ */
+const withMemory = (command) => (command.script === 'scripts/generate_sitemap.py' && command.args.includes('--check')
+  ? { ...command, args: [...command.args, '--cache'] } : command);
+
 /** What the serial and the parallel mode share: the disposable copy and the arguments for one command. */
 function openSession(root, createMirror) {
   let mirror;
@@ -82,7 +89,8 @@ function openSession(root, createMirror) {
   process.once('exit', cleanup);
   return {
     // Throws when the copy cannot be made: never fall back to the user's tree for a destructive check.
-    prepare(command) {
+    prepare(written) {
+      const command = withMemory(written);
       let cwd = root;
       if (rewritesTree(command)) {
         mirror ??= createMirror(root);

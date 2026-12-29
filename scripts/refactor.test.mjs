@@ -201,6 +201,21 @@ test('runner preserves Python and grouped Node test invocations', () => {
   ]);
 });
 
+test('only the local sitemap check remembers old page versions', () => {
+  const commands = extractCommands('run: python3 scripts/generate_sitemap.py --selftest\n'
+    + 'run: python3 scripts/generate_sitemap.py --check\nrun: python3 scripts/build_site_translations.py --check');
+  const calls = [];
+  const lines = [];
+  assert.deepEqual(runChecks(commands, {
+    root: '/fixture', log: (line) => lines.push(line),
+    execute(runner, args) { calls.push(args.join(' ')); return { status: 0 }; },
+  }), []);
+  assert.deepEqual(calls, ['scripts/generate_sitemap.py --selftest', 'scripts/generate_sitemap.py --check --cache',
+    'scripts/build_site_translations.py --check']);
+  assert.equal(lines[1], '  ok    generate_sitemap.py --check', 'reported under the name CI uses');
+  assert.doesNotMatch(read('.github/workflows/seo-check.yml'), /generate_sitemap\.py.*--cache/, 'CI computes every signature');
+});
+
 function fixture(t) {
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'simplememo-refactor-'));
   const root = path.join(parent, 'repo');

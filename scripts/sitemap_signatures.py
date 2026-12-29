@@ -1,7 +1,7 @@
 """Keep the content signatures of page versions between runs of generate_sitemap.py --cache on one machine.
 
 A committed version of a page never changes, and most of the time goes into reading old versions.
-Only a developer's run uses this (scripts/site_build.py). CI computes every signature each time.
+Only a developer's run uses this (site_build.py, preflight.mjs). CI computes every signature each time.
 When the file is missing, damaged or made by other rules, all signatures are computed again.
 """
 import hashlib
