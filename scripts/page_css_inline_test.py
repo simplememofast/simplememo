@@ -1,3 +1,4 @@
+# 部品も本物を読む: 公開ページのCSSが埋め込み済みかを調べる
 """Inline page CSS: exact round trip, stale detection and the names it keeps."""
 import hashlib
 import shutil

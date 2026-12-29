@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 部品も本物を読む: 自己試験が、data/i18n の表を使う
 """Build complete static translations without changing existing editorial pages.
 
 Catalogs are keyed by source language and protected-text digest. Missing, stale,
