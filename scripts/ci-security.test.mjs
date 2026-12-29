@@ -121,6 +121,15 @@ test('checkouts leave no credential behind, except in the jobs that push', () =>
   });
 });
 
+// By default git waits for ever, and one of the two values alone changes nothing. These workflows hold back a
+// merge or run every few minutes, and in December 2026 each had a fetch that took minutes instead of seconds.
+test('a git transfer that has gone silent is given up, so that the checkout fetches again', () => {
+  for (const name of ['seo-check', 'viewport-full-report', 'auto-merge', 'decision-monitor', 'cron-health', 'autopilot-act']) {
+    const [head] = read(`.github/workflows/${name}.yml`).split(/^jobs:$/m);
+    assert.match(head, /^env:\n {2}GIT_HTTP_LOW_SPEED_LIMIT: '1000'\n {2}GIT_HTTP_LOW_SPEED_TIME: '60'\n/m, name);
+  }
+});
+
 // A tool that is not in a lockfile is installed at one exact version and runs nothing while it is installed.
 test('npm installs outside the lockfile name exact versions and skip install scripts', () => {
   let installs = 0;
