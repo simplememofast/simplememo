@@ -38,6 +38,18 @@ test('only exhaustive rendering leaves the merge gate; all browser safety tests 
   assert.match(report, /webkitgtk-webdriver xvfb x11-utils/);
 });
 
+test('the merge gate prepares the display only if missing and leaves WebKit to the report', () => {
+  const setup = block(gate, '      - name: Prepare Xvfb', '      - name: WebKit transport failures');
+  assert.match(setup, /timeout-minutes: 10/);
+  assert.deepEqual(setup.split('run: |')[1].trim().split('\n').map(line => line.trim()), [
+    'if [ ! -x /usr/bin/Xvfb ] || [ ! -x /usr/bin/xdpyinfo ]; then',
+    'sudo apt-get update -qq',
+    'sudo apt-get install -y --no-install-recommends xvfb x11-utils',
+    'fi',
+  ]);
+  assert.doesNotMatch(gate, /^\s*sudo apt-get install[^\n]*webkit/im);
+});
+
 test('daily keeps both suites while auto-merge still listens only to SEO Validation', () => {
   const daily = read('main-daily-validation.yml');
   assert.ok(daily.includes('uses: ./.github/workflows/seo-check.yml'));

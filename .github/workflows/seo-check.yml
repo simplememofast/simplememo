@@ -1039,14 +1039,15 @@ jobs:
 
       # Full rendering reports run independently in viewport-full-report.yml.
       # Static, transport and browser integration failures still block merging.
-      # Keep Xvfb here: transport tests include a real-display integration test.
-      - name: Install WebKit (WebKitGTK + WebDriver)
+      # The transport tests start real Xvfb displays and use xdpyinfo. Only
+      # viewport-full-report.yml starts a WebKit driver and renders with it.
+      - name: Prepare Xvfb for display integration tests
         continue-on-error: true
         timeout-minutes: 10
         run: |
-          sudo apt-get update -qq
-          if ! sudo apt-get install -y --no-install-recommends webkit2gtk-driver xvfb x11-utils; then
-            sudo apt-get install -y --no-install-recommends webkitgtk-webdriver xvfb x11-utils
+          if [ ! -x /usr/bin/Xvfb ] || [ ! -x /usr/bin/xdpyinfo ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends xvfb x11-utils
           fi
 
       - name: WebKit transport failures retain evidence and bound cleanup
