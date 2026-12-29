@@ -243,7 +243,13 @@ instead of the snapshot directory argument. The historical path verifies
 the private receipt and original bytes again, checks freshness at collection
 and tests maturity at source observation. It cannot update current search
 data. Missing input, ambiguous rows and partial history leave reviews pending.
-No extra export or paid query is sent.
+The automatic selector ranks a due review only when the inspection finds
+a verified match for its registered window and scope. A low sample can
+still support an explicit inconclusive decision. Pending reviews retain
+their dates and page ownership with a null priority. Inspect `input_state`
+and `daily_runs` in the queue. Each observation checks the archive again.
+An explicitly supplied snapshot directory still follows the original
+evaluation path. No extra export or paid query is sent.
 
 ## Failure and cost handling
 
@@ -266,6 +272,21 @@ only and grants no authority to resume an observer or change a budget.
 The existing weekly `company-discover.py --remote` inventory first reuses the repository's latest 100 GitHub runs. For an active cron workflow with fewer than five matches, it reads that workflow's latest five runs once, with at most 24 additional metadata requests across the three repositories. Busy CI traffic must not turn a known daily producer into an unobserved job. Disabled workflows and event/manual-only workflows keep the original bounded lookup. A failed or capped lookup preserves the repository observation and creates a visible per-workflow discovery gap; other jobs continue. This is execution metadata, not a data query, workflow dispatch, new schedule, exhaustive history or business-success proof. The original health and selection definitions remain unchanged.
 
 Failure reporting retains every original failure-state row and its source-specific current assessment. `failure_summary` and each `reporting_context` distinguish active diagnosis candidates, current dispositions, disabled-owner history, paused/ended history, event/manual history, registered owners needing execution verification and unverified execution state. The legacy `autonomy-status.active_failures` field still contains the complete list for compatibility; its name does not mean all rows are active incidents. Disabled history must not restart a retired owner, and a manual release failure must retain its original approval gate. Recorded scheduled/enabled/loaded configuration is shown explicitly even when the existing selector does not admit that runtime state; inspect its original runner rather than declaring it healthy or silently expanding selection. Unknown execution is not healthy; an inactive-monitor observation or reviewed no-action disposition is not a proven repair. The existing selector and recovery verifiers are unchanged. Weekly/daily/monthly reviews preserve the total, show the categories and treat an execution-state change as meaningful even if the last failure itself is unchanged. These are reporting categories, not a new formal score or a reduced denominator.
+
+### Stored accounting readiness
+
+The existing `--cloudflare` read checks the latest daily `freee_balance`
+result before reading the one stored aggregate through the observe profile.
+The worker must have reported successful storage within 30 hours. The sample
+must match its start time and cover the corresponding 90 calendar days in
+Japan. A failed read retains the previous file without admitting it as fresh.
+No live accounting read, token refresh, posting or workflow dispatch occurs.
+
+Inspect `execution_inputs.accounting` for the next evidence to check.
+Each source has a 100-row cap. Issued invoices describe receivables.
+Expense fields that were absent remain unknown. Check original documents,
+settlements, allocation, entries and closing records separately. A verified
+sample leaves the workflow failure and the monthly close status unchanged.
 
 ### GitHub startup evidence
 
