@@ -44,8 +44,8 @@ const browser=await pw[engine].launch(options),results=[];
 const cases=[{width:320,js:true},{width:412,js:true},{width:768,js:true},{width:1440,js:true},{width:390,js:false}];
 async function measurePage(url,label,c){
  const context=await browser.newContext({viewport:{width:c.width,height:823},javaScriptEnabled:c.js,reducedMotion:'reduce'});
- // Ten pages share one browser: the first scrolls of a WebKit page took up to 13 s together. No check depends on this limit.
- context.setDefaultTimeout(60000);context.setDefaultNavigationTimeout(30000);
+ // Ten pages share one browser: the first ten scrolls of a WebKit page took up to 21 s together in CI. No check depends on these limits.
+ context.setDefaultTimeout(60000);context.setDefaultNavigationTimeout(60000);
  const stage=phase=>{const value={browser:engine,width:c.width,javascript:c.js,label,phase,at:new Date().toISOString()};fs.writeFileSync(path.join(output,`${engine}-${c.width}-${c.js}-${label}-progress.json`),JSON.stringify(value,null,2));console.log(JSON.stringify(value));};
  let page=await context.newPage();
  try{
