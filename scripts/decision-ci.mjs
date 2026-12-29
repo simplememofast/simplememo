@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { contractProblems, approvedMetric, METRICS, verifyHistory, historyBookkeeping, lastmodOnlySitemaps, selectContract, predictionFeedback, retireIntent } from './value-contracts.mjs';
 import { REPORT_PAGE, reportTranslationsAt } from './lib/report-publication.mjs';
-import { needsTranslationCheck, runTranslationCheck } from './lib/translation-check.mjs';
+import { needsTranslationCheck, runLocalTranslationCheck } from './lib/translation-check.mjs';
 import { renderPublishedReport } from './decision-monitor.mjs';
 import { loadContext as loadScoreContext } from './autonomy-score.mjs';
 
@@ -174,19 +174,26 @@ export function verifyLocal({ cwd = ROOT, baseRef = 'origin/main', translations 
   // same check and opens no PR without them (scripts/lib/translation-check.mjs, 2026-10-27). Only the --verify-local
   // CLI passes the check: the trusted post-model audit calls verifyLocal too, and must not run the model's scripts
   // (2026-10-27 review). The PR carries HEAD only, so the check runs on committed work (about five minutes).
+  const result = { branch, base, head, problems };
   if (translations && needsTranslationCheck(touched)) {
     const uncommitted = pending.filter(p => needsTranslationCheck([p]));
     if (uncommitted.length) problems.push(`translations not checked: commit or remove the uncommitted work first (the PR carries HEAD only): ${uncommitted.join(', ')}`);
     else {
+      // Preserve the synchronous audit API. Only the local CLI waits for a process pool.
       const code = translations(cwd);
-      const hint = { unregistered: 'add the new page to data/i18n/pages.json, then --write and --check',
-        failed: 'the check itself failed: run python3 scripts/build_site_translations.py --check and read its error',
-        unchecked: 'the check did not finish: run it again in the foreground (about five minutes)' }[code]
-        ?? 'translate the edited pages, then --write, --check and commit (prompt step 4)';
-      if (code) problems.push(`translations ${code} (build_site_translations.py --check): ${hint}`);
+      return code instanceof Promise ? code.then(value => withTranslation(result, value)) : withTranslation(result, code);
     }
   }
-  return { branch, base, head, problems };
+  return result;
+}
+
+function withTranslation(result, verdict) {
+  const hint = { unregistered: 'add the new page to data/i18n/pages.json, then --write and --check',
+    failed: 'the check itself failed: run python3 scripts/build_site_translations.py --check and read its error',
+    unchecked: 'the check did not finish: run it again in the foreground (about five minutes)' }[verdict]
+    ?? 'translate the edited pages, then --write, --check and commit (prompt step 4)';
+  if (verdict) result.problems.push(`translations ${verdict} (build_site_translations.py --check): ${hint}`);
+  return result;
 }
 
 export async function verifyDecision({ branch, head, baseRef, pr = null, cwd = ROOT, requireContract = false, reportContext = null }) {
@@ -451,6 +458,9 @@ async function selftest() {
     assert.deepEqual(local('incomplete').problems.filter(p => p.startsWith('translations ')).map(p => p.split(' ')[1]), ['incomplete'],
       'a page edit with incomplete translations is a local problem');
     assert(translationCalls.every(at => at === dir) && translationCalls.length > 0, 'the check runs in the work tree');
+    assert.deepEqual(await local(Promise.resolve(null)), local(null), 'a completed pool uses the same success verdict');
+    assert.deepEqual(await local(Promise.resolve('unchecked')), local('unchecked'), 'interruption cannot pass the CLI');
+    assert.deepEqual(await local(Promise.resolve('stale')), local('stale'), 'a failed pool reports the same problem');
     g('checkout', '-q', '--detach', declared);
     translationCalls.length = 0;
     assert.deepEqual(local('incomplete').problems, [], 'only a declaration changed: the check does not run');
@@ -658,7 +668,7 @@ async function main() {
   if (process.argv.includes('--selftest')) return selftest();
   if (process.argv.includes('--verify-local')) {
     const at = process.argv.indexOf('--base');
-    const result = verifyLocal({ ...(at > 0 ? { baseRef: process.argv[at + 1] } : {}), translations: runTranslationCheck });
+    const result = await verifyLocal({ ...(at > 0 ? { baseRef: process.argv[at + 1] } : {}), translations: runLocalTranslationCheck });
     console.log(JSON.stringify(result, null, 2));
     if (result.problems.length) {
       console.error('decision-ci --verify-local: the PR would fail decision-ci. Before opening it (Runbook §2-1 step 6-1):\n'
