@@ -15,11 +15,13 @@
  * arguments and ordering. Conditional steps, shell compositions and variables
  * are reported rather than executed. Unknown syntax and empty selections fail.
  * Generators run only in a disposable committed copy beside the repository.
+ * Without --only, a run first waits for the one in another working copy.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { takeTurn } from './lib/preflight-runner.mjs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { runChecks, runChecksParallel } from './lib/preflight-runner.mjs';
@@ -502,6 +504,7 @@ if (options['--list']) {
   process.exit(0);
 }
 
+if (only === null) takeTurn(ROOT);
 console.log(`CI から導出した ${cmds.length} 本のローカル検査を回す\n`);
 const times = [];
 const started = performance.now();
