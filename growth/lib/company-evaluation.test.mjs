@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test,{after} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,12 +15,18 @@ const LEDGER='growth/experiments/experiments.json';
 const NOW=new Date(Date.now()-5000);
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const clone=x=>structuredClone(x);
+// The first commit depends only on the shape and NOW. Build it once per shape
+// with the real commands below, then start every other test from its own copy.
+const SOURCES=fs.mkdtempSync(path.join(os.tmpdir(),'company-evaluation-sources-'));
+after(()=>fs.rmSync(SOURCES,{recursive:true,force:true}));
 
 function fixture(t,{decision='measurement_failed',mode='review'}={}) {
   const outer=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'company-evaluation-')));
   fs.chmodSync(outer,0o700);t.after(()=>fs.rmSync(outer,{recursive:true,force:true}));
   const root=path.join(outer,'repo'),stateRoot=path.join(outer,'state');
   fs.mkdirSync(root,{mode:0o700});fs.mkdirSync(stateRoot,{mode:0o700});
+  const saved=path.join(SOURCES,decision+'-'+mode),reuse=fs.existsSync(saved);
+  if(reuse)fs.cpSync(saved,root,{recursive:true});
   fs.mkdirSync(path.join(stateRoot,'runs'),{mode:0o700});
   const write=(file,value)=>{fs.mkdirSync(path.dirname(file),{recursive:true,mode:0o700});fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n',{mode:0o600});};
   const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
@@ -36,15 +42,15 @@ function fixture(t,{decision='measurement_failed',mode='review'}={}) {
       copyModule(path.normalize(path.join(path.dirname(relative),m[1])));
     }
   };
-  for(const file of ['growth/scripts/experiments.mjs','growth/lib/company-evaluation.mjs',
+  if(!reuse)for(const file of ['growth/scripts/experiments.mjs','growth/lib/company-evaluation.mjs',
     'growth/lib/company-decision.mjs','growth/lib/company-proof.mjs','growth/lib/company-measurement.mjs',
     'scripts/company-os.mjs','scripts/decision-ci.mjs','scripts/decision-monitor.mjs'])copyModule(file);
-  for(const file of ['scripts/codex-routine-observer.py','scripts/codex-autopilot-preflight.mjs',
+  if(!reuse)for(const file of ['scripts/codex-routine-observer.py','scripts/codex-autopilot-preflight.mjs',
     'scripts/autopilot-gate.mjs','scripts/codex-recovery-permit.py','docs/codex-autopilot-execution.md',
     'docs/obsidian/AUTOPILOT_RUNBOOK.md','docs/autonomy/OPERATING_RUNBOOK.md','CLAUDE.md']) {
     fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});fs.copyFileSync(path.join(ROOT,file),path.join(root,file));
   }
-  for(const file of ['data/emergency-stop.json','data/authority-matrix.json','data/company-monthly-budget.json',
+  if(!reuse)for(const file of ['data/emergency-stop.json','data/authority-matrix.json','data/company-monthly-budget.json',
     'data/eligibility-policy.json','data/autonomy-score.json','data/model-routing.json','data/autopilot-cost.json',
     'data/autopilot-status.json','data/value-metrics.json','data/autopilot-runs.json','data/value-contracts.json']) {
     fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});fs.copyFileSync(path.join(ROOT,file),path.join(root,file));
@@ -107,8 +113,12 @@ function fixture(t,{decision='measurement_failed',mode='review'}={}) {
   let gitTime=NOW.toISOString();
   const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',stdio:['pipe','pipe','pipe'],
     env:{...process.env,GIT_AUTHOR_DATE:gitTime,GIT_COMMITTER_DATE:gitTime}}).trim();
-  git('init','-q','-b','claude/company-evaluation-fixture');git('config','user.email','fixture@example.invalid');git('config','user.name','Fixture');
-  git('add','.');git('commit','-qm','Synthetic original source');
+  if(!reuse) {
+    git('init','-q','-b','claude/company-evaluation-fixture');git('config','user.email','fixture@example.invalid');git('config','user.name','Fixture');
+    git('add','.');git('commit','-qm','Synthetic original source');
+    git('repack','-adq'); // one pack instead of a hundred loose objects per copy
+    fs.cpSync(root,saved,{recursive:true});
+  }
   const source=git('rev-parse','HEAD'),id=randomUUID(),runId='fixture-evaluation-run',contractId='fixture-evaluation-contract';
   const candidate={id:'evaluate:'+target.id,kind:'evaluate_existing_experiment',permission:'AUTO',executable:true,
     priority:60,evidence:[target.id,target.evaluation_at],owner:'existing growth experiment ledger'};
