@@ -17,6 +17,7 @@
  * Generators run only in a disposable committed copy beside the repository.
  */
 
+import { withDirectGit } from './lib/preflight-runner.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -441,6 +442,8 @@ const only = options['--only'] ?? null;
 const jobs = Number(options['--jobs'] ?? (options['--changed'] ? 4 : 1));
 if (!Number.isInteger(jobs) || jobs < 1) refuse(`--jobs ${options['--jobs']}`);
 if (options['--base'] && !options['--changed']) refuse('--base（--changed と一緒に使う）');
+
+if (process.platform === 'darwin') process.env.PATH = withDirectGit(process.env.PATH);
 
 let workflow;
 let cmds;
