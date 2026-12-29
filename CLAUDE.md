@@ -62,18 +62,18 @@ awesome系リストのPR本文・外部サービスのプロフィール欄な�
 
 ## Deployment
 
-- Cloudflare Pagesでホスティング (https://simplememofast.com)
-- **mainブランチへのpushで自動デプロイ**される
-- `claude/`・`Codex/` ブランチのPRは、**SEO Validation が成功したときだけ**自動マージされる
+- Cloudflare Pages（https://simplememofast.com）。**main への push で自動デプロイ**される
+- `claude/`・`Codex/` のPRは、**SEO Validation が成功したときだけ**自動マージされる
 
 ## Workflow
 
-1. `claude/`プレフィックス（Codex は `Codex/`）のブランチで作業する
+1. `claude/`（Codex は `Codex/`）のブランチで作業する。`git worktree add` の先は `~/simplememo-wt.noindex/`
+   （Spotlight の索引に入ると1個で CPU を2分使う）
 2. ページ・訳・共有の CSS / JS・共有の枠を変えたら `python3 scripts/site_build.py --write`。要る生成器だけを
    正しい順に回して確かめる（`--plan` で下見）。順番はこのファイルの `STEPS` だけにある
 3. 押す前に `node scripts/preflight.mjs --changed`。変えた所に関係する検査だけを手元で回す
    （選んだ理由は `--changed --list`）。**通ったら、引数なしの全検査を重ねない。**全部は CI が回す
-4. 変更をコミットしてpushし、PRを作成する
+4. コミットしてpushし、PRを作る
 
 検索は `git grep -F` か `rg --hidden`。`git grep -E '.{30}語'` は CPU を5分使う。
 
@@ -151,8 +151,7 @@ awesome系リストのPR本文・外部サービスのプロフィール欄な�
 
 ## Site Structure
 
-- 静的HTMLサイト（日本語/英語の2言語対応）
-- ルートにindex.html（日本語）、en/index.html（英語）
+- 静的HTML。日本語はルートのindex.html、英語はen/index.html
 - robots.txt・sitemap.xml・JSON-LD・FAQ・hreflang は実装済み
 
 ## Homepage performance assets
