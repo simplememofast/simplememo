@@ -18,6 +18,18 @@ function linkInside(root, rel, files) {
   return !path.isAbsolute(link) && files.has(path.join(path.dirname(rel), link)) ? link : null;
 }
 
+/**
+ * Let the copy read the objects the source repository already has. `git add` still hashes every file, but it
+ * compresses and writes only what is new: a second copy of the whole site was 8,520 objects for one minute of use.
+ * No ref of the source is visible in the copy, so its history is still the one commit made below.
+ */
+function shareObjects(root, directory, checkedGit) {
+  const objects = path.resolve(root, checkedGit(['rev-parse', '--git-path', 'objects'], root).trim());
+  const info = path.join(directory, '.git/objects/info');
+  fs.mkdirSync(info, { recursive: true });
+  fs.writeFileSync(path.join(info, 'alternates'), `${objects}\n`);
+}
+
 /** Make a disposable, committed copy beside the repo so sibling inputs remain visible. */
 export function makeMirror(root, { git = (args, cwd) => spawnSync('git', args, {
   cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
@@ -58,8 +70,10 @@ export function makeMirror(root, { git = (args, cwd) => spawnSync('git', args, {
       else fs.copyFileSync(src, dst);
     }
     checkedGit(['-c', 'init.defaultBranch=main', 'init', '-q'], directory);
+    shareObjects(root, directory, checkedGit);
     checkedGit(['add', '-A'], directory);
-    checkedGit(['-c', 'core.hooksPath=/dev/null',
+    // No automatic maintenance: a repack in the background would compete with the checks and outlive the copy.
+    checkedGit(['-c', 'core.hooksPath=/dev/null', '-c', 'maintenance.auto=false',
       '-c', 'user.email=preflight@local', '-c', 'user.name=preflight',
       '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'preflight mirror'], directory);
     return { directory, cleanup };

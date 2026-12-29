@@ -243,7 +243,33 @@ test('mirror captures edits, untracked files and deletions without changing the 
   assert.equal(git(['status', '--porcelain'], root), beforeStatus);
 });
 
-for (const failedCommand of ['ls-files', 'init', 'add', 'commit']) {
+for (const place of ['checkout', 'linked worktree']) {
+  test(`mirror of a ${place} reads stored files from the source repository instead of writing them again`, (t) => {
+    const { root, parent } = fixture(t);
+    git(['init', '-q'], root);
+    fs.writeFileSync(path.join(root, 'kept.txt'), 'kept');
+    fs.writeFileSync(path.join(root, 'edited.txt'), 'before');
+    git(['add', '-A'], root);
+    git(['-c', 'user.name=SimpleMemo Developer', '-c', 'user.email=refactor@local',
+      '-c', 'commit.gpgsign=false', 'commit', '-qm', 'fixture'], root);
+    const source = place === 'checkout' ? root : path.join(parent, 'linked');
+    if (source !== root) git(['worktree', 'add', '-q', '--detach', source], root);
+    fs.writeFileSync(path.join(source, 'edited.txt'), 'after');
+    const stored = git(['count-objects'], root);
+    const mirror = makeMirror(source);
+    t.after(mirror.cleanup);
+    const ownObject = (file) => {
+      const name = git(['rev-parse', `HEAD:${file}`], mirror.directory).trim();
+      return fs.existsSync(path.join(mirror.directory, '.git/objects', name.slice(0, 2), name.slice(2)));
+    };
+    assert.deepEqual([ownObject('kept.txt'), ownObject('edited.txt')], [false, true]);
+    assert.equal(git(['show', 'HEAD:kept.txt', 'HEAD:edited.txt'], mirror.directory), 'keptafter');
+    assert.equal(git(['rev-list', '--all', '--count'], mirror.directory).trim(), '1');
+    assert.equal(git(['count-objects'], root), stored);
+  });
+}
+
+for (const failedCommand of ['ls-files', 'init', 'rev-parse', 'add', 'commit']) {
   test(`mirror rejects git ${failedCommand} failure and removes partial copies`, (t) => {
     const { root, parent } = fixture(t);
     assert.throws(() => makeMirror(root, { git(args) {
