@@ -45,7 +45,7 @@ const cases=[{width:320,js:true},{width:412,js:true},{width:768,js:true},{width:
 async function measurePage(url,label,c){
  const context=await browser.newContext({viewport:{width:c.width,height:823},javaScriptEnabled:c.js,reducedMotion:'reduce'});
  context.setDefaultTimeout(15000);context.setDefaultNavigationTimeout(30000);
- const stage=phase=>{const value={browser:engine,width:c.width,javascript:c.js,label,phase,at:new Date().toISOString()};fs.writeFileSync(path.join(output,engine+'-progress.json'),JSON.stringify(value,null,2));console.log(JSON.stringify(value));};
+ const stage=phase=>{const value={browser:engine,width:c.width,javascript:c.js,label,phase,at:new Date().toISOString()};fs.writeFileSync(path.join(output,`${engine}-${c.width}-${c.js}-${label}-progress.json`),JSON.stringify(value,null,2));console.log(JSON.stringify(value));};
  let page=await context.newPage();
  try{
   stage('warmup-navigation');
@@ -137,9 +137,9 @@ async function measurePage(url,label,c){
 }
 try{
  await checkArticlePalette(browser, servers[1].url, output, engine);
- for(const c of cases){
-  const a=await measurePage(servers[0].url,'baseline',c);
-  const b=await measurePage(servers[1].url,'candidate',c);
+ // A measurement mostly waits (network idle, settling): all widths, and both checkouts of each, run side by side.
+ await Promise.all(cases.map(async c=>{
+  const [a,b]=await Promise.all([measurePage(servers[0].url,'baseline',c),measurePage(servers[1].url,'candidate',c)]);
   fs.writeFileSync(path.join(output,`${engine}-${c.width}-${c.js}-geometry.json`),JSON.stringify({baseline:a,candidate:b},null,2));
   assert.deepEqual(b.headings,a.headings,'Headings changed');
   assert.deepEqual(b.hero,a.hero,'Hero geometry changed');
@@ -152,7 +152,7 @@ try{
   a.enHeights.forEach((h,i)=>assert(Math.abs(h-b.enHeights[i])<1,'English rendered section geometry changed '+i));assert.equal(b.enDeferred,a.enDeferred,'English rendering policy changed');
   const result={browser:engine,width:c.width,javascript:c.js,sections:a.heights.length,anchors:a.anchors.length,layout:editorial?'editorial':'legacy',deferralComparison:editorial?'not applicable: all sections eager-visible':'verified',status:'success'};
   results.push(result);console.log(JSON.stringify(result));
- }
+ }));
 }catch(error){results.push({status:'failure',error:String(error)});throw error;}
 finally{
  fs.writeFileSync(path.join(output,engine+'-summary.json'),JSON.stringify(results,null,2));
