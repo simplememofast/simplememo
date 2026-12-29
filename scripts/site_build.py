@@ -9,7 +9,8 @@ macOS の python3（3.9）で起動しても、python3.13 か 3.12 で動かし�
 
 「変えた物」は、origin/main から分かれた後のコミットと、まだコミットしていない変更。
 --base で比べる相手を変える。--all は、変えた物にかかわらず全部の手順を選ぶ。
---jobs は手順とページ処理で共有する上限。ページを並列処理する手順は単独で回す。
+--jobs は同時に回す手順の数で、1つの手順がページごとに作る子プロセスの上限でもある。
+ページごとに処理する手順は、同時には1つだけ回す。
 
 手順の並びと、その順でなければならない理由は、下の STEPS だけに書く。文書からはここを指す。
 ある手順がどのファイルを読むかは、その道具のコードに出てくる名前から求める（reads）。
@@ -34,7 +35,6 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import lru_cache
-from itertools import groupby
 from pathlib import Path
 from site_build_lib.parallel import default_jobs
 
@@ -57,7 +57,7 @@ class Step:
     clean: str = ''          # 古い物があっても 0 で終わる道具が、古い物が無いときに出す文言
     also: tuple = ()         # 道具の中には名前が出てこないが、読む物（置き場所）
     hint: str = ''           # 失敗したときに出す手がかり
-    page_pool: bool = False  # ページごとに子プロセスで処理する。--jobs を渡して単独で回す
+    page_pool: bool = False  # ページごとに子プロセスで処理する。--jobs を渡し、同時には1つだけ回す
 
 
 STEPS = (
@@ -260,17 +260,19 @@ class Build:
         return passed, output, time.monotonic() - began
 
     def stale(self, steps):
-        """確かめて、通らなかった手順を (手順, 出力) で返す。確かめる形は書かないので、同時に回す。"""
+        """確かめて、通らなかった手順を (手順, 出力) で返す。確かめる形は書かないので、同時に回す。
+
+        ページごとに子プロセスで処理する手順（page_pool）は、1つの枠で順に回す。ほかの手順は待たない。
+        """
         def one(step):
             passed, output, took = self.run(step, 'check')
             print(f'  {"✓" if passed else "✗ 古い"} {step.name}（{took:.0f}秒）', flush=True)
             return passed, output
-        results = []
         with ThreadPoolExecutor(self.jobs) as pool:
-            for page_pool, group in groupby(steps, key=lambda step: step.page_pool):
-                # Finish the preceding group before a tool starts its own pool.
-                results.extend(map(one, group) if page_pool else pool.map(one, group))
-        return [(step, output) for step, (passed, output) in zip(steps, results) if not passed]
+            pages = pool.submit(lambda: {step: one(step) for step in steps if step.page_pool})
+            others = {step: pool.submit(one, step) for step in steps if not step.page_pool}
+        results = {**pages.result(), **{step: done.result() for step, done in others.items()}}
+        return [(step, results[step][1]) for step in steps if not results[step][0]]
 
     def check(self, steps):
         """古い手順があれば、その出力を見せて False。"""
@@ -376,7 +378,7 @@ def options(argv=None):
     mode.add_argument('--selftest', action='store_true', help='この道具の自己試験（scripts/site_build_test.py）')
     parser.add_argument('--all', action='store_true', help='変えた物にかかわらず、全部の手順を選ぶ')
     parser.add_argument('--base', default='origin/main', help='どこからの変更を見るか（既定: origin/main）')
-    parser.add_argument('--jobs', type=int, default=4, help='検査またはページ処理の並列数の上限（既定: 4）')
+    parser.add_argument('--jobs', type=int, default=4, help='同時に回す手順の数と、1つの手順が作る子プロセスの上限（既定: 4）')
     parser.add_argument('--allow-blocking-css', action='store_true', help='初回表示の CSS が外れたページがあっても 0 で終わる')
     return parser.parse_args(argv)
 

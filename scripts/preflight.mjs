@@ -11,8 +11,8 @@
  * prints them with the reason and runs nothing. lib/preflight-scope.mjs
  * decides which ones; CI still runs all of them.
  *
- * Whole-site Python pools run alone within the same --jobs budget. Without
- * --changed or --jobs the serial run keeps each tool's default worker count.
+ * Whole-site Python checks run one after another, each with at most --jobs
+ * processes. Without --changed or --jobs they keep their own default.
  * Conditional steps, shell compositions and variables
  * are reported rather than executed. Unknown syntax and empty selections fail.
  * Generators run only in a disposable committed copy beside the repository.
@@ -23,7 +23,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { runChecks, runChecksParallel, runsAlone } from './lib/preflight-runner.mjs';
+import { rewritesTree, runChecks, runChecksParallel } from './lib/preflight-runner.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WORKFLOW = path.join(ROOT, '.github/workflows/seo-check.yml');
@@ -514,11 +514,11 @@ const session = { root: ROOT, onDone: (time) => times.push(time),
 let failed = jobs === 1 ? runChecks(cmds, session) : await runChecksParallel(cmds, session);
 if (jobs > 1 && failed.length) {
   // もともと単独で回したものの失敗はそのまま残す。並行実行の影響だけを切り分ける。
-  const retry = failed.map(({ command }) => command).filter(command => !runsAlone(command));
+  const retry = failed.map(({ command }) => command).filter(command => !rewritesTree(command));
   if (retry.length) {
     console.log(`\n同時に回して落ちた ${retry.length} 本を、1本ずつ回し直す（こちらの結果を採る）`);
     const again = runChecks(retry, session);
-    failed = [...failed.filter(({ command }) => runsAlone(command)), ...again];
+    failed = [...failed.filter(({ command }) => rewritesTree(command)), ...again];
   }
 }
 const elapsed = performance.now() - started;

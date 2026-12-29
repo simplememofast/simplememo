@@ -222,20 +222,26 @@ class Running(unittest.TestCase):
                         build.run(step, form)
                         self.assertEqual(run.call_args.args[0][-2:], ['--jobs', expected])
 
-    def test_page_pools_run_alone_and_failures_stay_in_step_order(self):
+    def test_page_tools_take_turns_and_the_other_steps_do_not_wait(self):
         build = sb.Build(self.root, base='main', everything=True, jobs=2)
-        steps = [SAMPLE[0], SAMPLE[1], BY_NAME['共有の枠'], BY_NAME['訳のページ'], SAMPLE[2]]
-        caller = threading.get_ident()
-        seen = []
+        steps = [SAMPLE[0], BY_NAME['共有の枠'], SAMPLE[1], BY_NAME['訳のページ'], SAMPLE[2]]
+        to_run, others_done = [step for step in steps if not step.page_pool], threading.Event()
+        live, seen = [], []
 
         def check(step, form):
-            seen.append((step, threading.get_ident() == caller))
+            if step.page_pool:
+                live.append(step)
+                seen.append((len(live), others_done.wait(10)))
+                live.remove(step)
+            else:
+                to_run.remove(step)
+                if not to_run:
+                    others_done.set()
             return False, step.name, 0
 
         with patch.object(build, 'run', side_effect=check), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(build.stale(steps), [(step, step.name) for step in steps])
-        self.assertEqual([on_caller for _, on_caller in seen], [False, False, True, True, False])
-        self.assertEqual([step for step, _ in seen[2:]], steps[2:])
+        self.assertEqual(seen, [(1, True), (1, True)])
 
     def run_tool(self, *flags, steps=SAMPLE):
         """(終了コード, 画面の文字, 動いた道具) を返す。"""
