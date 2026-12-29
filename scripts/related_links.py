@@ -28,6 +28,7 @@ import re
 import sys
 from collections import Counter
 from functools import lru_cache
+from itertools import islice
 from pathlib import Path
 
 from editorial_internal_links import canonical, load_manifest
@@ -97,12 +98,19 @@ def choose(cluster, page, locale, allowed, next_only=()):
     """この欄に入れるページ。allowed(ページ) が偽の物は飛ばす。"""
     further = [target for target in cluster['next'] if target not in next_only or locale in next_only[target]]
     leads = cluster.get('lead', {}).get(locale, cluster['pages'])
-    chosen = [target for target in leads if target != page and allowed(target)][:LEADS]
-    ring = [target for target in after(cluster['pages'], page) if target != page and target not in chosen and allowed(target)]
+    # プレビューでは候補の判定ごとに別のHTMLを読むことがある。欄が埋まったら残りは読まない。
+    chosen = list(islice((target for target in leads if target != page and allowed(target)), min(LEADS, LINKS)))
+    if len(chosen) == LINKS:
+        return chosen
+    ring = (target for target in after(cluster['pages'], page) if target != page and target not in chosen and allowed(target))
     start = cluster['pages'].index(page) % max(1, len(further))
-    onward = [target for target in further[start:] + further[:start] if target != page and allowed(target)]
-    chosen += ring[:LINKS - len(chosen) - min(1, len(onward))]
-    chosen += onward[:LINKS - len(chosen)]
+    onward = (target for target in further[start:] + further[:start] if target != page and allowed(target))
+    first = next(onward, None)
+    slots = LINKS - len(chosen) - (1 if first is not None else 0)
+    chosen.extend(islice(ring, slots))
+    if first is not None:
+        chosen.append(first)
+        chosen.extend(islice(onward, LINKS - len(chosen)))
     return chosen
 
 
@@ -168,6 +176,7 @@ class Site:
 
     def items(self, page, locale, source, title=None):
         """欄に並ぶリンク。title(ファイル) は、そのページのタイトルか None（まだ無いページ）。"""
+        @lru_cache(maxsize=None)  # この欄の候補判定と出力だけで共有する
         def name(target):
             if locale in WRITTEN:
                 return self.data['labels'][target][locale]
