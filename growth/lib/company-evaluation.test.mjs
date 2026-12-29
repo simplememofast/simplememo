@@ -6,7 +6,7 @@ import os from 'node:os';
 import {createHash,randomUUID} from 'node:crypto';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {ROOT} from './company-metrics.mjs';
-import {prepareExperimentEvaluation,executeExperimentEvaluation,finishExperimentEvaluation,evaluationDecisionTrace} from './company-evaluation.mjs';
+import {prepareExperimentEvaluation,executeExperimentEvaluation,finishExperimentEvaluation,evaluationDecisionTrace,verifyEvaluationDecision} from './company-evaluation.mjs';
 import {protectedPaths,verifyDecision} from '../../scripts/decision-ci.mjs';
 
 // All inputs, Git history, child CLI calls and public responses below are local
@@ -591,6 +591,47 @@ test('native typed evaluation passes the real ordinary decision verifier from ac
   assert.equal(f.childCalls,1);assert.equal(f.fetched,0);
   assert.equal(f.read(f.runFile).status,'executed_pending_evaluation_delivery');
   assert.equal(JSON.stringify(declared.intent).includes(f.review.rationale),false);
+});
+
+test('public evaluation reads one tree per revision and rejects malformed or incomplete input', async t => {
+  const f = fixture(t);
+  scheduledOrigin(f);
+  await f.declare();
+  const declaration = f.git('rev-parse', 'HEAD');
+  await f.execute();
+  const head = f.commit(), pr = nativePull(f, head);
+  const revisions = [], blobs = [];
+  const verify = (change = (_args, bytes) => bytes) => verifyEvaluationDecision({
+    branch: pr.head.ref, head, baseRef: f.source, cwd: f.root, pr,
+    git: (...args) => {
+      if (args[0] === 'ls-tree' && args[1] === '-z') revisions.push(args[2]);
+      if (args[0] === 'cat-file') blobs.push(args[2]);
+      return change(args, execFileSync('git', args, {cwd: f.root}));
+    },
+  });
+  assert.equal(verify().state, 'contract_verified');
+  assert.deepEqual(revisions.sort(), [f.source, declaration, head].sort());
+  assert(blobs.length > 0 && blobs.length < 2 * new Set(blobs).size, 'reuse adjacent reads across revisions');
+
+  // The source and declaration have the same pinned files. A warm blob cannot
+  // excuse a changed mode, a missing path or an ambiguous listing.
+  const altered = transform => (args, bytes) => {
+    if (args[0] !== 'ls-tree' || args[1] !== '-z' || args[2] !== declaration) return bytes;
+    const rows = bytes.toString().split('\0');
+    const index = rows.findIndex(row => row.endsWith('\tgrowth/lib/company-evaluation.mjs'));
+    assert(index >= 0);
+    return Buffer.from(transform(rows, index).join('\0'));
+  };
+  for (const transform of [
+    (rows, index) => rows.with(index, rows[index].replace(/^\d+/, '120000')),
+    (rows, index) => rows.toSpliced(index, 1),
+    (rows, index) => rows.toSpliced(index, 0, rows[index]),
+    rows => rows.slice(0, -1),
+  ]) assert.throws(() => verify(altered(transform)), /regular exact source blob|incomplete public tree/);
+  for (const size of [0, 4 * 1024 * 1024 + 1]) {
+    assert.throws(() => verify((args, bytes) => args[0] === 'cat-file' ? Buffer.alloc(size) : bytes),
+      /bounded public source/);
+  }
 });
 
 test('ordinary native evaluation CI rejects wrong PR repository, head, branch or base instead of trusting CI success labels',async t=>{
