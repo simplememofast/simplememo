@@ -3,31 +3,18 @@
 // unrounded evidence, the same task inventory, and the actual PR TIMES preview.
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { summarize, validate as validateCoverage } from './automation-rate.mjs';
 import { score } from '../growth/scripts/d-score.mjs';
 import { readCompanyBudget, evaluateCompanySpending } from './lib/company-monthly-budget.mjs';
+import { OWNER_TARGET_AI_EXECUTION_RATE, exceedsOwnerTarget, digest, fingerprints, capture } from './lib/press-execution-target.mjs';
+
+export { OWNER_TARGET_AI_EXECUTION_RATE, exceedsOwnerTarget, digest, fingerprints, capture };
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MANIFEST = 'data/press-release-next.json';
-// Owner revised the goal on 2026-09-12 to strictly greater than 98%.
-export const OWNER_TARGET_AI_EXECUTION_RATE = 0.98;
-export const exceedsOwnerTarget = rate => Number.isFinite(rate) && rate > OWNER_TARGET_AI_EXECUTION_RATE;
-export const digest = value => crypto.createHash('sha256').update(typeof value === 'string' ? value : JSON.stringify(value)).digest('hex');
 export const normalizedText = value => String(value ?? '').normalize('NFKC').replace(/\s+/gu, ' ').trim();
-export function fingerprints(coverage) {
-  const rows = coverage.tasks.map(({ area, task, executor }) => ({ area, task, executor }))
-    .sort((a, b) => `${a.area}::${a.task}`.localeCompare(`${b.area}::${b.task}`, 'en'));
-  return {
-    inventory: digest(rows.map(({ area, task, executor }) => ({ area, task, excluded: executor === 'intentional_no' }))),
-    execution: digest(rows),
-  };
-}
-export function capture(coverage, sourceCommit, now = new Date().toISOString()) {
-  return { observed_at: now, source_commit: sourceCommit, ...fingerprints(coverage), ...summarize(coverage).overall };
-}
 export function captureCommitted(coverage, sourceCommit, committedCoverage, now) {
   if (digest(coverage) !== digest(committedCoverage)) throw new Error('Commit the coverage ledger before capturing its source SHA');
   return capture(coverage, sourceCommit, now);

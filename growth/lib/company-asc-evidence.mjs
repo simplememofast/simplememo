@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { mirrorFrom } from '../scripts/revenue-series.mjs';
 import { validDay } from './company-operating-costs.mjs';
+import { searchColumnState } from '../../scripts/lib/asc-search-columns.mjs';
 
 const sha = data => createHash('sha256').update(data).digest('hex');
 const hex = v => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
@@ -159,7 +160,40 @@ function sourceReader(root, now) {
     timestamp(observed, collected);
     return data;
   };
-  return { receipt, load };
+  return { receipt, directory, load };
+}
+
+// The acquisition record hashes the normalized local reports separately
+// from the producer's Git blobs. Only read the two fixed daily filenames.
+function downloadColumns({ directory, receipt }, status) {
+  const result = { standard: 'unverified', detailed: 'unverified' };
+  const file = 'site-acquisition.json';
+  const links = receipt.artifacts.filter(a => a?.path === file);
+  if (links.length !== 1 || links[0].observed_at !== status.fetched_at) return result;
+  let acquisition;
+  try { acquisition = readPrivate(directory, file); } catch { return result; }
+  const { data, hash } = acquisition;
+  if (hash !== links[0].sha256 || data?.schema_version !== 1 || data.commit !== receipt.commit ||
+      data.observed_at !== status.fetched_at || data.collected_at !== receipt.collected_at ||
+      !['partial', 'observed_reports'].includes(data.state) || !Array.isArray(data.artifacts) ||
+      !Array.isArray(status.reports)) return result;
+  for (const variant of ['Standard', 'Detailed']) {
+    const key = variant.toLowerCase(), slug = 'app-downloads-' + key;
+    const name = 'App Downloads ' + variant;
+    const source = 'data/asc/' + status.date + '/' + slug + '.json';
+    const local = 'acquisition-' + slug + '.json';
+    try {
+      const refs = data.artifacts.filter(a => a.local_file === local || a.path === source);
+      assert(refs.length === 1 && refs[0].path === source && refs[0].local_file === local && hex(refs[0].source_sha256));
+      const reports = status.reports.filter(r => r.slug === slug || r.name === name);
+      assert(reports.length === 1 && reports[0].slug === slug && reports[0].name === name);
+      const raw = readPrivate(directory, local), report = raw.data;
+      assert(raw.hash === refs[0].sha256 && report.report === name &&
+        report.processing_date === reports[0].processing_date && report.row_count === reports[0].rows);
+      result[key] = searchColumnState(status, report);
+    } catch { /* preserve evidence from the other report */ }
+  }
+  return result;
 }
 
 function catalog(status) {
@@ -250,7 +284,11 @@ export function ascEvidence({ stateRoot, now, mirror }) {
       ? { state: 'matched', as_of: daily.observed_at, coverage: mirror.coverage }
       : { state: 'mirror_mismatch' };
   } catch { /* no verified mirror */ }
-  try { result.catalog = catalog(load('data/asc/status.json')); } catch { /* independent of purchases */ }
+  try {
+    const status = load('data/asc/status.json');
+    result.catalog = catalog(status);
+    result.catalog.download_columns = downloadColumns(inputs, status);
+  } catch { /* independent of purchases and the title inventory */ }
   try {
     result.purchases = purchases(load('data/revenue/periods/latest.json'),
       load('data/revenue/period-retrieval.json'), proofs?.monthly, now);

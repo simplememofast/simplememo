@@ -80,6 +80,95 @@ function fixture(t) {
   return { stateRoot, files, collect, read, local, change, requests };
 }
 
+function withDownloads(t) {
+  const f = fixture(t), s = f.files[status];
+  s.reports = [];
+  for (const variant of ['Standard', 'Detailed']) {
+    const name = 'App Downloads ' + variant;
+    const slug = 'app-downloads-' + variant.toLowerCase();
+    s.available_reports.push(name);
+    s.reports.push({ name, slug, rows: 3, processing_date: processed });
+    f.files['data/asc/' + s.date + '/' + slug + '.json'] = { report: name, processing_date: processed,
+      row_count: 3, columns: ['Date', 'Territory', 'Source Type', 'Source Info', 'Campaign'],
+      breakdown: { 'Search Term': ['must-not-appear-in-a-review'] } };
+  }
+  return f;
+}
+
+test('a new daily ASC column changes review evidence without a new catalog title or an inferred organic query', t => {
+  const f = withDownloads(t);
+  f.collect();
+  const first = f.read();
+  assert.deepEqual(first.apple.catalog.download_columns, { standard: 'column_absent', detailed: 'column_absent' });
+  const source = f.files['data/asc/2026-04-08/app-downloads-detailed.json'];
+  source.columns.push('Search Term');
+  f.collect();
+  const calls = f.requests.length, next = f.read();
+  assert.equal(next.apple.catalog.catalog_sha256, first.apple.catalog.catalog_sha256);
+  assert.equal(next.apple.catalog.candidates, 0);
+  assert.deepEqual(next.apple.catalog.download_columns, { standard: 'column_absent', detailed: 'inspect_rows' });
+  assert.equal(next.apple.catalog.organic_terms, null);
+  assert.notDeepEqual(executionInputMaterial(next), executionInputMaterial(first));
+  assert.match(executionInputReport(next).join('\n'), /Inspect.*organic/i);
+  assert.doesNotMatch(JSON.stringify([next, executionInputReport(next)]), /must-not-appear/);
+  assert.equal(f.requests.length, calls);
+  source.row_count = f.files[status].reports[1].rows = 5;
+  f.collect();
+  assert.deepEqual(executionInputMaterial(f.read()), executionInputMaterial(next));
+  source.columns = ['Search Term', 'Date', 'Territory'];
+  f.collect();
+  assert.equal(f.read().apple.catalog.download_columns.detailed, 'missing_dimensions');
+  source.row_count = f.files[status].reports[1].rows = 0;
+  f.collect();
+  assert.equal(f.read().apple.catalog.download_columns.detailed, 'empty_report');
+});
+
+test('daily column evidence binds each retained file to the same receipt, date, manifest and original report', t => {
+  const f = withDownloads(t);
+  const name = 'acquisition-app-downloads-standard.json';
+  const receipt = 'site-acquisition.json';
+  const result = () => f.read().apple.catalog.download_columns;
+  for (const edit of [
+    () => f.change(name, v => v.columns.push('Search Term')),
+    () => f.change(receipt, v => v.artifacts.pop()),
+    () => f.change('receipt.json', v => v.artifacts.push(v.artifacts.find(a => a.path === receipt))),
+  ]) {
+    f.collect();
+    edit();
+    const columns = result();
+    assert.equal(columns.standard, 'unverified');
+    assert.equal(f.read().apple.catalog.state, 'no_title_candidate');
+  }
+  for (const edit of [
+    v => { v.commit = 'b'.repeat(40); },
+    v => { v.collected_at = at; },
+    v => { v.observed_at = now.toISOString(); },
+    v => { v.artifacts[0].path = 'data/asc/2025-04-08/app-downloads-standard.json'; },
+    v => { v.artifacts[0].local_file = '../other.json'; },
+    v => { v.artifacts.push(v.artifacts[0]); },
+  ]) {
+    f.collect();
+    f.change(receipt, edit);
+    f.change('receipt.json', v => { v.artifacts.find(a => a.path === receipt).sha256 = sha(fs.readFileSync(f.local(receipt))); });
+    assert.equal(result().standard, 'unverified');
+  }
+  f.collect();
+  fs.chmodSync(f.local(name), 0o644);
+  assert.deepEqual(result(), { standard: 'unverified', detailed: 'column_absent' });
+  fs.chmodSync(f.local(name), 0o600);
+  fs.unlinkSync(f.local(receipt));
+  assert.deepEqual(result(), { standard: 'unverified', detailed: 'unverified' });
+  f.collect();
+  fs.unlinkSync(f.local(name));
+  fs.symlinkSync(f.local('acquisition-app-downloads-detailed.json'), f.local(name));
+  assert.deepEqual(result(), { standard: 'unverified', detailed: 'column_absent' });
+  fs.unlinkSync(f.local(name));
+  f.files[status].reports[0].rows++;
+  f.collect();
+  assert.deepEqual(result(), { standard: 'unverified', detailed: 'column_absent' });
+  assert.equal(f.read().apple.purchases.state, 'source_checked');
+});
+
 test('one pinned ASC revision binds independent calendar, daily, catalog and capture evidence without disclosing amounts', t => {
   const f = fixture(t);
   const receipt = f.collect();

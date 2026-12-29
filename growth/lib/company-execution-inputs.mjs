@@ -38,6 +38,17 @@ export function executionInputMaterial(inputs) {
     release_health: withoutClock(release_health), purchases: withoutClock(purchases) };
 }
 
+function searchColumnReport(columns) {
+  const label = {
+    column_absent: 'no Search Term column', empty_report: 'no rows', missing_dimensions: 'missing comparison dimensions',
+    inspect_rows: 'Search Term column present', unverified: 'unverified',
+  };
+  const detail = ['standard', 'detailed'].map(k => k + ' (' + (label[columns?.[k]] ?? label.unverified) + ')');
+  const action = Object.values(columns ?? {}).includes('inspect_rows')
+    ? ' Inspect the private rows for organic source, date and territory before comparing queries.' : '';
+  return '- Daily App Downloads checks cover ' + detail.join(' and ') + '.' + action;
+}
+
 export function executionInputReport(inputs) {
   if (!inputs) return [];
   const { apple, operating, controls } = inputs;
@@ -56,6 +67,7 @@ export function executionInputReport(inputs) {
       ? `- The ${catalog.source_state} App Store catalog had ${catalog.reports} titles as of ${catalog.as_of}. `
         + (catalog.candidates ? `Inspect ${catalog.candidates} candidate reports for organic search terms.` : 'No title identified a candidate for organic search terms.')
       : '- The App Store catalog could not be verified.',
+    searchColumnReport(catalog.download_columns),
     daily.coverage
       ? `- The daily purchase series has ${daily.coverage.complete_days}/28 complete days from ${daily.coverage.from} through ${daily.coverage.to} UTC.`
       : '- The daily series could not be matched to the published coverage record.',

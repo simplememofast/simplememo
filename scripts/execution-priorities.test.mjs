@@ -6,7 +6,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { prioritize } from './execution-priorities.mjs';
-import { analyse, planTo, executionPlan, fullExecutionPlan, UNLOCKS, BLOCKERS } from './autonomy-gap.mjs';
+import { analyse, planTo, executionPlan, fullExecutionPlan, UNLOCKS, BLOCKERS, stillBlocked } from './autonomy-gap.mjs';
+import { capture, OWNER_TARGET_AI_EXECUTION_RATE } from './press-release-next.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const now = new Date('2026-09-09T07:00:00Z');
@@ -140,6 +141,110 @@ test('malformed inventory prerequisites cannot disappear into an act recommendat
     doc.tasks[1].blocked_on = blocked_on;
     assert.throws(() => prioritize(doc, { entries: [assessment('transfer')] }, now), /Invalid inventory prerequisites/);
   }
+});
+
+function withPrerequisite(unlock, run) {
+  const inventory = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/automation-coverage.json')));
+  const original = inventory.tasks.find(t => t.unlock === unlock);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'prerequisite-'));
+  try {
+    const [pred] = structuredClone(original.blocked_on);
+    const key = pred.file ? 'file' : 'dir';
+    const location = path.join(root, pred[key]);
+    fs.mkdirSync(key === 'dir' ? location : path.dirname(location), { recursive: true });
+    pred[key] = path.relative(ROOT, location);
+    run({ ...task('candidate', original.executor, original.blocker), unlock, blocked_on: [pred] }, location);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test('dispatch materials need the unrounded target and the same inventory, and cannot authorize a send', () => {
+  withPrerequisite('pr_dispatch_verified', (candidate, file) => {
+    const doc = { tasks: [...Array.from({ length: 49 }, (_, i) => task('done-' + i, 'ai_autonomous')), candidate] };
+    const manifest = () => ({
+      target_ai_execution_rate: OWNER_TARGET_AI_EXECUTION_RATE, target_comparison: 'strictly_greater',
+      snapshot: capture(doc, 'a'.repeat(40), now.toISOString()),
+    });
+    const check = (value, ready) => {
+      fs.writeFileSync(file, JSON.stringify(value));
+      const result = stillBlocked(candidate, { coverage: doc, now });
+      assert.equal(result.materials_satisfied, ready);
+      assert.equal(result.satisfied, false);
+      const [row] = prioritize(doc, { entries: [assessment('candidate')] }, now).opportunities;
+      assert.equal(row.materials_satisfied, ready);
+      assert.equal(row.state, ready ? 'inspect' : 'wait');
+      assert.equal(row.estimated_minutes, null);
+      assert.equal(row.estimated_delta_pp_per_hour, null);
+      assert.equal(row.remaining_verification, UNLOCKS.pr_dispatch_verified.needs);
+      assert.doesNotMatch(row.next_step, /Execute and verify/);
+    };
+    const exact = manifest();
+    assert.equal(exact.snapshot.ai_execution_rate, 0.98);
+    check(exact, false);
+    doc.tasks.push(task('another', 'ai_autonomous'));
+    const passed = manifest();
+    check(passed, true);
+    check({ ...passed, snapshot: { ...passed.snapshot, observed_at: '2026-09-08T07:00:00Z' } }, true);
+    check({ ...passed, target_comparison: 'at_least' }, false);
+    check({ ...passed, target_ai_execution_rate: 0.97 }, false);
+    for (const patch of [{ ai_execution_rate: 0.99 }, { ai_executes: 51 }, { doing: 0 },
+      { counts: {} }, { source_commit: 'invalid' }, { source_commit: ['a'.repeat(40)] },
+      { inventory: 'b'.repeat(64) }, { observed_at: null }, { observed_at: '2026-09-09' },
+      { observed_at: '2026-09-08T06:59:59Z' }, { observed_at: '2026-09-09T07:00:01Z' }]) {
+      check({ ...passed, snapshot: { ...passed.snapshot, ...patch } }, false);
+    }
+    doc.tasks[0].executor = 'ai_executes_gated';
+    check(passed, false); // Same ratio with a changed executor.
+    check(manifest(), true);
+  });
+});
+
+test('ASC terms require a populated column on the latest dated download or discovery report', () => {
+  withPrerequisite('asc_search_terms', (candidate, dir) => {
+    const doc = { tasks: [task('done', 'ai_autonomous'), candidate] };
+    const report = 'App Downloads Standard', date = '2026-09-08';
+    const record = { report, processing_date: date, row_count: 6,
+      columns: ['Date', 'Source Type', 'Territory', 'Search Term'] };
+    const snapshot = { date, fetched_at: date + 'T16:00:00Z', available_reports: [report], reports: [record] };
+    const file = path.join(dir, date + '.json');
+    const check = ready => {
+      const result = stillBlocked(candidate, { now });
+      assert.equal(result.materials_satisfied, ready);
+      assert.equal(result.satisfied, false);
+      const [row] = prioritize(doc, { entries: [assessment('candidate')] }, now).opportunities;
+      assert.equal(row.state, ready ? 'inspect' : 'wait');
+      assert.equal(row.estimated_delta_pp_per_hour, null);
+      assert.equal(row.remaining_verification, UNLOCKS.asc_search_terms.needs);
+    };
+    fs.writeFileSync(path.join(dir, 'README.md'), 'Missing Search Term column');
+    fs.writeFileSync(path.join(dir, 'export.json'), JSON.stringify(snapshot));
+    check(false);
+    for (const patch of [{ reports: [], available_reports: ['Search Term'] },
+      { reports: [{ ...record, columns: ['Search Term Count'] }] },
+      { reports: [{ ...record, row_count: 0 }] }, { reports: [{ ...record, row_count: '6' }] },
+      { reports: [{ ...record, columns: ['Search Term'] }] }, { reports: [record, record] },
+      { reports: [{ ...record, columns: [...record.columns, 'Search Term'] }] },
+      { reports: [{ ...record, processing_date: '2026-09-09' }] },
+      { date: '2026-09-07' }, { available_reports: [] }, { fetched_at: date }, { fetched_at: '2026-09-10T16:00:00Z' }]) {
+      fs.writeFileSync(file, JSON.stringify({ ...snapshot, ...patch }));
+      check(false);
+    }
+    for (const name of ['Spotlight Query Performance', 'Apple Ads', 'Visual Intelligence Image Search Usage',
+      'App Store Purchases Standard', report, 'App Store Discovery and Engagement Detailed']) {
+      fs.writeFileSync(file, JSON.stringify({ ...snapshot, available_reports: [name],
+        reports: [{ ...record, report: name }] }));
+      check([report, 'App Store Discovery and Engagement Detailed'].includes(name));
+    }
+    const latest = path.join(dir, '2026-09-09.json');
+    fs.writeFileSync(latest, JSON.stringify({ date: '2026-09-09', reports: [] }));
+    check(false);
+    fs.writeFileSync(latest, '{');
+    assert.throws(() => stillBlocked(candidate, { now }), /2026-09-09\.json/);
+    fs.unlinkSync(latest);
+    fs.symlinkSync(file, latest);
+    assert.throws(() => stillBlocked(candidate, { now }), /2026-09-09\.json/);
+  });
 });
 
 function withRevenueMaterials(covered_days, run) {

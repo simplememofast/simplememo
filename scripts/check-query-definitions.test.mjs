@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -109,7 +110,7 @@ test('SQL欠測・読取失敗・空理由・不一致IOは更新前に拒否し
 });
 
 test('実CLIのcheck→SQL-only拒否→理由付きbump→checkで原KPI/他定義を保全', () => {
-  const dir = fs.mkdtempSync(path.join(ROOT, 'sql-definition-fixture-')); fs.chmodSync(dir, 0o700);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sql-definition-fixture-')); fs.chmodSync(dir, 0o700);
   try {
     const copy = ['scripts/check-query-definitions.mjs', 'scripts/check-definitions.mjs', 'scripts/lib/selftest.mjs',
       'data/sql-query-definitions.json', 'data/kpi-definitions.json', ...SQL_FILES];
