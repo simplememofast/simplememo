@@ -55,6 +55,7 @@ CI全体の成功を意味しない。対象の一覧は `--list`、
   `recover-ingest`、`check-domain-expiry`、`check-store-facts`、`vendor-terms`、
   `should-snapshot --decide`（`--selftest` は seo-check.yml 側でも走る）
 - index-status.yml … `growth/scripts/index-status.mjs`（登録状態の毎日の検査。手引きは docs/ops/index-status.md）
+- viewport-full-report.yml … `check-viewport-overflow`（全ページの実描画）/ `viewport-scope`（その描画が要る PR か）
 - obsidian-autopilot.yml … `autopilot-budget` / `autopilot-selfheal` / `check-model-routing`
 - autopilot-act.yml … `autopilot-act` / `autopilot-budget` / `autopilot-runs`
 - autopilot-act.yml（続き） … `autonomy-eligibility --write` / `autonomy-score --snapshot`

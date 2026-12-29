@@ -58,6 +58,7 @@ import { createHash } from 'node:crypto';
 import { hasCurrentInlineSharedCss, hasCurrentPageInlineCss } from './perf/inline_styles.mjs';
 import { hasReviewedSearchSafetyNet } from './perf/search_css_safety.mjs';
 import { measureViewportJobs } from './lib/viewport-pool.mjs';
+import { notRendered } from './lib/viewport-scope.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -310,6 +311,8 @@ export function serve(root = ROOT) {
     let p = decodeURIComponent(req.url.split('?')[0]);
     if (p.endsWith('/')) p += 'index.html';
     let f = path.join(root, p);
+    const rel = path.relative(root, f);
+    if (notRendered(rel)) misfiled.add(rel);
     if (!fs.existsSync(f) && fs.existsSync(`${f}.html`)) f = `${f}.html`;
     if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('not found'); }
     res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' });
@@ -317,6 +320,9 @@ export function serve(root = ROOT) {
   });
   return new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok({ srv, port: srv.address().port })));
 }
+
+/** 「描画に関わらない」一覧（lib/viewport-scope.mjs）にあるのに、ページが求めたファイル。まだ無いファイルも数える。 */
+export const misfiled = new Set();
 
 /** Chromium を探す。**見つからないことを「異常なし」と混ぜない**ので、null を返して呼び出し側で落とす。 */
 export const CHROMIUM_BASES = () => [process.env.PLAYWRIGHT_BROWSERS_PATH, '/opt/pw-browsers',
@@ -682,6 +688,10 @@ if (isMain) {
       }).catch((e) => ({ measurable: false, engine: 'webkit',
         why: String(e.message || e).split('\n')[0].slice(0, 600),
         diagnostics: Array.isArray(e.diagnostics) ? e.diagnostics : [] }));
+  for (const f of misfiled) {
+    staticResult.problems.push(`${f}: ページが読むのに、「描画に関わらない」一覧（scripts/lib/viewport-scope.mjs）にある — 一覧から外すこと。`
+      + '\n      このままだと、このファイルだけを変えた PR は描画されない');
+  }
   const requests = (pages, widths) => pages.flatMap(page => widths.map(width => ({ page, width })));
   console.log(MARKER + JSON.stringify({ version: 1, static_problems: staticResult.problems.length,
     groups: {
