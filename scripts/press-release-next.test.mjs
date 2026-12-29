@@ -15,7 +15,7 @@ const historyPolicyRaw = fs.readFileSync(new URL('../docs/history/company-monthl
 const historyRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'press-september-budget-'));
 after(() => fs.rmSync(historyRoot, { recursive: true, force: true }));
 const productionFiles = ['scripts/press-release-next.mjs', 'scripts/automation-rate.mjs',
-  'scripts/lib/company-monthly-budget.mjs', 'scripts/lib/selftest.mjs', 'growth/scripts/d-score.mjs'];
+  'scripts/lib/press-execution-target.mjs', 'scripts/lib/company-monthly-budget.mjs', 'scripts/lib/selftest.mjs', 'growth/scripts/d-score.mjs'];
 try {
   for (const rel of productionFiles) {
     fs.mkdirSync(path.dirname(path.join(historyRoot, rel)), { recursive: true });

@@ -4,8 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { executionPlan, fullExecutionPlan, isDispatchTask, BLOCKERS, UNLOCKS, stillBlocked } from './autonomy-gap.mjs';
-
-import { OWNER_TARGET_AI_EXECUTION_RATE, exceedsOwnerTarget } from './press-release-next.mjs';
+import { OWNER_TARGET_AI_EXECUTION_RATE, exceedsOwnerTarget } from './lib/press-execution-target.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ORDER = ['act', 'inspect', 'wait', 'boundary', 'defer'];
@@ -65,7 +64,7 @@ export function prioritize(coverage, assessments, now = new Date()) {
     // Assessments can defer work, but cannot override an authority/physical boundary.
     if ((fresh || heldAssessment) && !constrained && state !== 'defer') state = a.state;
     if (t.blocked_on != null && !Array.isArray(t.blocked_on)) throw new Error('Invalid inventory prerequisites');
-    const prerequisites = stillBlocked(t);
+    const prerequisites = stillBlocked(t, { coverage, now });
     const unmet = (prerequisites.results ?? []).filter(result => !result.ok).map(result => result.pred);
     if (unmet.length && !constrained && state !== 'defer') state = 'wait';
     const belowDispatchTarget = isDispatchTask(t) && !exceedsOwnerTarget(current.ai_execution_rate);

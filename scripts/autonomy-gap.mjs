@@ -35,7 +35,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { COVERAGE_PATH, summarize } from './automation-rate.mjs';
+import { capture, exceedsOwnerTarget, OWNER_TARGET_AI_EXECUTION_RATE } from './lib/press-execution-target.mjs';
+import { searchColumnState } from './lib/asc-search-columns.mjs';
+import { validDay, validInstant } from './lib/feature-review.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -142,12 +146,14 @@ export const UNLOCKS = {
                             + '既存Premium状態からの復元反復は停止し、専用Sandboxで購入前の状態と有効な権利の再取得を別々に検証する。'
                             + '旧ビルドの購入成功やPremium表示で代用せず、全6項目・実行者・時刻・同一SHAが揃うまで加点しない。' },
   pr_dispatch_verified: { kind: 'wait', label: '実測目標と配信前条件を満たし、今回のPRを配信・公開確認する',
+                       prerequisite_scope: 'materials_only',
                        needs: '今回の企業182412・下書き10は委任済み。未丸め実測98%超の最新台帳と'
                             + '同一原稿・PR TIMESプレビュー、品質、宛先、日時、料金、未配信状態を'
                             + 'evaluateDispatchで照合し、allowed=trueの時だけ配信して公開URL・本文・日時を確認する。'
                             + '目標到達だけでは全条件の完了とせず、配信前の先取り加点もしない。' },
   // Source boundaries and Apple references: docs/autonomy/EXECUTION_REVIEW_2026-12-26.md
   asc_search_terms:  { kind: 'implement', label: 'ストア自然検索語の取得可否を照合する',
+                       prerequisite_scope: 'materials_only',
                        needs: 'App Store Connectの従来の検索流入集計から自然検索語を特定できない。'
                             + '既存の収集で新しい候補が見つかったら、列定義と実データで自然検索語を確認し、'
                             + 'サイト検索と同一語・地域・期間で比較する。広告語、Spotlight、売上集計を代用しない。' },
@@ -1047,13 +1053,13 @@ export function selftest() {
  *   { file: 'data/x.json', path: 'a.b.c' }        … その位置に値が在る（null/undefined 以外）
  *   { file: 'data/x.json', path: 'a.b', atLeast: 28 } … 数がその値以上
  *   { dir: 'growth/data/appstore', atLeast: 1 }   … ディレクトリに N 件以上
- *   { dir: '...', contains: 'Search Term' }       … その語がどれかのファイルに現れた
+ *   { dir: '...', contains: 'text' }              … その語がどれかのファイルに現れた
+ *   { dir: '...', ascColumn: 'Search Term' }      … 最新の対象レポートに行と必要列がある
+ *   { file: '...', dispatchTarget: true }        … 同じ台帳の新しい実測が配信目標を超えた
  *
- * `contains` は「**待っている次元が届いたか**」を書くためにある。
- * 「ファイルが在る」では足りない場合がある —— 例えば ASC のレポートは降りているが、
- * 検索語の列を持つレポートはまだ無い。**在ることと、要るものが在ることは違う。**
+ * 自由文の一致を列の到着と扱わない。配信の最終可否は引き続き evaluateDispatch が判断する。
  */
-export function blockedOnSatisfied(pred, { root = ROOT } = {}) {
+export function blockedOnSatisfied(pred, { root = ROOT, coverage, now = new Date() } = {}) {
   // [2026-08-28] **配列の引き当てを足した。**足すまでは `company_facts` の述語が
   // `data/credential-expiry.json` の最上位に `domain_renewal_at` があることを期待して
   // いたが、**その名前のフィールドはどのファイルにも無い。**実際に書かれているのは
@@ -1076,6 +1082,7 @@ export function blockedOnSatisfied(pred, { root = ROOT } = {}) {
   if (pred.dir) {
     const abs = path.join(root, pred.dir);
     if (!fs.existsSync(abs)) return false;
+    if (Object.hasOwn(pred, 'ascColumn')) return hasAscColumn(abs, pred.ascColumn, now);
     const files = fs.readdirSync(abs).filter((f) => !f.startsWith('.'));
     if (pred.contains) {
       return files.some((f) => hasText(path.join(abs, f), pred.contains));
@@ -1084,6 +1091,11 @@ export function blockedOnSatisfied(pred, { root = ROOT } = {}) {
   }
   const abs = path.join(root, pred.file);
   if (!fs.existsSync(abs)) return false;
+  if (Object.hasOwn(pred, 'dispatchTarget')) {
+    if (pred.dispatchTarget !== true) throw new Error('Invalid dispatchTarget prerequisite');
+    const ledger = coverage ?? readMaterial(path.join(root, 'data/automation-coverage.json'));
+    return hasDispatchTarget(readMaterial(abs), ledger, now);
+  }
   if (pred.contains) return hasText(abs, pred.contains);
   if (!pred.path) return true;
   let doc;
@@ -1100,6 +1112,47 @@ export function blockedOnSatisfied(pred, { root = ROOT } = {}) {
   if (v === undefined || v === null) return false;
   if (pred.atLeast !== undefined) return typeof v === 'number' && v >= pred.atLeast;
   return true;
+}
+
+// A broken source must be visible. Do not copy the parser's input into logs.
+function readMaterial(file) {
+  try {
+    if (!fs.lstatSync(file).isFile()) throw new Error();
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    throw new Error(`${path.basename(file)} を読み取れません`);
+  }
+}
+
+// Only the measured threshold is checked here. The actual release still
+// requires its budget, preview, quality, timing and prior-dispatch checks.
+function hasDispatchTarget(manifest, coverage, now) {
+  const s = manifest?.snapshot;
+  if (!validInstant(s?.observed_at) || typeof s.source_commit !== 'string' ||
+      !/^[0-9a-f]{40}$/.test(s.source_commit)) return false;
+  const age = now.getTime() - Date.parse(s?.observed_at);
+  if (!(age >= 0 && age <= 24 * 3600000) ||
+      manifest?.target_ai_execution_rate !== OWNER_TARGET_AI_EXECUTION_RATE ||
+      manifest.target_comparison !== 'strictly_greater') return false;
+  const expected = capture(coverage, s.source_commit, s.observed_at);
+  return exceedsOwnerTarget(expected.ai_execution_rate) && isDeepStrictEqual(s, expected);
+}
+
+// The public ASC projection contains a schema and row counts, no query values.
+// A column is a reason to inspect the private original, never proof of an
+// organic query or a matched web cohort.
+function hasAscColumn(directory, column, now) {
+  if (column !== 'Search Term') throw new Error('Invalid ASC column');
+  if (!fs.lstatSync(directory).isDirectory()) throw new Error('Expected an ASC report directory');
+  const latest = fs.readdirSync(directory).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().at(-1);
+  if (!latest) return false;
+  const doc = readMaterial(path.join(directory, latest));
+  if (!validDay(doc?.date) || doc.date + '.json' !== latest || !validInstant(doc.fetched_at) ||
+      !Array.isArray(doc.reports)) return false;
+  const fetched = Date.parse(doc.fetched_at);
+  if (!(Date.parse(doc.date) <= fetched && fetched <= now.getTime())) return false;
+  return doc.reports.some(r => searchColumnState(doc, r) === 'inspect_rows' &&
+    doc.reports.filter(other => other?.report === r.report).length === 1);
 }
 
 /**
@@ -1214,7 +1267,7 @@ export function check(doc, { unlocks = UNLOCKS } = {}) {
   // **材料が在るのが前提**なので、揃っていても矛盾ではない。
   for (const t of doc.tasks) {
     if (!t.blocked_on || !WAITING_BLOCKERS.has(t.blocker)) continue;
-    const st = stillBlocked(t, { unlocks });
+    const st = stillBlocked(t, { unlocks, coverage: doc });
     if (st.satisfied) {
       problems.push(`待っていた材料がもう在る: ${t.area} / ${t.task}`
         + ` — ${t.blocked_on.map((x) => x.path ? `${x.file}:${x.path}` : (x.dir ?? x.file)).join(', ')}`
