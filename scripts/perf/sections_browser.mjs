@@ -44,7 +44,8 @@ const browser=await pw[engine].launch(options),results=[];
 const cases=[{width:320,js:true},{width:412,js:true},{width:768,js:true},{width:1440,js:true},{width:390,js:false}];
 async function measurePage(url,label,c){
  const context=await browser.newContext({viewport:{width:c.width,height:823},javaScriptEnabled:c.js,reducedMotion:'reduce'});
- context.setDefaultTimeout(15000);context.setDefaultNavigationTimeout(30000);
+ // Ten pages share one browser: the first scrolls of a WebKit page took up to 13 s together. No check depends on this limit.
+ context.setDefaultTimeout(60000);context.setDefaultNavigationTimeout(30000);
  const stage=phase=>{const value={browser:engine,width:c.width,javascript:c.js,label,phase,at:new Date().toISOString()};fs.writeFileSync(path.join(output,`${engine}-${c.width}-${c.js}-${label}-progress.json`),JSON.stringify(value,null,2));console.log(JSON.stringify(value));};
  let page=await context.newPage();
  try{
@@ -133,12 +134,13 @@ async function measurePage(url,label,c){
   const enDeferred=await page.locator('main > section').evaluateAll(nodes=>nodes.filter(n=>getComputedStyle(n).contentVisibility!=='visible').length);
   // Four existing English sections also use auto; require the exact same count as baseline.
   return {headings,hero,heights,anchors,printHeights,enHeights,enDeferred,escapeChecks};
+ }catch(error){throw new Error(`${label}: ${error.message}`,{cause:error});
  }finally{await context.close();}
 }
 try{
  await checkArticlePalette(browser, servers[1].url, output, engine);
  // A measurement mostly waits (network idle, settling): all widths, and both checkouts of each, run side by side.
- await Promise.all(cases.map(async c=>{
+ await Promise.all(cases.map(async c=>{try{
   const [a,b]=await Promise.all([measurePage(servers[0].url,'baseline',c),measurePage(servers[1].url,'candidate',c)]);
   fs.writeFileSync(path.join(output,`${engine}-${c.width}-${c.js}-geometry.json`),JSON.stringify({baseline:a,candidate:b},null,2));
   assert.deepEqual(b.headings,a.headings,'Headings changed');
@@ -152,7 +154,7 @@ try{
   a.enHeights.forEach((h,i)=>assert(Math.abs(h-b.enHeights[i])<1,'English rendered section geometry changed '+i));assert.equal(b.enDeferred,a.enDeferred,'English rendering policy changed');
   const result={browser:engine,width:c.width,javascript:c.js,sections:a.heights.length,anchors:a.anchors.length,layout:editorial?'editorial':'legacy',deferralComparison:editorial?'not applicable: all sections eager-visible':'verified',status:'success'};
   results.push(result);console.log(JSON.stringify(result));
- }));
+ }catch(error){throw new Error(`${engine} ${c.width}px js=${c.js} ${error.message}`,{cause:error});}}));
 }catch(error){results.push({status:'failure',error:String(error)});throw error;}
 finally{
  fs.writeFileSync(path.join(output,engine+'-summary.json'),JSON.stringify(results,null,2));
