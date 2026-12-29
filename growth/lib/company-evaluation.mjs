@@ -307,6 +307,19 @@ function retainedExecution(r,dir){const e=executionSeal(r),d=checkSeal(r),stage=
   const l=parse(launch);assert(l.company_run_id===r.id && l.decision_sha256===d.sha256 && l.declaration_sha===e.declaration_sha && l.started_at===e.started_at,'launch identity changed');
   const raw=bytes(path.join(stage,'raw-child-ledger.json'),{base:dir,privateFile:true});assert.equal(hash(raw),e.raw_child_ledger_sha256,'raw child outcome changed');
   const projected=targetProjection(d.seal.original_ledger,parse(raw),d.input.evaluation.experiment_id,d.input.evaluation,e.completed_at.slice(0,10));assert.equal(hash(encoded(projected)),e.published_ledger_sha256,'retained evaluated output differs');return e;}
+// Read the published files with one process. --batch exits 0 for a path it cannot
+// read, so anything but a complete blob has to fail here.
+function publishedFiles(call,root,names){
+  const out=call('git',['cat-file','--batch'],{cwd:root,input:Buffer.from(names.join('\n')+'\n'),encoding:'buffer',
+    stdio:['pipe','pipe','pipe'],maxBuffer:names.length*(MAX_FILE+100)});
+  const files=new Map();let at=0;
+  for(const name of names){
+    const end=out.indexOf(10,at),header=end>at && /^[a-f0-9]{40} blob (\d+)$/.exec(out.toString('latin1',at,end));
+    assert(header,'published file missing: '+name);
+    at=end+1+Number(header[1]);files.set(name,out.subarray(end+1,at));at++;
+  }
+  assert.equal(out.length,at,'incomplete published files');return files;
+}
 export async function finishExperimentEvaluation({stateRoot,id,evidenceFile,root=ROOT,now=new Date(),call=run,fetchImpl=fetch}){
   const dir=privateState(stateRoot),release=acquireLock(dir);if(!release)return{status:'busy'};
   try {const r=loadRun(dir,id),input=read(path.resolve(evidenceFile),dir);exact(input,['schema_version','kind','company_run_id','pr','execution_sha256','learning']);
@@ -317,7 +330,9 @@ export async function finishExperimentEvaluation({stateRoot,id,evidenceFile,root
     const sourceCall=(name,args,opts={})=>call(name,args,{cwd:root,...opts});
     const merge=verifyMergedChange(input.pr,sourceCall,{requireIntegration:false});assert(time(merge.merged_at)>=time(e.completed_at) && time(merge.merged_at)<=+now,'publication must follow this actual execution');
     git(call,root,['merge-base','--is-ancestor',e.declaration_sha,merge.head_sha]);
-    const show=(sha,p)=>Buffer.from(call('git',['show',sha+':'+p],{cwd:root}));
+    const paths=[e.intent_path,...Object.keys(d.seal.source_pins)],files=publishedFiles(call,root,
+      [...[merge.head_sha,merge.merge_sha].flatMap(sha=>paths.map(p=>sha+':'+p)),merge.merge_sha+'^:'+EVALUATION_LEDGER]);
+    const show=(sha,p)=>files.get(sha+':'+p);
     assert(isDeepStrictEqual(parse(show(merge.head_sha,e.intent_path)),intent(d)) && isDeepStrictEqual(parse(show(merge.merge_sha,e.intent_path)),intent(d)),'publication changed the prospective intent');
     assert.deepEqual(git(call,root,['diff','--name-only',e.declaration_sha,merge.head_sha]).split('\n'),[EVALUATION_LEDGER],'evaluation PR changed unrelated scope');
     const stat=git(call,root,['diff','--numstat',e.declaration_sha,merge.head_sha]).split('\t');assert(/^\d+$/.test(stat[0]) && /^\d+$/.test(stat[1]) && Number(stat[0])+Number(stat[1])>0 && Number(stat[0])+Number(stat[1])<=1500,'original bounded nonbinary diff required');
