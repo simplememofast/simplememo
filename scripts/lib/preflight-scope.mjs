@@ -75,6 +75,12 @@ export function changesSince(root, base) {
  */
 const DECLARED = /^\/\/ 本物から読む物: *(.*)$/gm;
 
+/**
+ * 見本だけでなく、このリポジトリのファイルでも部品を動かす試験に書く「// 部品も本物を読む: 理由」（Python では #）。
+ * その試験では、部品が読むフォルダ・ページ・台帳も本物と数える。書き漏れると、手元では選ばれず CI だけが気づく。
+ */
+const RUNS_ON_REAL = /^(?:\/\/|#) 部品も本物を読む/m;
+
 /** 台帳の "cmd" に書いてあるスクリプト。起動する側のコードには、名前が出てこない。 */
 const LISTED_COMMAND = /"cmd"\s*:\s*"(?:(?:node|python3) )?([\w./-]+\.(?:m?js|py|sh))\b/g;
 
@@ -179,6 +185,8 @@ export function openRepository(root, deleted = []) {
     return lines.length && names.every((name) => files.has(name)) ? names : null;
   });
 
+  const runsOnReal = memo((file) => RUNS_ON_REAL.test(text(file)));
+
   /** このコードが、そのファイルに触れそうな理由。無ければ null。 */
   const about = memo((file) => {
     const { dir, base, ext } = path.posix.parse(file);
@@ -201,7 +209,7 @@ export function openRepository(root, deleted = []) {
     return null;
   };
   const isListed = (ledger, file) => listed(ledger).has(file) || about(file).parents.some((dir) => listed(ledger).has(dir));
-  return { files, byName, facts, withoutSelftest, imports, commandsIn, declared, isListed, relation };
+  return { files, byName, facts, withoutSelftest, imports, commandsIn, declared, runsOnReal, isListed, relation };
 }
 
 /** 1つの検査が使うコードと台帳。 */
@@ -230,8 +238,9 @@ export function scopeOf({ script, args }, repo) {
   const files = new Set(follow([...own, ...launched]));
   const sources = [...files].filter((file) => CODE.test(file) && !SELECTOR.has(file)).map((file) => ({ file, code: view(file) }));
   // 自己試験は、一時フォルダに作った見本で部品を動かす。部品が読むフォルダ・ページ・台帳は、見本の方のもの。
-  // 本物を読むのは、試験そのもののコードに書いてある所と、部品が名指しするファイル。
-  const reads = test ? sources.filter(({ file }) => entries.includes(file)) : sources;
+  // 本物を読むのは、試験のコード（分けて置いた試験も）に書いてある所と、部品が名指しするファイル。印のある試験は別。
+  const onReal = new Set(test ? follow(entries.filter(repo.runsOnReal)) : []);
+  const reads = sources.filter(({ file }) => !test || entries.includes(file) || isTest(file) || onReal.has(file));
   const ledgers = new Set(reads.flatMap(({ file, code }) => named(file, LEDGER, [...code.names])));
   for (const file of follow([...declared].flat(2))) files.add(file);
   return { files, sources, reads: new Set(reads), ledgers: [...ledgers], whole: reads.find(({ code }) => code.whole)?.file };
