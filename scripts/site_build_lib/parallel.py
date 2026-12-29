@@ -3,6 +3,7 @@ import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
+from .one_pool import one_pool
 
 
 def in_order(work, items, *more, jobs, least=1):
@@ -18,7 +19,7 @@ def in_order(work, items, *more, jobs, least=1):
             yield work(*arguments)
         return
     # spawn: a child starts clean and reads the tree itself, on macOS and in CI alike.
-    with ProcessPoolExecutor(jobs, mp_context=get_context('spawn')) as pool:
+    with one_pool(), ProcessPoolExecutor(jobs, mp_context=get_context('spawn')) as pool:
         try:
             yield from pool.map(work, items, *more, chunksize=min(least, 8))
         except BaseException:

@@ -60,6 +60,9 @@ export function localTranslationJobs({
   return Math.max(1, Math.min(6, cpus, Math.floor(memory / 2 ** 30) - 1));
 }
 
+// How long the local pool may wait for another command's pool first (LONGEST_WAIT in site_build_lib/one_pool.py).
+const TURN = 15 * 60_000;
+
 // spawnSync's timeout terminates only the interpreter. A worker that inherited its pipes could keep the
 // caller waiting. Give the local pool its own POSIX process group and cancel the whole group on interruption.
 export async function runLocalTranslationCheck(cwd, resources) {
@@ -80,7 +83,7 @@ export async function runLocalTranslationCheck(cwd, resources) {
         }
       }
     }
-    const timer = setTimeout(cancel, timeout);
+    const timer = setTimeout(cancel, timeout + TURN);
     const signals = ['SIGINT', 'SIGTERM', 'SIGHUP', 'exit'];
     for (const event of signals) process.once(event, cancel);
     child.once('error', cancel);

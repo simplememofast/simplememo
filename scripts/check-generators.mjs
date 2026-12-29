@@ -27,6 +27,7 @@
  * 台帳の `never_run` に理由つきで挙げてある。
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -262,6 +263,28 @@ function dirtyPaths() {
     .split('\n').filter(Boolean).map((l) => ({ code: l.slice(0, 2), file: l.slice(3).trim() }));
 }
 
+/**
+ * 生成器1本を待つ上限。動く10分と、同じ機械のほかの作業の順番を待つ15分（site_build_lib/one_pool.py の
+ * LONGEST_WAIT）。静かな機械なら全部で2分ほど。180秒だったころは、別の作業と重なって遅いだけの回を
+ * 「書く動作が壊れている」と報告していた。
+ */
+const LIMIT = (10 + 15) * 60_000;
+
+/** 1本を走らせる。late は「時間内に終わらなかった」。遅いのか止まっているのかは、ここからは分からない。 */
+export function generate(cmd, { cwd = ROOT, limit = LIMIT } = {}) {
+  const [script, ...args] = cmd.split(' ');
+  try {
+    execFileSync('node', [script, ...args], { cwd, encoding: 'utf8', timeout: limit, stdio: 'pipe' });
+    return { rc: 0, tail: '' };
+  } catch (e) {
+    if (e.code === 'ETIMEDOUT') {
+      return { late: `${cmd} が ${limit / 1000} 秒で終わらない — **壊れているとは限らない。**`
+        + 'ほかの重い処理が終わってからもう一度回す。**1本だけで回しても終わらないなら生成器のほう**' };
+    }
+    return { rc: e.status ?? 1, tail: String(e.stderr || e.stdout || e.message).trim().split('\n').slice(-2).join(' / ') };
+  }
+}
+
 /** 実際に走らせる。**呼ぶ側は木がクリーンであることを確かめてから。** */
 function doRun(doc) {
   const problems = [];
@@ -269,25 +292,18 @@ function doRun(doc) {
   const state = siblingState();
   const hints = [];
   for (const g of doc.run) {
-    const [script, ...args] = g.cmd.split(' ');
     const started = Date.now();
-    let rc = 0; let tail = '';
-    try {
-      execFileSync('node', [script, ...args], { cwd: ROOT, encoding: 'utf8', timeout: 180000, stdio: 'pipe' });
-    } catch (e) {
-      rc = e.status ?? 1;
-      tail = String(e.stderr || e.stdout || e.message).trim().split('\n').slice(-2).join(' / ');
-    }
+    const { rc, tail, late } = generate(g.cmd);
     // [2026-08-26] 隣リポジトリが要るものは、**隣が無いとき非0で拒否するのが正しい**
     // （「部分的な計測を台帳にしない」）。それを「壊れている」と読むと、
     // 逆に**拒否を免除する例外**を作ることになる。
     // [2026-09-03] 「在る／無い」の2択では足りなかった —— `expectationFor` を見ること。
     const exp = expectationFor(g, state);
-    const good = exp.want === 'ok' ? rc === 0 : rc !== 0;
+    const good = !late && (exp.want === 'ok' ? rc === 0 : rc !== 0);
     const label = exp.want === 'refuse' ? (good ? '拒否' : 'FAIL') : (good ? 'ok  ' : 'FAIL');
     console.log(`  ${label} ${g.cmd.padEnd(44)} ${Date.now() - started}ms${exp.note}`);
     if (good && exp.hint) hints.push(exp.hint);
-    if (!good) problems.push(exp.fail(rc, tail));
+    if (!good) problems.push(late ?? exp.fail(rc, tail));
   }
 
   // 追跡下のファイルが動いたら、コミット済みの生成物が台帳より古かったということ
@@ -365,6 +381,20 @@ const SCENARIOS = [
   ['**git が読めない場所では浅いと決めつけない**（過検出する検査は無視される）', () => {
     const st = siblingState('/does-not-exist-xyz', { exists: () => true });
     assert(st.kind === 'ready', `git の無い場所で ${st.kind} と読んだ`);
+  }],
+  ['**終わらなかった回を「壊れている」と報告しない**（遅いだけのことがある）', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'generators-'));
+    try {
+      fs.writeFileSync(path.join(dir, 'slow.mjs'), 'setInterval(() => {}, 1000);');
+      fs.writeFileSync(path.join(dir, 'broken.mjs'), "console.error('理由'); process.exit(3);");
+      fs.writeFileSync(path.join(dir, 'fine.mjs'), '');
+      const { late } = generate('slow.mjs --write', { cwd: dir, limit: 300 });
+      assert(late?.startsWith('slow.mjs --write が 0.3 秒で終わらない'), `時間切れと分からない: ${late}`);
+      assert(!late.includes('書く動作が壊れている'), late);
+      const broken = generate('broken.mjs', { cwd: dir });
+      assert(broken.rc === 3 && broken.tail === '理由' && !broken.late, JSON.stringify(broken));
+      assert(generate('fine.mjs', { cwd: dir }).rc === 0, '終わった回を失敗にした');
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   }],
   ['--write を持つスクリプトを見つける', () => {
     const f = writersIn("if (process.argv.includes('--write')) { x(); }");
