@@ -20,6 +20,7 @@ import json
 import re
 import sys
 import subprocess
+from collections.abc import MutableMapping
 import related_links
 import site_translation_code
 import site_translation_diagrams
@@ -64,7 +65,8 @@ from editorial_internal_links import (
 CATALOGS = ROOT / 'data/i18n/translations'
 
 
-@lru_cache(maxsize=256)
+# All languages of a topic are consecutive in the same worker.
+@lru_cache(maxsize=1)
 def source_units(file, locale):
     # Page-specific editorial links are not translation units. Restore only
     # their audited wrappers before extraction so catalogs and other locales
@@ -110,6 +112,7 @@ def extract():
     return list(entries.values())
 
 
+@lru_cache(maxsize=1)
 def document_routes():
     routes = {}
     for group in groups():
@@ -521,50 +524,114 @@ def deliver(source, file):
 
 
 @lru_cache(maxsize=None)
+def shared_text(text):
+    """Keep one copy per worker of an identical catalog key or source string."""
+    return text
+
+
+def read_catalog(path):
+    catalog = json.loads(path.read_text())
+    # Compare the actual source, not just its key. Two catalogs with the same
+    # key but different text still have to fail the stale-source check.
+    for entry in catalog.values():
+        if isinstance(entry, dict) and isinstance(entry.get('source'), str):
+            entry['source'] = shared_text(entry['source'])
+    return {shared_text(key): entry for key, entry in catalog.items()}
+
+
+@lru_cache(maxsize=None)
 def materials(locale):
     """What every page in one language needs: (catalog, {file: content} of the translated scripts,
     their addresses, approved text inside program code, why the scripts cannot be made)."""
     path = CATALOGS / (locale + '.json')
-    catalog = json.loads(path.read_text()) if path.exists() else {}
+    catalog = read_catalog(path) if path.exists() else {}
     try:
         return (catalog, *locale_assets(locale, catalog), None)
     except ValueError as error:
         return catalog, {}, {}, [], str(error)
 
 
-def translate_topic(group):
-    """The pages of one topic that are made here: [(locale, file, content, dates left word for word, why it cannot be made)]."""
+def first_languages(topics):
+    """Only the first topic in each language returns its scripts to the parent."""
+    seen = set()
+    for group in topics:
+        new = group['pages'].keys() - group['existing'].keys() - seen
+        seen.update(new)
+        yield new
+
+
+def translate_topic(group, first):
+    """Each generated page, its diagnostics and (once per language) its scripts."""
     pages, routes = [], document_routes()
     for locale, file in group['pages'].items():
         if locale in group['existing']:
             continue
-        catalog, _, script_paths, rows, _ = materials(locale)
+        catalog, scripts, script_paths, rows, missing = materials(locale)
+        assets = (scripts, missing) if locale in first else None
         try:
             content = translate_document(group, locale, catalog, routes, script_paths, rows)
         except ValueError as error:
-            pages.append((locale, file, None, [], str(error)))
+            pages.append((file, None, [], str(error), assets))
         else:
-            pages.append((locale, file, content, leftover_dates(content, locale), None))
+            pages.append((file, content, leftover_dates(content, locale), None, assets))
     return pages
+
+
+def clear_inputs():
+    materials.cache_clear()
+    shared_text.cache_clear()
+    source_units.cache_clear()
+    document_routes.cache_clear()
+
+
+class GeneratedFiles(MutableMapping):
+    """Text by path, kept as UTF-8 between steps of a build.
+
+    One supplementary character can make every character of a long Python
+    string occupy four bytes. Only the pages being edited need that form.
+    """
+    def __init__(self):
+        self._data = {}
+
+    def __setitem__(self, path, text):
+        self._data[path] = text.encode('utf-8')
+
+    def __getitem__(self, path):
+        return self._data[path].decode('utf-8')
+
+    def __delitem__(self, path):
+        del self._data[path]
+
+    def __contains__(self, path):
+        return path in self._data
+
+    def __iter__(self):
+        return iter(self._data)
+
+    def __len__(self):
+        return len(self._data)
 
 
 def translate_all(topics, jobs=1):
     """({file: content} of every page and script made for these topics, [why nothing may be written])."""
-    materials.cache_clear()  # what an earlier build in this process read
-    output, errors, leftovers, languages = {}, [], [], set()
-    for pages in in_order(translate_topic, topics, jobs=jobs):
-        for locale, file, content, dates, problem in pages:
-            if locale not in languages:
-                languages.add(locale)
-                _, scripts, _, _, missing = materials(locale)
-                output.update(scripts)
-                if missing:
-                    errors.append(missing)
-            if content is None:
-                errors.append(problem)
-            else:
-                output[file] = content
-                leftovers += [(file, literal) for literal in dates]
+    output, errors, leftovers = GeneratedFiles(), [], []
+    clear_inputs()
+    try:
+        for pages in in_order(translate_topic, topics, first_languages(topics), jobs=jobs):
+            for file, content, dates, problem, assets in pages:
+                if assets is not None:
+                    scripts, missing = assets
+                    output.update(scripts)
+                    if missing:
+                        errors.append(missing)
+                if content is None:
+                    errors.append(problem)
+                else:
+                    output[file] = content
+                    leftovers += [(file, literal) for literal in dates]
+    finally:
+        # Release catalogs before resolving links and finishing every page.
+        clear_inputs()
     if errors:
         return {}, errors[:20] + [f'{len(errors)} incomplete translations; no HTML written.']
     # A date the engine rendered word for word ("2026 año 3 mes") must be
@@ -574,7 +641,7 @@ def translate_all(topics, jobs=1):
             f'{len(leftovers)} untranslated dates; no HTML written.']
     # Resolve English breadcrumbs and the names of related links against this complete build,
     # including pages not yet written to disk. The older English finalizer uses the same rule.
-    for file, source in list(output.items()):
+    for file, source in output.items():
         if file.startswith('en/') and file.endswith('.html'):
             source = finish_breadcrumbs(source, ROOT, documents=output)
         if file.endswith('.html'):
@@ -603,10 +670,16 @@ def maintained_pages(translated, files):
     return output
 
 
+def deliver_page(file, source):
+    return deliver(source, file)
+
+
 def deliver_all(output, jobs=1):
     """Finish every page of the build, in place."""
     pages = [file for file in output if file.endswith('.html')]
-    finished = in_order(deliver, [output[file] for file in pages], pages, jobs=jobs, least=8)
+    # Look up a page only as it enters the queue so its original can be freed
+    # as soon as the finished page replaces it.
+    finished = in_order(deliver_page, pages, map(output.__getitem__, pages), jobs=jobs, least=8)
     output.update(zip(pages, finished))
     return output
 
@@ -632,11 +705,11 @@ def preview(page, jobs=1):
     return deliver_all(output, jobs), problems
 
 
-def write(output):
-    for file, content in output.items():
+def write(output, files):
+    for file in files:
         path = ROOT / file
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content)
+        path.write_text(output[file])
 
 
 def options():
@@ -673,10 +746,10 @@ def main():
     if problems:
         print('\n'.join(problems), file=sys.stderr)
         return 1
-    stale = {file: content for file, content in output.items()
-             if not (ROOT / file).exists() or (ROOT / file).read_text() != content}
+    stale = [file for file, content in output.items()
+             if not (ROOT / file).exists() or (ROOT / file).read_text() != content]
     if args.write:
-        write(stale)
+        write(output, stale)
     if args.only:
         print(f'partial: wrote {len(stale)} of the {len(output)} files of one topic. '
               'This is a preview; --check on the whole site decides.')
