@@ -214,6 +214,20 @@ def first(values):
 
 
 class ParallelTest(unittest.TestCase):
+    def test_a_slow_first_batch_does_not_queue_the_entire_site(self):
+        seen = []
+
+        def arguments():
+            for item in range(100):
+                seen.append(item)
+                yield item
+
+        results = in_order(pow, [1] * 100, arguments(), jobs=2, least=3)
+        self.assertEqual(next(results), 1)
+        self.assertLessEqual(len(seen), 2 * 2 * 3)
+        self.assertEqual(list(results), [1] * 99)
+        self.assertEqual(seen, list(range(100)))
+
     def test_a_stop_iteration_from_one_item_never_ends_the_list(self):
         for jobs in (1, 2):
             with self.subTest(jobs=jobs), self.assertRaises(RuntimeError):
