@@ -126,16 +126,20 @@ function twoCopies(t) {
   return { copies, start, until, read, stop };
 }
 
-test('two working copies take turns, and a single check does not wait', async (t) => {
+test('two working copies take turns, and what runs no whole set of checks does not wait', async (t) => {
   const { copies: [one, two], start, until, read, stop } = twoCopies(t);
   const first = start(one);
   await until(() => read().length === 1);
   const second = start(two);
   await until(() => second.said.includes('終わるのを待つ'));
   assert.match(second.said, new RegExp(`終わるのを待つ（最長 30 分）: ${one}\n`));
-  assert.equal(await start(two, '--only', 'short').ended, 0);
+  for (const option of [['--only', 'short'], ['--list']]) assert.equal(await start(two, ...option).ended, 0);
+  // An edit made while the second run waits decides which checks it runs.
+  fs.writeFileSync(path.join(two, 'scripts/new.mjs'), 'process.exit(1);');
+  fs.appendFileSync(path.join(two, '.github/workflows/seo-check.yml'), 'run: node scripts/new.mjs\n');
   stop();
-  assert.deepEqual([await first.ended, await second.ended], [0, 0]);
+  assert.deepEqual([await first.ended, await second.ended], [0, 1]);
+  assert.match(second.said, /\n3 本中 1 本失敗\n\n--- new\.mjs ---/);
   assert.deepEqual(read(), [`start ${one}`, `end ${one}`, `start ${two}`, `end ${two}`]);
   assert.doesNotMatch(first.said, /待つ/);
 });
@@ -147,6 +151,7 @@ test('a killed run gives its turn back even when its check lives on, and nobody 
   const said = [];
   takeTurn(two, { longest: .3, log: (line) => said.push(line) });
   assert.equal(said.length, 1);
+  assert.equal(fs.readFileSync(path.join(one, '.git/preflight-turn'), 'utf8'), one, 'the next one waits for the run that has the turn');
   first.child.kill('SIGKILL');
   await first.ended;
   const second = start(two);

@@ -214,7 +214,7 @@ export function takeTurn(root, { longest = 30 * 60, log = console.log } = {}) {
     { stdio: ['ignore', 'ignore', 'inherit', lock] }).status !== 75;
   if (!taken(0)) {
     log(`別の作業コピーの事前検査が終わるのを待つ（最長 ${longest / 60} 分）: ${fs.readFileSync(file, 'utf8')}`);
-    taken(longest);
+    if (!taken(longest)) return; // the file still names the run that has the lock
   }
   fs.ftruncateSync(lock);
   fs.writeSync(lock, root); // for the message above

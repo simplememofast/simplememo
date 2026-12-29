@@ -446,6 +446,8 @@ if (options['--base'] && !options['--changed']) refuse('--base（--changed と�
 
 let workflow;
 let cmds;
+// Before anything is read: an edit made while this run waits must also decide which checks run.
+if (only === null && !options['--list']) takeTurn(ROOT);
 try {
   workflow = fs.readFileSync(WORKFLOW, 'utf8');
   cmds = extractCommands(workflow);
@@ -504,7 +506,6 @@ if (options['--list']) {
   process.exit(0);
 }
 
-if (only === null) takeTurn(ROOT);
 console.log(`CI から導出した ${cmds.length} 本のローカル検査を回す\n`);
 const times = [];
 const started = performance.now();
