@@ -8,7 +8,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { runChecks, runChecksParallel } from './preflight-runner.mjs';
+import { runChecks, runChecksParallel, withDirectGit } from './preflight-runner.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const check = (script, ...args) => ({ runner: 'node', script, args });
@@ -30,6 +30,25 @@ function fixture(t, scripts, files = {}) {
   const run = (...args) => spawnSync(process.execPath, ['scripts/preflight.mjs', ...args], { cwd: dir, encoding: 'utf8' });
   return { dir, write, run };
 }
+
+test('git itself goes in front of the launcher, and only a folder that has it', (t) => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'preflight-git-'));
+  t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+  assert.equal(withDirectGit('/usr/bin', () => `${folder}\n`), '/usr/bin');
+  fs.writeFileSync(path.join(folder, 'git'), '');
+  assert.equal(withDirectGit('/usr/bin', () => `${folder}\n`), `${folder}${path.delimiter}/usr/bin`);
+  for (const answer of [undefined, '']) assert.equal(withDirectGit('/usr/bin', () => answer), '/usr/bin');
+  const version = (PATH) => spawnSync('git', ['--version'], { env: { ...process.env, PATH }, encoding: 'utf8' }).stdout;
+  assert.match(version(process.env.PATH), /^git version /);
+  assert.equal(version(withDirectGit(process.env.PATH)), version(process.env.PATH));
+});
+
+test('a check on macOS does not start the launcher', (t) => {
+  const { run } = fixture(t, { 'which.mjs': `import { execFileSync } from 'node:child_process';
+    const found = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
+    process.exit(process.platform === 'darwin' && found === '/usr/bin/git' ? 1 : 0);` });
+  assert.equal(run().status, 0);
+});
 
 test('parallel runner prints and reports exactly like the serial one', async () => {
   const commands = ['slow', 'fast', 'broken', 'last'].map((name) => check(`scripts/${name}.mjs`, '--check'));
