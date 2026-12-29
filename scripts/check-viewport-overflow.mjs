@@ -58,6 +58,7 @@ import { createHash } from 'node:crypto';
 import { hasCurrentInlineSharedCss, hasCurrentPageInlineCss } from './perf/inline_styles.mjs';
 import { hasReviewedSearchSafetyNet } from './perf/search_css_safety.mjs';
 import { measureViewportJobs } from './lib/viewport-pool.mjs';
+import { notRendered } from './lib/viewport-scope.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -304,19 +305,31 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': '
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.webp': 'image/webp', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.txt': 'text/plain; charset=utf-8' };
 
+// One measurement serves one checkout on a fresh loopback origin. Reuse only
+// static subresources inside that run. Keep fetching every document and do
+// not cache failed requests or data files.
+const STATIC_ASSETS = new Set(['.css', '.js', '.woff', '.woff2', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.avif', '.ico']);
+
 /** リポジトリをそのまま配る最小のサーバ。外部の起動状態に依存しない。 */
-export function serve(root = ROOT) {
+export function serve(root = ROOT, { cacheAssets = false } = {}) {
   const srv = http.createServer((req, res) => {
     let p = decodeURIComponent(req.url.split('?')[0]);
     if (p.endsWith('/')) p += 'index.html';
     let f = path.join(root, p);
+    const rel = path.relative(root, f);
+    if (notRendered(rel)) misfiled.add(rel);
     if (!fs.existsSync(f) && fs.existsSync(`${f}.html`)) f = `${f}.html`;
     if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('not found'); }
-    res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' });
+    const ext = path.extname(f);
+    if (cacheAssets && STATIC_ASSETS.has(ext)) res.setHeader('Cache-Control', 'private, max-age=3600');
+    res.writeHead(200, { 'content-type': MIME[ext] || 'application/octet-stream' });
     fs.createReadStream(f).pipe(res);
   });
   return new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok({ srv, port: srv.address().port })));
 }
+
+/** 「描画に関わらない」一覧（lib/viewport-scope.mjs）にあるのに、ページが求めたファイル。まだ無いファイルも数える。 */
+export const misfiled = new Set();
 
 /** Chromium を探す。**見つからないことを「異常なし」と混ぜない**ので、null を返して呼び出し側で落とす。 */
 export const CHROMIUM_BASES = () => [process.env.PLAYWRIGHT_BROWSERS_PATH, '/opt/pw-browsers',
@@ -400,7 +413,7 @@ export async function measure({ pages = PAGES, widths = WIDTHS, concurrency = CO
       why: !chromium ? 'playwright / playwright-core が入っていない（`npm i --no-save playwright-core`）'
                      : 'Chromium の実体が見つからない（PLAYWRIGHT_BROWSERS_PATH / CHROMIUM_PATH）' };
   }
-  const { srv, port } = await serve();
+  const { srv, port } = await serve(ROOT, { cacheAssets: true });
   const browser = await chromium.launch({ executablePath: exe, args: ['--no-sandbox'] });
   const jobs = [];
   for (const page of pages) for (const width of widths) jobs.push({ page, width });
@@ -429,7 +442,7 @@ export async function measure({ pages = PAGES, widths = WIDTHS, concurrency = CO
  * 呼ぶ側は Chromium 側と同じ形（`measure`）で扱える。
  */
 export async function measureWk({ pages = PAGES, widths = WIDTHS, concurrency = 3, deep = null } = {}) {
-  const { srv, port } = await serve();
+  const { srv, port } = await serve(ROOT, { cacheAssets: true });
   try {
     // `deep` を渡すと**2段**で測る: 深い面は全幅、それ以外は WEBKIT_SWEEP_WIDTHS だけ。
     // 速さの都合で、Chromium 側と同じ「面を絞る側」と「幅を絞る側」を持つ。
@@ -682,6 +695,10 @@ if (isMain) {
       }).catch((e) => ({ measurable: false, engine: 'webkit',
         why: String(e.message || e).split('\n')[0].slice(0, 600),
         diagnostics: Array.isArray(e.diagnostics) ? e.diagnostics : [] }));
+  for (const f of misfiled) {
+    staticResult.problems.push(`${f}: ページが読むのに、「描画に関わらない」一覧（scripts/lib/viewport-scope.mjs）にある — 一覧から外すこと。`
+      + '\n      このままだと、このファイルだけを変えた PR は描画されない');
+  }
   const requests = (pages, widths) => pages.flatMap(page => widths.map(width => ({ page, width })));
   console.log(MARKER + JSON.stringify({ version: 1, static_problems: staticResult.problems.length,
     groups: {

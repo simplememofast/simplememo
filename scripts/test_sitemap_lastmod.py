@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -209,11 +210,13 @@ class KeptSignatureTests(unittest.TestCase):
             sitemap_signatures.save(self.path, self.SIGNATURES)
         self.assertIn('not kept', said.getvalue())
 
-    def test_only_the_local_entry_asks_for_kept_signatures(self):
+    def test_only_the_local_entries_ask_for_kept_signatures(self):
         root = Path(__file__).resolve().parent.parent
-        callers = [p for p in [*root.glob('.github/workflows/*.yml'), *root.glob('scripts/*.*js'), *root.glob('scripts/*.py')]
-                   if any('generate_sitemap' in line and '--cache' in line for line in p.read_text(encoding='utf-8').splitlines())]
-        self.assertEqual({p.name for p in callers} - {'generate_sitemap.py', 'sitemap_signatures.py', Path(__file__).name}, {'site_build.py'})
+        files = [*root.glob('.github/workflows/*.yml'), *root.glob('scripts/**/*.*js'), *root.glob('scripts/*.py')]
+        texts = {p.name: p.read_text(encoding='utf-8') for p in files}
+        callers = {name for name, text in texts.items() if 'generate_sitemap' in text and re.search(r'--cache(?![\w-])', text)}
+        self.assertEqual(callers - {'generate_sitemap.py', 'sitemap_signatures.py', Path(__file__).name, 'refactor.test.mjs'},
+                         {'site_build.py', 'preflight-runner.mjs'})
 
 
 def run_tests():

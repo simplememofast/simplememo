@@ -5,7 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadIntents, contractProblems, verifyHistory, settle, staticPath, verifiedSettlement, METRICS, approvedMetric } from './value-contracts.mjs';
 import { review, advance, recordSelection } from './decision-review.mjs';
@@ -76,7 +76,22 @@ export function reportSitemapChange(file) {
   return seen.size === file.additions;
 }
 
+/**
+ * decision-monitor.yml leaves old file contents out of the history (--filter=blob:none). Git would then ask
+ * GitHub for them one at a time, and the sitemap dates read thousands. Get them together instead. A clone that
+ * already has everything is left alone. No repack afterwards: this checkout is thrown away.
+ */
+export function completeHistory(cwd = ROOT) {
+  const filter = spawnSync('git', ['config', '--get', 'remote.origin.partialclonefilter'], { cwd, encoding: 'utf8' });
+  if (filter.status === 1 && !filter.stdout) return false;
+  assert.equal(filter.status, 0, 'cannot tell whether this clone has the old file contents');
+  execFileSync('git', ['fetch', '--quiet', '--refetch', '--no-filter', '--no-tags', '--no-auto-maintenance', 'origin', 'main'],
+    { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  return true;
+}
+
 export function synchronizeReportSitemaps(cwd = ROOT) {
+  completeHistory(cwd);
   // Translations first: their content feeds the locale sitemap dates.
   execFileSync('python3', ['scripts/build_site_translations.py', '--write'], { cwd, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
   execFileSync('python3', ['scripts/generate_sitemap.py'], { cwd, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
@@ -1004,11 +1019,22 @@ async function selftest() {
   assert(!emptyReport.includes('null') && !emptyReport.includes('2026'));
   assert.throws(() => renderRunStreaks('missing', failedDays), /missing or ambiguous/);
   assert.throws(() => renderRunStreaks(streakTemplate.repeat(2), failedDays), /missing or ambiguous/);
+  // Use the real CLI and its relative imports in both fixtures. Copying all of
+  // scripts/ also stages unrelated tests, build tools and local Python caches.
+  const { withLocalImports, copyInto } = await import('./lib/cli-fixture.mjs');
+  const monitorFiles = withLocalImports('scripts/decision-monitor.mjs');
+  function initFixture(run) {
+    run('init');
+    // A detached repack can recreate .git/objects/pack during cleanup.
+    run('config', '--local', 'maintenance.auto', 'false');
+    run('config', 'user.name', 'Test');
+    run('config', 'user.email', 'test@example.invalid');
+  }
   // Exercise an actual reverse patch in a disposable Git repo. This is a drill, never production evidence.
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'decision-recovery-test-')));
   const g = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
   try {
-    g('init'); g('config', 'user.name', 'Test'); g('config', 'user.email', 'test@example.invalid');
+    initFixture(g);
     // staticPath includes images (audit 2026-11-10): an incompressible image starting with NUL, about 600 KB on
     // each side, so the reverse patch is binary and larger than execFileSync's 1 MiB default buffer; and an image
     // the regression added, which the rollback deletes.
@@ -1040,7 +1066,7 @@ async function selftest() {
     assert.throws(() => verifyRollback(incident, g('rev-parse', 'HEAD'), ['index.html'], dir), /changed after creation/);
     // Run the production entry point, with only GitHub replaced. It must wait
     // before reading/settling any contract when a verified publication is live.
-    fs.cpSync(path.join(ROOT, 'scripts'), path.join(dir, 'scripts'), { recursive: true });
+    copyInto(dir, monitorFiles);
     fs.mkdirSync(path.join(dir, 'data'));
     fs.writeFileSync(path.join(dir, 'data/emergency-stop.json'), JSON.stringify({ stopped: false, agents: { act: { stopped: false } } }));
     const bin = path.join(dir, 'bin'); fs.mkdirSync(bin);
@@ -1083,6 +1109,35 @@ async function selftest() {
       fs.rmSync(publicationTest, { recursive: true });
     }
   } finally { fs.rmSync(dir, { recursive: true }); }
+  // The checkout leaves old file contents out; a publication completes them in one request, and only then.
+  const history = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'decision-history-test-')));
+  try {
+    const at = where => (...a) => execFileSync('git', a, { cwd: path.join(history, where), encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
+    const source = at('source');
+    fs.mkdirSync(path.join(history, 'source'));
+    source('init', '-b', 'main'); source('config', 'user.name', 'Test'); source('config', 'user.email', 'test@example.invalid');
+    source('config', 'uploadpack.allowFilter', 'true');
+    for (const text of ['first', 'second', 'third']) {
+      fs.writeFileSync(path.join(history, 'source/page.html'), text);
+      source('add', '-A'); source('commit', '-m', text);
+    }
+    const url = `file://${path.join(history, 'source')}`;
+    // The workflow's own step, after a checkout of the current files alone.
+    const step = fs.readFileSync(path.join(ROOT, '.github/workflows/decision-monitor.yml'), 'utf8')
+      .match(/- name: Add the commit history.*\n {8}run: \|\n((?: {10}.*\n)+)/)[1].replace(/^ {10}/gm, '');
+    execFileSync('git', ['clone', '-q', '--depth=1', url, path.join(history, 'partial')], { stdio: 'pipe' });
+    execFileSync('bash', ['-e', '-c', step], { cwd: path.join(history, 'partial'), stdio: 'pipe' });
+    assert.equal(at('partial')('rev-list', '--count', 'HEAD'), '3', 'the workflow must bring every commit');
+    execFileSync('git', ['clone', '-q', url, path.join(history, 'full')], { stdio: 'pipe' });
+    const missing = where => at(where)('rev-list', '--objects', '--missing=print', 'HEAD').split('\n').filter(line => line.startsWith('?')).length;
+    assert.equal(missing('partial'), 2, 'the fixture must lack the two old versions');
+    assert.equal(completeHistory(path.join(history, 'partial')), true);
+    assert.equal(missing('partial'), 0, 'one request brings every old version');
+    at('partial')('remote', 'set-url', 'origin', path.join(history, 'gone'));
+    assert.throws(() => completeHistory(path.join(history, 'partial')), /gone/, 'an incomplete history must stop the publication');
+    at('full')('remote', 'set-url', 'origin', path.join(history, 'gone'));
+    assert.equal(completeHistory(path.join(history, 'full')), false, 'a full clone asks GitHub for nothing');
+  } finally { fs.rmSync(history, { recursive: true }); }
   // Audit 2026-11-10: ledger values reach git only as commit SHAs. --check holds the recovery ledger to the
   // shapes the monitor writes; fields absent at an earlier state are fine.
   const sha = ch => ch.repeat(40);
@@ -1100,7 +1155,7 @@ async function selftest() {
   try {
     const sg = (...a) => execFileSync('git', a, { cwd: shapes, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
     const put = (file, value) => { fs.mkdirSync(path.dirname(path.join(shapes, file)), { recursive: true }); fs.writeFileSync(path.join(shapes, file), JSON.stringify(value, null, 2) + '\n'); };
-    fs.cpSync(path.join(ROOT, 'scripts'), path.join(shapes, 'scripts'), { recursive: true });
+    copyInto(shapes, monitorFiles);
     const metric = { id: 'shipping_day_rate', tier: 'A', approved_by: 'test-owner', approved_at: '2026-08-01', direction: 'up',
       null_model: { kind: 'trailing_median', window_days: 3 } };
     const intent = { id: 'shape-test', run_id: 'shape-run', metric: metric.id, created_at: '2026-09-04T00:00:00.000Z', metric_policy_hash: hash(metric),
@@ -1131,7 +1186,7 @@ async function selftest() {
         return { code: 0, stdout: execFileSync(process.execPath, [path.join(shapes, 'scripts/decision-monitor.mjs'), ...args], { cwd: shapes, env, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }) };
       } catch (error) { return { code: error.status, stdout: error.stdout, stderr: error.stderr }; }
     };
-    sg('init'); sg('config', 'user.name', 'Test'); sg('config', 'user.email', 'test@example.invalid');
+    initFixture(sg);
     // (1) data/value-contracts.json: a merge SHA shaped like a git option is a warning (the run is red, nothing is
     // saved), never a git argument. Unfixed, git diff took it as --output and wrote this file.
     const written = path.join(shapes, 'written-by-git');

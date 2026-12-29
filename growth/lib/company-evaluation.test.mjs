@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test,{after} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,7 +6,7 @@ import os from 'node:os';
 import {createHash,randomUUID} from 'node:crypto';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {ROOT} from './company-metrics.mjs';
-import {prepareExperimentEvaluation,executeExperimentEvaluation,finishExperimentEvaluation,evaluationDecisionTrace} from './company-evaluation.mjs';
+import {prepareExperimentEvaluation,executeExperimentEvaluation,finishExperimentEvaluation,evaluationDecisionTrace,verifyEvaluationDecision} from './company-evaluation.mjs';
 import {protectedPaths,verifyDecision} from '../../scripts/decision-ci.mjs';
 
 // All inputs, Git history, child CLI calls and public responses below are local
@@ -15,12 +15,18 @@ const LEDGER='growth/experiments/experiments.json';
 const NOW=new Date(Date.now()-5000);
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const clone=x=>structuredClone(x);
+// The first commit depends only on the shape and NOW. Build it once per shape
+// with the real commands below, then start every other test from its own copy.
+const SOURCES=fs.mkdtempSync(path.join(os.tmpdir(),'company-evaluation-sources-'));
+after(()=>fs.rmSync(SOURCES,{recursive:true,force:true}));
 
 function fixture(t,{decision='measurement_failed',mode='review'}={}) {
   const outer=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'company-evaluation-')));
   fs.chmodSync(outer,0o700);t.after(()=>fs.rmSync(outer,{recursive:true,force:true}));
   const root=path.join(outer,'repo'),stateRoot=path.join(outer,'state');
   fs.mkdirSync(root,{mode:0o700});fs.mkdirSync(stateRoot,{mode:0o700});
+  const saved=path.join(SOURCES,decision+'-'+mode),reuse=fs.existsSync(saved);
+  if(reuse)fs.cpSync(saved,root,{recursive:true});
   fs.mkdirSync(path.join(stateRoot,'runs'),{mode:0o700});
   const write=(file,value)=>{fs.mkdirSync(path.dirname(file),{recursive:true,mode:0o700});fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n',{mode:0o600});};
   const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
@@ -36,15 +42,15 @@ function fixture(t,{decision='measurement_failed',mode='review'}={}) {
       copyModule(path.normalize(path.join(path.dirname(relative),m[1])));
     }
   };
-  for(const file of ['growth/scripts/experiments.mjs','growth/lib/company-evaluation.mjs',
+  if(!reuse)for(const file of ['growth/scripts/experiments.mjs','growth/lib/company-evaluation.mjs',
     'growth/lib/company-decision.mjs','growth/lib/company-proof.mjs','growth/lib/company-measurement.mjs',
     'scripts/company-os.mjs','scripts/decision-ci.mjs','scripts/decision-monitor.mjs'])copyModule(file);
-  for(const file of ['scripts/codex-routine-observer.py','scripts/codex-autopilot-preflight.mjs',
+  if(!reuse)for(const file of ['scripts/codex-routine-observer.py','scripts/codex-autopilot-preflight.mjs',
     'scripts/autopilot-gate.mjs','scripts/codex-recovery-permit.py','docs/codex-autopilot-execution.md',
     'docs/obsidian/AUTOPILOT_RUNBOOK.md','docs/autonomy/OPERATING_RUNBOOK.md','CLAUDE.md']) {
     fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});fs.copyFileSync(path.join(ROOT,file),path.join(root,file));
   }
-  for(const file of ['data/emergency-stop.json','data/authority-matrix.json','data/company-monthly-budget.json',
+  if(!reuse)for(const file of ['data/emergency-stop.json','data/authority-matrix.json','data/company-monthly-budget.json',
     'data/eligibility-policy.json','data/autonomy-score.json','data/model-routing.json','data/autopilot-cost.json',
     'data/autopilot-status.json','data/value-metrics.json','data/autopilot-runs.json','data/value-contracts.json']) {
     fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});fs.copyFileSync(path.join(ROOT,file),path.join(root,file));
@@ -107,8 +113,12 @@ function fixture(t,{decision='measurement_failed',mode='review'}={}) {
   let gitTime=NOW.toISOString();
   const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',stdio:['pipe','pipe','pipe'],
     env:{...process.env,GIT_AUTHOR_DATE:gitTime,GIT_COMMITTER_DATE:gitTime}}).trim();
-  git('init','-q','-b','claude/company-evaluation-fixture');git('config','user.email','fixture@example.invalid');git('config','user.name','Fixture');
-  git('add','.');git('commit','-qm','Synthetic original source');
+  if(!reuse) {
+    git('init','-q','-b','claude/company-evaluation-fixture');git('config','user.email','fixture@example.invalid');git('config','user.name','Fixture');
+    git('add','.');git('commit','-qm','Synthetic original source');
+    git('repack','-adq'); // one pack instead of a hundred loose objects per copy
+    fs.cpSync(root,saved,{recursive:true});
+  }
   const source=git('rev-parse','HEAD'),id=randomUUID(),runId='fixture-evaluation-run',contractId='fixture-evaluation-contract';
   const candidate={id:'evaluate:'+target.id,kind:'evaluate_existing_experiment',permission:'AUTO',executable:true,
     priority:60,evidence:[target.id,target.evaluation_at],owner:'existing growth experiment ledger'};
@@ -134,7 +144,7 @@ function fixture(t,{decision='measurement_failed',mode='review'}={}) {
         {review_file:reviewFile,review_sha256:sha(fs.readFileSync(reviewFile))})}};
   const inputFile=path.join(stateRoot,'prepare.json');write(inputFile,input);
   let ghOverrides={},childCalls=0,fetched=0,mergedAt,lastChild;
-  const call=(name,args)=>{
+  const call=(name,args,opts={})=>{
     if(name==='gh') {
       if(args[0]==='pr')return JSON.stringify(ghOverrides.pr ?? {number:1,state:'MERGED',baseRefName:'main',
         headRefOid:git('rev-parse','HEAD'),mergedAt,
@@ -148,7 +158,8 @@ function fixture(t,{decision='measurement_failed',mode='review'}={}) {
       return git('rev-parse','HEAD')+'\trefs/heads/'+branch+'\n';
     }
     if(args[0]==='fetch' || args.at(-1)==='origin/main')return '';
-    return execFileSync(name,args,{cwd:root,encoding:'utf8',stdio:['pipe','pipe','pipe'],
+    // The same defaults as the production runner: no stdin unless the caller asks for it.
+    return execFileSync(name,args,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe'],...opts,
       env:{...process.env,GIT_AUTHOR_DATE:gitTime,GIT_COMMITTER_DATE:gitTime}});
   };
   const prepare=over=>prepareExperimentEvaluation({stateRoot,id,evidenceFile:inputFile,root,now:NOW,currentCandidates:candidates,call,originReader,...over});
@@ -390,6 +401,27 @@ test('concurrent unrelated ledger edits or different served bytes cannot complet
   f.commit();await reject(()=>f.finish());
 });
 
+// A real squash merge is another commit than the PR head, on top of the source commit.
+test('finish binds every pinned source to the squash merge and not only to the PR head',async t=>{
+  const f=fixture(t);await f.declare();await f.execute();const head=f.commit(),branch=f.git('branch','--show-current');
+  const squash=change=>{
+    f.git('checkout','-q','--detach',f.source);f.git('checkout',head,'--','.');change();f.git('add','-A');
+    f.git('commit','-qm','Synthetic squash merge');const merged=f.git('rev-parse','HEAD');f.git('checkout','-q',branch);
+    f.setGh({pr:{number:1,state:'MERGED',baseRefName:'main',headRefOid:head,mergedAt:new Date().toISOString(),
+      mergeCommit:{oid:merged},url:'https://github.com/simplememofast/simplememo/pull/1',files:[{path:LEDGER}]},
+      pages:{total_count:1,check_runs:[{id:2,name:'Cloudflare Pages',head_sha:merged,status:'completed',conclusion:'success',details_url:'https://example.invalid/fixture-deployment'}]}});
+    return merged;
+  };
+  const policy='data/model-routing.json';
+  for(const [change,message] of [
+    [()=>fs.appendFileSync(path.join(f.root,policy),'\n'),/published source\/policy changed/],
+    [()=>fs.rmSync(path.join(f.root,policy)),/published file missing: [a-f0-9]{40}:data\/model-routing\.json/],
+  ]){squash(change);await assert.rejects(()=>f.finish(),message);assert.equal(f.read(f.runFile).status,'executed_pending_evaluation_delivery');assert.equal(f.fetched,0);}
+  const merged=squash(()=>fs.writeFileSync(path.join(f.root,'unrelated.txt'),'merged earlier by another PR\n'));
+  const done=await f.finish();assert.equal(done.status,'verified_existing_experiment_evaluation');
+  assert.equal(done.evidence_of_completion.merge.merge_sha,merged);assert.notEqual(merged,head);
+});
+
 test('a forged retained raw child receipt or private result bundle cannot finish an otherwise valid delivery',async t=>{
   for(const target of ['raw','bundle']) {
     const f=fixture(t);await f.declare();await f.execute();f.commit();
@@ -591,6 +623,52 @@ test('native typed evaluation passes the real ordinary decision verifier from ac
   assert.equal(f.childCalls,1);assert.equal(f.fetched,0);
   assert.equal(f.read(f.runFile).status,'executed_pending_evaluation_delivery');
   assert.equal(JSON.stringify(declared.intent).includes(f.review.rationale),false);
+});
+
+test('public evaluation reads one tree per revision and rejects malformed or incomplete input', async t => {
+  const f = fixture(t);
+  scheduledOrigin(f);
+  await f.declare();
+  const declaration = f.git('rev-parse', 'HEAD');
+  await f.execute();
+  const head = f.commit(), pr = nativePull(f, head);
+  const revisions = [], blobs = [];
+  const verify = (change = (_args, bytes) => bytes) => verifyEvaluationDecision({
+    branch: pr.head.ref, head, baseRef: f.source, cwd: f.root, pr,
+    git: (...args) => {
+      if (args[0] === 'ls-tree' && args[1] === '-z') revisions.push(args[2]);
+      if (args[0] === 'cat-file') blobs.push(args[2]);
+      return change(args, execFileSync('git', args, {cwd: f.root}));
+    },
+  });
+  assert.equal(verify().state, 'contract_verified');
+  assert.deepEqual(revisions.sort(), [f.source, declaration, head].sort());
+  assert(blobs.length > 0 && blobs.length < 2 * new Set(blobs).size, 'reuse adjacent reads across revisions');
+
+  // The source and declaration have the same pinned files. A warm blob cannot
+  // excuse a changed mode, a missing path or an ambiguous listing.
+  const altered = transform => (args, bytes) => {
+    if (args[0] !== 'ls-tree' || args[1] !== '-z' || args[2] !== declaration) return bytes;
+    const rows = bytes.toString().split('\0');
+    const index = rows.findIndex(row => row.endsWith('\tgrowth/lib/company-evaluation.mjs'));
+    assert(index >= 0);
+    return Buffer.from(transform(rows, index).join('\0'));
+  };
+  for (const transform of [
+    (rows, index) => rows.with(index, rows[index].replace(/^\d+/, '120000')),
+    (rows, index) => rows.toSpliced(index, 1),
+    (rows, index) => rows.toSpliced(index, 0, rows[index]),
+    rows => rows.slice(0, -1),
+  ]) assert.throws(() => verify(altered(transform)), /regular exact source blob|incomplete public tree/);
+  // The kept blob belongs to a blob id, not to a path: when the declaration's listing names other content for a
+  // pinned file, that content is what gets compared.
+  const other = (rows, index) => rows[index ? 0 : 1].slice(12, 52);
+  assert.throws(() => verify(altered((rows, index) => rows.with(index, rows[index].replace(/[a-f0-9]{40}/, other(rows, index))))),
+    /declaration source or policy differs/);
+  for (const size of [0, 4 * 1024 * 1024 + 1]) {
+    assert.throws(() => verify((args, bytes) => args[0] === 'cat-file' ? Buffer.alloc(size) : bytes),
+      /bounded public source/);
+  }
 });
 
 test('ordinary native evaluation CI rejects wrong PR repository, head, branch or base instead of trusting CI success labels',async t=>{

@@ -1,5 +1,7 @@
 // node --test scripts/autopilot-publish.test.mjs
 // Real git, a local bare repository as the remote, no network and no credential.
+// `preflight --changed` は、import している物か次のファイルが変わったときだけ選ぶ。ほかに出てくる名前は見本の中のファイル。
+// 本物から読む物: data/authority-matrix.json .github/workflows/obsidian-autopilot.yml
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -46,13 +48,34 @@ const failedRow = (run_id, date_jst = '2026-10-19') => ({ run_id, date_jst, rout
 const RUNS_CLI = ['scripts/autopilot-runs.mjs', 'scripts/lib/read-ledger.mjs', 'scripts/lib/autopilot-gate-codes.mjs',
   'scripts/lib/intervention-observation.mjs'];
 
+const tempRoot = () => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'autopilot-publish-')));
+// Building the repositories takes eight git commands, more than most tests run themselves (some 115 fixtures, seven
+// different ones). Each different one is built once and copied; every test still has repositories of its own.
+const built = new Map();
+after(() => { for (const root of built.values()) fs.rmSync(root, { recursive: true, force: true }); });
+
 /** origin (bare) + model workspace + trusted tools clone, all under one temp directory. */
-function fixture({ stopped = false, statusDate = '2026-10-19', runs = [], cost = null, trustedFiles = [] } = {}) {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'autopilot-publish-')));
+function fixture(options = {}) {
+  const key = JSON.stringify(options);
+  if (!built.has(key)) built.set(key, buildFixture(options));
+  const from = built.get(key), root = tempRoot();
+  fs.cpSync(from, root, { recursive: true });
+  const at = name => path.join(root, name);
+  for (const clone of ['work', 'tools']) { // a clone names its origin by absolute path
+    const file = at(`${clone}/.git/config`), config = fs.readFileSync(file, 'utf8');
+    assert(config.includes(`url = ${from}/`), 'fixture: the clone points at its origin');
+    fs.writeFileSync(file, config.replaceAll(from, root));
+  }
+  return { root, origin: at('origin.git'), work: at('work'), tools: at('tools'), temp: at('runner-temp'),
+    cleanup: () => fs.rmSync(root, { recursive: true, force: true }) };
+}
+
+function buildFixture({ stopped = false, statusDate = '2026-10-19', runs = [], cost = null, trustedFiles = [] }) {
+  const root = tempRoot();
   const origin = path.join(root, 'origin.git');
   const seed = path.join(root, 'seed');
-  sh(root, ['init', '-q', '--bare', '-b', 'main', origin]);
-  sh(root, ['init', '-q', '-b', 'main', seed]);
+  sh(root, ['init', '-q', '--template=', '--bare', '-b', 'main', origin]);
+  sh(root, ['init', '-q', '--template=', '-b', 'main', seed]);
   write(seed, 'data/emergency-stop.json', JSON.stringify({ stopped, agents: { actions: { stopped: false } } }));
   write(seed, 'data/autopilot-status.json', JSON.stringify({ date_jst: statusDate }));
   write(seed, 'data/autopilot-runs.json', JSON.stringify({ runs }, null, 2) + '\n');
@@ -64,12 +87,11 @@ function fixture({ stopped = false, statusDate = '2026-10-19', runs = [], cost =
   sh(seed, ['push', '-q', origin, 'main']);
   const work = path.join(root, 'work');
   const tools = path.join(root, 'tools');
-  sh(root, ['clone', '-q', origin, work]);
-  sh(root, ['clone', '-q', origin, tools]);
+  sh(root, ['clone', '-q', '--template=', origin, work]);
+  sh(root, ['clone', '-q', '--template=', origin, tools]);
   sh(work, ['checkout', '-q', '-b', BRANCH]);
-  const temp = path.join(root, 'runner-temp');
-  fs.mkdirSync(temp);
-  return { root, origin, work, tools, temp, cleanup: () => fs.rmSync(root, { recursive: true, force: true }) };
+  fs.mkdirSync(path.join(root, 'runner-temp'));
+  return root;
 }
 
 function commitPage(f, who = BOT, message = 'feat: page', file = 'obsidian/new/index.html', text = '<p>new</p>\n') {
@@ -341,7 +363,7 @@ test('local translation timeout closes inherited worker pipes and removes signal
     const timer = globalThis.setTimeout;
     let expire;
     t.mock.method(globalThis, 'setTimeout', (fn, ms, ...args) => {
-      if (ms === 9 * 60_000) expire = fn;
+      if (ms === (9 + 15) * 60_000) expire = fn; // its own nine minutes, after another command's pool
       return timer(fn, ms, ...args);
     });
     try {

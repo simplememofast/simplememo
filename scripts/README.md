@@ -22,9 +22,11 @@ Node・Python・複数ファイルの `node --test` 実行行を導出する。
 条件付きステップ・合成コマンド・変数を含む行等は理由つきで実行対象から外すため、
 CI全体の成功を意味しない。対象の一覧は `--list`、
 絞り込みは `--only <文字列>`。不明な書式・不正な引数・0件の選択は失敗する。
+別の作業コピー（`git worktree`）で動いていれば、終わるのを待ってから始める（最長30分。`--only` は待たない）。
 
 **作業の途中は `node scripts/preflight.mjs --changed`**。`origin/main` から変わった
 ファイル（未コミットも含む）に関係する検査だけを、4本ずつ同時に回す。
+ページ全体を子プロセスに分けて読む検査は同時に1本だけで、子プロセスは `--jobs` の数まで。
 `--changed --list` は、選んだ検査と理由を出すだけで何も回さない。
 検査ごとの担当表は無く、検査のコードを読んで毎回選ぶ（`lib/preflight-scope.mjs`）。
 広めに選ぶが、選び漏れはあり得る。CI は変えた所によらず全部を回す。
@@ -55,6 +57,7 @@ CI全体の成功を意味しない。対象の一覧は `--list`、
   `recover-ingest`、`check-domain-expiry`、`check-store-facts`、`vendor-terms`、
   `should-snapshot --decide`（`--selftest` は seo-check.yml 側でも走る）
 - index-status.yml … `growth/scripts/index-status.mjs`（登録状態の毎日の検査。手引きは docs/ops/index-status.md）
+- viewport-full-report.yml … `check-viewport-overflow`（全ページの実描画）/ `viewport-scope`（その描画が要る PR か）
 - obsidian-autopilot.yml … `autopilot-budget` / `autopilot-selfheal` / `check-model-routing`
 - autopilot-act.yml … `autopilot-act` / `autopilot-budget` / `autopilot-runs`
 - autopilot-act.yml（続き） … `autonomy-eligibility --write` / `autonomy-score --snapshot`
@@ -119,7 +122,7 @@ CI全体の成功を意味しない。対象の一覧は `--list`、
 - check-generators / check-guard-shapes の走査は **top-level の *.mjs のみ**。
   write-flag やピン済みガード式を lib/ へ動かすと台帳との照合が壊れる
 
-迷ったら `node scripts/preflight.mjs` を回してから触ること。
+迷ったら `node scripts/preflight.mjs --changed` を回してから触ること。
 
 ## 2026-09-06: 言語切替ツールの回帰検査
 

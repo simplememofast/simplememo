@@ -32,7 +32,8 @@ def answer_blocks(nodes):
             if not any(other is not node and inside(other, node) for other in nodes)]
 
 
-@lru_cache(maxsize=256)
+# A worker finishes every translation of one source before starting the next.
+@lru_cache(maxsize=1)
 def source_layout(original):
     source_doc = Document(original)
     source_nodes = list(source_doc.root.walk())
@@ -43,13 +44,15 @@ def source_layout(original):
         value = compact(node.text())
         if value:
             by_text.setdefault(value, []).append(node)
-    return source_nodes, indexes, questions, by_text
+    scripts = [n for n in document_nodes(original)
+               if n.tag == 'script' and n.attrs.get('type') == 'application/ld+json']
+    return source_nodes, indexes, questions, by_text, scripts
 
 
 def synchronize(original, translated, url, locale):
     if 'FAQPage' not in original:
         return translated
-    source_nodes, indexes, questions, by_text = source_layout(original)
+    source_nodes, indexes, questions, by_text, source_scripts = source_layout(original)
     target_nodes = list(Document(translated).root.walk())
     target_elements = [node for node in document_nodes(translated)
                        if not node.tag.startswith('#')]
@@ -112,8 +115,6 @@ def synchronize(original, translated, url, locale):
         return text(translated_question), translated_answer
 
     replacements = []
-    source_scripts = [n for n in document_nodes(original)
-                      if n.tag == 'script' and n.attrs.get('type') == 'application/ld+json']
     target_scripts = [n for n in document_nodes(translated)
                       if n.tag == 'script' and n.attrs.get('type') == 'application/ld+json']
     for before, after in zip(source_scripts, target_scripts):

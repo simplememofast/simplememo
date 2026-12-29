@@ -1,5 +1,7 @@
+// 部品も本物を読む: devlog-syndication の自己試験が、公開ページを引き当てる
 import '../tools/server-guard.test.js';
 import './delete-branch-workflow.test.mjs';
+import './sparse-checkout.test.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -119,6 +121,15 @@ test('checkouts leave no credential behind, except in the jobs that push', () =>
     const kept = steps.filter((step) => !/\n {10}persist-credentials: false(?:\n|$)/.test(step));
     assert.equal(kept.length, pushes.get(name) ?? 0, `${name}: set persist-credentials: false`);
   });
+});
+
+// By default git waits for ever, and one of the two values alone changes nothing. These workflows hold back a
+// merge or run every few minutes, and in December 2026 each had a fetch that took minutes instead of seconds.
+test('a git transfer that has gone silent is given up, so that the checkout fetches again', () => {
+  for (const name of ['seo-check', 'viewport-full-report', 'auto-merge', 'decision-monitor', 'cron-health', 'autopilot-act']) {
+    const [head] = read(`.github/workflows/${name}.yml`).split(/^jobs:$/m);
+    assert.match(head, /^env:\n {2}GIT_HTTP_LOW_SPEED_LIMIT: '1000'\n {2}GIT_HTTP_LOW_SPEED_TIME: '60'\n/m, name);
+  }
 });
 
 // A tool that is not in a lockfile is installed at one exact version and runs nothing while it is installed.
