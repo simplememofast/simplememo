@@ -6,6 +6,7 @@ import sys
 import tempfile
 import time
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -166,6 +167,40 @@ class PositionTest(unittest.TestCase):
         before = '<p>公式\u2028</p>\r\n\x0b\n<p> '
         label, english = next(iter(finalize_split_pages.EN_TEXT.items()))
         self.assertEqual(finalize_split_pages.finish_text_labels(f'{before}{label} </p>'), f'{before}{english} </p>')
+
+
+class SourceParserTest(unittest.TestCase):
+    """SourceParser reads plain tags itself. Its handlers must still see exactly what HTMLParser gives them."""
+    ODD = (
+        '<p class="a" data-b="c">', '</p>', '<P\nID="A" id="b" >', '</P >', '<br>', '<br/>', '<path d="M0 0"/>', '<a href=x>', "<a href='x'>",
+        '<a href="?a&amp;b">', '<a href="?a&b">', '<input disabled>', '<a b="1"c="2">', '<a/b="1">', '<a b = "1">', '<a \u00e9="1">', '<x:y z:w="1">',
+        '<a b="1', '<a b="<p>">', '<\u00e9>', '< a>', '<>', '</>', '</a', '</ a>', '<', '>', '"', '&', '&amp;', '&#39;', '&#x', '&nope ', 'a\r\n', '\u2028',
+        '<!doctype html>', '<!-- <p class="a"> -->', '<!-->', '<!x>', '<?x y?>', '<![CDATA[x]]>', '<plaintext>',
+        *(f'{slash}{tag}>' for tag in ('script', 'style', 'title', 'textarea', 'iframe', 'noscript') for slash in ('<', '</')),
+    )
+
+    def events(self, parser, source, convert_charrefs):
+        """Every handler call: its place, the tag as written and the arguments."""
+        class Recorder(parser):
+            pass
+        for name in ('starttag', 'startendtag', 'endtag', 'data', 'entityref', 'charref', 'comment', 'decl', 'pi'):
+            setattr(Recorder, f'handle_{name}', lambda self, *found, name=name: seen.append((name, self.getpos(), self.get_starttag_text(), found)))
+        Recorder.unknown_decl = Recorder.handle_decl
+        seen = []
+        reader = Recorder(source, convert_charrefs) if issubclass(parser, html_text.SourceParser) else Recorder(convert_charrefs=convert_charrefs)
+        reader.feed(source)
+        seen.append(('fed', reader.getpos()))
+        reader.close()
+        return [*seen, ('closed', reader.getpos())]
+
+    def test_handlers_see_what_htmlparser_gives(self):
+        root = Path(__file__).resolve().parents[1]
+        pages = [(root / name).read_text(encoding='utf-8') for name in ('index.html', 'en/index.html', 'blog/index.html')]
+        for source in (*pages, *(f'{a}x{b}' for a in self.ODD for b in self.ODD)):
+            for convert_charrefs in (False, True):
+                expected = self.events(HTMLParser, source, convert_charrefs)
+                if self.events(html_text.SourceParser, source, convert_charrefs) != expected:
+                    self.fail(f'convert_charrefs={convert_charrefs}: {source[:200]!r}')
 
 
 class AssetAddressTest(unittest.TestCase):
