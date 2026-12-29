@@ -1,5 +1,7 @@
 // node --test scripts/autopilot-publish.test.mjs
 // Real git, a local bare repository as the remote, no network and no credential.
+// `preflight --changed` は、import している物か次のファイルが変わったときだけ選ぶ。ほかに出てくる名前は見本の中のファイル。
+// 本物から読む物: data/authority-matrix.json
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

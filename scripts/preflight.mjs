@@ -344,10 +344,11 @@ function selftest() {
       const { status, stdout, stderr } = cli('--list');
       if (status !== 0) throw new Error(stdout + stderr);
       git('stash', '-q', '--include-untracked');
-      return [...stdout.matchAll(/^node scripts\/(\S+)/gm)].map(([, script]) => script).join(' ');
+      return [...stdout.matchAll(/^node (?:--test )?scripts\/(\S+)/gm)].map(([, script]) => script).join(' ');
     };
     const workflow = yaml('run: node scripts/by-name.mjs', 'run: node scripts/by-folder.mjs', 'run: node scripts/pages.mjs',
       'run: node scripts/by-ledger.mjs', 'run: node scripts/by-import.mjs', 'run: node scripts/alone.mjs',
+      'run: node scripts/by-launch.mjs', 'run: node --test scripts/fixture.test.mjs', 'run: node --test scripts/declared.test.mjs',
       'node scripts/seo-check.js || EXIT_CODE=$?',
       '- name: x', "if: github.event_name == 'pull_request' && steps.routine_scope.outputs.required == 'true'", 'run: node scripts/required.mjs --check', '');
     try {
@@ -362,9 +363,23 @@ function selftest() {
       write('data/list.json', '{ "tools": ["scripts/listed.py"] }\n');
       write('scripts/by-import.mjs', "import './lib/shared.mjs';\n");
       write('scripts/alone.mjs', '');
+      // 起動する物: パスだけの文字列と、台帳の "cmd"。文章に出るだけのスクリプト（told.mjs）は、中まで追わない
+      write('scripts/by-launch.mjs', "import { execFileSync } from 'node:child_process'; // scripts/commented.mjs\n"
+        + "for (const { cmd } of read('data/commands.json')) execFileSync('node', [cmd]);\n"
+        + "execFileSync('node', ['scripts/launched.mjs']); console.log('scripts/told.mjs を直す');\n");
+      write('data/commands.json', '{ "run": [{ "cmd": "scripts/generator.py --write" }] }\n');
+      write('scripts/launched.mjs', "import './lib/of-launched.mjs';\n");
+      write('scripts/told.mjs', "import './lib/of-told.mjs';\n");
+      write('scripts/generator.py', '"""Like commented.mjs."""\nimport generator_part\n');
+      // 見本を動かす試験: 部品が読むフォルダは見本の方。試験そのものが読むと書いてある所と、部品だけを見る
+      write('scripts/fixture.test.mjs', "import './lib/reads-docs.mjs'; fs.readFileSync('data/b.json');\n");
+      write('scripts/lib/reads-docs.mjs', "for (const f of fs.readdirSync('docs')) if (f.endsWith('.md')) read(f);\n");
+      // 本物から読む物を先頭に書いた試験: ほかの名前は見本の中のファイル
+      write('scripts/declared.test.mjs', "// 本物から読む物: data/c.json scripts/launched.mjs\nimport './lib/declared-part.mjs'; fs.readFileSync('data/b.json');\n");
       write('scripts/required.mjs', '');
       write('scripts/seo-check.js', 'process.exit(1);\n'); // 1 は警告だけ。CI は通す
-      for (const name of ['data/a.json', 'docs/a.md', 'growth/docs/a.md', 'index.html', 'assets/a.css', 'scripts/listed.py', 'scripts/lib/shared.mjs', 'data/autopilot-runs.json']) write(name, '\n');
+      for (const name of ['data/a.json', 'data/b.json', 'data/c.json', 'docs/a.md', 'growth/docs/a.md', 'index.html', 'assets/a.css', 'scripts/listed.py', 'scripts/lib/shared.mjs',
+        'scripts/commented.mjs', 'scripts/generator_part.py', 'scripts/lib/of-told.mjs', 'scripts/lib/of-launched.mjs', 'scripts/lib/declared-part.mjs', 'data/autopilot-runs.json']) write(name, '\n');
       git('init', '-q'); git('add', '-A'); git('commit', '-qm', 'fixture');
 
       assertEq(cli('--list').status, 2); // 何も変えていないのは、調べる元の間違い
@@ -376,10 +391,22 @@ function selftest() {
       assertEq(chosen('scripts/listed.py'), 'by-ledger.mjs');
       assertEq(chosen('scripts/lib/shared.mjs'), 'by-import.mjs');
       assertEq(chosen('scripts/alone.mjs', '// changed\n'), 'alone.mjs');
+      assertEq(chosen('scripts/commented.mjs', '// changed\n'), '');
+      assertEq(chosen('scripts/lib/of-told.mjs', '// changed\n'), '');
+      assertEq(chosen('scripts/generator_part.py'), 'by-launch.mjs');
+      assertEq(chosen('scripts/lib/of-launched.mjs', '// changed\n'), 'by-launch.mjs declared.test.mjs');
+      assertEq(chosen('scripts/lib/reads-docs.mjs', '// changed\n'), 'fixture.test.mjs');
+      assertEq(chosen('data/b.json'), 'fixture.test.mjs');
+      assertEq(chosen('data/c.json'), 'declared.test.mjs');
+      assertEq(chosen('scripts/lib/declared-part.mjs', '// changed\n'), 'declared.test.mjs');
+      // 書いてあるファイルが無くなっていたら、その行を信用しない
+      write('scripts/declared.test.mjs', "// 本物から読む物: data/gone.json\nfs.readFileSync('data/b.json');\n");
+      git('commit', '-qam', 'stale declaration');
+      assertEq(chosen('data/b.json'), 'fixture.test.mjs declared.test.mjs');
       assertEq(chosen('data/autopilot-runs.json'), 'required.mjs'); // CI が必須にする検査は、関係を調べずに選ぶ
       assertEq(chosen('.github/workflows/seo-check.yml', `run: node scripts/new.mjs\n${workflow}`), 'new.mjs');
       // 選び方そのものを変えたら、選ばずに全部
-      assertEq(chosen('scripts/lib/preflight-scope.mjs', `${fs.readFileSync(path.join(ROOT, 'scripts/lib/preflight-scope.mjs'), 'utf8')}\n`).split(' ').length, 7);
+      assertEq(chosen('scripts/lib/preflight-scope.mjs', `${fs.readFileSync(path.join(ROOT, 'scripts/lib/preflight-scope.mjs'), 'utf8')}\n`).split(' ').length, 10);
 
       const run = (code) => {
         write('scripts/seo-check.js', `process.exit(${code}); // changed\n`);
