@@ -58,8 +58,10 @@ remaining steps in their original order, including the routine scope producer an
 all five conditional consumers. Translations, shared chrome plus sitemap, generators,
 and the three-file Autonomous Company suite each use an independent checkout of the
 same event revision and the same pinned Node version. Only the lanes that read
-earlier commits fetch the full history: `seo-core`, shared chrome plus sitemap, and
-generators. A check that needs history does not belong in the other two. Generator
+earlier commits fetch history. Shared chrome plus sitemap, and generators, read old
+file contents and fetch everything. `seo-core` adds the commits without old file
+contents after its checkout; git fetches a single old version when a command asks for
+one. A check that needs history does not belong in the other two. Generator
 writes/restores never share a worktree with readers. No artifacts or evidence are
 reused across revisions, and no permissions or conditional exemptions are added.
 

@@ -18,9 +18,9 @@ test('both workflows check out the event revision with the same pinned tools', (
   const setup = text => block(text, '      - uses: actions/checkout@', '      - name:');
   // Comments describe the next step and differ; compare executable setup lines.
   const executable = text => text.split('\n').filter(line => line.trim() && !line.trim().startsWith('#')).join('\n');
-  // Render every file from the event tree. Only the gate needs its history.
-  assert.match(setup(gate), /^          fetch-depth: 0$/m);
-  assert.equal(executable(setup(report)), executable(setup(gate)).replace('fetch-depth: 0', 'fetch-depth: 1'));
+  // Render every file from the event tree. The gate adds its history in a later step.
+  assert.match(setup(gate), /^          fetch-depth: 1$/m);
+  assert.equal(executable(setup(report)), executable(setup(gate)));
   assert.match(report, /persist-credentials: false/);
   assert.doesNotMatch(report, /\n\s+ref:|secrets\.|actions: write|contents: write|actions: read/);
   assert.match(report, /permissions:\n  contents: read/);
