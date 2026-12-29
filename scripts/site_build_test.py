@@ -15,8 +15,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import site_build as sb
 from site_build import Step
@@ -208,6 +210,38 @@ class Running(unittest.TestCase):
 
     def edit(self, file, text):
         (self.root / file).write_text(text)
+
+    def test_whole_site_tools_share_the_limit_for_checks_and_writes(self):
+        tools = [step for step in sb.STEPS if step.page_pool]
+        self.assertEqual([step.name for step in tools], ['ページの設計', '共有の枠', '訳のページ'])
+        for jobs, limit, expected in [(1, 8, '1'), (3, 8, '3'), (16, 8, '8'), (4, 1, '1')]:
+            build = sb.Build(self.root, base='main', everything=True, jobs=jobs)
+            with patch.object(sb, 'default_jobs', return_value=limit), patch.object(sb.subprocess, 'run') as run:
+                for step in tools:
+                    for form in ('check', 'write'):
+                        build.run(step, form)
+                        self.assertEqual(run.call_args.args[0][-2:], ['--jobs', expected])
+
+    def test_page_tools_take_turns_and_the_other_steps_do_not_wait(self):
+        build = sb.Build(self.root, base='main', everything=True, jobs=2)
+        steps = [SAMPLE[0], BY_NAME['共有の枠'], SAMPLE[1], BY_NAME['訳のページ'], SAMPLE[2]]
+        to_run, others_done = [step for step in steps if not step.page_pool], threading.Event()
+        live, seen = [], []
+
+        def check(step, form):
+            if step.page_pool:
+                live.append(step)
+                seen.append((len(live), others_done.wait(10)))
+                live.remove(step)
+            else:
+                to_run.remove(step)
+                if not to_run:
+                    others_done.set()
+            return False, step.name, 0
+
+        with patch.object(build, 'run', side_effect=check), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(build.stale(steps), [(step, step.name) for step in steps])
+        self.assertEqual(seen, [(1, True), (1, True)])
 
     def run_tool(self, *flags, steps=SAMPLE):
         """(終了コード, 画面の文字, 動いた道具) を返す。"""

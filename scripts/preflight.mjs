@@ -7,12 +7,13 @@
  *   node scripts/preflight.mjs --selftest
  *
  * --changed runs only the checks related to the files changed since <ref>
- * (origin/main), including uncommitted ones, four at a time. With --list it
+ * (origin/main), including uncommitted ones, up to four at a time. With --list it
  * prints them with the reason and runs nothing. lib/preflight-scope.mjs
  * decides which ones; CI still runs all of them.
  *
- * Node, Python and grouped node --test commands retain their interpreter,
- * arguments and ordering. Conditional steps, shell compositions and variables
+ * Whole-site Python checks run one after another, each with at most --jobs
+ * processes. Without --changed or --jobs they keep their own default.
+ * Conditional steps, shell compositions and variables
  * are reported rather than executed. Unknown syntax and empty selections fail.
  * Generators run only in a disposable committed copy beside the repository.
  */
@@ -119,7 +120,7 @@ export function pullRequestCommands(yamlText, flags) {
   return out;
 }
 
-/** 分かれた所（base との合流点）から変わったファイルに関係する検査。検査 → 選んだ理由 の Map で返す。 */
+/** 検査の総数（PR用の検査を含む）と、変更に関係する検査 → 選んだ理由 の Map を返す。 */
 async function changedChecks(workflow, commands, base) {
   const scope = await import('./lib/preflight-scope.mjs');
   const { routineScopeForPaths } = await import('./lib/routine-ci-scope.mjs');
@@ -129,8 +130,9 @@ async function changedChecks(workflow, commands, base) {
   const flags = { required: routine.required, waiting_required: routine.waitingRequired, page_required: routine.pageRequired };
   const old = scope.textAt(ROOT, from, path.relative(ROOT, WORKFLOW));
   const before = [...extractCommands(old), ...pullRequestCommands(old, flags)];
-  const chosen = scope.selectChecks([...commands, ...pullRequestCommands(workflow, flags)], { files, before }, scope.openRepository(ROOT, deleted));
-  return new Map(chosen.map(({ command, why }) => [command, why]));
+  const candidates = [...commands, ...pullRequestCommands(workflow, flags)];
+  const chosen = scope.selectChecks(candidates, { files, before }, scope.openRepository(ROOT, deleted));
+  return { total: candidates.length, why: new Map(chosen.map(({ command, why }) => [command, why])) };
 }
 
 // **import されたときに走らせない。**export しているものを import した側が
@@ -344,6 +346,8 @@ function selftest() {
       write(name, text);
       const { status, stdout, stderr } = cli('--list');
       if (status !== 0) throw new Error(stdout + stderr);
+      const counts = stdout.match(/関係する検査: (\d+) 本（全部で (\d+) 本/);
+      if (!counts || Number(counts[1]) > Number(counts[2])) throw new Error(stdout);
       git('stash', '-q', '--include-untracked');
       return [...stdout.matchAll(/^node (?:--test )?scripts\/(\S+)/gm)].map(([, script]) => script).join(' ');
     };
@@ -474,7 +478,7 @@ for (let i = 0; i < argv.length; i++) {
   else refuse(argv[i]);
 }
 const only = options['--only'] ?? null;
-const jobs = Number(options['--jobs'] ?? (options['--changed'] ? 4 : 1));
+const jobs = Number(options['--jobs'] ?? (options['--changed'] ? Math.min(4, os.availableParallelism()) : 1));
 if (!Number.isInteger(jobs) || jobs < 1) refuse(`--jobs ${options['--jobs']}`);
 if (options['--base'] && !options['--changed']) refuse('--base（--changed と一緒に使う）');
 
@@ -521,8 +525,8 @@ if (cmds.length === 0) {
 }
 let why = null; // --changed のとき: 検査 → 選んだ理由
 if (options['--changed']) {
-  const total = cmds.length;
-  try { why = await changedChecks(workflow, cmds, options['--base'] ?? 'origin/main'); }
+  let total;
+  try { ({ total, why } = await changedChecks(workflow, cmds, options['--base'] ?? 'origin/main')); }
   catch (e) { console.error(`変わったファイルを調べられない: ${e.message}`); process.exit(2); }
   cmds = [...why.keys()];
   console.log(`変わった所に関係する検査: ${cmds.length} 本（全部で ${total} 本。CI は全部を回す）\n`);
@@ -543,14 +547,16 @@ if (options['--list']) {
 console.log(`CI から導出した ${cmds.length} 本のローカル検査を回す\n`);
 const times = [];
 const started = performance.now();
-const session = { root: ROOT, onDone: (time) => times.push(time) };
-let failed = jobs === 1 ? runChecks(cmds, session) : await runChecksParallel(cmds, { ...session, jobs });
-const elapsed = performance.now() - started;
+const session = { root: ROOT, onDone: (time) => times.push(time),
+  jobs: options['--jobs'] || options['--changed'] ? jobs : undefined };
+let failed = jobs === 1 ? runChecks(cmds, session) : await runChecksParallel(cmds, session);
 if (jobs > 1 && failed.length) {
   // CI は1本ずつ回す。同時に回したせい（時間切れなど）で落ちた物を、壊れた物と区別する。
+  // 先に単独で回す生成器の検査も回し直す。別の作業コピーの検査と重なると、時間切れになることがある。
   console.log(`\n同時に回して落ちた ${failed.length} 本を、1本ずつ回し直す（こちらの結果を採る）`);
-  failed = runChecks(failed.map(({ command }) => command), { root: ROOT });
+  failed = runChecks(failed.map(({ command }) => command), session);
 }
+const elapsed = performance.now() - started;
 
 console.log(`\n${cmds.length} 本中 ${failed.length} 本失敗`);
 for (const f of failed) {

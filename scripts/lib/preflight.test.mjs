@@ -80,18 +80,111 @@ test('parallel runner respects the limit, isolates the generators and removes th
     createMirror: () => ({ directory: '/copy', cleanup() { removed += 1; } }),
     async execute(_node, [script], { cwd }) {
       live.add(script);
-      seen.push({ script, cwd, beside: live.size - 1 });
+      seen.push({ script, cwd, beside: live.size - 1, removed });
       await new Promise((done) => setTimeout(done, 5));
       live.delete(script);
       return { status: 0 };
     },
   });
   assert.equal(Math.max(...seen.map(({ beside }) => beside)), 1, 'two at a time');
-  assert.deepEqual(seen.find(({ script }) => script === generators.script), { script: generators.script, cwd: '/copy', beside: 0 });
-  assert.ok(seen.filter(({ script }) => script !== generators.script).every(({ cwd }) => cwd === '/repo'));
+  assert.deepEqual(seen.find(({ script }) => script === generators.script), { script: generators.script, cwd: '/copy', beside: 0, removed: 0 });
+  assert.ok(seen.filter(({ script }) => script !== generators.script).every((other) => other.cwd === '/repo' && other.removed === 1), 'the others start without the copy');
   assert.equal(removed, 1);
   assert.equal(times.length, commands.length);
   assert.ok(times.every(({ label, ms }) => label && ms > 0));
+});
+
+const pageChecks = ['sync_page_design', 'page_css_inline', 'sync_shared_chrome', 'build_site_translations']
+  .map((name) => ({ runner: 'python3', script: `scripts/${name}.py`, args: ['--check'] }));
+
+test('whole-site Python checks run one after another beside the others, each within the --jobs limit', async (t) => {
+  const originalCpus = process.env.PYTHON_CPU_COUNT;
+  t.after(() => {
+    if (originalCpus === undefined) delete process.env.PYTHON_CPU_COUNT;
+    else process.env.PYTHON_CPU_COUNT = originalCpus;
+  });
+  process.env.PYTHON_CPU_COUNT = '4';
+  const selftest = { ...pageChecks[0], args: ['--selftest'] };
+  const commands = [check('a'), selftest, ...pageChecks, ...['b', 'c', 'd', 'e', 'f'].map((name) => check(name))];
+  const original = structuredClone(commands);
+  const live = new Set();
+  const seen = [];
+  // The page checks stay busy until every other check has run. If those waited for them, only the timer would end it.
+  let toRun = commands.length - pageChecks.length;
+  let late = false;
+  let release;
+  const othersDone = new Promise((done) => { release = done; });
+  const timer = setTimeout(() => { late = true; release(); }, 5000);
+  const failed = await runChecksParallel(commands, {
+    root: '/repo', jobs: 3, log() {},
+    async execute(_runner, args) {
+      const isPage = args.includes('--jobs');
+      live.add(args);
+      seen.push({ args, pages: [...live].filter((other) => other.includes('--jobs')).length, all: live.size });
+      await (isPage ? othersDone : new Promise((done) => setTimeout(done, 1)));
+      if (!isPage && --toRun === 0) release();
+      live.delete(args);
+      return { status: 0 };
+    },
+  });
+  clearTimeout(timer);
+  assert.deepEqual(failed, []);
+  assert.deepEqual(commands, original);
+  assert.equal(seen.length, commands.length);
+  assert.deepEqual(seen.filter(({ args }) => args.includes('--jobs')).map(({ args }) => args), pageChecks.map(({ script }) =>
+    [script, '--check', '--jobs', String(Math.min(3, os.availableParallelism()))]));
+  assert.equal(Math.max(...seen.map(({ pages }) => pages)), 1, 'one page check at a time');
+  assert.equal(Math.max(...seen.map(({ all }) => all)), 3, 'the other slots stay in use beside it');
+  assert.equal(late, false, 'the other checks did not wait for the page checks');
+  const serial = [];
+  runChecks(pageChecks, { root: '/repo', jobs: 1, log() {},
+    execute(_runner, args) { serial.push(args); return { status: 0 }; } });
+  assert.deepEqual(serial, pageChecks.map(({ script }) => [script, '--check', '--jobs', '1']));
+  process.env.PYTHON_CPU_COUNT = '1';
+  const explicit = [['--jobs=8'], ['--jobs', '4'], ['--jobs', 'invalid'], []]
+    .map((flags) => ({ ...pageChecks[0], args: ['--check', ...flags] }));
+  const limits = [];
+  runChecks(explicit, { root: '/repo', jobs: 4, log() {},
+    execute(_runner, args) { limits.push(args.slice(2)); return { status: 0 }; } });
+  assert.deepEqual(limits, [['--jobs=1'], ['--jobs', '1'], ['--jobs', 'invalid'], ['--jobs', '1']]);
+});
+
+test('the generators run first, then the page checks and the longest tests start before the rest', async () => {
+  const generators = check('scripts/check-generators.mjs', '--run');
+  const longest = [check('--test', 'scripts/autopilot-publish.test.mjs'), check('--test', 'growth/lib/company.test.mjs', 'x.test.mjs')];
+  const started = [];
+  const lines = [];
+  await runChecksParallel([check('a'), check('b'), longest[0], pageChecks[3], generators, longest[1]], {
+    root: '/repo', jobs: 3, log: (line) => lines.push(line), createMirror: () => ({ directory: '/copy', cleanup() {} }),
+    async execute(_runner, args) { started.push(args.slice(0, 2).join(' ')); return { status: 0 }; },
+  });
+  assert.deepEqual(started, ['scripts/check-generators.mjs --run', 'scripts/build_site_translations.py --check',
+    '--test scripts/autopilot-publish.test.mjs', '--test growth/lib/company.test.mjs', 'a', 'b']);
+  assert.match(lines[0], /先に単独で回す: check-generators\.mjs --run/);
+  assert.deepEqual(lines.slice(1).map((line) => line.trim().split(/\s+/).slice(1, 3).join(' ')), ['a', 'b',
+    '--test scripts/autopilot-publish.test.mjs', 'build_site_translations.py --check', 'check-generators.mjs --run', '--test growth/lib/company.test.mjs'],
+  'the lines keep the order of the workflow');
+});
+
+test('every failure is checked again alone, also the generators, which work in another worktree may have slowed', (t) => {
+  const { dir, write, run } = fixture(t, {
+    'check-generators.mjs': `import fs from "node:fs"; const first = !fs.existsSync(process.env.CALLS);
+      fs.appendFileSync(process.env.CALLS, "g"); process.exit(first ? 1 : 0);`,
+  });
+  write('scripts/sync_shared_chrome.py', 'import os\nwith open(os.environ["CALLS"], "a") as f: f.write("p")\nraise SystemExit("stale page")');
+  write('.github/workflows/seo-check.yml', 'run: python3 scripts/sync_shared_chrome.py --check\nrun: node scripts/check-generators.mjs --run\n');
+  for (const args of [['init', '-q'], ['add', '.'], ['-c', 'user.name=x', '-c', 'user.email=x@example.invalid', 'commit', '-qm', 'x']]) {
+    assert.equal(spawnSync('git', args, { cwd: dir }).status, 0);
+  }
+  const calls = path.join(dir, 'calls');
+  process.env.CALLS = calls;
+  t.after(() => { delete process.env.CALLS; });
+  const result = run('--jobs', '2');
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.equal(fs.readFileSync(calls, 'utf8'), 'gppg');
+  assert.match(result.stdout, /同時に回して落ちた 2 本/);
+  assert.match(result.stdout, /2 本中 1 本失敗/);
+  assert.match(result.stdout, /stale page/);
 });
 
 test('--jobs gives the same output as the serial run, and --timings adds the time of each check', (t) => {
