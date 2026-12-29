@@ -11,6 +11,7 @@ import {collectDailyGsc} from './company-daily-gsc.mjs';
 import {companySearch} from './company-search.mjs';
 import {analyzeSnapshot} from './analysis.mjs';
 import {collectData} from './company-data.mjs';
+import {opportunities} from './company-loop.mjs';
 import {registerGrowthFollowup, evaluateGrowthFollowup, inspectGrowthFollowups} from './company-growth-followup.mjs';
 import {gscBaseline, gscScope} from './experiment-evidence.mjs';
 
@@ -261,6 +262,60 @@ function followupFixture(t) {
   t.after(() => assert.equal(calls.length, received, 'follow-up must not dispatch or retrieve another report'));
   return {root, receipt, checkAt, index, register, evaluate, ledger};
 }
+
+function queue(followups) {
+  return opportunities({automation:{failures:[]}, growth:{followups, experiments:[],
+    cta_measurement:{status:'quality_blocked'}}});
+}
+
+test('only verified windows and scopes can displace other work in the automatic review queue', t => {
+  const {root,checkAt,register,ledger,evaluate} = followupFixture(t);
+  const page = register('page'), small = register('small','sample',80), wrong = register('wrong','not here');
+  const adjacent = register('adjacent',null,10,{postStart:'2026-08-15',postEnd:'2026-09-11'});
+  const before = ledger();
+  const read = () => inspectGrowthFollowups({stateRoot:root, now:checkAt});
+  const ranked = queue(read());
+  const candidate = id => ranked.find(c => c.id === 'followup:' + id);
+  for (const id of [page, small]) {
+    assert(candidate(id).priority > 0);
+    assert.equal(candidate(id).daily_runs[0].run, '123-1');
+  }
+  assert.equal(candidate(small).daily_runs[0].sample_sufficient, false);
+  for (const id of [wrong, adjacent]) {
+    assert.equal(candidate(id).executable, false);
+    assert.equal(candidate(id).priority, null);
+    assert.equal(candidate(id).input_state, 'awaiting_matching_snapshot');
+  }
+  assert.equal(ledger(), before);
+  evaluate(page);
+  evaluate(small,{decision:'inconclusive'});
+  const remaining = queue(read());
+  assert.equal(remaining[0].id,'diagnose:cta-measurement');
+  assert.equal(remaining.length,3);
+  assert(remaining.slice(1).every(c => c.priority === null));
+});
+
+test('unverified or ambiguous indexes stay pending and a new inspection can restore eligibility', t => {
+  const {root,checkAt,register,ledger} = followupFixture(t);
+  register('page');
+  const before = ledger();
+  const read = () => inspectGrowthFollowups({stateRoot:root, now:checkAt});
+  const doc = read(), [check] = doc.daily_inputs.checks;
+  for (const checks of [undefined, [], [check,check], [{...check,window:'different'}],
+    [{...check,id:'other'}], [{...check,candidates:[{}]}]]) {
+    const rows = queue({...doc,daily_inputs:{checks}});
+    assert.equal(rows[0].kind, 'diagnose_measurement');
+    assert.equal(rows[1].priority, null);
+    assert.equal(rows[1].input_state, 'unverified_index');
+  }
+  const file = path.join(root,'data/seo-daily/123-1/snapshot.json');
+  const original = fs.readFileSync(file);
+  fs.appendFileSync(file,' ');
+  assert.equal(queue(read())[0].kind, 'diagnose_measurement');
+  fs.writeFileSync(file,original);
+  assert.equal(queue(read())[0].kind, 'evaluate_growth_followup');
+  assert.equal(ledger(), before);
+});
 
 test('one captured daily snapshot can supply mature follow-ups without turning it into current search data', t => {
   const {root,receipt,checkAt,index,register,evaluate,ledger} = followupFixture(t);

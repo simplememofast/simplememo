@@ -340,11 +340,95 @@ def cloudflare_health():
     return json.loads(run([str(Path.home()/'.local/bin/simplememo-cf'),'observe',*wrangler_command(),'d1','execute','simplememo_reminders','--remote','--command',CLOUDFLARE_HEALTH_SQL,'--json'], cwd=Path.home()/'simplememo-api',timeout=90))
 
 
+def readiness_run(health, now):
+    """Only the successful daily owner can identify a stored accounting sample."""
+    if len(health) != 1 or health[0]['success'] is not True:
+        return None
+    rows = [r for r in health[0]['results'] if r['job_name'] == 'freee_balance']
+    if len(rows) != 1:
+        return None
+    row = rows[0]
+    start, end = row['last_run'], row['latest_finished']
+    if (row['cron_expression'] != '0 1 * * *'
+            or any(type(row[k]) is not int or row[k] != 0 for k in ('latest_errors', 'latest_thrown'))
+            or not str(row['latest_reason']).endswith(' readiness=stored')
+            or type(start) is not int or type(end) is not int or row['last_no_error'] != end
+            or not now.timestamp() * 1000 - 30 * 3600000 <= start <= end <= now.timestamp() * 1000):
+        return None
+    return start
+
+
+def readiness_projection(value, start):
+    """Allowlist only what the existing readiness decision uses, never provider text or financial data."""
+    observed = dt.datetime.fromtimestamp(start / 1000, dt.timezone.utc)
+    day = observed.astimezone(dt.timezone(dt.timedelta(hours=9))).date()
+    if (value['ok'] is not True or value['schema'] != 'freee_readiness_v2'
+            or value['observed_at'] != observed.isoformat(timespec='milliseconds').replace('+00:00', 'Z')
+            or value['complete_audit'] is not False or value['four_way_reconciliation'] != 'not_performed'
+            or type(value['source_limit']) is not int or value['source_limit'] != 100):
+        raise ValueError('Unexpected accounting observation')
+    for period in ('issue', 'upload'):
+        if (value['start_' + period + '_date'] != (day - dt.timedelta(days=89)).isoformat()
+                or value['end_' + period + '_date'] != day.isoformat()):
+            raise ValueError('Unexpected accounting period')
+    expenses, invoices, files = (value[k] for k in ('expense_sample', 'issued_invoice_sample', 'file_box_sample'))
+    for group, fields in [(expenses, ['receipt_deals_observed', 'receipt_deals_unknown']),
+                          (invoices, ['with_deal_link']),
+                          (files, ['confirmed', 'deleted', 'ignored', 'unknown_status'])]:
+        if (type(group['rows']) is not int or not 0 <= group['rows'] <= 100
+                or any(type(group[k]) is not int or not 0 <= group[k] <= group['rows'] for k in fields)
+                or (len(fields) > 1 and sum(group[k] for k in fields) != group['rows'])):
+            raise ValueError('Invalid readiness counts')
+    confirmed = expenses['with_confirmed_receipts']
+    if expenses['receipt_deals_unknown']:
+        if confirmed is not None:
+            raise ValueError('Unknown expense attachments')
+    elif type(confirmed) is not int or not 0 <= confirmed <= expenses['rows']:
+        raise ValueError('Invalid expense attachment count')
+    return dict(schema='freee_readiness_v2', observed_at=value['observed_at'], window_days=90,
+                complete_audit=False, four_way_reconciliation='not_performed',
+                expense_rows=expenses['rows'], issued_invoice_rows=invoices['rows'], file_rows=files['rows'],
+                confirmed_files=files['confirmed'], unknown_attachments=expenses['receipt_deals_unknown'])
+
+
+def stored_readiness(start):
+    # Never use the live accounting or balance endpoints. The only allowed
+    # read is this already-stored aggregate in the documented namespace.
+    home = Path.home()
+    runbook = (home / '.config/cloudflare/simplememo/RUNBOOK.md').read_text()
+    namespaces = re.findall(r'^- KV: `RELAY_KV` / `([a-f0-9]{32})`\s*$', runbook, re.M)
+    if len(namespaces) != 1:
+        raise ValueError('Unverified accounting namespace')
+    text = run([str(home / '.local/bin/simplememo-cf'), 'observe', *wrangler_command(),
+                'kv', 'key', 'get', 'freee:readiness:latest', '--namespace-id', namespaces[0], '--remote'],
+               cwd=home / 'simplememo-api', timeout=40)
+    if len(text) > 65536:
+        raise ValueError('Unexpected readiness response size')
+    return readiness_projection(json.loads(text), start)
+
+
+def save_cloudflare(discovery, health, now, failures):
+    raw = discovery / 'cloudflare-cron-health.json'
+    save(raw, health)
+    meta = dict(observed_at=now.isoformat(), profile='observe', method='fixed aggregate SELECT',
+                scope_days=30, current_run_evidence_version=1, raw_sha256=hashlib.sha256(raw.read_bytes()).hexdigest())
+    try:
+        start = readiness_run(health, now)
+        if start is not None:
+            sample = discovery / 'freee-readiness.json'
+            save(sample, stored_readiness(start))
+            meta['readiness_sha256'] = hashlib.sha256(sample.read_bytes()).hexdigest()
+    except Exception:
+        failures.append(dict(source='freee-readiness.json', state='refresh_failed', previous_receipt_retained=True))
+    # Absence of a new hash prevents an earlier sample from appearing current.
+    save(discovery / 'cloudflare-cron-health-meta.json', meta)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--state-root', type=Path, default=DEFAULT_STATE)
     parser.add_argument('--remote', action='store_true', help='Weekly: GitHub definitions/history and existing Claude read-only observer')
-    parser.add_argument('--cloudflare', action='store_true', help='Bounded read-only D1 cron health; read the existing Cloudflare runbook first')
+    parser.add_argument('--cloudflare', action='store_true', help='Read D1 cron health and the matching stored accounting sample after reading the Cloudflare runbook')
     args = parser.parse_args()
     state = private_root(args.state_root)
     discovery = private_root(state / 'discovery')
@@ -367,10 +451,7 @@ def main():
             failures.append(dict(source=name, state='refresh_failed', previous_receipt_retained=True))
     if args.cloudflare:
         try:
-            save(discovery/'cloudflare-cron-health.json', cloudflare_health())
-            save(discovery/'cloudflare-cron-health-meta.json', dict(observed_at=dt.datetime.now(dt.timezone.utc).isoformat(),
-                profile='observe', method='fixed aggregate SELECT', scope_days=30, current_run_evidence_version=1,
-                raw_sha256=hashlib.sha256((discovery/'cloudflare-cron-health.json').read_bytes()).hexdigest()))
+            save_cloudflare(discovery, cloudflare_health(), dt.datetime.now(dt.timezone.utc), failures)
         except Exception:
             failures.append(dict(source='cloudflare-cron-health.json',state='refresh_failed',previous_receipt_retained=True))
     save(discovery / 'refresh.json', dict(observed_at=now, failures=failures))
