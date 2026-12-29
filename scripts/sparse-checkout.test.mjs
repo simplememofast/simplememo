@@ -80,7 +80,15 @@ for (const { file, name, job, patterns } of jobs) {
       fs.copyFileSync(path.join(ROOT, f), path.join(tree, f));
     }
     const modules = used.filter((f) => /\.(?:mjs|cjs|js)$/.test(f)).map((f) => `import(${JSON.stringify(path.join(tree, f))})`);
-    const run = spawnSync(process.execPath, ['--input-type=module', '-e', `await Promise.all([${modules}]);`], { cwd: tree, encoding: 'utf8' });
-    assert.equal(run.status, 0, run.stderr);
+    const inTree = (args) => {
+      const run = spawnSync(process.execPath, args, { cwd: tree, encoding: 'utf8' });
+      assert.equal(run.status, 0, `${args.join(' ')}\n${run.stdout}${run.stderr}`);
+    };
+    inTree(['--input-type=module', '-e', `await Promise.all([${modules}]);`]);
+
+    // A command reads more files once it runs. Try the job's own ones with everything its checkout has.
+    const commands = [...job.matchAll(/^ +(?:- )?run: node (.+)$/gm)].map((m) => m[1].split(' '));
+    if (commands.length) for (const pattern of patterns) fs.cpSync(path.join(ROOT, pattern), path.join(tree, pattern), { recursive: true });
+    commands.forEach(inTree);
   });
 }
