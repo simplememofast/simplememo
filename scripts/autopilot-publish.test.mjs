@@ -1093,6 +1093,7 @@ const E2E_SKIP = process.env.AUTOPILOT_PUBLISH_E2E !== '1'
 const OWNER = { name: 'SimpleMemo Developer', email: 'simplememo.com@gmail.com' };
 // A translated public page (registered in data/i18n/pages.json, generated locales, English editorial).
 const E2E_PAGE = 'press/index.html';
+const E2E_METRIC = 'publishing_day_rate';
 let e2eRepo = null;
 after(() => e2eRepo?.cleanup());
 function seededRepo() {
@@ -1165,7 +1166,7 @@ async function endToEnd(kind) {
     const touches = [E2E_PAGE, ...translations];
     const snapshot = JSON.parse(ok(run(work, process.execPath, ['scripts/value-contracts.mjs', '--feedback']), 'feedback')).snapshot_sha256;
     const evidence = new Date(Date.now() + 9 * 3600_000 - 86_400_000).toISOString().slice(0, 10);
-    const candidate = (id, other, rank, p) => ({ id, run_id: requestRun.run_id, rank, metric: 'publishing_day_rate', predicted_delta: 1, p,
+    const candidate = (id, other, rank, p) => ({ id, run_id: requestRun.run_id, rank, metric: E2E_METRIC, predicted_delta: 0.5, p,
       horizon_days: 1, counterfactual: { id: other, reason: 'End-to-end fixture: two bounded page edits compared only to exercise the publish flow.' },
       rank_gap: 0.1, touches, max_changed_lines: 100, max_binary_bytes: 0, predicted_usd: 1, lane: 'A', action: 'refresh',
       kind: 'article', scope: 'content', reversibility_class: 'R1', evidence_date: evidence,
@@ -1262,10 +1263,26 @@ async function endToEnd(kind) {
   }
 }
 
+// A shipped case declares a page edit. value-contracts refuses it unless each of the last 14 days has a row in the ledger
+// (yesterday's reaches main at about 09:30 JST, a branch that is behind lacks it, and one missing day refuses for two
+// weeks) and their median can still rise. Asked once before the first case: on 2026-12-29 that case took 31 minutes under
+// load, and only then did the other two fail, within 3 seconds.
+let refused = null;
+test('end to end (first): a page edit can be declared today', { skip: E2E_SKIP }, () => {
+  refused = 'value-contracts --readiness gave no answer';
+  const today = JSON.parse(ok(run(ROOT, process.execPath, ['scripts/value-contracts.mjs', '--readiness']), 'readiness'));
+  refused = today.forecast_available.includes(E2E_METRIC) ? null
+    : JSON.stringify(today.observations.find(o => o.metric === E2E_METRIC) ?? `${E2E_METRIC} is not approved`);
+  assert.equal(refused, null);
+});
 for (const [kind, what] of [['no_artifact', 'a no_artifact day: the regenerated report is bookkeeping'],
   ['shipped_translated', 'a shipped day with a contract that edits a translated page and its translations'],
   ['shipped_untranslated', 'a shipped day that edits a translated page without translations opens no PR']]) {
-  test(`end to end (${kind}): ${what}`, { skip: E2E_SKIP, timeout: 90 * 60_000 }, () => endToEnd(kind));
+  test(`end to end (${kind}): ${what}`, { skip: E2E_SKIP, timeout: 90 * 60_000 }, () => {
+    assert.equal(refused, null, 'not started: the shipped cases cannot pass now (see the first end-to-end test). '
+      + 'A case named with --test-name-pattern still runs');
+    return endToEnd(kind);
+  });
 }
 
 test('opening the PR sends only the sanitized request', async () => {
