@@ -27,7 +27,7 @@ const payload = JSON.parse(fs.readFileSync(receipt.output, 'utf8'));
 const buckets = Object.fromEntries(BUCKET_KINDS.map(kind => [
   kind, payload.files[kind + '.json'] ? JSON.parse(payload.files[kind + '.json'].body) : [],
 ]));
-const publicQueryOmissions = omitPrivateQueries(buckets);
+const publicQueryOmissions = omitPrivateQueries(buckets, baseMeta.public_query_omissions);
 const names = fs.readdirSync(aiDir).filter(name => name.endsWith('.csv')).sort();
 if (names.length !== 5) throw new Error('Expected the five CSVs from one complete AI report export');
 const files = Object.fromEntries(names.map(name => [name, fs.readFileSync(path.join(aiDir, name), 'utf8')]));

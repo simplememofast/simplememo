@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { GSC_DIR, buildCtrCurve, buildSegmentCurves } from './gsc.mjs';
 import { QUERY_CLASSIFIER_VERSION } from './clusters.mjs';
+import { countPrivateQueries } from './gsc-privacy.mjs';
 
 /**
  * `pages-aio` holds the "Performance on Search Generative AI Features" export:
@@ -181,8 +182,15 @@ export function buildMeta({ label, buckets, period = null, source = 'csv-export'
   };
 }
 
-/** Write `<dir>/<label>/{meta,<dimension>}.json`. Returns the directory written. */
+/**
+ * Write `<dir>/<label>/{meta,<dimension>}.json`. Returns the directory written.
+ *
+ * Snapshots are committed to a public repository. Each ingest removes contact-like queries
+ * itself, because the omission has to be counted in meta; one that forgets stops here.
+ */
 export function writeSnapshot({ label, buckets, meta, dir = GSC_DIR }) {
+  const privateRows = countPrivateQueries(buckets);
+  if (privateRows) throw new Error(`${privateRows} query row(s) look like contact details: call omitPrivateQueries() before buildMeta()`);
   const outDir = path.join(dir, label);
   fs.mkdirSync(outDir, { recursive: true });
   for (const [kind, rows] of Object.entries(buckets)) {

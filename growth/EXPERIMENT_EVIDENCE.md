@@ -24,6 +24,8 @@ node growth/scripts/experiments.mjs evaluate <id> --decision keep \
 
 判定資料には、元ファイル3個のSHA-256、対象範囲、期間、変更前後の値と注意点を保存する。`due` も実験ごとに同じ条件を通る候補だけを表示する。
 
+控えたSHA-256が今のスナップショットと合わないときは、`meta.public_query_omissions.applied_after_capture` があるかを見る。あれば、main に入っていたファイルに公開用の除外を後から当てた回で、変える前の `meta.json` は `previous_meta_sha256` と照合できる。`queries.json` は `queries` が、`query-pages.json` は `query_pages` が1以上の回だけ中身が変わっていて、変える前のSHA-256は公開側に載せず、非公開の控えに残した（理由は `BIGQUERY_SETUP.md` の「連絡先を含む検索語」）。ほかのファイルは取り込んだときのまま。この記録が無い回や、どの値とも合わないときは、別のファイルとして扱う（公開側にスナップショットを置いていない回もある）。
+
 ## GA4・ASC・その他の指標を比較する
 
 ```sh

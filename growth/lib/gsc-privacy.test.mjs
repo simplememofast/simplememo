@@ -5,8 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { omitPrivateQueries, publicPage, PAGE_WITHHELD, QUERY_WITHHELD } from './gsc-privacy.mjs';
-import { buildMeta, emptyBuckets, writeSnapshot } from './snapshot.mjs';
+import { countPrivateQueries, omitPrivateQueries, publicPage, PAGE_WITHHELD, QUERY_WITHHELD } from './gsc-privacy.mjs';
+import { BUCKET_KINDS, buildMeta, emptyBuckets, writeSnapshot } from './snapshot.mjs';
+import { DAILY_REPO, DAILY_WORKFLOW, dailyHash, packDaily } from './daily-gsc-handoff.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -25,6 +26,199 @@ test('contact details are omitted without hiding aggregate counts or ordinary ye
   });
   assert.equal(buckets.queries.length, 1);
   assert.equal(buckets['query-pages'].length, 0);
+});
+
+// example.com is reserved, and no mobile or IP phone number has a 0 right after the prefix (0800 is toll-free).
+// What the rule does not look for is listed in BIGQUERY_SETUP.md.
+const CONTACT_FORMS = [
+  'person@example.com', 'person＠example.com', 'person @ example.com', '@example.com person',
+  ...['050', '060', '070', '080', '090', '０９０', '+8150', '+81 60', '+81-70', '+81 - 80', '+81 090'].map(prefix => `${prefix}00000000`),
+  ...[' ', '\u3000', '\t', '  ', ' - ', '--', ...'-\uFF0D\u30FC\uFF70\u2010\u2011\u2012\u2013\u2014\u2015\u2212\u2500\u2501'].map(gap => `090${gap}0000${gap}0000`),
+  '０９０ー００００ー００００', 'メモ 090-0000-0000 問い合わせ',
+];
+test('the rule finds an address or a Japanese mobile number in each of these forms', () => {
+  const rows = queries => queries.map(query => ({ query, clicks: 0, impressions: 1 }));
+  for (const query of CONTACT_FORMS) {
+    const buckets = { queries: rows([query]), 'query-pages': rows([query]) };
+    assert.equal(countPrivateQueries(buckets), 2, JSON.stringify(query));
+    const omitted = omitPrivateQueries(buckets);
+    assert.deepEqual([omitted.queries, omitted.query_pages, buckets.queries.length, buckets['query-pages'].length], [1, 1, 0, 0], JSON.stringify(query));
+  }
+  const kept = ['２０２６年ー２０２７年 メモ', 'メール メモ アプリ', '090-0000', '090-000-0000', '03-0000-0000', 'memo 2020 2021 2022', 'memo 2026-01-01 12:00', ''];
+  const buckets = { queries: rows(kept), 'query-pages': [] };
+  assert.equal(omitPrivateQueries(buckets).queries, 0);
+  assert.deepEqual(buckets.queries.map(row => row.query), kept, 'rows that stay are not rewritten');
+});
+
+test('omissions a source already counted are carried forward, and only under the same rule', () => {
+  const buckets = () => ({ queries: [{ query: 'person@example.com', clicks: 0, impressions: 1 }], 'query-pages': [] });
+  const earlier = { rule: 'personal-contact-v1', queries: 2, query_pages: 1, clicks: 1, impressions: 9 };
+  assert.deepEqual(omitPrivateQueries(buckets(), earlier),
+    { rule: 'personal-contact-v1', queries: 3, query_pages: 1, clicks: 1, impressions: 10 });
+  assert.equal(earlier.queries, 2, 'the source record is not modified');
+  assert.throws(() => omitPrivateQueries(buckets(), { ...earlier, rule: 'other' }), /personal-contact-v1/);
+});
+
+const tempDir = (t, name) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), name));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+};
+const readBuckets = dir => Object.fromEntries(BUCKET_KINDS.map(kind => {
+  const file = path.join(dir, `${kind}.json`);
+  return [kind, fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []];
+}));
+
+test('the snapshot writer refuses contact-like queries before it writes anything', (t) => {
+  const dir = tempDir(t, 'gsc-writer-');
+  for (const kind of ['queries', 'query-pages']) {
+    const buckets = emptyBuckets();
+    buckets[kind] = [{ query: 'person@example.com', page: '/', clicks: 0, impressions: 1 }];
+    assert.throws(() => writeSnapshot({ label: '2026-01-04', buckets, meta: {}, dir }),
+      error => /1 query row/.test(error.message) && !/@|example\.com/.test(error.message));
+  }
+  assert.deepEqual(fs.readdirSync(dir), []);
+});
+
+// The ingests below run as the real scripts. BigQuery is replaced at fetch(): any address other than the two
+// the script uses fails the run, so this cannot reach the network or need a credential.
+const CONTACT = 'person@example.com', ORDINARY = 'zqordinary memo', HOME_URL = 'https://simplememofast.com/';
+// Run logs are public: neither the contact nor an ordinary query may show up in them.
+const QUERY_TEXT = /@|example\.com|zqordinary/;
+const daysBefore = (date, count) => Array.from({ length: count }, (_, i) =>
+  new Date(Date.parse(date) - (count - i) * 86400000).toISOString().slice(0, 10));
+function stubBigQuery({ dates, contact, ordinary, home }) {
+  const table = rows => ({ jobComplete: true,
+    schema: { fields: Object.entries(rows[0]).map(([name, v]) => ({ name, type: typeof v === 'number' ? 'FLOAT64' : 'STRING' })) },
+    rows: rows.map(r => ({ f: Object.values(r).map(v => ({ v: String(v) })) })) });
+  const metric = (clicks, impressions) => ({ clicks, impressions, position: 5 });
+  const site = metric(2 * dates.length, 20 * dates.length);
+  const answers = [
+    ['MIN(data_date)', [{ min_date: dates[0], max_date: dates.at(-1) }]],
+    ['AS hidden_impressions', [{ hidden_impressions: 0, hidden_clicks: 0, ...site }]],
+    ['SELECT search_type', [{ search_type: 'WEB', ...site }]],
+    ['SELECT CAST(data_date', dates.map(date => ({ date, ...metric(2, 20) }))],
+    ['SELECT query, url AS page', [{ query: ordinary, page: home, ...metric(3, 30) }, { query: contact, page: home, ...metric(0, 4) }]],
+    ['SELECT query,', [{ query: ordinary, ...metric(3, 30) }, { query: contact, ...metric(0, 4) }]],
+    ['SELECT url AS page', [{ page: home, ...site }]],
+    ['SELECT device', [{ device: 'MOBILE', ...site }]],
+    ['SELECT country', [{ country: 'jpn', ...site }]],
+  ];
+  globalThis.fetch = async (url, init = {}) => {
+    const reply = body => new Response(JSON.stringify(body));
+    if (url === 'https://oauth2.googleapis.com/token') return reply({ access_token: 'stub' });
+    if (!String(url).startsWith('https://bigquery.googleapis.com/')) throw new Error('unexpected address');
+    if (init.method !== 'POST') return reply({}); // the script asks whether both tables exist
+    const answer = answers.find(([sql]) => JSON.parse(init.body).query.includes(sql));
+    if (!answer) throw new Error('unexpected query');
+    return reply(table(answer[1]));
+  };
+}
+// The date look-ahead moves the clock through the environment, so a child has to inherit it. Everything
+// the scripts read from it that names a credential, a dataset or a directory is replaced.
+const ingestEnv = dir => ({ ...process.env, HOME: dir, GROWTH_GSC_DIR: dir, GCP_PROJECT_ID: 'yurika-simplememo',
+  BQ_DATASET: undefined, BQ_LOCATION: undefined, GSC_PROPERTY: undefined,
+  GCP_SERVICE_ACCOUNT_JSON: undefined, GOOGLE_APPLICATION_CREDENTIALS: undefined,
+  GOOGLE_SERVICE_ACCOUNT_JSON: '{"type":"authorized_user","client_id":"stub","client_secret":"stub","refresh_token":"stub"}' });
+/** Run one ingest script into `dir`. Its log must carry no query text. */
+function ingest(dir, script, args, dates = null) {
+  const stub = dates && `data:text/javascript,${encodeURIComponent(
+    `(${stubBigQuery})(${JSON.stringify({ dates, contact: CONTACT, ordinary: ORDINARY, home: HOME_URL })})`)}`;
+  const run = spawnSync(process.execPath, [...(stub ? ['--import', stub] : []), `growth/scripts/${script}`, ...args],
+    { cwd: ROOT, encoding: 'utf8', env: ingestEnv(dir) });
+  assert.equal(run.status, 0, `${script}: ${run.stderr}`);
+  assert.doesNotMatch(run.stdout + run.stderr, QUERY_TEXT, `${script}: the run log is public`);
+  return run.stdout;
+}
+const readMeta = dir => JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
+const OMITTED = { rule: 'personal-contact-v1', queries: 1, query_pages: 1, clicks: 0, impressions: 8 };
+/** Only the contact is gone, and meta says how much that was. */
+function assertPublished(dir, name) {
+  const buckets = readBuckets(dir), meta = readMeta(dir);
+  for (const file of fs.readdirSync(dir)) assert.doesNotMatch(fs.readFileSync(path.join(dir, file), 'utf8'), /@|example\.com/, `${name}: ${file}`);
+  for (const kind of ['queries', 'query-pages']) assert.ok(buckets[kind].some(row => row.query === ORDINARY), `${name}: ordinary queries stay in ${kind}`);
+  for (const kind of BUCKET_KINDS) assert.equal(meta.row_counts[kind], buckets[kind].length, `${name}: ${kind}`);
+  assert.deepEqual(meta.public_query_omissions, OMITTED, name);
+}
+
+test('the BigQuery and CSV ingests omit contact-like queries and publish the counts', (t) => {
+  const label = '2026-01-04', dates = daysBefore(label, 3);
+  const bigquery = tempDir(t, 'gsc-bigquery-');
+  ingest(bigquery, 'ingest-bigquery.mjs', ['--site', 'sc-domain:simplememofast.com', '--days', '3', '--label', label], dates);
+
+  // The manual export is cut at 1,000 rows, and the notice about it has to survive an omitted row.
+  const csv = tempDir(t, 'gsc-csv-'), fromCsv = tempDir(t, 'gsc-from-csv-');
+  const queries = (...more) => ['Top queries,Clicks,Impressions,Position', `${ORDINARY},3,30,5`, `${CONTACT},0,4,5`, ...more].join('\n') + '\n';
+  fs.mkdirSync(path.join(csv, 'home'));
+  for (const [name, text] of Object.entries({
+    'Dates.csv': `Date,Clicks,Impressions,Position\n${dates.map(date => `${date},2,20,5`).join('\n')}\n`,
+    'Pages.csv': `Top pages,Clicks,Impressions,Position\n${HOME_URL},6,60,5\n`,
+    'Queries.csv': queries(...Array.from({ length: 998 }, (_, i) => `filler ${i},0,1,50`)),
+    'home/Queries.csv': queries(),
+    'home/Filters.csv': `Filter,Value\nPage,${HOME_URL}\n`,
+  })) fs.writeFileSync(path.join(csv, name), text);
+  assert.match(ingest(fromCsv, 'ingest-gsc.mjs', ['--dir', csv, '--label', label]), /capped at 1,000 rows/);
+
+  for (const [name, dir] of Object.entries({ bigquery, csv: fromCsv })) {
+    assertPublished(path.join(dir, label), name);
+    const { clicks, impressions } = readMeta(path.join(dir, label)).totals;
+    assert.deepEqual([clicks, impressions], [6, 60], `${name}: site totals still include the omitted rows`);
+  }
+});
+
+test('the AI export merge omits what a handoff still carries and keeps the counts of what it does not', (t) => {
+  // The real chain: the daily ingest, the handoff it is packed into, then the merge that publishes.
+  const now = new Date(), label = now.toISOString().slice(0, 10), dates = daysBefore(label, 30).slice(0, 28);
+  const at = minutesAgo => new Date(now.getTime() - minutesAgo * 60000);
+  const daily = tempDir(t, 'gsc-daily-'), ai = tempDir(t, 'gsc-ai-'), sha = 'a'.repeat(40);
+  for (const [name, text] of Object.entries({
+    'フィルタ.csv': 'フィルタ,値\n検索タイプ,ウェブ\n日付,過去 28 日間\n',
+    'ページ.csv': `上位のページ,表示回数\n${HOME_URL},28\n`,
+    '平均読み込み時間のチャート.csv': `日付,表示回数\n${dates.map(date => `${date},1`).join('\n')}\n`,
+    '国.csv': '国,表示回数\n日本,28\n',
+    'デバイス.csv': 'デバイス,表示回数\nモバイル,28\n',
+  })) fs.writeFileSync(path.join(ai, name), text);
+  const publish = () => {
+    const body = JSON.stringify(packDaily({ directory: daily, label, now: at(20), env: {
+      GITHUB_REPOSITORY: DAILY_REPO, GITHUB_REF: 'refs/heads/main', GITHUB_EVENT_NAME: 'schedule',
+      GITHUB_RUN_ID: '123', GITHUB_RUN_ATTEMPT: '1', GITHUB_SHA: sha } }));
+    const state = tempDir(t, 'gsc-state-'), out = tempDir(t, 'gsc-merged-'), received = path.join(state, 'data/seo-daily');
+    fs.mkdirSync(received, { recursive: true });
+    fs.writeFileSync(path.join(received, 'snapshot.json'), body);
+    fs.writeFileSync(path.join(received, 'latest.json'), JSON.stringify({ status: 'verified', source: 'gsc_daily_handoff',
+      output: path.join(received, 'snapshot.json'), sha256: dailyHash(body), run_id: '123', source_commit: sha,
+      window: { start: dates[0], end: dates.at(-1) },
+      remote: { id: 123, run_attempt: 1, repository: { full_name: DAILY_REPO }, path: DAILY_WORKFLOW, head_sha: sha,
+        head_branch: 'main', event: 'schedule', status: 'completed', conclusion: 'success', run_started_at: at(30), updated_at: at(10) } }));
+    ingest(out, 'merge-ai-gsc-export.mjs', ['--ai-dir', ai, '--state-root', state]);
+    return path.join(out, label);
+  };
+  ingest(daily, 'ingest-bigquery.mjs', ['--site', 'sc-domain:simplememofast.com', '--days', '28', '--label', label], dates);
+  const merged = publish();
+  assertPublished(merged, 'ai');
+  assert.equal(readMeta(merged).aio.property_impressions, 28);
+
+  // A handoff packed before the ingest omitted anything: the rows are still there, and no record is.
+  const file = name => path.join(daily, label, name), meta = readMeta(path.join(daily, label));
+  delete meta.public_query_omissions;
+  for (const kind of ['queries', 'query-pages']) {
+    const rows = JSON.parse(fs.readFileSync(file(`${kind}.json`), 'utf8'));
+    rows.push({ ...rows[0], query: CONTACT, clicks: 0, impressions: 4, ctr: 0 });
+    fs.writeFileSync(file(`${kind}.json`), JSON.stringify(rows));
+    meta.row_counts[kind] = rows.length;
+  }
+  fs.writeFileSync(file('meta.json'), JSON.stringify(meta));
+  assertPublished(publish(), 'ai, older handoff');
+});
+
+// This also covers a snapshot edited by hand, and the older ones if the rule is ever widened.
+test('no committed snapshot carries a contact-like query', () => {
+  const dir = path.join(ROOT, 'growth/data/gsc');
+  const labels = fs.readdirSync(dir).filter(name => /^\d{4}-\d{2}-\d{2}$/.test(name));
+  assert.ok(labels.length >= 22, 'the committed snapshots are found');
+  // Name the snapshot and the count only: this output is public.
+  const found = labels.map(label => [label, countPrivateQueries(readBuckets(path.join(dir, label)))]).filter(([, n]) => n);
+  assert.deepEqual(found, []);
 });
 
 // Security audit F6 (residual): job summaries and logs of this public repository are public, so
