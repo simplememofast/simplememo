@@ -12,8 +12,13 @@ from pathlib import Path
 
 
 def place():
-    """Outside the repository, so that every worktree shares it and Git never sees it."""
-    return Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache') / 'simplememo-site' / 'page-signatures.json'
+    """Outside the repository, so that every worktree shares it and Git never sees it.
+
+    One file for each Python: site_build.py restarts itself with a newer one, preflight.mjs starts `python3`.
+    Their rules() differ, so in a shared file each would throw away what the other had kept.
+    """
+    name = 'page-signatures-%d.%d.json' % sys.version_info[:2]
+    return Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache') / 'simplememo-site' / name
 
 
 def rules():

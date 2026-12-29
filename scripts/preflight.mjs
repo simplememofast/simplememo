@@ -547,7 +547,7 @@ if (options['--list']) {
 console.log(`CI から導出した ${cmds.length} 本のローカル検査を回す\n`);
 const times = [];
 const started = performance.now();
-const session = { root: ROOT, onDone: (time) => times.push(time),
+const session = { root: ROOT, remember: true, onDone: (time) => times.push(time),
   jobs: options['--jobs'] || options['--changed'] ? jobs : undefined };
 let failed = jobs === 1 ? runChecks(cmds, session) : await runChecksParallel(cmds, session);
 if (jobs > 1 && failed.length) {

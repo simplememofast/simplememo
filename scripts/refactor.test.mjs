@@ -202,17 +202,23 @@ test('runner preserves Python and grouped Node test invocations', () => {
 });
 
 test('only the local sitemap check remembers old page versions', () => {
-  const commands = extractCommands('run: python3 scripts/generate_sitemap.py --selftest\n'
-    + 'run: python3 scripts/generate_sitemap.py --check\nrun: python3 scripts/build_site_translations.py --check');
-  const calls = [];
-  const lines = [];
-  assert.deepEqual(runChecks(commands, {
-    root: '/fixture', log: (line) => lines.push(line),
-    execute(runner, args) { calls.push(args.join(' ')); return { status: 0 }; },
-  }), []);
-  assert.deepEqual(calls, ['scripts/generate_sitemap.py --selftest', 'scripts/generate_sitemap.py --check --cache',
-    'scripts/build_site_translations.py --check']);
-  assert.equal(lines[1], '  ok    generate_sitemap.py --check', 'reported under the name CI uses');
+  const written = ['scripts/generate_sitemap.py --selftest', 'scripts/generate_sitemap.py --check',
+    'scripts/build_site_translations.py --check'];
+  const commands = extractCommands(written.map((command) => `run: python3 ${command}`).join('\n'));
+  const run = (options) => {
+    const calls = [];
+    const lines = [];
+    assert.deepEqual(runChecks(commands, {
+      root: '/fixture', ...options, log: (line) => lines.push(line),
+      execute(runner, args) { calls.push(args.join(' ')); return { status: 0 }; },
+    }), []);
+    assert.equal(lines[1], '  ok    generate_sitemap.py --check', 'reported under the name CI uses');
+    return calls;
+  };
+  assert.deepEqual(run({ remember: true }), [written[0], `${written[1]} --cache`, written[2]]);
+  assert.deepEqual(run({}), written, 'date-lookahead.mjs runs what the workflow says');
+  assert.match(read('scripts/preflight.mjs'), /remember: true/);
+  assert.doesNotMatch(read('scripts/date-lookahead.mjs'), /remember: true/);
   assert.doesNotMatch(read('.github/workflows/seo-check.yml'), /generate_sitemap\.py.*--cache/, 'CI computes every signature');
 });
 

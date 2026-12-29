@@ -204,6 +204,18 @@ class KeptSignatureTests(unittest.TestCase):
                 self.path.write_text(text, encoding='latin-1')
                 self.assertEqual(sitemap_signatures.load(self.path), {})
 
+    def test_two_pythons_do_not_erase_each_other(self):
+        """site_build.py and preflight.mjs run the same check with different Pythons on one machine."""
+        kept = {}
+        with patch.dict(os.environ, XDG_CACHE_HOME=self.tmp.name):
+            for number, version in enumerate([(3, 9), (3, 13)]):
+                with patch('sys.version_info', version), patch('sys.version', str(version)):
+                    kept[version] = {str(number) * 40: str(number) * 64}
+                    sitemap_signatures.save(sitemap_signatures.place(), kept[version])
+            for version, signatures in kept.items():
+                with patch('sys.version_info', version), patch('sys.version', str(version)):
+                    self.assertEqual(sitemap_signatures.load(sitemap_signatures.place()), signatures)
+
     def test_a_folder_that_cannot_be_written_stops_nothing(self):
         self.path.parent.write_text('a file is in the way')
         with contextlib.redirect_stderr(io.StringIO()) as said:
@@ -211,12 +223,14 @@ class KeptSignatureTests(unittest.TestCase):
         self.assertIn('not kept', said.getvalue())
 
     def test_only_the_local_entries_ask_for_kept_signatures(self):
-        root = Path(__file__).resolve().parent.parent
-        files = [*root.glob('.github/workflows/*.yml'), *root.glob('scripts/**/*.*js'), *root.glob('scripts/*.py')]
-        texts = {p.name: p.read_text(encoding='utf-8') for p in files}
+        scripts = Path(__file__).resolve().parent
+        files = [*scripts.parent.glob('.github/workflows/*.yml'), *scripts.glob('**/*.*js'), *scripts.glob('*.py')]
+        # Keyed by path, since lib/ has files of the same names. The paths start below this folder:
+        # site_build.py would take a full one for a tool that the sitemap step runs.
+        texts = {os.path.relpath(p, scripts): p.read_text(encoding='utf-8') for p in files}
         callers = {name for name, text in texts.items() if 'generate_sitemap' in text and re.search(r'--cache(?![\w-])', text)}
         self.assertEqual(callers - {'generate_sitemap.py', 'sitemap_signatures.py', Path(__file__).name, 'refactor.test.mjs'},
-                         {'site_build.py', 'preflight-runner.mjs'})
+                         {'site_build.py', 'lib/preflight-runner.mjs'})
 
 
 def run_tests():
