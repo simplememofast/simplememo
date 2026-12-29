@@ -2,9 +2,9 @@ name: Decision Monitor
 
 on:
   schedule:
-    # Every 30 minutes. Of the 2,820 runs in the 30 days to 2026-12-29, 31 published something,
-    # and 28 of those in the first hour after midnight JST, which the :07 start covers.
-    # A merge starts its own run below, so a new page is still observed right away.
+    # Every 30 minutes. Of the 2,820 runs in the 30 days to 2026-12-29, 31 published something;
+    # 28 of those ran in the first hour after midnight JST, all but one from the :07 start.
+    # The automatic rollback covered no page on 2026-12-30. Shorten this when it does.
     - cron: '7,37 * * * *'
   workflow_run:
     workflows: ["Auto-merge Claude PRs"]
