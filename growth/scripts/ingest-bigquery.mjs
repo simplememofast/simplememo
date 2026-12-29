@@ -41,6 +41,7 @@ import path from 'node:path';
 import { ROOT, GSC_DIR, toPath } from '../lib/gsc.mjs';
 import { buildMeta, emptyBuckets, mergeByKey, summarise, writeSnapshot } from '../lib/snapshot.mjs';
 import { connect, query, tableExists, listTables } from '../lib/bigquery.mjs';
+import { omitPrivateQueries } from '../lib/gsc-privacy.mjs';
 import { flagReader } from '../lib/cli.mjs';
 
 const SITE_TABLE = 'searchdata_site_impression';
@@ -322,6 +323,11 @@ for (const [kind, keys] of [['pages', ['page']], ['query-pages', ['query', 'page
   if (canonicalMerges[kind]) console.log(`  merged ${canonicalMerges[kind]} canonical ${kind} collision(s); all counts retained`);
 }
 
+// The weekly run pushes what this writes straight to a public branch, so contact-like queries
+// have to go here and not in a later step. Site totals come from `dates` and do not move.
+const publicQueryOmissions = omitPrivateQueries(buckets);
+console.log(`  omitted contact-like queries: ${publicQueryOmissions.queries} query, ${publicQueryOmissions.query_pages} query×page row(s)`);
+
 const meta = buildMeta({
   label,
   buckets,
@@ -351,6 +357,7 @@ const meta = buildMeta({
       // 面が消えたことを「キーが無い」で表現すると、読み手に見えない。
       surfaces: surfaceMap,
     },
+    public_query_omissions: publicQueryOmissions,
   },
 });
 

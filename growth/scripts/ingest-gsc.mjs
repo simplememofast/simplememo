@@ -22,6 +22,7 @@ import path from 'node:path';
 import { parseGscExport, classifyGscColumns, parseDelimited } from '../lib/csv.mjs';
 import { ROOT, toPath } from '../lib/gsc.mjs';
 import { buildMeta, emptyBuckets, mergeByKey, summarise, writeSnapshot } from '../lib/snapshot.mjs';
+import { omitPrivateQueries } from '../lib/gsc-privacy.mjs';
 import { flagReader } from '../lib/cli.mjs';
 
 const argv = process.argv.slice(2);
@@ -169,7 +170,10 @@ for (const [kind, key] of [['pages', 'page'], ['queries', 'query'], ['dates', 'd
 const webDates = buckets.dates.map(r => r.date).sort();
 const inferredPeriod = webDates.length ? `${webDates[0]}..${webDates.at(-1)}` : null;
 if (period && inferredPeriod && period !== inferredPeriod) throw new Error(`--period ${period} does not match WEB date rows ${inferredPeriod}`);
-const meta = buildMeta({ label, buckets, period: period || inferredPeriod, source: 'csv-export', sourceFiles: files });
+const publicQueryOmissions = omitPrivateQueries(buckets);
+console.log(`  omitted contact-like queries: ${publicQueryOmissions.queries} query, ${publicQueryOmissions.query_pages} query×page row(s)`);
+const meta = buildMeta({ label, buckets, period: period || inferredPeriod, source: 'csv-export', sourceFiles: files,
+  extra: { public_query_omissions: publicQueryOmissions } });
 
 if (dryRun) {
   console.log('\n--dry-run: nothing written.');
@@ -181,7 +185,7 @@ const outDir = writeSnapshot({ label, buckets, meta });
 
 console.log(`\nSnapshot written: ${path.relative(ROOT, outDir)}/`);
 console.log(summarise(meta));
-if (buckets.queries.length >= 1000) {
+if (buckets.queries.length + publicQueryOmissions.queries >= 1000) {
   const queryImpressions = buckets.queries.reduce((n, r) => n + (r.impressions || 0), 0);
   console.log(`  note: the query export is capped at 1,000 rows (${queryImpressions.toLocaleString()} of ${meta.totals.impressions.toLocaleString()} impressions). Query-level analysis sees only the head of the distribution.`);
   console.log('        growth/scripts/ingest-bigquery.mjs has no such cap — see growth/BIGQUERY_SETUP.md.');
