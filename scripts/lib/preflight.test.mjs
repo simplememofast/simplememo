@@ -75,6 +75,61 @@ test('parallel runner respects the limit, isolates the generators and removes th
   assert.ok(times.every(({ label, ms }) => label && ms > 0));
 });
 
+test('whole-site Python checks share a single budget without changing the command list', async t => {
+  const originalCpus = process.env.PYTHON_CPU_COUNT;
+  t.after(() => {
+    if (originalCpus === undefined) delete process.env.PYTHON_CPU_COUNT;
+    else process.env.PYTHON_CPU_COUNT = originalCpus;
+  });
+  process.env.PYTHON_CPU_COUNT = '4';
+  const pages = ['sync_page_design', 'page_css_inline', 'sync_shared_chrome', 'build_site_translations']
+    .map(name => ({ runner: 'python3', script: `scripts/${name}.py`, args: ['--check'] }));
+  const selftest = { ...pages[0], args: ['--selftest'] };
+  const commands = [check('a'), selftest, ...pages, check('b')];
+  const original = structuredClone(commands);
+  const seen = [];
+  let live = 0;
+  const failed = await runChecksParallel(commands, {
+    root: '/repo', jobs: 2, log() {},
+    async execute(runner, args) {
+      live++;
+      seen.push({ runner, args, live });
+      await new Promise(done => setTimeout(done, 5));
+      live--;
+      return { status: 0 };
+    },
+  });
+  assert.deepEqual(failed, []);
+  assert.deepEqual(commands, original);
+  assert.deepEqual(seen[1].args, [selftest.script, '--selftest']);
+  assert.deepEqual(seen.slice(2, -1), pages.map(({ script }) => ({
+    runner: 'python3', args: [script, '--check', '--jobs', String(Math.min(2, os.availableParallelism()))], live: 1,
+  })));
+  const serial = [];
+  runChecks(pages, { root: '/repo', jobs: 1, log() {},
+    execute(_runner, args) { serial.push(args); return { status: 0 }; } });
+  assert.deepEqual(serial, pages.map(({ script }) => [script, '--check', '--jobs', '1']));
+  process.env.PYTHON_CPU_COUNT = '1';
+  const explicit = [['--jobs=8'], ['--jobs', '4'], ['--jobs', 'invalid'], []]
+    .map(flags => ({ ...pages[0], args: ['--check', ...flags] }));
+  const limits = [];
+  runChecks(explicit, { root: '/repo', jobs: 4, log() {},
+    execute(_runner, args) { limits.push(args.slice(2)); return { status: 0 }; } });
+  assert.deepEqual(limits, [['--jobs=1'], ['--jobs', '1'], ['--jobs', 'invalid'], ['--jobs', '1']]);
+});
+
+test('a failed page pool is reported once even when another failure needs a retry', t => {
+  const { dir, write, run } = fixture(t, { 'other.mjs': 'process.exit(1)' });
+  write('scripts/sync_shared_chrome.py', 'from pathlib import Path\nwith Path("calls").open("a") as f: f.write("x")\nraise SystemExit("stale page")');
+  write('.github/workflows/seo-check.yml', 'run: python3 scripts/sync_shared_chrome.py --check\nrun: node scripts/other.mjs\n');
+  const result = run('--jobs', '2');
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.equal(fs.readFileSync(path.join(dir, 'calls'), 'utf8'), 'x');
+  assert.match(result.stdout, /同時に回して落ちた 1 本/);
+  assert.match(result.stdout, /2 本中 2 本失敗/);
+  assert.match(result.stdout, /stale page/);
+});
+
 test('--jobs gives the same output as the serial run, and --timings adds the time of each check', (t) => {
   const { run } = fixture(t, {
     'a.mjs': 'setTimeout(() => {}, 100);', 'b.mjs': '', 'c.mjs': 'console.log("why it broke"); process.exit(1);',

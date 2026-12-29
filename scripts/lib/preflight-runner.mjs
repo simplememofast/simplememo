@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFile, spawnSync } from 'node:child_process';
 
@@ -75,8 +76,32 @@ const labelOf = ({ script, args }) => `${script} ${args.join(' ')}`.trim().repla
 /** Generators rewrite files, so this one only ever runs inside the disposable copy. */
 const rewritesTree = ({ script, args }) => script.endsWith('check-generators.mjs') && args.includes('--run');
 
+// These checks already split the whole site across Python processes. Let one
+// use the budget at a time instead of starting a separate pool per slot.
+const pageTools = new Set(['scripts/build_site_translations.py', 'scripts/page_css_inline.py',
+  'scripts/sync_page_design.py', 'scripts/sync_shared_chrome.py']);
+const pagePool = ({ runner, script, args }) =>
+  runner === 'python3' && pageTools.has(script) && args.includes('--check');
+export const runsAlone = (command) => rewritesTree(command) || pagePool(command);
+
+function pageArguments(args, jobs) {
+  // An explicit --jobs would otherwise override Python's own lower default.
+  const pythonCpus = Number(process.env.PYTHON_CPU_COUNT);
+  const limit = Math.min(jobs, os.availableParallelism(), 8,
+    Number.isInteger(pythonCpus) && pythonCpus > 0 ? pythonCpus : Infinity);
+  const at = args.findIndex(arg => /^--jobs(?:=|$)/.test(arg));
+  if (at === -1) return [...args, '--jobs', String(limit)];
+  const separate = args[at] === '--jobs';
+  const value = separate ? args[at + 1] : args[at].slice('--jobs='.length);
+  // Leave invalid flags for argparse to reject, and keep smaller CI limits.
+  if (/^\d+$/.test(value) && Number(value) > limit) {
+    args[separate ? at + 1 : at] = separate ? String(limit) : `--jobs=${limit}`;
+  }
+  return args;
+}
+
 /** What the serial and the parallel mode share: the disposable copy and the arguments for one command. */
-function openSession(root, createMirror) {
+function openSession(root, createMirror, jobs) {
   let mirror;
   const cleanup = () => mirror?.cleanup();
   process.once('exit', cleanup);
@@ -90,7 +115,9 @@ function openSession(root, createMirror) {
         cwd = mirror.directory;
       }
       const runner = !command.runner || command.runner === 'node' ? process.execPath : command.runner;
-      return [runner, [command.script, ...command.args], { cwd, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }];
+      const original = [command.script, ...command.args];
+      const args = jobs && pagePool(command) ? pageArguments(original, jobs) : original;
+      return [runner, args, { cwd, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }];
     },
     close() {
       process.removeListener('exit', cleanup);
@@ -108,10 +135,10 @@ function assertPassed(result, { passes = [0] }) {
 }
 
 /** Run checks one at a time, as CI does. `onDone` receives the time each one took. */
-export function runChecks(commands, { root, createMirror = makeMirror, execute = spawnSync,
+export function runChecks(commands, { root, jobs, createMirror = makeMirror, execute = spawnSync,
   log = console.log, onDone = () => {} } = {}) {
   const failed = [];
-  const session = openSession(root, createMirror);
+  const session = openSession(root, createMirror, jobs);
   try {
     for (const command of commands) {
       const label = labelOf(command);
@@ -145,8 +172,8 @@ const spawnAsync = (runner, args, options) => new Promise((resolve) => {
  * Commands for which `alone` is true share the machine with nothing else.
  */
 export async function runChecksParallel(commands, { root, jobs, createMirror = makeMirror, execute = spawnAsync,
-  alone = rewritesTree, log = console.log, onDone = () => {} } = {}) {
-  const session = openSession(root, createMirror);
+  alone = runsAlone, log = console.log, onDone = () => {} } = {}) {
+  const session = openSession(root, createMirror, jobs);
   const results = [];
   const running = new Set();
   let printed = 0;

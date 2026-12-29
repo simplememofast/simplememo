@@ -9,6 +9,7 @@ macOS の python3（3.9）で起動しても、python3.13 か 3.12 で動かし�
 
 「変えた物」は、origin/main から分かれた後のコミットと、まだコミットしていない変更。
 --base で比べる相手を変える。--all は、変えた物にかかわらず全部の手順を選ぶ。
+--jobs は手順とページ処理で共有する上限。ページを並列処理する手順は単独で回す。
 
 手順の並びと、その順でなければならない理由は、下の STEPS だけに書く。文書からはここを指す。
 ある手順がどのファイルを読むかは、その道具のコードに出てくる名前から求める（reads）。
@@ -33,7 +34,9 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import lru_cache
+from itertools import groupby
 from pathlib import Path
+from site_build_lib.parallel import default_jobs
 
 ROOT = Path(__file__).resolve().parents[1]
 FONTS_PYTHON = '~/.venvs/simplememo-fonts/bin/python'
@@ -54,6 +57,7 @@ class Step:
     clean: str = ''          # 古い物があっても 0 で終わる道具が、古い物が無いときに出す文言
     also: tuple = ()         # 道具の中には名前が出てこないが、読む物（置き場所）
     hint: str = ''           # 失敗したときに出す手がかり
+    page_pool: bool = False  # ページごとに子プロセスで処理する。--jobs を渡して単独で回す
 
 
 STEPS = (
@@ -84,15 +88,15 @@ STEPS = (
     Step('CSS と JS の版', '?v= を今の中身にそろえる。古い ?v= のままだと、後の手順は CSS を切り出せずに止まる',
          'node scripts/check-css-version.mjs --write', 'node scripts/check-css-version.mjs', 6),
     Step('ページの設計', '共有の枠より先に、本文の骨組みを決める',
-         'python3 scripts/sync_page_design.py --write', 'python3 scripts/sync_page_design.py --check', 55, by_page=True, also=LOADED_BY_PAGES),
+         'python3 scripts/sync_page_design.py --write', 'python3 scripts/sync_page_design.py --check', 55, by_page=True, also=LOADED_BY_PAGES, page_pool=True),
     Step('共有の枠', 'ヘッダ・フッタ・言語メニュー。訳のページは、この枠ごと写す',
-         'python3 scripts/sync_shared_chrome.py --write', 'python3 scripts/sync_shared_chrome.py --check', 110, by_page=True, also=LOADED_BY_PAGES),
+         'python3 scripts/sync_shared_chrome.py --write', 'python3 scripts/sync_shared_chrome.py --check', 110, by_page=True, also=LOADED_BY_PAGES, page_pool=True),
     Step('トップページ', '日本語と英語のトップは訳の元なので、訳より先',
          f'{FONTS_PYTHON} scripts/perf/build_home.py --write', f'{FONTS_PYTHON} scripts/perf/build_home.py --check', 1, every_page=False, also=LOADED_BY_PAGES,
          hint='専用の Python が要る。作り方は CLAUDE.md の「Homepage performance assets」。'),
     Step('訳のページ', '元のページと共有の物が全部そろってから',
          'python3 scripts/build_site_translations.py --write', 'python3 scripts/build_site_translations.py --check', 340, also=LOADED_BY_PAGES + ('assets/downloads/', 'assets/templates/'),
-         hint='訳が足りないと言われたら、docs/site-localization.md の 1〜3 で訳を足してから、もう一度 --write。'),
+         hint='訳が足りないと言われたら、docs/site-localization.md の 1〜3 で訳を足してから、もう一度 --write。', page_pool=True),
     Step('開発日誌のフィード', '記事の見出しと日付から作る',
          'python3 scripts/generate_dev_feed.py', 'python3 scripts/generate_dev_feed.py --check', 1, every_page=False),
     Step('サイトマップ', '必ず最後。訳のページの中身が、日付の元になる',
@@ -242,6 +246,8 @@ class Build:
         """1つ回して (成功したか, 出力, 秒)。"""
         tool, *args = getattr(step, form).split()
         tool = sys.executable if tool == 'python3' else os.path.expanduser(tool)
+        if step.page_pool:
+            args.extend(['--jobs', str(min(self.jobs, default_jobs()))])
         began = time.monotonic()
         try:
             done = subprocess.run([tool, *args, *(self.pages(step) or ())], cwd=self.root, text=True,
@@ -259,8 +265,11 @@ class Build:
             passed, output, took = self.run(step, 'check')
             print(f'  {"✓" if passed else "✗ 古い"} {step.name}（{took:.0f}秒）', flush=True)
             return passed, output
+        results = []
         with ThreadPoolExecutor(self.jobs) as pool:
-            results = list(pool.map(one, steps))
+            for page_pool, group in groupby(steps, key=lambda step: step.page_pool):
+                # Finish the preceding group before a tool starts its own pool.
+                results.extend(map(one, group) if page_pool else pool.map(one, group))
         return [(step, output) for step, (passed, output) in zip(steps, results) if not passed]
 
     def check(self, steps):
@@ -367,7 +376,7 @@ def options(argv=None):
     mode.add_argument('--selftest', action='store_true', help='この道具の自己試験（scripts/site_build_test.py）')
     parser.add_argument('--all', action='store_true', help='変えた物にかかわらず、全部の手順を選ぶ')
     parser.add_argument('--base', default='origin/main', help='どこからの変更を見るか（既定: origin/main）')
-    parser.add_argument('--jobs', type=int, default=4, help='確かめる形を同時にいくつ回すか（既定: 4）')
+    parser.add_argument('--jobs', type=int, default=4, help='検査またはページ処理の並列数の上限（既定: 4）')
     parser.add_argument('--allow-blocking-css', action='store_true', help='初回表示の CSS が外れたページがあっても 0 で終わる')
     return parser.parse_args(argv)
 
