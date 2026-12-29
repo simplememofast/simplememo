@@ -1615,6 +1615,13 @@ jobs:
       - name: IndexNow selection rules fire (self-test)
         run: node scripts/indexnow-notify.js --selftest
 
+      - name: Temporary measurement, removed before review (old contents fetched by the steps above)
+        if: always()
+        run: |
+          ls -l --time-style=full-iso .git/objects/pack/*.pack .git/objects/pack/*.promisor
+          git count-objects -vH
+          echo "refs $(git for-each-ref | wc -l), commits $(git rev-list --count --all), shallow $(git rev-parse --is-shallow-repository)"
+
 
   # Each lane gets the complete event tree, isolated from generator writes.
   # Only fetch history where a check actually reads prior commits.
