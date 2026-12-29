@@ -72,10 +72,10 @@ awesome系リストのPR本文・外部サービスのプロフィール欄な�
 2. ページ・訳・共有の CSS / JS・共有の枠を変えたら `python3 scripts/site_build.py --write`。要る生成器だけを
    正しい順に回して確かめる（`--plan` で下見）。順番はこのファイルの `STEPS` だけにある
 3. 押す前に `node scripts/preflight.mjs --changed`。変えた所に関係する検査だけを手元で回す
-   （どれを選んだかは `--changed --list`。CI は全部を回す）。変更をコミットしてpushする
-4. PRを作成する
-5. SEO Validation が通ると auto-merge がマージする
-6. Cloudflare Pagesが自動でデプロイする
+   （選んだ理由は `--changed --list`）。**通ったら、引数なしの全検査を重ねない。**全部は CI が回す
+4. 変更をコミットしてpushし、PRを作成する
+
+検索は `rg` か `git grep -F`。`git grep -E '.{30}語'` は1回で CPU を5分使う。
 
 ### 自動マージの挙動（.github/workflows/auto-merge.yml）
 
@@ -153,8 +153,7 @@ awesome系リストのPR本文・外部サービスのプロフィール欄な�
 
 - 静的HTMLサイト（日本語/英語の2言語対応）
 - ルートにindex.html（日本語）、en/index.html（英語）
-- robots.txt, sitemap.xml あり
-- JSON-LD構造化データ、FAQ、hreflangタグ実装済み
+- robots.txt・sitemap.xml・JSON-LD・FAQ・hreflang は実装済み
 
 ## Homepage performance assets
 

@@ -4,7 +4,7 @@
 
 2026-09-07、作業ブランチへのpushとPR更新の両方で検証が起動していた設定を変更した。
 作業中の検証はmain宛てPRのopened・synchronize・reopened・ready_for_reviewで実行する。
-PR作成前はローカルの `node scripts/preflight.mjs` を使える。
+PR作成前はローカルの `node scripts/preflight.mjs --changed` を使う。全部の検査はPRのCIが回す。
 Draftで検証が完了した後でも、Readyへ移すと検証が起動し、自動マージの判定へ進む。
 
 PRでは既存のcheckout設定を維持し、マージ対象の内容を検査する。mainへのpushの検証、
