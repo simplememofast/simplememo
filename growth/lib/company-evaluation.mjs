@@ -358,7 +358,7 @@ function publicSourceReader(raw, paths) {
       const tree = new Map();
       for (const row of rows) {
         const match = /^(?:100644|100755) blob ([a-f0-9]{40})\t([^\t\r\n]+)$/.exec(row);
-        assert(match && paths.includes(match[2]) && !tree.has(match[2]), 'regular exact source blob required');
+        assert(match && paths.includes(match[2]) && !tree.has(match[2]), 'regular exact source blob required: ' + row);
         tree.set(match[2], match[1]);
       }
       trees.set(ref, tree);

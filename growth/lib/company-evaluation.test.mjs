@@ -628,6 +628,11 @@ test('public evaluation reads one tree per revision and rejects malformed or inc
     (rows, index) => rows.toSpliced(index, 0, rows[index]),
     rows => rows.slice(0, -1),
   ]) assert.throws(() => verify(altered(transform)), /regular exact source blob|incomplete public tree/);
+  // The kept blob belongs to a blob id, not to a path: when the declaration's listing names other content for a
+  // pinned file, that content is what gets compared.
+  const other = (rows, index) => rows[index ? 0 : 1].slice(12, 52);
+  assert.throws(() => verify(altered((rows, index) => rows.with(index, rows[index].replace(/[a-f0-9]{40}/, other(rows, index))))),
+    /declaration source or policy differs/);
   for (const size of [0, 4 * 1024 * 1024 + 1]) {
     assert.throws(() => verify((args, bytes) => args[0] === 'cat-file' ? Buffer.alloc(size) : bytes),
       /bounded public source/);
