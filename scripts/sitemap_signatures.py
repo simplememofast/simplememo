@@ -17,8 +17,9 @@ def place():
 
 
 def rules():
-    """What a signature depends on besides the page: how content is counted, and Python's HTML parser."""
-    return hashlib.sha256((Path(__file__).with_name('sitemap_lastmod.py')).read_bytes() + sys.version.encode()).hexdigest()
+    """What a signature depends on besides the page: how content is counted, and the HTML parsers (ours and Python's)."""
+    code = b''.join((Path(__file__).parent / name).read_bytes() for name in ('sitemap_lastmod.py', 'site_build_lib/html_text.py'))
+    return hashlib.sha256(code + sys.version.encode()).hexdigest()
 
 
 def load(path):

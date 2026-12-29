@@ -15,12 +15,21 @@ APP_ID = json.loads((ROOT / 'data/site-constants.json').read_text())['appStoreId
 EXCLUDED = {'admin', 'docs', 'fixtures', 'scripts', 'assets', 'tools', 'growth', 'drafts', 'node_modules', 'build'}
 
 
+class HeadRead(Exception):
+    """The rest of the page cannot change what Head found."""
+
+
 class Head(HTMLParser):
-    def __init__(self):
+    def __init__(self, source):
         super().__init__()
         self.in_head = False
         self.banners = []
         self.canonical = None
+        self.only_head = len(re.findall(r'<head(?![^\t\n\r\f />])', source, re.I)) == 1
+        try:
+            self.feed(source)
+        except HeadRead:
+            pass
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -34,8 +43,10 @@ class Head(HTMLParser):
             self.canonical = attrs.get('href')
 
     def handle_endtag(self, tag):
-        if tag == 'head':
+        if tag == 'head' and self.in_head:
             self.in_head = False
+            if self.only_head:
+                raise HeadRead
 
 
 def selftest():
@@ -54,6 +65,8 @@ def selftest():
         def check(expected):
             result = subprocess.run(command + ['--check'], cwd=root, capture_output=True)
             assert (result.returncode == 0) == expected, result.stdout + result.stderr
+        check(True)
+        page.write_text('<head><script>"</head>"</script>' + banner + '</head>')
         check(True)
         for content in ['', banner + banner, banner.replace(APP_ID, '123'), '</head><body>' + banner]:
             page.write_text('<head>' + content + '</head>')
@@ -82,8 +95,7 @@ def main():
             continue
         path = ROOT / name
         source = path.read_text()
-        head = Head()
-        head.feed(source)
+        head = Head(source)
         checked += 1
         if not head.banners and not args.check:
             route = '/' + name.removesuffix('index.html') if name.endswith('index.html') else '/' + name.removesuffix('.html')
@@ -93,8 +105,7 @@ def main():
             if count:
                 path.write_text(source)
                 changed += 1
-                head = Head()
-                head.feed(source)
+                head = Head(source)
         if len(head.banners) != 1 or not re.search(r'(?:^|,\s*)app-id=' + re.escape(APP_ID) + r'(?:,|$)', head.banners[0]):
             errors.append(name)
     print(f'Smart App Banner: {checked} public pages checked; {changed} added.')

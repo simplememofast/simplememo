@@ -13,6 +13,16 @@ export const GIT_REPOSITORY_ENV = [
   'GIT_SHALLOW_FILE', 'GIT_COMMON_DIR',
 ];
 
+/**
+ * PATH with the folder of git itself in front (the one git names as its own: same version, only git programs in it).
+ * macOS's /usr/bin/git is a launcher that looks up the selected developer tools at every start. That costs more CPU
+ * than the git it then starts, and the checks start git thousands of times.
+ */
+export function withDirectGit(searchPath, git = (args) => spawnSync('git', args, { encoding: 'utf8' }).stdout) {
+  const folder = git(['--exec-path'])?.trim();
+  return folder && fs.existsSync(path.join(folder, 'git')) ? `${folder}${path.delimiter}${searchPath}` : searchPath;
+}
+
 /** Where the link points, if the same link stays inside the copy: a relative one to a file that is copied too (AGENTS.md). */
 function linkInside(root, rel, files) {
   const link = fs.readlinkSync(path.join(root, rel));
