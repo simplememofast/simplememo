@@ -25,8 +25,7 @@ jobs:
   seo-core:
     runs-on: ubuntu-latest
     steps:
-      # Full history is required for content-derived sitemap lastmod dates.
-      # IndexNow also needs the first-parent diff for the published commit.
+      # The routine scope and decision gates compare the actual PR history.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -1607,14 +1606,14 @@ jobs:
         run: node scripts/indexnow-notify.js --selftest
 
 
-  # Independent full event checkouts prevent generator writes/restores from
-  # racing readers. All original checks remain mandatory, without cache reuse.
+  # Each lane gets the complete event tree, isolated from generator writes.
+  # Only fetch history where a check actually reads prior commits.
   seo-translations:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          fetch-depth: 1
           persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -1631,6 +1630,7 @@ jobs:
   seo-pages:
     runs-on: ubuntu-latest
     steps:
+      # Sitemap lastmod dates depend on content across the full history.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -1656,6 +1656,7 @@ jobs:
   seo-generators:
     runs-on: ubuntu-latest
     steps:
+      # Code authorship reads the repository history even without sibling repos.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -1677,7 +1678,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          fetch-depth: 1
           persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -1710,12 +1711,15 @@ jobs:
               if (needs[job]?.result !== 'success') throw new Error(`${job}: ${needs[job]?.result ?? 'missing result'}`);
             }
 
+      # Only IndexNow needs files, the first-parent history and the Node runtime.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         with:
           node-version-file: .github/node-version
           package-manager-cache: false
