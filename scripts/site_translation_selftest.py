@@ -16,7 +16,7 @@ from site_translation_images import (
 from site_translation_runtime import HANDLER_ONLY_RUNTIME_USERS, runtime_can_defer, runtime_user_digest
 
 MODULES = (
-    'site_translation_validation_test', 'site_translation_pipeline_test',
+    'site_translation_validation_test', 'site_translation_pipeline_test', 'site_translation_cache_test',
     'editorial_internal_links_test', 'editorial_titles_test', 'route_delivery_source_test', __name__)
 
 
@@ -204,6 +204,7 @@ class BuildTests(unittest.TestCase):
                     patch.object(build, 'translate_document', side_effect=lambda group, *rest: 'made from ' + group['source']),
                     patch.object(build, 'deliver', side_effect=lambda source, file: source)):
                 stack.enter_context(change)
+            self.assertEqual(run('--write', '--cache')[0], 2)
             code, line = run('--write', '--only', 'b.html')
             self.assertEqual((code, (root / 'es/b.html').read_text()), (0, 'made from b.html'))
             self.assertFalse((root / 'es/a.html').exists(), 'the other topic is not touched')
