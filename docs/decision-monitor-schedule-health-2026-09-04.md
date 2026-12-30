@@ -12,7 +12,7 @@ GitHub APIではworkflow ID `350001848` は active、作成日時は08:09:35 UTC
 ## 変更
 
 `scripts/lib/cron-silence.mjs` で Decision Monitor の定期起動を観測し、既存の
-Cron Health から呼ぶ。15分間隔の12回分に相当する3時間を猶予とし、新設直後も
+Cron Health から呼ぶ。15分間隔の12回分（2026-12-30 からは30分間隔の6回分）に相当する3時間を猶予とし、新設直後も
 同じ時間は待つ。猶予を過ぎて直近3時間にscheduled runが存在しない場合、既存の
 `ops/cron-failure` Issueへ起動欠落を記録する。起動周期・支出上限・権限は変更しない。
 
