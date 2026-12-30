@@ -89,3 +89,29 @@ test('Intl または Segmenter が無い環境では、従来どおりコード�
     for (const value of cases) assert.deepEqual(fallback(value), reference(value, false));
   }
 });
+
+test('長い和文の途中に絵文字や結合文字があっても、連続部分の両端を正しく分割する', () => {
+  const run = '来週の会議で確認。　\r\n次の予定を記録 123'.repeat(80);
+  const inputs = [
+    '👩🏾‍💻' + run, run + '📔', run + '🇯🇵' + run, run + '𠮷' + run,
+    '\u0600' + run + '\u0301', run + '1\ufe0f\u20e3', run + 'か\n\u3099' + run,
+    '✍️' + 'あ'.repeat(398) + 'a\u0301', 'a'.repeat(399) + 'a\u0301\n\t\u0301',
+    run + '\ud83d\n\ude00' + run, run + '👩\u200d \n💻' + run,
+    'a'.repeat(4000) + '🪼'.repeat(80) + run,
+  ];
+  const fallback = counterWith({});
+  for (const value of inputs) {
+    assert.deepEqual(count(value), reference(value));
+    assert.deepEqual(fallback(value), reference(value, false));
+  }
+});
+
+test('長い和文の末尾に絵文字が1つあっても本文全体を分割しない', () => {
+  const sizes = [];
+  const measured = counterWith({ Segmenter: class {
+    segment(text) { sizes.push(text.length); return segmenter.segment(text); }
+  } });
+  const value = 'あ'.repeat(2000) + '🙂';
+  assert.deepEqual(measured(value), reference(value));
+  assert.ok(sizes.length > 0 && sizes.every(n => n < 20));
+});
