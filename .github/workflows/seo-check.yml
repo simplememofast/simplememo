@@ -1047,7 +1047,7 @@ jobs:
       # 横スクロールが出ているのに Blink では 3面 × 14幅すべてで再現せず、
       # **測れないほうのエンジンで壊れる可能性を、構造の側で消す。**
       # [2026-09-03 追記] 「WebKit を入れられない」は**経路を1つしか試していなかった** ——
-      # `apt-get install webkit2gtk-driver` は通る（下の手順で実際に測っている）。
+      # `apt-get install webkit2gtk-driver` は通る（viewport-full-report.yml が入れて、実際に測っている）。
       # ただし静的規則は**測る前に**落とすので、こちらは残す。
       # `<wbr>` は幅を持たないので、入れて悪くなることが無い。
       - name: Adjacent nowrap runs have a break opportunity
@@ -1055,14 +1055,15 @@ jobs:
 
       # Full rendering reports run independently in viewport-full-report.yml.
       # Static, transport and browser integration failures still block merging.
-      # Keep Xvfb here: transport tests include a real-display integration test.
-      - name: Install WebKit (WebKitGTK + WebDriver)
+      # The transport tests start real Xvfb displays and use xdpyinfo. Only
+      # viewport-full-report.yml starts a WebKit driver and renders with it.
+      - name: Prepare Xvfb for display integration tests
         continue-on-error: true
         timeout-minutes: 10
         run: |
-          sudo apt-get update -qq
-          if ! sudo apt-get install -y --no-install-recommends webkit2gtk-driver xvfb x11-utils; then
-            sudo apt-get install -y --no-install-recommends webkitgtk-webdriver xvfb x11-utils
+          if [ ! -x /usr/bin/Xvfb ] || [ ! -x /usr/bin/xdpyinfo ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends xvfb x11-utils
           fi
 
       - name: WebKit transport failures retain evidence and bound cleanup
