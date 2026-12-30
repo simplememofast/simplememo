@@ -17,7 +17,9 @@ export async function selftest() {
   let tests = 0;
   const test = (name, fn) => { try { fn(); tests++; } catch (error) { error.message = name + ': ' + error.message; throw error; } };
   const secret = 'PRIVATE_SENTINEL_DO_NOT_EXPORT';
-  const progressTemp = fs.mkdtempSync(path.join(os.tmpdir(), 'progress-test-'));
+  // Node resolves import.meta.url through symlinks. Pass the same real path
+  // as argv[1] when running the copied CLI from a macOS temp directory.
+  const progressTemp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'progress-test-')));
   const progressTool = fileURLToPath(new URL('./lib/autopilot-progress.mjs', import.meta.url));
   const journal = path.join(progressTemp, PROGRESS_FILE);
   const cleanProgress = () => {

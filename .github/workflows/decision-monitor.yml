@@ -2,7 +2,12 @@ name: Decision Monitor
 
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    # Every 30 minutes. Of the 2,820 runs in the 30 days to 2026-12-29, 31 published something;
+    # 28 of those ran in the first hour after midnight JST, all but one from the :07 start.
+    # The automatic rollback covered no page on 2026-12-30: no contract was deployed in the last 28 days, and recoveryPlan
+    # (scripts/decision-monitor.mjs) refuses R1 changes and merges that also change a sitemap or a translation.
+    # Shorten this when it covers one.
+    - cron: '7,37 * * * *'
   workflow_run:
     workflows: ["Auto-merge Claude PRs"]
     types: [completed]
@@ -21,6 +26,11 @@ permissions:
 concurrency:
   group: decision-monitor
   cancel-in-progress: false
+
+# 止まった通信を待ち続けず、取り直す（経緯は seo-check.yml の env）。
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
+  GIT_HTTP_LOW_SPEED_TIME: '60'
 
 jobs:
   monitor:

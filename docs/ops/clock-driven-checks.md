@@ -120,7 +120,7 @@ return するので、契約の観測ループに入らない）。これはロ�
 first-parent 比較で `/en/`・`/en/blog/`・`/blog/fastest-memo-app-benchmark` など
 **無関係ページの `lastmod` まで動かす**（実測: `sitemap-en.xml` が3行）。
 `pendingPublication()` の `reportSitemapChange` スコープを外れるので、その形でマージすると
-Monitor は15分毎に `unverified scope` で**落ちる** —— 詰まりが「止まる」から「失敗する」に
+Monitor は動くたびに `unverified scope` で**落ちる** —— 詰まりが「止まる」から「失敗する」に
 変わるだけで良くならない。**rebase で載せ替える。**
 
 **生成器のテンプレートに無い文言を、ページへ手で足さない。**2026-09-19、PR #1461 が ep の本文に

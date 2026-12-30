@@ -346,6 +346,8 @@ export function recoveryPlan({ intent, mergeSha, headSha, changedSince = [], cha
   const hold = reason => ({ action: 'hold', reason });
   if (stopped) return hold('emergency_stop');
   if (!shaOK(mergeSha) || !shaOK(headSha)) return hold('invalid_sha');
+  // These rules, and the 28 days that main() looks back, left no page to roll back on 2026-12-30. That is why the monitor
+  // may run only every 30 minutes: when a change here lets a page through, shorten the schedule in decision-monitor.yml.
   if (intent?.eligibility?.reversibility_class !== 'R0') return hold('R1_requires_recovery_evidence_and_owner_boundary');
   if (checks?.conclusion !== 'success') return hold('deployment_not_verified');
   const paths = intent.touches.filter(staticPath);
@@ -1019,11 +1021,22 @@ async function selftest() {
   assert(!emptyReport.includes('null') && !emptyReport.includes('2026'));
   assert.throws(() => renderRunStreaks('missing', failedDays), /missing or ambiguous/);
   assert.throws(() => renderRunStreaks(streakTemplate.repeat(2), failedDays), /missing or ambiguous/);
+  // Use the real CLI and its relative imports in both fixtures. Copying all of
+  // scripts/ also stages unrelated tests, build tools and local Python caches.
+  const { withLocalImports, copyInto } = await import('./lib/cli-fixture.mjs');
+  const monitorFiles = withLocalImports('scripts/decision-monitor.mjs');
+  function initFixture(run) {
+    run('init');
+    // A detached repack can recreate .git/objects/pack during cleanup.
+    run('config', '--local', 'maintenance.auto', 'false');
+    run('config', 'user.name', 'Test');
+    run('config', 'user.email', 'test@example.invalid');
+  }
   // Exercise an actual reverse patch in a disposable Git repo. This is a drill, never production evidence.
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'decision-recovery-test-')));
   const g = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
   try {
-    g('init'); g('config', 'user.name', 'Test'); g('config', 'user.email', 'test@example.invalid');
+    initFixture(g);
     // staticPath includes images (audit 2026-11-10): an incompressible image starting with NUL, about 600 KB on
     // each side, so the reverse patch is binary and larger than execFileSync's 1 MiB default buffer; and an image
     // the regression added, which the rollback deletes.
@@ -1055,7 +1068,7 @@ async function selftest() {
     assert.throws(() => verifyRollback(incident, g('rev-parse', 'HEAD'), ['index.html'], dir), /changed after creation/);
     // Run the production entry point, with only GitHub replaced. It must wait
     // before reading/settling any contract when a verified publication is live.
-    fs.cpSync(path.join(ROOT, 'scripts'), path.join(dir, 'scripts'), { recursive: true });
+    copyInto(dir, monitorFiles);
     fs.mkdirSync(path.join(dir, 'data'));
     fs.writeFileSync(path.join(dir, 'data/emergency-stop.json'), JSON.stringify({ stopped: false, agents: { act: { stopped: false } } }));
     const bin = path.join(dir, 'bin'); fs.mkdirSync(bin);
@@ -1144,7 +1157,7 @@ async function selftest() {
   try {
     const sg = (...a) => execFileSync('git', a, { cwd: shapes, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
     const put = (file, value) => { fs.mkdirSync(path.dirname(path.join(shapes, file)), { recursive: true }); fs.writeFileSync(path.join(shapes, file), JSON.stringify(value, null, 2) + '\n'); };
-    fs.cpSync(path.join(ROOT, 'scripts'), path.join(shapes, 'scripts'), { recursive: true });
+    copyInto(shapes, monitorFiles);
     const metric = { id: 'shipping_day_rate', tier: 'A', approved_by: 'test-owner', approved_at: '2026-08-01', direction: 'up',
       null_model: { kind: 'trailing_median', window_days: 3 } };
     const intent = { id: 'shape-test', run_id: 'shape-run', metric: metric.id, created_at: '2026-09-04T00:00:00.000Z', metric_policy_hash: hash(metric),
@@ -1175,7 +1188,7 @@ async function selftest() {
         return { code: 0, stdout: execFileSync(process.execPath, [path.join(shapes, 'scripts/decision-monitor.mjs'), ...args], { cwd: shapes, env, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }) };
       } catch (error) { return { code: error.status, stdout: error.stdout, stderr: error.stderr }; }
     };
-    sg('init'); sg('config', 'user.name', 'Test'); sg('config', 'user.email', 'test@example.invalid');
+    initFixture(sg);
     // (1) data/value-contracts.json: a merge SHA shaped like a git option is a warning (the run is red, nothing is
     // saved), never a git argument. Unfixed, git diff took it as --output and wrote this file.
     const written = path.join(shapes, 'written-by-git');
