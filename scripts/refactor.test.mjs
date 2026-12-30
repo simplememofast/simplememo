@@ -247,7 +247,9 @@ test('mirror captures edits, untracked files and deletions without changing the 
   fs.writeFileSync(path.join(root, 'edited.txt'), 'after');
   fs.unlinkSync(path.join(root, 'deleted.txt'));
   fs.writeFileSync(path.join(root, 'new.txt'), 'new');
-  fs.writeFileSync(path.join(root, 'executable.sh'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+  const executable = path.join(root, 'executable.sh');
+  fs.writeFileSync(executable, '#!/bin/sh\nexit 0\n');
+  fs.chmodSync(executable, 0o755); // Exercise all execute bits even under umask 077.
   const beforeStatus = git(['status', '--porcelain'], root);
   const mirror = makeMirror(root);
   t.after(mirror.cleanup);
