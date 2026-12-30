@@ -359,6 +359,37 @@ export function evaluationDecisionTrace(r){
   try{const d=checkSeal(r),e=executionSeal(r),p=r.evidence_of_completion;assert.equal(p?.kind,'experiment_evaluation');assert.equal(p.execution_sha256,e.sha256);exact(p.decision_trace,['state','kind','decision_sha256','candidate_id','contract_id']);assert.equal(p.decision_trace.state,'verified');assert.equal(p.decision_trace.decision_sha256,d.sha256);assert.equal(p.published_ledger_sha256,e.published_ledger_sha256);const input=r.evaluation_finish_input;exact(input,['schema_version','kind','company_run_id','pr','execution_sha256','learning']);assert(input.schema_version===1 && input.kind==='experiment_evaluation' && input.company_run_id===r.id && input.pr===p.merge.pr && input.execution_sha256===e.sha256 && text(input.learning));assert.deepEqual(r.learnings,[input.learning]);assert(r.human_interventions===null && r.parent_human_touches===null && r.parent_zero_touch_completion===null);return{state:'verified',kind:'experiment_evaluation',decision_sha256:d.sha256,candidate_id:d.input.candidate_id,contract_id:d.input.contract_id,verification:'Retained typed business-action proof only; no new remote read or formal rate credit.'};}catch{return{state:'invalid_trace',kind:'experiment_evaluation',reason:'retained evaluation proof mismatch'};}
 }
 
+// Read the selected paths together once per revision. Validate every mode and
+// exact path, including when a second tree points to a blob we already read.
+// The verifier compares adjacent revisions of one file at a time. Keeping one
+// blob is enough to avoid repeated reads without retaining all the source files.
+function publicSourceReader(raw, paths) {
+  const trees = new Map();
+  let lastId, lastBytes;
+  return (ref, file) => {
+    if (!trees.has(ref)) {
+      const rows = raw('ls-tree', '-z', ref, '--', ...paths).toString('utf8').split('\0');
+      assert.equal(rows.pop(), '', 'incomplete public tree listing');
+      const tree = new Map();
+      for (const row of rows) {
+        const match = /^(?:100644|100755) blob ([a-f0-9]{40})\t([^\t\r\n]+)$/.exec(row);
+        assert(match && paths.includes(match[2]) && !tree.has(match[2]), 'regular exact source blob required: ' + row);
+        tree.set(match[2], match[1]);
+      }
+      trees.set(ref, tree);
+    }
+    const id = trees.get(ref).get(file);
+    assert(id, 'regular exact source blob required: ' + file);
+    if (id !== lastId) {
+      const bytes = raw('cat-file', 'blob', id);
+      assert(bytes.length > 0 && bytes.length <= MAX_FILE, 'bounded public source required');
+      lastBytes = bytes;
+      lastId = id;
+    }
+    return lastBytes;
+  };
+}
+
 // CI verifies the public, prospective type without reading Company state or
 // private artifacts. Actual native origin, child execution and original
 // source-specific admission remain mandatory in execute/finish.
@@ -368,12 +399,15 @@ export function verifyEvaluationDecision({branch,head,baseRef,pr=null,cwd=ROOT,g
   assert(typeof rawGit==='function','read-only raw Git reader required');
   const raw=(...args)=>{const b=rawGit(...args);assert(Buffer.isBuffer(b) || typeof b==='string','raw Git bytes required');return Buffer.from(b);};
   const g=(...args)=>raw(...args).toString('utf8').trim();
-  const content=(ref,p)=>{const row=g('ls-tree',ref,'--',p);assert(/^(100644|100755) blob [a-f0-9]{40}\t/.test(row) && row.split('\t')[1]===p,'regular exact source blob required: '+p);const b=raw('show',ref+':'+p);assert(b.length>0 && b.length<=MAX_FILE,'bounded public source required');return b;};
-  const json=(ref,p)=>parse(content(ref,p));
   const names=(a,b)=>g('diff','--name-only',a,b).split('\n').filter(Boolean);
   const base=g('merge-base',baseRef,head);assert(COMMIT.test(base),'actual public base required');
   const files=names(base,head),typed=files.filter(p=>/^docs\/autonomy\/company-evaluation-intents\/[a-z0-9-]+\.json$/.test(p));
-  assert(typed.length===1,'exactly one prospective typed evaluation intent required');const p=typed[0],i=json(head,p);
+  assert(typed.length===1,'exactly one prospective typed evaluation intent required');
+  const p=typed[0],paths=[...CODE,...POLICIES,EVALUATION_LEDGER];
+  const canonical=['data/autopilot-runs.json','data/autopilot-status.json','data/value-metrics.json','data/value-contracts.json'];
+  const content=publicSourceReader(raw,[p,...paths,...canonical]);
+  const json=(ref,file)=>parse(content(ref,file));
+  const i=json(head,p);
   exact(i,['schema_version','kind','company_run_id','contract_id','action_id','prepared_at','source_commit','observation_fingerprint','candidate_sha256','decision_sha256',
     'observed_at','execution_route','recorded_origin','original_ledger_sha256','original_experiment_sha256','review_evidence_sha256',
     'expected_evaluation_date','expected_private_bundle_sha256','expected_source_kind','source_pins','run_context_sha256','execution_origin_sha256',
@@ -403,7 +437,7 @@ export function verifyEvaluationDecision({branch,head,baseRef,pr=null,cwd=ROOT,g
   assert.deepEqual(changed(declaration),[p],'typed declaration must be committed alone before implementation');
   assert(content(declaration,p).equals(content(head,p)),'typed declaration changed after execution');
   const declaredAt=g('show','-s','--format=%cI',declaration);assert(time(declaredAt)>=time(i.prepared_at) && time(declaredAt)<=Date.now(),'actual declaration must follow preparation');
-  const paths=[...CODE,...POLICIES,EVALUATION_LEDGER];exact(i.source_pins,paths);
+  exact(i.source_pins,paths);
   for(const file of paths){const h=i.source_pins[file];assert(typeof h==='string' && SHA.test(h),'strict pinned source digest required');
     assert(hash(content(i.source_commit,file))===h && hash(content(declaration,file))===h,'declaration source or policy differs: '+file);
     assert(hash(content(baseRef,file))===h,'current base source or policy changed: '+file);
@@ -411,7 +445,7 @@ export function verifyEvaluationDecision({branch,head,baseRef,pr=null,cwd=ROOT,g
   }
   // Neither this type nor a private receipt changes the original run, status,
   // metric definitions or value contracts, even on an otherwise matching PR.
-  for(const file of ['data/autopilot-runs.json','data/autopilot-status.json','data/value-metrics.json','data/value-contracts.json']){
+  for(const file of canonical){
     const before=content(i.source_commit,file);assert(before.equals(content(baseRef,file)) && before.equals(content(head,file)),'canonical shipping or formal metrics changed: '+file);
   }
   const original=json(i.source_commit,EVALUATION_LEDGER);assert(validate(original).length===0 && hash(content(i.source_commit,EVALUATION_LEDGER))===i.original_ledger_sha256,'original valid ledger digest required');
