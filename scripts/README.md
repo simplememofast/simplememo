@@ -17,17 +17,20 @@ CI「SEO Validation」が実行する本体。`check-*.mjs` 全部、`autopilot-
     grep -ohE '(node|python3) (growth/)?scripts/[A-Za-z0-9_./-]+' \
       .github/workflows/seo-check.yml | sort -u
 
-**ローカル検査は `node scripts/preflight.mjs`**。seo-check.yml から
+**全部の検査を手元で回す道具は `node scripts/preflight.mjs`**。seo-check.yml から
 Node・Python・複数ファイルの `node --test` 実行行を導出する。
 条件付きステップ・合成コマンド・変数を含む行等は理由つきで実行対象から外すため、
 CI全体の成功を意味しない。対象の一覧は `--list`、
 絞り込みは `--only <文字列>`。不明な書式・不正な引数・0件の選択は失敗する。
 
-**作業の途中は `node scripts/preflight.mjs --changed`**。`origin/main` から変わった
+**作業の途中と押す前は `node scripts/preflight.mjs --changed`**。`origin/main` から変わった
 ファイル（未コミットも含む）に関係する検査だけを、4本ずつ同時に回す。
+ページ全体を子プロセスに分けて読む検査は同時に1本だけで、子プロセスは `--jobs` の数まで。
+生成器を実際に動かす検査は、先に単独で回る。
 `--changed --list` は、選んだ検査と理由を出すだけで何も回さない。
 検査ごとの担当表は無く、検査のコードを読んで毎回選ぶ（`lib/preflight-scope.mjs`）。
-広めに選ぶが、選び漏れはあり得る。CI は変えた所によらず全部を回す。
+広めに選ぶが、選び漏れはあり得る。CI は変えた所によらず全部を回すので、
+通ったら、手元で全部の検査を重ねない。
 
 **ページを直した後の作り直しは `python3 scripts/site_build.py --write`**（`--plan` で下見）。
 変えた物から、要る生成器だけを正しい順に回す。順番の表は、このファイルの `STEPS` だけに置く。
@@ -55,6 +58,7 @@ CI全体の成功を意味しない。対象の一覧は `--list`、
   `recover-ingest`、`check-domain-expiry`、`check-store-facts`、`vendor-terms`、
   `should-snapshot --decide`（`--selftest` は seo-check.yml 側でも走る）
 - index-status.yml … `growth/scripts/index-status.mjs`（登録状態の毎日の検査。手引きは docs/ops/index-status.md）
+- viewport-full-report.yml … `check-viewport-overflow`（全ページの実描画）/ `viewport-scope`（その描画が要る PR か）
 - obsidian-autopilot.yml … `autopilot-budget` / `autopilot-selfheal` / `check-model-routing`
 - autopilot-act.yml … `autopilot-act` / `autopilot-budget` / `autopilot-runs`
 - autopilot-act.yml（続き） … `autonomy-eligibility --write` / `autonomy-score --snapshot`
@@ -119,7 +123,7 @@ CI全体の成功を意味しない。対象の一覧は `--list`、
 - check-generators / check-guard-shapes の走査は **top-level の *.mjs のみ**。
   write-flag やピン済みガード式を lib/ へ動かすと台帳との照合が壊れる
 
-迷ったら `node scripts/preflight.mjs` を回してから触ること。
+迷ったら、動かした後に `node scripts/preflight.mjs --changed` で確かめること。
 
 ## 2026-09-06: 言語切替ツールの回帰検査
 

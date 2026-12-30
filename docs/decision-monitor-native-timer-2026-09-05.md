@@ -147,7 +147,7 @@ Decision Monitorの無人実行はGitHub Actions上の1系統に集約し、
 
 ### 残るもの（GitHub側）
 
-- 定時起動 `7,22,37,52 * * * *`（15分間隔）と、`Auto-merge Claude PRs` 成功後の `workflow_run`。
+- 定時起動 `7,37 * * * *`（30分間隔。2026-12 までは `7,22,37,52 * * * *` の15分間隔）と、`Auto-merge Claude PRs` 成功後の `workflow_run`。
   どちらも同じ自己検査3本と `decision-monitor.mjs --apply` を実行する。
   台帳・公開ブランチ名・公開待ち・停滞判定・緊急停止の扱いは変わらない。
 - 手動の実行は `gh workflow run decision-monitor.yml -f dry_run=false`（以前の手動kickstartの代わり）。

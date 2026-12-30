@@ -3,7 +3,7 @@
 このサイトと、その運用がいま守れていることの一覧。**ここにある行を弱める変更は、入れる前にオーナーへ確かめる。**
 
 - 「どこで守るか」は、変えるときに読むファイル。「見張り」は、外れたときに落ちる検査や試験
-- 見張りは、どれも SEO Validation（`.github/workflows/seo-check.yml`）で回る。手元では `node scripts/preflight.mjs`
+- 見張りは、どれも SEO Validation（`.github/workflows/seo-check.yml`）で回る。手元では `node scripts/preflight.mjs --changed`
 - 約束を足すときは、見張りを先に作り、わざと1か所壊すと落ちることを確かめてから、ここに1行足す
 - この表が指すファイルと名前が今のコードにあることは、[refactor.test.mjs](../scripts/refactor.test.mjs) が見る
 - アプリと API の約束は、それぞれのリポジトリの `docs/SECURITY_PROMISES.md`

@@ -21,21 +21,37 @@ concurrency:
 permissions:
   contents: read
 
+# git は既定では、1バイトも届かなくなった通信を打ち切らない。2026-12-29、最後のジョブの取得が
+# 残り2,500バイトのまま62分止まり、PRの検証が1時間遅れた。60秒のあいだ毎秒1,000バイトに
+# 届かなければ打ち切り、actions/checkout に取り直させる（間を空けて3回まで）。
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
+  GIT_HTTP_LOW_SPEED_TIME: '60'
+
 jobs:
   seo-core:
     runs-on: ubuntu-latest
     steps:
-      # Full history is required for content-derived sitemap lastmod dates.
-      # IndexNow also needs the first-parent diff for the published commit.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          fetch-depth: 1
           persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .github/node-version
           package-manager-cache: false
+
+      # The routine scope and decision gates compare the actual PR history. They read commits, and hardly any
+      # old version of a file: git fetches one when a command asks for it. A check that reads many old versions
+      # belongs in seo-pages, which has them all.
+      - name: Add the commit history, without old file contents
+        run: |
+          for pause in 5 15 0; do
+            git fetch --quiet --no-recurse-submodules --filter=blob:none --unshallow origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*' && exit 0
+            sleep "$pause"
+          done
+          exit 1
 
       - name: Web and CI security boundaries
         run: node --test scripts/ci-security.test.mjs
@@ -1608,14 +1624,14 @@ jobs:
         run: node scripts/indexnow-notify.js --selftest
 
 
-  # Independent full event checkouts prevent generator writes/restores from
-  # racing readers. All original checks remain mandatory, without cache reuse.
+  # Each lane gets the complete event tree, isolated from generator writes.
+  # Only fetch history where a check actually reads prior commits.
   seo-translations:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          fetch-depth: 1
           persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -1632,6 +1648,7 @@ jobs:
   seo-pages:
     runs-on: ubuntu-latest
     steps:
+      # Sitemap lastmod dates depend on content across the full history.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -1657,6 +1674,7 @@ jobs:
   seo-generators:
     runs-on: ubuntu-latest
     steps:
+      # Code authorship reads the repository history even without sibling repos.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -1676,9 +1694,11 @@ jobs:
   seo-company:
     runs-on: ubuntu-latest
     steps:
+      # On a PR there is no origin/main here. `company-os.mjs follow-up` reads the experiment
+      # registry from it and reports a failed read; its test passes with and without it.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          fetch-depth: 1
           persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -1711,12 +1731,15 @@ jobs:
               if (needs[job]?.result !== 'success') throw new Error(`${job}: ${needs[job]?.result ?? 'missing result'}`);
             }
 
+      # Only IndexNow needs files, the first-parent history and the Node runtime.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         with:
           node-version-file: .github/node-version
           package-manager-cache: false
