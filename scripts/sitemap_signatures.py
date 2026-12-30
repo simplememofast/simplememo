@@ -4,6 +4,7 @@ A committed version of a page never changes, and most of the time goes into read
 Only a developer's run uses this (site_build.py, preflight.mjs). CI computes every signature each time.
 When the file is missing, damaged or made by other rules, all signatures are computed again.
 """
+import contextlib
 import hashlib
 import json
 import os
@@ -27,12 +28,17 @@ def rules():
     return hashlib.sha256(code + sys.version.encode()).hexdigest()
 
 
+# Taken once, on import. What a run computes belongs to the code it started with, not to what an edit
+# or another branch has put on disk by the time it saves.
+RULES = rules()
+
+
 def load(path):
     """{Git blob id: signature} from an earlier run, or {}."""
     try:
         saved = json.loads(path.read_text(encoding='utf-8'))
         signatures = saved['signatures']
-        if saved['rules'] == rules() and all(len(blob) == 40 and len(signature) == 64 for blob, signature in signatures.items()):
+        if saved['rules'] == RULES and all(len(blob) == 40 and len(signature) == 64 for blob, signature in signatures.items()):
             return signatures
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         pass
@@ -44,7 +50,9 @@ def save(path, signatures):
     draft = path.with_name(f'{path.name}.{os.getpid()}')
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        draft.write_text(json.dumps({'rules': rules(), 'signatures': signatures}), encoding='utf-8')
+        draft.write_text(json.dumps({'rules': RULES, 'signatures': signatures}), encoding='utf-8')
         draft.replace(path)
     except OSError as error:
+        with contextlib.suppress(OSError):
+            draft.unlink()
         print(f'signatures not kept for the next run: {error.strerror}', file=sys.stderr)

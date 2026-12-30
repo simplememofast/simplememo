@@ -668,6 +668,10 @@ def run_selftest() -> int:
     full = ld('{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Q"}]}')
     rc, out = quiet(lambda: check_committed([], pages=[("x", full)]))
     t("--check は質問の比較も実行する", rc == 1 and "'unread': 1" in out)
+    # 管理下の空の FAQPage を落とすのは、書き手を問わない検査だけ。行を出し忘れても、数え忘れても、ここで落ちる。
+    empty = MANAGED_MARKER + ld('{"@type":"FAQPage","mainEntity":[]}')
+    rc, out = quiet(lambda: check_committed([], pages=[("x", empty)]))
+    t("--check は空の FAQPage の行も出して落とす", rc == 1 and "EMPTY FAQPage" in out)
     t("中身のある FAQPage は問題にしない", audit_structured_data([("x", full)]) == [])
     # 2026-09-03 に2面で実際に見つかった形（生成側の化石と、手書きのもの）。
     t("空の FAQPage を拾う",
