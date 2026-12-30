@@ -190,7 +190,9 @@ test('見出しの折り返しを含む専用 CSS は、リンクと埋め込み
 class Part {
   constructor(id = '') { Object.assign(this, { id, value: '', textContent: '', hidden: false, disabled: false, style: {}, children: [], handlers: {} }); }
   get options() { return this.children; }
-  setAttribute() {}
+  attributes = new Map();
+  setAttribute(name, value) { this.attributes.set(name, String(value)); }
+  getAttribute(name) { return this.attributes.get(name) ?? null; }
   addEventListener(type, handler) { this.handlers[type] = handler; }
   replaceChildren(...parts) { this.children = parts; this.value = ''; }
   append(...parts) { this.children.push(...parts); }
@@ -335,6 +337,72 @@ test('書いたメモは、保存して開き直しても残る', () => {
   const again = open(storage);
   again.openNote(0);
   assert.deepEqual(again.editor(), ['題', ' 本文\n', '読書, idea']);
+});
+
+test('5,000件の一覧で選ぶメモを変えても、カードとタグの選択肢を作り直さない', () => {
+  const app = open(storageWith(backup(many(5000))));
+  const list = app.parts['note-list'];
+  const cards = [...list.children];
+  const tag = app.parts['tag-filter'].options[0];
+  assert.equal(cards.length, 5000);
+  for (const index of [4999, 0, 2500, 2500]) {
+    app.openNote(index);
+    assert.equal(app.editor()[0], cards[index].children[0].textContent);
+    assert.equal(list.children.length, cards.length);
+    assert.ok(cards.every((card, i) => list.children[i] === card &&
+      card.getAttribute('aria-current') === String(i === index)));
+    assert.equal(app.parts['tag-filter'].options[0], tag);
+  }
+  assert.equal(app.storage.writes, 0);
+});
+
+test('未保存の編集を残したら選択も残し、同じメモを開き直したら保存済みの本文に戻す', () => {
+  const app = open(storageWith(backup([note('a'), note('b')])), { answer: false });
+  app.openNote(0);
+  app.write({ body: '未保存' });
+  app.openNote(1);
+  assert.equal(app.asked, 1);
+  assert.deepEqual(app.editor(), ['題 a', '未保存', '']);
+  const selection = () => app.parts['note-list'].children.map(card => card.getAttribute('aria-current'));
+  assert.deepEqual(selection(), ['true', 'false']);
+  app.answer = true;
+  app.openNote(0);
+  assert.equal(app.asked, 2);
+  assert.deepEqual(app.editor(), ['題 a', '本文 a', '']);
+  assert.deepEqual(selection(), ['true', 'false']);
+  app.openNote(1);
+  assert.deepEqual(selection(), ['false', 'true']);
+  assert.equal(app.storage.writes, 0);
+});
+
+test('検索、保存直後の並べ替え、ごみ箱で、今の一覧だけに選択を示す', () => {
+  const app = open(storageWith(backup([note('a'), note('b'), note('c', { deletedAt: DAY })])));
+  const selection = () => app.parts['note-list'].children.map(card => card.getAttribute('aria-current'));
+  app.openNote(0);
+  app.parts.search.value = '本文 b';
+  app.parts.search.oninput();
+  assert.deepEqual(selection(), ['false']);
+  app.openNote(0);
+  assert.deepEqual(selection(), ['true']);
+  app.parts.search.value = '';
+  app.parts.search.oninput();
+  assert.deepEqual(selection(), ['false', 'true']);
+  app.write({ body: '更新' });
+  assert.equal(app.save(), 'Note saved.');
+  assert.deepEqual(selection(), ['true', 'false']);
+  app.openNote(1);
+  assert.equal(app.editor()[0], '題 a');
+  assert.deepEqual(selection(), ['false', 'true']);
+  app.press('trash-tab');
+  assert.deepEqual(selection(), ['false']);
+  app.openNote(0);
+  assert.deepEqual(selection(), ['true']);
+  assert.equal(app.parts.body.disabled, true);
+  app.press('restore-note');
+  assert.deepEqual(selection(), []);
+  app.press('inbox-tab');
+  assert.deepEqual(selection(), ['false', 'false', 'false']);
+  assert.equal(app.parts.body.disabled, false);
 });
 
 test('直したメモは、ID と作った日時を変えず、直した日時だけが進む', () => {
