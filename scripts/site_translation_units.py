@@ -124,8 +124,12 @@ def collect(s,verbatim=()):
  walk(document_nodes(s)[0]);return result
 
 def all_nodes(n):
- yield n
- for c in n.children:yield from all_nodes(c)
+ # Keep document order without yielding each descendant once per ancestor.
+ pending=[n]
+ while pending:
+  node=pending.pop()
+  yield node
+  if node.children:pending.extend(reversed(node.children))
 
 @lru_cache(maxsize=2)
 def document_nodes(source):
