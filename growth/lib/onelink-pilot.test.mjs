@@ -1,3 +1,4 @@
+// 部品も本物を読む: 見張る規則を、公開ページで動かす
 // OneLink pilot の冒頭ボタン9個の見張り。実際のチェックアウトを先に見て、次に一時ツリーで各規則が落ちることを示す。
 import test from 'node:test';
 import assert from 'node:assert/strict';

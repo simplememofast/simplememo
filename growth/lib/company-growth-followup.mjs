@@ -121,6 +121,25 @@ export function inspectGrowthFollowups({ stateRoot, now = new Date() }) {
   return {...doc, daily_inputs: daily};
 }
 
+// Only the retained input is discoverable by the automatic selector. An
+// explicit snapshot directory still goes through evaluateGrowthFollowup.
+export function followupSelection(review, dailyInputs) {
+  const unverified = {executable:false, input_state:'unverified_index', daily_runs:[]};
+  if (!Array.isArray(dailyInputs?.checks)) return unverified;
+  const matches = dailyInputs.checks.filter(c => c?.id === review.id);
+  if (matches.length !== 1 || matches[0].window !== windowKey(review)) return unverified;
+  const runs = matches[0].candidates;
+  if (!Array.isArray(runs) || !runs.every(c =>
+    typeof c?.run === 'string' && /^[1-9]\d*-[1-9]\d*$/.test(c.run)
+    && typeof c.snapshot_sha256 === 'string' && /^[a-f0-9]{64}$/.test(c.snapshot_sha256)
+    && typeof c.sample_sufficient === 'boolean' && typeof c.value_observed === 'boolean')
+    || new Set(runs.map(c => c.run)).size !== runs.length) return unverified;
+  // A low sample can still support an explicit inconclusive decision. Do
+  // not pick a winner or automatically select between independent runs.
+  return {executable:runs.length > 0, input_state:runs.length ? 'matching_snapshot' : 'awaiting_matching_snapshot',
+    daily_runs:runs};
+}
+
 export function evaluateGrowthFollowup({ stateRoot, id, snapshotDirectory, dailyRun, decision, rationale, now = new Date() }) {
   if (!['keep', 'iterate', 'inconclusive', 'revert'].includes(decision) || !rationale?.trim()) throw new Error('An explicit measured decision and rationale are required');
   const release = acquireLock(stateRoot, 'growth-followup.lock');

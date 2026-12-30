@@ -8,7 +8,7 @@ import { ROOT, digest, formalMetrics, compareMetrics, humanTouchMetrics, autonom
 import { companySearch, searchCandidates, contentCandidateOwnership } from './company-search.mjs';
 import { isDue, validate as validateExperiments } from './ledger.mjs';
 import { nativeOrigin } from './company-origin.mjs';
-import { inspectGrowthFollowups } from './company-growth-followup.mjs';
+import { followupSelection, inspectGrowthFollowups } from './company-growth-followup.mjs';
 import { appsflyerConsumerEvidence } from './company-native-evidence.mjs';
 import { companyMentions,mentionCandidates,mentionReviewProgress } from './company-mentions.mjs';
 import { mentionDecisions } from './company-mention-decisions.mjs';
@@ -252,8 +252,9 @@ export function opportunities(observation) {
     factors:{...defaults,frequency:45,business_impact:85,growth_impact:85,ease:55}});
   for (const r of observation.growth.followups?.reviews ?? []) if (r.due) candidates.push({
     id: 'followup:' + r.id, kind: 'evaluate_growth_followup', title: 'Follow up ' + r.parent.id,
-    permission: 'AUTO', executable: true, owner: r.owner, evidence: [r.id, r.parent_sha256, r.post_start, r.post_end],
-    action_scope: 'Collect the registered mature GSC window, inspect concurrent changes, then use evaluate-growth-followup with the original metric-specific admission gate. Missing evidence stays pending; keep is not WIN. No automatic source retry, publication or model call.',
+    permission: 'AUTO', ...followupSelection(r, observation.growth.followups.daily_inputs),
+    owner: r.owner, evidence: [r.id, r.parent_sha256, r.post_start, r.post_end],
+    action_scope: 'Inspect the matching runs and concurrent changes before using evaluate-growth-followup with one verified run or explicit snapshot directory. Preserve the original metric and sample gate. Missing evidence stays pending. No automatic source retry, decision, publication or model call.',
     factors: { ...defaults, frequency: 45, business_impact: 80, growth_impact: 80, ease: 55 } });
   if (observation.growth.aio?.decision_input?.actionable === true &&
       observation.growth.aio.status === 'ok' && observation.growth.aio.unaided_valid_questions >= 4 &&

@@ -1,5 +1,7 @@
 """Offline metadata tests; no GitHub request, collector or scheduler is run."""
 import importlib.util
+import datetime as dt
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -236,6 +238,74 @@ class StartupEvidenceTests(unittest.TestCase):
         self.assertEqual(self.probe([self.row,row2],cap=3)['requests'],2)
         self.assertEqual(row2['startup_check']['state'],'request_cap_reached')
         self.assertEqual(self.normalize(dict(row2,id=10))['health']['state'],'failure')
+
+
+class StoredReadinessTests(unittest.TestCase):
+    def setUp(self):
+        self.now = dt.datetime(2026, 12, 29, 1, 15, tzinfo=dt.timezone.utc)
+        self.start = int(self.now.replace(minute=0).timestamp() * 1000)
+        self.row = dict(job_name='freee_balance', cron_expression='0 1 * * *', last_run=self.start,
+                        latest_finished=self.start+5000, last_no_error=self.start+5000,
+                        latest_errors=0, latest_thrown=0, latest_reason='details readiness=stored')
+        self.health = [dict(success=True, results=[self.row])]
+        self.value = dict(ok=True, schema='freee_readiness_v2', observed_at='2026-12-29T01:00:00.000Z',
+                          source_limit=100, complete_audit=False, four_way_reconciliation='not_performed',
+                          start_issue_date='2026-10-01', start_upload_date='2026-10-01',
+                          end_issue_date='2026-12-29', end_upload_date='2026-12-29',
+                          expense_sample=dict(rows=2, receipt_deals_observed=1, receipt_deals_unknown=1,
+                                              with_confirmed_receipts=None, provider_note='not copied'),
+                          issued_invoice_sample=dict(rows=2, with_deal_link=0),
+                          file_box_sample=dict(rows=1, confirmed=1, deleted=0, ignored=0, unknown_status=0))
+
+    def test_only_one_stored_key_and_no_raw_provider_fields(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp)
+            runbook = home / '.config/cloudflare/simplememo/RUNBOOK.md'
+            runbook.parent.mkdir(parents=True)
+            runbook.write_text('- KV: `RELAY_KV` / `' + 'a'*32 + '`\n')
+            errors = []
+            with patch.object(Path, 'home', return_value=home), \
+                    patch.object(DISCOVERY, 'wrangler_command', return_value=['pinned']), \
+                    patch.object(DISCOVERY, 'run', return_value=json.dumps(self.value)) as get:
+                DISCOVERY.save_cloudflare(home, self.health, self.now, errors)
+                get.assert_called_once_with([str(home/'.local/bin/simplememo-cf'), 'observe', 'pinned',
+                    'kv', 'key', 'get', 'freee:readiness:latest', '--namespace-id', 'a'*32, '--remote'],
+                    cwd=home/'simplememo-api', timeout=40)
+                runbook.write_text('')
+                with self.assertRaises(ValueError):
+                    DISCOVERY.stored_readiness(self.start)
+                self.assertEqual(get.call_count, 1)
+            self.assertEqual(errors, [])
+            file = home / 'freee-readiness.json'
+            self.assertEqual(file.stat().st_mode & 0o077, 0)
+            self.assertNotIn('not copied', file.read_text())
+            self.assertEqual(json.loads(file.read_text())['unknown_attachments'], 1)
+            meta = home / 'cloudflare-cron-health-meta.json'
+            self.assertEqual(json.loads(meta.read_text())['readiness_sha256'], hashlib.sha256(file.read_bytes()).hexdigest())
+            old = file.read_bytes()
+            with patch.object(DISCOVERY,'stored_readiness',side_effect=ValueError('not copied')):
+                DISCOVERY.save_cloudflare(home,self.health,self.now,errors)
+            self.assertEqual(file.read_bytes(), old)
+            self.assertNotIn('readiness_sha256',json.loads(meta.read_text()))
+            self.assertEqual(errors[0]['source'],'freee-readiness.json')
+            self.assertNotIn('not copied',json.dumps(errors))
+
+    def test_only_fresh_successful_daily_storage_triggers_the_read(self):
+        for delta in [dict(latest_thrown=1), dict(latest_errors=False), dict(last_run=self.start-31*3600000),
+                      dict(cron_expression='* * * * *'), dict(last_no_error=self.start),
+                      dict(latest_reason='readiness=failed'), dict(job_name='other')]:
+            self.assertIsNone(DISCOVERY.readiness_run([dict(success=True,results=[dict(self.row,**delta)])], self.now))
+        self.assertIsNone(DISCOVERY.readiness_run([dict(success=True,results=[self.row,self.row])], self.now))
+
+    def test_invalid_counts_mixed_timeframes_and_overclaims_are_rejected(self):
+        for change in [dict(ok=False), dict(observed_at='2026-12-29T01:00:00.001Z'), dict(complete_audit=True),
+                       dict(four_way_reconciliation='verified'), dict(source_limit=101),
+                       dict(end_issue_date='2026-12-28'), dict(start_upload_date='2026-09-30'),
+                       dict(expense_sample=dict(self.value['expense_sample'],with_confirmed_receipts=0)),
+                       dict(file_box_sample=dict(self.value['file_box_sample'],confirmed=0)),
+                       dict(issued_invoice_sample=dict(rows=1,with_deal_link=True))]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                DISCOVERY.readiness_projection(dict(self.value,**change), self.start)
 
 
 if __name__ == '__main__':

@@ -3,7 +3,10 @@ import contextlib
 import io
 import json
 import os
+import re
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -192,6 +195,8 @@ class KeptSignatureTests(unittest.TestCase):
     def test_other_rules_or_a_damaged_file_mean_computing_again(self):
         sitemap_signatures.save(self.path, self.SIGNATURES)
         with patch('sys.version', 'another Python'):
+            other = sitemap_signatures.rules()
+        with patch.object(sitemap_signatures, 'RULES', other):
             self.assertEqual(sitemap_signatures.load(self.path), {})
         saved = json.loads(self.path.read_text())
         for text in ('', self.path.read_text()[:-20], '[]', '{}', 'null', '\xff',
@@ -203,17 +208,57 @@ class KeptSignatureTests(unittest.TestCase):
                 self.path.write_text(text, encoding='latin-1')
                 self.assertEqual(sitemap_signatures.load(self.path), {})
 
+    def test_two_pythons_do_not_erase_each_other(self):
+        """site_build.py and preflight.mjs run the same check with different Pythons on one machine."""
+        kept = {}
+        with patch.dict(os.environ, XDG_CACHE_HOME=self.tmp.name):
+            for number, version in enumerate([(3, 9), (3, 13)]):
+                with patch('sys.version_info', version), patch.object(sitemap_signatures, 'RULES', str(version)):
+                    kept[version] = {str(number) * 40: str(number) * 64}
+                    sitemap_signatures.save(sitemap_signatures.place(), kept[version])
+            for version, signatures in kept.items():
+                with patch('sys.version_info', version), patch.object(sitemap_signatures, 'RULES', str(version)):
+                    self.assertEqual(sitemap_signatures.load(sitemap_signatures.place()), signatures)
+
+    def test_an_edit_during_a_run_never_gets_the_signatures_of_the_old_rules(self):
+        scripts, out = Path(__file__).resolve().parent, Path(self.tmp.name) / 'scripts'
+        for name in ('sitemap_signatures.py', 'sitemap_lastmod.py', 'site_build_lib/html_text.py'):
+            (out / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(scripts / name, out / name)
+
+        def run(code):
+            return subprocess.run([sys.executable, '-c', 'import sitemap_signatures as s\n' + code], cwd=out, check=True, text=True,
+                                  stdout=subprocess.PIPE, env={**os.environ, 'XDG_CACHE_HOME': self.tmp.name}).stdout.strip()
+
+        save, load = f's.save(s.place(), {self.SIGNATURES})', 'print(s.load(s.place()))'
+        run(save)
+        self.assertEqual(run(load), str(self.SIGNATURES))
+        run("open('sitemap_lastmod.py', 'a').write('# counts something else')\n" + save)
+        self.assertEqual(run(load), '{}')
+
+    def test_a_failed_save_leaves_no_draft(self):
+        self.path.mkdir(parents=True)
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            sitemap_signatures.save(self.path, self.SIGNATURES)
+        self.assertIn('not kept', said.getvalue())
+        self.assertEqual([p.name for p in self.path.parent.iterdir()], [self.path.name])
+
     def test_a_folder_that_cannot_be_written_stops_nothing(self):
         self.path.parent.write_text('a file is in the way')
         with contextlib.redirect_stderr(io.StringIO()) as said:
             sitemap_signatures.save(self.path, self.SIGNATURES)
         self.assertIn('not kept', said.getvalue())
 
-    def test_only_the_local_entry_asks_for_kept_signatures(self):
-        root = Path(__file__).resolve().parent.parent
-        callers = [p for p in [*root.glob('.github/workflows/*.yml'), *root.glob('scripts/*.*js'), *root.glob('scripts/*.py')]
-                   if any('generate_sitemap' in line and '--cache' in line for line in p.read_text(encoding='utf-8').splitlines())]
-        self.assertEqual({p.name for p in callers} - {'generate_sitemap.py', 'sitemap_signatures.py', Path(__file__).name}, {'site_build.py'})
+    def test_only_the_local_entries_ask_for_kept_signatures(self):
+        scripts = Path(__file__).resolve().parent
+        files = [*scripts.parent.glob('.github/workflows/*.yml'), *scripts.parent.glob('growth/**/*.*js'),
+                 *(p for kind in ('*js', 'py', 'sh') for p in scripts.glob(f'**/*.{kind}'))]
+        # Keyed by path, since lib/ has files of the same names. The paths start below this folder:
+        # site_build.py would take a full one for a tool that the sitemap step runs.
+        texts = {os.path.relpath(p, scripts): p.read_text(encoding='utf-8') for p in files}
+        callers = {name for name, text in texts.items() if 'generate_sitemap' in text and re.search(r'--cache(?![\w-])', text)}
+        self.assertEqual(callers - {'generate_sitemap.py', 'sitemap_signatures.py', Path(__file__).name, 'refactor.test.mjs'},
+                         {'site_build.py', 'lib/preflight-runner.mjs'})
 
 
 def run_tests():

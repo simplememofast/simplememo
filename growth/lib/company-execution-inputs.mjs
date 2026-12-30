@@ -1,6 +1,7 @@
 import { ascEvidence } from './company-asc-evidence.mjs';
 import { operatingCosts } from './company-operating-costs.mjs';
 import { nativeCounterCoverage } from './company-resource-usage.mjs';
+import { accountingReadiness, accountingReport } from './company-accounting.mjs';
 
 // These diagnostics have no write path to coverage, decisions, or a release.
 function controlEvidence(experiments) {
@@ -21,13 +22,18 @@ export function executionInputs({ stateRoot, now, mirror, runs, costs, experimen
   const apple = ascEvidence({ stateRoot, now, mirror });
   const operating = operatingCosts({ runs, costs, now });
   return { apple, operating, native_counters:nativeCounterCoverage({stateRoot, runs, now}), controls: controlEvidence(experiments),
+    accounting:accountingReadiness({stateRoot, now}),
     gross_profit: null, payback: null, cac: null, ltv: null,
     outside_verified_scope: ['settled_receipts', 'same_period_allocated_ai_costs', 'acquisition_and_retention_cohorts'] };
 }
 
 export function executionInputMaterial(inputs) {
   if (!inputs) return null;
-  const { apple, native_counters, ...other } = inputs;
+  const { apple, native_counters, accounting, ...other } = inputs;
+  if (accounting) {
+    const {observed_at, ...sample} = accounting;
+    other.accounting = sample;
+  }
   if (native_counters) {
     const {observed_at, ...coverage} = native_counters;
     other.native_counters = coverage;
@@ -54,6 +60,7 @@ export function executionInputReport(inputs) {
   const { apple, operating, controls } = inputs;
   const { capture, catalog, daily, purchases, release_health: health } = apple;
   const lines = ['', '## Evidence still needed for handover', '',
+    accountingReport(inputs.accounting),
     capture.state === 'stop_declarations_present'
       ? '- Capture measurement remains disabled in the inspected source. Verify consent and deployment separately.'
       : '- Recheck the capture settings in the original source before assuming any measurement.',

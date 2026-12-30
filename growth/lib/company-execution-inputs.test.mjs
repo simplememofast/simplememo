@@ -80,6 +80,64 @@ function fixture(t) {
   return { stateRoot, files, collect, read, local, change, requests };
 }
 
+test('only a fresh, linked balance-worker sample can guide accounting follow-up', t => {
+  const {stateRoot, read} = fixture(t), dir = path.join(stateRoot,'discovery');
+  fs.mkdirSync(dir,{mode:0o700});
+  const file = name => path.join(dir,name + '.json');
+  const write = (name,value) => {
+    const bytes = JSON.stringify(value);
+    fs.writeFileSync(file(name),bytes,{mode:0o600});
+    return sha(bytes);
+  };
+  const save = ({start=+now-3600000, row={}, sample={}, meta={}, failures=[]}={}) => {
+    write('refresh',{failures});
+    const raw = [{success:true, results:[{job_name:'freee_balance',cron_expression:'0 1 * * *',
+      last_run:start, latest_finished:start+1000, last_no_error:start+1000,
+      latest_errors:0, latest_thrown:0, latest_reason:'not-for-reviews readiness=stored',...row}]}];
+    const receipt = {schema:'freee_readiness_v2',observed_at:new Date(start).toISOString(),window_days:90,
+      complete_audit:false, four_way_reconciliation:'not_performed', expense_rows:1,
+      issued_invoice_rows:0,file_rows:0,confirmed_files:0,unknown_attachments:1, ...sample};
+    write('cloudflare-cron-health-meta',{profile:'observe',method:'fixed aggregate SELECT',scope_days:30,
+      observed_at:now.toISOString(),current_run_evidence_version:1, raw_sha256:write('cloudflare-cron-health',raw),
+      readiness_sha256:write('freee-readiness',receipt),...meta});
+  };
+  assert.deepEqual(read().accounting,{state:'unverified'});
+  save();
+  const first = read();
+  assert.equal(first.accounting.state,'verified_sample');
+  assert.equal(first.accounting.next_action,'verify_unknown_expense_attachments');
+  assert.equal(first.accounting.complete_audit,false);
+  assert.equal(first.gross_profit,null);
+  assert.doesNotMatch(JSON.stringify(first),/not-for-reviews|issued_invoice_rows/);
+  assert.match(executionInputReport(first).join('\n'),/monthly close remain unverified/);
+  save({start:+now-7200000});
+  assert.deepEqual(executionInputMaterial(first),executionInputMaterial(read()));
+  for (const [sample,action] of [
+    [{confirmed_files:1,file_rows:1},'inspect_existing_file_box_documents'],
+    [{unknown_attachments:0},'link_supplier_evidence_contract_and_delivery'],
+    [{unknown_attachments:0,expense_rows:0},'verify_expense_source_coverage']]) {
+    save({sample});
+    assert.equal(read().accounting.next_action,action);
+    assert.notDeepEqual(executionInputMaterial(first),executionInputMaterial(read()));
+  }
+  for (const patch of [{start:+now-30*3600000-1},{start:+now},{meta:{profile:'other'}},
+    {failures:[{source:'cloudflare-cron-health.json'}]}, {failures:[{source:'freee-readiness.json'}]},
+    {row:{latest_reason:'not stored'}},{row:{latest_errors:1}},{sample:{observed_at:at}},
+    {sample:{unknown_attachments:2}},{sample:{complete_audit:true}},{sample:{expense_rows:true}},
+    {sample:{four_way_reconciliation:'performed'}},{meta:{readiness_sha256:undefined}}]) {
+    save(patch);
+    assert.deepEqual(read().accounting,{state:'unverified'},JSON.stringify(patch));
+  }
+  for (const name of ['freee-readiness','cloudflare-cron-health']) {
+    save();
+    fs.appendFileSync(file(name),' ');
+    assert.deepEqual(read().accounting,{state:'unverified'});
+  }
+  save();
+  fs.chmodSync(file('freee-readiness'),0o644);
+  assert.deepEqual(read().accounting,{state:'unverified'});
+});
+
 function withDownloads(t) {
   const f = fixture(t), s = f.files[status];
   s.reports = [];
