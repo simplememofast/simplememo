@@ -43,12 +43,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-          fetch-depth: 0
+          fetch-depth: 1
           token: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .github/node-version
           package-manager-cache: false
+      # Most runs only observe, which takes the commits and the current files. Before a run publishes,
+      # decision-monitor.mjs gets the old file contents that the sitemap dates need (completeHistory).
+      - name: Add the commit history, without old file contents
+        run: |
+          for pause in 5 15 0; do
+            git fetch --quiet --no-recurse-submodules --filter=blob:none --unshallow origin '+refs/heads/main:refs/remotes/origin/main' && exit 0
+            sleep "$pause"
+          done
+          exit 1
       - name: Exercise contract, selection and recovery gates
         run: |
           node scripts/value-contracts.mjs --selftest

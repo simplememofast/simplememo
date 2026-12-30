@@ -5,7 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadIntents, contractProblems, verifyHistory, settle, staticPath, verifiedSettlement, METRICS, approvedMetric } from './value-contracts.mjs';
 import { review, advance, recordSelection } from './decision-review.mjs';
@@ -76,7 +76,22 @@ export function reportSitemapChange(file) {
   return seen.size === file.additions;
 }
 
+/**
+ * decision-monitor.yml leaves old file contents out of the history (--filter=blob:none). Git would then ask
+ * GitHub for them one at a time, and the sitemap dates read thousands. Get them together instead. A clone that
+ * already has everything is left alone. No repack afterwards: this checkout is thrown away.
+ */
+export function completeHistory(cwd = ROOT) {
+  const filter = spawnSync('git', ['config', '--get', 'remote.origin.partialclonefilter'], { cwd, encoding: 'utf8' });
+  if (filter.status === 1 && !filter.stdout) return false;
+  assert.equal(filter.status, 0, 'cannot tell whether this clone has the old file contents');
+  execFileSync('git', ['fetch', '--quiet', '--refetch', '--no-filter', '--no-tags', '--no-auto-maintenance', 'origin', 'main'],
+    { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  return true;
+}
+
 export function synchronizeReportSitemaps(cwd = ROOT) {
+  completeHistory(cwd);
   // Translations first: their content feeds the locale sitemap dates.
   execFileSync('python3', ['scripts/build_site_translations.py', '--write'], { cwd, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
   execFileSync('python3', ['scripts/generate_sitemap.py'], { cwd, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
@@ -1096,6 +1111,35 @@ async function selftest() {
       fs.rmSync(publicationTest, { recursive: true });
     }
   } finally { fs.rmSync(dir, { recursive: true }); }
+  // The checkout leaves old file contents out; a publication completes them in one request, and only then.
+  const history = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'decision-history-test-')));
+  try {
+    const at = where => (...a) => execFileSync('git', a, { cwd: path.join(history, where), encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
+    const source = at('source');
+    fs.mkdirSync(path.join(history, 'source'));
+    source('init', '-b', 'main'); source('config', 'user.name', 'Test'); source('config', 'user.email', 'test@example.invalid');
+    source('config', 'uploadpack.allowFilter', 'true');
+    for (const text of ['first', 'second', 'third']) {
+      fs.writeFileSync(path.join(history, 'source/page.html'), text);
+      source('add', '-A'); source('commit', '-m', text);
+    }
+    const url = `file://${path.join(history, 'source')}`;
+    // The workflow's own step, after a checkout of the current files alone.
+    const step = fs.readFileSync(path.join(ROOT, '.github/workflows/decision-monitor.yml'), 'utf8')
+      .match(/- name: Add the commit history.*\n {8}run: \|\n((?: {10}.*\n)+)/)[1].replace(/^ {10}/gm, '');
+    execFileSync('git', ['clone', '-q', '--depth=1', url, path.join(history, 'partial')], { stdio: 'pipe' });
+    execFileSync('bash', ['-e', '-c', step], { cwd: path.join(history, 'partial'), stdio: 'pipe' });
+    assert.equal(at('partial')('rev-list', '--count', 'HEAD'), '3', 'the workflow must bring every commit');
+    execFileSync('git', ['clone', '-q', url, path.join(history, 'full')], { stdio: 'pipe' });
+    const missing = where => at(where)('rev-list', '--objects', '--missing=print', 'HEAD').split('\n').filter(line => line.startsWith('?')).length;
+    assert.equal(missing('partial'), 2, 'the fixture must lack the two old versions');
+    assert.equal(completeHistory(path.join(history, 'partial')), true);
+    assert.equal(missing('partial'), 0, 'one request brings every old version');
+    at('partial')('remote', 'set-url', 'origin', path.join(history, 'gone'));
+    assert.throws(() => completeHistory(path.join(history, 'partial')), /gone/, 'an incomplete history must stop the publication');
+    at('full')('remote', 'set-url', 'origin', path.join(history, 'gone'));
+    assert.equal(completeHistory(path.join(history, 'full')), false, 'a full clone asks GitHub for nothing');
+  } finally { fs.rmSync(history, { recursive: true }); }
   // Audit 2026-11-10: ledger values reach git only as commit SHAs. --check holds the recovery ledger to the
   // shapes the monitor writes; fields absent at an earlier state are fine.
   const sha = ch => ch.repeat(40);
