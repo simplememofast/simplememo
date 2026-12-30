@@ -9,6 +9,18 @@ from site_translation_units import collect, collect_extra, prepare_source, examp
 from site_translation_validation import validate, render
 
 class TranslationTests(unittest.TestCase):
+    def test_the_same_validated_text_still_uses_each_pages_tokens_and_escaping(self):
+        def unit(value):
+            return {'text': 'Save ZXQ0000', 'tokens': {'ZXQ0000': {'raw': value, 'value': value}}}
+        self.assertEqual(render(unit('1'), 'Save ZXQ 0'), 'Save 1')
+        self.assertEqual(render(unit('"two"'), 'Save ZXQ 0', attribute=True), 'Save &quot;two&quot;')
+        self.assertEqual(render(unit('"two"'), 'Save ZXQ 0'), 'Save "two"')
+        with self.assertRaisesRegex(ValueError, 'markers'):
+            render(unit('1'), 'Save ZXQ 1')
+        self.assertIsNone(validate('Save', '保存', 'ja'))
+        self.assertEqual(validate('Save', '保存', 'en'), 'untranslated_cjk')
+        self.assertEqual(validate('Save ZXQ0000', '保存', 'ja'), 'markers')
+
     def test_arabic_counts_keep_step_numbers_and_validate_before_inflection(self):
         unit, = collect('<p>手順2は、2つのタブに分かれたためです。1行だけ。</p>')
         target = 'الخطوة ZXQ0000 لتقسيم القائمة إلى ZXQ0001 علامة تبويب في سطرٍ ZXQ0002.'

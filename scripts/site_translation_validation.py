@@ -1,21 +1,27 @@
 """Validate and restore protected translation markup; reject incomplete output."""
 import re, json, collections, html, sys
+from functools import lru_cache
 from pathlib import Path
 
 MARK=re.compile(r'ZXQ\d+|</?sm\d+>')
+@lru_cache(maxsize=4096)
 def normalize(s):
  s=re.sub(r'&lt;(/?sm\d+)&gt;',lambda m:'<'+m[1].lower()+'>',s,flags=re.I)
  s=re.sub(r'<\s*(/?)\s*sm\s*(\d+)\s*>',lambda m:'<'+m[1]+'sm'+str(int(m[2]))+'>',s,flags=re.I)
  s=re.sub(r'ZXQ\s*(\d+)',lambda m:'ZXQ'+str(int(m[1])).zfill(4),s,flags=re.I)
  return s
 
+# Only text and its verdict are shared. The same marker may stand for
+# different links or numbers on another page, so render always restores it.
+@lru_cache(maxsize=4096)
 def validate(source,target,locale='en'):
  target=normalize(target)
  if not target.strip():return 'empty'
  if re.search(r'<[/!A-Za-z]',MARK.sub('',html.unescape(target))):return 'unknown_markup'
- if collections.Counter(MARK.findall(source))!=collections.Counter(MARK.findall(target)):return 'markers'
+ marks=MARK.findall(target)
+ if collections.Counter(MARK.findall(source))!=collections.Counter(marks):return 'markers'
  stack=[]
- for mark in MARK.findall(target):
+ for mark in marks:
   if mark.startswith('<'):
    if mark.startswith('</'):
     if not stack or stack.pop()!=mark[2:-1]:return 'nesting'
@@ -30,10 +36,11 @@ def validate(source,target,locale='en'):
   if translated and not re.search(r'\w',re.sub(r'</?sm\d+>','',translated[1])):
    return 'empty_inline'
  # Japanese source prose must not remain in non-Japanese translations.
- if locale!='ja' and re.search(r'[\u3041-\u3096\u30a1-\u30fa]',MARK.sub('',target)):return 'untranslated_japanese'
- if locale not in ('ja','zh-Hans','zh-Hant') and re.search(r'[\u3400-\u4dbf\u4e00-\u9fff]',MARK.sub('',target)):return 'untranslated_cjk'
+ plain=MARK.sub('',target)
+ if locale!='ja' and re.search(r'[\u3041-\u3096\u30a1-\u30fa]',plain):return 'untranslated_japanese'
+ if locale not in ('ja','zh-Hans','zh-Hant') and re.search(r'[\u3400-\u4dbf\u4e00-\u9fff]',plain):return 'untranslated_cjk'
  source_letters=sum(char.isalpha() for char in MARK.sub('',source))
- target_letters=sum(char.isalpha() for char in MARK.sub('',target))
+ target_letters=sum(char.isalpha() for char in plain)
  if source_letters>=8 and target_letters==0:return 'missing_prose'
  if source_letters>=60 and target_letters<source_letters*.2:return 'unexpectedly_short'
  return None

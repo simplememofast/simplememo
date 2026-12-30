@@ -103,6 +103,39 @@ test('SECURITY_PROMISES.md points at real files and names, and only at guards th
   assert.equal(fs.readlinkSync(path.join(ROOT, 'AGENTS.md')), 'CLAUDE.md', 'AGENTS.md is a link, not a copy');
 });
 
+test('page search returns short literal excerpts from authored languages only', (t) => {
+  const { root } = fixture(t);
+  fs.mkdirSync(path.join(root, 'scripts'));
+  for (const name of ['search_pages.py', 'localization_registry.py']) {
+    fs.copyFileSync(path.join(ROOT, 'scripts', name), path.join(root, 'scripts', name));
+  }
+  const locales = ['ja', 'en', 'zh-Hans', 'zh-Hant', 'ko', 'es', 'pt-BR', 'id', 'ar', 'tr'];
+  const pages = Object.fromEntries(locales.map(lang => [lang, lang + '.html']));
+  const existing = { ja: pages.ja, en: pages.en };
+  fs.mkdirSync(path.join(root, 'data/i18n'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'data/i18n/pages.json'), JSON.stringify({
+    version: 1, locales, pages: [{ source: pages.ja, sourceLocale: 'ja', existing, pages }],
+  }));
+  const query = '[保存].*';
+  const write = (file, text) => fs.writeFileSync(path.join(root, file), text);
+  write(pages.ja, 'line one\n' + '前'.repeat(500) + query + '後'.repeat(500) + '\n' + query);
+  write(pages.en, query);
+  write(pages.es, query);
+  const run = (...args) => spawnSync('python3', ['scripts/search_pages.py', ...args], { cwd: root, encoding: 'utf8' });
+  const result = run('--limit', '0', query);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, `ja.html:2: ${'前'.repeat(40)}${query}${'後'.repeat(40)}\nen.html:1: ${query}\n`);
+  assert.match(run('--limit', '1', query).stderr, /--limit 0/);
+  assert.equal(run('--locale', 'en', query).stdout, `en.html:1: ${query}\n`);
+  assert.equal(run('--locale', 'es', query).status, 1);
+  assert.equal(run('missing').status, 1);
+  assert.equal(run('').status, 2);
+  fs.unlinkSync(path.join(root, pages.ja));
+  assert.equal(run(query).status, 2);
+  fs.symlinkSync(pages.es, path.join(root, pages.ja));
+  assert.equal(run(query).status, 2);
+});
+
 test('empty input does not produce checks', () => {
   for (const input of [null, undefined, '', '# node scripts/a.mjs']) {
     assert.deepEqual(extractCommands(input), []);
@@ -247,7 +280,9 @@ test('mirror captures edits, untracked files and deletions without changing the 
   fs.writeFileSync(path.join(root, 'edited.txt'), 'after');
   fs.unlinkSync(path.join(root, 'deleted.txt'));
   fs.writeFileSync(path.join(root, 'new.txt'), 'new');
-  fs.writeFileSync(path.join(root, 'executable.sh'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+  const executable = path.join(root, 'executable.sh');
+  fs.writeFileSync(executable, '#!/bin/sh\nexit 0\n');
+  fs.chmodSync(executable, 0o755); // Exercise all execute bits even under umask 077.
   const beforeStatus = git(['status', '--porcelain'], root);
   const mirror = makeMirror(root);
   t.after(mirror.cleanup);

@@ -18,6 +18,7 @@ on:
       - '**/*.html'
       - 'scripts/gsc-crawled-indexing.mjs'
       - 'scripts/full-public-assets-readback.mjs'
+      - 'scripts/full-public-assets-due.mjs'
       - 'scripts/full-public-assets-rate-limit.test.mjs'
       - 'scripts/lib/edge-middleware.mjs'
       - 'data/publication-policy.json'
@@ -39,6 +40,7 @@ on:
       - '**/*.html'
       - 'scripts/gsc-crawled-indexing.mjs'
       - 'scripts/full-public-assets-readback.mjs'
+      - 'scripts/full-public-assets-due.mjs'
       - 'scripts/full-public-assets-rate-limit.test.mjs'
       - 'scripts/lib/edge-middleware.mjs'
       - 'data/publication-policy.json'
@@ -52,6 +54,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # the earlier runs of this workflow, for full-public-assets-due.mjs
 
 concurrency:
   group: gsc-indexing-${{ github.event_name }}-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.run_id || 'latest' }}
@@ -83,8 +86,15 @@ jobs:
       - name: Verify production after deployment propagation
         if: github.event_name == 'workflow_run' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         run: node scripts/gsc-crawled-indexing.mjs --live
+      # Without always(): after a failed check above this step is skipped too, and the assets are read.
+      - name: Decide whether the pinned public raw assets are read in this run
+        id: pinned
+        if: github.event_name == 'workflow_run' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/full-public-assets-due.mjs
       - name: Verify every pinned public raw asset independently of representative checks
-        if: always() && (github.event_name == 'workflow_run' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+        if: always() && steps.pinned.outputs.skip != 'true' && (github.event_name == 'workflow_run' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
         run: node scripts/full-public-assets-readback.mjs --live
       - name: Retain public HTTP evidence, including failures
         if: always()

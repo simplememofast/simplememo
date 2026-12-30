@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { runChecks, runChecksParallel, withDirectGit } from './preflight-runner.mjs';
+import { openRepository } from './preflight-scope.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const check = (script, ...args) => ({ runner: 'node', script, args });
@@ -30,6 +31,32 @@ function fixture(t, scripts, files = {}) {
   const run = (...args) => spawnSync(process.execPath, ['scripts/preflight.mjs', ...args], { cwd: dir, encoding: 'utf8' });
   return { dir, write, run };
 }
+
+test('scope keeps dynamic paths and ledger references after long non-paths', (t) => {
+  const long = 'x'.repeat(16384);
+  const { dir } = fixture(t, {
+    'probe.mjs': `const key = ${long}; read('./nested/folder/', name); read("docs/" + key);`,
+  }, {
+    'data/list.jsonl': [
+      ['node /scripts/probe.mjs --check', 'nested/folder', 'read docs/absent.md'],
+      ['python3 unique.py:17', '/a/b.md#title', 'docs/c.md?mode=1', 'd/e f.md'],
+    ].map(row => JSON.stringify(row)).join('\n'),
+    'data/list.txt': 'docs/c.md, other/file.txt',
+    'nested/folder/item.json': '', 'scripts/unique.py': '', 'a/b.md': '',
+    'docs/c.md': '', 'docs/absent.md': '', 'd/e f.md': '', 'other/file.txt': '',
+  });
+  assert.equal(spawnSync('git', ['init', '-q'], { cwd: dir }).status, 0);
+  const repo = openRepository(dir);
+  const facts = repo.facts('scripts/probe.mjs');
+  assert.ok(facts.opened.has('nested/folder'));
+  assert.ok(facts.opened.has('docs'));
+  assert.ok(!facts.opened.has('folder'));
+  for (const file of ['scripts/probe.mjs', 'nested/folder/item.json', 'scripts/unique.py', 'a/b.md', 'docs/c.md', 'd/e f.md']) {
+    assert.ok(repo.isListed('data/list.jsonl', file), file);
+  }
+  assert.ok(!repo.isListed('data/list.jsonl', 'docs/absent.md'));
+  assert.ok(repo.isListed('data/list.txt', 'other/file.txt'));
+});
 
 test('git itself goes in front of the launcher, and only a folder that has it', (t) => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'preflight-git-'));

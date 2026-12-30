@@ -13,10 +13,59 @@ from pathlib import Path
 from unittest.mock import patch
 
 import sitemap_signatures
+from localization_registry import page_noindex
 from sitemap_lastmod import content_signature, content_lastmods, link_destination
 
 
 PAGE = '<html><head><title>Notes</title><link rel="stylesheet" href="/a.css?v=1"></head><body><h1>Capture</h1><p>Save your note.</p><a href="/guide/">Guide</a><a href="https://apps.apple.com/jp/app/id1?ct=old&amp;ppid=product-a">Store</a><footer>© 2025 Notes</footer></body></html>'
+
+
+class RobotsTests(unittest.TestCase):
+    def check_page(self, html, expected):
+        with tempfile.TemporaryDirectory() as directory:
+            file = Path(directory) / 'page.html'
+            file.write_bytes(html if isinstance(html, bytes) else html.encode())
+            self.assertIs(page_noindex(file), expected)
+
+    def test_unambiguous_pages_do_not_need_a_parser(self):
+        with patch('localization_registry.RobotsMeta', side_effect=AssertionError('parsed a plain page')):
+            self.check_page('<head><meta name="robots" content="index,follow"></head>'
+                            '<body>noindex and none are words in the article.</body>', False)
+
+    def test_the_registry_can_still_be_used_by_itself(self):
+        with tempfile.TemporaryDirectory() as directory:
+            shutil.copyfile(Path(__file__).with_name('localization_registry.py'),
+                            Path(directory) / 'localization_registry.py')
+            (Path(directory) / 'page.html').write_text('<head><meta name="robots" content="none"></head>')
+            result = subprocess.check_output([sys.executable, '-I', '-B', '-c',
+                "import sys; sys.path.insert(0, '.')\n"
+                "from pathlib import Path\n"
+                "from localization_registry import groups, page_noindex\n"
+                "print(groups(), page_noindex(Path('page.html')))"], cwd=directory, text=True)
+            self.assertEqual(result.strip(), '[] True')
+
+    def test_exclusions_need_the_real_head_and_decoded_attributes(self):
+        for tag in (
+            '<META content="follow, NoInDeX" name="ROBOTS">',
+            '<meta name="googlebot" content="None">',
+            '<meta name="r&#111;bots" content="no&#105;ndex">',
+            "<meta content='none' name='googlebot' />",
+            '<meta name=robots content=noindex>',
+            '<meta name="robots" title="a > b" content="none">',
+        ):
+            with self.subTest(tag=tag):
+                self.check_page('<head>' + ' ' * 8184 + tag + '</head>', True)
+        hidden = '<meta name="robots" content="noindex">'
+        for page in ('<head><!-- ' + hidden + ' --></head>', '<head><script>' + hidden + '</script></head>',
+                     '<head></head><body>' + hidden + '</body>', '<head><meta name="other" content="none"></head>'):
+            with self.subTest(page=page):
+                self.check_page(page, False)
+
+    def test_the_probe_never_limits_the_head_or_requires_a_decodable_body(self):
+        self.check_page('<head>' + ' ' * 300000 + '<meta name="robots" content="noindex"></head>', True)
+        self.check_page(b'<head></head>' + b' ' * 40000 + b'\xff', False)
+        with self.assertRaises(UnicodeDecodeError):
+            self.check_page(b'<head>\xff</head>', False)
 
 
 class SignatureTests(unittest.TestCase):
@@ -262,7 +311,8 @@ class KeptSignatureTests(unittest.TestCase):
 
 
 def run_tests():
-    suite = unittest.TestSuite([unittest.defaultTestLoader.loadTestsFromTestCase(cls) for cls in (SignatureTests, HistoryTests, KeptSignatureTests)])
+    cases = (RobotsTests, SignatureTests, HistoryTests, KeptSignatureTests)
+    suite = unittest.TestSuite([unittest.defaultTestLoader.loadTestsFromTestCase(cls) for cls in cases])
     return unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful()
 
 
