@@ -21,6 +21,13 @@ concurrency:
 permissions:
   contents: read
 
+# git は既定では、1バイトも届かなくなった通信を打ち切らない。2026-12-29、最後のジョブの取得が
+# 残り2,500バイトのまま62分止まり、PRの検証が1時間遅れた。60秒のあいだ毎秒1,000バイトに
+# 届かなければ打ち切り、actions/checkout に取り直させる（間を空けて3回まで）。
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
+  GIT_HTTP_LOW_SPEED_TIME: '60'
+
 jobs:
   seo-core:
     runs-on: ubuntu-latest
