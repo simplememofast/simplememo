@@ -144,7 +144,7 @@ function fixture(t,{decision='measurement_failed',mode='review'}={}) {
         {review_file:reviewFile,review_sha256:sha(fs.readFileSync(reviewFile))})}};
   const inputFile=path.join(stateRoot,'prepare.json');write(inputFile,input);
   let ghOverrides={},childCalls=0,fetched=0,mergedAt,lastChild;
-  const call=(name,args)=>{
+  const call=(name,args,opts={})=>{
     if(name==='gh') {
       if(args[0]==='pr')return JSON.stringify(ghOverrides.pr ?? {number:1,state:'MERGED',baseRefName:'main',
         headRefOid:git('rev-parse','HEAD'),mergedAt,
@@ -158,7 +158,8 @@ function fixture(t,{decision='measurement_failed',mode='review'}={}) {
       return git('rev-parse','HEAD')+'\trefs/heads/'+branch+'\n';
     }
     if(args[0]==='fetch' || args.at(-1)==='origin/main')return '';
-    return execFileSync(name,args,{cwd:root,encoding:'utf8',stdio:['pipe','pipe','pipe'],
+    // The same defaults as the production runner: no stdin unless the caller asks for it.
+    return execFileSync(name,args,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe'],...opts,
       env:{...process.env,GIT_AUTHOR_DATE:gitTime,GIT_COMMITTER_DATE:gitTime}});
   };
   const prepare=over=>prepareExperimentEvaluation({stateRoot,id,evidenceFile:inputFile,root,now:NOW,currentCandidates:candidates,call,originReader,...over});
@@ -398,6 +399,27 @@ test('concurrent unrelated ledger edits or different served bytes cannot complet
   assert.equal(f.read(f.runFile).status,'executed_pending_evaluation_delivery');
   const x=f.read(path.join(f.root,LEDGER));x.experiments[1].notes.push('later concurrent edit');f.write(path.join(f.root,LEDGER),x);
   f.commit();await reject(()=>f.finish());
+});
+
+// A real squash merge is another commit than the PR head, on top of the source commit.
+test('finish binds every pinned source to the squash merge and not only to the PR head',async t=>{
+  const f=fixture(t);await f.declare();await f.execute();const head=f.commit(),branch=f.git('branch','--show-current');
+  const squash=change=>{
+    f.git('checkout','-q','--detach',f.source);f.git('checkout',head,'--','.');change();f.git('add','-A');
+    f.git('commit','-qm','Synthetic squash merge');const merged=f.git('rev-parse','HEAD');f.git('checkout','-q',branch);
+    f.setGh({pr:{number:1,state:'MERGED',baseRefName:'main',headRefOid:head,mergedAt:new Date().toISOString(),
+      mergeCommit:{oid:merged},url:'https://github.com/simplememofast/simplememo/pull/1',files:[{path:LEDGER}]},
+      pages:{total_count:1,check_runs:[{id:2,name:'Cloudflare Pages',head_sha:merged,status:'completed',conclusion:'success',details_url:'https://example.invalid/fixture-deployment'}]}});
+    return merged;
+  };
+  const policy='data/model-routing.json';
+  for(const [change,message] of [
+    [()=>fs.appendFileSync(path.join(f.root,policy),'\n'),/published source\/policy changed/],
+    [()=>fs.rmSync(path.join(f.root,policy)),/published file missing: [a-f0-9]{40}:data\/model-routing\.json/],
+  ]){squash(change);await assert.rejects(()=>f.finish(),message);assert.equal(f.read(f.runFile).status,'executed_pending_evaluation_delivery');assert.equal(f.fetched,0);}
+  const merged=squash(()=>fs.writeFileSync(path.join(f.root,'unrelated.txt'),'merged earlier by another PR\n'));
+  const done=await f.finish();assert.equal(done.status,'verified_existing_experiment_evaluation');
+  assert.equal(done.evidence_of_completion.merge.merge_sha,merged);assert.notEqual(merged,head);
 });
 
 test('a forged retained raw child receipt or private result bundle cannot finish an otherwise valid delivery',async t=>{

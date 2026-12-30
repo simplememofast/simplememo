@@ -1,8 +1,14 @@
 """Work shared by several processes, with the results in the order of the input."""
 import os
 import sys
+from collections import deque
 from concurrent.futures import ProcessPoolExecutor
+from itertools import islice
 from multiprocessing import get_context
+
+
+def _run_batch(work, batch):
+    return [work(*arguments) for arguments in batch]
 
 
 def in_order(work, items, *more, jobs, least=1):
@@ -17,10 +23,23 @@ def in_order(work, items, *more, jobs, least=1):
         for arguments in zip(items, *more):
             yield work(*arguments)
         return
+    # Executor.map eagerly submits the entire site on Python < 3.14. Keep a
+    # running batch and a spare per worker, even if the first page is slow.
+    rows = zip(items, *more)
+    size = min(least, 8)
+    pending = deque()
     # spawn: a child starts clean and reads the tree itself, on macOS and in CI alike.
     with ProcessPoolExecutor(jobs, mp_context=get_context('spawn')) as pool:
         try:
-            yield from pool.map(work, items, *more, chunksize=min(least, 8))
+            while True:
+                while len(pending) < 2 * jobs:
+                    batch = list(islice(rows, size))
+                    if not batch:
+                        break
+                    pending.append(pool.submit(_run_batch, work, batch))
+                if not pending:
+                    return
+                yield from pending.popleft().result()
         except BaseException:
             pool.shutdown(cancel_futures=True)  # show the error now, not after the remaining pages
             raise

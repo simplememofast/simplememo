@@ -361,9 +361,11 @@ export function historyBookkeeping(base, git, head = null) {
 export const GENERATED_SITEMAPS = Object.freeze(['sitemap.xml', 'sitemap-ja.xml', 'sitemap-en.xml', 'sitemap-locales.xml']);
 const sitemapView = xml => xml.replace(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g, '<lastmod></lastmod>');
 export function lastmodOnlySitemaps(base, head, git) {
+  let present; // which of them each commit has, in one listing per commit
+  try { present = [base, head].map(ref => git('ls-tree', '--name-only', ref, '--', ...GENERATED_SITEMAPS).split('\n')); } catch { return []; }
   return GENERATED_SITEMAPS.filter(file => {
     try {
-      const [before, after] = [base, head].map(ref => git('ls-tree', ref, '--', file) ? git('show', `${ref}:${file}`) : null);
+      const [before, after] = [base, head].map((ref, i) => present[i].includes(file) ? git('show', `${ref}:${file}`) : null);
       return before !== null && after !== null && sitemapView(before) === sitemapView(after);
     } catch { return false; }
   });

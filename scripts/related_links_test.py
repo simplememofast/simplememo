@@ -59,6 +59,18 @@ class Choice(unittest.TestCase):
         for name in DATA['clusters'][0]['pages']:
             self.assertTrue({'f.html', 'g.html'} & set(self.choose(name, links_at_most=4)), name)
 
+    def test_a_full_block_does_not_read_unused_titles(self):
+        large = {'pages': [f'{number}.html' for number in range(100)], 'next': ['x.html', 'y.html']}
+        seen = []
+
+        def allowed(target):
+            seen.append(target)
+            return True
+
+        chosen = links.choose(large, '0.html', 'ko', allowed)
+        self.assertEqual(chosen, ['1.html', '2.html', '3.html', '4.html', '5.html', 'x.html'])
+        self.assertCountEqual(seen, chosen)
+
     def test_the_ring_reaches_every_page_of_the_topic(self):
         # 先頭の3つと次の話題で4本。残る1本が、欄ごとに違うページを指す
         large = {'pages': [f'{number}.html' for number in range(9)], 'next': ['f.html']}
