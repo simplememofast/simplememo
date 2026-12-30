@@ -112,6 +112,11 @@ CI全体の成功を意味しない。対象の一覧は `--list`、
 
 ## 4. 手動ツールと完了済み一回限り
 
+- 手書きのページを探すには `python3 scripts/search_pages.py '保存先'`。
+  翻訳台帳の `existing` にある全言語の HTML から文字列をそのまま探し、各ページの最初の一致を
+  行番号と前後40文字付きで20ページまで表示する。`--limit 0` で全件、`--locale en` で英語だけに絞れる。
+  終了コードは一致ありで0、なしで1、エラーで2。自動翻訳・未登録ページを含む全体の確認には
+  `git grep -nF -e '保存先' -- '*.html'` を使う。
 - 手動: `preflight.mjs`、`dashboard.mjs`、`generate-og-*.js`、`generate-pr-hero.mjs`、
   `generate-qr-codes.mjs`、`normalize_i18n_head.py`（月次）、`build_font_delta.py`、
   `build_admin_drafts.py`、`bing-reconsent.py`（約30日ごと）、`build-videos.py`、`analyze-launch-recording.py`、
