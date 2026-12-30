@@ -102,7 +102,7 @@ def write_decimals(encoded,tokens):
   if token and re.fullmatch(r'\d+\.\d+',token['raw']):token.setdefault('locales',decimal_commas(token['raw']))
 
 def collect(s,verbatim=()):
- p=Parser(s);result=[]
+ result=[]
  def walk(n):
   if skip(n):return
   # Each line in such a box is a separate field. Translate the lines
@@ -121,7 +121,7 @@ def collect(s,verbatim=()):
    if u:result.append(u)
   else:
    for c in n.children:walk(c)
- walk(p.root);return result
+ walk(document_nodes(s)[0]);return result
 
 def all_nodes(n):
  yield n
@@ -139,8 +139,8 @@ def plain_unit(text,kind,extra,verbatim=()):
  u.pop('range');u.update({'kind':kind,**extra});return u
 
 def collect_extra(s,verbatim=()):
- result=[];tree=Parser(s)
- for n in all_nodes(tree.root):
+ result=[];nodes=document_nodes(s)
+ for n in nodes:
   if n.tag.startswith('#') or n.tag in ['style','script']:continue
   names=set(['alt','title','aria-label','placeholder','aria-description','aria-valuetext','data-label'])
   if 'template-copy-btn' in (n.attrs.get('class') or '').split():names.update(['data-copied','data-name'])
@@ -152,7 +152,7 @@ def collect_extra(s,verbatim=()):
    if not m:raise ValueError(('unquoted attribute',name,raw))
    u=plain_unit(unescape(m[2]),'attribute',{'range':[n.start+m.start(2),n.start+m.end(2)],'quote':m[1],'attr':name},verbatim)
    if u:result.append(u)
- for n in all_nodes(tree.root):
+ for n in nodes:
   if n.tag!='script' or n.attrs.get('type')!='application/ld+json':continue
   try:payload=json.loads(s[n.inner:n.end])
   except json.JSONDecodeError:continue
