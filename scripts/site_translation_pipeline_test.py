@@ -173,7 +173,8 @@ class TranslationPipelineTests(unittest.TestCase):
                 self.assertEqual(mobile.attrs['aria-describedby'], 'vp-terms')
                 terms = single('vp-terms')
                 self.assertEqual(terms.attrs['id'], 'vp-terms')
-                self.assertIn('5.9.47', source[terms.inner:terms.end])
+                self.assertIn('3', source[terms.inner:terms.end])
+                self.assertNotIn('5.9.47', source[terms.inner:terms.end])
                 self.assertEqual(single('vp-jump').attrs['href'], '#get-app')
                 if language != 'zh-Hant':
                     self.assertEqual(mobile.attrs['href'], single('app-store-badge').attrs['href'])
@@ -211,8 +212,10 @@ class TranslationPipelineTests(unittest.TestCase):
                 if cluster == 'other':
                     self.assertIn('日本 App Store 的 QR Code', source)
                     self.assertIn('/assets/img/qr-download-ja.svg?', source)
-                    self.assertIn('5.9.47', app['offers'][0]['description'])
-                    self.assertIn('原有免費方案', source)
+                    self.assertIn('每天最多可傳送 3 則', app['offers'][0]['description'])
+                    self.assertNotIn('5.9.47', app['offers'][0]['description'])
+                    self.assertIn('免費方案', source)
+                    self.assertNotIn('原有免費方案', source)
                     self.assertNotIn('data-japan-plan-prices', source)
                     self.assertIn('日本 <span>App Store', source)
                 else:

@@ -477,7 +477,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
               <tr><th scope="row">Outbox、傳送記錄</th><td>僅限裝置內</td><td>用AES-GCM-256加密儲存</td></tr>
               <tr><th scope="row">傳送 ID 與收件地址的雜湊值</th><td>Cloudflare D1</td><td class="yes">無論是否開啟提醒，我們都會儲存傳送 ID 與收件地址雜湊值的對應關係，並定期刪除超過 35 天的紀錄。</td></tr>
               <tr><th scope="row">我們收集的使用事件和訂閱狀態分析資料（含裝置識別碼）</th><td>Cloudflare D1</td><td>自2026年11月18日更新以來，我們的伺服器不再逐筆儲存已發布版本（截至 5.9.32 版）傳來的這兩類資料。更新前儲存的紀錄，自接收之日起超過 90 天後會定期刪除。帶有傳送 ID 的使用事件可透過該 ID 與收件地址的雜湊值建立關聯。其他診斷資訊的保留期限見<a href="/zh-Hant/privacy#reading-09">隱私權政策第9節</a>。</td></tr>
-              <tr><th scope="row">最初 3 天的畫面計數（5.9.46 起，僅限從日本 App Store 新安裝的裝置）</th><td>Cloudflare D1（計數用）</td><td>只儲存每日的計數，超過 400 天的資料會被刪除。不包含區分裝置或個人的識別碼，也不包含 IP 位址。資料庫的復原用歷史紀錄（Time Travel）最多保留 30 天。詳情請參閱<a href="/zh-Hant/privacy#app-transmission">政策第17節</a>。</td></tr>
+              <tr><th scope="row">最初 3 天的畫面計數（5.9.46～5.9.51 版，僅限從日本 App Store 新安裝的裝置）</th><td>Cloudflare D1（計數用）</td><td>只儲存每日的計數，超過 400 天的資料會被刪除。不包含區分裝置或個人的識別碼，也不包含 IP 位址。資料庫的復原用歷史紀錄（Time Travel）最多保留 30 天。詳情請參閱<a href="/zh-Hant/privacy#app-transmission">政策第17節</a>。</td></tr>
               <tr><th scope="row">連線至本公司網域的通訊紀錄（含 IP 位址）</th><td>Cloudflare（安全功能）</td><td>最長 31 天。網站瀏覽與從 App 傳往本公司伺服器的通訊皆包含在內（<a href="/zh-Hant/privacy#server-logs">政策 1(J)</a>）。</td></tr>
               <tr><th scope="row">輸入AI標籤（正文）</th><td>外部伺服器</td><td class="yes">無法傳送（在裝置上處理）</td></tr>
             </tbody>
@@ -489,7 +489,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
       <section class="lp-section ce-chapter sd-chapter">
         <div class="ce-chapter__head"><h2 class="lp-section__title" id="reading-03" data-ce-number="03"> <span>備忘錄正文的保護和利用分析</span> </h2></div><div class="ce-chapter__body">
         <p class="lp-section__lead"> <span>iOS在應用內，備忘錄正文的加密使用CryptoKit，鑰匙保管使用Keychain，正文的傳送使用URLSession。GoogleSignIn和Firebase Authentication用於任意郵件自動輸入，Firebase App Check用於後端API的保護。<strong>本公司的使用分析和AppsFlyer，根據應用版和分析的選擇，處理方式也不同。</strong></span> </p>
-          <p class="lp-section__lead"> <span>自2026年11月18日更新後，我們的伺服器不再儲存更新當時已發布的版本（截至 5.9.32）傳來的第一方使用事件或訂閱狀態分析。裝置傳送的資料及 AppsFlyer 的計量方式取決於 App 版本和先前的選擇。</span> <span>5.9.35～5.9.45 版不傳送使用情況分析。自 5.9.46 版起，僅從日本 App Store 新安裝的裝置會以不帶區分裝置或個人之識別碼的計數形式，傳送首次儲存的進度（自支援此功能的 5.9.49 版起，包含導覽中每個畫面的顯示與切換），以及是否開啟了設定中的「收件人」（<a href="/zh-Hant/privacy#app-transmission">政策第17節</a>）。</span> <span>除了表中所列的傳送 ID 對應關係，舊驗證記錄與提醒聯絡人中也可能留有可讀形式的地址。分析選項請見<a href="/zh-Hant/privacy">政策 1(E)</a>，儲存位置與期限請見<a href="/zh-Hant/privacy#technical">隱私權政策</a>。</span> </p>
+          <p class="lp-section__lead"> <span>自2026年11月18日更新後，我們的伺服器不再儲存更新當時已發布的版本（截至 5.9.32）傳來的第一方使用事件或訂閱狀態分析。裝置傳送的資料及 AppsFlyer 的計量方式取決於 App 版本和先前的選擇。</span><span>5.9.35～5.9.45 版不傳送使用情況分析。5.9.46～5.9.51 版中，僅從日本 App Store 新安裝的裝置會以不帶區分裝置或個人之識別碼的計數形式，傳送首次儲存的進度（在支援此功能的 5.9.49～5.9.51 版中，包含導覽中每個畫面的顯示與切換），以及是否開啟了設定中的「收件人」（<a href="/zh-Hant/privacy#app-transmission">政策第17節</a>）。</span><span>除了表中所列的傳送 ID 對應關係，舊驗證記錄與提醒聯絡人中也可能留有可讀形式的地址。分析選項請見<a href="/zh-Hant/privacy">政策 1(E)</a>，儲存位置與期限請見<a href="/zh-Hant/privacy#technical">隱私權政策</a>。</span> </p>
       </div></section>
 
       <!-- Honest limitations -->
@@ -519,7 +519,7 @@ body.site-designed .lpr .lpr-faq-q:focus-visible {
           <span>確認通道後，嘗試</span>
         </div>
         <div class="cta-box__desc">
-          <span>附加到 Obsidian 儲存庫的操作在裝置上完成。自 5.9.47 版起，新使用者須訂閱 Premium 才能儲存或傳送。符合資格者可享 7 天免費試用。<a href="/zh-Hant/faq#pricing-ja">價格與免費試用條件</a></span>
+          <span>附加到 Obsidian 儲存庫的操作在裝置上完成。免費方案可以傳送筆記，每天最多3則。Premium 沒有每日上限，符合資格者可享 7 天免費試用。<a href="/zh-Hant/faq#pricing-ja">價格與免費試用條件</a></span>
         </div>
         <a data-cta-variant="v1" data-cta-cluster="other" data-cta-placement="mid" href="https://apps.apple.com/us/app/id6758438948?pt=128498560&amp;ct=web_other_v1&amp;mt=8" class="app-store-badge" aria-label="從 App Store 下載"> <img class="badge-img" src="/assets/img/app-store-badge-en.svg" width="109" height="40" alt="從 App Store 下載" loading="lazy"> </a>
       </div>

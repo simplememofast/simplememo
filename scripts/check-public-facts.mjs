@@ -48,13 +48,21 @@ const PUBLIC_PLAN_RULES = [
     message: () => '無料体験は対象の方に限り月額・年額を通じて1回、' + CONSTANTS.trialDays + '日間。無条件の特典として案内しない',
   },
   {
-    id: 'unqualified-free-sends',
-    pattern: /1日\s*\d+\s*(?:通|件)(?:まで)?(?:は|を|が)?(?:ずっと|毎日|永久に|期限なく)?無料|(?:ずっと|永久に)無料で1日\s*\d+\s*(?:通|件)|free plan (?:includes|gives you) (?:up to )?\d+ sends? (?:per |a )day\b|\d+ free sends? (?:per |a )day\b|\d+ sends? (?:per |a )day (?:for )?free\b/gi,
+    // [2026-12-30 オーナー決定] 5.9.52 から、保存・送信の前の登録を求めない。「登録が必要」は 5.9.47〜5.9.51 だけの条件で、
+    // いまの条件として書くと、無料で使える人を帰してしまう。メールを送らずに保管庫か Notion だけへ残す設定は、今もプレミアム。
+    id: 'subscription-required',
+    pattern: /[^。\n]*(?:保存|送信)[^。\n]*(?:プレミアム|Premium)[^。\n]{0,14}(?:必要|要り)[^。\n]*|[^。\n]*保存(?:・|と)送信(?:は|には)、?(?:プレミアム|有料)[^。\n]*|(?:[^.\n]|\.(?=\d))*\b(?:need|needs|require|requires|required) (?:a )?Premium\b[^\n]{0,80}|(?:[^.\n]|\.(?=\d))*\bsav(?:e|ing) (?:and|or) send(?:ing)? (?:is|are) (?:a )?(?:paid|Premium)\b[^\n]{0,80}/gi,
     check: (m) => {
-      const before = m.input.slice(0, m.index).split(/[。.!?！？]/).pop();
-      return !/従来の|既存の|以前から|旧プラン|\b(?:existing|legacy)\b/i.test(before);
+      if (/だけ|のみ|不要|5\.9\.47〜5\.9\.51|\bonly\b|\balone\b|without (?:sending )?an? email|5\.9\.47 to 5\.9\.51/i.test(m[0])) return false;
+      return /(?:保存|送信)|\b(?:sav(?:e|ing)|send(?:ing)?)\b/i.test(m[0]);
     },
-    message: () => '1日' + CONSTANTS.freeSendsPerDay + '通の無料枠は従来の無料プラン向け。' + CONSTANTS.premiumFirstDownloadVersion + '以降の新規利用者は保存・送信に登録が必要',
+    message: () => '保存・送信に登録は要らない（5.9.52 から。無料で1日' + CONSTANTS.freeSendsPerDay + '通まで）。「登録が必要」は 5.9.47〜5.9.51 だけの条件なので、いまの条件として書かない',
+  },
+  {
+    id: 'closed-free-plan',
+    pattern: /従来の無料プラン|以前からの無料プラン|\b(?:existing|legacy|earlier|older) Free (?:plan|users)\b/gi,
+    check: () => true,
+    message: () => '無料プランは、いま新しく始める人も使える。「従来の」「以前からの」と限らない',
   },
 ];
 
@@ -86,7 +94,7 @@ const COMPARISON_PAGES = new Set([
 ].flatMap((name) => [name, 'en/' + name]));
 
 export const TARGETS = [
-  ...[...COMPARISON_PAGES].map((file) => [file, '比較ページ上の保存条件と従来の無料枠']),
+  ...[...COMPARISON_PAGES].map((file) => [file, '比較ページ上の、登録なしで使える条件']),
   ...[...ACCESS_PAGES].map((file) => [file, '保存・送信を始めるための条件']),
   ['llms.txt', '生成AI向けの引用元。**ここが古いと、古い事実が引用として拡散する**'],
   ['about/index.html', '運営者情報'],
@@ -131,26 +139,33 @@ export function scanText(file, raw) {
 }
 
 function checkAccess(file, text, violations) {
+  const free = CONSTANTS.freeSendsPerDay;
+  const amount = `(?:${free}|${{ 3: 'three' }[free] ?? free})`;
   const access = file.startsWith('en/') || file === 'llms.txt'
-    ? /(?:first download version <first-version> or later, you|(?:from |starting with )version <first-version>, new users) (?:need|require) Premium to save or send/i
-    : /<first-version>以降.{0,30}(?:新規の方|初めてダウンロードする方).{0,15}保存・送信.{0,10}プレミアム登録が必要/;
-  const normalized = text.replace(/\s+/g, ' ').replaceAll(CONSTANTS.premiumFirstDownloadVersion, '<first-version>');
-  if (!access.test(normalized)) {
+    ? new RegExp(`up to ${amount} (?:sends|memos|notes|messages)[^.]{0,40}(?:no subscription|without a subscription)|Free plan[^.]{0,40}\\b${amount} (?:sends|memos|notes|messages)`, 'i')
+    : new RegExp(`(?:登録しなくても|登録せずに|無料プラン(?:で|は))[^。]{0,20}1日${free}(?:通|件|回)まで|1日${free}(?:通|件|回)まで[^。]{0,20}(?:登録せずに|登録なしで|無料)`);
+  if (!access.test(text.replace(/\s+/g, ' '))) {
     violations.push({ rule: 'missing-access-terms', line: 1, text: file,
-      message: CONSTANTS.premiumFirstDownloadVersion + '以降の新規利用者に保存・送信の登録条件を明記してください' });
+      message: '登録しなくても1日' + free + '通まで送れることを明記してください' });
   }
 }
+
+// 「保存・送信は」と続けて書くのは当社の条件だけ（ほかのアプリは「送信は有料」と書いている）。
+const OWN_ACCESS = /5\.9\.\d+|保存(?:・|と)送信(?:は|には)|新しく使う方|新規の方|初めてダウンロード|シンプルメモ|\bnew users\b|Simple Memo/i;
 
 function scanComparison(file, raw) {
   const text = toText(raw);
   const violations = [];
   checkAccess(file, text, violations);
-  const rule = PUBLIC_PLAN_RULES.find((item) => item.id === 'unqualified-free-sends');
-  const allowance = /(?:1日|毎日)\s*\d+\s*通|(?:\d+|three)[ -]sends?(?:\/|[ -](?:(?:a|per)[ -])?)day\b/gi;
+  const rules = PUBLIC_PLAN_RULES.filter((item) => ['subscription-required', 'closed-free-plan'].includes(item.id));
   text.split('\n').forEach((line, i) => {
-    for (const m of line.matchAll(allowance)) {
-      if (rule.check(m)) {
-        violations.push({ rule: rule.id, line: i + 1, text: line.trim().slice(0, 100), message: rule.message() });
+    for (const rule of rules) {
+      for (const m of line.matchAll(rule.pattern)) {
+        // 比べる相手のアプリの条件（「送信にはプレミアムが必要（公式）」など）には、口を出さない。
+        if (rule.id === 'subscription-required' && !OWN_ACCESS.test(m[0])) continue;
+        if (rule.check(m)) {
+          violations.push({ rule: rule.id, line: i + 1, text: line.trim().slice(0, 100), message: rule.message() });
+        }
       }
     }
   });
@@ -182,14 +197,17 @@ export function scanAll(targets = TARGETS) {
 
 // ── 自己テスト（**落ちることを確かめる**） ──────────────────────
 const SCENARIOS = [
-  ['比較表の送信枠には旧プランの明記が必要。比較対象の金額には干渉しない', () => {
+  ['比較ページにも、登録なしで送れることの明記が必要。比較対象の金額には干渉しない', () => {
     const file = 'en/vs/craft/index.html';
-    const copy = 'If you first download version ' + CONSTANTS.premiumFirstDownloadVersion + ' or later, you need Premium to save or send.';
-    const ok = scanComparison(file, '<p>Craft 月額1,580円</p><p>' + copy + ' Existing Free users keep up to 3 sends per day.</p>');
-    if (ok.violations.length) throw new Error('他社料金または旧プランの誤検出');
-    for (const label of ['1日3通まで', '毎日3通', '3 sends/day', 'three sends per day', '3-sends-per-day']) {
+    const copy = 'Free to download, with up to 3 sends a day and no subscription required.';
+    const ok = scanComparison(file, '<p>Craft 月額1,580円</p><td>3 sends/day</td><td>Free to download; sending needs Premium (per the developer)</td><td>月20通まで。送信は有料</td><p>' + copy + '</p>');
+    if (ok.violations.length) throw new Error('他社料金または無料枠の誤検出');
+    for (const [label, rule] of [
+      ['If you first download version 5.9.47 or later, you need Premium to save or send.', 'subscription-required'],
+      ['ダウンロードと下書きは無料。保存・送信はプレミアム', 'subscription-required'],
+      ['Existing Free users keep up to 3 sends per day.', 'closed-free-plan']]) {
       const bad = scanComparison(file, '<td>' + label + '</td><p>' + copy + '</p>');
-      if (!bad.violations.some((v) => v.rule === 'unqualified-free-sends')) throw new Error(label);
+      if (!bad.violations.some((v) => v.rule === rule)) throw new Error(label);
     }
     if (!scanComparison(file, '<p>Free to draft.</p>').violations.some((v) => v.rule === 'missing-access-terms')) {
       throw new Error('比較ページの保存条件の削除を見逃した');
@@ -214,9 +232,9 @@ const SCENARIOS = [
       throw new Error(`検出しなかった: ${JSON.stringify(violations)}`);
     }
   }],
-  ['日英とも新規利用者の条件を消したら落ちる', () => {
+  ['日英とも、登録なしで使えることを消したら落ちる', () => {
     for (const file of ['download/index.html', 'en/faq.html', 'llms.txt']) {
-      for (const copy of ['Free download', 'If you first download version 5.9.47 or later, you do not need Premium to save or send.']) {
+      for (const copy of ['Free download', 'ダウンロードは無料です。', 'Free to download, with up to 5 sends a day and no subscription required.', '無料プランでは、1日5通まで送信できます。']) {
         if (!scanText(file, copy).violations.some((v) => v.rule === 'missing-access-terms')) {
           throw new Error(file);
         }
@@ -229,21 +247,32 @@ const SCENARIOS = [
     const bad = scanText('x.html', '<p>7日<span>間無料</span>トライアル付き</p>');
     if (!bad.violations.some((v) => v.rule === 'unqualified-trial')) throw new Error('無条件の体験を見逃した');
   }],
-  ['無料体験の対象と期間を検査し、既存プランの案内を許可する', () => {
+  ['無料体験の対象と期間を検査し、無料プランの案内を許可する', () => {
     for (const text of ['7日間無料トライアル付き', '対象の方は14日間無料', '日間無料', 'A 7-day free trial for everyone.',
       'Eligible users get a 30-day trial.', 'Ineligible users get a 7-day free trial.', 'Eligible users only. 7 days free.']) {
       if (!scanText('x.txt', text).violations.some((v) => v.rule === 'unqualified-trial')) throw new Error(text);
     }
     for (const text of ['対象の方は最初の7日間を無料で試せます。', 'Eligible users get a single 7-day free trial across both plans.',
-      'One 7-day trial is available to eligible subscribers.', '料金と無料体験の条件', '従来の無料プランは1日3通まで無料',
-      'The legacy Free plan includes up to 3 sends per day.']) {
+      'One 7-day trial is available to eligible subscribers.', '料金と無料体験の条件', '1日3通まで無料で送れます。', '無料プランでは、1日3通まで送信できます。',
+      'The Free plan includes up to 3 sends per day.', '3 free sends a day']) {
       if (scanText('x.txt', text).violations.length) throw new Error(text);
     }
   }],
-  ['従来の無料枠を新規ユーザーに約束したら落ちる', () => {
-    for (const text of ['1日3通までずっと無料', '3 free sends a day', 'The free plan includes up to 3 sends per day.']) {
-      const { violations } = scanText('x.html', text);
-      if (!violations.some((v) => v.rule === 'unqualified-free-sends')) throw new Error(text);
+  ['**「登録が必要」を、いまの条件として書いたら落ちる**（5.9.52 から登録は要らない）', () => {
+    for (const text of ['5.9.47以降に初めてダウンロードする方は、保存・送信にプレミアム登録が必要です。', '新しく使う方の保存と送信には、プレミアムの登録が必要です。',
+      '保存と送信にはプレミアムの登録が要ります。', 'From version 5.9.47, new users need Premium to save or send.', '保存・送信はプレミアム。録音は残らない', '保存・送信は有料で、月500円か年5,000円です。',
+      'Saving and sending need Premium.', 'Saving or sending requires Premium.', 'Saving and sending are paid.']) {
+      if (!scanText('x.txt', text).violations.some((v) => v.rule === 'subscription-required')) throw new Error(text);
+    }
+    for (const text of ['従来の無料プランでは引き続き1日3通まで送信できます。', 'Existing Free users keep up to 3 sends per day.', 'the older Free plan']) {
+      if (!scanText('x.txt', text).violations.some((v) => v.rule === 'closed-free-plan')) throw new Error(text);
+    }
+  }],
+  ['前の版だけの条件と、プレミアムだけの保存の設定は、書いてよい', () => {
+    for (const text of ['5.9.47〜5.9.51では、新しく使う方に、保存と送信の前にプレミアムの登録が必要でした。', 'メールを送らずにObsidianだけに残す設定には、プレミアムの登録が要ります。',
+      'Versions 5.9.47 to 5.9.51 required Premium before saving or sending.', 'Saving only to your Obsidian vault requires Premium.', 'Saving to Notion alone requires Premium.']) {
+      const { violations } = scanText('x.txt', text);
+      if (violations.length) throw new Error(text + ' / ' + violations[0].rule);
     }
   }],
   ['旧アプリ名は落ちる', () => {

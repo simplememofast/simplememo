@@ -10,16 +10,16 @@ from site_locales import unprefixed_file
 
 
 COPY = {
-    'ja': ('iPhone版と料金を見る', 'iPhoneで話して、あとでメールで読み返す。', 'iPhoneで話した一行を、Obsidianのデイリーノートに。', 'シンプルメモはダウンロード無料。保存・送信に必要なプレミアムは、対象の方は最初の7日間を無料で試せます。'),
-    'en': ('Get the iPhone app', 'Speak a thought. Find it in your inbox.', 'Dictate a line on iPhone. Find it in today’s Obsidian note.', 'Simple Memo is free to download. Saving and sending need Premium, which eligible subscribers can try free for the first 7 days.'),
-    'ko': ('iPhone 앱 보기', '생각이 떠오를 때 말하고 메일로 받아 보세요.', 'iPhone에서 말한 메모를 메일과 Obsidian으로 보내세요.', 'Simple Memo는 무료로 다운로드할 수 있어요. 저장과 전송에는 프리미엄이 필요하며, 무료 체험 대상이라면 처음 7일 동안 무료로 써 볼 수 있어요.'),
-    'zh-Hans': ('查看 iPhone 版', '说出灵感，打开邮箱就能找到。', '在 iPhone 上说出想法，发送到邮箱和 Obsidian。', 'Simple Memo 可免费下载。保存和发送需要订阅 Premium，符合条件的用户可免费试用 7 天。'),
-    'zh-Hant': ('查看 iPhone 版', '說出靈感，打開信箱就能找到。', '在 iPhone 上說出想法，傳到信箱和 Obsidian。', 'Simple Memo 可免費下載。儲存和傳送須訂閱 Premium，符合資格者可享 7 天免費試用。'),
-    'es': ('Ver la app para iPhone', 'Dicta una idea y recíbela por correo.', 'Envía notas dictadas desde el iPhone a tu correo y a Obsidian.', 'Descarga Simple Memo gratis. Para guardar y enviar necesitas Premium; si cumples los requisitos, los primeros 7 días son gratis.'),
-    'pt-BR': ('Ver app para iPhone', 'Dite uma ideia e receba por e-mail.', 'Envie notas ditadas no iPhone para o e-mail e o Obsidian.', 'Baixe o Simple Memo de graça. Para salvar e enviar é preciso assinar o Premium; quem tem direito ao teste usa os primeiros 7 dias de graça.'),
-    'ar': ('عرض تطبيق iPhone', 'قل فكرتك لتجدها في بريدك الوارد.', 'أرسل ملاحظاتك بالإملاء من iPhone إلى بريدك وObsidian.', 'تنزيل Simple Memo مجاني. يتطلب الحفظ والإرسال الاشتراك في Premium، ويمكن للمستخدمين المؤهلين تجربته مجانًا خلال أول 7 أيام.'),
-    'id': ('Lihat app iPhone', 'Ucapkan ide dan temukan di kotak masuk.', 'Kirim catatan yang didiktekan dari iPhone ke email dan Obsidian.', 'Unduh Simple Memo gratis. Menyimpan dan mengirim memerlukan Premium; pengguna yang memenuhi syarat bisa mencobanya gratis selama 7 hari pertama.'),
-    'tr': ('iPhone uygulamasına bak', 'Fikrini söyle, gelen kutunda bul.', 'iPhone’a söylediğin notları e-postana ve Obsidian’a gönder.', 'Simple Memo ücretsiz indirilebilir. Kaydetmek ve göndermek için Premium aboneliği gerekir; uygun kullanıcılar ilk 7 günü ücretsiz deneyebilir.'),
+    'ja': ('iPhone版と料金を見る', 'iPhoneで話して、あとでメールで読み返す。', 'iPhoneで話した一行を、Obsidianのデイリーノートに。', 'シンプルメモは、プランに登録しなくても1日3通まで送れます。日ごとの上限がないプレミアムは、対象の方は最初の7日間を無料で試せます。'),
+    'en': ('Get the iPhone app', 'Speak a thought. Find it in your inbox.', 'Dictate a line on iPhone. Find it in today’s Obsidian note.', 'Simple Memo is free to download, with up to 3 sends a day and no subscription required. Premium removes the daily limit, and eligible subscribers can try it free for the first 7 days.'),
+    'ko': ('iPhone 앱 보기', '생각이 떠오를 때 말하고 메일로 받아 보세요.', 'iPhone에서 말한 메모를 메일과 Obsidian으로 보내세요.', 'Simple Memo는 구독하지 않아도 하루 최대 3건까지 보낼 수 있어요. 프리미엄은 하루 한도가 없으며, 무료 체험 대상이라면 처음 7일 동안 무료로 써 볼 수 있어요.'),
+    'zh-Hans': ('查看 iPhone 版', '说出灵感，打开邮箱就能找到。', '在 iPhone 上说出想法，发送到邮箱和 Obsidian。', 'Simple Memo 可免费下载，无需订阅，每天最多可发送 3 条。Premium 没有每日上限，符合条件的用户可免费试用 7 天。'),
+    'zh-Hant': ('查看 iPhone 版', '說出靈感，打開信箱就能找到。', '在 iPhone 上說出想法，傳到信箱和 Obsidian。', 'Simple Memo 可免費下載，不需訂閱，每天最多可傳送 3 則。Premium 沒有每日上限，符合資格者可享 7 天免費試用。'),
+    'es': ('Ver la app para iPhone', 'Dicta una idea y recíbela por correo.', 'Envía notas dictadas desde el iPhone a tu correo y a Obsidian.', 'Descarga Simple Memo gratis y envía hasta 3 notas al día sin suscribirte. Premium quita el límite diario; si cumples los requisitos, los primeros 7 días son gratis.'),
+    'pt-BR': ('Ver app para iPhone', 'Dite uma ideia e receba por e-mail.', 'Envie notas ditadas no iPhone para o e-mail e o Obsidian.', 'Baixe o Simple Memo de graça e envie até 3 notas por dia sem assinar. O Premium remove o limite diário; quem tem direito ao teste usa os primeiros 7 dias de graça.'),
+    'ar': ('عرض تطبيق iPhone', 'قل فكرتك لتجدها في بريدك الوارد.', 'أرسل ملاحظاتك بالإملاء من iPhone إلى بريدك وObsidian.', 'تنزيل Simple Memo مجاني، ويمكنك إرسال ما يصل إلى 3 ملاحظات يوميًا دون اشتراك. يزيل Premium الحد اليومي، ويمكن للمستخدمين المؤهلين تجربته مجانًا خلال أول 7 أيام.'),
+    'id': ('Lihat app iPhone', 'Ucapkan ide dan temukan di kotak masuk.', 'Kirim catatan yang didiktekan dari iPhone ke email dan Obsidian.', 'Unduh Simple Memo gratis dan kirim hingga 3 catatan sehari tanpa berlangganan. Premium menghapus batas harian; pengguna yang memenuhi syarat bisa mencobanya gratis selama 7 hari pertama.'),
+    'tr': ('iPhone uygulamasına bak', 'Fikrini söyle, gelen kutunda bul.', 'iPhone’a söylediğin notları e-postana ve Obsidian’a gönder.', 'Simple Memo ücretsiz indirilir; abone olmadan günde en fazla 3 not gönderebilirsin. Premium günlük sınırı kaldırır; uygun kullanıcılar ilk 7 günü ücretsiz deneyebilir.'),
 }
 
 GUIDE_LABEL = {
