@@ -139,6 +139,28 @@ test('Markdown の書き出しはゴミ箱を含めず、名前に使えない�
   assert.equal(at, end);
 });
 
+test('ZIP の CRC が空、標準例、多言語、長い本文で外部の計算と一致し、繰り返しても変わらない', () => {
+  const entries = ['', '123456789', '本文🌏 e\u0301\nمرحبا', 'あ'.repeat(65537)]
+    .map((text, i) => ({ name: 'ノート-' + i + '.md', text }));
+  for (const list of [entries, [...entries].reverse(), entries]) {
+    const bytes = Buffer.from(zipBytes(list));
+    let directory = bytes.readUInt32LE(bytes.length - 6);
+    for (const { name, text } of list) {
+      const local = bytes.readUInt32LE(directory + 42);
+      const length = Buffer.byteLength(name);
+      const body = Buffer.from(text);
+      const expected = crc32(body);
+      if (text === '123456789') assert.equal(expected, 0xcbf43926);
+      assert.equal(bytes.readUInt32LE(local + 14), expected);
+      assert.equal(bytes.readUInt32LE(directory + 16), expected);
+      const start = local + 30 + length;
+      assert.deepEqual(bytes.subarray(start, start + body.length), body);
+      directory += 46 + length;
+    }
+    assert.equal(directory, bytes.length - 22);
+  }
+});
+
 function checkAssets(directory, entry) {
   const numbered = fs.readdirSync(directory).filter(name => /^(app|core|notebook|style)\..*\.(js|css)$/.test(name));
   assert.ok(numbered.includes(entry), entry);
