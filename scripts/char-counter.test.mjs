@@ -6,9 +6,12 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { runInNewContext } from 'node:vm';
 
 const { count } = createRequire(import.meta.url)('../js/char-counter.js');
+const source = await readFile(new URL('../js/char-counter.js', import.meta.url), 'utf8');
 
 test('文字数は、半角・全角の空白と改行を除く。含めた数は別に出す', () => {
   assert.deepEqual(count('今日は 雨\n傘を　持つ'), { main: 8, all: 11, lines: 2, sheets: 1 });
@@ -33,4 +36,56 @@ test('原稿用紙は400字ごとに1枚。401字で2枚になり、改行は数
   assert.equal(count('あ'.repeat(400)).sheets, 1);
   assert.equal(count('あ'.repeat(400) + '\n').sheets, 1);
   assert.equal(count('あ'.repeat(401)).sheets, 2);
+});
+
+function counterWith(intl) {
+  const module = { exports: {} };
+  runInNewContext(source, { Intl: intl, module });
+  return value => ({ ...module.exports.count(value) });
+}
+
+// 高速化前と同じく、空白や改行を取り除いた結果ごとに分割して照合する。
+const segmenter = new Intl.Segmenter('ja', { granularity: 'grapheme' });
+function reference(value, useSegmenter = true) {
+  const text = String(value).replace(/\r\n?/g, '\n');
+  const length = s => Array.from(useSegmenter ? segmenter.segment(s) : s).length;
+  return {
+    main: length(text.replace(/\s/g, '')),
+    all: length(text),
+    lines: text ? text.split('\n').length : 0,
+    sheets: Math.ceil(length(text.replace(/\n/g, '')) / 400),
+  };
+}
+
+test('一般的な和文・英文は分割を省き、対象範囲の全文字で従来の数と一致する', () => {
+  const fast = counterWith({ Segmenter: class { segment() { assert.fail('分割が呼ばれた'); } } });
+  const ranges = [[0x20, 0x7e], [0x3000, 0x301f], [0x3041, 0x3096], [0x309d, 0x30ff], [0x4e00, 0x9fff], [0xff01, 0xff5e]];
+  const alphabet = ranges.map(([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => String.fromCharCode(a + i)).join('')).join('');
+  for (const text of [alphabet, '\t\r\n \r　\n', '会議のメモ。「ガイド」\t12:00 ＡＢＣ！\n'.repeat(100)]) {
+    assert.deepEqual(fast(text), reference(text));
+  }
+});
+
+const cases = [
+  '', '\r\n\r\n\r', ' \t　\n', '\v\f\u00a0\u0085\u1680\u2002\u2028\u2029\u202f\u205f\ufeff',
+  'が か\u3099 ぱ は\u309a カ\u3099 ｶﾞ ﾊﾟ 漢\u302a 𠮷 葛\u{e0100}',
+  '👩🏽‍💻 Aか\u3099🇯🇵  \n', '1\ufe0f\u20e3', 'e\u0301', '각', 'क्ष', '\ud800x\udfff',
+  'あ'.repeat(400) + '\r\n　', '字'.repeat(50000) + 'か\u3099',
+];
+for (const gap of [' ', '　', '\t', '\n', '\r\n', '\u00a0']) {
+  // 空白や改行で分かれていた2文字が、除去後は1文字になる場合。原稿用紙の境界も確認する。
+  for (const [left, right] of [['か', '\u3099'], ['ﾊ', 'ﾟ'], ['🇯', '🇵'], ['👩‍', '💻'], ['\ud83d', '\ude00']]) {
+    cases.push('あ'.repeat(399) + left + gap + right);
+  }
+}
+
+test('結合文字・異体字・絵文字・空白を除くとつながる文字を従来どおり数える', () => {
+  for (const value of cases) assert.deepEqual(count(value), reference(value));
+});
+
+test('Intl または Segmenter が無い環境では、従来どおりコードポイントを数える', () => {
+  for (const intl of [undefined, {}]) {
+    const fallback = counterWith(intl);
+    for (const value of cases) assert.deepEqual(fallback(value), reference(value, false));
+  }
 });
