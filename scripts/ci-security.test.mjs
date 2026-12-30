@@ -1,3 +1,4 @@
+// 部品も本物を読む: devlog-syndication の自己試験が、公開ページを引き当てる
 import '../tools/server-guard.test.js';
 import './delete-branch-workflow.test.mjs';
 import test from 'node:test';

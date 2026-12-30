@@ -304,25 +304,22 @@ def page_url_for(path: Path) -> str:
     return f"{SITE_URL}/{rel[: -len('.html')]}"
 
 
+def managed_target(label: str, text: str) -> tuple[Path, str, str] | None:
+    """An indexable page whose FAQ markup we may safely own."""
+    if not FAQ_DETAILS_RE.search(text):
+        return None
+    rel = Path(label)
+    if hand_written_faqpage(text):
+        print(f"[keep] {rel}: hand-written FAQPage left alone")
+        return None
+    document_language = re.search(r'<html\b[^>]*\blang=["\']([^"\']+)', text, re.IGNORECASE)
+    lang = document_language.group(1) if document_language else ("en" if rel.parts[0] == "en" else "ja")
+    path = REPO_ROOT / rel
+    return path, page_url_for(path), lang
+
+
 def discover() -> list[tuple[Path, str, str]]:
-    """Every indexable page whose FAQ markup we may safely own."""
-    targets: list[tuple[Path, str, str]] = []
-    for path in sorted(REPO_ROOT.rglob("*.html")):
-        rel = path.relative_to(REPO_ROOT)
-        if any(p in SKIP_DIRS for p in rel.parts) or rel.name in SKIP_FILES:
-            continue
-        text = path.read_text(encoding="utf-8", errors="replace")
-        if NOINDEX_RE.search(text):
-            continue
-        if not FAQ_DETAILS_RE.search(text):
-            continue
-        if hand_written_faqpage(text):
-            print(f"[keep] {rel}: hand-written FAQPage left alone")
-            continue
-        document_language = re.search(r'<html\b[^>]*\blang=["\']([^"\']+)', text, re.IGNORECASE)
-        lang = document_language.group(1) if document_language else ("en" if rel.parts[0] == "en" else "ja")
-        targets.append((path, page_url_for(path), lang))
-    return targets
+    return [target for page in indexable_pages() if (target := managed_target(*page))]
 
 
 JSONLD_RE = re.compile(
@@ -403,7 +400,27 @@ def indexable_pages(root: Path = REPO_ROOT):
         yield str(rel), text
 
 
-def check_committed(targets: list[tuple[Path, str, str]], pages=None) -> int:
+def review_pages(pages, *, find_targets=False):
+    """Stream the same pages through both audits. Keep diagnostics and paths, never the site HTML."""
+    from faq_question_audit import audit_questions
+
+    sweep, targets = [], []
+    scanned = 0
+
+    def checked_pages():
+        nonlocal scanned
+        for page in pages:
+            scanned += 1
+            sweep.extend(audit_structured_data([page]))
+            if find_targets and (target := managed_target(*page)):
+                targets.append(target)
+            yield page
+
+    questions = audit_questions(checked_pages())
+    return scanned, targets, sweep, questions
+
+
+def check_committed(targets=None, pages=None) -> int:
     """コミット済みの FAQPage が、いまの可視 FAQ と一致しているかを検査する。
 
     【なぜ要るか】この道具は**このリポジトリで唯一、本番ページに目に見える壊れ方を
@@ -420,6 +437,11 @@ def check_committed(targets: list[tuple[Path, str, str]], pages=None) -> int:
     順序を差分に数えると、**中身が1バイトも変わらない16面が毎回「ずれ」として出て**、
     やがて誰も見なくなる。JSON-LD の並びは解釈に影響しない。
     """
+    # Collect paths during the audit. Re-read managed files with strict UTF-8 as before.
+    _, discovered, sweep, questions = review_pages(
+        indexable_pages() if pages is None else pages, find_targets=targets is None)
+    if targets is None:
+        targets = discovered
     problems = 0
     for fp, url, lang in targets:
         # 自己テストは REPO_ROOT の外（tmpdir）の検体を渡す。**壊れたページを
@@ -447,8 +469,6 @@ def check_committed(targets: list[tuple[Path, str, str]], pages=None) -> int:
 
     # **書き手を問わない検査。**上は discover() が持ち主の面だけを見るので、
     # 人が書いた FAQPage を持つ47面がまるごと外に出ていた。
-    pages = list(indexable_pages() if pages is None else pages)
-    sweep = audit_structured_data(pages)
     for line in sweep:
         print(line)
     problems += len(sweep)
@@ -456,8 +476,6 @@ def check_committed(targets: list[tuple[Path, str, str]], pages=None) -> int:
     # Hand-written FAQPage blocks must cite questions readers can actually see.
     # Generation never overwrites these blocks; fail CI until an editor aligns
     # or removes the unsupported markup.
-    from faq_question_audit import audit_questions
-    questions = audit_questions(pages)
     print(f"FAQ question review: {questions['pages']} pages; {questions['states']}")
     for row in questions['rows']:
         if row['state'] != 'match':
@@ -503,8 +521,11 @@ def run_selftest() -> int:
     question_selftest()
 
     failures: list[str] = []
+    checks = 0
 
     def t(name: str, cond: bool) -> None:
+        nonlocal checks
+        checks += 1
         if not cond:
             failures.append(name)
 
@@ -607,20 +628,26 @@ def run_selftest() -> int:
     # --- 突き合わせ（en/vs/ が実際に空の FAQPage を出荷していた） ---
     with tempfile.TemporaryDirectory() as tmp:
         f = Path(tmp) / "index.html"
+        # Each mutation exercises its own document, and only the comparison with its visible FAQ: the site-wide audit
+        # also fails an empty FAQPage, and would hide a STALE that is printed but no longer counted.
+        # Audit the real tree once below.
+        def check_fixture():
+            return check_committed([(f, "https://x/p/", "ja")], pages=[])
+
         good = page(two).replace("</head>", build_faqpage("https://x/p/", "ja", [("Q1", "A1"), ("Q2", "A2")]) + "</head>")
         f.write_text(good, encoding="utf-8")
-        rc, out = quiet(lambda: check_committed([(f, "https://x/p/", "ja")]))
+        rc, out = quiet(check_fixture)
         t("一致していれば 0", rc == 0)
 
         # **空の FAQPage を通さない。**可視 FAQ が2件あるのに mainEntity が空。
         # en/vs/index.html が実際にこの状態で出荷されていた（古い抽出の化石）。
         f.write_text(page(two).replace("</head>", build_faqpage("https://x/p/", "ja", []) + "</head>"), encoding="utf-8")
-        rc, out = quiet(lambda: check_committed([(f, "https://x/p/", "ja")]))
+        rc, out = quiet(check_fixture)
         t("空の FAQPage は落とす", rc == 1 and "STALE" in out)
 
         # 可視 FAQ があるのに FAQPage が無い。
         f.write_text(good.replace(MANAGED_MARKER, "<!-- gone -->"), encoding="utf-8")
-        rc, out = quiet(lambda: check_committed([(f, "https://x/p/", "ja")]))
+        rc, out = quiet(check_fixture)
         t("FAQPage が無ければ落とす", rc == 1 and "NO SCHEMA" in out)
 
         # **「読めなかった」を「異常なし」と報告しない。**
@@ -628,17 +655,23 @@ def run_selftest() -> int:
         # `[skip] 0 FAQs found` と出るだけで、検査が素通りしていた形）。
         hidden = page('<section><div data-lang="en">' + faq.format(q="Q", a="A") + "</div></section>")
         f.write_text(hidden, encoding="utf-8")
-        rc, out = quiet(lambda: check_committed([(f, "https://x/p/", "ja")]))
+        rc, out = quiet(check_fixture)
         t("抽出0を異常なしにしない", rc == 1 and "NO FAQ EXTRACTED" in out)
 
     # --- 書き手を問わない検査（空の FAQPage / 読めない JSON-LD） ---
     ld = lambda body: f'<script type="application/ld+json">{body}</script>'  # noqa: E731
     # **--check がこの検査を実際に呼んでいること。**呼ばなくなっても、
     # audit_structured_data 単体の検体は全部通ってしまう（配線が外れても緑）。
-    rc, out = quiet(lambda: check_committed([], pages=[("x", ld('{"@type":"FAQPage","mainEntity":[]}'))]))
-    t("--check は書き手を問わない検査を実行する", rc == 1 and "EMPTY FAQPage" in out)
-    t("--check は質問の比較も実行する", "FAQ question review:" in out and "'unread': 1" in out)
+    # 検体は、どちらか片方の検査だけが落とすものにする。両方が落とす検体では、片方を数え忘れても緑のままになる。
+    rc, out = quiet(lambda: check_committed([], pages=[("x", ld("{"))]))
+    t("--check は書き手を問わない検査を実行する", rc == 1 and "INVALID JSON-LD" in out)
     full = ld('{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Q"}]}')
+    rc, out = quiet(lambda: check_committed([], pages=[("x", full)]))
+    t("--check は質問の比較も実行する", rc == 1 and "'unread': 1" in out)
+    # 管理下の空の FAQPage を落とすのは、書き手を問わない検査だけ。行を出し忘れても、数え忘れても、ここで落ちる。
+    empty = MANAGED_MARKER + ld('{"@type":"FAQPage","mainEntity":[]}')
+    rc, out = quiet(lambda: check_committed([], pages=[("x", empty)]))
+    t("--check は空の FAQPage の行も出して落とす", rc == 1 and "EMPTY FAQPage" in out)
     t("中身のある FAQPage は問題にしない", audit_structured_data([("x", full)]) == [])
     # 2026-09-03 に2面で実際に見つかった形（生成側の化石と、手書きのもの）。
     t("空の FAQPage を拾う",
@@ -657,14 +690,23 @@ def run_selftest() -> int:
       any("INVALID JSON-LD" in x for x in audit_structured_data([("x", ld('{"@type":"FAQPage",}'))])))
     t("JSON-LD 以外の script は見ない",
       audit_structured_data([("x", '<script>var x={"@type":"FAQPage"}</script>')]) == [])
+    # A one-shot input must reach all three checks, including a defect after the managed page.
+    mixed = iter([("en/index.html", page(two)), ("bad.html", ld("{")),
+                  ("empty.html", ld('{"@type":"FAQPage","mainEntity":[]}'))])
+    count, targets, errors, review = review_pages(mixed, find_targets=True)
+    t("同じ走査で生成対象を選ぶ", count == 3 and targets == [(REPO_ROOT / "en/index.html", SITE_URL + "/en/", "en")])
+    t("途中のエラーで後続の検査を止めない", len(errors) == 2 and "INVALID JSON-LD" in errors[0]
+      and "EMPTY FAQPage" in errors[1] and review["states"]["unread"] == 1)
+
     # 実データ。増えたら異常だと言えるように、いまの値を固定しておく。
-    pages = list(indexable_pages())
-    t("実データ: 面が取れている", len(pages) > 100)
-    t("実データ: 空の FAQPage も読めない JSON-LD も無い", audit_structured_data(pages) == [])
+    scanned, _, sweep, questions = review_pages(indexable_pages())
+    t("実データ: 面が取れている", scanned > 100)
+    t("実データ: 空の FAQPage も読めない JSON-LD も無い", sweep == [])
+    t("実データ: 手書き FAQ の質問と回答が一致する", all(row["state"] == "match" for row in questions["rows"]))
 
     for f2 in failures:
         print(f"  x {f2}")
-    print(f"自己テスト 46 件中 {len(failures)} 件失敗")
+    print(f"自己テスト {checks} 件中 {len(failures)} 件失敗")
     return 1 if failures else 0
 
 
@@ -686,10 +728,10 @@ def main() -> int:
         print(json.dumps(audit_questions(indexable_pages()), ensure_ascii=False, indent=2))
         return 0
 
-    targets = discover()
     if args.check:
-        return check_committed(targets)
+        return check_committed()
 
+    targets = discover()
     changed = 0
     for fp, url, lang in targets:
         if process_file(fp, url, lang, args.dry_run):

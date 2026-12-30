@@ -1,7 +1,11 @@
+import './viewport-scope.test.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { WORKFLOW, STEP } from './lib/viewport-health.mjs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { WORKFLOW, STEP, unchangedLine } from './lib/viewport-health.mjs';
 
 const read = name => fs.readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), 'utf8');
 const gate = read('seo-check.yml'), report = read(WORKFLOW);
@@ -18,6 +22,8 @@ test('both workflows check out the event revision with the same pinned tools', (
   const setup = text => block(text, '      - uses: actions/checkout@', '      - name:');
   // Comments describe the next step and differ; compare executable setup lines.
   const executable = text => text.split('\n').filter(line => line.trim() && !line.trim().startsWith('#')).join('\n');
+  // Render every file from the event tree. The gate adds its history in a later step.
+  assert.match(setup(gate), /^          fetch-depth: 1$/m);
   assert.equal(executable(setup(report)), executable(setup(gate)));
   assert.match(report, /persist-credentials: false/);
   assert.doesNotMatch(report, /\n\s+ref:|secrets\.|actions: write|contents: write|actions: read/);
@@ -43,4 +49,36 @@ test('daily keeps both suites while auto-merge still listens only to SEO Validat
   assert.ok(daily.includes('uses: ./.github/workflows/seo-check.yml'));
   assert.ok(daily.includes(`uses: ./.github/workflows/${WORKFLOW}`));
   assert.doesNotMatch(read('auto-merge.yml'), /Viewport Full Report|viewport-full-report/);
+});
+
+// All or nothing: a pull request renders every page at every width in both engines, or it renders nothing and says so.
+test('a pull request is rendered completely or not at all; push and daily runs always completely', t => {
+  const steps = report.split(/\n(?= {6}- )/).map(text => text.split('\n').filter(line => !/^\s*#/.test(line)).join('\n'));
+  const named = name => {
+    const found = steps.filter(text => text.startsWith(`      - name: ${name}`));
+    assert.equal(found.length, 1, name);
+    return found[0];
+  };
+  const scope = named('Does the pull request change anything that is rendered?');
+  assert.match(scope, /^ {8}id: scope$/m);
+  assert.match(scope, /^ {8}if: github\.event_name == 'pull_request'$/m);
+  assert.match(scope, /^ {8}continue-on-error: true$/m, 'a failed decision renders');
+  assert.match(scope, /^ {10}PR_HEAD: \$\{\{ github\.event\.pull_request\.head\.sha \}\}$/m);
+  assert.match(scope, /^ {8}run: node scripts\/viewport-scope\.mjs$/m);
+  assert.match(named('Install WebKit'), /^ {8}if: steps\.scope\.outputs\.unchanged == ''$/m);
+  const measure = named(STEP);
+  assert.doesNotMatch(measure, /^ {8}if:/m, 'it runs and prints one line in either case');
+  assert.match(measure, /^ {10}UNCHANGED: \$\{\{ steps\.scope\.outputs\.unchanged \}\}$/m);
+  assert.equal(report.match(/steps\.scope/g).length, 2, 'the decision is used in these two places only');
+
+  // The step's own shell lines, with stand-ins for the two commands they start.
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'viewport-workflow-'));
+  t.after(() => fs.rmSync(bin, { recursive: true, force: true }));
+  for (const name of ['npm', 'node']) fs.writeFileSync(path.join(bin, name), `#!/bin/sh\necho "${name} $*"\n`, { mode: 0o755 });
+  const shell = measure.split('        run: |\n')[1].replace(/^ {10}/gm, '');
+  const run = UNCHANGED => spawnSync('/bin/bash', ['-e', '-c', shell], { encoding: 'utf8', env: { PATH: bin, UNCHANGED } });
+  const line = unchangedLine('a'.repeat(40));
+  assert.deepEqual([run(line).status, run(line).stdout], [0, `${line}\n`]);
+  assert.deepEqual([run('').status, run('').stdout.split('\n')], [0, ['npm i --no-save --ignore-scripts playwright-core@1.66.1',
+    'node scripts/check-viewport-overflow.mjs --selftest', 'node scripts/check-viewport-overflow.mjs --report', '']]);
 });

@@ -1,3 +1,4 @@
+// 部品も本物を読む: CTAページの一覧を、公開ページから作る
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -275,10 +276,13 @@ test('CTA-page diagnosis is prospective, explicit-only and uses the pinned quali
   assert.throws(() => validateOptions(options, new Date('2026-10-11T01:30:00Z')));
   const tables = Array.from({ length: 8 }, (_, i) => ({ id: `events_2026100${i + 1}` }));
   const incomplete = fakeApi({ listTables: async () => tables.slice(0, -1) });
-  assert.equal((await collect(options, { api: incomplete, now: mature })).status, 'incomplete_daily_tables');
+  const first = await collect(options, { api: incomplete, now: mature });
+  assert.equal(first.status, 'incomplete_daily_tables');
   assert.equal(incomplete.calls.length, 0);
+  // Reading every public page once is enough: the runs below see the same checkout.
+  const readManifest = () => first.cta_page_manifest;
   const api = fakeApi({ listTables: async () => tables });
-  const result = await collect(options, { api, now: mature });
+  const result = await collect(options, { api, now: mature, readManifest });
   assert.equal(result.status, 'complete');
   assert.equal(result.eligible_for_outcome_evaluation, false);
   assert.equal(result.total_bytes_billed, 30_000_000);
@@ -294,14 +298,14 @@ test('CTA-page diagnosis is prospective, explicit-only and uses the pinned quali
   assert.match(result.interpretation, /only session_group rows are disjoint/);
   assert.deepEqual(unseal(seal(result, pair.publicKey), pair.privateKey), result);
   const dryApi = fakeApi({ listTables: async () => tables });
-  assert.equal((await collect({ ...options, execution: 'dry-run' }, { api: dryApi, now: mature })).status, 'dry_run_complete');
+  assert.equal((await collect({ ...options, execution: 'dry-run' }, { api: dryApi, now: mature, readManifest })).status, 'dry_run_complete');
   assert.equal(dryApi.calls.length, 3);
   assert.ok(dryApi.calls.every((q) => q.dryRun && q.maximumBytesBilled === QUERY_CAP));
   const exhausted = fakeApi({ listTables: async () => tables,
     query: async (_, q) => { exhausted.calls.push(q); return q.dryRun
       ? { totalBytesProcessed: QUERY_CAP }
       : { statementType: 'SELECT', totalBytesBilled: QUERY_CAP, rows: [] }; } });
-  const partial = await collect(options, { api: exhausted, now: mature });
+  const partial = await collect(options, { api: exhausted, now: mature, readManifest });
   assert.equal(partial.status, 'error');
   assert.equal(partial.eligible_for_outcome_evaluation, false);
   assert.equal(partial.queries.length, 2);
