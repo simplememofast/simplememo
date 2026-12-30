@@ -24,7 +24,7 @@ python3 scripts/generate_sitemap.py --selftest
 python3 scripts/generate_sitemap.py --check
 ```
 
-`--cache` を付けると、過去の版の署名をリポジトリの外（`~/.cache/simplememo-site/`）に残し、次の回から読み直さない。手元の `site_build.py` だけが付ける。日付の決め方は同じで、CIは毎回すべて計算する。
+`--cache` を付けると、過去の版の署名をリポジトリの外（`~/.cache/simplememo-site/`、Python の版ごとに1ファイル）に残し、次の回から読み直さない。付けるのは手元の `site_build.py` と `preflight.mjs` だけ。日付の決め方は同じで、CIは毎回すべて計算する。
 
 HTMLの実質変更がある場合は、生成されたXMLを同じコミットへ含める。コミット・マージをまたいでJSTの日付が変わった場合も再検証する。CSSだけの変更で日付が変わった場合は、実際の差分を調べてから修正する。
 
