@@ -4,7 +4,7 @@
 
 2026-09-07、作業ブランチへのpushとPR更新の両方で検証が起動していた設定を変更した。
 作業中の検証はmain宛てPRのopened・synchronize・reopened・ready_for_reviewで実行する。
-PR作成前はローカルの `node scripts/preflight.mjs` を使える。
+PR作成前はローカルの `node scripts/preflight.mjs --changed` を使う。全部の検査はPRのCIが回す。
 Draftで検証が完了した後でも、Readyへ移すと検証が起動し、自動マージの判定へ進む。
 
 PRでは既存のcheckout設定を維持し、マージ対象の内容を検査する。mainへのpushの検証、
@@ -64,8 +64,12 @@ separately for the full local rendering check required by the Runbook.
 SEO Validation retains every existing mandatory check. `seo-core` keeps the
 remaining steps in their original order, including the routine scope producer and
 all five conditional consumers. Translations, shared chrome plus sitemap, generators,
-and the three-file Autonomous Company suite each use an independent full-history
-checkout of the same event revision and the same pinned Node version. Generator
+and the three-file Autonomous Company suite each use an independent checkout of the
+same event revision and the same pinned Node version. Only the lanes that read
+earlier commits fetch history. Shared chrome plus sitemap, and generators, read old
+file contents and fetch everything. `seo-core` adds the commits without old file
+contents after its checkout; git fetches a single old version when a command asks for
+one. A check that needs history does not belong in the other two. Generator
 writes/restores never share a worktree with readers. No artifacts or evidence are
 reused across revisions, and no permissions or conditional exemptions are added.
 

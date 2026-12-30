@@ -5,20 +5,66 @@ from html.parser import HTMLParser
 # Elements that never have a closing tag.
 VOID = frozenset('area base br col embed hr img input link meta param source track wbr'.split())
 
+# A tag as almost every tag here is written: name="value" attributes without a character reference.
+PLAIN_START = re.compile(r'<([a-zA-Z][-a-zA-Z0-9]*)((?:[\t\n\r\f ]+[-a-zA-Z0-9_:.@]+="[^"&]*")*)[\t\n\r\f ]*>')
+PLAIN_ATTRIBUTE = re.compile(r'([-a-zA-Z0-9_:.@]+)="([^"]*)"')
+PLAIN_END = re.compile(r'</([a-zA-Z][-a-zA-Z0-9]*)>')
+# What follows these tags may not be markup. Which ones depends on the Python version, so HTMLParser reads them.
+NOT_PLAIN = frozenset('script style xmp iframe noembed noframes noscript textarea title plaintext'.split())
+
 
 class SourceParser(HTMLParser):
-    """An HTMLParser that knows where in the source each tag is, so a tool can edit only that place."""
+    """An HTMLParser that knows where in the source each tag is, so a tool can edit only that place.
+
+    Plain tags are read here with one regular expression each, everything else by HTMLParser. The handlers
+    get the same calls either way.
+    """
 
     def __init__(self, source, convert_charrefs=False):
         super().__init__(convert_charrefs=convert_charrefs)
         self.source = source
-        # Only "\n" starts a new line for getpos(); str.splitlines() would count more.
-        self.line_starts = [0, *(match.end() for match in re.finditer('\n', source))]
+        self.dropped = 0  # characters read and no longer in rawdata
+        self.index = 0  # in rawdata
+        self.plain_tag = None
+
+    def goahead(self, end):
+        size = len(self.rawdata)
+        super().goahead(end)
+        self.dropped += size - len(self.rawdata)
+        self.index = 0
+
+    def updatepos(self, i, j):
+        self.index = j
+        return j
 
     def position(self):
         """Index in the source of what is being handled now."""
-        line, column = self.getpos()
-        return self.line_starts[line - 1] + column
+        return self.dropped + self.index
+
+    def getpos(self):
+        position = self.position()
+        return self.source.count('\n', 0, position) + 1, position - self.source.rfind('\n', 0, position) - 1
+
+    def get_starttag_text(self):
+        return self.plain_tag or super().get_starttag_text()
+
+    def parse_starttag(self, i):
+        match = PLAIN_START.match(self.rawdata, i)
+        tag = match and match[1].lower()
+        if not match or tag in NOT_PLAIN:
+            self.plain_tag = None
+            return super().parse_starttag(i)
+        self.lasttag = tag
+        self.plain_tag = match[0]
+        self.handle_starttag(tag, [(name.lower(), value) for name, value in PLAIN_ATTRIBUTE.findall(match[2])])
+        return match.end()
+
+    def parse_endtag(self, i):
+        match = PLAIN_END.match(self.rawdata, i)
+        if not match or self.cdata_elem:
+            return super().parse_endtag(i)
+        self.handle_endtag(match[1].lower())
+        return match.end()
 
 
 HEAD_TAG = re.compile(r'<head(?![^\t\n\r\f />])', re.I)
