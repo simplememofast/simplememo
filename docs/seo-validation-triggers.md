@@ -34,13 +34,21 @@ transport tests (including Xvfb setup), and Chromium pool integration test remai
 mandatory in SEO Validation. Main Daily Validation calls both workflows separately.
 No auto-merge rule, owner approval, authority boundary or token permission changes.
 
+A pull request is rendered completely or not at all. If its merge tree differs from
+its base only in files that no page loads and the measurement does not use (the list
+in `scripts/lib/viewport-scope.mjs`), the job prints one line that says so and renders
+nothing. If the comparison is not possible, everything is rendered. Pushes to main and
+the daily run always render everything.
+
 GITHUB_TOKEN merges do not create main push runs. The already-started PR report
 continues after merge; the observer accepts only the exact same-repository merged
 PR head associated with current main, under its existing provenance rules. The
 checkout remains the event's merge tree, not a new checkout of that head. This is
 not proof that the PR merge tree equals a later squash commit after base advances.
-No new provenance claim or receipt reuse is introduced. Daily reports remain visible
-but are not accepted by the observer as PR-head recovery evidence.
+If the run rendered nothing and the squash commit itself also lists only such files,
+the observer reads the report of the first parent's merged PR instead, at most ten
+merges back; its evidence names the run that really measured. Daily reports remain
+visible but are not accepted by the observer as PR-head recovery evidence.
 
 `viewport-health.mjs` now reads only Viewport Full Report. A green SEO Validation
 cannot close a viewport action. A pending report stays pending; a missing, canceled,
@@ -56,8 +64,12 @@ separately for the full local rendering check required by the Runbook.
 SEO Validation retains every existing mandatory check. `seo-core` keeps the
 remaining steps in their original order, including the routine scope producer and
 all five conditional consumers. Translations, shared chrome plus sitemap, generators,
-and the three-file Autonomous Company suite each use an independent full-history
-checkout of the same event revision and the same pinned Node version. Generator
+and the three-file Autonomous Company suite each use an independent checkout of the
+same event revision and the same pinned Node version. Only the lanes that read
+earlier commits fetch history. Shared chrome plus sitemap, and generators, read old
+file contents and fetch everything. `seo-core` adds the commits without old file
+contents after its checkout; git fetches a single old version when a command asks for
+one. A check that needs history does not belong in the other two. Generator
 writes/restores never share a worktree with readers. No artifacts or evidence are
 reused across revisions, and no permissions or conditional exemptions are added.
 
