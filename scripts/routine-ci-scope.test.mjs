@@ -1,3 +1,7 @@
+// `preflight --changed` は、import している物か次のファイルが変わったときだけ選ぶ。ほかに出てくる名前は見本の中のファイル。
+// 本物から読む物: .github/workflows/main-daily-validation.yml .github/workflows/seo-check.yml index.html
+// 本物から読む物: data/automation-coverage.json data/autonomy-score.json data/escalation-rules.json data/waiting-progress.json
+// 本物から読む物: docs/pr-autopilot-2026-09-body.md docs/pr-autopilot-2026-09-final.md scripts/check-waiting-progress.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

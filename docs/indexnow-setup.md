@@ -106,6 +106,7 @@ tmp=$(mktemp -d)
 git clone -q --shared --no-checkout . "$tmp/r"
 git -C "$tmp/r" checkout -q --detach <マージのコミット>
 cp scripts/indexnow-notify.js scripts/indexnow_content_changes.py scripts/sitemap_lastmod.py "$tmp/r/scripts/"
+cp -R scripts/site_build_lib "$tmp/r/scripts/"  # sitemap_lastmod.py が読む部品
 (cd "$tmp/r" && node scripts/indexnow-notify.js --since 1 --dry-run)
 rm -rf "$tmp"
 ```
