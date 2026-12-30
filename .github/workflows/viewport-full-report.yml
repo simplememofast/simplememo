@@ -32,6 +32,18 @@ jobs:
           node-version-file: .github/node-version
           package-manager-cache: false
 
+      # A pull request that changes only files no page loads and the measurement does not use renders nothing. The
+      # measurement step then prints one line that says so, and viewport-health.mjs reads the report of the merge
+      # before it. All or nothing: without the output `unchanged`, also after a failure here, every page is rendered.
+      - name: Does the pull request change anything that is rendered?
+        id: scope
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/viewport-scope.mjs
+
       # 【描画側・報告のみ】判定にブラウザが要り、それを本番デプロイの門に乗せると
       # ブラウザ側の不調でCIが赤くなる（check-benchmark を報告のみにしたのと同じ理由）。
       # **落とす側は Runbook §4。**ランナーの Chrome を使うのでダウンロードはしない。
@@ -66,6 +78,7 @@ jobs:
       # WebKit で 500 通りを実測できた（ドライバは今の探し方 `findWebKitDriver` のままで見つかった）。
       # 24.04 では1つ目がそのまま通るので、今の動きは変わらない。
       - name: Install WebKit (WebKitGTK + WebDriver)
+        if: steps.scope.outputs.unchanged == ''
         continue-on-error: true
         timeout-minutes: 10
         run: |
@@ -78,7 +91,10 @@ jobs:
         # Unchanged exhaustive page/width matrix and both Chromium and WebKit.
         # Completion/coverage comes from SIMPLEMEMO_VIEWPORT_V1, not workflow success.
         timeout-minutes: 60
+        env:
+          UNCHANGED: ${{ steps.scope.outputs.unchanged }}
         run: |
+          if [ -n "$UNCHANGED" ]; then echo "$UNCHANGED"; exit 0; fi
           npm i --no-save --ignore-scripts playwright-core@1.66.1
           node scripts/check-viewport-overflow.mjs --selftest || true
           node scripts/check-viewport-overflow.mjs --report
