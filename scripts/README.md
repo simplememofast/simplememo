@@ -76,7 +76,11 @@ CI全体の成功を意味しない。対象の一覧は `--list`、
   付け方、どのページに CSS をどの形で配るか、複数のプロセスでの分け方）。同じ計算を道具ごとに書かず、
   ここへ足す。自己テストは `site_build.py --selftest` が一緒に回す
 - `shared_parts.py` … `sync_shared_chrome.py` と `sync_page_design.py` の共通の流れ（読む → 直す → 比べる）
-- `sitemap_signatures.py` … `generate_sitemap.py --cache` が、過去の版の署名を手元に残す所（CI は使わない）
+- `sitemap_signatures.py` … サイトマップ用に、過去のページの内容を照合した結果を手元に保存する。
+  単独で生成するときは `python3 scripts/generate_sitemap.py --cache`、検査だけなら
+  `python3 scripts/generate_sitemap.py --check --cache`。初回は過去の版を読み、次から同じ版の計算結果を使う。
+  現在のページと日付は毎回確かめる。手元の `site_build.py` と事前検査では指定済み。
+  CI や記録を使わずに検算するときは `--cache` を外す。
 - `indexnow_content_changes.py` … indexnow-notify.js がパスで呼ぶ比較器（**名前を変えない**）。
   変更 .html のうち内容が変わったものを、sitemap_lastmod.py の content_signature で選ぶ。
   自己テストは indexnow-notify.js の `--selftest` が中から回す

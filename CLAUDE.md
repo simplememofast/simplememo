@@ -117,9 +117,9 @@ awesome系リストのPR本文・外部サービスのプロフィール欄な�
 - 全 PR は `check-autopilot-page.mjs --as-stamped`（ページの `data-decision-date` の日付で計算する）。今日の値かを見る
   `--check` は、運用のパスかこのページ・検査器・スコア・公開器を触る PR と、main・日次の routine-health だけ。
   古いかどうかは、まず routine-health の「Autopilot page freshness health」を見る。
-- **数字を手で置き換えない。**次の3つを**この順に**回し、同じコミットに入れる:
+- **数字は手で直さない。**次の3つを**この順に**回し、同じコミットに入れる:
   `node scripts/decision-monitor.mjs --publish-report` → `python3 scripts/build_site_translations.py --write` →
-  `python3 scripts/generate_sitemap.py`。
+  `python3 scripts/generate_sitemap.py`（手元では `--cache` を追加）。
 - **生成器のテンプレートに無い文言を、ページへ手で足さない。**次の run で消える。足すなら `decision-monitor.mjs` の側。
 - Decision Monitor は、自分の公開 PR が開いているあいだ止まる。draft 以外が6時間を超えると run が赤になる。閉じるのは
   人かセッション。**閉じる前に落ちた段を確かめ、日付の検査なら先に main を直す。**
@@ -130,7 +130,7 @@ awesome系リストのPR本文・外部サービスのプロフィール欄な�
 
 ### sitemap の lastmod
 
-- ページを変えたら、翻訳 → サイトマップの順に作り直す（訳がサイトマップの日付の元になる）。
+- ページ変更後は翻訳 → サイトマップの順に再生成。訳が日付の元になる。
 - JST 0時をまたいで日付が食い違ったら、**マージ参照（`refs/pull/<番号>/merge`）の上で** `generate_sitemap.py` を回し、
   その出力を採用する。
 
