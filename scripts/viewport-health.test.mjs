@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MARKER, STEP, WORKFLOW, measurementGroup, reportState, parseReport, observeViewport } from './lib/viewport-health.mjs';
+import { MARKER, STEP, WORKFLOW, measurementGroup, reportState, parseReport, observeViewport, unchangedLine } from './lib/viewport-health.mjs';
 import { derive, merge, reconcile, classify, validateLedger } from './autopilot-act.mjs';
 
 const repo = 'simplememofast/simplememo';
@@ -180,4 +180,119 @@ test('SEO Validation cannot substitute for the independent full report', async (
   const result = await observe({ change: s => { s.run.path = '.github/workflows/seo-check.yml'; } });
   assert.equal(result.state, 'unknown');
   assert.equal(result.reason, 'no_qualifying_run');
+});
+
+const nothing = base => `${end.replace('00Z', '00.5000000Z')} ${unchangedLine(base)}\n`;
+
+test('the line of a run that rendered nothing is accepted alone and in one exact form, and is never healthy', () => {
+  const unchanged = nothing(head), echo = `${end.replace('00Z', '00.1Z')}   UNCHANGED: ${unchangedLine(head)}\n`;
+  assert.deepEqual(parseReport(echo + unchanged, step), { version: 1, unchanged_from: head });
+  assert.equal(reportState(parseReport(unchanged, step)), 'unknown');
+  for (const log of [unchanged.repeat(2), unchanged + line(good()), line(good()) + unchanged, `echo ${unchanged}`,
+    unchanged.replace('10:10:', '10:11:'), unchanged.replace('10:10:', '09:59:'),
+    nothing(head.slice(1)), nothing(head.toUpperCase()), nothing(null), line({ version: 2, unchanged_from: head }),
+    line({ version: 1, unchanged_from: head, groups: {} }), line({ ...good(), unchanged_from: head, static_problems: null })]) {
+    assert.equal(parseReport(log, step), null, log);
+  }
+});
+
+const hex = n => String(n).padStart(40, '0');
+const runsOf = n => `/actions/workflows/${WORKFLOW}/runs?head_sha=${hex(200 + n)}&per_page=100`;
+/**
+ * What the API answers about main: merged pull requests, newest first. The oldest is number 1, with commit 101, head 201
+ * and run 301. A run rendered nothing unless `report` is given.
+ */
+function history(...merges) {
+  const api = { '/git/ref/heads/main': { object: { sha: hex(100 + merges.length) } } };
+  merges.forEach(({ report, files = ['data/runs.json'] }, i) => {
+    const n = merges.length - i, id = 300 + n, sha = hex(100 + n), head = hex(200 + n), name = { full_name: repo };
+    const run = { id, run_attempt: 1, head_sha: head, repository: name, head_repository: name, event: 'pull_request',
+      path: `.github/workflows/${WORKFLOW}`, status: 'completed', run_started_at: new Date(Date.parse(start) + n * 60_000).toISOString() };
+    api[`/commits/${sha}`] = { sha, parents: [{ sha: hex(100 + n - 1) }], files: files.map(filename => ({ filename })) };
+    api[`/commits/${sha}/pulls?per_page=100`] = [{ merged_at: end, merge_commit_sha: sha,
+      base: { ref: 'main', repo: name }, head: { sha: head, repo: name } }];
+    api[runsOf(n)] = { total_count: 1, workflow_runs: [run] };
+    api[`/actions/runs/${id}/attempts/1/jobs?per_page=100`] = { total_count: 1,
+      jobs: [{ id, run_id: id, head_sha: head, status: 'completed', steps: [step] }] };
+    api[`/actions/runs/${id}`] = run;
+    // The comparison was made with an older main, as when main moves before the merge.
+    api[`/actions/jobs/${id}/logs`] = report ? line(report) : nothing(hex(1));
+  });
+  return api;
+}
+const read = (api, calls = []) => observeViewport({ repo, token: 'fixture', now, fetchImpl: async url => {
+  calls.push(url);
+  const route = url.replace(`https://api.github.com/repos/${repo}`, '');
+  if (route.startsWith('https://logs.example/')) return new Response(api[new URL(route).pathname]);
+  if (!(route in api)) return new Response('', { status: 404 });
+  if (route.endsWith('/logs')) return new Response(null, { status: 302, headers: { location: `https://logs.example${route}` } });
+  return new Response(JSON.stringify(api[route]));
+} });
+const ledgerOnly = {}, page = { files: ['index.html'], report: good() };
+const broken = { files: ['index.html'], report: { ...good(), static_problems: 1 } };
+const today = '2026-09-07', act = viewport => derive({ viewport, today }).filter(a => a.source === 'viewport');
+
+test('after merges that render nothing the last measurement speaks for main, under its own name', async () => {
+  const calls = [], viewport = await read(history(ledgerOnly, ledgerOnly, page, broken), calls);
+  assert.deepEqual(viewport, { state: 'healthy', report: good(), main_sha: hex(104), unchanged_since: hex(102), head_sha: hex(202),
+    run_id: 302, attempt: 1, job_id: 302, started_at: '2026-09-07T10:02:00.000Z',
+    url: `https://github.com/${repo}/actions/runs/302/attempts/1` });
+  assert.equal(calls.length, 3 * 8);
+  for (const [minute, state] of [[3, 'open'], [2, 'open'], [1, 'done']]) {
+    const ledger = { actions: [] };
+    merge(ledger, act({ ...await read(history(broken)), run_id: 300 + minute, started_at: `2026-09-07T10:0${minute}:00.000Z` }), today);
+    reconcile(ledger, { today, viewport });
+    assert.equal(ledger.actions[0].state, state, `a fault measured at minute ${minute}`);
+    if (state === 'done') for (const part of [hex(104), hex(102), viewport.url]) assert.ok(ledger.actions[0].evidence.includes(part));
+  }
+});
+
+test('a fault stays the same fault after merges that render nothing', async () => {
+  const unmeasurable = { files: ['index.html'], report: { ...good(), groups: { ...good().groups, webkit: measurementGroup(null, request) } } };
+  for (const fault of [broken, unmeasurable]) for (const state of ['open', 'acknowledged']) {
+    const before = await read(history(fault, page)), after = await read(history(ledgerOnly, ledgerOnly, fault, page));
+    assert.equal(after.state, fault === broken ? 'overflow' : 'unmeasurable');
+    assert.deepEqual([after.run_id, after.state], [before.run_id, before.state]);
+    const ledger = { actions: [] };
+    merge(ledger, act(before), today);
+    ledger.actions[0].state = state;
+    merge(ledger, act(after), today); reconcile(ledger, { today, viewport: after });
+    assert.equal(ledger.actions[0].state, state);
+  }
+});
+
+test('a chain that cannot be followed exactly is unknown, whatever was measured before it', async () => {
+  const commit = `/commits/${hex(102)}`, listed = (...files) => api => { api[commit].files = files; };
+  const parentRun = change => api => Object.assign(api[runsOf(1)].workflow_runs[0], change);
+  const mainMoves = after => api => { let reads = 0;
+    api['/git/ref/heads/main'] = { get object() { return { sha: hex(reads++ < after ? 102 : 103) }; } }; };
+  const cases = {
+    unchanged_not_confirmed: [
+      listed(), api => { delete api[commit].files; }, listed(...Array(300).fill({ filename: 'data/runs.json' })),
+      listed({ filename: 'index.html' }), listed({ filename: 'data/runs.json' }, { filename: 'js/lang.js' }),
+      listed({ filename: 'docs/old.md', previous_filename: 'index.html' }),
+      api => { api[commit].sha = hex(101); }, api => { api[commit].parents = []; },
+      api => { api[commit].parents.push({ sha: hex(103) }); }, api => { api[commit].parents[0].sha = 'main'; }],
+    api_http_404: [api => { delete api[commit]; }, api => { delete api[`/commits/${hex(101)}/pulls?per_page=100`]; }],
+    no_qualifying_run: [parentRun({ event: 'push' })],
+    stale_run: [parentRun({ run_started_at: '2026-08-31T00:00:00Z' })],
+    run_pending: [parentRun({ status: 'in_progress' })],
+    measurement_report_missing_or_invalid: [api => { api['/actions/jobs/302/logs'] += line(good()); },
+      api => { api['/actions/jobs/301/logs'] += nothing(hex(100)); }],
+    observation_changed: [mainMoves(1), mainMoves(2)],
+  };
+  assert.equal((await read(history(ledgerOnly, page))).state, 'healthy');
+  for (const [reason, edits] of Object.entries(cases)) for (const edit of edits) {
+    const api = history(ledgerOnly, page); edit(api);
+    const viewport = await read(api);
+    assert.deepEqual([viewport.state, viewport.reason, viewport.report], ['unknown', reason, undefined], String(edit));
+  }
+});
+
+test('the chain is limited, and so is the number of requests', async () => {
+  const chain = n => history(...Array(n).fill(ledgerOnly), page), calls = [];
+  assert.equal((await read(chain(10), calls)).state, 'healthy');
+  assert.equal(calls.length, 88);
+  assert.equal((await read(chain(11), calls)).reason, 'too_many_unchanged_merges');
+  assert.equal(calls.length, 2 * 88);
 });

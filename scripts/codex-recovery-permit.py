@@ -5,6 +5,7 @@ Permission and consumption stay private. This does not edit the failure ledger,
 repair limit, emergency stop or scheduler. The repository verifies the scope of
 the retained owner decision; a local hash is not independent human authentication.
 """
+import contextlib
 import datetime as dt
 import hashlib
 import importlib.util
@@ -327,8 +328,8 @@ class RecoveryTests(unittest.TestCase):
 
     def regression_already_verified(self):
         # The first live-storage integration runs the real repository regression.
-        # Retention/expiry variants exercise their own boundary, without repeating
-        # that unchanged suite for each simulated clock or corrupt private file.
+        # Retention/expiry variants and repository faults exercise their own boundary, without
+        # repeating that unchanged suite for each simulated clock, corrupt private file or fault.
         real_run = subprocess.run
         def checks(args, **kwargs):
             if args == ['node', '--test', 'growth/lib/measurement-support.test.mjs']:
@@ -544,7 +545,9 @@ class RecoveryTests(unittest.TestCase):
                 elif fault == 'missing_repair':
                     subprocess.run(['git', 'update-ref', 'HEAD', REPAIR + '^'], cwd=root, check=True)
                 else: (root / 'growth/lib/measurement-support.test.mjs').write_text('throw new Error("fixture regression failed");\n')
-                with patch.dict(os.environ, {'CODEX_THREAD_ID': value['native']['thread_id']}), patch(__name__ + '.observer') as obs:
+                # Only failed_regression changes the suite. With the suite passing, each other fault must deny by itself.
+                suite = contextlib.nullcontext() if fault == 'failed_regression' else self.regression_already_verified()
+                with patch.dict(os.environ, {'CODEX_THREAD_ID': value['native']['thread_id']}), patch(__name__ + '.observer') as obs, suite:
                     obs.return_value.thread_state.return_value = value['native']
                     result = recovery_status(root=root, home=root.parent, codex_dir=codex,
                                              native=value['native'], clock=lambda: value['now'])

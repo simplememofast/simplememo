@@ -1,4 +1,6 @@
 // A CI success is not evidence that its report-only browser measurement ran.
+import { notRendered } from './viewport-scope.mjs';
+
 export const MARKER = 'SIMPLEMEMO_VIEWPORT_V1 ';
 export const WORKFLOW = 'viewport-full-report.yml';
 export const STEP = 'Landing pages do not scroll sideways (report-only)';
@@ -6,6 +8,12 @@ const GROUPS = ['blink_deep', 'blink_sweep', 'webkit'];
 const sha = x => typeof x === 'string' && /^[a-f0-9]{40}$/.test(x);
 const integer = x => Number.isSafeInteger(x) && x >= 0;
 const id = x => Number.isSafeInteger(x) && x > 0;
+// In 45 days of main at most 6 merges in a row changed nothing rendered. Each costs 7 API requests.
+const MAX_UNCHANGED = 10;
+
+// The line of a run that rendered nothing, because nothing rendered differs from `base` (viewport-scope.mjs).
+export const unchangedLine = base => MARKER + JSON.stringify({ version: 1, unchanged_from: base });
+const isUnchanged = x => x?.version === 1 && sha(x.unchanged_from) && Object.keys(x).length === 2;
 
 export function measurementGroup(result, requests) {
   const key = r => JSON.stringify([r.page, r.width]);
@@ -48,7 +56,7 @@ export function parseReport(log, step) {
     if (!Number.isFinite(t) || t < start || t >= end + 1000) continue;
     try { matches.push(JSON.parse(m[2])); } catch { return null; }
   }
-  return matches.length === 1 && reportState(matches[0]) !== 'unknown' ? matches[0] : null;
+  return matches.length === 1 && (reportState(matches[0]) !== 'unknown' || isUnchanged(matches[0])) ? matches[0] : null;
 }
 
 async function boundedText(response, limit) {
@@ -68,8 +76,13 @@ async function boundedText(response, limit) {
 
 // Read only current main. Squash merges use the exact merged PR head's CI;
 // a PR still open, another head, a fork or an older main cannot supply recovery.
+//
+// If that run rendered nothing, main renders like its first parent, so the parent's run is read instead. The run
+// alone does not prove this. It compared the PR with the main of its time, and main can move before the squash: a
+// page change that both contained, reverted on main in between, comes back with the PR. So the squash commit itself
+// must also list only files that nothing renders, by the list of today's main.
 export async function observeViewport({ repo, token, fetchImpl = fetch, now = Date.now() }) {
-  let evidence = {};
+  let evidence = {}, main;
   const unknown = reason => ({ ...evidence, state: 'unknown', reason });
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo ?? '') || !token) return unknown('credentials_unavailable');
   const base = `https://api.github.com/repos/${repo}`;
@@ -79,17 +92,14 @@ export async function observeViewport({ repo, token, fetchImpl = fetch, now = Da
     if (!r.ok) throw new Error(`api_http_${r.status}`);
     return JSON.parse(await boundedText(r, 2 * 1024 * 1024));
   }
-  try {
-    const main = (await get('/git/ref/heads/main'))?.object?.sha;
-    if (!sha(main)) return unknown('invalid_main');
-    evidence = { main_sha: main };
-    const prs = await get(`/commits/${main}/pulls?per_page=100`);
+  async function observe(commit) {
+    const prs = await get(`/commits/${commit}/pulls?per_page=100`);
     if (!Array.isArray(prs) || prs.length >= 100) return unknown('ambiguous_pr_list');
-    const merged = prs.filter(p => p.merged_at && p.merge_commit_sha === main
+    const merged = prs.filter(p => p.merged_at && p.merge_commit_sha === commit
       && p.base?.ref === 'main' && p.base?.repo?.full_name === repo
       && p.head?.repo?.full_name === repo && sha(p.head?.sha));
     if (merged.length > 1) return unknown('ambiguous_merged_pr');
-    const head = merged[0]?.head.sha ?? main;
+    const head = merged[0]?.head.sha ?? commit;
     evidence.head_sha = head;
     const listing = await get(`/actions/workflows/${WORKFLOW}/runs?head_sha=${head}&per_page=100`);
     if (!Array.isArray(listing.workflow_runs) || listing.total_count > 100) return unknown('incomplete_run_list');
@@ -131,6 +141,28 @@ export async function observeViewport({ repo, token, fetchImpl = fetch, now = Da
       || currentRun.status !== 'completed' || currentRun.head_sha !== head) return unknown('observation_changed');
     return report ? { ...evidence, state: reportState(report), report }
       : unknown('measurement_report_missing_or_invalid');
+  }
+  // The first parent of a commit that changed nothing rendered; null if that is not certain.
+  async function unchangedParent(commit) {
+    const { sha: listed, parents, files } = await get(`/commits/${commit}`);
+    // The API lists at most 300 files, and it has answered with none for a commit of 2,662.
+    const complete = listed === commit && parents?.length === 1 && files?.length > 0 && files.length < 300;
+    const harmless = f => notRendered(f.filename) && notRendered(f.previous_filename ?? f.filename);
+    return complete && files.every(harmless) && sha(parents[0].sha) ? parents[0].sha : null;
+  }
+  try {
+    main = (await get('/git/ref/heads/main'))?.object?.sha;
+    if (!sha(main)) return unknown('invalid_main');
+    evidence = { main_sha: main };
+    let seen = await observe(main);
+    for (let commit = main, merges = 0; isUnchanged(seen.report);) {
+      if (++merges > MAX_UNCHANGED) return unknown('too_many_unchanged_merges');
+      commit = await unchangedParent(commit);
+      if (!commit) return unknown('unchanged_not_confirmed');
+      evidence = { main_sha: main, unchanged_since: commit };
+      seen = await observe(commit);
+    }
+    return seen;
   } catch (e) {
     // Never publish response bodies, signed download URLs or provider error text.
     return unknown(/^api_http_\d+$/.test(e.message) ? e.message : 'observation_failed');
@@ -163,6 +195,7 @@ export function viewportMeasured(params, ctx) {
     || (v.run_id === params.run_id && v.attempt <= params.attempt)))) {
     return { closed: false, evidence: '障害以降の新しい実測結果ではない' };
   }
-  return { closed: true, evidence: `最新main ${v.main_sha} の全範囲実測・新規横はみ出し0: ${v.url}` };
+  const since = v.unchanged_since ? `（描画に関わるファイルは ${v.unchanged_since} から変更なし）` : '';
+  return { closed: true, evidence: `最新main ${v.main_sha}${since} の全範囲実測・新規横はみ出し0: ${v.url}` };
 }
 

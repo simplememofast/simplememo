@@ -51,6 +51,14 @@ class Elements(SourceParser):
 def has(el, cls): return cls in el[1].get("class", "").split()
 def asset(path):
     return asset_url(ROOT, path)
+def without(source, tag):
+    """The source without the tags that match, and without the white space before each."""
+    # A pattern that itself began with the white space would be tried at every character of the page.
+    kept, end = [], 0
+    for match in re.finditer(tag, source):
+        kept.append(source[end:match.start()].rstrip())
+        end = match.end()
+    return ''.join(kept) + source[end:]
 def brand(home, locale, footer=False):
     name = "シンプルメモ" if locale == "ja" else "Simple Memo"
     sub = CHROME[locale][0]
@@ -118,8 +126,8 @@ def editorial_chrome(source, rel):
         raise ValueError(f"Editorial chrome is not registered for {rel}")
     for kind in ("bootstrap", "quick", "intro"):
         source = re.sub(r'<!-- site-chrome:'+kind+r' -->.*?<!-- /site-chrome:'+kind+r' -->', '', source, flags=re.S)
-    source = re.sub(r'\s*<link rel="stylesheet" href="/assets/css/site-chrome.css[^"]*">', '', source)
-    source = re.sub(r'\s*<script src="/js/site-chrome.js[^"]*"[^>]*></script>', '', source)
+    source = without(source, r'<link rel="stylesheet" href="/assets/css/site-chrome.css[^"]*">')
+    source = without(source, r'<script src="/js/site-chrome.js[^"]*"[^>]*></script>')
     els = Elements(source).elements
     headers = [e for e in els if e[0] == "header" and ("data-site-header" in e[1] or has(e, "header"))]
     footers = [e for e in els if e[0] == "footer"]
@@ -156,15 +164,15 @@ def transform(source, rel):
     if body and has(body, "sm-editorial"):
         return editorial_chrome(source, rel)
     base_rel = unprefixed_file(rel)
-    source = re.sub(r'\s*<link rel="stylesheet" href="/assets/css/memo-inbox-header.css(?:\?v=[a-f0-9]{10})?">', '', source)
-    source = re.sub(r'\s*<script src="/js/memo-inbox-header.js(?:\?v=[a-f0-9]{10})?" defer></script>', '', source)
+    source = without(source, r'<link rel="stylesheet" href="/assets/css/memo-inbox-header.css(?:\?v=[a-f0-9]{10})?">')
+    source = without(source, r'<script src="/js/memo-inbox-header.js(?:\?v=[a-f0-9]{10})?" defer></script>')
     utility = base_rel in ("404.html", "compose.html", "verify.html", "memo-inbox/index.html", "memo-inbox/guide.html")
     # Rebuild managed pieces so later design updates have one source of truth.
     source = re.sub(r'<!-- site-chrome:bootstrap -->.*?<!-- /site-chrome:bootstrap -->', '', source, flags=re.S)
     source = re.sub(r'<!-- site-chrome:quick -->.*?<!-- /site-chrome:quick -->', '', source, flags=re.S)
     source = re.sub(r'<!-- site-chrome:intro -->.*?<!-- /site-chrome:intro -->', '', source, flags=re.S)
-    source = re.sub(r'\s*<link rel="stylesheet" href="/assets/css/site-chrome.css[^"]*">', '', source)
-    source = re.sub(r'\s*<script src="/js/site-chrome.js[^"]*"[^>]*></script>', '', source)
+    source = without(source, r'<link rel="stylesheet" href="/assets/css/site-chrome.css[^"]*">')
+    source = without(source, r'<script src="/js/site-chrome.js[^"]*"[^>]*></script>')
     els = Elements(source).elements
     nav = next((e for e in els if has(e,"global-nav")), None)
     header = nav or next((e for e in els if e[0]=="header" and (has(e,"resource-nav") or base_rel.startswith("obsidian/") or (utility and not base_rel.startswith('memo-inbox/')))), None)
@@ -268,6 +276,11 @@ def selftest():
             with patch(__name__+'.Elements',side_effect=Elements) as read:
                 self.assertEqual(transform(page,"index.html"),page)
             self.assertEqual(sum('until' not in call.kwargs for call in read.call_args_list),1)
+        def test_a_managed_tag_leaves_with_the_white_space_before_it(self):
+            tag=r'<link href="/a.css[^"]*">'
+            for before in ('<p> \n\t<link href="/a.css?v=1">\n<b>',' \u3000\x1f<link href="/a.css"><link href="/a.css?"> \n',' <link href="/b.css"> ','<link href="/a.css"','<link href="/a.css">  x  <link href="/a.css">',''):
+                self.assertEqual(without(before,tag),re.sub(r'\s*'+tag,'',before))
+            self.assertEqual(without('<p> \n<link href="/a.css">\n<b>',tag),'<p>\n<b>')
         def test_logo_href_is_escaped(self):
             # The parser decodes attribute values, so the existing logo href
             # must be re-encoded in both the header logo and the footer intro.

@@ -16,7 +16,7 @@ from site_translation_images import (
 from site_translation_runtime import HANDLER_ONLY_RUNTIME_USERS, runtime_can_defer, runtime_user_digest
 
 MODULES = (
-    'site_translation_validation_test', 'site_translation_pipeline_test',
+    'site_translation_validation_test', 'site_translation_pipeline_test', 'site_translation_cache_test',
     'editorial_internal_links_test', 'editorial_titles_test', 'route_delivery_source_test', __name__)
 
 
@@ -100,6 +100,16 @@ def topic(source):
 class BuildTests(unittest.TestCase):
     """The whole build: the number of processes changes nothing, and a preview is not a check."""
 
+    def test_generated_files_round_trip_text_and_write_only_stale_paths(self):
+        files = build.GeneratedFiles()
+        files.update({'js/app.js': 'const t = "é";', 'es/a.html': 'old'})
+        files['es/a.html'] = '見出し📌\n¡hola! e\u0301\n'
+        self.assertEqual(list(files.items()), [('js/app.js', 'const t = "é";'), ('es/a.html', '見出し📌\n¡hola! e\u0301\n')])
+        with tempfile.TemporaryDirectory() as folder, patch.object(build, 'ROOT', Path(folder)):
+            build.write(files, ['es/a.html'])
+            self.assertEqual((build.ROOT / 'es/a.html').read_bytes(), files['es/a.html'].encode('utf-8'))
+            self.assertFalse((build.ROOT / 'js/app.js').exists())
+
     def test_more_processes_make_the_same_files_in_the_same_order(self):
         topics = [topic(source) for source in ('press/index.html', 'memo-inbox/guide.html', 'resources/obsidian-inbox/index.html')]
         one, problems = build.translate_all(topics, jobs=1)
@@ -107,12 +117,26 @@ class BuildTests(unittest.TestCase):
         self.assertEqual([file for file in one if file.endswith('.html')],
                          [group['pages'][locale] for group in topics for locale in group['pages'] if locale not in group['existing']])
         self.assertTrue(any(file.endswith('.js') for file in one), 'the translated scripts come with the pages')
-        several, problems = build.translate_all(topics, jobs=2)
+        self.assertEqual(build.materials.cache_info().currsize, 0)
+        # The parent must not load each dictionary a second time for its scripts.
+        with patch.object(build, 'locale_assets', side_effect=AssertionError('parent read the catalog')):
+            several, problems = build.translate_all(topics, jobs=2)
         self.assertEqual(problems, [])
         self.assertEqual(list(several.items()), list(one.items()))
         # Three copies, so that there are pages enough for two processes.
         pages = {f'copy-{number}/{file}': source for number in range(3) for file, source in one.items() if file.endswith('.html')}
         self.assertEqual(list(build.deliver_all(dict(pages), jobs=2).items()), list(build.deliver_all(dict(pages), jobs=1).items()))
+
+    def test_scripts_follow_the_first_generated_page_even_when_it_fails(self):
+        groups = [topic('press/index.html'), topic('memo-inbox/guide.html'), topic('resources/obsidian-inbox/index.html')]
+        groups[0]['pages'].pop('es')
+        self.assertEqual(list(build.first_languages(groups)), [{'ar'}, {'es'}, set()])
+        with patch.object(build, 'locale_assets', side_effect=ValueError('bad script')), \
+                patch.object(build, 'translate_document', side_effect=ValueError('bad page')):
+            files, problems = build.translate_all(groups)
+        self.assertEqual(files, {})
+        self.assertEqual(problems[:-1], ['bad script', 'bad page', 'bad script', 'bad page', 'bad page', 'bad page', 'bad page'])
+        self.assertEqual(build.materials.cache_info().currsize, 0)
 
     def test_more_processes_report_the_same_errors_in_the_same_order(self):
         # The English page is not the source of these topics, so the catalogs do not have its text.
@@ -141,6 +165,22 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(build.translate_all(guide)[1], [])
         with tempfile.TemporaryDirectory() as empty, patch.object(build, 'CATALOGS', Path(empty)):
             self.assertRegex(build.translate_all(guide)[1][-1], r'^\d+ incomplete translations; no HTML written\.$')
+        self.assertEqual(build.shared_text.cache_info().currsize, 0)
+
+    def test_catalogs_share_only_equal_source_text(self):
+        self.addCleanup(build.clear_inputs)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'catalog.json'
+            path.write_text('{"same key": {"source": "original text", "text": "uno"}}')
+            a = build.read_catalog(path)
+            path.write_text('{"same key": {"source": "original text", "text": "one"}}')
+            b = build.read_catalog(path)
+            path.write_text('{"same key": {"source": "stale text", "text": "one"}}')
+            c = build.read_catalog(path)
+        self.assertIs(next(iter(a)), next(iter(b)))
+        self.assertIs(a['same key']['source'], b['same key']['source'])
+        self.assertNotEqual(a['same key']['text'], b['same key']['text'])
+        self.assertEqual(c['same key']['source'], 'stale text')
 
     def test_a_preview_writes_one_topic_and_never_looks_like_a_passed_check(self):
         topics = [{'source': file, 'sourceLocale': 'en', 'existing': {'en': file}, 'pages': {'en': file, 'es': 'es/' + file}}
@@ -164,6 +204,7 @@ class BuildTests(unittest.TestCase):
                     patch.object(build, 'translate_document', side_effect=lambda group, *rest: 'made from ' + group['source']),
                     patch.object(build, 'deliver', side_effect=lambda source, file: source)):
                 stack.enter_context(change)
+            self.assertEqual(run('--write', '--cache')[0], 2)
             code, line = run('--write', '--only', 'b.html')
             self.assertEqual((code, (root / 'es/b.html').read_text()), (0, 'made from b.html'))
             self.assertFalse((root / 'es/a.html').exists(), 'the other topic is not touched')
