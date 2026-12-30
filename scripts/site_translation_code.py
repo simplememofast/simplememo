@@ -20,6 +20,7 @@ from site_translation_units import document_nodes
 ROOT = Path(__file__).resolve().parent.parent
 TABLES = ROOT / 'data/i18n/code'
 TAGS = ('pre', 'code', 'kbd', 'samp')
+SAMPLE_START = re.compile(r'<(?:' + '|'.join(TAGS) + ')', re.I)
 # What a sample must keep for the program that reads it, whatever the language.
 # A Japanese sentence goes on right after an address, without a space.
 FIXED = re.compile(r'\{\{.*?\}\}|<%.*?%>|\$\{.*?\}|https?://[^\s（）「」、。]+|^\s*(?:```+\S*|---+|[-*+] \[.\]|[-*+]|\d+\.|#{1,6})(?=\s|$)|\[\[|\]\]', re.M)
@@ -64,6 +65,8 @@ def key(text):
 
 def samples(source):
     """[(start, end, tag, text)] of the samples that hold nothing but text, in positions of source."""
+    if not SAMPLE_START.search(source):
+        return []
     found, inside = [], []
     for node in document_nodes(source):
         if node.tag not in TAGS or any(a <= node.start < b for a, b in inside):

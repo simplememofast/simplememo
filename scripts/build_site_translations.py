@@ -201,7 +201,6 @@ def translate_document(group, locale, catalog, routes, script_paths=None, dynami
     source = isolate_task_labels(source, locale, page.file)
     source = add_notice(source, page.source_file, locale)
     source = localize_addresses(page, source)
-    source = localize_style_elements(page, source)
     source = inline_code(source, page.source_file, page.rows)
     source = initial_demo_note(source, page.source_file, locale, catalog, page.rows)
     source = site_translation_diagrams.localize_references(source, locale)
@@ -254,14 +253,20 @@ def translate_text(page, source, units):
     return replace_ranges(source, changes + structured_data(page, source, payloads), page.source_file)
 
 
+@lru_cache(maxsize=1)
+def schema_ranges(source):
+    """All locales of a topic use the same source offsets. The JSON values are edited per locale."""
+    return tuple((node.inner, node.end) for node in document_nodes(source)
+                 if node.tag == 'script' and node.attrs.get('type') == 'application/ld+json')
+
+
 def structured_data(page, source, payloads):
     """Edits that write each JSON-LD block for this page. payloads: the blocks that already got translated text."""
     # URL-only schemas still need the target language and page URLs, even
     # when they contain no prose for the translation catalog.
-    for node in document_nodes(source):
-        if node.tag == 'script' and node.attrs.get('type') == 'application/ld+json':
-            if (node.inner, node.end) not in payloads:
-                payloads[node.inner, node.end] = json.loads(source[node.inner:node.end])
+    for start, end in schema_ranges(source):
+        if (start, end) not in payloads:
+            payloads[start, end] = json.loads(source[start:end])
     changes = []
     for (start, end), payload in payloads.items():
         if (page.file == 'zh-Hant/download/index.html' and isinstance(payload, dict)
@@ -318,9 +323,24 @@ def replace_ranges(source, changes, file):
             collapsed[-1] = (outer_start, outer_end, outer.replace(old, value, 1))
         else:
             collapsed.append((start, end, value))
-    for start, end, value in reversed(collapsed):
-        source = source[:start] + value + source[end:]
-    return source
+    return apply_edits(source, collapsed)
+
+
+def apply_edits(source, edits):
+    """Copy the gaps between ordered replacements once, even on pages with hundreds of links."""
+    if not edits:
+        return source
+    parts, cursor = [], 0
+    for start, end, value in edits:
+        if start < cursor:
+            # Preserve the old right-to-left behavior for partially overlapping ranges.
+            for start, end, value in reversed(edits):
+                source = source[:start] + value + source[end:]
+            return source
+        parts.extend((source[cursor:start], value))
+        cursor = end
+    parts.append(source[cursor:])
+    return ''.join(parts)
 
 
 JAPANESE_QR = re.compile(r'/assets/img/qr-([a-z0-9-]+)-ja\.svg(?:\?v=[a-z0-9]+)?')
@@ -392,9 +412,14 @@ def localize_addresses(page, source):
                                  updated, flags=re.S | re.I)
         if updated != raw:
             references.append((node.start, node.inner, updated))
-    for start, end, value in reversed(references):
-        source = source[:start] + value + source[end:]
-    return source
+        if node.tag == 'style':
+            # The tag and its raw CSS occupy disjoint spans. Map both against
+            # the original offsets before any attribute changes their position.
+            css = source[node.inner:node.end]
+            mapped = map_style_element(css, page.source_file, page.locale, page.routes)
+            if mapped != css:
+                references.append((node.inner, node.end, mapped))
+    return apply_edits(source, references)
 
 
 def keeps_its_language(page, node, raw):
@@ -416,19 +441,6 @@ def keeps_its_language(page, node, raw):
         return False
     same_language = page_url(target['pages'][page.group['sourceLocale']]) in (original.path, original.path + '/')
     return not same_language and page_url(target['pages'][page.locale]) == page_url(page.file)
-
-
-def localize_style_elements(page, source):
-    changes = []
-    for node in document_nodes(source):
-        if node.tag == 'style':
-            css = source[node.inner:node.end]
-            mapped = map_style_element(css, page.source_file, page.locale, page.routes)
-            if mapped != css:
-                changes.append((node.inner, node.end, mapped))
-    for start, end, value in reversed(changes):
-        source = source[:start] + value + source[end:]
-    return source
 
 
 def uses_runtime(page, source):
@@ -581,6 +593,7 @@ def clear_inputs():
     materials.cache_clear()
     shared_text.cache_clear()
     source_units.cache_clear()
+    schema_ranges.cache_clear()
     document_routes.cache_clear()
 
 
