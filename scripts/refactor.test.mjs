@@ -103,6 +103,39 @@ test('SECURITY_PROMISES.md points at real files and names, and only at guards th
   assert.equal(fs.readlinkSync(path.join(ROOT, 'AGENTS.md')), 'CLAUDE.md', 'AGENTS.md is a link, not a copy');
 });
 
+test('page search returns short literal excerpts from authored languages only', (t) => {
+  const { root } = fixture(t);
+  fs.mkdirSync(path.join(root, 'scripts'));
+  for (const name of ['search_pages.py', 'localization_registry.py']) {
+    fs.copyFileSync(path.join(ROOT, 'scripts', name), path.join(root, 'scripts', name));
+  }
+  const locales = ['ja', 'en', 'zh-Hans', 'zh-Hant', 'ko', 'es', 'pt-BR', 'id', 'ar', 'tr'];
+  const pages = Object.fromEntries(locales.map(lang => [lang, lang + '.html']));
+  const existing = { ja: pages.ja, en: pages.en };
+  fs.mkdirSync(path.join(root, 'data/i18n'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'data/i18n/pages.json'), JSON.stringify({
+    version: 1, locales, pages: [{ source: pages.ja, sourceLocale: 'ja', existing, pages }],
+  }));
+  const query = '[保存].*';
+  const write = (file, text) => fs.writeFileSync(path.join(root, file), text);
+  write(pages.ja, 'line one\n' + '前'.repeat(500) + query + '後'.repeat(500) + '\n' + query);
+  write(pages.en, query);
+  write(pages.es, query);
+  const run = (...args) => spawnSync('python3', ['scripts/search_pages.py', ...args], { cwd: root, encoding: 'utf8' });
+  const result = run('--limit', '0', query);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, `ja.html:2: ${'前'.repeat(40)}${query}${'後'.repeat(40)}\nen.html:1: ${query}\n`);
+  assert.match(run('--limit', '1', query).stderr, /--limit 0/);
+  assert.equal(run('--locale', 'en', query).stdout, `en.html:1: ${query}\n`);
+  assert.equal(run('--locale', 'es', query).status, 1);
+  assert.equal(run('missing').status, 1);
+  assert.equal(run('').status, 2);
+  fs.unlinkSync(path.join(root, pages.ja));
+  assert.equal(run(query).status, 2);
+  fs.symlinkSync(pages.es, path.join(root, pages.ja));
+  assert.equal(run(query).status, 2);
+});
+
 test('empty input does not produce checks', () => {
   for (const input of [null, undefined, '', '# node scripts/a.mjs']) {
     assert.deepEqual(extractCommands(input), []);
@@ -201,6 +234,27 @@ test('runner preserves Python and grouped Node test invocations', () => {
   ]);
 });
 
+test('only local sitemap and translation checks opt into their caches', () => {
+  const written = ['scripts/generate_sitemap.py --selftest', 'scripts/generate_sitemap.py --check',
+    'scripts/build_site_translations.py --check'];
+  const commands = extractCommands(written.map((command) => `run: python3 ${command}`).join('\n'));
+  const run = (options) => {
+    const calls = [];
+    const lines = [];
+    assert.deepEqual(runChecks(commands, {
+      root: '/fixture', ...options, log: (line) => lines.push(line),
+      execute(runner, args) { calls.push(args.join(' ')); return { status: 0 }; },
+    }), []);
+    assert.equal(lines[1], '  ok    generate_sitemap.py --check', 'reported under the name CI uses');
+    return calls;
+  };
+  assert.deepEqual(run({ remember: true }), [written[0], `${written[1]} --cache`, `${written[2]} --cache`]);
+  assert.deepEqual(run({}), written, 'date-lookahead.mjs runs what the workflow says');
+  assert.match(read('scripts/preflight.mjs'), /remember: true/);
+  assert.doesNotMatch(read('scripts/date-lookahead.mjs'), /remember: true/);
+  assert.doesNotMatch(read('.github/workflows/seo-check.yml'), /(generate_sitemap|build_site_translations)\.py.*--cache/, 'CI runs both checks in full');
+});
+
 function fixture(t) {
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'simplememo-refactor-'));
   const root = path.join(parent, 'repo');
@@ -226,7 +280,9 @@ test('mirror captures edits, untracked files and deletions without changing the 
   fs.writeFileSync(path.join(root, 'edited.txt'), 'after');
   fs.unlinkSync(path.join(root, 'deleted.txt'));
   fs.writeFileSync(path.join(root, 'new.txt'), 'new');
-  fs.writeFileSync(path.join(root, 'executable.sh'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+  const executable = path.join(root, 'executable.sh');
+  fs.writeFileSync(executable, '#!/bin/sh\nexit 0\n');
+  fs.chmodSync(executable, 0o755); // Exercise all execute bits even under umask 077.
   const beforeStatus = git(['status', '--porcelain'], root);
   const mirror = makeMirror(root);
   t.after(mirror.cleanup);
@@ -243,7 +299,33 @@ test('mirror captures edits, untracked files and deletions without changing the 
   assert.equal(git(['status', '--porcelain'], root), beforeStatus);
 });
 
-for (const failedCommand of ['ls-files', 'init', 'add', 'commit']) {
+for (const place of ['checkout', 'linked worktree']) {
+  test(`mirror of a ${place} reads stored files from the source repository instead of writing them again`, (t) => {
+    const { root, parent } = fixture(t);
+    git(['init', '-q'], root);
+    fs.writeFileSync(path.join(root, 'kept.txt'), 'kept');
+    fs.writeFileSync(path.join(root, 'edited.txt'), 'before');
+    git(['add', '-A'], root);
+    git(['-c', 'user.name=SimpleMemo Developer', '-c', 'user.email=refactor@local',
+      '-c', 'commit.gpgsign=false', 'commit', '-qm', 'fixture'], root);
+    const source = place === 'checkout' ? root : path.join(parent, 'linked');
+    if (source !== root) git(['worktree', 'add', '-q', '--detach', source], root);
+    fs.writeFileSync(path.join(source, 'edited.txt'), 'after');
+    const stored = git(['count-objects'], root);
+    const mirror = makeMirror(source);
+    t.after(mirror.cleanup);
+    const ownObject = (file) => {
+      const name = git(['rev-parse', `HEAD:${file}`], mirror.directory).trim();
+      return fs.existsSync(path.join(mirror.directory, '.git/objects', name.slice(0, 2), name.slice(2)));
+    };
+    assert.deepEqual([ownObject('kept.txt'), ownObject('edited.txt')], [false, true]);
+    assert.equal(git(['show', 'HEAD:kept.txt', 'HEAD:edited.txt'], mirror.directory), 'keptafter');
+    assert.equal(git(['rev-list', '--all', '--count'], mirror.directory).trim(), '1');
+    assert.equal(git(['count-objects'], root), stored);
+  });
+}
+
+for (const failedCommand of ['ls-files', 'init', 'rev-parse', 'add', 'commit']) {
   test(`mirror rejects git ${failedCommand} failure and removes partial copies`, (t) => {
     const { root, parent } = fixture(t);
     assert.throws(() => makeMirror(root, { git(args) {

@@ -2,7 +2,12 @@ name: Decision Monitor
 
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    # Every 30 minutes. Of the 2,820 runs in the 30 days to 2026-12-29, 31 published something;
+    # 28 of those ran in the first hour after midnight JST, all but one from the :07 start.
+    # The automatic rollback covered no page on 2026-12-30: no contract was deployed in the last 28 days, and recoveryPlan
+    # (scripts/decision-monitor.mjs) refuses R1 changes and merges that also change a sitemap or a translation.
+    # Shorten this when it covers one.
+    - cron: '7,37 * * * *'
   workflow_run:
     workflows: ["Auto-merge Claude PRs"]
     types: [completed]
@@ -22,6 +27,11 @@ concurrency:
   group: decision-monitor
   cancel-in-progress: false
 
+# 止まった通信を待ち続けず、取り直す（経緯は seo-check.yml の env）。
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
+  GIT_HTTP_LOW_SPEED_TIME: '60'
+
 jobs:
   monitor:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
@@ -33,12 +43,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-          fetch-depth: 0
+          fetch-depth: 1
           token: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .github/node-version
           package-manager-cache: false
+      # Most runs only observe, which takes the commits and the current files. Before a run publishes,
+      # decision-monitor.mjs gets the old file contents that the sitemap dates need (completeHistory).
+      - name: Add the commit history, without old file contents
+        run: |
+          for pause in 5 15 0; do
+            git fetch --quiet --no-recurse-submodules --filter=blob:none --unshallow origin '+refs/heads/main:refs/remotes/origin/main' && exit 0
+            sleep "$pause"
+          done
+          exit 1
       - name: Exercise contract, selection and recovery gates
         run: |
           node scripts/value-contracts.mjs --selftest

@@ -3,17 +3,69 @@ import contextlib
 import io
 import json
 import os
+import re
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 import sitemap_signatures
+from localization_registry import page_noindex
 from sitemap_lastmod import content_signature, content_lastmods, link_destination
 
 
 PAGE = '<html><head><title>Notes</title><link rel="stylesheet" href="/a.css?v=1"></head><body><h1>Capture</h1><p>Save your note.</p><a href="/guide/">Guide</a><a href="https://apps.apple.com/jp/app/id1?ct=old&amp;ppid=product-a">Store</a><footer>© 2025 Notes</footer></body></html>'
+
+
+class RobotsTests(unittest.TestCase):
+    def check_page(self, html, expected):
+        with tempfile.TemporaryDirectory() as directory:
+            file = Path(directory) / 'page.html'
+            file.write_bytes(html if isinstance(html, bytes) else html.encode())
+            self.assertIs(page_noindex(file), expected)
+
+    def test_unambiguous_pages_do_not_need_a_parser(self):
+        with patch('localization_registry.RobotsMeta', side_effect=AssertionError('parsed a plain page')):
+            self.check_page('<head><meta name="robots" content="index,follow"></head>'
+                            '<body>noindex and none are words in the article.</body>', False)
+
+    def test_the_registry_can_still_be_used_by_itself(self):
+        with tempfile.TemporaryDirectory() as directory:
+            shutil.copyfile(Path(__file__).with_name('localization_registry.py'),
+                            Path(directory) / 'localization_registry.py')
+            (Path(directory) / 'page.html').write_text('<head><meta name="robots" content="none"></head>')
+            result = subprocess.check_output([sys.executable, '-I', '-B', '-c',
+                "import sys; sys.path.insert(0, '.')\n"
+                "from pathlib import Path\n"
+                "from localization_registry import groups, page_noindex\n"
+                "print(groups(), page_noindex(Path('page.html')))"], cwd=directory, text=True)
+            self.assertEqual(result.strip(), '[] True')
+
+    def test_exclusions_need_the_real_head_and_decoded_attributes(self):
+        for tag in (
+            '<META content="follow, NoInDeX" name="ROBOTS">',
+            '<meta name="googlebot" content="None">',
+            '<meta name="r&#111;bots" content="no&#105;ndex">',
+            "<meta content='none' name='googlebot' />",
+            '<meta name=robots content=noindex>',
+            '<meta name="robots" title="a > b" content="none">',
+        ):
+            with self.subTest(tag=tag):
+                self.check_page('<head>' + ' ' * 8184 + tag + '</head>', True)
+        hidden = '<meta name="robots" content="noindex">'
+        for page in ('<head><!-- ' + hidden + ' --></head>', '<head><script>' + hidden + '</script></head>',
+                     '<head></head><body>' + hidden + '</body>', '<head><meta name="other" content="none"></head>'):
+            with self.subTest(page=page):
+                self.check_page(page, False)
+
+    def test_the_probe_never_limits_the_head_or_requires_a_decodable_body(self):
+        self.check_page('<head>' + ' ' * 300000 + '<meta name="robots" content="noindex"></head>', True)
+        self.check_page(b'<head></head>' + b' ' * 40000 + b'\xff', False)
+        with self.assertRaises(UnicodeDecodeError):
+            self.check_page(b'<head>\xff</head>', False)
 
 
 class SignatureTests(unittest.TestCase):
@@ -192,6 +244,8 @@ class KeptSignatureTests(unittest.TestCase):
     def test_other_rules_or_a_damaged_file_mean_computing_again(self):
         sitemap_signatures.save(self.path, self.SIGNATURES)
         with patch('sys.version', 'another Python'):
+            other = sitemap_signatures.rules()
+        with patch.object(sitemap_signatures, 'RULES', other):
             self.assertEqual(sitemap_signatures.load(self.path), {})
         saved = json.loads(self.path.read_text())
         for text in ('', self.path.read_text()[:-20], '[]', '{}', 'null', '\xff',
@@ -203,21 +257,62 @@ class KeptSignatureTests(unittest.TestCase):
                 self.path.write_text(text, encoding='latin-1')
                 self.assertEqual(sitemap_signatures.load(self.path), {})
 
+    def test_two_pythons_do_not_erase_each_other(self):
+        """site_build.py and preflight.mjs run the same check with different Pythons on one machine."""
+        kept = {}
+        with patch.dict(os.environ, XDG_CACHE_HOME=self.tmp.name):
+            for number, version in enumerate([(3, 9), (3, 13)]):
+                with patch('sys.version_info', version), patch.object(sitemap_signatures, 'RULES', str(version)):
+                    kept[version] = {str(number) * 40: str(number) * 64}
+                    sitemap_signatures.save(sitemap_signatures.place(), kept[version])
+            for version, signatures in kept.items():
+                with patch('sys.version_info', version), patch.object(sitemap_signatures, 'RULES', str(version)):
+                    self.assertEqual(sitemap_signatures.load(sitemap_signatures.place()), signatures)
+
+    def test_an_edit_during_a_run_never_gets_the_signatures_of_the_old_rules(self):
+        scripts, out = Path(__file__).resolve().parent, Path(self.tmp.name) / 'scripts'
+        for name in ('sitemap_signatures.py', 'sitemap_lastmod.py', 'site_build_lib/html_text.py'):
+            (out / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(scripts / name, out / name)
+
+        def run(code):
+            return subprocess.run([sys.executable, '-c', 'import sitemap_signatures as s\n' + code], cwd=out, check=True, text=True,
+                                  stdout=subprocess.PIPE, env={**os.environ, 'XDG_CACHE_HOME': self.tmp.name}).stdout.strip()
+
+        save, load = f's.save(s.place(), {self.SIGNATURES})', 'print(s.load(s.place()))'
+        run(save)
+        self.assertEqual(run(load), str(self.SIGNATURES))
+        run("open('sitemap_lastmod.py', 'a').write('# counts something else')\n" + save)
+        self.assertEqual(run(load), '{}')
+
+    def test_a_failed_save_leaves_no_draft(self):
+        self.path.mkdir(parents=True)
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            sitemap_signatures.save(self.path, self.SIGNATURES)
+        self.assertIn('not kept', said.getvalue())
+        self.assertEqual([p.name for p in self.path.parent.iterdir()], [self.path.name])
+
     def test_a_folder_that_cannot_be_written_stops_nothing(self):
         self.path.parent.write_text('a file is in the way')
         with contextlib.redirect_stderr(io.StringIO()) as said:
             sitemap_signatures.save(self.path, self.SIGNATURES)
         self.assertIn('not kept', said.getvalue())
 
-    def test_only_the_local_entry_asks_for_kept_signatures(self):
-        root = Path(__file__).resolve().parent.parent
-        callers = [p for p in [*root.glob('.github/workflows/*.yml'), *root.glob('scripts/*.*js'), *root.glob('scripts/*.py')]
-                   if any('generate_sitemap' in line and '--cache' in line for line in p.read_text(encoding='utf-8').splitlines())]
-        self.assertEqual({p.name for p in callers} - {'generate_sitemap.py', 'sitemap_signatures.py', Path(__file__).name}, {'site_build.py'})
+    def test_only_the_local_entries_ask_for_kept_signatures(self):
+        scripts = Path(__file__).resolve().parent
+        files = [*scripts.parent.glob('.github/workflows/*.yml'), *scripts.parent.glob('growth/**/*.*js'),
+                 *(p for kind in ('*js', 'py', 'sh') for p in scripts.glob(f'**/*.{kind}'))]
+        # Keyed by path, since lib/ has files of the same names. The paths start below this folder:
+        # site_build.py would take a full one for a tool that the sitemap step runs.
+        texts = {os.path.relpath(p, scripts): p.read_text(encoding='utf-8') for p in files}
+        callers = {name for name, text in texts.items() if 'generate_sitemap' in text and re.search(r'--cache(?![\w-])', text)}
+        self.assertEqual(callers - {'generate_sitemap.py', 'sitemap_signatures.py', Path(__file__).name, 'refactor.test.mjs'},
+                         {'site_build.py', 'lib/preflight-runner.mjs'})
 
 
 def run_tests():
-    suite = unittest.TestSuite([unittest.defaultTestLoader.loadTestsFromTestCase(cls) for cls in (SignatureTests, HistoryTests, KeptSignatureTests)])
+    cases = (RobotsTests, SignatureTests, HistoryTests, KeptSignatureTests)
+    suite = unittest.TestSuite([unittest.defaultTestLoader.loadTestsFromTestCase(cls) for cls in cases])
     return unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful()
 
 

@@ -26,6 +26,50 @@ def script_body(output):
 
 
 class TranslationPipelineTests(unittest.TestCase):
+    def test_schema_offsets_are_reused_but_each_language_gets_its_own_payload(self):
+        source = '<script type="application/ld+json">{"inLanguage":"ja"}</script>'
+        build.schema_ranges.cache_clear()
+        self.addCleanup(build.schema_ranges.cache_clear)
+        with patch.object(build, 'document_nodes', wraps=build.document_nodes) as parse:
+            for locale in ('ar', 'en'):
+                page = SimpleNamespace(locale=locale, file=locale + '/index.html')
+                payloads = {}
+                start, end, value = build.structured_data(page, source, payloads)[0]
+                self.assertEqual(json.loads(value), {'inLanguage': locale})
+                self.assertEqual(payloads[start, end], {'inLanguage': 'ja'})
+                payloads[start, end]['extra'] = True
+            self.assertEqual(parse.call_count, 1)
+            self.assertEqual(build.schema_ranges('<p>Changed</p>' + source)[0][0], start + len('<p>Changed</p>'))
+            self.assertEqual(parse.call_count, 2)
+
+    def test_text_without_sample_tags_needs_no_sample_parse(self):
+        source = '<style>p{color:red}</style><p>pre, code, kbd, samp</p>'
+        with patch.object(code, 'document_nodes', side_effect=AssertionError):
+            self.assertEqual(code.samples(source), [])
+        for tag in code.TAGS:
+            sample, = code.samples(f'<{tag.upper()} class="x">Hello</{tag}>')
+            self.assertEqual(sample[2:], (tag, 'Hello'))
+
+    def test_attributes_and_raw_style_urls_share_the_original_offsets(self):
+        page = SimpleNamespace(locale='en', canonical='https://example.com/en/', routes={},
+                               source_file='blog/sample.html', file='en/sample.html', scripts={})
+        source = '<img src="1.png"><style>p{background:url("2&amp;.png")}</style><img src="3.png">'
+        with patch.object(build, 'document_nodes', wraps=build.document_nodes) as parse:
+            self.assertEqual(build.localize_addresses(page, source),
+                             '<img src="/blog/1.png"><style>p{background:url("/blog/2&amp;.png")}</style>'
+                             '<img src="/blog/3.png">')
+            self.assertEqual(parse.call_count, 1)
+
+    def test_ordered_edits_preserve_adjacent_nested_and_overlapping_replacements(self):
+        source = 'abcde日'
+        for edits in ([], [(0, 1, ''), (1, 1, '先'), (1, 2, 'long'), (5, 6, '本')],
+                      [(1, 4, 'x'), (2, 5, 'y')]):
+            expected = source
+            for start, end, value in reversed(edits):
+                expected = expected[:start] + value + expected[end:]
+            self.assertEqual(build.apply_edits(source, edits), expected)
+        self.assertEqual(build.replace_ranges(source, [(2, 3, 'C'), (1, 4, 'bcd!')], 'example'), 'abCd!e日')
+
     def test_samples_to_copy_are_given_in_the_language_of_the_page(self):
         note = '# 会議\n\n- [ ] {{date}} の <要点>\n[[議事録]]'
         entries = {code.key(note): {'source': note, 'text': '# 회의\n\n- [ ] {{date}} <요점>\n[[회의록]]'},

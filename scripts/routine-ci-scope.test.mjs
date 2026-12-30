@@ -1,3 +1,7 @@
+// `preflight --changed` は、import している物か次のファイルが変わったときだけ選ぶ。ほかに出てくる名前は見本の中のファイル。
+// 本物から読む物: .github/workflows/main-daily-validation.yml .github/workflows/seo-check.yml index.html
+// 本物から読む物: data/automation-coverage.json data/autonomy-score.json data/escalation-rules.json data/waiting-progress.json
+// 本物から読む物: docs/pr-autopilot-2026-09-body.md docs/pr-autopilot-2026-09-final.md scripts/check-waiting-progress.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -5,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { withLocalImports, copyInto } from './lib/cli-fixture.mjs';
 import { routineCiScope, routineScopeForPaths } from './lib/routine-ci-scope.mjs';
 import { runsFacts, todayJst } from './autopilot-runs.mjs';
 import { extractCommands, auditExtraction } from './preflight.mjs';
@@ -528,28 +533,18 @@ function cli(dir, script, ...args) {
   return result.status;
 }
 
-/** The script and its static relative imports, so the temporary copy runs the real code. */
-function withLocalImports(entry) {
-  const seen = new Set();
-  const visit = file => {
-    if (seen.has(file)) return;
-    seen.add(file);
-    const text = fs.readFileSync(file, 'utf8');
-    for (const m of text.matchAll(/^import\s[^;]*?\sfrom\s+'(\.{1,2}\/[^']+)';/gm)) {
-      visit(path.posix.normalize(path.posix.join(path.posix.dirname(file), m[1])));
-    }
-  };
-  visit(entry);
-  return [...seen];
-}
-
-function copyInto(dir, files) {
-  for (const file of files) {
-    const target = path.join(dir, file);
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.copyFileSync(file, target);
-  }
-}
+test('monitor fixtures copy the real CLI and its static dependencies once, without the test harness', t => {
+  const dir = tempRoot(t, 'monitor-imports-');
+  const files = withLocalImports('scripts/decision-monitor.mjs');
+  assert.equal(files.length, new Set(files).size);
+  assert.ok(files.includes('scripts/lib/read-ledger.mjs'), 'transitive dependency of autopilot-runs');
+  assert.ok(!files.includes('scripts/lib/cli-fixture.mjs'), 'loaded only by the selftest');
+  copyInto(dir, files);
+  assert.ok(fs.existsSync(path.join(dir, 'scripts/decision-monitor.mjs')));
+  assert.ok(!fs.existsSync(path.join(dir, 'scripts/routine-ci-scope.test.mjs')));
+  assert.throws(() => withLocalImports('../outside.mjs'), /outside the repository/);
+  assert.throws(() => copyInto(dir, ['../outside.mjs']), /outside the repository/);
+});
 
 test('autopilot run ledger: --integrity ignores only staleness; shape and status agreement still fail', t => {
   const dir = tempRoot(t, 'autopilot-runs-integrity-');

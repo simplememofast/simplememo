@@ -31,6 +31,11 @@ on:
 # 既定は権限なし。必要なジョブにだけ付与する。
 permissions: {}
 
+# 止まった通信を待ち続けず、取り直す（経緯は seo-check.yml の env）。
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
+  GIT_HTTP_LOW_SPEED_TIME: '60'
+
 jobs:
   auto-merge:
     # 検証が通っていないものは触らない。フォークの head で走った検証も数えない
@@ -61,6 +66,9 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
           fetch-depth: 1
+          # 使うのは scripts/ の検査だけ。約600MBのサイトは取らない。
+          sparse-checkout: /scripts/
+          sparse-checkout-cone-mode: false
 
       - name: Merge the validated commit
         id: merge
@@ -388,6 +396,9 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
           fetch-depth: 1
+          # 使うのは scripts/ の検査だけ。約600MBのサイトは取らない。
+          sparse-checkout: /scripts/
+          sparse-checkout-cone-mode: false
 
       - name: Merge the approved Autopilot PR
         id: merge

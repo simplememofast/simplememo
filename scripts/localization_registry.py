@@ -5,6 +5,13 @@ from html.parser import HTMLParser
 from functools import lru_cache
 from pathlib import Path
 
+try:
+    from site_build_lib.html_text import PLAIN_START
+except ModuleNotFoundError as error:
+    if error.name != 'site_build_lib':
+        raise
+    PLAIN_START = None  # The registry is also used on its own in small working copies.
+
 ROOT = Path(__file__).resolve().parent.parent
 LOCALES = ('ja', 'en', 'zh-Hans', 'zh-Hant', 'ko', 'es', 'pt-BR', 'id', 'ar', 'tr')
 
@@ -51,6 +58,27 @@ def published_groups():
             yield group, pages
 
 
+_EXCLUSIONS = ('noindex', 'none')
+_META = re.compile(r'<meta', re.I)
+_PROBE_LIMIT = 256 * 1024
+
+
+def _needs_robots_parser(page):
+    """Only rule out a directive. HTMLParser still decides whether one applies."""
+    if PLAIN_START is None or '<![' in page:  # Keep the original handling of marked sections.
+        return True
+    for opening in _META.finditer(page):
+        # A plain start tag has no character references. Any unfamiliar spelling
+        # (including encoded directives) or possible match needs the real parser.
+        tag = PLAIN_START.match(page, opening.start())
+        if not tag:
+            return True
+        text = tag[0].lower()
+        if '&' in text or any(word in text for word in _EXCLUSIONS):
+            return True
+    return False
+
+
 class RobotsMeta(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -65,7 +93,7 @@ class RobotsMeta(HTMLParser):
             attrs = dict(attrs)
             if (attrs.get('name') or '').lower() in ('robots', 'googlebot'):
                 directives = re.split(r'[,\s]+', (attrs.get('content') or '').lower())
-                if 'noindex' in directives or 'none' in directives:
+                if any(word in directives for word in _EXCLUSIONS):
                     self.noindex = True
 
     def handle_endtag(self, tag):
@@ -76,8 +104,16 @@ class RobotsMeta(HTMLParser):
 
 @lru_cache(maxsize=None)
 def page_noindex(file):
-    parser = RobotsMeta()
     with file.open(encoding='utf-8') as source:
+        try:
+            page = source.read(_PROBE_LIMIT)
+        except UnicodeDecodeError:
+            pass  # Bad bytes after the head may be beyond the original reader's reach.
+        else:
+            if len(page) < _PROBE_LIMIT and not _needs_robots_parser(page):
+                return False
+        source.seek(0)
+        parser = RobotsMeta()
         while not parser.head_done and not parser.noindex:
             chunk = source.read(8192)
             if not chunk:

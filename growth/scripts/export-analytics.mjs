@@ -98,7 +98,7 @@ export function ga4Coverage(meta, options) {
   const present = new Set(meta.tables.map((t) => t.id));
   return expected.map((day) => ({ day, present: present.has(`events_${day.replaceAll('-', '')}`) }));
 }
-export async function collect(options, { api = bq, now = new Date() } = {}) {
+export async function collect(options, { api = bq, now = new Date(), readManifest = ctaPageManifest } = {}) {
   const opts = validateOptions(options, now);
   const provisional = opts.report === 'ga4-provisional';
   const out = {
@@ -120,7 +120,7 @@ export async function collect(options, { api = bq, now = new Date() } = {}) {
       out.total_bytes_billed = 0;
       return out;
     }
-    if (opts.report === 'ga4-cta-pages') out.cta_page_manifest = ctaPageManifest();
+    if (opts.report === 'ga4-cta-pages') out.cta_page_manifest = readManifest();
     const client = await api.connect({ projectId: PROJECT, location: LOCATION });
     out.credential_type = client.credentialType;
     if (opts.report === 'backup-inventory') {

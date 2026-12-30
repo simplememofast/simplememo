@@ -1,7 +1,7 @@
 # SimpleMemo - Development Guide
 
-このファイルは毎回のセッションで読み込まれる。**いま守る決まりだけを書く**（上限 16 KB。`scripts/refactor.test.mjs` が見る）。
-経緯・実測・事故の記録は `docs/ops/` と `docs/perf/` に置いてリンクする。道具の入口は `scripts/README.md`。
+毎回読むので**現行の決まりだけを書く**（上限 16 KB。`scripts/refactor.test.mjs` が見る）。
+経緯・実測・事故は `docs/ops/` と `docs/perf/` に置いてリンクする。道具の入口は `scripts/README.md`。
 
 ## プロダクトビジョン（訴求を変える前に必ず読む）
 
@@ -62,20 +62,20 @@ awesome系リストのPR本文・外部サービスのプロフィール欄な�
 
 ## Deployment
 
-- Cloudflare Pagesでホスティング (https://simplememofast.com)
-- **mainブランチへのpushで自動デプロイ**される
-- `claude/`・`Codex/` ブランチのPRは、**SEO Validation が成功したときだけ**自動マージされる
+- Cloudflare Pages（https://simplememofast.com）。**main への push で自動デプロイ**される
+- `claude/`・`Codex/` のPRは、**SEO Validation が成功したときだけ**自動マージされる
 
 ## Workflow
 
-1. `claude/`プレフィックス（Codex は `Codex/`）のブランチで作業する
+1. `claude/`（Codex は `Codex/`）のブランチで作業する。`git worktree add` の先は `~/simplememo-wt.noindex/`
+   （Spotlight の索引作成に CPU 2分）
 2. ページ・訳・共有の CSS / JS・共有の枠を変えたら `python3 scripts/site_build.py --write`。要る生成器だけを
    正しい順に回して確かめる（`--plan` で下見）。順番はこのファイルの `STEPS` だけにある
 3. 押す前に `node scripts/preflight.mjs --changed`。変えた所に関係する検査だけを手元で回す
-   （どれを選んだかは `--changed --list`。CI は全部を回す）。変更をコミットしてpushする
-4. PRを作成する
-5. SEO Validation が通ると auto-merge がマージする
-6. Cloudflare Pagesが自動でデプロイする
+   （選んだ理由は `--changed --list`）。**通ったら、引数なしの全検査を重ねない。**全部は CI が回す
+4. コミットしてpushし、PRを作る
+
+手書きページの検索は `python3 scripts/search_pages.py 語`。全体は `git grep -F` か `rg --hidden`。`git grep -E '.{30}語'` は避ける（CPU 5分）。
 
 ### 自動マージの挙動（.github/workflows/auto-merge.yml）
 
@@ -117,9 +117,9 @@ awesome系リストのPR本文・外部サービスのプロフィール欄な�
 - 全 PR は `check-autopilot-page.mjs --as-stamped`（ページの `data-decision-date` の日付で計算する）。今日の値かを見る
   `--check` は、運用のパスかこのページ・検査器・スコア・公開器を触る PR と、main・日次の routine-health だけ。
   古いかどうかは、まず routine-health の「Autopilot page freshness health」を見る。
-- **数字を手で置き換えない。**次の3つを**この順に**回し、同じコミットに入れる:
+- **数字は手で直さない。**次の3つを**この順に**回し、同じコミットに入れる:
   `node scripts/decision-monitor.mjs --publish-report` → `python3 scripts/build_site_translations.py --write` →
-  `python3 scripts/generate_sitemap.py`。
+  `python3 scripts/generate_sitemap.py`（手元では `--cache` を追加）。
 - **生成器のテンプレートに無い文言を、ページへ手で足さない。**次の run で消える。足すなら `decision-monitor.mjs` の側。
 - Decision Monitor は、自分の公開 PR が開いているあいだ止まる。draft 以外が6時間を超えると run が赤になる。閉じるのは
   人かセッション。**閉じる前に落ちた段を確かめ、日付の検査なら先に main を直す。**
@@ -130,7 +130,7 @@ awesome系リストのPR本文・外部サービスのプロフィール欄な�
 
 ### sitemap の lastmod
 
-- ページを変えたら、翻訳 → サイトマップの順に作り直す（訳がサイトマップの日付の元になる）。
+- ページ変更後は翻訳 → サイトマップの順に再生成。訳が日付の元になる。
 - JST 0時をまたいで日付が食い違ったら、**マージ参照（`refs/pull/<番号>/merge`）の上で** `generate_sitemap.py` を回し、
   その出力を採用する。
 
@@ -151,10 +151,8 @@ awesome系リストのPR本文・外部サービスのプロフィール欄な�
 
 ## Site Structure
 
-- 静的HTMLサイト（日本語/英語の2言語対応）
-- ルートにindex.html（日本語）、en/index.html（英語）
-- robots.txt, sitemap.xml あり
-- JSON-LD構造化データ、FAQ、hreflangタグ実装済み
+- 静的HTML。日本語はルートのindex.html、英語はen/index.html
+- robots.txt・sitemap.xml・JSON-LD・FAQ・hreflang は実装済み
 
 ## Homepage performance assets
 

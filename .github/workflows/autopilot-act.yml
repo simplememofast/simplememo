@@ -61,6 +61,11 @@ concurrency:
   group: autopilot-act
   cancel-in-progress: false
 
+# 止まった通信を待ち続けず、取り直す（経緯は seo-check.yml の env）。
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
+  GIT_HTTP_LOW_SPEED_TIME: '60'
+
 jobs:
   routine-intake:
     # GITHUB_TOKEN merges suppress push events. Inspect current main after the
@@ -77,6 +82,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
+          # サイト全体は約600MB。下の手順が読むものだけを取る。
+          sparse-checkout: |
+            /.github/node-version
+            /scripts/
+            /data/routine-runs.json
+            /data/autopilot-actions-report.json
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .github/node-version
@@ -118,6 +130,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
+          # 上の routine-intake と同じく、読むものだけを取る。
+          sparse-checkout: |
+            /scripts/
+            /data/autopilot-actions.json
+          sparse-checkout-cone-mode: false
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         id: observe
         with:

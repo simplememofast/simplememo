@@ -11,6 +11,9 @@
  *   台帳        コードに名前がある台帳（json・yml など）に、そのファイルのパスが載っている
  *   全ファイル  追跡中のファイルを全部見る検査。いつも選ぶ
  *
+ * 一時フォルダに作った見本だけを動かす試験は、コードに出る名前のほとんどが見本の中のファイルで、上の判定では
+ * 毎回選ばれる。重い試験は、本物から読む物を自分の先頭に1行で書いておく（下の DECLARED）。
+ *
  * ここで選び漏れても、CI は全部を回す。手元で見つからないだけで、壊れた物が出ていくことはない。
  */
 
@@ -30,7 +33,10 @@ const LISTS = /\breaddir(?:Sync)?\b|\bopendir|\bls-files\b|\b(?:collect|walk)Htm
 /** ほかのスクリプトを、名前で起動するか読み込む書き方。 */
 const LAUNCHES = /\bspawn(?:Sync)?\b|\bexecFile(?:Sync)?\b|\bexecSync\b|\bfork\(|\bpathToFileURL\b|\bsubprocess\b|\brunpy\b|\bspec_from_file_location\b/;
 
-const PATH = String.raw`(?:[\w@.-]+\/)*[\w@.-]+`;
+// 長い識別子の途中から同じ末尾を何度も探さない。先頭で一致しないなら、途中からでも
+// 同じ区切りまでしか進めない。DYNAMIC は「'dir', name」の n まで消費するので、
+// 直前の一致の続きになりうる2文字目も、これまで通り開始位置にする。
+const PATH = String.raw`(?<![\w@.-]{2})(?:[\w@.-]+\/)*[\w@.-]+`;
 /** 文字列がフォルダ名で終わっている形。後ろの DYNAMIC は、続きを実行時に決める書き方。 */
 const FOLDER = new RegExp(String.raw`(${PATH})\/?(?=['"\`]|\$\{|\*)`, 'g');
 const DYNAMIC = new RegExp(String.raw`(${PATH})(?:\/?\$\{|\/\*|\/?['"\`]\s*,\s*[A-Za-z_$\`]|\/['"\`]\s*\+)`, 'g');
@@ -66,12 +72,39 @@ export function changesSince(root, base) {
   };
 }
 
+/**
+ * 試験の先頭に書く「// 本物から読む物: data/a.json scripts/b.mjs」。import している物のほかに、このリポジトリから
+ * 読むか起動するファイルを並べる。あればコードの文面からは推測しない。書き漏れた物が変わったときは、CI だけが気づく。
+ */
+const DECLARED = /^\/\/ 本物から読む物: *(.*)$/gm;
+
+/**
+ * 見本だけでなく、このリポジトリのファイルでも部品を動かす試験に書く「// 部品も本物を読む: 理由」（Python では #）。
+ * その試験では、部品が読むフォルダ・ページ・台帳も本物と数える。書き漏れると、手元では選ばれず CI だけが気づく。
+ */
+const RUNS_ON_REAL = /^(?:\/\/|#) 部品も本物を読む/m;
+
+/** 台帳の "cmd" に書いてあるスクリプト。起動する側のコードには、名前が出てこない。 */
+const LISTED_COMMAND = /"cmd"\s*:\s*"(?:(?:node|python3) )?([\w./-]+\.(?:m?js|py|sh))\b/g;
+
 /** 文字列だけを並べた配列。['scripts', 'growth/scripts'] は、1つのパスではなくフォルダの一覧。 */
 const STRING_LIST = /\[\s*((?:'[^'\n]*'|"[^"\n]*")(?:\s*,\s*(?:'[^'\n]*'|"[^"\n]*"))*)\s*,?\s*\]/g;
 
+/** 自己試験だけが使うファイル。--check などで動かすときは、読み込む文があっても中身を数えない。 */
+const TEST_FILE = /(?:^|[._-])(?:self)?test(?:[._-]|$)/i;
+const isTest = (file) => TEST_FILE.test(path.posix.parse(file).name);
+
+/** 文章の中に出てくるファイル名を、使っている物と取り違えないように、説明文と行末のコメントを外す。 */
+const DOCSTRING = /^[ \t]*[rR]?("""|''')[^]*?\1/gm;
+const TRAILING_COMMENT = /\s(?:\/\/|#)\s.*$/;
+
+/** 起動するスクリプトの書き方: 引用符の中が、パスだけか、node・python3 などで始まるコマンドだけ。 */
+const COMMAND = /(['"`])((?:(?:node|python3?|bash|sh)\s[^'"`\n]*)|[^'"`\s]+)\1/g;
+
 /** コードに書いてあること。文字列を並べた形（'a', 'b' や 'a' / 'b'）も a/b と読む。 */
-function readCode(source) {
-  const lines = source.split('\n').filter((line) => !/^\s*(?:\/\/|\/?\*|#)/.test(line));
+function readCode(source, python) {
+  const lines = (python ? source.replace(DOCSTRING, '') : source).split('\n')
+    .filter((line) => !/^\s*(?:\/\/|\/?\*|#)/.test(line)).map((line) => line.replace(TRAILING_COMMENT, ''));
   const code = lines.join('\n').replaceAll('\\.', '.');
   const joined = code.replace(/(['"`])\s*[,/]\s*\1/g, '/');
   const listed = [...code.matchAll(STRING_LIST)].flatMap(([, list]) => list.match(/[\w@./-]+/g) ?? []);
@@ -80,6 +113,7 @@ function readCode(source) {
   return {
     code, lists, launches: LAUNCHES.test(code), folders: new Set([...folders(FOLDER), ...listed]), opened: folders(DYNAMIC),
     names: new Set(code.match(/[\w@.-]+/g)),
+    commands: new Set([...code.matchAll(COMMAND)].flatMap(([, , text]) => text.match(/[\w@.-]+/g) ?? []).filter((name) => CODE.test(name))),
     pairs: new Set([...joined.matchAll(/(?<![\w@.-])([\w@.-]+)(?=\/([\w@.-]+))/g)].map(([, a, b]) => `${a}/${b}`)),
     // 名前の付かない拡張子（'.json'、/\.ya?ml$/、/\.(?:svg|png)$/）。その種類のファイルを、名前を決めずに扱っている印
     extensions: new Set([...code.matchAll(/(?<![\w@-])\.(\((?:\?:)?[\w|?]+\)|[a-z][\w?]*)/g)]
@@ -106,11 +140,11 @@ export function openRepository(root, deleted = []) {
   const text = memo((file) => {
     try { return fs.readFileSync(path.join(root, file), 'utf8'); } catch { return ''; }
   });
-  const facts = memo((file) => readCode(text(file)));
+  const facts = memo((file) => readCode(text(file), file.endsWith('.py')));
   const withoutSelftest = memo((file) => {
     const source = text(file);
     const rest = source.replace(SELFTEST, '');
-    return rest === source ? facts(file) : readCode(rest);
+    return rest === source ? facts(file) : readCode(rest, file.endsWith('.py'));
   });
 
   const imports = memo((file) => {
@@ -132,18 +166,33 @@ export function openRepository(root, deleted = []) {
 
   /** 台帳に載っているファイルとフォルダ。値の全体か先頭がパスの物だけで、説明文の途中に出る名前は数えない。 */
   const listed = memo((ledger) => {
-    const values = /\.jsonl?$/.test(ledger)
-      ? [...text(ledger).matchAll(/"((?:[^"\\\n]|\\.)*)"/g)].map(([, value]) => value.replace(/^(?:node |python3 )?\/?/, ''))
-      : text(ledger).match(/[\w@./-]+/g) ?? [];
     const found = new Set();
-    for (const value of values) {
-      for (const name of [value, value.split(/[#?: ]/, 1)[0]]) {
-        if (files.has(name) || (name.includes('/') && folders.has(name))) found.add(name);
-        else if (byName.get(name)?.length === 1) found.add(byName.get(name)[0]);
-      }
+    const add = (name) => {
+      if (files.has(name) || (name.includes('/') && folders.has(name))) found.add(name);
+      else if (byName.get(name)?.length === 1) found.add(byName.get(name)[0]);
+    };
+    // 台帳の値を配列にためず、区切りがあるときだけ先頭のパスも調べる。
+    const json = /\.jsonl?$/.test(ledger);
+    const pattern = json ? /"((?:[^"\\\n]|\\.)*)"/g : /([\w@./-]+)/g;
+    for (const [, raw] of text(ledger).matchAll(pattern)) {
+      const value = json ? raw.replace(/^(?:(?:node |python3 )\/?|\/)/, '') : raw;
+      add(value);
+      const end = value.search(/[#?: ]/);
+      if (end !== -1) add(value.slice(0, end));
     }
     return found;
   });
+
+  const commandsIn = memo((ledger) => [...text(ledger).matchAll(LISTED_COMMAND)].map(([, name]) => name));
+
+  /** 試験が「本物から読む物」に並べたファイル。書いていないか、無いファイルが混ざっていれば null（文面から推測する）。 */
+  const declared = memo((file) => {
+    const lines = [...text(file).matchAll(DECLARED)].map(([, names]) => names);
+    const names = lines.join(' ').split(/\s+/).filter(Boolean);
+    return lines.length && names.every((name) => files.has(name)) ? names : null;
+  });
+
+  const runsOnReal = memo((file) => RUNS_ON_REAL.test(text(file)));
 
   /** このコードが、そのファイルに触れそうな理由。無ければ null。 */
   const about = memo((file) => {
@@ -156,17 +205,18 @@ export function openRepository(root, deleted = []) {
       inside: parts.flatMap((_, from) => parts.slice(from).map((__, n) => parts.slice(from, from + n + 1).join('/'))),
     };
   });
-  const relation = (code, file) => {
+  const relation = (code, file, real = true) => {
     const { base, ext, root: top, asset, alone, pair, inside } = about(file);
     const folder = inside.some((name) => code.folders.has(name));
     if (code.names.has(base) && (alone || folder || code.pairs.has(pair))) return '名前';
+    if (!real) return null;
     if ((folder || top) && code.extensions.has(ext)) return 'フォルダ';
     if ((folder && code.lists) || inside.some((name) => code.opened.has(name))) return 'フォルダ';
     if ((ext === 'html' || asset) && code.extensions.has('html')) return 'ページ';
     return null;
   };
   const isListed = (ledger, file) => listed(ledger).has(file) || about(file).parents.some((dir) => listed(ledger).has(dir));
-  return { files, byName, facts, withoutSelftest, imports, isListed, relation };
+  return { files, byName, facts, withoutSelftest, imports, commandsIn, declared, runsOnReal, isListed, relation };
 }
 
 /** 1つの検査が使うコードと台帳。 */
@@ -181,25 +231,34 @@ export function scopeOf({ script, args }, repo) {
       const file = queue.pop();
       if (seen.has(file) || !repo.files.has(file)) continue;
       seen.add(file);
-      if (CODE.test(file)) queue.push(...repo.imports(file));
+      if (CODE.test(file)) queue.push(...repo.imports(file).filter((name) => !isTest(name) || (test && (isTest(file) || entries.includes(file)))));
     }
     return [...seen];
   };
-  const own = follow([...entries]);
+  const declared = new Map(test ? entries.map((file) => [file, repo.declared(file)]).filter(([, names]) => names) : []);
+  const guessed = entries.filter((file) => !declared.has(file));
+  const named = (file, kind, names) => names.filter((name) => kind.test(name)).flatMap((name) => repo.byName.get(name) ?? []);
+  const own = follow([...guessed]);
   const launched = own.filter((file) => CODE.test(file) && view(file).launches)
-    .flatMap((file) => [...view(file).names].filter((name) => CODE.test(name)).flatMap((name) => repo.byName.get(name) ?? []));
+    .flatMap((file) => [...named(file, CODE, [...view(file).commands]), ...named(file, LEDGER, [...view(file).names]).flatMap(repo.commandsIn)])
+    .filter((file) => test || !isTest(file));
   const files = new Set(follow([...own, ...launched]));
   const sources = [...files].filter((file) => CODE.test(file) && !SELECTOR.has(file)).map((file) => ({ file, code: view(file) }));
-  const ledgers = new Set(sources.flatMap(({ code }) => [...code.names].filter((name) => LEDGER.test(name)).flatMap((name) => repo.byName.get(name) ?? [])));
-  return { files, sources, ledgers: [...ledgers], whole: sources.find(({ code }) => code.whole)?.file };
+  // 自己試験は、一時フォルダに作った見本で部品を動かす。部品が読むフォルダ・ページ・台帳は、見本の方のもの。
+  // 本物を読むのは、試験のコード（分けて置いた試験も）に書いてある所と、部品が名指しするファイル。印のある試験は別。
+  const onReal = new Set(test ? follow(entries.filter(repo.runsOnReal)) : []);
+  const reads = sources.filter(({ file }) => !test || entries.includes(file) || isTest(file) || onReal.has(file));
+  const ledgers = new Set(reads.flatMap(({ file, code }) => named(file, LEDGER, [...code.names])));
+  for (const file of follow([...declared].flat(2))) files.add(file);
+  return { files, sources, reads: new Set(reads), ledgers: [...ledgers], whole: reads.find(({ code }) => code.whole)?.file };
 }
 
 /** その検査が、このファイルに触れそうな理由。無ければ null。 */
 export function whyRelated(file, scope, repo) {
   if (scope.files.has(file)) return 'コード';
-  for (const { file: source, code } of scope.sources) {
-    const why = repo.relation(code, file);
-    if (why) return `${why}（${source}）`;
+  for (const used of scope.sources) {
+    const why = repo.relation(used.code, file, scope.reads.has(used));
+    if (why) return `${why}（${used.file}）`;
   }
   const ledger = scope.ledgers.find((name) => repo.isListed(name, file));
   if (ledger) return `台帳（${ledger}）`;

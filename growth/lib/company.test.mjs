@@ -215,7 +215,10 @@ test('private state cannot resolve into Git through an ancestor symlink', t => {
   const base = directory(t), git = path.join(base, 'checkout'); fs.mkdirSync(git, { mode: 0o700 }); fs.mkdirSync(path.join(git, '.git'));
   fs.symlinkSync(git, path.join(base, 'alias'));
   assert.throws(() => privateState(path.join(base, 'alias', 'data')), /Git/);
-  const unsafe = path.join(base, 'world-readable'); fs.mkdirSync(unsafe, { mode: 0o755 });
+  const unsafe = path.join(base, 'world-readable');
+  fs.mkdirSync(unsafe);
+  // A restrictive umask would otherwise make this negative fixture safe.
+  fs.chmodSync(unsafe, 0o755);
   assert.throws(() => privateState(unsafe), /0700/);
 });
 

@@ -1,3 +1,4 @@
+# 部品も本物を読む: 公開ページのCSSが埋め込み済みかを調べる
 """Inline page CSS: exact round trip, stale detection and the names it keeps."""
 import hashlib
 import shutil
@@ -149,6 +150,28 @@ class PageCssInlineTest(unittest.TestCase):
         root = site(CSS, source)
         self.assertIn('.status--error{color:red}', inline_css.inline(source, 'guide.html', root))
         shutil.rmtree(root)
+
+    def test_names_in_a_linked_script_keep_their_rules(self):
+        source = page(body='<p class="used">x</p><script src="/js/status.js?v=1" defer></script>')
+        root = site(CSS, source)
+        self.addCleanup(shutil.rmtree, root)
+        self.assertNotIn('.status--error', inline_css.inline(source, 'guide.html', root))  # no such file
+        (root / 'js').mkdir()
+        (root / 'js/status.js').write_text("el.className = 'status--' + kind;")
+        self.assertIn('.status--error{color:red}', inline_css.inline(source, 'guide.html', root))
+
+    def test_a_less_than_sign_in_css_does_not_end_the_block(self):
+        css = '.used::before{content:"< </b> </styl"}' + CSS
+        source = page(css)
+        root = site(css, source)
+        self.addCleanup(shutil.rmtree, root)
+        out = inline_css.inline(source, 'guide.html', root)
+        self.assertIn('content:"< </b> </styl"', out)
+        two = out.replace('</head>', out[out.index('<style '):out.index('</style>') + 8] + '</head>')
+        self.assertEqual([m['css'].count('</styl"') for m in inline_css.BLOCK.finditer(two)], [1, 1])
+        self.assertEqual(inline_css.restore(out), source)
+        self.assertEqual(inline_css.inline(out, 'guide.html', root, previous=out), out)
+        self.assertIsNone(inline_css.BLOCK.search(out.replace('</style>', '')))
 
     def test_inactive_links_are_left_alone(self):
         source = page().replace('<head>', '<head><noscript><link rel="stylesheet" href="/assets/css/x.css"></noscript>')
