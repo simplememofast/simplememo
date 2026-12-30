@@ -181,7 +181,8 @@ test('malformed lists and duplicate ids fail; old two-argument behavior is prese
 });
 
 function withCli(run) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pr-evaluation-unrecorded-'));
+  // Match the real path in import.meta.url when the temp root is a symlink.
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'pr-evaluation-unrecorded-')));
   try {
     for (const relative of ['scripts', 'data', 'growth/experiments'])
       fs.mkdirSync(path.join(dir, relative), { recursive: true });
