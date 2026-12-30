@@ -103,9 +103,11 @@ const rewritesTree = ({ script, args }) => script.endsWith('check-generators.mjs
 /**
  * The sitemap check reads thousands of old page versions to date the pages. With `remember` it keeps what it found
  * in them for the next run on this machine: a committed version never changes (scripts/sitemap_signatures.py).
- * Only preflight.mjs asks for it. The daily look-ahead runs the same checks on GitHub, as they are written.
+ * The translation check can also remember an identical checkout after a successful full check.
+ * Only preflight.mjs asks for this. The daily look-ahead runs the checks on GitHub as written.
  */
-const withMemory = (command) => (command.script === 'scripts/generate_sitemap.py' && command.args.includes('--check')
+const repeatable = new Set(['scripts/generate_sitemap.py', 'scripts/build_site_translations.py']);
+const withMemory = (command) => (repeatable.has(command.script) && command.args.includes('--check')
   ? { ...command, args: [...command.args, '--cache'] } : command);
 
 // These checks already split the whole site across Python processes, so only one

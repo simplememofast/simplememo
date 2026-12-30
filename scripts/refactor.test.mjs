@@ -201,7 +201,7 @@ test('runner preserves Python and grouped Node test invocations', () => {
   ]);
 });
 
-test('only the local sitemap check remembers old page versions', () => {
+test('only local sitemap and translation checks opt into their caches', () => {
   const written = ['scripts/generate_sitemap.py --selftest', 'scripts/generate_sitemap.py --check',
     'scripts/build_site_translations.py --check'];
   const commands = extractCommands(written.map((command) => `run: python3 ${command}`).join('\n'));
@@ -215,11 +215,11 @@ test('only the local sitemap check remembers old page versions', () => {
     assert.equal(lines[1], '  ok    generate_sitemap.py --check', 'reported under the name CI uses');
     return calls;
   };
-  assert.deepEqual(run({ remember: true }), [written[0], `${written[1]} --cache`, written[2]]);
+  assert.deepEqual(run({ remember: true }), [written[0], `${written[1]} --cache`, `${written[2]} --cache`]);
   assert.deepEqual(run({}), written, 'date-lookahead.mjs runs what the workflow says');
   assert.match(read('scripts/preflight.mjs'), /remember: true/);
   assert.doesNotMatch(read('scripts/date-lookahead.mjs'), /remember: true/);
-  assert.doesNotMatch(read('.github/workflows/seo-check.yml'), /generate_sitemap\.py.*--cache/, 'CI computes every signature');
+  assert.doesNotMatch(read('.github/workflows/seo-check.yml'), /(generate_sitemap|build_site_translations)\.py.*--cache/, 'CI runs both checks in full');
 });
 
 function fixture(t) {

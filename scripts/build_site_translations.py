@@ -8,6 +8,7 @@ is deterministic and does not contact a translation service.
 
   python3 scripts/build_site_translations.py --write                   # every page
   python3 scripts/build_site_translations.py --check                   # the gate: is anything stale?
+  python3 scripts/build_site_translations.py --check --cache           # local repeat on the same checkout
   python3 scripts/build_site_translations.py --write --only faq.html   # look at one topic before the whole build
 
 How a page is made: plan() finds the content of every file, write() writes the ones
@@ -720,9 +721,13 @@ def options():
     mode.add_argument('--check', action='store_true')
     mode.add_argument('--selftest', action='store_true')
     add_jobs_option(parser)
+    parser.add_argument('--cache', action='store_true',
+                        help='with --check: reuse a successful full local check of the identical checkout')
     parser.add_argument('--only', metavar='PAGE.html',
                         help="with --write: a preview that makes only the translations of this page's topic")
     args = parser.parse_args()
+    if args.cache and not args.check:
+        parser.error('--cache requires --check')
     if args.only and not args.write:
         parser.error('--only is a preview for --write; a check always covers every topic')
     if args.only and not any(args.only in group['pages'].values() for group in groups()):
@@ -732,6 +737,11 @@ def options():
 
 def main():
     args = options()
+    if args.cache:
+        from site_translation_cache import recheck
+        status = recheck(ROOT, args.jobs)
+        if status is not None:
+            return status
     if args.selftest:
         from site_translation_selftest import selftest
         return selftest()
