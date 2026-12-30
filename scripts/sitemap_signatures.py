@@ -1,7 +1,7 @@
 """Keep the content signatures of page versions between runs of generate_sitemap.py --cache on one machine.
 
 A committed version of a page never changes, and most of the time goes into reading old versions.
-Only a developer's run uses this (scripts/site_build.py). CI computes every signature each time.
+Only a developer's run uses this (site_build.py, preflight.mjs). CI computes every signature each time.
 When the file is missing, damaged or made by other rules, all signatures are computed again.
 """
 import hashlib
@@ -12,8 +12,13 @@ from pathlib import Path
 
 
 def place():
-    """Outside the repository, so that every worktree shares it and Git never sees it."""
-    return Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache') / 'simplememo-site' / 'page-signatures.json'
+    """Outside the repository, so that every worktree shares it and Git never sees it.
+
+    One file for each Python: site_build.py restarts itself with a newer one, preflight.mjs starts `python3`.
+    Their rules() differ, so in a shared file each would throw away what the other had kept.
+    """
+    name = 'page-signatures-%d.%d.json' % sys.version_info[:2]
+    return Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache') / 'simplememo-site' / name
 
 
 def rules():

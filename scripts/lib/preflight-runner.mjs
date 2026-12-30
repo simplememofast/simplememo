@@ -86,6 +86,14 @@ const labelOf = ({ script, args }) => `${script} ${args.join(' ')}`.trim().repla
 /** Generators rewrite files, so this one only ever runs inside the disposable copy, with nothing else beside it. */
 const rewritesTree = ({ script, args }) => script.endsWith('check-generators.mjs') && args.includes('--run');
 
+/**
+ * The sitemap check reads thousands of old page versions to date the pages. With `remember` it keeps what it found
+ * in them for the next run on this machine: a committed version never changes (scripts/sitemap_signatures.py).
+ * Only preflight.mjs asks for it. The daily look-ahead runs the same checks on GitHub, as they are written.
+ */
+const withMemory = (command) => (command.script === 'scripts/generate_sitemap.py' && command.args.includes('--check')
+  ? { ...command, args: [...command.args, '--cache'] } : command);
+
 // These checks already split the whole site across Python processes, so only one
 // of them runs at a time; a pool per slot would start jobs * 8 processes.
 const pageTools = new Set(['scripts/build_site_translations.py', 'scripts/page_css_inline.py',
@@ -114,14 +122,15 @@ function pageArguments(args, jobs) {
 }
 
 /** What the serial and the parallel mode share: the disposable copy and the arguments for one command. */
-function openSession(root, createMirror, jobs) {
+function openSession(root, createMirror, { jobs, remember }) {
   let mirror;
   const dropCopy = () => { mirror?.cleanup(); mirror = undefined; };
   process.once('exit', dropCopy);
   return {
     dropCopy,
     // Throws when the copy cannot be made: never fall back to the user's tree for a destructive check.
-    prepare(command) {
+    prepare(written) {
+      const command = remember ? withMemory(written) : written;
       let cwd = root;
       if (rewritesTree(command)) {
         mirror ??= createMirror(root);
@@ -149,10 +158,10 @@ function assertPassed(result, { passes = [0] }) {
 }
 
 /** Run checks one at a time, as CI does. `onDone` receives the time each one took. */
-export function runChecks(commands, { root, jobs, createMirror = makeMirror, execute = spawnSync,
+export function runChecks(commands, { root, jobs, remember, createMirror = makeMirror, execute = spawnSync,
   log = console.log, onDone = () => {} } = {}) {
   const failed = [];
-  const session = openSession(root, createMirror, jobs);
+  const session = openSession(root, createMirror, { jobs, remember });
   try {
     for (const command of commands) {
       const label = labelOf(command);
@@ -186,9 +195,9 @@ const spawnAsync = (runner, args, options) => new Promise((resolve) => {
  * Commands for which `alone` is true share the machine with nothing else. They go first: later they would
  * have to wait for every running check while the other slots stay empty.
  */
-export async function runChecksParallel(commands, { root, jobs, createMirror = makeMirror, execute = spawnAsync,
+export async function runChecksParallel(commands, { root, jobs, remember, createMirror = makeMirror, execute = spawnAsync,
   alone = rewritesTree, log = console.log, onDone = () => {} } = {}) {
-  const session = openSession(root, createMirror, jobs);
+  const session = openSession(root, createMirror, { jobs, remember });
   const results = [];
   let printed = 0;
   const run = async ([index, command]) => {
