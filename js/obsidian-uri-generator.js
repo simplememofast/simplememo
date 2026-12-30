@@ -3,7 +3,16 @@ const doc=root.document,form=doc.getElementById('uri-tool'),get=id=>doc.getEleme
 const enc=v=>encodeURIComponent(v).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
 function parse(uri){try{const u=new URL(uri);if(u.protocol!=='obsidian:'||u.hash)return null;const p={};for(const[k,v]of u.searchParams){if(k in p)return null;p[k]=v}return{action:u.hostname,params:p}}catch(e){return null}}
 function key(uri){const x=parse(uri);return x?x.action+'|'+JSON.stringify(Object.keys(x.params).sort().map(k=>[k,x.params[k]])):null}
-function matches(uri){const k=key(uri);return k&&data?data.observations.filter(x=>key(x.uri)===k):[]}
+// Only cache the fixed observations. URLs entered in the form can contain personal notes.
+const referenceKeys = new WeakMap();
+function referenceKey(observation) {
+  const cached = referenceKeys.get(observation);
+  if (cached && cached.uri === observation.uri) return cached.key;
+  const value = key(observation.uri);
+  referenceKeys.set(observation, {uri: observation.uri, key: value});
+  return value;
+}
+function matches(uri){const k=key(uri);return k&&data?data.observations.filter(x=>referenceKey(x)===k):[]}
 function fromForm(f,legacy){get('input-errors').replaceChildren();const mode=get('mode').value,a=f.elements.action.value;let extended=mode==='extended';if(['unique','search','choose-vault'].includes(a)&&!extended){get('mode').value='extended';extended=true}get('extended-fields').hidden=!extended;
 const base={action:a,vault:f.elements.vault.value,file:f.elements.file.value,content:a==='open'?'':f.elements.content.value,append:a!=='open'&&a!=='daily'&&f.elements.append.checked,silent:a!=='open'&&f.elements.silent.checked};
 if(!extended){get('append-row').hidden=a==='open'||a==='daily';f.elements.vault.required=true;return legacy(base)}
