@@ -5,7 +5,7 @@
   // 絵文字や結合文字は、見た目の1文字を1と数える（Intl.Segmenter が無い環境では、コードポイントの数）
   var segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('ja', { granularity: 'grapheme' }) : null;
 
-  function length(text) {
+  function graphemeLength(text) {
     if (!segmenter) return Array.from(text).length;
     var total = 0;
     for (var iterator = segmenter.segment(text)[Symbol.iterator](); !iterator.next().done;) total += 1;
@@ -14,12 +14,16 @@
 
   function count(value) {
     var text = String(value).replace(/\r\n?/g, '\n');
-    var written = length(text.replace(/\n/g, ''));
+    // 改行を揃えた後、1文字が必ず UTF-16 の1単位になる文字だけなら、空白を除いても同じ。
+    // 結合する濁点（U+3099、U+309A、U+FF9E、U+FF9F）などがあれば、除いた後の文字列ごとに数え直す。
+    var complex = /[^\t\n\x20-\x7e\u3000-\u301f\u3041-\u3096\u309d-\u30ff\u4e00-\u9fff\uff01-\uff5e]/.test(text);
+    var length = complex ? graphemeLength : function (s) { return s.length; };
+    var written = text.replace(/\n/g, '');
     return {
       main: length(text.replace(/\s/g, '')),   // \s は全角の空白も含む
       all: length(text),
-      lines: text ? text.split('\n').length : 0,
-      sheets: Math.ceil(written / 400)
+      lines: text ? text.length - written.length + 1 : 0,
+      sheets: Math.ceil(length(written) / 400)
     };
   }
 
