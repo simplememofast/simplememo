@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFile, spawnSync } from 'node:child_process';
 
@@ -11,6 +12,16 @@ export const GIT_REPOSITORY_ENV = [
   'GIT_NO_REPLACE_OBJECTS', 'GIT_REPLACE_REF_BASE', 'GIT_PREFIX',
   'GIT_SHALLOW_FILE', 'GIT_COMMON_DIR',
 ];
+
+/**
+ * PATH with the folder of git itself in front (the one git names as its own: same version, only git programs in it).
+ * macOS's /usr/bin/git is a launcher that looks up the selected developer tools at every start. That costs more CPU
+ * than the git it then starts, and the checks start git thousands of times.
+ */
+export function withDirectGit(searchPath, git = (args) => spawnSync('git', args, { encoding: 'utf8' }).stdout) {
+  const folder = git(['--exec-path'])?.trim();
+  return folder && fs.existsSync(path.join(folder, 'git')) ? `${folder}${path.delimiter}${searchPath}` : searchPath;
+}
 
 /** Where the link points, if the same link stays inside the copy: a relative one to a file that is copied too (AGENTS.md). */
 function linkInside(root, rel, files) {
@@ -72,17 +83,54 @@ export function makeMirror(root, { git = (args, cwd) => spawnSync('git', args, {
 /** The line printed for a command. */
 const labelOf = ({ script, args }) => `${script} ${args.join(' ')}`.trim().replace(/^scripts\//, '');
 
-/** Generators rewrite files, so this one only ever runs inside the disposable copy. */
+/** Generators rewrite files, so this one only ever runs inside the disposable copy, with nothing else beside it. */
 const rewritesTree = ({ script, args }) => script.endsWith('check-generators.mjs') && args.includes('--run');
 
+/**
+ * The sitemap check reads thousands of old page versions to date the pages. With `remember` it keeps what it found
+ * in them for the next run on this machine: a committed version never changes (scripts/sitemap_signatures.py).
+ * Only preflight.mjs asks for it. The daily look-ahead runs the same checks on GitHub, as they are written.
+ */
+const withMemory = (command) => (command.script === 'scripts/generate_sitemap.py' && command.args.includes('--check')
+  ? { ...command, args: [...command.args, '--cache'] } : command);
+
+// These checks already split the whole site across Python processes, so only one
+// of them runs at a time; a pool per slot would start jobs * 8 processes.
+const pageTools = new Set(['scripts/build_site_translations.py', 'scripts/page_css_inline.py',
+  'scripts/sync_page_design.py', 'scripts/sync_shared_chrome.py']);
+const pagePool = ({ runner, script, args }) =>
+  runner === 'python3' && pageTools.has(script) && args.includes('--check');
+
+// By far the longest checks (224 s and 151 s of 1,463 s on an M1). Started late, they would run on alone at the end.
+const longest = ['scripts/autopilot-publish.test.mjs', 'growth/lib/company.test.mjs'];
+const isLongest = ({ args }) => longest.some((file) => args.includes(file));
+
+function pageArguments(args, jobs) {
+  // An explicit --jobs would otherwise override Python's own lower default.
+  const pythonCpus = Number(process.env.PYTHON_CPU_COUNT);
+  const limit = Math.min(jobs, os.availableParallelism(), 8,
+    Number.isInteger(pythonCpus) && pythonCpus > 0 ? pythonCpus : Infinity);
+  const at = args.findIndex(arg => /^--jobs(?:=|$)/.test(arg));
+  if (at === -1) return [...args, '--jobs', String(limit)];
+  const separate = args[at] === '--jobs';
+  const value = separate ? args[at + 1] : args[at].slice('--jobs='.length);
+  // Leave invalid flags for argparse to reject, and keep smaller CI limits.
+  if (/^\d+$/.test(value) && Number(value) > limit) {
+    args[separate ? at + 1 : at] = separate ? String(limit) : `--jobs=${limit}`;
+  }
+  return args;
+}
+
 /** What the serial and the parallel mode share: the disposable copy and the arguments for one command. */
-function openSession(root, createMirror) {
+function openSession(root, createMirror, { jobs, remember }) {
   let mirror;
-  const cleanup = () => mirror?.cleanup();
-  process.once('exit', cleanup);
+  const dropCopy = () => { mirror?.cleanup(); mirror = undefined; };
+  process.once('exit', dropCopy);
   return {
+    dropCopy,
     // Throws when the copy cannot be made: never fall back to the user's tree for a destructive check.
-    prepare(command) {
+    prepare(written) {
+      const command = remember ? withMemory(written) : written;
       let cwd = root;
       if (rewritesTree(command)) {
         mirror ??= createMirror(root);
@@ -90,11 +138,13 @@ function openSession(root, createMirror) {
         cwd = mirror.directory;
       }
       const runner = !command.runner || command.runner === 'node' ? process.execPath : command.runner;
-      return [runner, [command.script, ...command.args], { cwd, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }];
+      const original = [command.script, ...command.args];
+      const args = jobs && pagePool(command) ? pageArguments(original, jobs) : original;
+      return [runner, args, { cwd, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }];
     },
     close() {
-      process.removeListener('exit', cleanup);
-      cleanup();
+      process.removeListener('exit', dropCopy);
+      dropCopy();
     },
   };
 }
@@ -108,10 +158,10 @@ function assertPassed(result, { passes = [0] }) {
 }
 
 /** Run checks one at a time, as CI does. `onDone` receives the time each one took. */
-export function runChecks(commands, { root, createMirror = makeMirror, execute = spawnSync,
+export function runChecks(commands, { root, jobs, remember, createMirror = makeMirror, execute = spawnSync,
   log = console.log, onDone = () => {} } = {}) {
   const failed = [];
-  const session = openSession(root, createMirror);
+  const session = openSession(root, createMirror, { jobs, remember });
   try {
     for (const command of commands) {
       const label = labelOf(command);
@@ -142,41 +192,39 @@ const spawnAsync = (runner, args, options) => new Promise((resolve) => {
 
 /**
  * Run up to `jobs` checks at a time. Lines appear in the order of `commands`, as in runChecks.
- * Commands for which `alone` is true share the machine with nothing else.
+ * Commands for which `alone` is true share the machine with nothing else. They go first: later they would
+ * have to wait for every running check while the other slots stay empty.
  */
-export async function runChecksParallel(commands, { root, jobs, createMirror = makeMirror, execute = spawnAsync,
+export async function runChecksParallel(commands, { root, jobs, remember, createMirror = makeMirror, execute = spawnAsync,
   alone = rewritesTree, log = console.log, onDone = () => {} } = {}) {
-  const session = openSession(root, createMirror);
+  const session = openSession(root, createMirror, { jobs, remember });
   const results = [];
-  const running = new Set();
   let printed = 0;
-  const start = (command, index) => {
+  const run = async ([index, command]) => {
     const label = labelOf(command);
     const started = performance.now();
-    const settle = (result) => {
-      running.delete(job);
-      results[index] = result;
-      onDone({ label, ms: performance.now() - started });
-      for (; results[printed]; printed += 1) {
-        log(`  ${results[printed].out === undefined ? 'ok  ' : 'FAIL'}  ${results[printed].label}`);
-      }
-    };
-    const job = (async () => assertPassed(await execute(...session.prepare(command)), command))()
-      .then(() => settle({ command, label }), (e) => settle({ command, label, out: e.message }));
-    running.add(job);
-    return job;
+    let out;
+    try { assertPassed(await execute(...session.prepare(command)), command); } catch (e) { out = e.message; }
+    results[index] = { command, label, out };
+    onDone({ label, ms: performance.now() - started });
+    for (; results[printed]; printed += 1) {
+      log(`  ${results[printed].out === undefined ? 'ok  ' : 'FAIL'}  ${results[printed].label}`);
+    }
+  };
+  const drain = async (...queues) => {
+    for (const queue of queues) while (queue.length) await run(queue.shift());
   };
   try {
-    for (const [index, command] of commands.entries()) {
-      if (alone(command)) {
-        await Promise.all(running);
-        await start(command, index);
-      } else {
-        if (running.size >= jobs) await Promise.race(running);
-        start(command, index);
-      }
+    const queues = { alone: [], pages: [], others: [] };
+    for (const entry of commands.entries()) {
+      queues[alone(entry[1]) ? 'alone' : pagePool(entry[1]) ? 'pages' : 'others'].push(entry);
     }
-    await Promise.all(running);
+    queues.others.sort(([, a], [, b]) => isLongest(b) - isLongest(a));
+    if (queues.alone.length) log(`  （先に単独で回す: ${queues.alone.map(([, command]) => labelOf(command)).join('、')}）`);
+    await drain(queues.alone);
+    session.dropCopy(); // 0.6 GB, which a run killed later on would leave behind
+    // One slot takes the page checks, one after another, and then helps with the rest.
+    await Promise.all([drain(queues.pages, queues.others), ...Array.from({ length: jobs - 1 }, () => drain(queues.others))]);
   } finally {
     session.close();
   }

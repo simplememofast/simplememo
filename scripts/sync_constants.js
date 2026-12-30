@@ -42,7 +42,11 @@ const OWN_VALUE_PAGES = new Set([
   'pt-BR/index.html', 'tr/index.html', 'zh/index.html', 'zh-Hant/index.html',
 ]);
 
-// [description, regex, canonicalReplacement, needsBrandContext]
+// [description, regex, canonicalReplacement, needsBrandContext, lastWord]
+// lastWord: the fixed text every match of the regex ends with. The page is not
+// searched beyond its last occurrence, or at all without one. The two rating
+// pairs try many ways to read a run of tags, so on two pages that search took
+// most of this script's time.
 const RULES = [
   // Legacy price patterns support original isolated RULE tests only.
   // Actual JSON-LD pricing requires admitted direct own-app offers and currency.
@@ -84,10 +88,10 @@ const RULES = [
   // mid part may cross inline tags (<strong>4.4</strong> … 10件の評価)
   ['rating pair JA 「4.4…10件の評価」',
     /(\d\.\d)((?:[^{}\d]|<[^>]+>|\d(?!件の評価)){0,90}?)(\d+)(件の評価)/g,
-    (m, v, mid, n, tail) => C.ratingValue + mid + C.ratingCount + tail, 'own'],
+    (m, v, mid, n, tail) => C.ratingValue + mid + C.ratingCount + tail, 'own', '件の評価'],
   ['rating pair EN "4.4 … 10 ratings"',
     /(\d\.\d)((?:[^{}\d]|<[^>]+>|\d(?! ratings)){0,90}?)(\d+)( ratings\b)/g,
-    (m, v, mid, n, tail) => C.ratingValue + mid + C.ratingCount + tail, 'own'],
+    (m, v, mid, n, tail) => C.ratingValue + mid + C.ratingCount + tail, 'own', ' ratings'],
   ['rating pair JA compact summary',
     /(★\s*)(\d\.\d)(\s*[・·]\s*)(\d+)(件)(?=[）)])/g,
     (m, star, value, middle, count, label) => star + C.ratingValue + middle + C.ratingCount + label, 'own'],
@@ -162,6 +166,10 @@ if (!WRITE && !args.has('--check') && !SELFTEST) {
 function* htmlFiles(dir) {
   yield* walkHtmlFiles(dir, { skipDirs: ['node_modules'], tolerateReadErrors: false });
 }
+
+// The JSON-LD of the page read last: four rules ask for the same page's
+// objects one after another, and none of them changes the result.
+let parsedJsonLd = { src: null, documents: [] };
 
 /**
  * Prove the detectors discriminate — and, more importantly, that they refuse
@@ -265,6 +273,25 @@ if (SELFTEST) {
   t('見える評価は比較ページでは見ない（競合の数字を書き換えない）',
     drift(visibleRating, 'vs/captio/index.html').length === 0);
   t('見える評価は自社値の面では見る', drift(visibleRating, 'index.html').length === 1);
+
+  // The search ends at the last occurrence of the rule's last word: text after
+  // it is kept, and a page that ends with the word is still checked.
+  for (const [rel, word, notWord] of [['index.html', '件の評価', '件の感想'], ['en/index.html', ' ratings', ' ratingsX']]) {
+    const [desc, re] = RULES.find((r) => r[4] === word);
+    t(`${desc}: every match ends with the last word`, new RegExp(`\\(${word}(?:\\\\b)?\\)$`).test(re.source));
+    const stale = `<b>1.0</b> 1${word}`;
+    const current = `<b>${C.ratingValue}</b> ${C.ratingCount}${word}`;
+    for (const after of ['', '.', '<p>4.9 and 206 more</p>']) {
+      t(`${desc}: fixed, and ${JSON.stringify(after)} after it is kept`,
+        scanHtml(stale + after, rel, { write: true }).out === current + after);
+    }
+    t(`${desc}: every pair on the page is fixed`,
+      scanHtml(stale + stale, rel, { write: true }).out === current + current);
+    t(`${desc}: only the pair with the last word is fixed`,
+      scanHtml(`${stale}<p>1.0 1${notWord}</p>`, rel, { write: true }).out === `${current}<p>1.0 1${notWord}</p>`);
+  }
+  t('two pages in a row do not share JSON-LD',
+    drift(okPage.replace(`"softwareVersion":"${C.appVersion}"`, '"softwareVersion":"0.0"')).length === 1 && drift(okPage).length === 0);
 
   // Review quotations remain historical; only the surrounding aggregate
   // rating pair follows the ledger. Exercise the formerly omitted pages.
@@ -596,7 +623,7 @@ if (SELFTEST) {
   }
 
   failures.forEach((f) => console.error(`  ✗ ${f}`));
-  console.log('自己テスト ' + (84 + versionSelftestCount + priceSelftestCount + ratingSelftestCount) + ' 件中 ' + failures.length + ' 件失敗');
+  console.log('自己テスト ' + (97 + versionSelftestCount + priceSelftestCount + ratingSelftestCount) + ' 件中 ' + failures.length + ' 件失敗');
   process.exit(failures.length ? 1 : 0);
 }
 
@@ -621,6 +648,11 @@ if (SELFTEST) {
  * not proof of version synchronization.
  */
 function jsonLdObjectDocuments(src) {
+  if (src !== parsedJsonLd.src) parsedJsonLd = { src, documents: parseJsonLdObjects(src) };
+  return parsedJsonLd.documents;
+}
+
+function parseJsonLdObjects(src) {
   const documents = [];
   const tags = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
   for (const tag of src.matchAll(tags)) {
@@ -932,7 +964,7 @@ function scanHtml(src, rel, { write = false } = {}) {
     priceZones.push([zm.index, Math.min(src.length, zm.index + 4000)]);
   }
   const inPriceZone = (i) => priceZones.some(([a, b]) => i >= a && i < b);
-  for (const [desc, re, build, scope] of RULES) {
+  for (const [desc, re, build, scope, lastWord] of RULES) {
     if (scope === 'own' && !OWN_VALUE_PAGES.has(rel)) continue;
     // Legacy regex/build remain unchanged for original isolated RULE tests.
     // The real offer writer changes only complete, admitted value tokens.
@@ -1004,7 +1036,13 @@ function scanHtml(src, rel, { write = false } = {}) {
       }
       continue;
     }
-    src = src.replace(re, (...args2) => {
+    let end = src.length;
+    if (lastWord) {
+      const at = src.lastIndexOf(lastWord);
+      if (at === -1) continue;
+      end = at + lastWord.length + 1; // One more character, for a \b after the word.
+    }
+    src = src.slice(0, end).replace(re, (...args2) => {
       const m = args2[0];
       const index = args2[args2.length - 2];
       if (scope === 'pricing' && !inPriceZone(index)) return m;
@@ -1015,7 +1053,7 @@ function scanHtml(src, rel, { write = false } = {}) {
       if (m === canonical) return m;
       findings.push(`${write ? 'fix' : 'DRIFT'}: ${rel}: ${desc}: ${JSON.stringify(m.slice(0, 60))} -> ${JSON.stringify(canonical.slice(0, 60))}`);
       return write ? canonical : m;
-    });
+    }) + src.slice(end);
   }
   // og:site_name must be one of the two official names
   for (const mm of src.matchAll(/og:site_name" content="([^"]+)"/g)) {
