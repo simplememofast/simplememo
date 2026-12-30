@@ -18,7 +18,7 @@ const phrases = [
   ['ja', ja],
   ['en', 'A meeting on Monday.\nCall the client.\n'],
   ['mixed', '👩🏽‍💻 Aか\u3099🇯🇵  \n'],
-  ['ja+emoji', ja, '🙂'], // Force the full fallback at the last character.
+  ['ja+emoji', ja, '🙂'], // A long plain run followed by a surrogate pair.
 ];
 const median = values => values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
