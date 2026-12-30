@@ -13,9 +13,10 @@ import json
 import re
 import subprocess
 from datetime import datetime, timedelta, timezone
-from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+from site_build_lib.html_text import SourceParser
 
 JST = timezone(timedelta(hours=9))
 ZERO = "0" * 40
@@ -49,9 +50,9 @@ def schema_content(value):
     return value
 
 
-class ContentParser(HTMLParser):
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
+class ContentParser(SourceParser):
+    def __init__(self, html):
+        super().__init__(html, convert_charrefs=True)
         self.text = []
         self.metadata = []
         self.links = []
@@ -110,7 +111,7 @@ class ContentParser(HTMLParser):
 
 
 def content_signature(html: str) -> str:
-    parser = ContentParser()
+    parser = ContentParser(html)
     parser.feed(html)
     raw = json.dumps(parser.content(), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(raw.encode()).hexdigest()
