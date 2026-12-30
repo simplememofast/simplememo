@@ -62,11 +62,14 @@ FORMS = (
     ('<link href="{href}" rel="stylesheet"/>', 'c'),
 )
 HREF = r'/assets/css/([a-z0-9.-]+\.css)\?v=([0-9a-f]{10})'
-LINK = re.compile('|'.join(
-    '(?P<%s>%s)' % (code, re.escape(form).replace(re.escape('{href}'), HREF.replace('(', '(?:')))
+# Every tool that edits pages runs these over whole pages, so both are written for `re` to skip ahead:
+# LINK opens with the text all three forms share, and BLOCK reads CSS up to the next "<" in one step
+# where a lazy `.*?</style>` tries to end at every character.
+LINK = re.compile('<link (?:%s)' % '|'.join(
+    '(?P<%s>%s)' % (code, re.escape(form.removeprefix('<link ')).replace(re.escape('{href}'), HREF.replace('(', '(?:')))
     for form, code in FORMS))
 BLOCK = re.compile(r'<style ' + ATTR + r'="(?P<href>' + HREF.replace('(', '(?:') + r')" data-form="(?P<form>[abc])"'
-                   r' data-names="(?P<names>[^"]*)">(?P<css>.*?)</style>', re.S)
+                   r' data-names="(?P<names>[^"]*)">(?P<css>[^<]*(?:<(?!/style>)[^<]*)*)</style>')
 
 
 # Pages whose exact bytes another tool owns stay as links:
@@ -112,16 +115,21 @@ def _without_text(source):
 
 def markup_tokens(source, root=ROOT):
     text = _without_text(source)
+    tokens = _tokens(text) | DYNAMIC
     for src in re.findall(r'<script\b[^>]*\bsrc="(/[^"?#]+)', text):
         path = root / src.lstrip('/')
         if path.is_file():
-            text += '\n' + _script_text(str(path))
-    return set(re.findall(r'[A-Za-z0-9_-]+', html.unescape(text))) | DYNAMIC
+            tokens |= _script_tokens(str(path))
+    return tokens
+
+
+def _tokens(text):
+    return set(re.findall(r'[A-Za-z0-9_-]+', html.unescape(text)))
 
 
 @lru_cache(maxsize=None)
-def _script_text(path):
-    return Path(path).read_text(encoding='utf-8')
+def _script_tokens(path):
+    return _tokens(Path(path).read_text(encoding='utf-8'))
 
 
 @lru_cache(maxsize=None)
@@ -149,8 +157,8 @@ def _sheet(path):
 
 def _prefixes(tokens, names):
     """Class names built as 'prefix--' + value at run time keep their rules."""
-    stems = {t for t in tokens if len(t) >= 4 and t[-1] in '-_'}
-    return {n for n in names if any(n.startswith(s) for s in stems)} if stems else set()
+    stems = tuple(t for t in tokens if len(t) >= 4 and t[-1] in '-_')
+    return {n for n in names if n.startswith(stems)}
 
 
 @lru_cache(maxsize=4096)

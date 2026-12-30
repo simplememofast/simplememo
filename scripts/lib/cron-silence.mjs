@@ -1,6 +1,6 @@
 /** Scheduled-run absence is different from a failed run. Read-only observation. */
 export const SCHEDULE_EXPECTATIONS = Object.freeze([
-  // 15-minute schedule: tolerate twelve intervals before reporting silence.
+  // 30-minute schedule: tolerate six intervals before reporting silence.
   Object.freeze({ path: '.github/workflows/decision-monitor.yml', max_silence_minutes: 180 }),
   // Daily schedule: one 24-hour interval plus four hours for delayed starts.
   Object.freeze({ path: '.github/workflows/main-daily-validation.yml', max_silence_minutes: 1680 }),
