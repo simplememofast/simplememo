@@ -33,7 +33,10 @@ const LISTS = /\breaddir(?:Sync)?\b|\bopendir|\bls-files\b|\b(?:collect|walk)Htm
 /** ほかのスクリプトを、名前で起動するか読み込む書き方。 */
 const LAUNCHES = /\bspawn(?:Sync)?\b|\bexecFile(?:Sync)?\b|\bexecSync\b|\bfork\(|\bpathToFileURL\b|\bsubprocess\b|\brunpy\b|\bspec_from_file_location\b/;
 
-const PATH = String.raw`(?:[\w@.-]+\/)*[\w@.-]+`;
+// 長い識別子の途中から同じ末尾を何度も探さない。先頭で一致しないなら、途中からでも
+// 同じ区切りまでしか進めない。DYNAMIC は「'dir', name」の n まで消費するので、
+// 直前の一致の続きになりうる2文字目も、これまで通り開始位置にする。
+const PATH = String.raw`(?<![\w@.-]{2})(?:[\w@.-]+\/)*[\w@.-]+`;
 /** 文字列がフォルダ名で終わっている形。後ろの DYNAMIC は、続きを実行時に決める書き方。 */
 const FOLDER = new RegExp(String.raw`(${PATH})\/?(?=['"\`]|\$\{|\*)`, 'g');
 const DYNAMIC = new RegExp(String.raw`(${PATH})(?:\/?\$\{|\/\*|\/?['"\`]\s*,\s*[A-Za-z_$\`]|\/['"\`]\s*\+)`, 'g');
@@ -163,15 +166,19 @@ export function openRepository(root, deleted = []) {
 
   /** 台帳に載っているファイルとフォルダ。値の全体か先頭がパスの物だけで、説明文の途中に出る名前は数えない。 */
   const listed = memo((ledger) => {
-    const values = /\.jsonl?$/.test(ledger)
-      ? [...text(ledger).matchAll(/"((?:[^"\\\n]|\\.)*)"/g)].map(([, value]) => value.replace(/^(?:node |python3 )?\/?/, ''))
-      : text(ledger).match(/[\w@./-]+/g) ?? [];
     const found = new Set();
-    for (const value of values) {
-      for (const name of [value, value.split(/[#?: ]/, 1)[0]]) {
-        if (files.has(name) || (name.includes('/') && folders.has(name))) found.add(name);
-        else if (byName.get(name)?.length === 1) found.add(byName.get(name)[0]);
-      }
+    const add = (name) => {
+      if (files.has(name) || (name.includes('/') && folders.has(name))) found.add(name);
+      else if (byName.get(name)?.length === 1) found.add(byName.get(name)[0]);
+    };
+    // 台帳の値を配列にためず、区切りがあるときだけ先頭のパスも調べる。
+    const json = /\.jsonl?$/.test(ledger);
+    const pattern = json ? /"((?:[^"\\\n]|\\.)*)"/g : /([\w@./-]+)/g;
+    for (const [, raw] of text(ledger).matchAll(pattern)) {
+      const value = json ? raw.replace(/^(?:(?:node |python3 )\/?|\/)/, '') : raw;
+      add(value);
+      const end = value.search(/[#?: ]/);
+      if (end !== -1) add(value.slice(0, end));
     }
     return found;
   });
