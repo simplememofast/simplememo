@@ -628,9 +628,11 @@ def run_selftest() -> int:
     # --- 突き合わせ（en/vs/ が実際に空の FAQPage を出荷していた） ---
     with tempfile.TemporaryDirectory() as tmp:
         f = Path(tmp) / "index.html"
-        # Each mutation exercises its own document. Audit the real tree once below.
+        # Each mutation exercises its own document, and only the comparison with its visible FAQ: the site-wide audit
+        # also fails an empty FAQPage, and would hide a STALE that is printed but no longer counted.
+        # Audit the real tree once below.
         def check_fixture():
-            return check_committed([(f, "https://x/p/", "ja")], [(f.name, f.read_text(encoding="utf-8"))])
+            return check_committed([(f, "https://x/p/", "ja")], pages=[])
 
         good = page(two).replace("</head>", build_faqpage("https://x/p/", "ja", [("Q1", "A1"), ("Q2", "A2")]) + "</head>")
         f.write_text(good, encoding="utf-8")
@@ -660,10 +662,12 @@ def run_selftest() -> int:
     ld = lambda body: f'<script type="application/ld+json">{body}</script>'  # noqa: E731
     # **--check がこの検査を実際に呼んでいること。**呼ばなくなっても、
     # audit_structured_data 単体の検体は全部通ってしまう（配線が外れても緑）。
-    rc, out = quiet(lambda: check_committed([], pages=[("x", ld('{"@type":"FAQPage","mainEntity":[]}'))]))
-    t("--check は書き手を問わない検査を実行する", rc == 1 and "EMPTY FAQPage" in out)
-    t("--check は質問の比較も実行する", "FAQ question review:" in out and "'unread': 1" in out)
+    # 検体は、どちらか片方の検査だけが落とすものにする。両方が落とす検体では、片方を数え忘れても緑のままになる。
+    rc, out = quiet(lambda: check_committed([], pages=[("x", ld("{"))]))
+    t("--check は書き手を問わない検査を実行する", rc == 1 and "INVALID JSON-LD" in out)
     full = ld('{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Q"}]}')
+    rc, out = quiet(lambda: check_committed([], pages=[("x", full)]))
+    t("--check は質問の比較も実行する", rc == 1 and "'unread': 1" in out)
     t("中身のある FAQPage は問題にしない", audit_structured_data([("x", full)]) == [])
     # 2026-09-03 に2面で実際に見つかった形（生成側の化石と、手書きのもの）。
     t("空の FAQPage を拾う",
