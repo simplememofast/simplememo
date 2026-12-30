@@ -331,6 +331,8 @@ export function recoveryPlan({ intent, mergeSha, headSha, changedSince = [], cha
   const hold = reason => ({ action: 'hold', reason });
   if (stopped) return hold('emergency_stop');
   if (!shaOK(mergeSha) || !shaOK(headSha)) return hold('invalid_sha');
+  // These rules, and the 28 days that main() looks back, left no page to roll back on 2026-12-30. That is why the monitor
+  // may run only every 30 minutes: when a change here lets a page through, shorten the schedule in decision-monitor.yml.
   if (intent?.eligibility?.reversibility_class !== 'R0') return hold('R1_requires_recovery_evidence_and_owner_boundary');
   if (checks?.conclusion !== 'success') return hold('deployment_not_verified');
   const paths = intent.touches.filter(staticPath);
