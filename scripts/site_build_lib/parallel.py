@@ -5,6 +5,7 @@ from collections import deque
 from concurrent.futures import ProcessPoolExecutor
 from itertools import islice
 from multiprocessing import get_context
+from .one_pool import one_pool
 
 
 def _run_batch(work, batch):
@@ -29,7 +30,7 @@ def in_order(work, items, *more, jobs, least=1):
     size = min(least, 8)
     pending = deque()
     # spawn: a child starts clean and reads the tree itself, on macOS and in CI alike.
-    with ProcessPoolExecutor(jobs, mp_context=get_context('spawn')) as pool:
+    with one_pool(), ProcessPoolExecutor(jobs, mp_context=get_context('spawn')) as pool:
         try:
             while True:
                 while len(pending) < 2 * jobs:

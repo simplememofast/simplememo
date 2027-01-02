@@ -363,7 +363,7 @@ test('local translation timeout closes inherited worker pipes and removes signal
     const timer = globalThis.setTimeout;
     let expire;
     t.mock.method(globalThis, 'setTimeout', (fn, ms, ...args) => {
-      if (ms === 9 * 60_000) expire = fn;
+      if (ms === (9 + 15) * 60_000) expire = fn; // its own nine minutes, after another command's pool
       return timer(fn, ms, ...args);
     });
     try {

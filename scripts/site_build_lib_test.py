@@ -1,4 +1,8 @@
 """Fixed answers for the parts in scripts/site_build_lib/. Run by: python3 scripts/site_build.py --selftest"""
+import concurrent.futures
+import contextlib
+import fcntl
+import io
 import os
 import re
 import shutil
@@ -248,6 +252,14 @@ def first(values):
     return next(iter(values))
 
 
+def span(_):
+    """When one item was worked on. Not time.monotonic(): two processes may count it from different moments."""
+    start = time.time()
+    time.sleep(.1)
+    return start, time.time()
+
+
+@patch('site_build_lib.one_pool.POOL_LOCK', '')  # never wait for another session
 class ParallelTest(unittest.TestCase):
     def test_a_slow_first_batch_does_not_queue_the_entire_site(self):
         seen = []
@@ -273,6 +285,24 @@ class ParallelTest(unittest.TestCase):
         results = list(in_order(where, range(4), jobs=2))
         self.assertEqual([item for item, _ in results], list(range(4)))
         self.assertNotIn(os.getpid(), [process for _, process in results])
+
+    def test_two_pools_on_one_machine_take_turns(self):
+        with tempfile.TemporaryDirectory() as folder, patch('site_build_lib.one_pool.POOL_LOCK', f'{folder}/lock'), \
+                contextlib.redirect_stderr(io.StringIO()) as said, concurrent.futures.ThreadPoolExecutor(2) as sessions:
+            first_pool, second_pool = sorted(sessions.map(lambda _: list(in_order(span, range(4), jobs=2)), range(2)))
+        self.assertLess(max(end for _, end in first_pool), min(start for start, _ in second_pool))
+        self.assertEqual(said.getvalue().count('Another command is processing all pages'), 1)
+
+    def test_a_pool_starts_without_the_lock_rather_than_not_at_all(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stderr(io.StringIO()):
+            held = Path(folder, 'lock')
+            with held.open('w') as other:
+                fcntl.flock(other, fcntl.LOCK_EX)
+                for lock, wait in ((held, .3), (Path(folder, 'missing/lock'), 60)):
+                    with self.subTest(lock=lock), patch('site_build_lib.one_pool.POOL_LOCK', str(lock)), patch('site_build_lib.one_pool.LONGEST_WAIT', wait):
+                        self.assertEqual([item for item, _ in in_order(where, range(4), jobs=2)], list(range(4)))
+                with patch('site_build_lib.one_pool.POOL_LOCK', str(held)):  # one process never waits
+                    self.assertEqual([item for item, _ in in_order(where, range(4), jobs=1)], list(range(4)))
 
     def test_a_few_items_do_not_start_a_process(self):
         for count, stays_here in ((5, True), (6, False)):

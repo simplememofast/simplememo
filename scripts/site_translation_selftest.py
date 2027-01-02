@@ -97,6 +97,7 @@ def topic(source):
     return {**group, 'pages': {locale: file for locale, file in group['pages'].items() if locale in languages}}
 
 
+@patch('site_build_lib.one_pool.POOL_LOCK', '')  # never wait for another session
 class BuildTests(unittest.TestCase):
     """The whole build: the number of processes changes nothing, and a preview is not a check."""
 
