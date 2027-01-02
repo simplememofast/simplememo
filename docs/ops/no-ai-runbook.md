@@ -320,7 +320,7 @@ GitHub の `GH_PAT` は、右上の自分の画像 > Settings > Developer settin
 
 ### 4-9. 検索・売上のデータが届かない
 
-検索は、[growth/data/gsc](../../growth/data/gsc/) の一番新しい日付から10日目の朝9時に赤くなる。売上は登録済みの停止で、2027-01-05 の朝9時から赤くなる。
+検索は、[growth/data/gsc](../../growth/data/gsc/) の一番新しい日付から10日目の朝9時に赤くなる。売上は、[data/revenue-series.json](../../data/revenue-series.json) の `source_generated_at`（日本時間は9時間あと）から丸5日たつと赤くなる。
 
 - 検索: PR の一覧で `claude/seo-weekly-snapshot` の PR を開く。「Intent axes」で赤いとき、ページの名前は PR のログには出ない。
   Actions の [SEO Daily (BigQuery)](https://github.com/simplememofast/simplememo/actions/workflows/seo-daily.yml) の今朝の回 → `measure` →
@@ -330,7 +330,7 @@ GitHub の `GH_PAT` は、右上の自分の画像 > Settings > Developer settin
   - **3 と違い、新しい枝は作らない。** 左上の枝を `main` から `claude/seo-weekly-snapshot` に切り替えてからファイルを開き、
     「Commit directly to the `claude/seo-weekly-snapshot` branch」を選ぶ。
   - この枝は、取り込まれるまで毎朝6時すぎに作り直され、直した分も消える。その日のうちに「Merged」まで見る。
-- 売上: simplememo-ios の売上の取得が止まっている。直るまで赤いままで、サイトの公開は止まらない。
+- 売上: 公開側の写しの同期（普段は AI の定期作業）か、simplememo-ios の売上の取得が止まっている。新しい写しが入るまで赤いままで、サイトの公開は止まらない。
 
 ## 5. AI を1回だけ使えるなら
 
