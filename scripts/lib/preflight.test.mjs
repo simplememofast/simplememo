@@ -5,7 +5,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { takeTurn } from './preflight-runner.mjs';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { runChecks, runChecksParallel, withDirectGit } from './preflight-runner.mjs';
@@ -229,6 +231,80 @@ test('--jobs gives the same output as the serial run, and --timings adds the tim
   assert.equal(timed.status, 0);
   assert.match(timed.stdout, /1 本中 0 本失敗\n\n所要時間（長い順）:\n +\d+\.\d 秒 {2}b\.mjs\n1本ごとの合計/);
   for (const bad of ['0', '-1', '1.5', 'x']) assert.equal(run('--jobs', bad).status, 2, bad);
+});
+
+/** Two working copies of one small repository. Its long check notes when it starts and ends, and ends when told to. */
+function twoCopies(t) {
+  const { dir } = fixture(t, {
+    'long.mjs': `import fs from 'node:fs';
+      const note = (what) => fs.appendFileSync(process.env.NOTES, what + ' ' + process.cwd() + '\\n');
+      note('start');
+      for (let tries = 2000; tries && !fs.existsSync(process.env.NOTES + '.stop'); tries -= 1) await new Promise((done) => setTimeout(done, 20));
+      note('end');`,
+    'short.mjs': '',
+  });
+  const git = (...args) => assert.equal(spawnSync('git', ['-c', 'user.name=x', '-c', 'user.email=x@example.com', ...args], { cwd: dir }).status, 0);
+  git('init', '-q'); git('add', '-A'); git('commit', '-qm', 'fixture');
+  const copies = [fs.realpathSync(dir), path.join(fs.realpathSync(dir), 'copy')];
+  git('worktree', 'add', '-q', 'copy');
+  const notes = path.join(dir, 'notes');
+  const start = (cwd, ...args) => {
+    const child = spawn(process.execPath, ['scripts/preflight.mjs', ...args], { cwd, env: { ...process.env, NOTES: notes } });
+    const run = { child, said: '', ended: new Promise((done) => child.once('close', done)) };
+    child.stdout.on('data', (text) => { run.said += text; });
+    return run;
+  };
+  const until = async (ready) => {
+    for (let tries = 2000; !ready(); tries -= 1) {
+      assert.ok(tries, `never happened: ${ready}`);
+      await sleep(20);
+    }
+  };
+  const read = () => (fs.existsSync(notes) ? fs.readFileSync(notes, 'utf8').trim().split('\n') : []);
+  const stop = () => fs.writeFileSync(`${notes}.stop`, '');
+  return { copies, start, until, read, stop };
+}
+
+test('two working copies take turns, and what runs no whole set of checks does not wait', async (t) => {
+  const { copies: [one, two], start, until, read, stop } = twoCopies(t);
+  const first = start(one);
+  await until(() => read().length === 1);
+  const second = start(two);
+  await until(() => second.said.includes('終わるのを待つ'));
+  assert.match(second.said, new RegExp(`終わるのを待つ（最長 30 分）: ${one}\n`));
+  for (const option of [['--only', 'short'], ['--list']]) assert.equal(await start(two, ...option).ended, 0);
+  // An edit made while the second run waits decides which checks it runs.
+  fs.writeFileSync(path.join(two, 'scripts/new.mjs'), 'process.exit(1);');
+  fs.appendFileSync(path.join(two, '.github/workflows/seo-check.yml'), 'run: node scripts/new.mjs\n');
+  stop();
+  assert.deepEqual([await first.ended, await second.ended], [0, 1]);
+  assert.match(second.said, /\n3 本中 1 本失敗\n\n--- new\.mjs ---/);
+  assert.deepEqual(read(), [`start ${one}`, `end ${one}`, `start ${two}`, `end ${two}`]);
+  assert.doesNotMatch(first.said, /待つ/);
+});
+
+test('a killed run gives its turn back even when its check lives on, and nobody waits for ever', async (t) => {
+  const { copies: [one, two], start, until, read, stop } = twoCopies(t);
+  const first = start(one);
+  await until(() => read().length === 1);
+  const said = [];
+  takeTurn(two, { longest: .3, log: (line) => said.push(line) });
+  assert.equal(said.length, 1);
+  assert.equal(fs.readFileSync(path.join(one, '.git/preflight-turn'), 'utf8'), one, 'the next one waits for the run that has the turn');
+  first.child.kill('SIGKILL');
+  await first.ended;
+  const second = start(two);
+  await until(() => read().length === 2);
+  assert.doesNotMatch(second.said, /待つ/);
+  stop();
+  assert.equal(await second.ended, 0);
+});
+
+test('the checks start all the same where the lock cannot be made', (t) => {
+  const { copies: [one] } = twoCopies(t);
+  fs.chmodSync(path.join(one, '.git'), 0o555);
+  try { takeTurn(one, { log: assert.fail }); } finally { fs.chmodSync(path.join(one, '.git'), 0o755); }
+  assert.equal(fs.existsSync(path.join(one, '.git/preflight-turn')), false);
 });
 
 test('a check that fails among others but passes alone is not reported as broken', (t) => {

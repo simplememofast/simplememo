@@ -16,12 +16,14 @@
  * Conditional steps, shell compositions and variables
  * are reported rather than executed. Unknown syntax and empty selections fail.
  * Generators run only in a disposable committed copy beside the repository.
+ * Without --only, a run first waits for the one in another working copy.
  */
 
 import { withDirectGit } from './lib/preflight-runner.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { takeTurn } from './lib/preflight-runner.mjs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { runChecks, runChecksParallel } from './lib/preflight-runner.mjs';
@@ -486,6 +488,8 @@ if (process.platform === 'darwin') process.env.PATH = withDirectGit(process.env.
 
 let workflow;
 let cmds;
+// Before anything is read: an edit made while this run waits must also decide which checks run.
+if (only === null && !options['--list']) takeTurn(ROOT);
 try {
   workflow = fs.readFileSync(WORKFLOW, 'utf8');
   cmds = extractCommands(workflow);

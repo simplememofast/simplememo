@@ -246,3 +246,40 @@ export async function runChecksParallel(commands, { root, jobs, remember, create
   }
   return results.filter((result) => result.out !== undefined);
 }
+
+// Exit status 75: someone else still has the lock (file descriptor 3) after this many seconds.
+// It also ends when the run that started it was killed.
+const LOCK = `import fcntl, os, sys, time
+until = time.monotonic() + float(sys.argv[1])
+caller = os.getppid()
+while True:
+    try:
+        sys.exit(fcntl.flock(3, fcntl.LOCK_EX | fcntl.LOCK_NB))
+    except BlockingIOError:
+        if time.monotonic() >= until or os.getppid() != caller:
+            sys.exit(75)
+        time.sleep(.2)`;
+
+/**
+ * Wait until no other working copy of this repository runs its checks. Two runs at once take twice as long each,
+ * fill the memory and make checks with a time limit fail.
+ *
+ * The lock belongs to the open file, not to the process that asked for it: it stays when python3 ends, and the
+ * system releases it when this process ends, however it ends. Without git, python3 or a writable .git, or after
+ * `longest` seconds, the checks start all the same.
+ */
+export function takeTurn(root, { longest = 30 * 60, log = console.log } = {}) {
+  const git = spawnSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: root, encoding: 'utf8' });
+  if (git.status !== 0) return;
+  const file = path.join(git.stdout.trim(), 'preflight-turn');
+  let lock;
+  try { lock = fs.openSync(file, 'a'); } catch { return; }
+  const taken = (seconds) => spawnSync('python3', ['-c', LOCK, String(seconds)],
+    { stdio: ['ignore', 'ignore', 'inherit', lock] }).status !== 75;
+  if (!taken(0)) {
+    log(`別の作業コピーの事前検査が終わるのを待つ（最長 ${longest / 60} 分）: ${fs.readFileSync(file, 'utf8')}`);
+    if (!taken(longest)) return; // the file still names the run that has the lock
+  }
+  fs.ftruncateSync(lock);
+  fs.writeSync(lock, root); // for the message above
+}
